@@ -11,7 +11,7 @@
  Target Server Version : 50735 (5.7.35)
  File Encoding         : 65001
 
- Date: 19/03/2025 03:53:36
+ Date: 01/04/2025 23:39:23
 */
 
 SET NAMES utf8mb4;
@@ -332,7 +332,10 @@ INSERT INTO `cy_inventory_stock` VALUES (3, 'INV00626188', '横梁（合抱梁  
 INSERT INTO `cy_inventory_stock` VALUES (4, 'INV00744263', '横梁（合抱梁  方通梁  跨梁）', '合抱梁', '{\"横梁长度\":3300,\"横梁高度\":120,\"材料厚度\":1.5,\"价位\":5000,\"3齿梁价格\":90.54,\"3齿梁单重\":17.86,\"3齿梁数量\":1,\"4齿梁价格\":93.54,\"4齿梁单重\":18.28,\"4齿梁数量\":1,\"5齿梁价格\":95.54,\"5齿梁单重\":18.69,\"5齿梁数量\":1,\"跨梁价格\":89.54,\"跨梁单重\":17.51,\"跨梁数量\":1,\"总体积\":3,\"产品单价\":150,\"产品体积\":3,\"产品重量\":5}', 500, '正常', NULL, NULL, '0', 0, '2', 'admin', '2025-03-18 20:25:51', 'admin', '2025-03-18 21:01:08');
 INSERT INTO `cy_inventory_stock` VALUES (5, 'INV02871893', '横梁（合抱梁  方通梁  跨梁）', '合抱梁', '{\"横梁长度\":3300,\"横梁高度\":120,\"材料厚度\":1.5,\"价位\":5000,\"3齿梁价格\":90.54,\"3齿梁单重\":17.86,\"3齿梁数量\":1,\"4齿梁价格\":93.54,\"4齿梁单重\":18.28,\"4齿梁数量\":1,\"5齿梁价格\":95.54,\"5齿梁单重\":18.69,\"5齿梁数量\":1,\"跨梁价格\":89.54,\"跨梁单重\":17.51,\"跨梁数量\":1,\"总体积\":3,\"产品单价\":150,\"产品体积\":3,\"产品重量\":5}', 30000, '正常', NULL, NULL, '0', 0, '0', 'admin', '2025-03-18 21:01:19', 'admin', '2025-03-18 21:01:19');
 INSERT INTO `cy_inventory_stock` VALUES (6, 'INV02881804', '横梁（合抱梁  方通梁  跨梁）', '方通梁', '{\"横梁长度(mm)\":\"2500\",\"横梁高度(mm)\":\"100\",\"材料厚度(mm)\":\"1.5\",\"价位(元)\":\"4800\",\"3齿梁价格 (元)\":\"47.98\",\"3齿梁单重(kg)\":\"9.69\",\"4齿梁价格 (元)\":\"50.98\",\"4齿梁单重 (kg)\":\"10.11\",\"5齿梁价格 (元)\":\"52.98\",\"5齿梁单重 (kg)\":\"10.52\",\"跨梁价格(元)\":\"46398\",\"跨梁单重(kg)\":\"9.34\",\"横梁价格\":\"40\",\"横梁数量\":\"8\",\"单重(kg)\":\"10\",\"单位体积\":\"9\",\"单价\":\"320\"}', 1192, '正常', NULL, NULL, '0', 9, '0', 'admin', '2025-03-18 21:01:28', 'admin', '2025-03-18 21:02:00');
-INSERT INTO `cy_inventory_stock` VALUES (7, 'INV04152080', '横梁（合抱梁  方通梁  跨梁）', '叠加合抱梁', '{\"横梁长度\":3000,\"横梁高度\":180,\"材料厚度\":1.5,\"价位\":4800,\"3齿梁价格\":132.47,\"3齿梁单重\":27.29,\"3齿梁数量\":1,\"4齿梁价格\":135.47,\"4齿梁单重\":27.71,\"4齿梁数量\":1,\"5齿梁价格\":137.47,\"5齿梁单重\":28.12,\"5齿梁数量\":1,\"跨梁价格\":131.47,\"跨梁单重\":27.94,\"跨梁数量\":1,\"总体积\":7,\"产品单价\":320,\"产品体积\":5,\"产品重量\":9}', 8, '正常', NULL, NULL, '0', 32, '0', 'admin', '2025-03-18 21:22:40', 'admin', '2025-03-18 21:22:40');
+INSERT INTO `cy_inventory_stock`
+VALUES (7, 'INV04152080', '横梁（合抱梁  方通梁  跨梁）', '叠加合抱梁',
+        '{\"横梁长度\":3000,\"横梁高度\":180,\"材料厚度\":1.5,\"价位\":4800,\"3齿梁价格\":132.47,\"3齿梁单重\":27.29,\"3齿梁数量\":1,\"4齿梁价格\":135.47,\"4齿梁单重\":27.71,\"4齿梁数量\":1,\"5齿梁价格\":137.47,\"5齿梁单重\":28.12,\"5齿梁数量\":1,\"跨梁价格\":131.47,\"跨梁单重\":27.94,\"跨梁数量\":1,\"总体积\":7,\"产品单价\":320,\"产品体积\":5,\"产品重量\":9}',
+        208, '正常', NULL, NULL, '0', 34, '0', 'admin', '2025-03-18 21:22:40', 'admin', '2025-03-18 21:22:40');
 
 -- ----------------------------
 -- Table structure for cy_material_list
@@ -340,10 +343,18 @@ INSERT INTO `cy_inventory_stock` VALUES (7, 'INV04152080', '横梁（合抱梁  
 DROP TABLE IF EXISTS `cy_material_list`;
 CREATE TABLE `cy_material_list`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键编号',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '材料单号',
-  `product_name` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '产品名称',
-  `product_params` varchar(2048) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '产品参数',
-  `quantity` int(11) NULL DEFAULT NULL COMMENT '产品数量',
+  `code`                   varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci  NULL DEFAULT NULL COMMENT '材料编号',
+  `product_name`           varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '材料名称',
+  `length`                 decimal(10, 2)                                                NULL DEFAULT NULL COMMENT '长度',
+  `width`                  decimal(10, 2)                                                NULL DEFAULT NULL COMMENT '宽度',
+  `height`                 decimal(10, 2)                                                NULL DEFAULT NULL COMMENT '高度',
+  `expand_surface_front`   decimal(10, 2)                                                NULL DEFAULT NULL COMMENT '展开正面',
+  `expand_surface_reverse` decimal(10, 2)                                                NULL DEFAULT NULL COMMENT '展开反面',
+  `thickness`              decimal(10, 2)                                                NULL DEFAULT NULL COMMENT '厚度',
+  `weight`                 decimal(10, 2)                                                NULL DEFAULT NULL COMMENT '重量',
+  `spray_surface`          decimal(10, 2)                                                NULL DEFAULT NULL COMMENT '喷涂面',
+  `quantity`               int(11)                                                       NULL DEFAULT NULL COMMENT '材料数量',
+  `summary`                decimal(10, 2)                                                NULL DEFAULT NULL COMMENT '合计',
   `status` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '单据状态',
   `remark` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '备注说明',
   `metadata` json NULL COMMENT '扩展元数据',
@@ -357,11 +368,35 @@ CREATE TABLE `cy_material_list`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `code`(`code`) USING BTREE,
   INDEX `idx_code`(`code`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '材料清单表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB
+  AUTO_INCREMENT = 4
+  CHARACTER SET = utf8mb4
+  COLLATE = utf8mb4_general_ci COMMENT = '材料清单表'
+  ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of cy_material_list
 -- ----------------------------
+INSERT INTO `cy_material_list`
+VALUES (1, '20250401201242A001', '立柱', 2550.00, 90.00, 70.00, 245.00, 0.00, 1.50, 264.83, 44.98, 36, 91.80, '', NULL,
+        '{
+          \"weightFormula\": \"summary*thickness*expandSurfaceFront*7.85/1000\",
+          \"summaryFormula\": \"length * quantity / 1000\",
+          \"spraySurfaceFormula\": \"summary*expandSurfaceFront*2/1000\"
+        }', '0', 3, '0', 'admin', '2025-04-01 20:12:43', 'admin', '2025-04-01 21:08:32');
+INSERT INTO `cy_material_list`
+VALUES (2, '20250401203653A001', '底脚', 0.00, 120.00, 120.00, 120.00, 0.00, 3.00, 1.47, 0.12, 36, 0.52, '', NULL, '{
+  \"weightFormula\": \"summary*expandSurfaceFront*thickness*7.85/1000\",
+  \"summaryFormula\": \"quantity*expandSurfaceFront*height/1000/1000\",
+  \"spraySurfaceFormula\": \"summary*expandSurfaceFront*2/1000\"
+}', '0', 4, '0', 'admin', '2025-04-01 20:36:53', 'admin', '2025-04-01 21:10:42');
+INSERT INTO `cy_material_list`
+VALUES (3, '20250401211402A002', '横拉支', 929.00, 38.00, 25.00, 90.00, 0.00, 1.20, 28.35, 5.10, 836, 33.44, '', NULL,
+        '{
+          \"weightFormula\": \"summary*expandSurfaceFront*thickness*7.85/1000\",
+          \"summaryFormula\": \"quantity*length/1000\",
+          \"spraySurfaceFormula\": \"weight*expandSurfaceFront*2/1000\"
+        }', '0', 8, '0', 'admin', '2025-04-01 21:14:02', 'admin', '2025-04-01 21:14:02');
 
 -- ----------------------------
 -- Table structure for cy_order
@@ -412,7 +447,15 @@ CREATE TABLE `cy_order`  (
 -- ----------------------------
 -- Records of cy_order
 -- ----------------------------
-INSERT INTO `cy_order` VALUES (7, '20250318065527A001', '现货订单', '', 1, '彭鸿儒', '15338739039', '广东省深圳市', 1, '管理员', '李火旺', '2025-03-18 00:00:00', '2025-03-19 00:00:00', '2025-03-20 00:00:00', NULL, 200, 20, 30, 60, 10860, 15000, '诸葛君', '装柜', 127, 74, '重型货架', '送货中', NULL, '{\"deliveryOrderId\": 25, \"shippingOrderId\": 36, \"deliveryOrderCode\": \"20250319032100A001\", \"shippingOrderCode\": \"20250319022110A001\"}', NULL, 39, '0', 'admin', '2025-03-18 06:55:27', 'admin', '2025-03-19 02:20:27');
+INSERT INTO `cy_order`
+VALUES (7, '20250318065527A001', '现货订单', '', 1, '彭鸿儒', '15338739039', '广东省深圳市', 1, '管理员', '李火旺',
+        '2025-03-18 00:00:00', '2025-03-19 00:00:00', '2025-03-20 00:00:00', '', 200, 20, 30, 60, 10860, 15000,
+        '诸葛君', '装柜', 127, 74, '重型货架', '送货中', NULL, '{
+    \"deliveryOrderId\": 25,
+    \"shippingOrderId\": 36,
+    \"deliveryOrderCode\": \"20250319032100A001\",
+    \"shippingOrderCode\": \"20250319022110A001\"
+  }', NULL, 41, '0', 'admin', '2025-03-18 06:55:27', 'admin', '2025-03-19 16:10:33');
 INSERT INTO `cy_order` VALUES (8, '20250318135754A001', '定制订单', '', 1, '彭鸿儒', '15338739039', '塞博坦星', 1, '管理员', '威震天', '2025-03-18 00:00:00', '2025-03-20 00:00:00', '2025-03-22 00:00:00', NULL, 600000, 200, 3000, 500, 7396300, 8000000, '大黄蜂', '自提', 0, 0, '重型货架', '制单中', NULL, NULL, NULL, 17, '0', 'admin', '2025-03-18 13:57:54', 'admin', '2025-03-18 18:31:26');
 
 -- ----------------------------
@@ -442,14 +485,538 @@ CREATE TABLE `cy_order_product`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `code`(`code`) USING BTREE,
   INDEX `idx_code`(`code`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 20 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '订单产品表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB
+  AUTO_INCREMENT = 24
+  CHARACTER SET = utf8mb4
+  COLLATE = utf8mb4_general_ci COMMENT = '订单产品表'
+  ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of cy_order_product
 -- ----------------------------
-INSERT INTO `cy_order_product` VALUES (3, NULL, 7, 2, '{\"price\": \"产品单价\", \"params\": [{\"name\": \"横梁长度\", \"unit\": \"mm\"}, {\"name\": \"横梁高度\", \"unit\": \"mm\"}, {\"name\": \"材料厚度\", \"unit\": \"mm\"}, {\"name\": \"价位\", \"unit\": \"元\"}, {\"name\": \"3齿梁价格\", \"unit\": \"元\"}, {\"name\": \"3齿梁单重\", \"unit\": \"kg\"}, {\"name\": \"3齿梁数量\", \"unit\": \"根\"}, {\"name\": \"4齿梁价格\", \"unit\": \"元\"}, {\"name\": \"4齿梁单重\", \"unit\": \"kg\"}, {\"name\": \"4齿梁数量\", \"unit\": \"根\"}, {\"name\": \"5齿梁价格\", \"unit\": \"元\"}, {\"name\": \"5齿梁单重\", \"unit\": \"kg\"}, {\"name\": \"5齿梁数量\", \"unit\": \"根\"}, {\"name\": \"跨梁价格\", \"unit\": \"元\"}, {\"name\": \"跨梁单重\", \"unit\": \"kg\"}, {\"name\": \"跨梁数量\", \"unit\": \"根\"}, {\"name\": \"产品重量\", \"unit\": \"kg\"}, {\"name\": \"产品体积\", \"unit\": \"m³\"}, {\"name\": \"产品单价\", \"unit\": \"元\"}], \"volume\": \"产品体积\", \"weight\": \"产品重量\"}', '横梁（合抱梁  方通梁  跨梁）', '方通梁', '{\"价位\": 4800, \"总体积\": 5, \"产品体积\": 2, \"产品单价\": 230, \"产品重量\": 7, \"材料厚度\": 1.5, \"横梁长度\": 2500, \"横梁高度\": 100, \"跨梁价格\": 46.98, \"跨梁单重\": 9.34, \"跨梁数量\": 1, \"3齿梁价格\": 47.98, \"3齿梁单重\": 9.69, \"3齿梁数量\": 1, \"4齿梁价格\": 50.98, \"4齿梁单重\": 10.11, \"4齿梁数量\": 1, \"5齿梁价格\": 52.98, \"5齿梁单重\": 10.52, \"5齿梁数量\": 1}', 1, NULL, NULL, '{\"specModal\": {\"price\": \"产品单价\", \"params\": [{\"name\": \"横梁长度\", \"unit\": \"mm\"}, {\"name\": \"横梁高度\", \"unit\": \"mm\"}, {\"name\": \"材料厚度\", \"unit\": \"mm\"}, {\"name\": \"价位\", \"unit\": \"元\"}, {\"name\": \"3齿梁价格\", \"unit\": \"元\"}, {\"name\": \"3齿梁单重\", \"unit\": \"kg\"}, {\"name\": \"3齿梁数量\", \"unit\": \"根\"}, {\"name\": \"4齿梁价格\", \"unit\": \"元\"}, {\"name\": \"4齿梁单重\", \"unit\": \"kg\"}, {\"name\": \"4齿梁数量\", \"unit\": \"根\"}, {\"name\": \"5齿梁价格\", \"unit\": \"元\"}, {\"name\": \"5齿梁单重\", \"unit\": \"kg\"}, {\"name\": \"5齿梁数量\", \"unit\": \"根\"}, {\"name\": \"跨梁价格\", \"unit\": \"元\"}, {\"name\": \"跨梁单重\", \"unit\": \"kg\"}, {\"name\": \"跨梁数量\", \"unit\": \"根\"}, {\"name\": \"产品重量\", \"unit\": \"kg\"}, {\"name\": \"产品体积\", \"unit\": \"m³\"}, {\"name\": \"产品单价\", \"unit\": \"元\"}], \"volume\": \"产品体积\", \"weight\": \"产品重量\"}, \"operationFormula\": [{\"desc\": \"\", \"name\": \"3齿梁价格计算公式\", \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+7\", \"result\": \"3齿梁价格\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"3齿梁单重计算公式\", \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.15\", \"result\": \"3齿梁单重\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"4齿梁价格计算公式\", \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+10\", \"result\": \"4齿梁价格\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"4齿梁单重计算公式\", \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.57\", \"result\": \"4齿梁单重\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"5齿梁价格计算公式\", \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+12\", \"result\": \"5齿梁价格\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"5齿梁单重计算公式\", \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.98\", \"result\": \"5齿梁单重\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"跨梁价格计算公式\", \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+6\", \"result\": \"跨梁价格\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"跨梁单重计算公式\", \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+0.8\", \"result\": \"跨梁单重\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"产品单价计算公式\", \"formal\": \"(3齿梁价格*3齿梁数量) + (4齿梁价格*4齿梁数量) + (5齿梁价格*5齿梁数量) + (跨梁价格*跨梁数量)\", \"result\": \"产品单价\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"产品重量计算公式\", \"formal\": \"(3齿梁单重*3齿梁数量) + (4齿梁单重*4齿梁数量) + (5齿梁单重*5齿梁数量) + (跨梁单重*跨梁数量)\", \"result\": \"产品重量\", \"isValidated\": true}]}', NULL, NULL, NULL, 'admin', '2025-03-18 06:55:27', 'admin', '2025-03-18 13:10:50');
-INSERT INTO `cy_order_product` VALUES (4, NULL, 7, 2, '{\"price\": \"产品单价\", \"params\": [{\"name\": \"横梁长度\", \"unit\": \"mm\"}, {\"name\": \"横梁高度\", \"unit\": \"mm\"}, {\"name\": \"材料厚度\", \"unit\": \"mm\"}, {\"name\": \"价位\", \"unit\": \"元\"}, {\"name\": \"3齿梁价格\", \"unit\": \"元\"}, {\"name\": \"3齿梁单重\", \"unit\": \"kg\"}, {\"name\": \"3齿梁数量\", \"unit\": \"根\"}, {\"name\": \"4齿梁价格\", \"unit\": \"元\"}, {\"name\": \"4齿梁单重\", \"unit\": \"kg\"}, {\"name\": \"4齿梁数量\", \"unit\": \"根\"}, {\"name\": \"5齿梁价格\", \"unit\": \"元\"}, {\"name\": \"5齿梁单重\", \"unit\": \"kg\"}, {\"name\": \"5齿梁数量\", \"unit\": \"根\"}, {\"name\": \"跨梁价格\", \"unit\": \"元\"}, {\"name\": \"跨梁单重\", \"unit\": \"kg\"}, {\"name\": \"跨梁数量\", \"unit\": \"根\"}, {\"name\": \"产品重量\", \"unit\": \"kg\"}, {\"name\": \"产品体积\", \"unit\": \"m³\"}, {\"name\": \"产品单价\", \"unit\": \"元\"}], \"volume\": \"产品体积\", \"weight\": \"产品重量\"}', '横梁（合抱梁  方通梁  跨梁）', '合抱梁', '{\"价位\": 5000, \"总体积\": 3, \"产品体积\": 3, \"产品单价\": 150, \"产品重量\": 5, \"材料厚度\": 1.5, \"横梁长度\": 3300, \"横梁高度\": 120, \"跨梁价格\": 89.54, \"跨梁单重\": 17.51, \"跨梁数量\": 1, \"3齿梁价格\": 90.54, \"3齿梁单重\": 17.86, \"3齿梁数量\": 1, \"4齿梁价格\": 93.54, \"4齿梁单重\": 18.28, \"4齿梁数量\": 1, \"5齿梁价格\": 95.54, \"5齿梁单重\": 18.69, \"5齿梁数量\": 1}', 24, NULL, NULL, '{\"specModal\": {\"price\": \"产品单价\", \"params\": [{\"name\": \"横梁长度\", \"unit\": \"mm\"}, {\"name\": \"横梁高度\", \"unit\": \"mm\"}, {\"name\": \"材料厚度\", \"unit\": \"mm\"}, {\"name\": \"价位\", \"unit\": \"元\"}, {\"name\": \"3齿梁价格\", \"unit\": \"元\"}, {\"name\": \"3齿梁单重\", \"unit\": \"kg\"}, {\"name\": \"3齿梁数量\", \"unit\": \"根\"}, {\"name\": \"4齿梁价格\", \"unit\": \"元\"}, {\"name\": \"4齿梁单重\", \"unit\": \"kg\"}, {\"name\": \"4齿梁数量\", \"unit\": \"根\"}, {\"name\": \"5齿梁价格\", \"unit\": \"元\"}, {\"name\": \"5齿梁单重\", \"unit\": \"kg\"}, {\"name\": \"5齿梁数量\", \"unit\": \"根\"}, {\"name\": \"跨梁价格\", \"unit\": \"元\"}, {\"name\": \"跨梁单重\", \"unit\": \"kg\"}, {\"name\": \"跨梁数量\", \"unit\": \"根\"}, {\"name\": \"产品重量\", \"unit\": \"kg\"}, {\"name\": \"产品体积\", \"unit\": \"m³\"}, {\"name\": \"产品单价\", \"unit\": \"元\"}], \"volume\": \"产品体积\", \"weight\": \"产品重量\"}, \"operationFormula\": [{\"desc\": \"\", \"name\": \"3齿梁价格计算公式\", \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+7\", \"result\": \"3齿梁价格\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"3齿梁单重计算公式\", \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.15\", \"result\": \"3齿梁单重\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"4齿梁价格计算公式\", \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+10\", \"result\": \"4齿梁价格\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"4齿梁单重计算公式\", \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.57\", \"result\": \"4齿梁单重\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"5齿梁价格计算公式\", \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+12\", \"result\": \"5齿梁价格\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"5齿梁单重计算公式\", \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.98\", \"result\": \"5齿梁单重\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"跨梁价格计算公式\", \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+6\", \"result\": \"跨梁价格\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"跨梁单重计算公式\", \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+0.8\", \"result\": \"跨梁单重\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"产品单价计算公式\", \"formal\": \"(3齿梁价格*3齿梁数量) + (4齿梁价格*4齿梁数量) + (5齿梁价格*5齿梁数量) + (跨梁价格*跨梁数量)\", \"result\": \"产品单价\", \"isValidated\": true}, {\"desc\": \"\", \"name\": \"产品重量计算公式\", \"formal\": \"(3齿梁单重*3齿梁数量) + (4齿梁单重*4齿梁数量) + (5齿梁单重*5齿梁数量) + (跨梁单重*跨梁数量)\", \"result\": \"产品重量\", \"isValidated\": true}]}', NULL, NULL, NULL, 'admin', '2025-03-18 06:55:27', 'admin', '2025-03-18 13:10:50');
 INSERT INTO `cy_order_product` VALUES (19, NULL, 8, 2, '\"{\\\"price\\\": \\\"产品单价\\\", \\\"params\\\": [{\\\"name\\\": \\\"横梁长度\\\", \\\"unit\\\": \\\"mm\\\"}, {\\\"name\\\": \\\"横梁高度\\\", \\\"unit\\\": \\\"mm\\\"}, {\\\"name\\\": \\\"材料厚度\\\", \\\"unit\\\": \\\"mm\\\"}, {\\\"name\\\": \\\"价位\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"3齿梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"3齿梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"3齿梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"4齿梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"4齿梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"4齿梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"5齿梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"5齿梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"5齿梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"跨梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"跨梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"跨梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"产品重量\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"产品体积\\\", \\\"unit\\\": \\\"m³\\\"}, {\\\"name\\\": \\\"产品单价\\\", \\\"unit\\\": \\\"元\\\"}], \\\"volume\\\": \\\"产品体积\\\", \\\"weight\\\": \\\"产品重量\\\"}\"', '横梁（合抱梁  方通梁  跨梁）', '测试规格', '{\"价位\": \"800\", \"产品体积\": \"2\", \"产品单价\": 35.04, \"产品重量\": 5.54, \"材料厚度\": \"6\", \"横梁长度\": \"1\", \"横梁高度\": \"5\", \"跨梁价格\": 6.01, \"跨梁单重\": 0.81, \"跨梁数量\": \"1\", \"3齿梁价格\": 7.01, \"3齿梁单重\": 1.16, \"3齿梁数量\": \"1\", \"4齿梁价格\": 10.01, \"4齿梁单重\": 1.58, \"4齿梁数量\": \"1\", \"5齿梁价格\": 12.01, \"5齿梁单重\": 1.99, \"5齿梁数量\": \"1\"}', 1, NULL, NULL, '{\"specModal\": \"{\\\"price\\\": \\\"产品单价\\\", \\\"params\\\": [{\\\"name\\\": \\\"横梁长度\\\", \\\"unit\\\": \\\"mm\\\"}, {\\\"name\\\": \\\"横梁高度\\\", \\\"unit\\\": \\\"mm\\\"}, {\\\"name\\\": \\\"材料厚度\\\", \\\"unit\\\": \\\"mm\\\"}, {\\\"name\\\": \\\"价位\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"3齿梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"3齿梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"3齿梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"4齿梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"4齿梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"4齿梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"5齿梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"5齿梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"5齿梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"跨梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"跨梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"跨梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"产品重量\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"产品体积\\\", \\\"unit\\\": \\\"m³\\\"}, {\\\"name\\\": \\\"产品单价\\\", \\\"unit\\\": \\\"元\\\"}], \\\"volume\\\": \\\"产品体积\\\", \\\"weight\\\": \\\"产品重量\\\"}\", \"operationFormula\": \"[{\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"3齿梁价格计算公式\\\", \\\"formal\\\": \\\"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+7\\\", \\\"result\\\": \\\"3齿梁价格\\\", \\\"isValidated\\\": true}, {\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"3齿梁单重计算公式\\\", \\\"formal\\\": \\\"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.15\\\", \\\"result\\\": \\\"3齿梁单重\\\", \\\"isValidated\\\": true}, {\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"4齿梁价格计算公式\\\", \\\"formal\\\": \\\"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+10\\\", \\\"result\\\": \\\"4齿梁价格\\\", \\\"isValidated\\\": true}, {\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"4齿梁单重计算公式\\\", \\\"formal\\\": \\\"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.57\\\", \\\"result\\\": \\\"4齿梁单重\\\", \\\"isValidated\\\": true}, {\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"5齿梁价格计算公式\\\", \\\"formal\\\": \\\"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+12\\\", \\\"result\\\": \\\"5齿梁价格\\\", \\\"isValidated\\\": true}, {\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"5齿梁单重计算公式\\\", \\\"formal\\\": \\\"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.98\\\", \\\"result\\\": \\\"5齿梁单重\\\", \\\"isValidated\\\": true}, {\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"跨梁价格计算公式\\\", \\\"formal\\\": \\\"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+6\\\", \\\"result\\\": \\\"跨梁价格\\\", \\\"isValidated\\\": true}, {\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"跨梁单重计算公式\\\", \\\"formal\\\": \\\"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+0.8\\\", \\\"result\\\": \\\"跨梁单重\\\", \\\"isValidated\\\": true}, {\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"产品单价计算公式\\\", \\\"formal\\\": \\\"(3齿梁价格*3齿梁数量) + (4齿梁价格*4齿梁数量) + (5齿梁价格*5齿梁数量) + (跨梁价格*跨梁数量)\\\", \\\"result\\\": \\\"产品单价\\\", \\\"isValidated\\\": true}, {\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"产品重量计算公式\\\", \\\"formal\\\": \\\"(3齿梁单重*3齿梁数量) + (4齿梁单重*4齿梁数量) + (5齿梁单重*5齿梁数量) + (跨梁单重*跨梁数量)\\\", \\\"result\\\": \\\"产品重量\\\", \\\"isValidated\\\": true}]\"}', NULL, NULL, NULL, 'admin', '2025-03-18 13:57:54', 'admin', '2025-03-18 18:31:26');
+INSERT INTO `cy_order_product`
+VALUES (22, NULL, 7, 2, '{
+  \"price\": \"产品单价\",
+  \"params\": [
+    {
+      \"name\": \"横梁长度\",
+      \"unit\": \"mm\"
+    },
+    {
+      \"name\": \"横梁高度\",
+      \"unit\": \"mm\"
+    },
+    {
+      \"name\": \"材料厚度\",
+      \"unit\": \"mm\"
+    },
+    {
+      \"name\": \"价位\",
+      \"unit\": \"元\"
+    },
+    {
+      \"name\": \"3齿梁价格\",
+      \"unit\": \"元\"
+    },
+    {
+      \"name\": \"3齿梁单重\",
+      \"unit\": \"kg\"
+    },
+    {
+      \"name\": \"3齿梁数量\",
+      \"unit\": \"根\"
+    },
+    {
+      \"name\": \"4齿梁价格\",
+      \"unit\": \"元\"
+    },
+    {
+      \"name\": \"4齿梁单重\",
+      \"unit\": \"kg\"
+    },
+    {
+      \"name\": \"4齿梁数量\",
+      \"unit\": \"根\"
+    },
+    {
+      \"name\": \"5齿梁价格\",
+      \"unit\": \"元\"
+    },
+    {
+      \"name\": \"5齿梁单重\",
+      \"unit\": \"kg\"
+    },
+    {
+      \"name\": \"5齿梁数量\",
+      \"unit\": \"根\"
+    },
+    {
+      \"name\": \"跨梁价格\",
+      \"unit\": \"元\"
+    },
+    {
+      \"name\": \"跨梁单重\",
+      \"unit\": \"kg\"
+    },
+    {
+      \"name\": \"跨梁数量\",
+      \"unit\": \"根\"
+    },
+    {
+      \"name\": \"产品重量\",
+      \"unit\": \"kg\"
+    },
+    {
+      \"name\": \"产品体积\",
+      \"unit\": \"m³\"
+    },
+    {
+      \"name\": \"产品单价\",
+      \"unit\": \"元\"
+    }
+  ],
+  \"volume\": \"产品体积\",
+  \"weight\": \"产品重量\"
+}', '横梁（合抱梁  方通梁  跨梁）', '方通梁', '{
+  \"价位\": 4800,
+  \"总体积\": 5,
+  \"产品体积\": 2,
+  \"产品单价\": 230,
+  \"产品重量\": 7,
+  \"材料厚度\": 1.5,
+  \"横梁长度\": 2500,
+  \"横梁高度\": 100,
+  \"跨梁价格\": 46.98,
+  \"跨梁单重\": 9.34,
+  \"跨梁数量\": 1,
+  \"3齿梁价格\": 47.98,
+  \"3齿梁单重\": 9.69,
+  \"3齿梁数量\": 1,
+  \"4齿梁价格\": 50.98,
+  \"4齿梁单重\": 10.11,
+  \"4齿梁数量\": 1,
+  \"5齿梁价格\": 52.98,
+  \"5齿梁单重\": 10.52,
+  \"5齿梁数量\": 1
+}', 1, NULL, NULL, '{
+  \"specModal\": {
+    \"price\": \"产品单价\",
+    \"params\": [
+      {
+        \"name\": \"横梁长度\",
+        \"unit\": \"mm\"
+      },
+      {
+        \"name\": \"横梁高度\",
+        \"unit\": \"mm\"
+      },
+      {
+        \"name\": \"材料厚度\",
+        \"unit\": \"mm\"
+      },
+      {
+        \"name\": \"价位\",
+        \"unit\": \"元\"
+      },
+      {
+        \"name\": \"3齿梁价格\",
+        \"unit\": \"元\"
+      },
+      {
+        \"name\": \"3齿梁单重\",
+        \"unit\": \"kg\"
+      },
+      {
+        \"name\": \"3齿梁数量\",
+        \"unit\": \"根\"
+      },
+      {
+        \"name\": \"4齿梁价格\",
+        \"unit\": \"元\"
+      },
+      {
+        \"name\": \"4齿梁单重\",
+        \"unit\": \"kg\"
+      },
+      {
+        \"name\": \"4齿梁数量\",
+        \"unit\": \"根\"
+      },
+      {
+        \"name\": \"5齿梁价格\",
+        \"unit\": \"元\"
+      },
+      {
+        \"name\": \"5齿梁单重\",
+        \"unit\": \"kg\"
+      },
+      {
+        \"name\": \"5齿梁数量\",
+        \"unit\": \"根\"
+      },
+      {
+        \"name\": \"跨梁价格\",
+        \"unit\": \"元\"
+      },
+      {
+        \"name\": \"跨梁单重\",
+        \"unit\": \"kg\"
+      },
+      {
+        \"name\": \"跨梁数量\",
+        \"unit\": \"根\"
+      },
+      {
+        \"name\": \"产品重量\",
+        \"unit\": \"kg\"
+      },
+      {
+        \"name\": \"产品体积\",
+        \"unit\": \"m³\"
+      },
+      {
+        \"name\": \"产品单价\",
+        \"unit\": \"元\"
+      }
+    ],
+    \"volume\": \"产品体积\",
+    \"weight\": \"产品重量\"
+  },
+  \"operationFormula\": [
+    {
+      \"desc\": \"\",
+      \"name\": \"3齿梁价格计算公式\",
+      \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+7\",
+      \"result\": \"3齿梁价格\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"3齿梁单重计算公式\",
+      \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.15\",
+      \"result\": \"3齿梁单重\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"4齿梁价格计算公式\",
+      \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+10\",
+      \"result\": \"4齿梁价格\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"4齿梁单重计算公式\",
+      \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.57\",
+      \"result\": \"4齿梁单重\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"5齿梁价格计算公式\",
+      \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+12\",
+      \"result\": \"5齿梁价格\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"5齿梁单重计算公式\",
+      \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.98\",
+      \"result\": \"5齿梁单重\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"跨梁价格计算公式\",
+      \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+6\",
+      \"result\": \"跨梁价格\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"跨梁单重计算公式\",
+      \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+0.8\",
+      \"result\": \"跨梁单重\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"产品单价计算公式\",
+      \"formal\": \"(3齿梁价格*3齿梁数量) + (4齿梁价格*4齿梁数量) + (5齿梁价格*5齿梁数量) + (跨梁价格*跨梁数量)\",
+      \"result\": \"产品单价\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"产品重量计算公式\",
+      \"formal\": \"(3齿梁单重*3齿梁数量) + (4齿梁单重*4齿梁数量) + (5齿梁单重*5齿梁数量) + (跨梁单重*跨梁数量)\",
+      \"result\": \"产品重量\",
+      \"isValidated\": true
+    }
+  ]
+}', NULL, NULL, NULL, 'admin', '2025-03-18 06:55:27', 'admin', '2025-03-19 16:10:33');
+INSERT INTO `cy_order_product`
+VALUES (23, NULL, 7, 2, '{
+  \"price\": \"产品单价\",
+  \"params\": [
+    {
+      \"name\": \"横梁长度\",
+      \"unit\": \"mm\"
+    },
+    {
+      \"name\": \"横梁高度\",
+      \"unit\": \"mm\"
+    },
+    {
+      \"name\": \"材料厚度\",
+      \"unit\": \"mm\"
+    },
+    {
+      \"name\": \"价位\",
+      \"unit\": \"元\"
+    },
+    {
+      \"name\": \"3齿梁价格\",
+      \"unit\": \"元\"
+    },
+    {
+      \"name\": \"3齿梁单重\",
+      \"unit\": \"kg\"
+    },
+    {
+      \"name\": \"3齿梁数量\",
+      \"unit\": \"根\"
+    },
+    {
+      \"name\": \"4齿梁价格\",
+      \"unit\": \"元\"
+    },
+    {
+      \"name\": \"4齿梁单重\",
+      \"unit\": \"kg\"
+    },
+    {
+      \"name\": \"4齿梁数量\",
+      \"unit\": \"根\"
+    },
+    {
+      \"name\": \"5齿梁价格\",
+      \"unit\": \"元\"
+    },
+    {
+      \"name\": \"5齿梁单重\",
+      \"unit\": \"kg\"
+    },
+    {
+      \"name\": \"5齿梁数量\",
+      \"unit\": \"根\"
+    },
+    {
+      \"name\": \"跨梁价格\",
+      \"unit\": \"元\"
+    },
+    {
+      \"name\": \"跨梁单重\",
+      \"unit\": \"kg\"
+    },
+    {
+      \"name\": \"跨梁数量\",
+      \"unit\": \"根\"
+    },
+    {
+      \"name\": \"产品重量\",
+      \"unit\": \"kg\"
+    },
+    {
+      \"name\": \"产品体积\",
+      \"unit\": \"m³\"
+    },
+    {
+      \"name\": \"产品单价\",
+      \"unit\": \"元\"
+    }
+  ],
+  \"volume\": \"产品体积\",
+  \"weight\": \"产品重量\"
+}', '横梁（合抱梁  方通梁  跨梁）', '合抱梁', '{
+  \"价位\": 5000,
+  \"总体积\": 3,
+  \"产品体积\": 3,
+  \"产品单价\": 150,
+  \"产品重量\": 5,
+  \"材料厚度\": 1.5,
+  \"横梁长度\": 3300,
+  \"横梁高度\": 120,
+  \"跨梁价格\": 89.54,
+  \"跨梁单重\": 17.51,
+  \"跨梁数量\": 1,
+  \"3齿梁价格\": 90.54,
+  \"3齿梁单重\": 17.86,
+  \"3齿梁数量\": 1,
+  \"4齿梁价格\": 93.54,
+  \"4齿梁单重\": 18.28,
+  \"4齿梁数量\": 1,
+  \"5齿梁价格\": 95.54,
+  \"5齿梁单重\": 18.69,
+  \"5齿梁数量\": 1
+}', 24, NULL, NULL, '{
+  \"specModal\": {
+    \"price\": \"产品单价\",
+    \"params\": [
+      {
+        \"name\": \"横梁长度\",
+        \"unit\": \"mm\"
+      },
+      {
+        \"name\": \"横梁高度\",
+        \"unit\": \"mm\"
+      },
+      {
+        \"name\": \"材料厚度\",
+        \"unit\": \"mm\"
+      },
+      {
+        \"name\": \"价位\",
+        \"unit\": \"元\"
+      },
+      {
+        \"name\": \"3齿梁价格\",
+        \"unit\": \"元\"
+      },
+      {
+        \"name\": \"3齿梁单重\",
+        \"unit\": \"kg\"
+      },
+      {
+        \"name\": \"3齿梁数量\",
+        \"unit\": \"根\"
+      },
+      {
+        \"name\": \"4齿梁价格\",
+        \"unit\": \"元\"
+      },
+      {
+        \"name\": \"4齿梁单重\",
+        \"unit\": \"kg\"
+      },
+      {
+        \"name\": \"4齿梁数量\",
+        \"unit\": \"根\"
+      },
+      {
+        \"name\": \"5齿梁价格\",
+        \"unit\": \"元\"
+      },
+      {
+        \"name\": \"5齿梁单重\",
+        \"unit\": \"kg\"
+      },
+      {
+        \"name\": \"5齿梁数量\",
+        \"unit\": \"根\"
+      },
+      {
+        \"name\": \"跨梁价格\",
+        \"unit\": \"元\"
+      },
+      {
+        \"name\": \"跨梁单重\",
+        \"unit\": \"kg\"
+      },
+      {
+        \"name\": \"跨梁数量\",
+        \"unit\": \"根\"
+      },
+      {
+        \"name\": \"产品重量\",
+        \"unit\": \"kg\"
+      },
+      {
+        \"name\": \"产品体积\",
+        \"unit\": \"m³\"
+      },
+      {
+        \"name\": \"产品单价\",
+        \"unit\": \"元\"
+      }
+    ],
+    \"volume\": \"产品体积\",
+    \"weight\": \"产品重量\"
+  },
+  \"operationFormula\": [
+    {
+      \"desc\": \"\",
+      \"name\": \"3齿梁价格计算公式\",
+      \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+7\",
+      \"result\": \"3齿梁价格\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"3齿梁单重计算公式\",
+      \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.15\",
+      \"result\": \"3齿梁单重\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"4齿梁价格计算公式\",
+      \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+10\",
+      \"result\": \"4齿梁价格\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"4齿梁单重计算公式\",
+      \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.57\",
+      \"result\": \"4齿梁单重\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"5齿梁价格计算公式\",
+      \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+12\",
+      \"result\": \"5齿梁价格\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"5齿梁单重计算公式\",
+      \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.98\",
+      \"result\": \"5齿梁单重\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"跨梁价格计算公式\",
+      \"formal\": \"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+6\",
+      \"result\": \"跨梁价格\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"跨梁单重计算公式\",
+      \"formal\": \"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+0.8\",
+      \"result\": \"跨梁单重\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"产品单价计算公式\",
+      \"formal\": \"(3齿梁价格*3齿梁数量) + (4齿梁价格*4齿梁数量) + (5齿梁价格*5齿梁数量) + (跨梁价格*跨梁数量)\",
+      \"result\": \"产品单价\",
+      \"isValidated\": true
+    },
+    {
+      \"desc\": \"\",
+      \"name\": \"产品重量计算公式\",
+      \"formal\": \"(3齿梁单重*3齿梁数量) + (4齿梁单重*4齿梁数量) + (5齿梁单重*5齿梁数量) + (跨梁单重*跨梁数量)\",
+      \"result\": \"产品重量\",
+      \"isValidated\": true
+    }
+  ]
+}', NULL, NULL, NULL, 'admin', '2025-03-18 06:55:27', 'admin', '2025-03-19 16:10:33');
 
 -- ----------------------------
 -- Table structure for cy_product
@@ -693,15 +1260,17 @@ CREATE TABLE `cy_production_record`  (
 DROP TABLE IF EXISTS `cy_purchase`;
 CREATE TABLE `cy_purchase`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '编号',
+  `type`       varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '类型',
   `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '采购单号',
+  `product_id` bigint(20)                                                   NOT NULL COMMENT '产品编号',
   `product_name` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '产品名称',
   `purchase_documents` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '采购单据（逗号分隔路径）',
   `purchase_date` date NULL DEFAULT NULL COMMENT '采购日期',
-  `product_params` varchar(2048) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '产品参数',
   `expected_arrival` date NULL DEFAULT NULL COMMENT '预计来料日期',
   `actual_arrival` date NULL DEFAULT NULL COMMENT '来料日期',
   `delivery_documents` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '送货单据（逗号分隔路径）',
   `has_stock` tinyint(4) NULL DEFAULT 0 COMMENT '是否有库存（0-否 1-是）',
+  `quantity`   decimal(10, 2)                                               NULL DEFAULT NULL COMMENT '数量',
   `status` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '状态',
   `remark` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '备注',
   `metadata` json NULL COMMENT '拓展元数据',
@@ -716,11 +1285,35 @@ CREATE TABLE `cy_purchase`  (
   UNIQUE INDEX `code`(`code`) USING BTREE,
   INDEX `idx_code`(`code`) USING BTREE,
   INDEX `idx_product`(`product_name`(32)) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '采购表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB
+  AUTO_INCREMENT = 7
+  CHARACTER SET = utf8mb4
+  COLLATE = utf8mb4_general_ci COMMENT = '采购表'
+  ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of cy_purchase
 -- ----------------------------
+INSERT INTO `cy_purchase`
+VALUES (1, '现货产品', '20250401223822A001', 12, '合抱梁', NULL, '2025-04-02', '2025-04-04', '2025-04-05', NULL, 0,
+        100.00, '', NULL, NULL, '0', 0, '2', 'admin', '2025-04-01 22:38:22', 'admin', '2025-04-01 22:39:32');
+INSERT INTO `cy_purchase`
+VALUES (2, '现货产品', '20250401223944A002', 12, '合抱梁', NULL, '2025-04-01', '2025-04-01', '2025-04-01', NULL, 0,
+        100.00, '制单中', NULL, NULL, '0', 0, '2', 'admin', '2025-04-01 22:39:45', 'admin', '2025-04-01 22:46:02');
+INSERT INTO `cy_purchase`
+VALUES (3, '现货产品', '20250401225106A001', 7, '横梁（合抱梁  方通梁  跨梁）', NULL, '2025-04-01', '2025-04-01',
+        '2025-04-01', NULL, 1, 100.00, '已撤销', NULL, NULL, '0', 2, '0', 'admin', '2025-04-01 22:51:07', 'admin',
+        '2025-04-01 22:51:07');
+INSERT INTO `cy_purchase`
+VALUES (4, '材料', '20250401225203A002', 2, '底脚', NULL, '2025-04-01', '2025-04-01', '2025-04-01', NULL, 1, 100.00,
+        '采购完成', NULL, NULL, '0', 4, '0', 'admin', '2025-04-01 22:52:03', 'admin', '2025-04-01 22:52:03');
+INSERT INTO `cy_purchase`
+VALUES (5, '现货产品', '20250401232941A002', 7, '横梁（合抱梁  方通梁  跨梁）', NULL, '2025-04-01', '2025-04-01',
+        '2025-04-01', NULL, 1, 100.00, '采购完成', NULL, NULL, '0', 3, '0', 'admin', '2025-04-01 23:29:42', 'admin',
+        '2025-04-01 23:29:42');
+INSERT INTO `cy_purchase`
+VALUES (6, '材料', '20250401233014A003', 3, '横拉支', NULL, '2025-04-01', '2025-04-01', '2025-04-01', NULL, 1, 100.00,
+        '采购完成', NULL, NULL, '0', 3, '0', 'admin', '2025-04-01 23:30:14', 'admin', '2025-04-01 23:30:14');
 
 -- ----------------------------
 -- Table structure for cy_shipping_management
@@ -907,11 +1500,41 @@ INSERT INTO `gen_table` VALUES (23, 'cy_production_order', '生产单主表', NU
 INSERT INTO `gen_table` VALUES (24, 'cy_production_process', '生产工序表', NULL, NULL, 'ProductionProcess', 'crud', 'element-ui', 'com.ruoyi.production', 'production', 'production_process', '生产工序', 'hongru.super@gmail.com', '0', '/', '{\"parentMenuId\":2020}', 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:59:46', NULL);
 INSERT INTO `gen_table` VALUES (25, 'cy_production_product', '生产单产品子表', NULL, NULL, 'ProductionProduct', 'crud', 'element-ui', 'com.ruoyi.production', 'production', 'production_product', '生产单产品', 'hongru.super@gmail.com', '0', '/', '{\"parentMenuId\":2020}', 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:00:40', NULL);
 INSERT INTO `gen_table` VALUES (26, 'cy_production_record', '生产记录表', NULL, NULL, 'ProductionRecord', 'crud', 'element-ui', 'com.ruoyi.production', 'production', 'production_record', '生产记录', 'hongru.super@gmail.com', '0', '/', '{\"parentMenuId\":2020}', 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:08', NULL);
-INSERT INTO `gen_table` VALUES (27, 'cy_purchase', '采购表', NULL, NULL, 'Purchase', 'crud', 'element-ui', 'com.ruoyi.order', 'order', 'purchase', '采购单', 'hongru.super@gmail.com', '0', '/', '{\"parentMenuId\":2001}', 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38', NULL);
+INSERT INTO `gen_table`
+VALUES (27, 'cy_purchase', '采购表', NULL, NULL, 'Purchase', 'crud', 'element-ui', 'com.ruoyi.order', 'order',
+        'purchase', '采购单', 'hongru.super@gmail.com', '0', '/', '{\"parentMenuId\":\"2001\"}', 'admin',
+        '2025-03-15 12:51:30', '', '2025-04-01 22:26:43', NULL);
 INSERT INTO `gen_table` VALUES (28, 'cy_shipping_management', '出货管理主表', 'cy_shipping_management_detail', 'management_id', 'ShippingManagement', 'sub', 'element-ui', 'com.ruoyi.shipping', 'shipping', 'shipping_management', '出货管理', 'hongru.super@gmail.com', '0', '/', '{\"parentMenuId\":\"2021\"}', 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:02:26', NULL);
 INSERT INTO `gen_table` VALUES (29, 'cy_shipping_management_detail', '出货管理子表', NULL, NULL, 'ShippingManagementDetail', 'crud', 'element-ui', 'com.ruoyi.shipping', 'shipping', 'shipping_management_detail', '出货管理明细', 'hongru.super@gmail.com', '0', '/', '{\"parentMenuId\":2021}', 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:02:54', NULL);
 INSERT INTO `gen_table` VALUES (30, 'cy_shipping_order', '出货单主表', 'cy_shipping_order_item', 'order_id', 'ShippingOrder', 'sub', 'element-ui', 'com.ruoyi.shipping', 'shipping', 'shipping_order', '出货单', 'hongru.super@gmail.com', '0', '/', '{\"parentMenuId\":\"2021\"}', 'admin', '2025-03-15 12:51:31', '', '2025-03-15 12:55:27', NULL);
 INSERT INTO `gen_table` VALUES (31, 'cy_shipping_order_item', '出货单子表', NULL, NULL, 'ShippingOrderItem', 'crud', 'element-ui', 'com.ruoyi.shipping', 'shipping', 'shipping_order_item', '出货单明细', 'hongru.super@gmail.com', '0', '/', '{\"parentMenuId\":\"2021\"}', 'admin', '2025-03-15 12:51:31', '', '2025-03-19 01:39:50', NULL);
+
+-- ----------------------------
+-- Table structure for gen_table_child
+-- ----------------------------
+DROP TABLE IF EXISTS `gen_table_child`;
+CREATE TABLE `gen_table_child`
+(
+    `id`                bigint(20)                                                    NOT NULL AUTO_INCREMENT COMMENT '编号',
+    `table_id`          bigint(20)                                                    NULL DEFAULT NULL COMMENT '主表编号',
+    `sub_table_name`    varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci  NULL DEFAULT NULL COMMENT '关联子表的表名',
+    `sub_table_fk_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci  NULL DEFAULT NULL COMMENT '子表关联的外键名',
+    `del_flag`          varchar(4) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci   NULL DEFAULT '0' COMMENT '删除标记',
+    `create_by`         varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci  NULL DEFAULT '' COMMENT '创建者',
+    `create_time`       datetime                                                      NULL DEFAULT NULL COMMENT '创建时间',
+    `update_by`         varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci  NULL DEFAULT '' COMMENT '更新者',
+    `update_time`       datetime                                                      NULL DEFAULT NULL COMMENT '更新时间',
+    `remark`            varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB
+  AUTO_INCREMENT = 21
+  CHARACTER SET = utf8mb4
+  COLLATE = utf8mb4_general_ci COMMENT = '代码生成业务表子表'
+  ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of gen_table_child
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for gen_table_column
@@ -941,7 +1564,11 @@ CREATE TABLE `gen_table_column`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (`column_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 643 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '代码生成业务表字段' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB
+  AUTO_INCREMENT = 655
+  CHARACTER SET = utf8mb4
+  COLLATE = utf8mb4_general_ci COMMENT = '代码生成业务表字段'
+  ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of gen_table_column
@@ -1196,21 +1823,48 @@ INSERT INTO `gen_table_column` VALUES (418, 21, 'create_by', '创建人', 'varch
 INSERT INTO `gen_table_column` VALUES (419, 21, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', NULL, NULL, NULL, NULL, 'BETWEEN', 'datetime', '', 14, 'admin', '2025-03-15 12:51:30', '', '2025-03-18 18:55:22');
 INSERT INTO `gen_table_column` VALUES (420, 21, 'update_by', '更新人', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 15, 'admin', '2025-03-15 12:51:30', '', '2025-03-18 18:55:22');
 INSERT INTO `gen_table_column` VALUES (421, 21, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', NULL, NULL, NULL, NULL, 'BETWEEN', 'datetime', '', 16, 'admin', '2025-03-15 12:51:30', '', '2025-03-18 18:55:22');
-INSERT INTO `gen_table_column` VALUES (422, 22, 'id', '主键编号', 'bigint(20) unsigned', 'Long', 'id', '1', '1', '0', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:58:52');
-INSERT INTO `gen_table_column` VALUES (423, 22, 'code', '材料单号', 'varchar(64)', 'String', 'code', '0', '0', '0', '1', NULL, '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:58:52');
-INSERT INTO `gen_table_column` VALUES (424, 22, 'product_name', '产品名称', 'varchar(256)', 'String', 'productName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:58:52');
-INSERT INTO `gen_table_column` VALUES (425, 22, 'product_params', '产品参数', 'varchar(2048)', 'String', 'productParams', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'textarea', '', 4, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:58:52');
-INSERT INTO `gen_table_column` VALUES (426, 22, 'quantity', '产品数量', 'int(11)', 'Long', 'quantity', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:58:52');
-INSERT INTO `gen_table_column` VALUES (427, 22, 'status', '单据状态', 'varchar(32)', 'String', 'status', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', '', 6, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:58:52');
-INSERT INTO `gen_table_column` VALUES (428, 22, 'remark', '备注说明', 'text', 'String', 'remark', '0', '0', '0', '1', '1', '1', NULL, 'EQ', 'editor', '', 7, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:58:52');
-INSERT INTO `gen_table_column` VALUES (429, 22, 'metadata', '扩展元数据', 'json', 'String', 'metadata', '0', '0', '0', '0', '0', NULL, NULL, 'EQ', 'textarea', '', 8, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:58:52');
-INSERT INTO `gen_table_column` VALUES (430, 22, 'tenant_id', '租户标识', 'varchar(64)', 'String', 'tenantId', '0', '0', '0', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 9, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:58:52');
-INSERT INTO `gen_table_column` VALUES (431, 22, 'version', '版本控制', 'bigint(20) unsigned', 'Long', 'version', '0', '0', '0', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 10, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:58:52');
-INSERT INTO `gen_table_column` VALUES (432, 22, 'del_flag', '删除标记', 'char(1)', 'String', 'delFlag', '0', '0', '1', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:58:52');
-INSERT INTO `gen_table_column` VALUES (433, 22, 'create_by', '创建人', 'varchar(64)', 'String', 'createBy', '0', '0', '0', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 12, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:58:52');
-INSERT INTO `gen_table_column` VALUES (434, 22, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', NULL, NULL, NULL, NULL, 'BETWEEN', 'datetime', '', 13, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:58:52');
-INSERT INTO `gen_table_column` VALUES (435, 22, 'update_by', '更新人', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 14, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:58:52');
-INSERT INTO `gen_table_column` VALUES (436, 22, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', NULL, NULL, NULL, NULL, 'BETWEEN', 'datetime', '', 15, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 12:58:52');
+INSERT INTO `gen_table_column`
+VALUES (422, 22, 'id', '主键编号', 'bigint(20) unsigned', 'Long', 'id', '1', '1', '0', NULL, NULL, NULL, NULL, 'EQ',
+        'input', '', 1, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (423, 22, 'code', '材料编号', 'varchar(64)', 'String', 'code', '0', '0', '0', '1', NULL, '1', '1', 'EQ', 'input',
+        '', 2, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (424, 22, 'product_name', '材料名称', 'varchar(256)', 'String', 'productName', '0', '0', '0', '1', '1', '1', '1',
+        'LIKE', 'input', '', 3, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (426, 22, 'quantity', '材料数量', 'int(11)', 'Long', 'quantity', '0', '0', '0', '1', '1', '1', '1', 'EQ',
+        'input', '', 12, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (427, 22, 'status', '单据状态', 'varchar(32)', 'String', 'status', '0', '0', '0', '1', '1', '1', '1', 'EQ',
+        'radio', '', 14, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (428, 22, 'remark', '备注说明', 'text', 'String', 'remark', '0', '0', '0', '1', '1', '1', NULL, 'EQ', 'editor',
+        '', 15, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (429, 22, 'metadata', '扩展元数据', 'json', 'String', 'metadata', '0', '0', '0', '1', '1', NULL, NULL, 'EQ',
+        'textarea', '', 16, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (430, 22, 'tenant_id', '租户标识', 'varchar(64)', 'String', 'tenantId', '0', '0', '0', NULL, NULL, NULL, NULL,
+        'EQ', 'input', '', 17, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (431, 22, 'version', '版本控制', 'bigint(20) unsigned', 'Long', 'version', '0', '0', '0', NULL, NULL, NULL, NULL,
+        'EQ', 'input', '', 18, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (432, 22, 'del_flag', '删除标记', 'char(1)', 'String', 'delFlag', '0', '0', '1', NULL, NULL, NULL, NULL, 'EQ',
+        'input', '', 19, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (433, 22, 'create_by', '创建人', 'varchar(64)', 'String', 'createBy', '0', '0', '0', NULL, NULL, NULL, NULL,
+        'EQ', 'input', '', 20, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (434, 22, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', NULL, NULL, NULL, NULL,
+        'BETWEEN', 'datetime', '', 21, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (435, 22, 'update_by', '更新人', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', NULL, NULL, NULL, NULL,
+        'EQ', 'input', '', 22, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (436, 22, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', NULL, NULL, NULL, NULL,
+        'BETWEEN', 'datetime', '', 23, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 20:09:23');
 INSERT INTO `gen_table_column` VALUES (437, 23, 'id', '编号', 'bigint(20) unsigned', 'Long', 'id', '1', '1', '0', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:00:10');
 INSERT INTO `gen_table_column` VALUES (438, 23, 'code', '单号', 'varchar(64)', 'String', 'code', '0', '0', '0', '1', NULL, '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:00:10');
 INSERT INTO `gen_table_column` VALUES (439, 23, 'status', '状态', 'varchar(32)', 'String', 'status', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', '', 3, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:00:10');
@@ -1323,26 +1977,63 @@ INSERT INTO `gen_table_column` VALUES (545, 26, 'create_by', '创建人', 'varch
 INSERT INTO `gen_table_column` VALUES (546, 26, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', NULL, NULL, NULL, NULL, 'BETWEEN', 'datetime', '', 42, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:08');
 INSERT INTO `gen_table_column` VALUES (547, 26, 'update_by', '更新人', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 43, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:08');
 INSERT INTO `gen_table_column` VALUES (548, 26, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', NULL, NULL, NULL, NULL, 'BETWEEN', 'datetime', '', 44, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:08');
-INSERT INTO `gen_table_column` VALUES (549, 27, 'id', '编号', 'bigint(20) unsigned', 'Long', 'id', '1', '1', '0', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (550, 27, 'code', '采购单号', 'varchar(64)', 'String', 'code', '0', '0', '0', '1', NULL, '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (551, 27, 'product_name', '产品名称', 'varchar(256)', 'String', 'productName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (552, 27, 'purchase_documents', '采购单据（逗号分隔路径）', 'text', 'String', 'purchaseDocuments', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'textarea', '', 4, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (553, 27, 'purchase_date', '采购日期', 'date', 'Date', 'purchaseDate', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 5, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (554, 27, 'product_params', '产品参数', 'varchar(2048)', 'String', 'productParams', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'textarea', '', 6, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (555, 27, 'expected_arrival', '预计来料日期', 'date', 'Date', 'expectedArrival', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 7, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (556, 27, 'actual_arrival', '来料日期', 'date', 'Date', 'actualArrival', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 8, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (557, 27, 'delivery_documents', '送货单据（逗号分隔路径）', 'text', 'String', 'deliveryDocuments', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'textarea', '', 9, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (558, 27, 'has_stock', '是否有库存（0-否 1-是）', 'tinyint(4)', 'Integer', 'hasStock', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (559, 27, 'status', '状态', 'varchar(32)', 'String', 'status', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', '', 11, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (560, 27, 'remark', '备注', 'text', 'String', 'remark', '0', '0', '0', '1', '1', '1', NULL, 'EQ', 'editor', '', 12, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (561, 27, 'metadata', '拓展元数据', 'json', 'String', 'metadata', '0', '0', '0', '0', '0', NULL, NULL, 'EQ', 'textarea', '', 13, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (562, 27, 'tenant_id', '租户ID', 'varchar(64)', 'String', 'tenantId', '0', '0', '0', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 14, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (563, 27, 'version', '版本号', 'bigint(20) unsigned', 'Long', 'version', '0', '0', '0', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 15, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (564, 27, 'del_flag', '删除标记', 'char(1)', 'String', 'delFlag', '0', '0', '1', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 16, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (565, 27, 'create_by', '创建人', 'varchar(64)', 'String', 'createBy', '0', '0', '0', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 17, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (566, 27, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', NULL, NULL, NULL, NULL, 'BETWEEN', 'datetime', '', 18, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (567, 27, 'update_by', '更新人', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 19, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
-INSERT INTO `gen_table_column` VALUES (568, 27, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', NULL, NULL, NULL, NULL, 'BETWEEN', 'datetime', '', 20, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:01:38');
+INSERT INTO `gen_table_column`
+VALUES (549, 27, 'id', '编号', 'bigint(20) unsigned', 'Long', 'id', '1', '1', '0', NULL, NULL, NULL, NULL, 'EQ',
+        'input', '', 1, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (550, 27, 'code', '采购单号', 'varchar(64)', 'String', 'code', '0', '0', '0', '1', NULL, '1', '1', 'LIKE',
+        'input', '', 3, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (551, 27, 'product_name', '产品名称', 'varchar(256)', 'String', 'productName', '0', '0', '0', '1', '1', '1', '1',
+        'LIKE', 'input', '', 5, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (552, 27, 'purchase_documents', '采购单据（逗号分隔路径）', 'text', 'String', 'purchaseDocuments', '0', '0', '0',
+        '1', '1', '1', '1', 'EQ', 'fileUpload', '', 6, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (553, 27, 'purchase_date', '采购日期', 'date', 'Date', 'purchaseDate', '0', '0', '0', '1', '1', '1', '1',
+        'BETWEEN', 'datetime', '', 7, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (555, 27, 'expected_arrival', '预计来料日期', 'date', 'Date', 'expectedArrival', '0', '0', '0', '1', '1', '1',
+        '1', 'BETWEEN', 'datetime', '', 8, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (556, 27, 'actual_arrival', '来料日期', 'date', 'Date', 'actualArrival', '0', '0', '0', '1', '1', '1', '1',
+        'BETWEEN', 'datetime', '', 9, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (557, 27, 'delivery_documents', '送货单据（逗号分隔路径）', 'text', 'String', 'deliveryDocuments', '0', '0', '0',
+        '1', '1', '1', '1', 'EQ', 'fileUpload', '', 10, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (558, 27, 'has_stock', '是否有库存（0-否 1-是）', 'tinyint(4)', 'Integer', 'hasStock', '0', '0', '0', '1', '1',
+        '1', '1', 'EQ', 'input', 'sys_yes_no', 11, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (559, 27, 'status', '状态', 'varchar(32)', 'String', 'status', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'select',
+        'cy_purchase_status', 13, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (560, 27, 'remark', '备注', 'text', 'String', 'remark', '0', '0', '0', '1', '1', '1', NULL, 'EQ', 'editor', '',
+        14, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (561, 27, 'metadata', '拓展元数据', 'json', 'String', 'metadata', '0', '0', '0', '1', '1', NULL, NULL, 'EQ',
+        'textarea', '', 15, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (562, 27, 'tenant_id', '租户ID', 'varchar(64)', 'String', 'tenantId', '0', '0', '0', NULL, NULL, NULL, NULL,
+        'EQ', 'input', '', 16, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (563, 27, 'version', '版本号', 'bigint(20) unsigned', 'Long', 'version', '0', '0', '0', NULL, NULL, NULL, NULL,
+        'EQ', 'input', '', 17, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (564, 27, 'del_flag', '删除标记', 'char(1)', 'String', 'delFlag', '0', '0', '1', NULL, NULL, NULL, NULL, 'EQ',
+        'input', '', 18, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (565, 27, 'create_by', '创建人', 'varchar(64)', 'String', 'createBy', '0', '0', '0', NULL, NULL, NULL, NULL,
+        'EQ', 'input', '', 19, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (566, 27, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', NULL, NULL, NULL, NULL,
+        'BETWEEN', 'datetime', '', 20, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (567, 27, 'update_by', '更新人', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', NULL, NULL, NULL, NULL,
+        'EQ', 'input', '', 21, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (568, 27, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', NULL, NULL, NULL, NULL,
+        'BETWEEN', 'datetime', '', 22, 'admin', '2025-03-15 12:51:30', '', '2025-04-01 22:33:52');
 INSERT INTO `gen_table_column` VALUES (569, 28, 'id', '编号', 'bigint(20) unsigned', 'Long', 'id', '1', '1', '0', NULL, NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:02:26');
 INSERT INTO `gen_table_column` VALUES (570, 28, 'code', '管理单号', 'varchar(64)', 'String', 'code', '0', '0', '0', '1', NULL, '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:02:26');
 INSERT INTO `gen_table_column` VALUES (571, 28, 'receiver', '接单人', 'varchar(64)', 'String', 'receiver', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-03-15 12:51:30', '', '2025-03-15 13:02:26');
@@ -1417,6 +2108,42 @@ INSERT INTO `gen_table_column` VALUES (639, 21, 'spec_name', '规格名称', 'va
 INSERT INTO `gen_table_column` VALUES (640, 31, 'spec_name', '规格名称', 'varchar(255)', 'String', 'specName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 4, '', '2025-03-19 01:39:46', '', '2025-03-19 01:39:50');
 INSERT INTO `gen_table_column` VALUES (641, 20, 'spec_name', '规格名称', 'varchar(255)', 'String', 'specName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 4, '', '2025-03-19 02:23:02', '', '2025-03-19 03:12:44');
 INSERT INTO `gen_table_column` VALUES (642, 20, 'product_params', '产品参数', 'json', 'String', 'productParams', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'textarea', '', 5, '', '2025-03-19 02:23:02', '', '2025-03-19 03:12:44');
+INSERT INTO `gen_table_column`
+VALUES (643, 22, 'length', '长度', 'decimal(10,2)', 'BigDecimal', 'length', '0', '0', '0', '1', '1', '1', '1', 'EQ',
+        'input', '', 4, '', '2025-04-01 20:07:40', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (644, 22, 'width', '宽度', 'decimal(10,2)', 'BigDecimal', 'width', '0', '0', '0', '1', '1', '1', '1', 'EQ',
+        'input', '', 5, '', '2025-04-01 20:07:40', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (645, 22, 'height', '高度', 'decimal(10,2)', 'BigDecimal', 'height', '0', '0', '0', '1', '1', '1', '1', 'EQ',
+        'input', '', 6, '', '2025-04-01 20:07:40', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (646, 22, 'expand_surface_front', '展开正面', 'decimal(10,2)', 'BigDecimal', 'expandSurfaceFront', '0', '0', '0',
+        '1', '1', '1', '1', 'EQ', 'input', '', 7, '', '2025-04-01 20:07:40', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (647, 22, 'expand_surface_reverse', '展开反面', 'decimal(10,2)', 'BigDecimal', 'expandSurfaceReverse', '0', '0',
+        '0', '1', '1', '1', '1', 'EQ', 'input', '', 8, '', '2025-04-01 20:07:40', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (648, 22, 'thickness', '厚度', 'decimal(10,2)', 'BigDecimal', 'thickness', '0', '0', '0', '1', '1', '1', '1',
+        'EQ', 'input', '', 9, '', '2025-04-01 20:07:40', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (649, 22, 'weight', '重量', 'decimal(10,2)', 'BigDecimal', 'weight', '0', '0', '0', '1', '1', '1', '1', 'EQ',
+        'input', '', 10, '', '2025-04-01 20:07:40', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (650, 22, 'spray_surface', '喷涂面', 'decimal(10,2)', 'BigDecimal', 'spraySurface', '0', '0', '0', '1', '1', '1',
+        '1', 'EQ', 'input', '', 11, '', '2025-04-01 20:07:40', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (651, 22, 'summary', '合计', 'decimal(10,2)', 'BigDecimal', 'summary', '0', '0', '0', '1', '1', '1', '1', 'EQ',
+        'input', '', 13, '', '2025-04-01 20:07:40', '', '2025-04-01 20:09:22');
+INSERT INTO `gen_table_column`
+VALUES (652, 27, 'type', '类型', 'varchar(32)', 'String', 'type', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'select',
+        'cy_purchase_type', 2, '', '2025-04-01 21:41:26', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (653, 27, 'product_id', '产品编号', 'bigint(20)', 'Long', 'productId', '0', '0', '1', '1', '1', '1', '1', 'EQ',
+        'input', '', 4, '', '2025-04-01 22:25:29', '', '2025-04-01 22:33:52');
+INSERT INTO `gen_table_column`
+VALUES (654, 27, 'quantity', '数量', 'decimal(10,2)', 'BigDecimal', 'quantity', '0', '0', '0', '1', '1', '1', '1', 'EQ',
+        'input', '', 12, '', '2025-04-01 22:32:48', '', '2025-04-01 22:33:52');
 
 -- ----------------------------
 -- Table structure for qrtz_blob_triggers
@@ -1719,7 +2446,11 @@ CREATE TABLE `sys_dict_data`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`dict_code`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 45 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '字典数据表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB
+  AUTO_INCREMENT = 54
+  CHARACTER SET = utf8mb4
+  COLLATE = utf8mb4_general_ci COMMENT = '字典数据表'
+  ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_dict_data
@@ -1768,6 +2499,32 @@ INSERT INTO `sys_dict_data` VALUES (41, 7, '已取消', '已取消', 'cy_order_s
 INSERT INTO `sys_dict_data` VALUES (42, 0, '重型货架', '重型货架', 'cy_shelves_type', NULL, 'default', 'N', '0', 'admin', '2025-03-18 05:51:24', '', NULL, NULL);
 INSERT INTO `sys_dict_data` VALUES (43, 0, '中型货架', '中型货架', 'cy_shelves_type', NULL, 'default', 'N', '0', 'admin', '2025-03-18 05:51:33', '', NULL, NULL);
 INSERT INTO `sys_dict_data` VALUES (44, 0, '小型货架', '小型货架', 'cy_shelves_type', NULL, 'default', 'N', '0', 'admin', '2025-03-18 05:51:43', '', NULL, NULL);
+INSERT INTO `sys_dict_data`
+VALUES (45, 0, '现货产品', '现货产品', 'cy_purchase_type', NULL, 'primary', 'N', '0', 'admin', '2025-04-01 22:09:43',
+        '', NULL, NULL);
+INSERT INTO `sys_dict_data`
+VALUES (46, 0, '材料', '材料', 'cy_purchase_type', NULL, 'success', 'N', '0', 'admin', '2025-04-01 22:09:52', '', NULL,
+        NULL);
+INSERT INTO `sys_dict_data`
+VALUES (47, 0, '制单中', '制单中', 'cy_purchase_status', NULL, 'info', 'N', '0', 'admin', '2025-04-01 22:10:06',
+        'admin', '2025-04-01 22:10:12', NULL);
+INSERT INTO `sys_dict_data`
+VALUES (48, 0, '待审核', '待审核', 'cy_purchase_status', NULL, 'warning', 'N', '0', 'admin', '2025-04-01 22:10:29',
+        'admin', '2025-04-01 22:11:03', NULL);
+INSERT INTO `sys_dict_data`
+VALUES (49, 0, '采购中', '采购中', 'cy_purchase_status', NULL, 'primary', 'N', '0', 'admin', '2025-04-01 22:11:26',
+        'admin', '2025-04-01 22:12:01', NULL);
+INSERT INTO `sys_dict_data`
+VALUES (50, 0, '采购完成', '采购完成', 'cy_purchase_status', NULL, 'success', 'N', '0', 'admin', '2025-04-01 22:11:38',
+        '', NULL, NULL);
+INSERT INTO `sys_dict_data`
+VALUES (51, 0, '已撤销', '已撤销', 'cy_purchase_status', NULL, 'danger', 'N', '0', 'admin', '2025-04-01 22:11:55', '',
+        NULL, NULL);
+INSERT INTO `sys_dict_data`
+VALUES (52, 0, '是', '1', 'sys_yes_no_01', NULL, 'success', 'N', '0', 'admin', '2025-04-01 23:01:58', 'admin',
+        '2025-04-01 23:02:02', NULL);
+INSERT INTO `sys_dict_data`
+VALUES (53, 0, '否', '0', 'sys_yes_no_01', NULL, 'danger', 'N', '0', 'admin', '2025-04-01 23:02:11', '', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_dict_type
@@ -1785,7 +2542,11 @@ CREATE TABLE `sys_dict_type`  (
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`dict_id`) USING BTREE,
   UNIQUE INDEX `dict_type`(`dict_type`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '字典类型表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB
+  AUTO_INCREMENT = 18
+  CHARACTER SET = utf8mb4
+  COLLATE = utf8mb4_general_ci COMMENT = '字典类型表'
+  ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_dict_type
@@ -1804,6 +2565,12 @@ INSERT INTO `sys_dict_type` VALUES (11, '订单类型', 'cy_order_type', '0', 'a
 INSERT INTO `sys_dict_type` VALUES (12, '订单出货方式', 'cy_order_delivery_method', '0', 'admin', '2025-03-18 05:43:07', '', NULL, NULL);
 INSERT INTO `sys_dict_type` VALUES (13, '订单状态', 'cy_order_staus', '0', 'admin', '2025-03-18 05:46:29', '', NULL, NULL);
 INSERT INTO `sys_dict_type` VALUES (14, '货架类型', 'cy_shelves_type', '0', 'admin', '2025-03-18 05:51:11', '', NULL, NULL);
+INSERT INTO `sys_dict_type`
+VALUES (15, '采购单类型', 'cy_purchase_type', '0', 'admin', '2025-04-01 22:07:19', '', NULL, NULL);
+INSERT INTO `sys_dict_type`
+VALUES (16, '采购单状态', 'cy_purchase_status', '0', 'admin', '2025-04-01 22:09:24', '', NULL, NULL);
+INSERT INTO `sys_dict_type`
+VALUES (17, '01是否', 'sys_yes_no_01', '0', 'admin', '2025-04-01 23:01:47', '', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_job
@@ -1870,7 +2637,11 @@ CREATE TABLE `sys_logininfor`  (
   PRIMARY KEY (`info_id`) USING BTREE,
   INDEX `idx_sys_logininfor_s`(`status`) USING BTREE,
   INDEX `idx_sys_logininfor_lt`(`login_time`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 104 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '系统访问记录' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB
+  AUTO_INCREMENT = 110
+  CHARACTER SET = utf8mb4
+  COLLATE = utf8mb4_general_ci COMMENT = '系统访问记录'
+  ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_logininfor
@@ -1879,6 +2650,18 @@ INSERT INTO `sys_logininfor` VALUES (100, 'admin', '127.0.0.1', '内网IP', 'Chr
 INSERT INTO `sys_logininfor` VALUES (101, 'admin', '127.0.0.1', '内网IP', 'Chrome 13', 'Windows 10', '1', '验证码已失效', '2025-03-14 17:28:45');
 INSERT INTO `sys_logininfor` VALUES (102, 'admin', '127.0.0.1', '内网IP', 'Chrome 13', 'Windows 10', '1', '验证码已失效', '2025-03-14 17:28:47');
 INSERT INTO `sys_logininfor` VALUES (103, 'admin', '127.0.0.1', '内网IP', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-03-14 17:29:40');
+INSERT INTO `sys_logininfor`
+VALUES (104, 'admin', '127.0.0.1', '内网IP', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-03-19 21:29:47');
+INSERT INTO `sys_logininfor`
+VALUES (105, 'admin', '127.0.0.1', '内网IP', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-03-20 00:08:18');
+INSERT INTO `sys_logininfor`
+VALUES (106, 'admin', '127.0.0.1', '内网IP', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-03-20 00:11:00');
+INSERT INTO `sys_logininfor`
+VALUES (107, 'admin', '127.0.0.1', '内网IP', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-04-01 19:42:00');
+INSERT INTO `sys_logininfor`
+VALUES (108, 'admin', '127.0.0.1', '内网IP', 'Chrome 13', 'Windows 10', '0', '退出成功', '2025-04-01 19:42:06');
+INSERT INTO `sys_logininfor`
+VALUES (109, 'admin', '127.0.0.1', '内网IP', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-04-01 19:43:17');
 
 -- ----------------------------
 -- Table structure for sys_menu
@@ -1906,7 +2689,11 @@ CREATE TABLE `sys_menu`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '备注',
   PRIMARY KEY (`menu_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2114 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '菜单权限表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB
+  AUTO_INCREMENT = 2115
+  CHARACTER SET = utf8mb4
+  COLLATE = utf8mb4_general_ci COMMENT = '菜单权限表'
+  ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_menu
@@ -2086,6 +2873,9 @@ INSERT INTO `sys_menu` VALUES (2110, '出货单新增', 2108, 2, '#', '', NULL, 
 INSERT INTO `sys_menu` VALUES (2111, '出货单修改', 2108, 3, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'shipping:shipping_order:edit', '#', 'admin', '2025-03-15 13:06:20', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2112, '出货单删除', 2108, 4, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'shipping:shipping_order:remove', '#', 'admin', '2025-03-15 13:06:20', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2113, '出货单导出', 2108, 5, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'shipping:shipping_order:export', '#', 'admin', '2025-03-15 13:06:20', '', NULL, '');
+INSERT INTO `sys_menu`
+VALUES (2114, '采购审核', 2084, 0, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'order:purchase:approval', '#', 'admin',
+        '2025-04-01 23:17:23', '', NULL, '');
 
 -- ----------------------------
 -- Table structure for sys_notice
@@ -2137,7 +2927,11 @@ CREATE TABLE `sys_oper_log`  (
   INDEX `idx_sys_oper_log_bt`(`business_type`) USING BTREE,
   INDEX `idx_sys_oper_log_s`(`status`) USING BTREE,
   INDEX `idx_sys_oper_log_ot`(`oper_time`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 521 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '操作日志记录' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB
+  AUTO_INCREMENT = 582
+  CHARACTER SET = utf8mb4
+  COLLATE = utf8mb4_general_ci COMMENT = '操作日志记录'
+  ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_oper_log
@@ -2563,6 +3357,297 @@ INSERT INTO `sys_oper_log` VALUES (517, '根据出货单创建送货单', 1, 'co
 INSERT INTO `sys_oper_log` VALUES (518, '根据出货单创建送货单', 1, 'com.ruoyi.shipping.controller.DeliveryOrderController.createFromShippingOrder()', 'POST', 1, 'admin', '研发部门', '/shipping/delivery_order/createFromShippingOrder/36', '127.0.0.1', '内网IP', '36', NULL, 1, '库存不足，无法创建送货单：\n产品[横梁（合抱梁  方通梁  跨梁）]规格[方通梁]库存不足，需要: 1，实际库存: 0。\n产品[横梁（合抱梁  方通梁  跨梁）]规格[合抱梁]库存不足，需要: 24，实际库存: 0。\n', '2025-03-19 03:18:27', 25);
 INSERT INTO `sys_oper_log` VALUES (519, '根据出货单创建送货单', 1, 'com.ruoyi.shipping.controller.DeliveryOrderController.createFromShippingOrder()', 'POST', 1, 'admin', '研发部门', '/shipping/delivery_order/createFromShippingOrder/36', '127.0.0.1', '内网IP', '36', NULL, 1, '库存不足，无法创建送货单：\n产品[横梁（合抱梁  方通梁  跨梁）]规格[方通梁]库存不足，需要: 1，实际库存: 0。\n产品[横梁（合抱梁  方通梁  跨梁）]规格[合抱梁]库存不足，需要: 24，实际库存: 0。\n', '2025-03-19 03:18:49', 17);
 INSERT INTO `sys_oper_log` VALUES (520, '根据出货单创建送货单', 1, 'com.ruoyi.shipping.controller.DeliveryOrderController.createFromShippingOrder()', 'POST', 1, 'admin', '研发部门', '/shipping/delivery_order/createFromShippingOrder/36', '127.0.0.1', '内网IP', '36', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-19 03:21:00', 2267);
+INSERT INTO `sys_oper_log`
+VALUES (521, '订单管理', 2, 'com.ruoyi.order.controller.OrderController.edit()', 'PUT', 1, 'admin', '研发部门',
+        '/order/order', '127.0.0.1', '内网IP',
+        '{\"address\":\"广东省深圳市\",\"businessId\":1,\"businessName\":\"管理员\",\"code\":\"20250318065527A001\",\"createBy\":\"admin\",\"createTime\":\"2025-03-18 06:55:27\",\"customerId\":1,\"customerName\":\"彭鸿儒\",\"delFlag\":\"0\",\"deliveryDate\":\"2025-03-19\",\"deliveryMethod\":\"装柜\",\"extraFee\":60.0,\"id\":7,\"installDate\":\"2025-03-20\",\"installFee\":20.0,\"metadata\":\"{\\\"deliveryOrderId\\\": 25, \\\"shippingOrderId\\\": 36, \\\"deliveryOrderCode\\\": \\\"20250319032100A001\\\", \\\"shippingOrderCode\\\": \\\"20250319022110A001\\\"}\",\"orderDate\":\"2025-03-18\",\"orderPeople\":\"李火旺\",\"orderProductList\":[{\"count\":1.0,\"createBy\":\"admin\",\"createTime\":\"2025-03-18 06:55:27\",\"metadata\":\"{\\\"specModal\\\": {\\\"price\\\": \\\"产品单价\\\", \\\"params\\\": [{\\\"name\\\": \\\"横梁长度\\\", \\\"unit\\\": \\\"mm\\\"}, {\\\"name\\\": \\\"横梁高度\\\", \\\"unit\\\": \\\"mm\\\"}, {\\\"name\\\": \\\"材料厚度\\\", \\\"unit\\\": \\\"mm\\\"}, {\\\"name\\\": \\\"价位\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"3齿梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"3齿梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"3齿梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"4齿梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"4齿梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"4齿梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"5齿梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"5齿梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"5齿梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"跨梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"跨梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"跨梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"产品重量\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"产品体积\\\", \\\"unit\\\": \\\"m³\\\"}, {\\\"name\\\": \\\"产品单价\\\", \\\"unit\\\": \\\"元\\\"}], \\\"volume\\\": \\\"产品体积\\\", \\\"weight\\\": \\\"产品重量\\\"}, \\\"operationFormula\\\": [{\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"3齿梁价格计算公式\\\", \\\"formal\\\": \\\"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+7\\\", \\\"result\\\": \\\"3齿梁价格\\\", \\\"isValidated\\\": true}, {\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"3齿梁单重计算公式\\\", \\\"formal\\\": \\\"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.15\\\", \\\"result\\\": \\\"3齿梁单重\\\", \\\"isValidated\\\": true}, {\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"4齿梁价格计算公式\\\", \\\"formal\\\": \\\"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+10\\\", \\\"result\\\": \\\"4齿梁价格\\\", \\\"isValidated\\\": true}, {\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"4齿梁单重计算公式\\\", \\\"formal\\\": \\\"',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-19 16:10:11', 41);
+INSERT INTO `sys_oper_log`
+VALUES (522, '订单管理', 2, 'com.ruoyi.order.controller.OrderController.edit()', 'PUT', 1, 'admin', '研发部门',
+        '/order/order', '127.0.0.1', '内网IP',
+        '{\"address\":\"广东省深圳市\",\"businessId\":1,\"businessName\":\"管理员\",\"code\":\"20250318065527A001\",\"createBy\":\"admin\",\"createTime\":\"2025-03-18 06:55:27\",\"customerId\":1,\"customerName\":\"彭鸿儒\",\"delFlag\":\"0\",\"deliveryDate\":\"2025-03-19\",\"deliveryMethod\":\"装柜\",\"extraFee\":60.0,\"id\":7,\"installDate\":\"2025-03-20\",\"installFee\":20.0,\"metadata\":\"{\\\"deliveryOrderId\\\": 25, \\\"shippingOrderId\\\": 36, \\\"deliveryOrderCode\\\": \\\"20250319032100A001\\\", \\\"shippingOrderCode\\\": \\\"20250319022110A001\\\"}\",\"orderDate\":\"2025-03-18\",\"orderPeople\":\"李火旺\",\"orderProductList\":[{\"count\":1.0,\"createBy\":\"admin\",\"createTime\":\"2025-03-18 06:55:27\",\"metadata\":\"{\\\"specModal\\\": {\\\"price\\\": \\\"产品单价\\\", \\\"params\\\": [{\\\"name\\\": \\\"横梁长度\\\", \\\"unit\\\": \\\"mm\\\"}, {\\\"name\\\": \\\"横梁高度\\\", \\\"unit\\\": \\\"mm\\\"}, {\\\"name\\\": \\\"材料厚度\\\", \\\"unit\\\": \\\"mm\\\"}, {\\\"name\\\": \\\"价位\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"3齿梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"3齿梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"3齿梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"4齿梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"4齿梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"4齿梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"5齿梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"5齿梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"5齿梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"跨梁价格\\\", \\\"unit\\\": \\\"元\\\"}, {\\\"name\\\": \\\"跨梁单重\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"跨梁数量\\\", \\\"unit\\\": \\\"根\\\"}, {\\\"name\\\": \\\"产品重量\\\", \\\"unit\\\": \\\"kg\\\"}, {\\\"name\\\": \\\"产品体积\\\", \\\"unit\\\": \\\"m³\\\"}, {\\\"name\\\": \\\"产品单价\\\", \\\"unit\\\": \\\"元\\\"}], \\\"volume\\\": \\\"产品体积\\\", \\\"weight\\\": \\\"产品重量\\\"}, \\\"operationFormula\\\": [{\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"3齿梁价格计算公式\\\", \\\"formal\\\": \\\"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+7\\\", \\\"result\\\": \\\"3齿梁价格\\\", \\\"isValidated\\\": true}, {\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"3齿梁单重计算公式\\\", \\\"formal\\\": \\\"横梁长度/1000*(横梁高度+95)*2*材料厚度/1000*7.85+1.15\\\", \\\"result\\\": \\\"3齿梁单重\\\", \\\"isValidated\\\": true}, {\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"4齿梁价格计算公式\\\", \\\"formal\\\": \\\"(横梁长度/1000*(横梁高度+95)/1000*2*材料厚度/1000*7.85)*价位+10\\\", \\\"result\\\": \\\"4齿梁价格\\\", \\\"isValidated\\\": true}, {\\\"desc\\\": \\\"\\\", \\\"name\\\": \\\"4齿梁单重计算公式\\\", \\\"formal\\\": \\\"',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-19 16:10:33', 11);
+INSERT INTO `sys_oper_log`
+VALUES (523, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门',
+        '/tool/gen/synchDb/cy_material_list', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0,
+        NULL, '2025-04-01 19:50:47', 62);
+INSERT INTO `sys_oper_log`
+VALUES (524, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门',
+        '/tool/gen/synchDb/cy_material_list', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0,
+        NULL, '2025-04-01 19:50:57', 32);
+INSERT INTO `sys_oper_log`
+VALUES (525, '材料清单', 1, 'com.ruoyi.stock.controller.MaterialListController.add()', 'POST', 1, 'admin', '研发部门',
+        '/stock/material_list', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"createTime\":\"2025-04-01 20:00:48\",\"id\":1,\"params\":{},\"productName\":\"立柱\",\"quantity\":36,\"tenantId\":\"0\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 20:00:48\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 20:00:48', 75);
+INSERT INTO `sys_oper_log`
+VALUES (526, '材料清单 - (逻辑删除)', 3, 'com.ruoyi.stock.controller.MaterialListController.remove()', 'DELETE', 1,
+        'admin', '研发部门', '/stock/material_list/1', '127.0.0.1', '内网IP', '{}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 20:02:05', 20);
+INSERT INTO `sys_oper_log`
+VALUES (527, '材料清单', 1, 'com.ruoyi.stock.controller.MaterialListController.add()', 'POST', 1, 'admin', '研发部门',
+        '/stock/material_list', '127.0.0.1', '内网IP',
+        '{\"code\":\"20250401200214A001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 20:02:14\",\"id\":2,\"params\":{},\"productName\":\"立柱\",\"quantity\":36,\"tenantId\":\"0\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 20:02:14\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 20:02:14', 14);
+INSERT INTO `sys_oper_log`
+VALUES (528, '材料清单 - (逻辑删除)', 3, 'com.ruoyi.stock.controller.MaterialListController.remove()', 'DELETE', 1,
+        'admin', '研发部门', '/stock/material_list/2', '127.0.0.1', '内网IP', '{}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 20:03:07', 3);
+INSERT INTO `sys_oper_log`
+VALUES (529, '材料清单', 1, 'com.ruoyi.stock.controller.MaterialListController.add()', 'POST', 1, 'admin', '研发部门',
+        '/stock/material_list', '127.0.0.1', '内网IP',
+        '{\"code\":\"20250401200315A002\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 20:03:15\",\"id\":3,\"params\":{},\"productName\":\"立柱\",\"quantity\":36,\"tenantId\":\"0\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 20:03:15\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 20:03:15', 4);
+INSERT INTO `sys_oper_log`
+VALUES (530, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门',
+        '/tool/gen/synchDb/cy_material_list', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0,
+        NULL, '2025-04-01 20:07:40', 72);
+INSERT INTO `sys_oper_log`
+VALUES (531, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门',
+        '/tool/gen/synchDb/cy_material_list', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0,
+        NULL, '2025-04-01 20:09:23', 38);
+INSERT INTO `sys_oper_log`
+VALUES (532, '材料清单', 1, 'com.ruoyi.stock.controller.MaterialListController.add()', 'POST', 1, 'admin', '研发部门',
+        '/stock/material_list', '127.0.0.1', '内网IP',
+        '{\"code\":\"20250401201242A001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 20:12:42\",\"expandSurfaceFront\":245,\"height\":70,\"id\":1,\"length\":2550,\"params\":{},\"productName\":\"立柱\",\"quantity\":36,\"spraySurface\":44.982,\"tenantId\":\"0\",\"thickness\":1.5,\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 20:12:42\",\"weight\":264.8315,\"width\":90}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 20:12:42', 94);
+INSERT INTO `sys_oper_log`
+VALUES (533, '材料清单', 2, 'com.ruoyi.stock.controller.MaterialListController.edit()', 'PUT', 1, 'admin', '研发部门',
+        '/stock/material_list', '127.0.0.1', '内网IP',
+        '{\"code\":\"20250401201242A001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 20:12:43\",\"delFlag\":\"0\",\"expandSurfaceFront\":245,\"height\":70,\"id\":1,\"length\":2550,\"params\":{},\"productName\":\"立柱\",\"quantity\":36,\"spraySurface\":44.98,\"status\":\"\",\"summary\":91.80,\"tenantId\":\"0\",\"thickness\":1.5,\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 20:25:50\",\"version\":1,\"weight\":264.83,\"width\":90}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 20:25:50', 22);
+INSERT INTO `sys_oper_log`
+VALUES (534, '材料清单', 2, 'com.ruoyi.stock.controller.MaterialListController.edit()', 'PUT', 1, 'admin', '研发部门',
+        '/stock/material_list', '127.0.0.1', '内网IP',
+        '{\"code\":\"20250401201242A001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 20:12:43\",\"delFlag\":\"0\",\"expandSurfaceFront\":245,\"height\":70,\"id\":1,\"length\":2550,\"metadata\":\"{\\\"summaryFormula\\\":\\\"length * quantity / 1000\\\"}\",\"params\":{},\"productName\":\"立柱\",\"quantity\":36,\"spraySurface\":44.98,\"status\":\"\",\"summary\":91.80,\"tenantId\":\"0\",\"thickness\":1.5,\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 20:35:08\",\"version\":2,\"weight\":264.83,\"width\":90}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 20:35:08', 5);
+INSERT INTO `sys_oper_log`
+VALUES (535, '材料清单', 1, 'com.ruoyi.stock.controller.MaterialListController.add()', 'POST', 1, 'admin', '研发部门',
+        '/stock/material_list', '127.0.0.1', '内网IP',
+        '{\"code\":\"20250401203653A001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 20:36:53\",\"expandSurfaceFront\":120,\"height\":120,\"id\":2,\"metadata\":\"{\\\"summaryFormula\\\":\\\"quantity*expandSurfaceReverse/1000*height/1000\\\"}\",\"params\":{},\"productName\":\"底脚\",\"quantity\":36,\"spraySurface\":0.124416,\"summary\":0.00,\"tenantId\":\"0\",\"thickness\":3,\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 20:36:53\",\"weight\":1.464998,\"width\":120}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 20:36:53', 20);
+INSERT INTO `sys_oper_log`
+VALUES (536, '材料清单', 2, 'com.ruoyi.stock.controller.MaterialListController.edit()', 'PUT', 1, 'admin', '研发部门',
+        '/stock/material_list', '127.0.0.1', '内网IP',
+        '{\"code\":\"20250401203653A001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 20:36:53\",\"delFlag\":\"0\",\"expandSurfaceFront\":120,\"expandSurfaceReverse\":0,\"height\":120,\"id\":2,\"length\":0,\"metadata\":\"{\\\"summaryFormula\\\":\\\"quantity*expandSurfaceFront/1000*height/1000\\\"}\",\"params\":{},\"productName\":\"底脚\",\"quantity\":36,\"spraySurface\":0.12,\"status\":\"\",\"summary\":0.52,\"tenantId\":\"0\",\"thickness\":3,\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 20:50:14\",\"version\":1,\"weight\":1.46,\"width\":120}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 20:50:14', 7);
+INSERT INTO `sys_oper_log`
+VALUES (537, '材料清单', 2, 'com.ruoyi.stock.controller.MaterialListController.edit()', 'PUT', 1, 'admin', '研发部门',
+        '/stock/material_list', '127.0.0.1', '内网IP',
+        '{\"code\":\"20250401203653A001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 20:36:53\",\"delFlag\":\"0\",\"expandSurfaceFront\":120,\"expandSurfaceReverse\":0,\"height\":120,\"id\":2,\"length\":0,\"metadata\":\"{\\\"summaryFormula\\\":\\\"quantity*expandSurfaceFront/1000*height/1000\\\"}\",\"params\":{},\"productName\":\"底脚\",\"quantity\":36,\"spraySurface\":0.12,\"status\":\"\",\"summary\":0.52,\"tenantId\":\"0\",\"thickness\":3,\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 20:50:55\",\"version\":2,\"weight\":1.46,\"width\":120}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 20:50:55', 4);
+INSERT INTO `sys_oper_log`
+VALUES (538, '材料清单', 2, 'com.ruoyi.stock.controller.MaterialListController.edit()', 'PUT', 1, 'admin', '研发部门',
+        '/stock/material_list', '127.0.0.1', '内网IP',
+        '{\"code\":\"20250401203653A001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 20:36:53\",\"delFlag\":\"0\",\"expandSurfaceFront\":120,\"expandSurfaceReverse\":0,\"height\":120,\"id\":2,\"length\":0,\"metadata\":\"{\\\"weightFormula\\\":\\\"summary*thickness*expandSurfaceFront*7.85/1000\\\",\\\"spraySurfaceFormula\\\":\\\"summary*expandSurfaceFront*2/1000\\\",\\\"summaryFormula\\\":\\\"length * quantity / 1000\\\"}\",\"params\":{},\"productName\":\"底脚\",\"quantity\":36,\"spraySurface\":0.000000,\"status\":\"\",\"summary\":0.00,\"tenantId\":\"0\",\"thickness\":3,\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 21:06:56\",\"version\":3,\"weight\":0.000000,\"width\":120}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 21:06:56', 17);
+INSERT INTO `sys_oper_log`
+VALUES (539, '材料清单', 2, 'com.ruoyi.stock.controller.MaterialListController.edit()', 'PUT', 1, 'admin', '研发部门',
+        '/stock/material_list', '127.0.0.1', '内网IP',
+        '{\"code\":\"20250401201242A001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 20:12:43\",\"delFlag\":\"0\",\"expandSurfaceFront\":245,\"expandSurfaceReverse\":0,\"height\":70,\"id\":1,\"length\":2550,\"metadata\":\"{\\\"weightFormula\\\":\\\"summary*thickness*expandSurfaceFront*7.85/1000\\\",\\\"spraySurfaceFormula\\\":\\\"summary*expandSurfaceFront*2/1000\\\",\\\"summaryFormula\\\":\\\"length * quantity / 1000\\\"}\",\"params\":{},\"productName\":\"立柱\",\"quantity\":36,\"spraySurface\":44.982000,\"status\":\"\",\"summary\":91.80,\"tenantId\":\"0\",\"thickness\":1.5,\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 21:08:32\",\"version\":3,\"weight\":264.831525,\"width\":90}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 21:08:32', 17);
+INSERT INTO `sys_oper_log`
+VALUES (540, '材料清单', 2, 'com.ruoyi.stock.controller.MaterialListController.edit()', 'PUT', 1, 'admin', '研发部门',
+        '/stock/material_list', '127.0.0.1', '内网IP',
+        '{\"code\":\"20250401203653A001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 20:36:53\",\"delFlag\":\"0\",\"expandSurfaceFront\":120,\"expandSurfaceReverse\":0,\"height\":120,\"id\":2,\"length\":0,\"metadata\":\"{\\\"weightFormula\\\":\\\"summary*expandSurfaceFront*thickness*7.85/1000\\\",\\\"summaryFormula\\\":\\\"quantity*expandSurfaceFront*height/1000/1000\\\",\\\"spraySurfaceFormula\\\":\\\"summary*expandSurfaceFront*2/1000\\\"}\",\"params\":{},\"productName\":\"底脚\",\"quantity\":36,\"spraySurface\":0.124800,\"status\":\"\",\"summary\":0.52,\"tenantId\":\"0\",\"thickness\":3,\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 21:10:42\",\"version\":4,\"weight\":1.469520,\"width\":120}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 21:10:42', 6);
+INSERT INTO `sys_oper_log`
+VALUES (541, '材料清单', 1, 'com.ruoyi.stock.controller.MaterialListController.add()', 'POST', 1, 'admin', '研发部门',
+        '/stock/material_list', '127.0.0.1', '内网IP',
+        '{\"code\":\"20250401211402A002\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 21:14:02\",\"expandSurfaceFront\":90,\"expandSurfaceReverse\":0,\"height\":25,\"id\":3,\"length\":929,\"metadata\":\"{\\\"weightFormula\\\":\\\"summary*expandSurfaceFront*thickness*7.85/1000\\\",\\\"spraySurfaceFormula\\\":\\\"weight*expandSurfaceFront*2/1000\\\",\\\"summaryFormula\\\":\\\"quantity*length/1000\\\"}\",\"params\":{},\"productName\":\"横拉支\",\"quantity\":36,\"spraySurface\":5.103078,\"summary\":33.44,\"tenantId\":\"0\",\"thickness\":1.2,\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 21:14:02\",\"weight\":28.350432,\"width\":38}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 21:14:02', 5);
+INSERT INTO `sys_oper_log`
+VALUES (542, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门',
+        '/tool/gen/synchDb/cy_purchase', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL,
+        '2025-04-01 21:41:26', 220);
+INSERT INTO `sys_oper_log`
+VALUES (543, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门',
+        '/tool/gen/synchDb/cy_purchase', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL,
+        '2025-04-01 21:42:56', 160);
+INSERT INTO `sys_oper_log`
+VALUES (544, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门',
+        '/tool/gen', '127.0.0.1', '内网IP',
+        '{\"businessName\":\"purchase\",\"childList\":[],\"className\":\"Purchase\",\"columns\":[{\"capJavaField\":\"Id\",\"columnComment\":\"编号\",\"columnId\":549,\"columnName\":\"id\",\"columnType\":\"bigint(20) unsigned\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":true,\"insert\":false,\"isIncrement\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"id\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 21:42:56\",\"usableColumn\":false},{\"capJavaField\":\"Type\",\"columnComment\":\"类型\",\"columnId\":652,\"columnName\":\"type\",\"columnType\":\"varchar(32)\",\"createBy\":\"\",\"createTime\":\"2025-04-01 21:41:26\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"select\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"type\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 21:42:56\",\"usableColumn\":false},{\"capJavaField\":\"Code\",\"columnComment\":\"采购单号\",\"columnId\":550,\"columnName\":\"code\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"code\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":3,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 21:42:56\",\"usableColumn\":false},{\"capJavaField\":\"ProductName\",\"columnComment\":\"产品名称\",\"columnId\":551,\"columnName\":\"product_name\",\"columnType\":\"varchar(256)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncr',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:06:56', 130);
+INSERT INTO `sys_oper_log`
+VALUES (545, '字典类型', 1, 'com.ruoyi.web.controller.system.SysDictTypeController.add()', 'POST', 1, 'admin',
+        '研发部门', '/system/dict/type', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"dictName\":\"采购单类型\",\"dictType\":\"cy_purchase_type\",\"params\":{},\"status\":\"0\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:07:19', 23);
+INSERT INTO `sys_oper_log`
+VALUES (546, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门',
+        '/tool/gen', '127.0.0.1', '内网IP',
+        '{\"businessName\":\"purchase\",\"childList\":[],\"className\":\"Purchase\",\"columns\":[{\"capJavaField\":\"Id\",\"columnComment\":\"编号\",\"columnId\":549,\"columnName\":\"id\",\"columnType\":\"bigint(20) unsigned\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":true,\"insert\":false,\"isIncrement\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"id\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:06:56\",\"usableColumn\":false},{\"capJavaField\":\"Type\",\"columnComment\":\"类型\",\"columnId\":652,\"columnName\":\"type\",\"columnType\":\"varchar(32)\",\"createBy\":\"\",\"createTime\":\"2025-04-01 21:41:26\",\"dictType\":\"cy_purchase_type\",\"edit\":true,\"htmlType\":\"select\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"type\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:06:56\",\"usableColumn\":false},{\"capJavaField\":\"Code\",\"columnComment\":\"采购单号\",\"columnId\":550,\"columnName\":\"code\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"code\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":3,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:06:56\",\"usableColumn\":false},{\"capJavaField\":\"ProductName\",\"columnComment\":\"产品名称\",\"columnId\":551,\"columnName\":\"product_name\",\"columnType\":\"varchar(256)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isE',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:07:37', 36);
+INSERT INTO `sys_oper_log`
+VALUES (547, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门',
+        '/tool/gen', '127.0.0.1', '内网IP',
+        '{\"businessName\":\"purchase\",\"childList\":[],\"className\":\"Purchase\",\"columns\":[{\"capJavaField\":\"Id\",\"columnComment\":\"编号\",\"columnId\":549,\"columnName\":\"id\",\"columnType\":\"bigint(20) unsigned\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":true,\"insert\":false,\"isIncrement\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"id\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:07:37\",\"usableColumn\":false},{\"capJavaField\":\"Type\",\"columnComment\":\"类型\",\"columnId\":652,\"columnName\":\"type\",\"columnType\":\"varchar(32)\",\"createBy\":\"\",\"createTime\":\"2025-04-01 21:41:26\",\"dictType\":\"cy_purchase_type\",\"edit\":true,\"htmlType\":\"select\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"type\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:07:37\",\"usableColumn\":false},{\"capJavaField\":\"Code\",\"columnComment\":\"采购单号\",\"columnId\":550,\"columnName\":\"code\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":false,\"isIncrement\":\"0\",\"isInsert\":\"0\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"code\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"LIKE\",\"required\":false,\"sort\":3,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:07:37\",\"usableColumn\":false},{\"capJavaField\":\"ProductName\",\"columnComment\":\"产品名称\",\"columnId\":551,\"columnName\":\"product_name\",\"columnType\":\"varchar(256)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:09:07', 64);
+INSERT INTO `sys_oper_log`
+VALUES (548, '字典类型', 1, 'com.ruoyi.web.controller.system.SysDictTypeController.add()', 'POST', 1, 'admin',
+        '研发部门', '/system/dict/type', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"dictName\":\"采购单状态\",\"dictType\":\"cy_purchase_status\",\"params\":{},\"status\":\"0\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:09:24', 8);
+INSERT INTO `sys_oper_log`
+VALUES (549, '字典数据', 1, 'com.ruoyi.web.controller.system.SysDictDataController.add()', 'POST', 1, 'admin',
+        '研发部门', '/system/dict/data', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"default\":false,\"dictLabel\":\"现货产品\",\"dictSort\":0,\"dictType\":\"cy_purchase_type\",\"dictValue\":\"现货产品\",\"listClass\":\"primary\",\"params\":{},\"status\":\"0\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:09:43', 18);
+INSERT INTO `sys_oper_log`
+VALUES (550, '字典数据', 1, 'com.ruoyi.web.controller.system.SysDictDataController.add()', 'POST', 1, 'admin',
+        '研发部门', '/system/dict/data', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"default\":false,\"dictLabel\":\"材料\",\"dictSort\":0,\"dictType\":\"cy_purchase_type\",\"dictValue\":\"材料\",\"listClass\":\"success\",\"params\":{},\"status\":\"0\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:09:52', 6);
+INSERT INTO `sys_oper_log`
+VALUES (551, '字典数据', 1, 'com.ruoyi.web.controller.system.SysDictDataController.add()', 'POST', 1, 'admin',
+        '研发部门', '/system/dict/data', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"default\":false,\"dictLabel\":\"制单中\",\"dictSort\":0,\"dictType\":\"cy_purchase_status\",\"dictValue\":\"制单中\",\"listClass\":\"default\",\"params\":{},\"status\":\"0\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:10:06', 19);
+INSERT INTO `sys_oper_log`
+VALUES (552, '字典数据', 2, 'com.ruoyi.web.controller.system.SysDictDataController.edit()', 'PUT', 1, 'admin',
+        '研发部门', '/system/dict/data', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"createTime\":\"2025-04-01 22:10:06\",\"default\":false,\"dictCode\":47,\"dictLabel\":\"制单中\",\"dictSort\":0,\"dictType\":\"cy_purchase_status\",\"dictValue\":\"制单中\",\"isDefault\":\"N\",\"listClass\":\"info\",\"params\":{},\"status\":\"0\",\"updateBy\":\"admin\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:10:12', 4);
+INSERT INTO `sys_oper_log`
+VALUES (553, '字典数据', 1, 'com.ruoyi.web.controller.system.SysDictDataController.add()', 'POST', 1, 'admin',
+        '研发部门', '/system/dict/data', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"default\":false,\"dictLabel\":\"来料中\",\"dictSort\":0,\"dictType\":\"cy_purchase_status\",\"dictValue\":\"来料中\",\"listClass\":\"warning\",\"params\":{},\"status\":\"0\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:10:29', 5);
+INSERT INTO `sys_oper_log`
+VALUES (554, '字典数据', 2, 'com.ruoyi.web.controller.system.SysDictDataController.edit()', 'PUT', 1, 'admin',
+        '研发部门', '/system/dict/data', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"createTime\":\"2025-04-01 22:10:29\",\"default\":false,\"dictCode\":48,\"dictLabel\":\"待审核\",\"dictSort\":0,\"dictType\":\"cy_purchase_status\",\"dictValue\":\"待审核\",\"isDefault\":\"N\",\"listClass\":\"warning\",\"params\":{},\"status\":\"0\",\"updateBy\":\"admin\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:11:03', 5);
+INSERT INTO `sys_oper_log`
+VALUES (555, '字典数据', 1, 'com.ruoyi.web.controller.system.SysDictDataController.add()', 'POST', 1, 'admin',
+        '研发部门', '/system/dict/data', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"default\":false,\"dictLabel\":\"采购中\",\"dictSort\":0,\"dictType\":\"cy_purchase_status\",\"dictValue\":\"采购中\",\"listClass\":\"warning\",\"params\":{},\"status\":\"0\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:11:26', 5);
+INSERT INTO `sys_oper_log`
+VALUES (556, '字典数据', 1, 'com.ruoyi.web.controller.system.SysDictDataController.add()', 'POST', 1, 'admin',
+        '研发部门', '/system/dict/data', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"default\":false,\"dictLabel\":\"采购完成\",\"dictSort\":0,\"dictType\":\"cy_purchase_status\",\"dictValue\":\"采购完成\",\"listClass\":\"success\",\"params\":{},\"status\":\"0\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:11:38', 6);
+INSERT INTO `sys_oper_log`
+VALUES (557, '字典数据', 1, 'com.ruoyi.web.controller.system.SysDictDataController.add()', 'POST', 1, 'admin',
+        '研发部门', '/system/dict/data', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"default\":false,\"dictLabel\":\"已撤销\",\"dictSort\":0,\"dictType\":\"cy_purchase_status\",\"dictValue\":\"已撤销\",\"listClass\":\"danger\",\"params\":{},\"status\":\"0\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:11:55', 4);
+INSERT INTO `sys_oper_log`
+VALUES (558, '字典数据', 2, 'com.ruoyi.web.controller.system.SysDictDataController.edit()', 'PUT', 1, 'admin',
+        '研发部门', '/system/dict/data', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"createTime\":\"2025-04-01 22:11:26\",\"default\":false,\"dictCode\":49,\"dictLabel\":\"采购中\",\"dictSort\":0,\"dictType\":\"cy_purchase_status\",\"dictValue\":\"采购中\",\"isDefault\":\"N\",\"listClass\":\"primary\",\"params\":{},\"status\":\"0\",\"updateBy\":\"admin\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:12:01', 5);
+INSERT INTO `sys_oper_log`
+VALUES (559, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门',
+        '/tool/gen', '127.0.0.1', '内网IP',
+        '{\"businessName\":\"purchase\",\"childList\":[],\"className\":\"Purchase\",\"columns\":[{\"capJavaField\":\"Id\",\"columnComment\":\"编号\",\"columnId\":549,\"columnName\":\"id\",\"columnType\":\"bigint(20) unsigned\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":true,\"insert\":false,\"isIncrement\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"id\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:09:07\",\"usableColumn\":false},{\"capJavaField\":\"Type\",\"columnComment\":\"类型\",\"columnId\":652,\"columnName\":\"type\",\"columnType\":\"varchar(32)\",\"createBy\":\"\",\"createTime\":\"2025-04-01 21:41:26\",\"dictType\":\"cy_purchase_type\",\"edit\":true,\"htmlType\":\"select\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"type\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:09:07\",\"usableColumn\":false},{\"capJavaField\":\"Code\",\"columnComment\":\"采购单号\",\"columnId\":550,\"columnName\":\"code\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":false,\"isIncrement\":\"0\",\"isInsert\":\"0\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"code\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"LIKE\",\"required\":false,\"sort\":3,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:09:07\",\"usableColumn\":false},{\"capJavaField\":\"ProductName\",\"columnComment\":\"产品名称\",\"columnId\":551,\"columnName\":\"product_name\",\"columnType\":\"varchar(256)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:12:29', 28);
+INSERT INTO `sys_oper_log`
+VALUES (560, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门',
+        '/tool/gen', '127.0.0.1', '内网IP',
+        '{\"businessName\":\"purchase\",\"childList\":[],\"className\":\"Purchase\",\"columns\":[{\"capJavaField\":\"Id\",\"columnComment\":\"编号\",\"columnId\":549,\"columnName\":\"id\",\"columnType\":\"bigint(20) unsigned\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":true,\"insert\":false,\"isIncrement\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"id\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:12:28\",\"usableColumn\":false},{\"capJavaField\":\"Type\",\"columnComment\":\"类型\",\"columnId\":652,\"columnName\":\"type\",\"columnType\":\"varchar(32)\",\"createBy\":\"\",\"createTime\":\"2025-04-01 21:41:26\",\"dictType\":\"cy_purchase_type\",\"edit\":true,\"htmlType\":\"select\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"type\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:12:28\",\"usableColumn\":false},{\"capJavaField\":\"Code\",\"columnComment\":\"采购单号\",\"columnId\":550,\"columnName\":\"code\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":false,\"isIncrement\":\"0\",\"isInsert\":\"0\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"code\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"LIKE\",\"required\":false,\"sort\":3,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:12:28\",\"usableColumn\":false},{\"capJavaField\":\"ProductName\",\"columnComment\":\"产品名称\",\"columnId\":551,\"columnName\":\"product_name\",\"columnType\":\"varchar(256)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:13:50', 211);
+INSERT INTO `sys_oper_log`
+VALUES (561, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门',
+        '/tool/gen', '127.0.0.1', '内网IP',
+        '{\"businessName\":\"purchase\",\"childList\":[],\"className\":\"Purchase\",\"columns\":[{\"capJavaField\":\"Id\",\"columnComment\":\"编号\",\"columnId\":549,\"columnName\":\"id\",\"columnType\":\"bigint(20) unsigned\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":true,\"insert\":false,\"isIncrement\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"id\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:13:49\",\"usableColumn\":false},{\"capJavaField\":\"Type\",\"columnComment\":\"类型\",\"columnId\":652,\"columnName\":\"type\",\"columnType\":\"varchar(32)\",\"createBy\":\"\",\"createTime\":\"2025-04-01 21:41:26\",\"dictType\":\"cy_purchase_type\",\"edit\":true,\"htmlType\":\"select\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"type\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:13:49\",\"usableColumn\":false},{\"capJavaField\":\"Code\",\"columnComment\":\"采购单号\",\"columnId\":550,\"columnName\":\"code\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":false,\"isIncrement\":\"0\",\"isInsert\":\"0\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"code\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"LIKE\",\"required\":false,\"sort\":3,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:13:49\",\"usableColumn\":false},{\"capJavaField\":\"ProductName\",\"columnComment\":\"产品名称\",\"columnId\":551,\"columnName\":\"product_name\",\"columnType\":\"varchar(256)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:15:12', 45);
+INSERT INTO `sys_oper_log`
+VALUES (562, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门',
+        '/tool/gen', '127.0.0.1', '内网IP',
+        '{\"businessName\":\"purchase\",\"childList\":[],\"className\":\"Purchase\",\"columns\":[{\"capJavaField\":\"Id\",\"columnComment\":\"编号\",\"columnId\":549,\"columnName\":\"id\",\"columnType\":\"bigint(20) unsigned\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":true,\"insert\":false,\"isIncrement\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"id\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:15:12\",\"usableColumn\":false},{\"capJavaField\":\"Type\",\"columnComment\":\"类型\",\"columnId\":652,\"columnName\":\"type\",\"columnType\":\"varchar(32)\",\"createBy\":\"\",\"createTime\":\"2025-04-01 21:41:26\",\"dictType\":\"cy_purchase_type\",\"edit\":true,\"htmlType\":\"select\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"type\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:15:12\",\"usableColumn\":false},{\"capJavaField\":\"Code\",\"columnComment\":\"采购单号\",\"columnId\":550,\"columnName\":\"code\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":false,\"isIncrement\":\"0\",\"isInsert\":\"0\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"code\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"LIKE\",\"required\":false,\"sort\":3,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:15:12\",\"usableColumn\":false},{\"capJavaField\":\"ProductName\",\"columnComment\":\"产品名称\",\"columnId\":551,\"columnName\":\"product_name\",\"columnType\":\"varchar(256)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:16:06', 42);
+INSERT INTO `sys_oper_log`
+VALUES (563, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门',
+        '/tool/gen/synchDb/cy_purchase', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL,
+        '2025-04-01 22:25:29', 57);
+INSERT INTO `sys_oper_log`
+VALUES (564, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门',
+        '/tool/gen', '127.0.0.1', '内网IP',
+        '{\"businessName\":\"purchase\",\"childList\":[],\"className\":\"Purchase\",\"columns\":[{\"capJavaField\":\"Id\",\"columnComment\":\"编号\",\"columnId\":549,\"columnName\":\"id\",\"columnType\":\"bigint(20) unsigned\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":true,\"insert\":false,\"isIncrement\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"id\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:25:29\",\"usableColumn\":false},{\"capJavaField\":\"Type\",\"columnComment\":\"类型\",\"columnId\":652,\"columnName\":\"type\",\"columnType\":\"varchar(32)\",\"createBy\":\"\",\"createTime\":\"2025-04-01 21:41:26\",\"dictType\":\"cy_purchase_type\",\"edit\":true,\"htmlType\":\"select\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"type\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:25:29\",\"usableColumn\":false},{\"capJavaField\":\"Code\",\"columnComment\":\"采购单号\",\"columnId\":550,\"columnName\":\"code\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-15 12:51:30\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":false,\"isIncrement\":\"0\",\"isInsert\":\"0\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"code\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"LIKE\",\"required\":false,\"sort\":3,\"superColumn\":false,\"tableId\":27,\"updateBy\":\"\",\"updateTime\":\"2025-04-01 22:25:29\",\"usableColumn\":false},{\"capJavaField\":\"ProductId\",\"columnComment\":\"产品编号\",\"columnId\":653,\"columnName\":\"product_id\",\"columnType\":\"bigint(20)\",\"createBy\":\"\",\"createTime\":\"2025-04-01 22:25:29\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":false,\"insert\":false,\"isEdit\":\"',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:26:43', 86);
+INSERT INTO `sys_oper_log`
+VALUES (565, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门',
+        '/tool/gen/synchDb/cy_purchase', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL,
+        '2025-04-01 22:32:48', 174);
+INSERT INTO `sys_oper_log`
+VALUES (566, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门',
+        '/tool/gen/synchDb/cy_purchase', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL,
+        '2025-04-01 22:33:45', 42);
+INSERT INTO `sys_oper_log`
+VALUES (567, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门',
+        '/tool/gen/synchDb/cy_purchase', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL,
+        '2025-04-01 22:33:52', 54);
+INSERT INTO `sys_oper_log`
+VALUES (568, '采购单', 1, 'com.ruoyi.order.controller.PurchaseController.add()', 'POST', 1, 'admin', '研发部门',
+        '/order/purchase', '127.0.0.1', '内网IP',
+        '{\"actualArrival\":\"2025-04-05\",\"code\":\"20250401223822A001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 22:38:22\",\"expectedArrival\":\"2025-04-04\",\"id\":1,\"params\":{},\"productId\":12,\"productName\":\"合抱梁\",\"purchaseDate\":\"2025-04-02\",\"quantity\":100,\"tenantId\":\"0\",\"type\":\"现货产品\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 22:38:22\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:38:22', 15);
+INSERT INTO `sys_oper_log`
+VALUES (569, '采购单 - (逻辑删除)', 3, 'com.ruoyi.order.controller.PurchaseController.remove()', 'DELETE', 1, 'admin',
+        '研发部门', '/order/purchase/1', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL,
+        '2025-04-01 22:39:32', 8);
+INSERT INTO `sys_oper_log`
+VALUES (570, '采购单', 1, 'com.ruoyi.order.controller.PurchaseController.add()', 'POST', 1, 'admin', '研发部门',
+        '/order/purchase', '127.0.0.1', '内网IP',
+        '{\"actualArrival\":\"2025-04-01\",\"code\":\"20250401223944A002\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 22:39:44\",\"expectedArrival\":\"2025-04-01\",\"id\":2,\"params\":{},\"productId\":12,\"productName\":\"合抱梁\",\"purchaseDate\":\"2025-04-01\",\"quantity\":100,\"status\":\"制单中\",\"tenantId\":\"0\",\"type\":\"现货产品\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 22:39:44\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:39:44', 4);
+INSERT INTO `sys_oper_log`
+VALUES (571, '采购单 - (逻辑删除)', 3, 'com.ruoyi.order.controller.PurchaseController.remove()', 'DELETE', 1, 'admin',
+        '研发部门', '/order/purchase/2', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL,
+        '2025-04-01 22:46:02', 5);
+INSERT INTO `sys_oper_log`
+VALUES (572, '采购单', 1, 'com.ruoyi.order.controller.PurchaseController.add()', 'POST', 1, 'admin', '研发部门',
+        '/order/purchase', '127.0.0.1', '内网IP',
+        '{\"actualArrival\":\"2025-04-01\",\"code\":\"20250401225106A001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 22:51:06\",\"expectedArrival\":\"2025-04-01\",\"hasStock\":1,\"id\":3,\"params\":{},\"productId\":7,\"productName\":\"横梁（合抱梁  方通梁  跨梁）\",\"purchaseDate\":\"2025-04-01\",\"quantity\":100,\"status\":\"制单中\",\"tenantId\":\"0\",\"type\":\"现货产品\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 22:51:06\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:51:06', 99);
+INSERT INTO `sys_oper_log`
+VALUES (573, '采购单', 1, 'com.ruoyi.order.controller.PurchaseController.add()', 'POST', 1, 'admin', '研发部门',
+        '/order/purchase', '127.0.0.1', '内网IP',
+        '{\"actualArrival\":\"2025-04-01\",\"code\":\"20250401225203A002\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 22:52:03\",\"expectedArrival\":\"2025-04-01\",\"hasStock\":1,\"id\":4,\"params\":{},\"productId\":2,\"productName\":\"底脚\",\"purchaseDate\":\"2025-04-01\",\"quantity\":100,\"status\":\"制单中\",\"tenantId\":\"0\",\"type\":\"材料\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 22:52:03\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 22:52:03', 15);
+INSERT INTO `sys_oper_log`
+VALUES (574, '字典类型', 1, 'com.ruoyi.web.controller.system.SysDictTypeController.add()', 'POST', 1, 'admin',
+        '研发部门', '/system/dict/type', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"dictName\":\"01是否\",\"dictType\":\"sys_yes_no_01\",\"params\":{},\"status\":\"0\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 23:01:47', 24);
+INSERT INTO `sys_oper_log`
+VALUES (575, '字典数据', 1, 'com.ruoyi.web.controller.system.SysDictDataController.add()', 'POST', 1, 'admin',
+        '研发部门', '/system/dict/data', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"default\":false,\"dictLabel\":\"是\",\"dictSort\":0,\"dictType\":\"sys_yes_no_01\",\"dictValue\":\"1\",\"listClass\":\"default\",\"params\":{},\"status\":\"0\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 23:01:58', 5);
+INSERT INTO `sys_oper_log`
+VALUES (576, '字典数据', 2, 'com.ruoyi.web.controller.system.SysDictDataController.edit()', 'PUT', 1, 'admin',
+        '研发部门', '/system/dict/data', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"createTime\":\"2025-04-01 23:01:58\",\"default\":false,\"dictCode\":52,\"dictLabel\":\"是\",\"dictSort\":0,\"dictType\":\"sys_yes_no_01\",\"dictValue\":\"1\",\"isDefault\":\"N\",\"listClass\":\"success\",\"params\":{},\"status\":\"0\",\"updateBy\":\"admin\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 23:02:02', 6);
+INSERT INTO `sys_oper_log`
+VALUES (577, '字典数据', 1, 'com.ruoyi.web.controller.system.SysDictDataController.add()', 'POST', 1, 'admin',
+        '研发部门', '/system/dict/data', '127.0.0.1', '内网IP',
+        '{\"createBy\":\"admin\",\"default\":false,\"dictLabel\":\"否\",\"dictSort\":0,\"dictType\":\"sys_yes_no_01\",\"dictValue\":\"0\",\"listClass\":\"danger\",\"params\":{},\"status\":\"0\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 23:02:11', 20);
+INSERT INTO `sys_oper_log`
+VALUES (578, '菜单管理', 1, 'com.ruoyi.web.controller.system.SysMenuController.add()', 'POST', 1, 'admin', '研发部门',
+        '/system/menu', '127.0.0.1', '内网IP',
+        '{\"children\":[],\"createBy\":\"admin\",\"isCache\":\"0\",\"isFrame\":\"1\",\"menuName\":\"采购审核\",\"menuType\":\"F\",\"orderNum\":0,\"params\":{},\"parentId\":2084,\"perms\":\"order:purchase:approval\",\"status\":\"0\",\"visible\":\"0\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 23:17:23', 29);
+INSERT INTO `sys_oper_log`
+VALUES (579, '采购单', 1, 'com.ruoyi.order.controller.PurchaseController.add()', 'POST', 1, 'admin', '研发部门',
+        '/order/purchase', '127.0.0.1', '内网IP',
+        '{\"actualArrival\":\"2025-04-01\",\"code\":\"20250401232749A001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 23:27:49\",\"expectedArrival\":\"2025-04-01\",\"params\":{},\"productId\":7,\"productName\":\"横梁（合抱梁  方通梁  跨梁）\",\"purchaseDate\":\"2025-04-01\",\"quantity\":100,\"status\":\"制单中\",\"tenantId\":\"0\",\"type\":\"spot_product\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 23:27:49\"}',
+        NULL, 1, '采购单类型不正确', '2025-04-01 23:27:49', 9);
+INSERT INTO `sys_oper_log`
+VALUES (580, '采购单', 1, 'com.ruoyi.order.controller.PurchaseController.add()', 'POST', 1, 'admin', '研发部门',
+        '/order/purchase', '127.0.0.1', '内网IP',
+        '{\"actualArrival\":\"2025-04-01\",\"code\":\"20250401232941A002\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 23:29:41\",\"expectedArrival\":\"2025-04-01\",\"hasStock\":1,\"id\":5,\"params\":{},\"productId\":7,\"productName\":\"横梁（合抱梁  方通梁  跨梁）\",\"purchaseDate\":\"2025-04-01\",\"quantity\":100,\"status\":\"制单中\",\"tenantId\":\"0\",\"type\":\"现货产品\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 23:29:41\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 23:29:41', 33);
+INSERT INTO `sys_oper_log`
+VALUES (581, '采购单', 1, 'com.ruoyi.order.controller.PurchaseController.add()', 'POST', 1, 'admin', '研发部门',
+        '/order/purchase', '127.0.0.1', '内网IP',
+        '{\"actualArrival\":\"2025-04-01\",\"code\":\"20250401233014A003\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 23:30:14\",\"expectedArrival\":\"2025-04-01\",\"hasStock\":1,\"id\":6,\"params\":{},\"productId\":3,\"productName\":\"横拉支\",\"purchaseDate\":\"2025-04-01\",\"quantity\":100,\"status\":\"制单中\",\"tenantId\":\"0\",\"type\":\"材料\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 23:30:14\"}',
+        '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 23:30:14', 26);
 
 -- ----------------------------
 -- Table structure for sys_post
@@ -2789,7 +3874,10 @@ CREATE TABLE `sys_user`  (
 -- ----------------------------
 -- Records of sys_user
 -- ----------------------------
-INSERT INTO `sys_user` VALUES (1, NULL, 103, 'admin', '管理员', '00', 'peng_hongru@163.com', '15888888888', '1', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '127.0.0.1', '2025-03-14 17:29:42', 'admin', '2025-03-14 17:16:06', '', '2025-03-14 17:29:40', '管理员');
+INSERT INTO `sys_user`
+VALUES (1, NULL, 103, 'admin', '管理员', '00', 'peng_hongru@163.com', '15888888888', '1', '',
+        '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '127.0.0.1', '2025-04-01 19:43:17',
+        'admin', '2025-03-14 17:16:06', '', '2025-04-01 19:43:17', '管理员');
 INSERT INTO `sys_user` VALUES (2, NULL, 105, 'test', '测试员', '00', 'peng_hongru@163.com', '15666666666', '1', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '127.0.0.1', '2025-03-14 17:16:06', 'admin', '2025-03-14 17:16:06', '', NULL, '测试员');
 
 -- ----------------------------
