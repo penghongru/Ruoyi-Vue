@@ -79,7 +79,11 @@
       <el-table-column label="厚度" align="center" prop="thickness"/>
       <el-table-column label="重量" align="center" prop="weight"/>
       <el-table-column label="喷涂面" align="center" prop="spraySurface"/>
-      <el-table-column label="材料数量" align="center" prop="quantity"/>
+      <el-table-column label="材料数量" align="center" prop="quantity">
+        <template slot-scope="scope">
+          <el-tag>{{ scope.row.quantity }}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="合计" align="center" prop="summary"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">

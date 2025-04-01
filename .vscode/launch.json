@@ -1,0 +1,17 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "RuoYiApplication",
+            "request": "launch",
+            "mainClass": "com.ruoyi.RuoYiApplication",
+            "projectName": "ruoyi-admin"
+        },
+        {
+            "type": "chrome",
+            "name": "http://localhost/index",
+            "request": "launch",
+            "url": "http://localhost/index"
+        }
+    ]
+}
