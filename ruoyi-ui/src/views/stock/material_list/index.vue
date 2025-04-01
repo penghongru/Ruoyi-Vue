@@ -426,11 +426,11 @@ export default {
       // 当前活动公式字段
       activeFormulaField: 'summary',
       // 重量公式 - 使用中文字段名
-      weightFormula: "长度(mm) * 宽度(mm) * 高度(mm) * 厚度 * 0.000001 * 合计 * 0.5",
+      weightFormula: "",
       // 喷涂面公式 - 使用中文字段名
-      spraySurfaceFormula: "展开正面 + 展开反面 + 重量 * 2 + 合计 * 0.1",
+      spraySurfaceFormula: "",
       // 合计公式 - 使用中文字段名
-      summaryFormula: "长度(mm) * 材料数量 / 1000",
+      summaryFormula: "",
       // 基础可用字段
       baseFormulaFields: ["length", "width", "height", "expandSurfaceFront", "expandSurfaceReverse", "thickness", "quantity"],
       // 各公式可用字段 - 修改字段依赖关系
@@ -542,9 +542,9 @@ export default {
       };
 
       // 重置公式为默认值，展示公式之间的依赖关系
-      this.weightFormula = "长度(mm) * 宽度(mm) * 高度(mm) * 厚度 * 0.000001 * 合计 * 0.5";
-      this.spraySurfaceFormula = "展开正面 + 展开反面 + 重量 * 2 + 合计 * 0.1";
-      this.summaryFormula = "长度(mm) * 材料数量 / 1000";
+      this.weightFormula = "";
+      this.spraySurfaceFormula = "";
+      this.summaryFormula = "";
 
       // 重置活动公式字段为summary并更新可用字段
       this.activeFormulaField = 'summary';
