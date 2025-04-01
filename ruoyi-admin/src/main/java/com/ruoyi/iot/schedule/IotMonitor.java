@@ -40,6 +40,7 @@ public class IotMonitor {
         Optional.ofNullable(gatewayService.selectBsGatewayList(query))
                 .orElse(Collections.emptyList())
                 .stream()
+                .map(gateway -> gatewayService.selectBsGatewayById(gateway.getId()))
                 .filter(gateway -> Integer.parseInt(gateway.getSignStrength()) > 0)
                 .forEach(this::trans2Device);
     }
@@ -48,9 +49,7 @@ public class IotMonitor {
         Optional.ofNullable(gateway)
                 .map(BsGateway::getBsGatewayDeviceList)
                 .orElse(Collections.emptyList())
-                .forEach(device -> {
-                    readData(gateway, device);
-                });
+                .forEach(device -> readData(gateway, device));
     }
 
     public void readData(BsGateway gateway, BsGatewayDevice device) {
@@ -61,9 +60,7 @@ public class IotMonitor {
                 .filter(StringUtils::isNotEmpty)
                 .map(readCommand -> JSONArray.parseArray(readCommand, String.class))
                 .orElse(Collections.emptyList())
-                .forEach(command -> {
-                    this.parseData(gateway, device, hardware, batchNo, command);
-                });
+                .forEach(command -> this.parseData(gateway, device, hardware, batchNo, command));
     }
 
     public void parseData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, String batchNo, String command) {
