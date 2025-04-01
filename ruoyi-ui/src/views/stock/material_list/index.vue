@@ -17,14 +17,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="材料数量" prop="quantity">
-        <el-input
-          v-model="queryParams.quantity"
-          placeholder="请输入材料数量"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -67,24 +59,12 @@
         >删除
         </el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['stock:material_list:export']"
-        >导出
-        </el-button>
-      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="material_listList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="主键编号" align="center" prop="id"/>
       <el-table-column label="材料编号" align="center" prop="code"/>
       <el-table-column label="材料名称" align="center" prop="productName"/>
       <el-table-column label="材料参数" align="center" prop="productParams"/>
@@ -133,11 +113,6 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="材料编号" prop="code">
-              <el-input v-model="form.code" placeholder="请输入材料编号"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="材料名称" prop="productName">
               <el-input v-model="form.productName" placeholder="请输入材料名称"/>
             </el-form-item>
@@ -155,11 +130,6 @@
           <el-col :span="24">
             <el-form-item label="备注说明">
               <editor v-model="form.remark" :min-height="192"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="扩展元数据" prop="metadata">
-              <el-input v-model="form.metadata" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
         </el-row>

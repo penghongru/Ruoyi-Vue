@@ -2,6 +2,7 @@ package com.ruoyi.stock.service.impl;
 
 import java.util.List;
 
+import com.ruoyi.common.utils.uuid.Seq;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.func.ServiceFunction;
@@ -92,6 +93,7 @@ public class MaterialListServiceImpl extends BaseService<MaterialListWrapper> im
     @Override
     public int insertMaterialList(MaterialListWrapper materialList) {
         materialList.setTenantId(getTenantId());
+        materialList.setCode(Seq.getId("ML"));
         return this.addRel(materialList, materialListMapper::insertMaterialList);
     }
 
