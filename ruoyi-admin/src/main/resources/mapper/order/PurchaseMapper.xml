@@ -8,6 +8,7 @@
         <result property="id" column="id"/>
         <result property="type" column="type"/>
         <result property="code" column="code"/>
+        <result property="productId" column="product_id"/>
         <result property="productName" column="product_name"/>
         <result property="purchaseDocuments" column="purchase_documents"/>
         <result property="purchaseDate" column="purchase_date"/>
@@ -32,6 +33,7 @@
         select id,
                type,
                code,
+               product_id,
                product_name,
                purchase_documents,
                purchase_date,
@@ -88,6 +90,7 @@
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="type != null">type,</if>
             <if test="code != null">code,</if>
+            <if test="productId != null">product_id,</if>
             <if test="productName != null">product_name,</if>
             <if test="purchaseDocuments != null">purchase_documents,</if>
             <if test="purchaseDate != null">purchase_date,</if>
@@ -110,6 +113,7 @@
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="type != null">#{type},</if>
             <if test="code != null">#{code},</if>
+            <if test="productId != null">#{productId},</if>
             <if test="productName != null">#{productName},</if>
             <if test="purchaseDocuments != null">#{purchaseDocuments},</if>
             <if test="purchaseDate != null">#{purchaseDate},</if>
@@ -136,6 +140,7 @@
         <trim prefix="SET" suffixOverrides=",">
             <if test="type != null">type = #{type},</if>
             <if test="code != null">code = #{code},</if>
+            <if test="productId != null">product_id = #{productId},</if>
             <if test="productName != null">product_name = #{productName},</if>
             <if test="purchaseDocuments != null">purchase_documents = #{purchaseDocuments},</if>
             <if test="purchaseDate != null">purchase_date = #{purchaseDate},</if>

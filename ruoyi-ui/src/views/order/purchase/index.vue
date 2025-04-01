@@ -227,7 +227,9 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="产品名称" prop="productName">
-              <el-input v-model="form.productName" placeholder="请输入产品名称"/>
+              <div @click="selectProduct(form)">
+                <el-input v-model="form.productName" placeholder="请选择采购品" readonly/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -281,15 +283,21 @@
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
+      <product-spec-single-select ref="productSpecSingleSelect"/>
+      <material-single-select ref="materialSingleSelect"/>
     </el-dialog>
   </div>
 </template>
 
 <script>
 import {listPurchase, getPurchase, delPurchase, addPurchase, updatePurchase} from "@/api/order/purchase";
+import UserSingleSelect from "@/views/system/user/user-single-select.vue";
+import ProductSpecSingleSelect from "@/views/doc/product_spec/product-spec-single-select.vue";
+import MaterialSingleSelect from "@/views/stock/material_list/material-single-select.vue";
 
 export default {
   name: "Purchase",
+  components: {MaterialSingleSelect, ProductSpecSingleSelect, UserSingleSelect},
   props: {
     // 数量限制
     singleSelect: {
@@ -360,6 +368,22 @@ export default {
     this.getList();
   },
   methods: {
+    selectProduct(data) {
+      if (data.type === '现货产品') {
+        this.$refs.productSpecSingleSelect.startSelect(row => {
+          data.productId = row.id;
+          data.productName = row.name;
+        });
+      } else if (data.type === '材料') {
+        this.$refs.materialSingleSelect.startSelect(row => {
+          console.log(row);
+          data.productId = row.id;
+          data.productName = row.productName;
+        });
+      } else {
+        this.$modal.msgWarning("请先选择采购类型")
+      }
+    },
     /** 查询采购单列表 */
     getList() {
       this.loading = true;

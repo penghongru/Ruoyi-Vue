@@ -31,12 +31,15 @@ public class Purchase extends BaseEntity {
     @ApiModelProperty(value = "采购单号")
     private String code;
 
+    @ApiModelProperty(value = "产品编号")
+    private Long productId;
+
     @Excel(name = "产品名称")
     @ApiModelProperty(value = "产品名称")
     private String productName;
 
-    @Excel(name = "采购单据", readConverterExp = "逗=号分隔路径")
-    @ApiModelProperty(value = "采购单据（逗号分隔路径）")
+    @Excel(name = "采购单据")
+    @ApiModelProperty(value = "采购单据")
     private String purchaseDocuments;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
@@ -44,7 +47,6 @@ public class Purchase extends BaseEntity {
     @ApiModelProperty(value = "采购日期")
     private Date purchaseDate;
 
-    @Excel(name = "产品参数")
     @ApiModelProperty(value = "产品参数")
     private String productParams;
 
@@ -62,8 +64,8 @@ public class Purchase extends BaseEntity {
     @ApiModelProperty(value = "送货单据")
     private String deliveryDocuments;
 
-    @Excel(name = "是否有库存")
-    @ApiModelProperty(value = "是否有库存")
+    @Excel(name = "是否有库存", readConverterExp = "0=-否,1=-是")
+    @ApiModelProperty(value = "是否有库存（0-否 1-是）")
     private Integer hasStock;
 
     @Excel(name = "状态")
@@ -102,6 +104,14 @@ public class Purchase extends BaseEntity {
 
     public String getCode() {
         return code;
+    }
+
+    public void setProductId(Long productId) {
+        this.productId = productId;
+    }
+
+    public Long getProductId() {
+        return productId;
     }
     public void setProductName(String productName) {
         this.productName = productName;
@@ -201,6 +211,7 @@ public class Purchase extends BaseEntity {
                 .append("id", getId())
                 .append("type", getType())
                 .append("code", getCode())
+                .append("productId", getProductId())
                 .append("productName", getProductName())
                 .append("purchaseDocuments", getPurchaseDocuments())
                 .append("purchaseDate", getPurchaseDate())
