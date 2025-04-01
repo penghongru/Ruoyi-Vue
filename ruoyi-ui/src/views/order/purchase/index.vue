@@ -1,6 +1,16 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="120px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="类型" prop="type">
+        <el-select v-model="queryParams.type" placeholder="请选择类型" clearable>
+          <el-option
+            v-for="dict in dict.type.cy_purchase_type"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="采购单号" prop="code">
         <el-input
           v-model="queryParams.code"
@@ -17,29 +27,38 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="采购日期" prop="purchaseDate">
-        <el-date-picker clearable
-                        v-model="queryParams.purchaseDate"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择采购日期">
-        </el-date-picker>
+      <el-form-item label="采购日期">
+        <el-date-picker
+          v-model="dateRangePurchaseDate"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
       </el-form-item>
-      <el-form-item label="预计来料日期" prop="expectedArrival">
-        <el-date-picker clearable
-                        v-model="queryParams.expectedArrival"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择预计来料日期">
-        </el-date-picker>
+      <el-form-item label="预计来料日期">
+        <el-date-picker
+          v-model="dateRangeExpectedArrival"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
       </el-form-item>
-      <el-form-item label="来料日期" prop="actualArrival">
-        <el-date-picker clearable
-                        v-model="queryParams.actualArrival"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择来料日期">
-        </el-date-picker>
+      <el-form-item label="来料日期">
+        <el-date-picker
+          v-model="dateRangeActualArrival"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
       </el-form-item>
       <el-form-item label="是否有库存" prop="hasStock">
         <el-input
@@ -48,6 +67,16 @@
           clearable
           @keyup.enter.native="handleQuery"
         />
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable>
+          <el-option
+            v-for="dict in dict.type.cy_purchase_status"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -91,6 +120,17 @@
         >删除
         </el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleExport"
+          v-hasPermi="['order:purchase:export']"
+        >导出
+        </el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -98,7 +138,11 @@
               @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="编号" align="center" prop="id"/>
-      <el-table-column label="类型" align="center" prop="type"/>
+      <el-table-column label="类型" align="center" prop="type">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.cy_purchase_type" :value="scope.row.type"/>
+        </template>
+      </el-table-column>
       <el-table-column label="采购单号" align="center" prop="code"/>
       <el-table-column label="产品名称" align="center" prop="productName"/>
       <el-table-column label="采购单据" align="center" prop="purchaseDocuments"/>
@@ -107,7 +151,6 @@
           <span>{{ parseTime(scope.row.purchaseDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="产品参数" align="center" prop="productParams"/>
       <el-table-column label="预计来料日期" align="center" prop="expectedArrival" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.expectedArrival, '{y}-{m}-{d}') }}</span>
@@ -119,9 +162,16 @@
         </template>
       </el-table-column>
       <el-table-column label="送货单据" align="center" prop="deliveryDocuments"/>
-      <el-table-column label="是否有库存" align="center" prop="hasStock"/>
-      <el-table-column label="状态" align="center" prop="status"/>
-      <el-table-column label="备注" align="center" prop="remark"/>
+      <el-table-column label="是否有库存" align="center" prop="hasStock">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.hasStock"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="状态" align="center" prop="status">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.cy_purchase_status" :value="scope.row.status"/>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -164,13 +214,20 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="产品名称" prop="productName">
-              <el-input v-model="form.productName" placeholder="请输入产品名称"/>
+            <el-form-item label="类型" prop="type">
+              <el-select v-model="form.type" placeholder="请选择类型">
+                <el-option
+                  v-for="dict in dict.type.cy_purchase_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
-            <el-form-item label="采购单据" prop="purchaseDocuments">
-              <el-input v-model="form.purchaseDocuments" type="textarea" placeholder="请输入内容"/>
+          <el-col :span="6">
+            <el-form-item label="产品名称" prop="productName">
+              <el-input v-model="form.productName" placeholder="请输入产品名称"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -181,11 +238,6 @@
                               value-format="yyyy-MM-dd"
                               placeholder="请选择采购日期">
               </el-date-picker>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="产品参数" prop="productParams">
-              <el-input v-model="form.productParams" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -209,13 +261,13 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="送货单据" prop="deliveryDocuments">
-              <el-input v-model="form.deliveryDocuments" type="textarea" placeholder="请输入内容"/>
+            <el-form-item label="采购单据" prop="purchaseDocuments">
+              <file-upload v-model="form.purchaseDocuments"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="是否有库存" prop="hasStock">
-              <el-input v-model="form.hasStock" placeholder="请输入是否有库存"/>
+          <el-col :span="24">
+            <el-form-item label="送货单据" prop="deliveryDocuments">
+              <file-upload v-model="form.deliveryDocuments"/>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -249,6 +301,7 @@ export default {
       default: false,
     },
   },
+  dicts: ['cy_purchase_status', 'cy_purchase_type'],
   data() {
     return {
       selection: [],
@@ -270,9 +323,15 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
-      // 拓展元数据时间范围
+      // 备注时间范围
+      dateRangePurchaseDate: [],
+      // 备注时间范围
+      dateRangeExpectedArrival: [],
+      // 备注时间范围
+      dateRangeActualArrival: [],
+      // 备注时间范围
       dateRangeCreateTime: [],
-      // 拓展元数据时间范围
+      // 备注时间范围
       dateRangeUpdateTime: [],
       // 查询参数
       queryParams: {
@@ -281,12 +340,9 @@ export default {
         type: null,
         code: null,
         productName: null,
-        purchaseDocuments: null,
         purchaseDate: null,
-        productParams: null,
         expectedArrival: null,
         actualArrival: null,
-        deliveryDocuments: null,
         hasStock: null,
         status: null,
       },
@@ -308,6 +364,18 @@ export default {
     getList() {
       this.loading = true;
       this.queryParams.params = {};
+      if (null != this.dateRangePurchaseDate && '' != this.dateRangePurchaseDate) {
+        this.queryParams.params["beginPurchaseDate"] = this.dateRangePurchaseDate[0];
+        this.queryParams.params["endPurchaseDate"] = this.dateRangePurchaseDate[1];
+      }
+      if (null != this.dateRangeExpectedArrival && '' != this.dateRangeExpectedArrival) {
+        this.queryParams.params["beginExpectedArrival"] = this.dateRangeExpectedArrival[0];
+        this.queryParams.params["endExpectedArrival"] = this.dateRangeExpectedArrival[1];
+      }
+      if (null != this.dateRangeActualArrival && '' != this.dateRangeActualArrival) {
+        this.queryParams.params["beginActualArrival"] = this.dateRangeActualArrival[0];
+        this.queryParams.params["endActualArrival"] = this.dateRangeActualArrival[1];
+      }
       if (null != this.dateRangeCreateTime && '' != this.dateRangeCreateTime) {
         this.queryParams.params["beginCreateTime"] = this.dateRangeCreateTime[0];
         this.queryParams.params["endCreateTime"] = this.dateRangeCreateTime[1];
@@ -361,6 +429,9 @@ export default {
     },
     /** 重置按钮操作 */
     resetQuery() {
+      this.dateRangePurchaseDate = [];
+      this.dateRangeExpectedArrival = [];
+      this.dateRangeActualArrival = [];
       this.dateRangeCreateTime = [];
       this.dateRangeUpdateTime = [];
       this.resetForm("queryForm");

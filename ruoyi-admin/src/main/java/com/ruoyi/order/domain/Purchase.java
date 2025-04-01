@@ -5,11 +5,8 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
-
 import java.util.Date;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
-
 import java.util.List;
 import com.ruoyi.common.core.domain.BaseEntity;
 
@@ -61,12 +58,12 @@ public class Purchase extends BaseEntity {
     @ApiModelProperty(value = "来料日期")
     private Date actualArrival;
 
-    @Excel(name = "送货单据", readConverterExp = "逗=号分隔路径")
-    @ApiModelProperty(value = "送货单据（逗号分隔路径）")
+    @Excel(name = "送货单据")
+    @ApiModelProperty(value = "送货单据")
     private String deliveryDocuments;
 
-    @Excel(name = "是否有库存", readConverterExp = "0=-否,1=-是")
-    @ApiModelProperty(value = "是否有库存（0-否 1-是）")
+    @Excel(name = "是否有库存")
+    @ApiModelProperty(value = "是否有库存")
     private Integer hasStock;
 
     @Excel(name = "状态")
@@ -92,7 +89,6 @@ public class Purchase extends BaseEntity {
     public Long getId() {
         return id;
     }
-
     public void setType(String type) {
         this.type = type;
     }

@@ -57,19 +57,18 @@
         <include refid="selectPurchaseVo"/>
         <where>
             <if test="type != null  and type != ''">and type = #{type}</if>
-            <if test="code != null  and code != ''">and code = #{code}</if>
+            <if test="code != null  and code != ''">and code like concat('%', #{code}, '%')</if>
             <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
                 '%')
             </if>
-            <if test="purchaseDocuments != null  and purchaseDocuments != ''">and purchase_documents =
-                #{purchaseDocuments}
+            <if test="params.beginPurchaseDate != null and params.beginPurchaseDate != '' and params.endPurchaseDate != null and params.endPurchaseDate != ''">
+                and purchase_date between #{params.beginPurchaseDate} and #{params.endPurchaseDate}
             </if>
-            <if test="purchaseDate != null ">and purchase_date = #{purchaseDate}</if>
-            <if test="productParams != null  and productParams != ''">and product_params = #{productParams}</if>
-            <if test="expectedArrival != null ">and expected_arrival = #{expectedArrival}</if>
-            <if test="actualArrival != null ">and actual_arrival = #{actualArrival}</if>
-            <if test="deliveryDocuments != null  and deliveryDocuments != ''">and delivery_documents =
-                #{deliveryDocuments}
+            <if test="params.beginExpectedArrival != null and params.beginExpectedArrival != '' and params.endExpectedArrival != null and params.endExpectedArrival != ''">
+                and expected_arrival between #{params.beginExpectedArrival} and #{params.endExpectedArrival}
+            </if>
+            <if test="params.beginActualArrival != null and params.beginActualArrival != '' and params.endActualArrival != null and params.endActualArrival != ''">
+                and actual_arrival between #{params.beginActualArrival} and #{params.endActualArrival}
             </if>
             <if test="hasStock != null ">and has_stock = #{hasStock}</if>
             <if test="status != null  and status != ''">and status = #{status}</if>
