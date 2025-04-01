@@ -6,6 +6,7 @@
 
     <resultMap type="Purchase" id="PurchaseResult">
         <result property="id" column="id"/>
+        <result property="type" column="type"/>
         <result property="code" column="code"/>
         <result property="productName" column="product_name"/>
         <result property="purchaseDocuments" column="purchase_documents"/>
@@ -28,14 +29,34 @@
     </resultMap>
 
     <sql id="selectPurchaseVo">
-        select id, code, product_name, purchase_documents, purchase_date, product_params, expected_arrival,
-        actual_arrival, delivery_documents, has_stock, status, remark, metadata, tenant_id, version, del_flag,
-        create_by, create_time, update_by, update_time from cy_purchase
+        select id,
+               type,
+               code,
+               product_name,
+               purchase_documents,
+               purchase_date,
+               product_params,
+               expected_arrival,
+               actual_arrival,
+               delivery_documents,
+               has_stock,
+               status,
+               remark,
+               metadata,
+               tenant_id,
+               version,
+               del_flag,
+               create_by,
+               create_time,
+               update_by,
+               update_time
+        from cy_purchase
     </sql>
 
     <select id="selectPurchaseList" parameterType="Purchase" resultMap="PurchaseResult">
         <include refid="selectPurchaseVo"/>
         <where>
+            <if test="type != null  and type != ''">and type = #{type}</if>
             <if test="code != null  and code != ''">and code = #{code}</if>
             <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
                 '%')
@@ -66,6 +87,7 @@
     <insert id="insertPurchase" parameterType="Purchase" useGeneratedKeys="true" keyProperty="id">
         insert into cy_purchase
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="type != null">type,</if>
             <if test="code != null">code,</if>
             <if test="productName != null">product_name,</if>
             <if test="purchaseDocuments != null">purchase_documents,</if>
@@ -87,6 +109,7 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="type != null">#{type},</if>
             <if test="code != null">#{code},</if>
             <if test="productName != null">#{productName},</if>
             <if test="purchaseDocuments != null">#{purchaseDocuments},</if>
@@ -112,6 +135,7 @@
     <update id="updatePurchase" parameterType="Purchase">
         update cy_purchase
         <trim prefix="SET" suffixOverrides=",">
+            <if test="type != null">type = #{type},</if>
             <if test="code != null">code = #{code},</if>
             <if test="productName != null">product_name = #{productName},</if>
             <if test="purchaseDocuments != null">purchase_documents = #{purchaseDocuments},</if>

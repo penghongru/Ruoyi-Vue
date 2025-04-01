@@ -2,6 +2,7 @@ DROP TABLE IF EXISTS cy_purchase;
 CREATE TABLE cy_purchase
 (
     id                 BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    type VARCHAR(32) COMMENT '类型',
     code               VARCHAR(64) UNIQUE COMMENT '采购单号',
     product_name       VARCHAR(256) COMMENT '产品名称',
     purchase_documents TEXT COMMENT '采购单据（逗号分隔路径）',

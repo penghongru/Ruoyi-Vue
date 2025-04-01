@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="120px">
       <el-form-item label="采购单号" prop="code">
         <el-input
           v-model="queryParams.code"
@@ -91,17 +91,6 @@
         >删除
         </el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['order:purchase:export']"
-        >导出
-        </el-button>
-      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -109,6 +98,7 @@
               @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="编号" align="center" prop="id"/>
+      <el-table-column label="类型" align="center" prop="type"/>
       <el-table-column label="采购单号" align="center" prop="code"/>
       <el-table-column label="产品名称" align="center" prop="productName"/>
       <el-table-column label="采购单据" align="center" prop="purchaseDocuments"/>
@@ -238,6 +228,11 @@
               <editor v-model="form.remark" :min-height="192"/>
             </el-form-item>
           </el-col>
+          <el-col :span="24">
+            <el-form-item label="拓展元数据" prop="metadata">
+              <el-input v-model="form.metadata" type="textarea" placeholder="请输入内容"/>
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -285,14 +280,15 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
-      // 备注时间范围
+      // 拓展元数据时间范围
       dateRangeCreateTime: [],
-      // 备注时间范围
+      // 拓展元数据时间范围
       dateRangeUpdateTime: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        type: null,
         code: null,
         productName: null,
         purchaseDocuments: null,
@@ -345,6 +341,7 @@ export default {
     reset() {
       this.form = {
         id: null,
+        type: null,
         code: null,
         productName: null,
         purchaseDocuments: null,
