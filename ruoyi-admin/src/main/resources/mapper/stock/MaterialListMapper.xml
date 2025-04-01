@@ -8,8 +8,16 @@
         <result property="id" column="id"/>
         <result property="code" column="code"/>
         <result property="productName" column="product_name"/>
-        <result property="productParams" column="product_params"/>
+        <result property="length" column="length"/>
+        <result property="width" column="width"/>
+        <result property="height" column="height"/>
+        <result property="expandSurfaceFront" column="expand_surface_front"/>
+        <result property="expandSurfaceReverse" column="expand_surface_reverse"/>
+        <result property="thickness" column="thickness"/>
+        <result property="weight" column="weight"/>
+        <result property="spraySurface" column="spray_surface"/>
         <result property="quantity" column="quantity"/>
+        <result property="summary" column="summary"/>
         <result property="status" column="status"/>
         <result property="remark" column="remark"/>
         <result property="metadata" column="metadata"/>
@@ -26,8 +34,16 @@
         select id,
                code,
                product_name,
-               product_params,
+               length,
+               width,
+               height,
+               expand_surface_front,
+               expand_surface_reverse,
+               thickness,
+               weight,
+               spray_surface,
                quantity,
+               summary,
                status,
                remark,
                metadata,
@@ -48,8 +64,16 @@
             <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
                 '%')
             </if>
-            <if test="productParams != null  and productParams != ''">and product_params = #{productParams}</if>
+            <if test="length != null ">and length = #{length}</if>
+            <if test="width != null ">and width = #{width}</if>
+            <if test="height != null ">and height = #{height}</if>
+            <if test="expandSurfaceFront != null ">and expand_surface_front = #{expandSurfaceFront}</if>
+            <if test="expandSurfaceReverse != null ">and expand_surface_reverse = #{expandSurfaceReverse}</if>
+            <if test="thickness != null ">and thickness = #{thickness}</if>
+            <if test="weight != null ">and weight = #{weight}</if>
+            <if test="spraySurface != null ">and spray_surface = #{spraySurface}</if>
             <if test="quantity != null ">and quantity = #{quantity}</if>
+            <if test="summary != null ">and summary = #{summary}</if>
             <if test="status != null  and status != ''">and status = #{status}</if>
             <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
             <if test="delFlag != null and delFlag != ''">and del_flag = #{defFlag}</if>
@@ -67,8 +91,16 @@
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="code != null">code,</if>
             <if test="productName != null">product_name,</if>
-            <if test="productParams != null">product_params,</if>
+            <if test="length != null">length,</if>
+            <if test="width != null">width,</if>
+            <if test="height != null">height,</if>
+            <if test="expandSurfaceFront != null">expand_surface_front,</if>
+            <if test="expandSurfaceReverse != null">expand_surface_reverse,</if>
+            <if test="thickness != null">thickness,</if>
+            <if test="weight != null">weight,</if>
+            <if test="spraySurface != null">spray_surface,</if>
             <if test="quantity != null">quantity,</if>
+            <if test="summary != null">summary,</if>
             <if test="status != null">status,</if>
             <if test="remark != null">remark,</if>
             <if test="metadata != null">metadata,</if>
@@ -83,8 +115,16 @@
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="code != null">#{code},</if>
             <if test="productName != null">#{productName},</if>
-            <if test="productParams != null">#{productParams},</if>
+            <if test="length != null">#{length},</if>
+            <if test="width != null">#{width},</if>
+            <if test="height != null">#{height},</if>
+            <if test="expandSurfaceFront != null">#{expandSurfaceFront},</if>
+            <if test="expandSurfaceReverse != null">#{expandSurfaceReverse},</if>
+            <if test="thickness != null">#{thickness},</if>
+            <if test="weight != null">#{weight},</if>
+            <if test="spraySurface != null">#{spraySurface},</if>
             <if test="quantity != null">#{quantity},</if>
+            <if test="summary != null">#{summary},</if>
             <if test="status != null">#{status},</if>
             <if test="remark != null">#{remark},</if>
             <if test="metadata != null">#{metadata},</if>
@@ -103,8 +143,16 @@
         <trim prefix="SET" suffixOverrides=",">
             <if test="code != null">code = #{code},</if>
             <if test="productName != null">product_name = #{productName},</if>
-            <if test="productParams != null">product_params = #{productParams},</if>
+            <if test="length != null">length = #{length},</if>
+            <if test="width != null">width = #{width},</if>
+            <if test="height != null">height = #{height},</if>
+            <if test="expandSurfaceFront != null">expand_surface_front = #{expandSurfaceFront},</if>
+            <if test="expandSurfaceReverse != null">expand_surface_reverse = #{expandSurfaceReverse},</if>
+            <if test="thickness != null">thickness = #{thickness},</if>
+            <if test="weight != null">weight = #{weight},</if>
+            <if test="spraySurface != null">spray_surface = #{spraySurface},</if>
             <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="summary != null">summary = #{summary},</if>
             <if test="status != null">status = #{status},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="metadata != null">metadata = #{metadata},</if>

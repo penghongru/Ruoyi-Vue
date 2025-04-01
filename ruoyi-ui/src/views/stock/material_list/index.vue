@@ -3,18 +3,18 @@
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="材料编号" prop="code">
         <el-input
-          v-model="queryParams.code"
-          placeholder="请输入材料编号"
-          clearable
-          @keyup.enter.native="handleQuery"
+            v-model="queryParams.code"
+            placeholder="请输入材料编号"
+            clearable
+            @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="材料名称" prop="productName">
         <el-input
-          v-model="queryParams.productName"
-          placeholder="请输入材料名称"
-          clearable
-          @keyup.enter.native="handleQuery"
+            v-model="queryParams.productName"
+            placeholder="请输入材料名称"
+            clearable
+            @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item>
@@ -26,36 +26,36 @@
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          v-hasPermi="['stock:material_list:add']"
+            type="primary"
+            plain
+            icon="el-icon-plus"
+            size="mini"
+            @click="handleAdd"
+            v-hasPermi="['stock:material_list:add']"
         >新增
         </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['stock:material_list:edit']"
+            type="success"
+            plain
+            icon="el-icon-edit"
+            size="mini"
+            :disabled="single"
+            @click="handleUpdate"
+            v-hasPermi="['stock:material_list:edit']"
         >修改
         </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['stock:material_list:remove']"
+            type="danger"
+            plain
+            icon="el-icon-delete"
+            size="mini"
+            :disabled="multiple"
+            @click="handleDelete"
+            v-hasPermi="['stock:material_list:remove']"
         >删除
         </el-button>
       </el-col>
@@ -67,26 +67,36 @@
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="材料编号" align="center" prop="code"/>
       <el-table-column label="材料名称" align="center" prop="productName"/>
-      <el-table-column label="材料参数" align="center" prop="productParams"/>
+      <el-table-column label="长度" align="center" prop="length"/>
+      <el-table-column label="规格" align="center">
+        <el-table-column label="宽度" align="center" prop="width"/>
+        <el-table-column label="高度" align="center" prop="height"/>
+      </el-table-column>
+      <el-table-column label="展开面" align="center">
+        <el-table-column label="正" align="center" prop="expandSurfaceFront"/>
+        <el-table-column label="反" align="center" prop="expandSurfaceReverse"/>
+      </el-table-column>
+      <el-table-column label="厚度" align="center" prop="thickness"/>
+      <el-table-column label="重量" align="center" prop="weight"/>
+      <el-table-column label="喷涂面" align="center" prop="spraySurface"/>
       <el-table-column label="材料数量" align="center" prop="quantity"/>
-      <el-table-column label="单据状态" align="center" prop="status"/>
-      <el-table-column label="备注说明" align="center" prop="remark"/>
+      <el-table-column label="合计" align="center" prop="summary"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['stock:material_list:edit']"
+              size="mini"
+              type="text"
+              icon="el-icon-edit"
+              @click="handleUpdate(scope.row)"
+              v-hasPermi="['stock:material_list:edit']"
           >修改
           </el-button>
           <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['stock:material_list:remove']"
+              size="mini"
+              type="text"
+              icon="el-icon-delete"
+              @click="handleDelete(scope.row)"
+              v-hasPermi="['stock:material_list:remove']"
           >删除
           </el-button>
         </template>
@@ -100,12 +110,12 @@
     </el-row>
 
     <pagination
-      v-if="!multipleSelect"
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
+        v-if="!multipleSelect"
+        v-show="total>0"
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getList"
     />
 
     <!-- 添加或修改材料清单对话框 -->
@@ -117,14 +127,54 @@
               <el-input v-model="form.productName" placeholder="请输入材料名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
-            <el-form-item label="材料参数" prop="productParams">
-              <el-input v-model="form.productParams" type="textarea" placeholder="请输入内容"/>
+          <el-col :span="6">
+            <el-form-item label="长度(mm)" prop="length">
+              <el-input v-model="form.length" placeholder="请输入长度"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="宽度(mm)" prop="width">
+              <el-input v-model="form.width" placeholder="请输入宽度"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="高度(mm)" prop="height">
+              <el-input v-model="form.height" placeholder="请输入高度"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="展开正面" prop="expandSurfaceFront">
+              <el-input v-model="form.expandSurfaceFront" placeholder="请输入展开正面"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="展开反面" prop="expandSurfaceReverse">
+              <el-input v-model="form.expandSurfaceReverse" placeholder="请输入展开反面"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="厚度" prop="thickness">
+              <el-input v-model="form.thickness" placeholder="请输入厚度"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="重量" prop="weight">
+              <el-input v-model="form.weight" placeholder="请输入重量"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="喷涂面" prop="spraySurface">
+              <el-input v-model="form.spraySurface" placeholder="请输入喷涂面"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="材料数量" prop="quantity">
               <el-input v-model="form.quantity" placeholder="请输入材料数量"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="合计" prop="summary">
+              <el-input v-model="form.summary" placeholder="自动计算" disabled/>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -144,10 +194,10 @@
 
 <script>
 import {
-  listMaterial_list,
-  getMaterial_list,
-  delMaterial_list,
   addMaterial_list,
+  delMaterial_list,
+  getMaterial_list,
+  listMaterial_list,
   updateMaterial_list
 } from "@/api/stock/material_list";
 
@@ -195,8 +245,16 @@ export default {
         pageSize: 10,
         code: null,
         productName: null,
-        productParams: null,
+        length: null,
+        width: null,
+        height: null,
+        expandSurfaceFront: null,
+        expandSurfaceReverse: null,
+        thickness: null,
+        weight: null,
+        spraySurface: null,
         quantity: null,
+        summary: null,
         status: null,
       },
       // 表单参数
@@ -242,8 +300,16 @@ export default {
         id: null,
         code: null,
         productName: null,
-        productParams: null,
+        length: null,
+        width: null,
+        height: null,
+        expandSurfaceFront: null,
+        expandSurfaceReverse: null,
+        thickness: null,
+        weight: null,
+        spraySurface: null,
         quantity: null,
+        summary: null,
         status: null,
         remark: null,
         metadata: null,

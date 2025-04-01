@@ -6,10 +6,9 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 
+import java.math.BigDecimal;
 import java.util.Date;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
-
 import java.util.List;
 import com.ruoyi.common.core.domain.BaseEntity;
 
@@ -34,13 +33,45 @@ public class MaterialList extends BaseEntity {
     @ApiModelProperty(value = "材料名称")
     private String productName;
 
-    @Excel(name = "材料参数")
-    @ApiModelProperty(value = "材料参数")
-    private String productParams;
+    @Excel(name = "长度")
+    @ApiModelProperty(value = "长度")
+    private BigDecimal length;
+
+    @Excel(name = "宽度")
+    @ApiModelProperty(value = "宽度")
+    private BigDecimal width;
+
+    @Excel(name = "高度")
+    @ApiModelProperty(value = "高度")
+    private BigDecimal height;
+
+    @Excel(name = "展开正面")
+    @ApiModelProperty(value = "展开正面")
+    private BigDecimal expandSurfaceFront;
+
+    @Excel(name = "展开反面")
+    @ApiModelProperty(value = "展开反面")
+    private BigDecimal expandSurfaceReverse;
+
+    @Excel(name = "厚度")
+    @ApiModelProperty(value = "厚度")
+    private BigDecimal thickness;
+
+    @Excel(name = "重量")
+    @ApiModelProperty(value = "重量")
+    private BigDecimal weight;
+
+    @Excel(name = "喷涂面")
+    @ApiModelProperty(value = "喷涂面")
+    private BigDecimal spraySurface;
 
     @Excel(name = "材料数量")
     @ApiModelProperty(value = "材料数量")
     private Long quantity;
+
+    @Excel(name = "合计")
+    @ApiModelProperty(value = "合计")
+    private BigDecimal summary;
 
     @Excel(name = "单据状态")
     @ApiModelProperty(value = "单据状态")
@@ -79,12 +110,69 @@ public class MaterialList extends BaseEntity {
     public String getProductName() {
         return productName;
     }
-    public void setProductParams(String productParams) {
-        this.productParams = productParams;
+
+    public void setLength(BigDecimal length) {
+        this.length = length;
     }
 
-    public String getProductParams() {
-        return productParams;
+    public BigDecimal getLength() {
+        return length;
+    }
+
+    public void setWidth(BigDecimal width) {
+        this.width = width;
+    }
+
+    public BigDecimal getWidth() {
+        return width;
+    }
+
+    public void setHeight(BigDecimal height) {
+        this.height = height;
+    }
+
+    public BigDecimal getHeight() {
+        return height;
+    }
+
+    public void setExpandSurfaceFront(BigDecimal expandSurfaceFront) {
+        this.expandSurfaceFront = expandSurfaceFront;
+    }
+
+    public BigDecimal getExpandSurfaceFront() {
+        return expandSurfaceFront;
+    }
+
+    public void setExpandSurfaceReverse(BigDecimal expandSurfaceReverse) {
+        this.expandSurfaceReverse = expandSurfaceReverse;
+    }
+
+    public BigDecimal getExpandSurfaceReverse() {
+        return expandSurfaceReverse;
+    }
+
+    public void setThickness(BigDecimal thickness) {
+        this.thickness = thickness;
+    }
+
+    public BigDecimal getThickness() {
+        return thickness;
+    }
+
+    public void setWeight(BigDecimal weight) {
+        this.weight = weight;
+    }
+
+    public BigDecimal getWeight() {
+        return weight;
+    }
+
+    public void setSpraySurface(BigDecimal spraySurface) {
+        this.spraySurface = spraySurface;
+    }
+
+    public BigDecimal getSpraySurface() {
+        return spraySurface;
     }
     public void setQuantity(Long quantity) {
         this.quantity = quantity;
@@ -92,6 +180,14 @@ public class MaterialList extends BaseEntity {
 
     public Long getQuantity() {
         return quantity;
+    }
+
+    public void setSummary(BigDecimal summary) {
+        this.summary = summary;
+    }
+
+    public BigDecimal getSummary() {
+        return summary;
     }
     public void setStatus(String status) {
         this.status = status;
@@ -135,8 +231,16 @@ public class MaterialList extends BaseEntity {
                 .append("id", getId())
                 .append("code", getCode())
                 .append("productName", getProductName())
-                .append("productParams", getProductParams())
+                .append("length", getLength())
+                .append("width", getWidth())
+                .append("height", getHeight())
+                .append("expandSurfaceFront", getExpandSurfaceFront())
+                .append("expandSurfaceReverse", getExpandSurfaceReverse())
+                .append("thickness", getThickness())
+                .append("weight", getWeight())
+                .append("spraySurface", getSpraySurface())
                 .append("quantity", getQuantity())
+                .append("summary", getSummary())
                 .append("status", getStatus())
                 .append("remark", getRemark())
                 .append("metadata", getMetadata())
