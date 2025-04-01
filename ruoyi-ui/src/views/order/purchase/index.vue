@@ -175,6 +175,42 @@
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
+            v-if="scope.row.status === '制单中'"
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="handleBillFinish(scope.row)"
+            v-hasPermi="['order:purchase:edit']"
+          >制单完成
+          </el-button>
+          <el-button
+            v-if="scope.row.status === '待审核'"
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="handleAgree(scope.row)"
+            v-hasPermi="['order:purchase:approval']"
+          >同意采购
+          </el-button>
+          <el-button
+            v-if="scope.row.status === '待审核'"
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="handleReject(scope.row)"
+            v-hasPermi="['order:purchase:approval']"
+          >驳回采购
+          </el-button>
+          <el-button
+            v-if="scope.row.status === '采购中'"
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="handleFinish(scope.row)"
+            v-hasPermi="['order:purchase:edit']"
+          >采购完成
+          </el-button>
+          <el-button
             size="mini"
             type="text"
             icon="el-icon-edit"
@@ -283,7 +319,15 @@
 </template>
 
 <script>
-import {listPurchase, getPurchase, delPurchase, addPurchase, updatePurchase} from "@/api/order/purchase";
+import {
+  listPurchase,
+  getPurchase,
+  delPurchase,
+  addPurchase,
+  updatePurchase,
+  billFinish,
+  agreePurchase, rejectPurchase, finishPurchase
+} from "@/api/order/purchase";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import ProductSpecSingleSelect from "@/views/doc/product_spec/product-spec-single-select.vue";
 import MaterialSingleSelect from "@/views/stock/material_list/material-single-select.vue";
@@ -363,13 +407,13 @@ export default {
   },
   methods: {
     selectProduct(data) {
-      if (data.type === 'spot_product') {
+      if (data.type === '现货产品') {
         this.$refs.inventorySingleSelect.startSelect(row => {
           console.log(row)
           data.productId = row.id;
           data.productName = row.productName;
         });
-      } else if (data.type === 'material') {
+      } else if (data.type === '材料') {
         this.$refs.materialSingleSelect.startSelect(row => {
           data.productId = row.id;
           data.productName = row.productName;
@@ -478,16 +522,54 @@ export default {
     /** 新增现货产品采购按钮操作 */
     handleAddSpotProduct() {
       this.reset();
-      this.form.type = "spot_product";
+      this.form.type = "现货产品";
       this.open = true;
       this.title = "添加现货产品采购单";
     },
     /** 新增材料采购按钮操作 */
     handleAddMaterial() {
       this.reset();
-      this.form.type = "material";
+      this.form.type = "材料";
       this.open = true;
       this.title = "添加材料采购单";
+    },
+    /** 采购完成 */
+    handleFinish(row) {
+      this.reset();
+      const id = row.id || this.ids
+      finishPurchase(id).then(response => {
+        this.$modal.msgSuccess("执行成功");
+        this.getList();
+      });
+    },
+    /** 驳回采购 */
+    handleReject(row) {
+      this.reset();
+      const id = row.id || this.ids
+      rejectPurchase(id).then(response => {
+        this.$modal.msgSuccess("执行成功");
+        this.getList();
+      });
+    },
+    /** 同意采购 */
+    handleAgree(row) {
+      this.reset();
+      const id = row.id || this.ids
+      agreePurchase(id).then(response => {
+        this.$modal.msgSuccess("执行成功");
+        this.getList();
+      });
+    },
+    /** 制单完成 */
+    handleBillFinish(row) {
+      this.reset();
+      const id = row.id || this.ids
+      billFinish(id).then(response => {
+        if (response.code === 200) {
+          this.$modal.msgSuccess("执行成功");
+          this.getList();
+        }
+      });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {

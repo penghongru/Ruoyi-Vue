@@ -131,4 +131,6 @@ public interface IPurchaseService {
      * @return 结果
      */
     int deletePurchaseByIdReal(Long id);
+
+    String purchaseFinish(Long id);
 }

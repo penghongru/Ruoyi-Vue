@@ -1,5 +1,36 @@
 import request from '@/utils/request'
 
+// 采购完成
+export function finishPurchase(id) {
+  return request({
+    url: '/order/purchase/finish/' + id,
+    method: 'get'
+  })
+}
+
+// 驳回采购
+export function rejectPurchase(id) {
+  return request({
+    url: '/order/purchase/reject/' + id,
+    method: 'get'
+  })
+}
+
+// 同意采购
+export function agreePurchase(id) {
+  return request({
+    url: '/order/purchase/agree/' + id,
+    method: 'get'
+  })
+}
+
+// 制单完成
+export function billFinish(id) {
+  return request({
+    url: '/order/purchase/bill/finish/' + id,
+    method: 'get'
+  })
+}
 // 检查采购单编码是否重复
 export function checkPurchaseCodeUnique(code) {
   return request({

@@ -11,6 +11,8 @@ import com.ruoyi.order.mapper.PurchaseMapper;
 import com.ruoyi.order.service.IPurchaseService;
 import com.ruoyi.stock.domain.InventoryStock;
 import com.ruoyi.stock.domain.MaterialList;
+import com.ruoyi.stock.domain.wrapper.InventoryStockWrapper;
+import com.ruoyi.stock.domain.wrapper.MaterialListWrapper;
 import com.ruoyi.stock.service.IInventoryStockService;
 import com.ruoyi.stock.service.IMaterialListService;
 import org.springframework.stereotype.Service;
@@ -227,5 +229,27 @@ public class PurchaseServiceImpl extends BaseService<PurchaseWrapper> implements
     public int deletePurchaseByIdReal(Long id) {
         this.deleteRel(id);
         return purchaseMapper.deletePurchaseByIdReal(id);
+    }
+
+    @Transactional
+    @Override
+    public String purchaseFinish(Long id) {
+        Optional.of(id)
+                .map(purchaseMapper::selectPurchaseById)
+                .ifPresent(purchase -> {
+                    purchase.setStatus("采购完成");
+                    purchaseMapper.updatePurchase(purchase);
+                    String type = purchase.getType();
+                    if ("现货产品".equals(type)) {
+                        InventoryStockWrapper stock = inventoryStockService.selectInventoryStockById(purchase.getProductId());
+                        stock.setStockQuantity(stock.getStockQuantity() + purchase.getQuantity().longValue());
+                        inventoryStockService.updateInventoryStock(stock);
+                    } else if ("材料".equals(type)) {
+                        MaterialListWrapper material = materialListService.selectMaterialListById(purchase.getProductId());
+                        material.setQuantity(material.getQuantity() + purchase.getQuantity().longValue());
+                        materialListService.updateMaterialList(material);
+                    }
+                });
+        return "success";
     }
 }

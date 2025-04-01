@@ -1,32 +1,26 @@
 package com.ruoyi.order.controller;
 
-import java.util.Date;
-import java.util.List;
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
-
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.order.domain.Purchase;
 import com.ruoyi.order.domain.wrapper.PurchaseWrapper;
 import com.ruoyi.order.service.IPurchaseService;
-import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.common.core.page.TableDataInfo;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * 采购单Controller
@@ -40,6 +34,52 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class PurchaseController extends BaseController {
     @Resource
     private IPurchaseService purchaseService;
+
+    @ApiOperation("采购完成")
+    @PreAuthorize("@ss.hasPermi('order:purchase:edit')")
+    @GetMapping("/finish/{id}")
+    public AjaxResult finishPurchase(@PathVariable("id") Long id) {
+        return AjaxResult.success(purchaseService.purchaseFinish(id));
+    }
+
+    @ApiOperation("驳回采购")
+    @PreAuthorize("@ss.hasPermi('order:purchase:approval')")
+    @GetMapping("/reject/{id}")
+    public AjaxResult rejectPurchase(@PathVariable("id") Long id) {
+        return AjaxResult.success(
+                Optional.of(id)
+                        .map(purchaseService::selectPurchaseById)
+                        .map(purchase -> {
+                            purchase.setStatus("已撤销");
+                            return purchaseService.updatePurchase(purchase);
+                        }).orElse(0));
+    }
+
+    @ApiOperation("同意采购")
+    @PreAuthorize("@ss.hasPermi('order:purchase:approval')")
+    @GetMapping("/agree/{id}")
+    public AjaxResult agreePurchase(@PathVariable("id") Long id) {
+        return AjaxResult.success(
+                Optional.of(id)
+                        .map(purchaseService::selectPurchaseById)
+                        .map(purchase -> {
+                            purchase.setStatus("采购中");
+                            return purchaseService.updatePurchase(purchase);
+                        }).orElse(0));
+    }
+
+    @ApiOperation("制单完成")
+    @PreAuthorize("@ss.hasPermi('order:purchase:edit')")
+    @GetMapping("/bill/finish/{id}")
+    public AjaxResult billFinish(@PathVariable("id") Long id) {
+        return AjaxResult.success(
+                Optional.of(id)
+                        .map(purchaseService::selectPurchaseById)
+                        .map(purchase -> {
+                            purchase.setStatus("待审核");
+                            return purchaseService.updatePurchase(purchase);
+                        }).orElse(0));
+    }
 
     @ApiOperation("检查编码是否重复")
     @PreAuthorize("@ss.hasPermi('order:purchase:query')")
