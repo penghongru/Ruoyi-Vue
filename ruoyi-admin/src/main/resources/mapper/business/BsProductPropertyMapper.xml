@@ -165,6 +165,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach>
     </delete>
     <delete id="deletePropertyByProductId">
-        deletefrom bs_product_property where product_id = #{productId}
+        delete from bs_product_property where product_id = #{productId}
     </delete>
 </mapper>
