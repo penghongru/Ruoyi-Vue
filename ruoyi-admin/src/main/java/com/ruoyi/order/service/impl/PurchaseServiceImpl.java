@@ -236,9 +236,10 @@ public class PurchaseServiceImpl extends BaseService<PurchaseWrapper> implements
     public String purchaseFinish(Long id) {
         Optional.of(id)
                 .map(purchaseMapper::selectPurchaseById)
+                .map(PurchaseWrapper::new)
                 .ifPresent(purchase -> {
                     purchase.setStatus("采购完成");
-                    purchaseMapper.updatePurchase(purchase);
+                    this.updatePurchase(purchase);
                     String type = purchase.getType();
                     if ("现货产品".equals(type)) {
                         InventoryStockWrapper stock = inventoryStockService.selectInventoryStockById(purchase.getProductId());
