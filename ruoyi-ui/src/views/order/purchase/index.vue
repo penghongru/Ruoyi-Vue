@@ -164,11 +164,6 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="采购单号" prop="code">
-              <el-input v-model="form.code" placeholder="请输入采购单号"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="产品名称" prop="productName">
               <el-input v-model="form.productName" placeholder="请输入产品名称"/>
             </el-form-item>
@@ -226,11 +221,6 @@
           <el-col :span="24">
             <el-form-item label="备注">
               <editor v-model="form.remark" :min-height="192"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="拓展元数据" prop="metadata">
-              <el-input v-model="form.metadata" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
         </el-row>
