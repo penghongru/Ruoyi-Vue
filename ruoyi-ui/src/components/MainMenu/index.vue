@@ -4,7 +4,7 @@
       <img src="../../assets/images/logo-z.png" />
     </div>
 
-    <el-menu :default-active="activeMenu" @select="handleSelect">
+    <el-menu :default-active="activeMenu" @select="handleSelect" style="margin-top: 0px;">
       <template v-for="(item, index) in topMenus">
         <el-menu-item :style="{'--theme': theme}" :index="item.path" :key="index" v-if="index < visibleNumber" v-html="toBr(item.meta.title)"></el-menu-item>
       </template>
