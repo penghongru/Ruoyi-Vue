@@ -1,23 +1,24 @@
 package com.ruoyi.order.service.impl;
 
-import java.util.List;
-
-import com.ruoyi.common.utils.uuid.Seq;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.core.service.BaseService;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.func.ServiceFunction;
-import com.ruoyi.order.mapper.PurchaseMapper;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.uuid.Seq;
 import com.ruoyi.order.domain.Purchase;
 import com.ruoyi.order.domain.wrapper.PurchaseWrapper;
+import com.ruoyi.order.mapper.PurchaseMapper;
 import com.ruoyi.order.service.IPurchaseService;
+import com.ruoyi.stock.domain.InventoryStock;
+import com.ruoyi.stock.domain.MaterialList;
+import com.ruoyi.stock.service.IInventoryStockService;
+import com.ruoyi.stock.service.IMaterialListService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
 import java.util.Optional;
-
-import com.ruoyi.common.core.service.BaseService;
-
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 采购单Service业务层处理
@@ -29,6 +30,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class PurchaseServiceImpl extends BaseService<PurchaseWrapper> implements IPurchaseService {
     @Resource
     private PurchaseMapper purchaseMapper;
+    @Resource
+    private IInventoryStockService inventoryStockService;
+    @Resource
+    private IMaterialListService materialListService;
 
     @Override
     public boolean checkCodeUnique(String code) {
@@ -94,7 +99,35 @@ public class PurchaseServiceImpl extends BaseService<PurchaseWrapper> implements
     public int insertPurchase(PurchaseWrapper purchase) {
         purchase.setTenantId(getTenantId());
         purchase.setCode(Seq.getId("PO"));
+        checkStock(purchase);
         return this.addRel(purchase, purchaseMapper::insertPurchase);
+    }
+
+    public void checkStock(PurchaseWrapper purchase) {
+        Optional<String> typeOpt = Optional.of(purchase).map(Purchase::getType);
+        if (typeOpt.isEmpty()) {
+            throw new ServiceException("采购单类型不能为空");
+        }
+        String type = typeOpt.get();
+        boolean stocked;
+        if ("现货产品".equals(type)) {
+            stocked = Optional.of(purchase)
+                    .map(Purchase::getProductId)
+                    .map(inventoryStockService::selectInventoryStockById)
+                    .map(InventoryStock::getStockQuantity)
+                    .map(stock -> stock > 0)
+                    .orElse(false);
+        } else if ("材料".equals(type)) {
+            stocked = Optional.of(purchase)
+                    .map(Purchase::getProductId)
+                    .map(materialListService::selectMaterialListById)
+                    .map(MaterialList::getQuantity)
+                    .map(stock -> stock > 0)
+                    .orElse(false);
+        } else {
+            throw new ServiceException("采购单类型不正确");
+        }
+        purchase.setHasStock(stocked ? 1 : 0);
     }
 
     @Transactional

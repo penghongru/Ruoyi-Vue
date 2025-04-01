@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px">
       <el-form-item label="类型" prop="type">
         <el-select v-model="queryParams.type" placeholder="请选择类型" clearable>
           <el-option
@@ -137,7 +137,6 @@
     <el-table v-loading="loading" :data="purchaseList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="编号" align="center" prop="id"/>
       <el-table-column label="类型" align="center" prop="type">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.cy_purchase_type" :value="scope.row.type"/>
@@ -145,7 +144,6 @@
       </el-table-column>
       <el-table-column label="采购单号" align="center" prop="code"/>
       <el-table-column label="产品名称" align="center" prop="productName"/>
-      <el-table-column label="采购单据" align="center" prop="purchaseDocuments"/>
       <el-table-column label="采购日期" align="center" prop="purchaseDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.purchaseDate, '{y}-{m}-{d}') }}</span>
@@ -161,7 +159,11 @@
           <span>{{ parseTime(scope.row.actualArrival, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="送货单据" align="center" prop="deliveryDocuments"/>
+      <el-table-column label="采购数量" align="center" prop="quantity">
+        <template slot-scope="scope">
+          <el-tag>{{ scope.row.quantity }}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="是否有库存" align="center" prop="hasStock">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.hasStock"/>
@@ -262,6 +264,11 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="采购数量" prop="actualArrival">
+              <el-input-number v-model="form.quantity" :min="0"/>
+            </el-form-item>
+          </el-col>
           <el-col :span="24">
             <el-form-item label="采购单据" prop="purchaseDocuments">
               <file-upload v-model="form.purchaseDocuments"/>
@@ -283,7 +290,7 @@
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
-      <product-spec-single-select ref="productSpecSingleSelect"/>
+      <inventory-single-select ref="inventorySingleSelect"/>
       <material-single-select ref="materialSingleSelect"/>
     </el-dialog>
   </div>
@@ -294,10 +301,11 @@ import {listPurchase, getPurchase, delPurchase, addPurchase, updatePurchase} fro
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import ProductSpecSingleSelect from "@/views/doc/product_spec/product-spec-single-select.vue";
 import MaterialSingleSelect from "@/views/stock/material_list/material-single-select.vue";
+import InventorySingleSelect from "@/views/stock/inventory_stock/inventory-single-select.vue";
 
 export default {
   name: "Purchase",
-  components: {MaterialSingleSelect, ProductSpecSingleSelect, UserSingleSelect},
+  components: {InventorySingleSelect, MaterialSingleSelect, ProductSpecSingleSelect, UserSingleSelect},
   props: {
     // 数量限制
     singleSelect: {
@@ -370,13 +378,13 @@ export default {
   methods: {
     selectProduct(data) {
       if (data.type === '现货产品') {
-        this.$refs.productSpecSingleSelect.startSelect(row => {
+        this.$refs.inventorySingleSelect.startSelect(row => {
+          console.log(row)
           data.productId = row.id;
-          data.productName = row.name;
+          data.productName = row.productName;
         });
       } else if (data.type === '材料') {
         this.$refs.materialSingleSelect.startSelect(row => {
-          console.log(row);
           data.productId = row.id;
           data.productName = row.productName;
         });
@@ -433,10 +441,11 @@ export default {
         actualArrival: null,
         deliveryDocuments: null,
         hasStock: null,
-        status: null,
+        status: '制单中',
         remark: null,
         metadata: null,
         tenantId: null,
+        quantity: 0,
         version: null,
         delFlag: null,
         createBy: null,

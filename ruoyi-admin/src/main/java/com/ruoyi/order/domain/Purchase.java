@@ -5,6 +5,8 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
+
+import java.math.BigDecimal;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import java.util.List;
@@ -31,6 +33,7 @@ public class Purchase extends BaseEntity {
     @ApiModelProperty(value = "采购单号")
     private String code;
 
+    @Excel(name = "产品编号")
     @ApiModelProperty(value = "产品编号")
     private Long productId;
 
@@ -38,17 +41,14 @@ public class Purchase extends BaseEntity {
     @ApiModelProperty(value = "产品名称")
     private String productName;
 
-    @Excel(name = "采购单据")
-    @ApiModelProperty(value = "采购单据")
+    @Excel(name = "采购单据", readConverterExp = "逗=号分隔路径")
+    @ApiModelProperty(value = "采购单据（逗号分隔路径）")
     private String purchaseDocuments;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "采购日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "采购日期")
     private Date purchaseDate;
-
-    @ApiModelProperty(value = "产品参数")
-    private String productParams;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "预计来料日期", width = 30, dateFormat = "yyyy-MM-dd")
@@ -60,13 +60,17 @@ public class Purchase extends BaseEntity {
     @ApiModelProperty(value = "来料日期")
     private Date actualArrival;
 
-    @Excel(name = "送货单据")
-    @ApiModelProperty(value = "送货单据")
+    @Excel(name = "送货单据", readConverterExp = "逗=号分隔路径")
+    @ApiModelProperty(value = "送货单据（逗号分隔路径）")
     private String deliveryDocuments;
 
     @Excel(name = "是否有库存", readConverterExp = "0=-否,1=-是")
     @ApiModelProperty(value = "是否有库存（0-否 1-是）")
     private Integer hasStock;
+
+    @Excel(name = "数量")
+    @ApiModelProperty(value = "数量")
+    private BigDecimal quantity;
 
     @Excel(name = "状态")
     @ApiModelProperty(value = "状态")
@@ -105,7 +109,6 @@ public class Purchase extends BaseEntity {
     public String getCode() {
         return code;
     }
-
     public void setProductId(Long productId) {
         this.productId = productId;
     }
@@ -134,13 +137,6 @@ public class Purchase extends BaseEntity {
     public Date getPurchaseDate() {
         return purchaseDate;
     }
-    public void setProductParams(String productParams) {
-        this.productParams = productParams;
-    }
-
-    public String getProductParams() {
-        return productParams;
-    }
     public void setExpectedArrival(Date expectedArrival) {
         this.expectedArrival = expectedArrival;
     }
@@ -168,6 +164,14 @@ public class Purchase extends BaseEntity {
 
     public Integer getHasStock() {
         return hasStock;
+    }
+
+    public void setQuantity(BigDecimal quantity) {
+        this.quantity = quantity;
+    }
+
+    public BigDecimal getQuantity() {
+        return quantity;
     }
     public void setStatus(String status) {
         this.status = status;
@@ -215,11 +219,11 @@ public class Purchase extends BaseEntity {
                 .append("productName", getProductName())
                 .append("purchaseDocuments", getPurchaseDocuments())
                 .append("purchaseDate", getPurchaseDate())
-                .append("productParams", getProductParams())
                 .append("expectedArrival", getExpectedArrival())
                 .append("actualArrival", getActualArrival())
                 .append("deliveryDocuments", getDeliveryDocuments())
                 .append("hasStock", getHasStock())
+                .append("quantity", getQuantity())
                 .append("status", getStatus())
                 .append("remark", getRemark())
                 .append("metadata", getMetadata())

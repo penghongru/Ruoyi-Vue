@@ -23,7 +23,6 @@ export default {
       this.dialog.open = true;
     },
     onSelectResponse(row) {
-      console.log(row);
       this.callback(row);
       this.dialog.open = false;
     }
