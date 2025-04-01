@@ -129,47 +129,112 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="长度(mm)" prop="length">
-              <el-input v-model="form.length" placeholder="请输入长度" @change="calculateSummary"/>
+              <el-input-number
+                  v-model="form.length"
+                  placeholder="请输入长度"
+                  @change="handleFormulaCalculation"
+                  :precision="2"
+                  :step="1"
+                  :controls="false"
+                  style="width: 100%"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="宽度(mm)" prop="width">
-              <el-input v-model="form.width" placeholder="请输入宽度"/>
+              <el-input-number
+                  v-model="form.width"
+                  placeholder="请输入宽度"
+                  @change="handleFormulaCalculation"
+                  :precision="2"
+                  :step="1"
+                  :controls="false"
+                  style="width: 100%"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="高度(mm)" prop="height">
-              <el-input v-model="form.height" placeholder="请输入高度"/>
+              <el-input-number
+                  v-model="form.height"
+                  placeholder="请输入高度"
+                  @change="handleFormulaCalculation"
+                  :precision="2"
+                  :step="1"
+                  :controls="false"
+                  style="width: 100%"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="展开正面" prop="expandSurfaceFront">
-              <el-input v-model="form.expandSurfaceFront" placeholder="请输入展开正面"/>
+              <el-input-number
+                  v-model="form.expandSurfaceFront"
+                  placeholder="请输入展开正面"
+                  @change="handleFormulaCalculation"
+                  :precision="2"
+                  :step="1"
+                  :controls="false"
+                  style="width: 100%"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="展开反面" prop="expandSurfaceReverse">
-              <el-input v-model="form.expandSurfaceReverse" placeholder="请输入展开反面"/>
+              <el-input-number
+                  v-model="form.expandSurfaceReverse"
+                  placeholder="请输入展开反面"
+                  @change="handleFormulaCalculation"
+                  :precision="2"
+                  :step="1"
+                  :controls="false"
+                  style="width: 100%"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="厚度" prop="thickness">
-              <el-input v-model="form.thickness" placeholder="请输入厚度"/>
+              <el-input-number
+                  v-model="form.thickness"
+                  placeholder="请输入厚度"
+                  @change="handleFormulaCalculation"
+                  :precision="2"
+                  :step="0.1"
+                  :controls="false"
+                  style="width: 100%"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="重量" prop="weight">
-              <el-input v-model="form.weight" placeholder="请输入重量"/>
+              <el-input
+                  v-model="form.weight"
+                  placeholder="通过公式计算"
+                  disabled
+              />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="喷涂面" prop="spraySurface">
-              <el-input v-model="form.spraySurface" placeholder="请输入喷涂面"/>
+              <el-input
+                  v-model="form.spraySurface"
+                  placeholder="通过公式计算"
+                  disabled
+              />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="材料数量" prop="quantity">
-              <el-input v-model="form.quantity" placeholder="请输入材料数量" @change="calculateSummary"/>
+              <el-input-number
+                  v-model="form.quantity"
+                  placeholder="请输入材料数量"
+                  @change="handleFormulaCalculation"
+                  :precision="0"
+                  :min="1"
+                  :step="1"
+                  :controls="true"
+                  style="width: 100%"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -177,6 +242,125 @@
               <el-input v-model="form.summary" placeholder="自动计算" disabled/>
             </el-form-item>
           </el-col>
+
+          <!-- 新增合计运算公式配置区域 -->
+          <el-col :span="24">
+            <el-divider content-position="left">公式配置</el-divider>
+            <!-- 重量公式配置 -->
+            <el-form-item label="重量公式">
+              <el-input
+                  type="textarea"
+                  v-model="weightFormula"
+                  placeholder="请输入公式表达式，例如：length * width * height * thickness * 0.000001"
+                  :rows="2"
+                  style="width: 100%;"
+                  @focus="setActiveFormulaField('weight')"
+              />
+              <el-button type="primary" size="small" @click="testWeightFormula" style="margin-top: 10px;">测试公式
+              </el-button>
+              <div v-if="weightFormulaTestResult" class="formula-test-result">
+                <el-alert
+                    :title="weightFormulaTestResult.success ? '公式有效' : '公式无效'"
+                    :type="weightFormulaTestResult.success ? 'success' : 'error'"
+                    :description="weightFormulaTestResult.message"
+                    show-icon
+                    :closable="false"
+                    style="margin-top: 10px;"
+                ></el-alert>
+              </div>
+            </el-form-item>
+
+            <!-- 喷涂面公式配置 -->
+            <el-form-item label="喷涂面公式">
+              <el-input
+                  type="textarea"
+                  v-model="spraySurfaceFormula"
+                  placeholder="请输入公式表达式，例如：expandSurfaceFront + expandSurfaceReverse"
+                  :rows="2"
+                  style="width: 100%;"
+                  @focus="setActiveFormulaField('spraySurface')"
+              />
+              <el-button type="primary" size="small" @click="testSpraySurfaceFormula" style="margin-top: 10px;">
+                测试公式
+              </el-button>
+              <div v-if="spraySurfaceFormulaTestResult" class="formula-test-result">
+                <el-alert
+                    :title="spraySurfaceFormulaTestResult.success ? '公式有效' : '公式无效'"
+                    :type="spraySurfaceFormulaTestResult.success ? 'success' : 'error'"
+                    :description="spraySurfaceFormulaTestResult.message"
+                    show-icon
+                    :closable="false"
+                    style="margin-top: 10px;"
+                ></el-alert>
+              </div>
+            </el-form-item>
+
+            <!-- 合计公式配置 -->
+            <el-form-item label="合计公式">
+              <el-input
+                  type="textarea"
+                  v-model="summaryFormula"
+                  placeholder="请输入公式表达式，例如：length * quantity / 1000"
+                  :rows="2"
+                  style="width: 100%;"
+                  @focus="setActiveFormulaField('summary')"
+              />
+              <el-button type="primary" size="small" @click="testFormula" style="margin-top: 10px;">测试公式</el-button>
+              <div v-if="formulaTestResult" class="formula-test-result">
+                <el-alert
+                    :title="formulaTestResult.success ? '公式有效' : '公式无效'"
+                    :type="formulaTestResult.success ? 'success' : 'error'"
+                    :description="formulaTestResult.message"
+                    show-icon
+                    :closable="false"
+                    style="margin-top: 10px;"
+                ></el-alert>
+              </div>
+            </el-form-item>
+
+            <div class="formula-quick-tools">
+              <div class="tool-section">
+                <div class="tool-section-title">点击插入字段:</div>
+                <div class="tags-container">
+                  <el-tag
+                      v-for="field in formulaFields"
+                      :key="field"
+                      type="primary"
+                      size="small"
+                      effect="plain"
+                      class="clickable-tag"
+                      @click="insertFieldToActiveFormula(field)"
+                  >
+                    {{ fieldLabelMap[field] }}
+                  </el-tag>
+                </div>
+              </div>
+              <div class="tool-section">
+                <div class="tool-section-title">点击插入操作符:</div>
+                <div class="tags-container">
+                  <el-tag type="info" size="small" effect="plain" class="clickable-tag"
+                          @click="insertOperatorToActiveFormula('+')">+ 加
+                  </el-tag>
+                  <el-tag type="info" size="small" effect="plain" class="clickable-tag"
+                          @click="insertOperatorToActiveFormula('-')">- 减
+                  </el-tag>
+                  <el-tag type="info" size="small" effect="plain" class="clickable-tag"
+                          @click="insertOperatorToActiveFormula('*')">* 乘
+                  </el-tag>
+                  <el-tag type="info" size="small" effect="plain" class="clickable-tag"
+                          @click="insertOperatorToActiveFormula('/')">/ 除
+                  </el-tag>
+                  <el-tag type="info" size="small" effect="plain" class="clickable-tag"
+                          @click="insertOperatorToActiveFormula('(')">(
+                  </el-tag>
+                  <el-tag type="info" size="small" effect="plain" class="clickable-tag"
+                          @click="insertOperatorToActiveFormula(')')">)
+                  </el-tag>
+                </div>
+              </div>
+            </div>
+          </el-col>
+
           <el-col :span="24">
             <el-form-item label="备注说明">
               <editor v-model="form.remark" :min-height="192"/>
@@ -239,6 +423,39 @@ export default {
       dateRangeCreateTime: [],
       // 扩展元数据时间范围
       dateRangeUpdateTime: [],
+      // 当前活动公式字段
+      activeFormulaField: 'summary',
+      // 重量公式 - 使用中文字段名
+      weightFormula: "长度(mm) * 宽度(mm) * 高度(mm) * 厚度 * 0.000001 * 合计 * 0.5",
+      // 喷涂面公式 - 使用中文字段名
+      spraySurfaceFormula: "展开正面 + 展开反面 + 重量 * 2 + 合计 * 0.1",
+      // 合计公式 - 使用中文字段名
+      summaryFormula: "长度(mm) * 材料数量 / 1000",
+      // 基础可用字段
+      baseFormulaFields: ["length", "width", "height", "expandSurfaceFront", "expandSurfaceReverse", "thickness", "quantity"],
+      // 各公式可用字段 - 修改字段依赖关系
+      summaryFormulaFields: ["length", "width", "height", "expandSurfaceFront", "expandSurfaceReverse", "thickness", "quantity"],
+      weightFormulaFields: ["length", "width", "height", "expandSurfaceFront", "expandSurfaceReverse", "thickness", "quantity", "summary"],
+      spraySurfaceFormulaFields: ["length", "width", "height", "expandSurfaceFront", "expandSurfaceReverse", "thickness", "quantity", "summary", "weight"],
+      // 当前可用的公式字段列表（根据activeFormulaField动态确定）
+      formulaFields: ["length", "width", "height", "expandSurfaceFront", "expandSurfaceReverse", "thickness", "quantity"],
+      // 公式测试结果
+      weightFormulaTestResult: null,
+      spraySurfaceFormulaTestResult: null,
+      formulaTestResult: null,
+      // 字段中文映射
+      fieldLabelMap: {
+        "length": "长度(mm)",
+        "width": "宽度(mm)",
+        "height": "高度(mm)",
+        "expandSurfaceFront": "展开正面",
+        "expandSurfaceReverse": "展开反面",
+        "thickness": "厚度",
+        "weight": "重量",
+        "spraySurface": "喷涂面",
+        "quantity": "材料数量",
+        "summary": "合计"
+      },
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -269,6 +486,8 @@ export default {
   },
   created() {
     this.getList();
+    // 初始化formulaFields为summary对应的字段列表
+    this.formulaFields = this.getAvailableFieldsForFormula('summary');
   },
   methods: {
     /** 查询材料清单列表 */
@@ -306,10 +525,10 @@ export default {
         expandSurfaceFront: null,
         expandSurfaceReverse: null,
         thickness: null,
-        weight: null,
-        spraySurface: null,
-        quantity: null,
-        summary: null,
+        weight: '0.000000',
+        spraySurface: '0.000000',
+        quantity: 1,
+        summary: '0.00',
         status: null,
         remark: null,
         metadata: null,
@@ -321,6 +540,21 @@ export default {
         updateBy: null,
         updateTime: null
       };
+
+      // 重置公式为默认值，展示公式之间的依赖关系
+      this.weightFormula = "长度(mm) * 宽度(mm) * 高度(mm) * 厚度 * 0.000001 * 合计 * 0.5";
+      this.spraySurfaceFormula = "展开正面 + 展开反面 + 重量 * 2 + 合计 * 0.1";
+      this.summaryFormula = "长度(mm) * 材料数量 / 1000";
+
+      // 重置活动公式字段为summary并更新可用字段
+      this.activeFormulaField = 'summary';
+      this.formulaFields = this.getAvailableFieldsForFormula('summary');
+
+      // 重置测试结果
+      this.weightFormulaTestResult = null;
+      this.spraySurfaceFormulaTestResult = null;
+      this.formulaTestResult = null;
+
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -360,31 +594,338 @@ export default {
       this.open = true;
       this.title = "添加材料清单";
     },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset();
-      const id = row.id || this.ids
-      getMaterial_list(id).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.title = "修改材料清单";
-      });
-    },
-    /** 计算合计值 */
-    calculateSummary() {
-      if (this.form.length && this.form.quantity) {
-        // 转换为数字并计算
-        const length = parseFloat(this.form.length) || 0;
-        const quantity = parseFloat(this.form.quantity) || 0;
-        this.form.summary = ((length * quantity) / 1000).toFixed(2);
-      } else {
-        this.form.summary = null;
+    /**
+     * 获取指定公式字段的可用字段列表
+     * @param {string} formulaType 公式类型
+     * @returns {Array} 可用字段列表
+     */
+    getAvailableFieldsForFormula(formulaType) {
+      switch (formulaType) {
+        case 'weight':
+          return this.weightFormulaFields;
+        case 'spraySurface':
+          return this.spraySurfaceFormulaFields;
+        case 'summary':
+        default:
+          return this.summaryFormulaFields;
       }
     },
+
+    /** 插入字段到活动公式 */
+    insertFieldToActiveFormula(field) {
+      // 检查字段是否可用于当前公式
+      const availableFields = this.getAvailableFieldsForFormula(this.activeFormulaField);
+      if (!availableFields.includes(field)) {
+        // 如果字段不可用于当前公式，提示用户并返回
+        this.$message.warning(`字段"${this.fieldLabelMap[field]}"不能用于当前公式`);
+        return;
+      }
+
+      // 根据当前活动公式字段，将中文标签插入到相应的公式
+      const fieldLabel = this.fieldLabelMap[field];
+      switch (this.activeFormulaField) {
+        case 'weight':
+          this.weightFormula += fieldLabel;
+          break;
+        case 'spraySurface':
+          this.spraySurfaceFormula += fieldLabel;
+          break;
+        case 'summary':
+        default:
+          this.summaryFormula += fieldLabel;
+          break;
+      }
+    },
+
+    /** 插入操作符到活动公式 */
+    insertOperatorToActiveFormula(operator) {
+      // 根据当前活动公式字段，将操作符插入到相应的公式
+      switch (this.activeFormulaField) {
+        case 'weight':
+          this.weightFormula += operator;
+          break;
+        case 'spraySurface':
+          this.spraySurfaceFormula += operator;
+          break;
+        case 'summary':
+        default:
+          this.summaryFormula += operator;
+          break;
+      }
+    },
+
+    /** 设置当前活动公式字段 */
+    setActiveFormulaField(field) {
+      this.activeFormulaField = field;
+      // 根据当前活动公式字段更新可用字段列表
+      this.formulaFields = this.getAvailableFieldsForFormula(field);
+    },
+
+    /**
+     * 获取指定公式字段的计算公式
+     * @param {string} field 公式字段名称
+     * @returns {string} 转换后的计算公式
+     */
+    getCalculableFormulaByField(field) {
+      let formula = '';
+
+      // 根据字段获取相应的公式
+      switch (field) {
+        case 'weight':
+          formula = this.weightFormula;
+          break;
+        case 'spraySurface':
+          formula = this.spraySurfaceFormula;
+          break;
+        case 'summary':
+        default:
+          formula = this.summaryFormula;
+          break;
+      }
+
+      // 创建反向映射（中文->英文）
+      const reverseLabelMap = {};
+      Object.keys(this.fieldLabelMap).forEach(key => {
+        reverseLabelMap[this.fieldLabelMap[key]] = key;
+      });
+
+      // 先替换带括号的特殊字段，如"长度(mm)"
+      Object.keys(reverseLabelMap).forEach(cnLabel => {
+        if (cnLabel.includes('(') || cnLabel.includes(')')) {
+          // 转义特殊字符
+          const escapedLabel = cnLabel.replace(/(\(|\))/g, '\\$1');
+          const regex = new RegExp(escapedLabel, 'g');
+          formula = formula.replace(regex, reverseLabelMap[cnLabel]);
+        }
+      });
+
+      // 再替换其他常规字段
+      Object.keys(reverseLabelMap).forEach(cnLabel => {
+        if (!cnLabel.includes('(') && !cnLabel.includes(')')) {
+          const regex = new RegExp(cnLabel, 'g');
+          formula = formula.replace(regex, reverseLabelMap[cnLabel]);
+        }
+      });
+
+      return formula;
+    },
+
+    /** 测试公式 */
+    testFormula() {
+      this.activeFormulaField = 'summary';
+      this.testFormulaByField('summary');
+    },
+
+    /** 测试重量公式 */
+    testWeightFormula() {
+      // 先确保合计已经计算
+      this.calculateFieldValue('summary');
+
+      this.activeFormulaField = 'weight';
+      this.testFormulaByField('weight');
+    },
+
+    /** 测试喷涂面公式 */
+    testSpraySurfaceFormula() {
+      // 先确保合计和重量已经计算
+      this.calculateFieldValue('summary');
+      this.calculateFieldValue('weight');
+
+      this.activeFormulaField = 'spraySurface';
+      this.testFormulaByField('spraySurface');
+    },
+
+    /**
+     * 测试指定字段的公式
+     * @param {string} field 公式字段名称
+     */
+    testFormulaByField(field) {
+      try {
+        // 获取指定字段的可计算公式
+        const calculableFormula = this.getCalculableFormulaByField(field);
+
+        // 创建测试用的参数对象
+        const testParams = {};
+        // 使用该字段对应的可用字段列表
+        const availableFields = this.getAvailableFieldsForFormula(field);
+        availableFields.forEach(f => {
+          // 确保使用parseFloat转换，避免精度丢失
+          testParams[f] = this.form[f] !== undefined && this.form[f] !== null
+              ? parseFloat(this.form[f])
+              : 0;
+        });
+
+        // 创建计算函数，确保每个操作数都是明确的数值类型
+        const preciseFn = new Function(...Object.keys(testParams), `
+          // 确保所有小数部分计算都保持精度
+          const calc = ${calculableFormula};
+          // 使用parseFloat确保返回数值
+          return parseFloat(calc);
+        `);
+
+        // 调用函数并获取结果
+        const result = preciseFn(...Object.values(testParams));
+
+        // 检查结果是否有效
+        if (result === undefined || result === null || isNaN(result)) {
+          // 根据字段设置相应的测试结果
+          switch (field) {
+            case 'weight':
+              this.weightFormulaTestResult = {
+                success: false,
+                message: "公式计算结果无效，请检查公式语法"
+              };
+              break;
+            case 'spraySurface':
+              this.spraySurfaceFormulaTestResult = {
+                success: false,
+                message: "公式计算结果无效，请检查公式语法"
+              };
+              break;
+            case 'summary':
+            default:
+              this.formulaTestResult = {
+                success: false,
+                message: "公式计算结果无效，请检查公式语法"
+              };
+              break;
+          }
+        } else {
+          // 显示完整精度结果
+          const formattedResult = parseFloat(result).toFixed(field === 'weight' || field === 'spraySurface' ? 6 : 2);
+
+          // 根据字段设置相应的测试结果
+          switch (field) {
+            case 'weight':
+              this.weightFormulaTestResult = {
+                success: true,
+                message: `公式计算成功，结果为: ${formattedResult}`
+              };
+              break;
+            case 'spraySurface':
+              this.spraySurfaceFormulaTestResult = {
+                success: true,
+                message: `公式计算成功，结果为: ${formattedResult}`
+              };
+              break;
+            case 'summary':
+            default:
+              this.formulaTestResult = {
+                success: true,
+                message: `公式计算成功，结果为: ${formattedResult}`
+              };
+              break;
+          }
+
+          // 更新对应字段的值
+          this.form[field] = formattedResult;
+        }
+
+        // 更新其他字段
+        this.handleFormulaCalculation();
+      } catch (error) {
+        // 根据字段设置相应的错误信息
+        switch (field) {
+          case 'weight':
+            this.weightFormulaTestResult = {
+              success: false,
+              message: `公式计算出错: ${error.message}`
+            };
+            break;
+          case 'spraySurface':
+            this.spraySurfaceFormulaTestResult = {
+              success: false,
+              message: `公式计算出错: ${error.message}`
+            };
+            break;
+          case 'summary':
+          default:
+            this.formulaTestResult = {
+              success: false,
+              message: `公式计算出错: ${error.message}`
+            };
+            break;
+        }
+      }
+    },
+
+    /** 根据公式计算所有值 */
+    handleFormulaCalculation() {
+      // 按照依赖顺序计算：先合计，再重量，最后喷涂面
+      // 先计算合计
+      this.calculateFieldValue('summary');
+
+      // 再计算重量
+      this.calculateFieldValue('weight');
+
+      // 最后计算喷涂面
+      this.calculateFieldValue('spraySurface');
+    },
+
+    /**
+     * 计算指定字段的值
+     * @param {string} field 公式字段名称
+     */
+    calculateFieldValue(field) {
+      try {
+        // 获取指定字段的可计算公式
+        const calculableFormula = this.getCalculableFormulaByField(field);
+
+        // 创建参数对象，确保使用数值类型
+        const params = {};
+        // 使用该字段对应的可用字段列表
+        const availableFields = this.getAvailableFieldsForFormula(field);
+        availableFields.forEach(f => {
+          // 使用parseFloat保持数值精度
+          const value = this.form[f];
+          params[f] = value !== null && value !== undefined ? parseFloat(value) : 0;
+        });
+
+        // 确保计算过程中保持精度的函数
+        const preciseFn = new Function(...Object.keys(params), `
+          // 确保所有数值都使用明确的浮点数计算，避免整数除法问题
+          const calc = ${calculableFormula};
+          return parseFloat(calc) || 0;
+        `);
+
+        // 执行计算
+        const result = preciseFn(...Object.values(params));
+
+        // 更新字段值，保证计算精度
+        if (result !== undefined && result !== null && !isNaN(result)) {
+          // 确保结果是浮点数
+          const numResult = parseFloat(result);
+          // 重量和喷涂面保留6位小数，合计保留2位小数
+          this.form[field] = numResult.toFixed(field === 'weight' || field === 'spraySurface' ? 6 : 2);
+        }
+      } catch (error) {
+        console.error(`计算字段 ${field} 出错:`, error);
+        // 如果计算出错，设置为0
+        this.form[field] = (field === 'weight' || field === 'spraySurface') ? '0.000000' : '0.00';
+      }
+    },
+
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          // 将公式保存到metadata
+          let metadata = {};
+          try {
+            if (this.form.metadata) {
+              metadata = JSON.parse(this.form.metadata);
+            }
+          } catch (error) {
+            console.error("解析原有metadata失败", error);
+          }
+
+          // 将三个公式转换为英文字段名后再保存
+          metadata.weightFormula = this.getCalculableFormulaByField('weight');
+          metadata.spraySurfaceFormula = this.getCalculableFormulaByField('spraySurface');
+          metadata.summaryFormula = this.getCalculableFormulaByField('summary');
+
+          this.form.metadata = JSON.stringify(metadata);
+
           if (this.form.id != null) {
             updateMaterial_list(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -417,7 +958,99 @@ export default {
       this.download('stock/material_list/export', {
         ...this.queryParams
       }, `material_list_${new Date().getTime()}.xlsx`)
-    }
+    },
+    /**
+     * 为兼容性提供的方法，实际使用getCalculableFormulaByField
+     * @returns {string} 转换后的公式
+     */
+    getCalculableFormula() {
+      return this.getCalculableFormulaByField(this.activeFormulaField);
+    },
+
+    /** 将英文字段名转换为中文标签 */
+    convertFormulaToDisplay(formula) {
+      if (!formula) return formula;
+
+      let displayFormula = formula;
+      // 替换所有英文字段名为中文标签
+      Object.keys(this.fieldLabelMap).forEach(enField => {
+        const regex = new RegExp('\\b' + enField + '\\b', 'g'); // 使用边界匹配，避免部分替换
+        displayFormula = displayFormula.replace(regex, this.fieldLabelMap[enField]);
+      });
+
+      return displayFormula;
+    },
+
+    /** 修改按钮操作 */
+    handleUpdate(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getMaterial_list(id).then(response => {
+        this.form = response.data;
+        // 解析metadata中的公式
+        if (this.form.metadata) {
+          try {
+            const metadata = JSON.parse(this.form.metadata);
+            // 读取权重公式
+            if (metadata.weightFormula) {
+              this.weightFormula = this.convertFormulaToDisplay(metadata.weightFormula);
+            }
+            // 读取喷涂面公式
+            if (metadata.spraySurfaceFormula) {
+              this.spraySurfaceFormula = this.convertFormulaToDisplay(metadata.spraySurfaceFormula);
+            }
+            // 读取合计公式
+            if (metadata.summaryFormula) {
+              this.summaryFormula = this.convertFormulaToDisplay(metadata.summaryFormula);
+            }
+          } catch (error) {
+            console.error("解析metadata失败", error);
+          }
+        }
+
+        // 如果没有重量、喷涂面或合计值，通过公式计算
+        if (!this.form.weight || !this.form.spraySurface || !this.form.summary) {
+          this.handleFormulaCalculation();
+        }
+
+        this.open = true;
+        this.title = "修改材料清单";
+      });
+    },
   }
 };
 </script>
+
+<style scoped>
+.clickable-tag {
+  cursor: pointer;
+  margin-right: 5px;
+  margin-bottom: 5px;
+}
+
+.formula-quick-tools {
+  margin-top: 10px;
+  border: 1px dashed #dcdfe6;
+  padding: 10px;
+  border-radius: 4px;
+}
+
+.tool-section {
+  margin-bottom: 12px;
+}
+
+.tool-section-title {
+  font-size: 14px;
+  color: #606266;
+  margin-bottom: 8px;
+}
+
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.formula-test-result {
+  margin-top: 10px;
+}
+</style>
