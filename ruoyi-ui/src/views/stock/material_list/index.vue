@@ -129,7 +129,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="长度(mm)" prop="length">
-              <el-input v-model="form.length" placeholder="请输入长度"/>
+              <el-input v-model="form.length" placeholder="请输入长度" @change="calculateSummary"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -169,7 +169,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="材料数量" prop="quantity">
-              <el-input v-model="form.quantity" placeholder="请输入材料数量"/>
+              <el-input v-model="form.quantity" placeholder="请输入材料数量" @change="calculateSummary"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -369,6 +369,17 @@ export default {
         this.open = true;
         this.title = "修改材料清单";
       });
+    },
+    /** 计算合计值 */
+    calculateSummary() {
+      if (this.form.length && this.form.quantity) {
+        // 转换为数字并计算
+        const length = parseFloat(this.form.length) || 0;
+        const quantity = parseFloat(this.form.quantity) || 0;
+        this.form.summary = ((length * quantity) / 1000).toFixed(2);
+      } else {
+        this.form.summary = null;
+      }
     },
     /** 提交按钮 */
     submitForm() {
