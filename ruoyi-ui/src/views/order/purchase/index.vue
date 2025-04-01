@@ -61,12 +61,10 @@
         ></el-date-picker>
       </el-form-item>
       <el-form-item label="是否有库存" prop="hasStock">
-        <el-input
-          v-model="queryParams.hasStock"
-          placeholder="请输入是否有库存"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-select v-model="queryParams.hasStock" placeholder="请选择库存状态" clearable>
+          <el-option label="有库存" value="1"/>
+          <el-option label="无库存" value="0"/>
+        </el-select>
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-select v-model="queryParams.status" placeholder="请选择状态" clearable>
@@ -91,9 +89,20 @@
           plain
           icon="el-icon-plus"
           size="mini"
-          @click="handleAdd"
+          @click="handleAddSpotProduct"
           v-hasPermi="['order:purchase:add']"
-        >新增
+        >新增现货产品采购
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="success"
+          plain
+          icon="el-icon-plus"
+          size="mini"
+          @click="handleAddMaterial"
+          v-hasPermi="['order:purchase:add']"
+        >新增材料采购
         </el-button>
       </el-col>
       <el-col :span="1.5">
@@ -118,17 +127,6 @@
           @click="handleDelete"
           v-hasPermi="['order:purchase:remove']"
         >删除
-        </el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['order:purchase:export']"
-        >导出
         </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
@@ -166,7 +164,7 @@
       </el-table-column>
       <el-table-column label="是否有库存" align="center" prop="hasStock">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.hasStock"/>
+          <dict-tag :options="dict.type.sys_yes_no_01" :value="scope.row.hasStock"/>
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status">
@@ -215,18 +213,6 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="类型" prop="type">
-              <el-select v-model="form.type" placeholder="请选择类型">
-                <el-option
-                  v-for="dict in dict.type.cy_purchase_type"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
           <el-col :span="6">
             <el-form-item label="产品名称" prop="productName">
               <div @click="selectProduct(form)">
@@ -317,7 +303,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['cy_purchase_status', 'cy_purchase_type'],
+  dicts: ['cy_purchase_status', 'cy_purchase_type', 'sys_yes_no_01'],
   data() {
     return {
       selection: [],
@@ -377,13 +363,13 @@ export default {
   },
   methods: {
     selectProduct(data) {
-      if (data.type === '现货产品') {
+      if (data.type === 'spot_product') {
         this.$refs.inventorySingleSelect.startSelect(row => {
           console.log(row)
           data.productId = row.id;
           data.productName = row.productName;
         });
-      } else if (data.type === '材料') {
+      } else if (data.type === 'material') {
         this.$refs.materialSingleSelect.startSelect(row => {
           data.productId = row.id;
           data.productName = row.productName;
@@ -489,11 +475,19 @@ export default {
       }
       this.$emit('onMultipleSelect', this.selection)
     },
-    /** 新增按钮操作 */
-    handleAdd() {
+    /** 新增现货产品采购按钮操作 */
+    handleAddSpotProduct() {
       this.reset();
+      this.form.type = "spot_product";
       this.open = true;
-      this.title = "添加采购单";
+      this.title = "添加现货产品采购单";
+    },
+    /** 新增材料采购按钮操作 */
+    handleAddMaterial() {
+      this.reset();
+      this.form.type = "material";
+      this.open = true;
+      this.title = "添加材料采购单";
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
