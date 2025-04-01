@@ -174,4 +174,21 @@ public class Constants {
      * C端用户类型
      */
     public static final String USER_CUSTOMER_TYPE = "01";
+
+    /**
+     * 租户配置编号
+     */
+    public static final String TENANT_ENABLE_CONFIG_KEY = "sys.tenant.enable";
+    /**
+     * 租户名称header
+     */
+    public static final String TENANT_HEADER = "tenantName";
+    /**
+     * 字典-系统是否: 是
+     */
+    public static final String SYSTEM_STATUS_YES = "Y";
+    /**
+     * 字典-系统是否: 否
+     */
+    public static final String SYSTEM_STATUS_NO = "N";
 }

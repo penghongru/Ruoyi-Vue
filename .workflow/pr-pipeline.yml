@@ -1,0 +1,58 @@
+version: '1.0'
+name: pr-pipeline
+displayName: 财运货架项目
+triggers:
+  trigger: manual
+  push:
+    branches:
+      precise:
+        - caiyun-erp
+stages:
+  - name: compile
+    displayName: 编译
+    strategy: naturally
+    trigger: auto
+    steps:
+      - step: build@maven
+        name: build_maven
+        displayName: Maven 构建
+        jdkVersion: 8
+        mavenVersion: 3.3.9
+        commands:
+          - mvn -B clean package -Dmaven.test.skip=true
+        artifacts:
+          - name: service
+            path:
+              - ./ruoyi-admin/target/ruoyi-admin.jar
+        settings: []
+        caches:
+          - ~/.m2
+        strategy: {}
+      - step: publish@general_artifacts
+        name: publish_general_artifacts
+        displayName: 上传制品
+        dependArtifact: ruoyi_admin
+        artifactName: ruoyi-admin
+        strategy: {}
+        dependsOn: build_maven
+      - step: build@nodejs
+        name: build_nodejs
+        displayName: 前端构建
+        nodeVersion: 16.14.2
+        commands:
+          - '# 设置NPM源，提升安装速度'
+          - npm config set registry https://registry.npmmirror.com
+          - '#切换到前端项目目录'
+          - cd ruoyi-ui
+          - '# 执行编译命令'
+          - npm install && npm run build
+        artifacts:
+          - name: website
+            path:
+              - ./ruoyi-ui/dist/
+        caches:
+          - ~/.npm
+          - ~/.yarn
+        notify: []
+        strategy:
+          retry: '0'

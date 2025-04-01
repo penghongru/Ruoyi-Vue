@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shipping.mapper.ShippingManagementMapper">
+
+    <resultMap type="ShippingManagement" id="ShippingManagementResult">
+        <result property="id" column="id"/>
+        <result property="code" column="code"/>
+        <result property="receiver" column="receiver"/>
+        <result property="salaryBase" column="salary_base"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="metadata" column="metadata"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="version" column="version"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <resultMap id="ShippingManagementShippingManagementDetailResult" type="ShippingManagement"
+               extends="ShippingManagementResult">
+        <collection property="shippingManagementDetailList" ofType="ShippingManagementDetail" column="id"
+                    select="selectShippingManagementDetailList"/>
+    </resultMap>
+
+    <resultMap type="ShippingManagementDetail" id="ShippingManagementDetailResult">
+        <result property="id" column="id"/>
+        <result property="managementId" column="management_id"/>
+        <result property="shippingOrderCode" column="shipping_order_code"/>
+        <result property="receiveTime" column="receive_time"/>
+        <result property="transferInfo" column="transfer_info"/>
+        <result property="pauseTimer" column="pause_timer"/>
+        <result property="shippingMethod" column="shipping_method"/>
+        <result property="shippingTime" column="shipping_time"/>
+        <result property="completeTime" column="complete_time"/>
+        <result property="isConfirmed" column="is_confirmed"/>
+        <result property="weight" column="weight"/>
+        <result property="amount" column="amount"/>
+        <result property="remark" column="remark"/>
+        <result property="metadata" column="metadata"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="version" column="version"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectShippingManagementVo">
+        select id, code, receiver, salary_base, status, remark, metadata, tenant_id, version, del_flag, create_by,
+        create_time, update_by, update_time from cy_shipping_management
+    </sql>
+
+    <select id="selectShippingManagementList" parameterType="ShippingManagement" resultMap="ShippingManagementResult">
+        <include refid="selectShippingManagementVo"/>
+        <where>
+            <if test="code != null  and code != ''">and code = #{code}</if>
+            <if test="receiver != null  and receiver != ''">and receiver = #{receiver}</if>
+            <if test="salaryBase != null ">and salary_base = #{salaryBase}</if>
+            <if test="status != null  and status != ''">and status = #{status}</if>
+            <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
+            <if test="delFlag != null and delFlag != ''">and del_flag = #{defFlag}</if>
+        </where>
+        order by update_time desc
+    </select>
+
+    <select id="selectShippingManagementById" parameterType="Long"
+            resultMap="ShippingManagementShippingManagementDetailResult">
+        select id, code, receiver, salary_base, status, remark, metadata, tenant_id, version, del_flag, create_by,
+        create_time, update_by, update_time
+        from cy_shipping_management
+        where id = #{id}
+    </select>
+
+    <select id="selectShippingManagementDetailList" resultMap="ShippingManagementDetailResult">
+        select id, management_id, shipping_order_code, receive_time, transfer_info, pause_timer, shipping_method,
+        shipping_time, complete_time, is_confirmed, weight, amount, remark, metadata, tenant_id, version, del_flag,
+        create_by, create_time, update_by, update_time
+        from cy_shipping_management_detail
+        where management_id = #{management_id}
+    </select>
+
+    <insert id="insertShippingManagement" parameterType="ShippingManagement" useGeneratedKeys="true" keyProperty="id">
+        insert into cy_shipping_management
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">code,</if>
+            <if test="receiver != null">receiver,</if>
+            <if test="salaryBase != null">salary_base,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="metadata != null">metadata,</if>
+            <if test="tenantId != null">tenant_id,</if>
+            <if test="version != null">version,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">#{code},</if>
+            <if test="receiver != null">#{receiver},</if>
+            <if test="salaryBase != null">#{salaryBase},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="metadata != null">#{metadata},</if>
+            <if test="tenantId != null">#{tenantId},</if>
+            <if test="version != null">#{version},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateShippingManagement" parameterType="ShippingManagement">
+        update cy_shipping_management
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null">code = #{code},</if>
+            <if test="receiver != null">receiver = #{receiver},</if>
+            <if test="salaryBase != null">salary_base = #{salaryBase},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="metadata != null">metadata = #{metadata},</if>
+            <if test="tenantId != null">tenant_id = #{tenantId},</if>
+            <if test="version != null">version = #{version},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id} and version = (#{version} - 1)
+    </update>
+
+    <update id="deleteShippingManagementById" parameterType="Long">
+        update cy_shipping_management set del_flag = '2' where id = #{id}
+    </update>
+
+    <update id="deleteShippingManagementByIds" parameterType="String">
+        update cy_shipping_management set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <delete id="deleteShippingManagementByIdReal" parameterType="Long">
+        delete from cy_shipping_management where id = #{id}
+    </delete>
+
+    <delete id="deleteShippingManagementByIdsReal" parameterType="String">
+        delete from cy_shipping_management where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteShippingManagementDetailByManagementIds" parameterType="String">
+        delete from cy_shipping_management_detail where management_id in
+        <foreach item="managementId" collection="array" open="(" separator="," close=")">
+            #{managementId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteShippingManagementDetailByManagementId" parameterType="Long">
+        delete from cy_shipping_management_detail where management_id = #{managementId}
+    </delete>
+
+    <insert id="batchShippingManagementDetail">
+        insert into cy_shipping_management_detail( id, management_id, shipping_order_code, receive_time, transfer_info,
+        pause_timer, shipping_method, shipping_time, complete_time, is_confirmed, weight, amount, remark, metadata,
+        tenant_id, version, del_flag, create_by, create_time, update_by, update_time) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.managementId}, #{item.shippingOrderCode}, #{item.receiveTime}, #{item.transferInfo},
+            #{item.pauseTimer}, #{item.shippingMethod}, #{item.shippingTime}, #{item.completeTime}, #{item.isConfirmed},
+            #{item.weight}, #{item.amount}, #{item.remark}, #{item.metadata}, #{item.tenantId}, #{item.version},
+            #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+        </foreach>
+    </insert>
+</mapper>

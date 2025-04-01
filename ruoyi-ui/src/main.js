@@ -7,6 +7,7 @@ import './assets/styles/element-variables.scss'
 
 import '@/assets/styles/index.scss' // global css
 import '@/assets/styles/ruoyi.scss' // ruoyi css
+import '@/assets/styles/record-display.css' // 记录展示全局样式
 import App from './App'
 import store from './store'
 import router from './router'
@@ -37,6 +38,11 @@ import DictTag from '@/components/DictTag'
 import VueMeta from 'vue-meta'
 // 字典数据组件
 import DictData from '@/components/DictData'
+// 应用Quill补丁，修复DOMNodeInserted警告
+import {applyQuillPatch} from '@/components/Editor/quill-fix'
+
+// 应用补丁修复DOMNodeInserted事件警告
+applyQuillPatch();
 
 Element.Dialog.props.closeOnClickModal.default = false;
 // 全局方法挂载

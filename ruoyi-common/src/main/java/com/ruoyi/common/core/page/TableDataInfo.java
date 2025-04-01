@@ -32,6 +32,11 @@ public class TableDataInfo implements Serializable {
     private String msg;
 
     /**
+     * 统计数据（任意对象类型）
+     */
+    private Object statistics;
+
+    /**
      * 表格数据对象
      */
     public TableDataInfo() {
@@ -78,5 +83,13 @@ public class TableDataInfo implements Serializable {
 
     public void setMsg(String msg) {
         this.msg = msg;
+    }
+
+    public Object getStatistics() {
+        return statistics;
+    }
+
+    public void setStatistics(Object statistics) {
+        this.statistics = statistics;
     }
 }

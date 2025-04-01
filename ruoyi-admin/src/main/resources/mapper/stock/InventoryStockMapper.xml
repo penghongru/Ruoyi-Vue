@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.stock.mapper.InventoryStockMapper">
+
+    <resultMap type="InventoryStock" id="InventoryStockResult">
+        <result property="id" column="id"/>
+        <result property="code" column="code"/>
+        <result property="productName" column="product_name"/>
+        <result property="specName" column="spec_name"/>
+        <result property="productParams" column="product_params"/>
+        <result property="stockQuantity" column="stock_quantity"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="metadata" column="metadata"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="version" column="version"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectInventoryStockVo">
+        select id,
+               code,
+               product_name,
+               spec_name,
+               product_params,
+               stock_quantity,
+               status,
+               remark,
+               metadata,
+               tenant_id,
+               version,
+               del_flag,
+               create_by,
+               create_time,
+               update_by,
+               update_time
+        from cy_inventory_stock
+    </sql>
+
+    <select id="selectInventoryStockList" parameterType="InventoryStock" resultMap="InventoryStockResult">
+        <include refid="selectInventoryStockVo"/>
+        where del_flag = '0'
+            <if test="code != null  and code != ''">and code = #{code}</if>
+            <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
+                '%')
+            </if>
+            <if test="specName != null  and specName != ''">and spec_name like concat('%', #{specName}, '%')</if>
+            <if test="productParams != null  and productParams != ''">and product_params = #{productParams}</if>
+            <if test="stockQuantity != null ">and stock_quantity = #{stockQuantity}</if>
+            <if test="minStockQuantity != null">and stock_quantity &gt;= #{minStockQuantity}</if>
+            <if test="maxStockQuantity != null">and stock_quantity &lt;= #{maxStockQuantity}</if>
+            <if test="status != null  and status != ''">and status = #{status}</if>
+            <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
+            <if test="delFlag != null and delFlag != ''">and del_flag = #{defFlag}</if>
+        order by update_time desc
+    </select>
+
+    <select id="selectInventoryStockById" parameterType="Long" resultMap="InventoryStockResult">
+        <include refid="selectInventoryStockVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <insert id="insertInventoryStock" parameterType="InventoryStock" useGeneratedKeys="true" keyProperty="id">
+        insert into cy_inventory_stock
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">code,</if>
+            <if test="productName != null">product_name,</if>
+            <if test="specName != null">spec_name,</if>
+            <if test="productParams != null">product_params,</if>
+            <if test="stockQuantity != null">stock_quantity,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="metadata != null">metadata,</if>
+            <if test="tenantId != null">tenant_id,</if>
+            <if test="version != null">version,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">#{code},</if>
+            <if test="productName != null">#{productName},</if>
+            <if test="specName != null">#{specName},</if>
+            <if test="productParams != null">#{productParams},</if>
+            <if test="stockQuantity != null">#{stockQuantity},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="metadata != null">#{metadata},</if>
+            <if test="tenantId != null">#{tenantId},</if>
+            <if test="version != null">#{version},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateInventoryStock" parameterType="InventoryStock">
+        update cy_inventory_stock
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null">code = #{code},</if>
+            <if test="productName != null">product_name = #{productName},</if>
+            <if test="specName != null">spec_name = #{specName},</if>
+            <if test="productParams != null">product_params = #{productParams},</if>
+            <if test="stockQuantity != null">stock_quantity = #{stockQuantity},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="metadata != null">metadata = #{metadata},</if>
+            <if test="tenantId != null">tenant_id = #{tenantId},</if>
+            <if test="version != null">version = #{version},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id} and version = (#{version} - 1)
+    </update>
+
+    <update id="deleteInventoryStockById" parameterType="Long">
+        update cy_inventory_stock
+        set del_flag = '2'
+        where id = #{id}
+    </update>
+
+    <update id="deleteInventoryStockByIds" parameterType="String">
+        update cy_inventory_stock set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <delete id="deleteInventoryStockByIdReal" parameterType="Long">
+        delete
+        from cy_inventory_stock
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteInventoryStockByIdsReal" parameterType="String">
+        delete from cy_inventory_stock where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

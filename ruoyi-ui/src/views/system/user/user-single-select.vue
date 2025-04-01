@@ -19,7 +19,6 @@ export default {
   },
   methods: {
     startSelectUser(callback) {
-      console.log('进入选择')
       this.callback = callback;
       this.dialog.open = true;
     },

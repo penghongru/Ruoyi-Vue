@@ -15,6 +15,47 @@
   display: none;
 }
 
+// 添加全局样式规则，优化Tab键导航
+// 确保表单标签不可被Tab键选中
+.el-form-item__label {
+  pointer-events: none;
+  user-select: text;
+  -webkit-user-select: text;
+  outline: none !important;
+}
+
+/* 使用更强力的选择器确保标签不接收Tab焦点 */
+.el-form-item__label *,
+.el-form-item__label::before,
+.el-form-item__label::after {
+  pointer-events: none;
+  outline: none !important;
+  tabindex: -1 !important;
+}
+
+/* 禁止所有非输入元素接收Tab焦点 */
+.el-form-item:not(.is-required) .el-form-item__label-wrap,
+.el-form-item:not(.is-required) .el-form-item__label,
+.el-form-item:not(.is-required) .el-form-item__content .el-form-item__error {
+  outline: none !important;
+  tabindex: -1 !important;
+}
+
+// 确保表单项标题无法通过Tab键选中
+.el-form-item > * {
+  outline: none;
+}
+
+// 确保输入框在获取焦点时有明显的视觉反馈
+.el-input__inner:focus {
+  z-index: 2;
+}
+
+// 防止表单卡片之间的Tab导航错乱
+.el-card {
+  contain: content;
+}
+
 .cell {
   .el-tag {
     margin-right: 0px;
