@@ -5,13 +5,19 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
+
+import java.util.Date;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+import java.util.List;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 材料清单对象 cy_material_list
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-04-01
  */
 @ApiModel(value = "材料清单")
 public class MaterialList extends BaseEntity {
@@ -20,20 +26,20 @@ public class MaterialList extends BaseEntity {
     @ApiModelProperty(value = "主键编号")
     private Long id;
 
-    @Excel(name = "材料单号")
-    @ApiModelProperty(value = "材料单号")
+    @Excel(name = "材料编号")
+    @ApiModelProperty(value = "材料编号")
     private String code;
 
-    @Excel(name = "产品名称")
-    @ApiModelProperty(value = "产品名称")
+    @Excel(name = "材料名称")
+    @ApiModelProperty(value = "材料名称")
     private String productName;
 
-    @Excel(name = "产品参数")
-    @ApiModelProperty(value = "产品参数")
+    @Excel(name = "材料参数")
+    @ApiModelProperty(value = "材料参数")
     private String productParams;
 
-    @Excel(name = "产品数量")
-    @ApiModelProperty(value = "产品数量")
+    @Excel(name = "材料数量")
+    @ApiModelProperty(value = "材料数量")
     private Long quantity;
 
     @Excel(name = "单据状态")
@@ -59,7 +65,6 @@ public class MaterialList extends BaseEntity {
     public Long getId() {
         return id;
     }
-
     public void setCode(String code) {
         this.code = code;
     }
@@ -67,7 +72,6 @@ public class MaterialList extends BaseEntity {
     public String getCode() {
         return code;
     }
-
     public void setProductName(String productName) {
         this.productName = productName;
     }
@@ -75,7 +79,6 @@ public class MaterialList extends BaseEntity {
     public String getProductName() {
         return productName;
     }
-
     public void setProductParams(String productParams) {
         this.productParams = productParams;
     }
@@ -83,7 +86,6 @@ public class MaterialList extends BaseEntity {
     public String getProductParams() {
         return productParams;
     }
-
     public void setQuantity(Long quantity) {
         this.quantity = quantity;
     }
@@ -91,7 +93,6 @@ public class MaterialList extends BaseEntity {
     public Long getQuantity() {
         return quantity;
     }
-
     public void setStatus(String status) {
         this.status = status;
     }
@@ -99,7 +100,6 @@ public class MaterialList extends BaseEntity {
     public String getStatus() {
         return status;
     }
-
     public void setMetadata(String metadata) {
         this.metadata = metadata;
     }
@@ -107,7 +107,6 @@ public class MaterialList extends BaseEntity {
     public String getMetadata() {
         return metadata;
     }
-
     public void setTenantId(String tenantId) {
         this.tenantId = tenantId;
     }
@@ -115,7 +114,6 @@ public class MaterialList extends BaseEntity {
     public String getTenantId() {
         return tenantId;
     }
-
     public void setVersion(Long version) {
         this.version = version;
     }
@@ -123,7 +121,6 @@ public class MaterialList extends BaseEntity {
     public Long getVersion() {
         return version;
     }
-
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }

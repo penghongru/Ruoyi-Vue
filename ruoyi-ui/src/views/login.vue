@@ -71,7 +71,6 @@
 import {getCodeImg} from "@/api/login";
 import Cookies from "js-cookie";
 import {decrypt, encrypt} from '@/utils/jsencrypt'
-import {getTenantEnable} from "@/api/system/config";
 
 export default {
   name: "Login",
@@ -116,20 +115,10 @@ export default {
     }
   },
   created() {
-    this.getTenantConfig();
     this.getCode();
     this.getCookie();
   },
   methods: {
-    getTenantConfig() {
-      getTenantEnable().then(res => {
-        if (res.msg === 'false') {
-          this.tenantEnable = false;
-        } else if (res.msg === 'true') {
-          this.tenantEnable = true;
-        }
-      })
-    },
     getCode() {
       getCodeImg().then(res => {
         this.captchaEnabled = res.captchaEnabled === undefined ? true : res.captchaEnabled;

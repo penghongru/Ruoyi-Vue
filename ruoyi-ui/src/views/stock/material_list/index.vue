@@ -1,26 +1,26 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="材料单号" prop="code">
+      <el-form-item label="材料编号" prop="code">
         <el-input
           v-model="queryParams.code"
-          placeholder="请输入材料单号"
+          placeholder="请输入材料编号"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="产品名称" prop="productName">
+      <el-form-item label="材料名称" prop="productName">
         <el-input
           v-model="queryParams.productName"
-          placeholder="请输入产品名称"
+          placeholder="请输入材料名称"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="产品数量" prop="quantity">
+      <el-form-item label="材料数量" prop="quantity">
         <el-input
           v-model="queryParams.quantity"
-          placeholder="请输入产品数量"
+          placeholder="请输入材料数量"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -85,10 +85,10 @@
               @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="主键编号" align="center" prop="id"/>
-      <el-table-column label="材料单号" align="center" prop="code"/>
-      <el-table-column label="产品名称" align="center" prop="productName"/>
-      <el-table-column label="产品参数" align="center" prop="productParams"/>
-      <el-table-column label="产品数量" align="center" prop="quantity"/>
+      <el-table-column label="材料编号" align="center" prop="code"/>
+      <el-table-column label="材料名称" align="center" prop="productName"/>
+      <el-table-column label="材料参数" align="center" prop="productParams"/>
+      <el-table-column label="材料数量" align="center" prop="quantity"/>
       <el-table-column label="单据状态" align="center" prop="status"/>
       <el-table-column label="备注说明" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -133,28 +133,33 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="材料单号" prop="code">
-              <el-input v-model="form.code" placeholder="请输入材料单号"/>
+            <el-form-item label="材料编号" prop="code">
+              <el-input v-model="form.code" placeholder="请输入材料编号"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="产品名称" prop="productName">
-              <el-input v-model="form.productName" placeholder="请输入产品名称"/>
+            <el-form-item label="材料名称" prop="productName">
+              <el-input v-model="form.productName" placeholder="请输入材料名称"/>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="产品参数" prop="productParams">
+            <el-form-item label="材料参数" prop="productParams">
               <el-input v-model="form.productParams" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="产品数量" prop="quantity">
-              <el-input v-model="form.quantity" placeholder="请输入产品数量"/>
+            <el-form-item label="材料数量" prop="quantity">
+              <el-input v-model="form.quantity" placeholder="请输入材料数量"/>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item label="备注说明">
               <editor v-model="form.remark" :min-height="192"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="扩展元数据" prop="metadata">
+              <el-input v-model="form.metadata" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -210,9 +215,9 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
-      // 备注说明时间范围
+      // 扩展元数据时间范围
       dateRangeCreateTime: [],
-      // 备注说明时间范围
+      // 扩展元数据时间范围
       dateRangeUpdateTime: [],
       // 查询参数
       queryParams: {
