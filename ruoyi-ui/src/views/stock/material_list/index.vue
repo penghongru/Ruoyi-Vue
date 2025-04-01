@@ -121,10 +121,13 @@
     <!-- 添加或修改材料清单对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-row :gutter="20">
+        <el-row :gutter="20" class="basic-info-section">
+          <el-col :span="24">
+            <div class="section-title">基本信息</div>
+          </el-col>
           <el-col :span="6">
             <el-form-item label="材料名称" prop="productName">
-              <el-input v-model="form.productName" placeholder="请输入材料名称"/>
+              <el-input v-model="form.productName" placeholder="请输入材料名称" class="custom-input"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -136,7 +139,7 @@
                   :precision="2"
                   :step="1"
                   :controls="false"
-                  style="width: 100%"
+                  class="custom-input-number"
               />
             </el-form-item>
           </el-col>
@@ -149,7 +152,7 @@
                   :precision="2"
                   :step="1"
                   :controls="false"
-                  style="width: 100%"
+                  class="custom-input-number"
               />
             </el-form-item>
           </el-col>
@@ -162,7 +165,7 @@
                   :precision="2"
                   :step="1"
                   :controls="false"
-                  style="width: 100%"
+                  class="custom-input-number"
               />
             </el-form-item>
           </el-col>
@@ -175,7 +178,7 @@
                   :precision="2"
                   :step="1"
                   :controls="false"
-                  style="width: 100%"
+                  class="custom-input-number"
               />
             </el-form-item>
           </el-col>
@@ -188,7 +191,7 @@
                   :precision="2"
                   :step="1"
                   :controls="false"
-                  style="width: 100%"
+                  class="custom-input-number"
               />
             </el-form-item>
           </el-col>
@@ -201,7 +204,7 @@
                   :precision="2"
                   :step="0.1"
                   :controls="false"
-                  style="width: 100%"
+                  class="custom-input-number"
               />
             </el-form-item>
           </el-col>
@@ -211,6 +214,7 @@
                   v-model="form.weight"
                   placeholder="通过公式计算"
                   disabled
+                  class="custom-input disabled-input"
               />
             </el-form-item>
           </el-col>
@@ -220,6 +224,7 @@
                   v-model="form.spraySurface"
                   placeholder="通过公式计算"
                   disabled
+                  class="custom-input disabled-input"
               />
             </el-form-item>
           </el-col>
@@ -233,13 +238,13 @@
                   :min="1"
                   :step="1"
                   :controls="true"
-                  style="width: 100%"
+                  class="custom-input-number"
               />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="合计" prop="summary">
-              <el-input v-model="form.summary" placeholder="自动计算" disabled/>
+              <el-input v-model="form.summary" placeholder="自动计算" disabled class="custom-input"/>
             </el-form-item>
           </el-col>
 
@@ -247,80 +252,100 @@
           <el-col :span="24">
             <el-divider content-position="left">公式配置</el-divider>
             <!-- 重量公式配置 -->
-            <el-form-item label="重量公式">
-              <el-input
-                  type="textarea"
-                  v-model="weightFormula"
-                  placeholder="请输入公式表达式，例如：length * width * height * thickness * 0.000001"
-                  :rows="2"
-                  style="width: 100%;"
-                  @focus="setActiveFormulaField('weight')"
-              />
-              <el-button type="primary" size="small" @click="testWeightFormula" style="margin-top: 10px;">测试公式
-              </el-button>
-              <div v-if="weightFormulaTestResult" class="formula-test-result">
-                <el-alert
-                    :title="weightFormulaTestResult.success ? '公式有效' : '公式无效'"
-                    :type="weightFormulaTestResult.success ? 'success' : 'error'"
-                    :description="weightFormulaTestResult.message"
-                    show-icon
-                    :closable="false"
-                    style="margin-top: 10px;"
-                ></el-alert>
-              </div>
-            </el-form-item>
+            <div class="formula-config-section">
+              <el-form-item label="重量公式">
+                <el-input
+                    type="textarea"
+                    v-model="weightFormula"
+                    placeholder="请输入公式表达式，例如：length * width * height * thickness * 0.000001"
+                    :rows="2"
+                    style="width: 100%;"
+                    @focus="setActiveFormulaField('weight')"
+                />
+                <div class="formula-action-bar">
+                  <el-button type="primary" size="small" @click="testWeightFormula">测试公式</el-button>
+                  <span class="formula-tips">依赖于合计的计算</span>
+                </div>
+                <div v-if="weightFormulaTestResult" class="formula-test-result">
+                  <el-alert
+                      :title="weightFormulaTestResult.success ? '公式有效' : '公式无效'"
+                      :type="weightFormulaTestResult.success ? 'success' : 'error'"
+                      :description="weightFormulaTestResult.message"
+                      show-icon
+                      :closable="false"
+                      style="margin-top: 10px;"
+                  ></el-alert>
+                </div>
+              </el-form-item>
+            </div>
 
             <!-- 喷涂面公式配置 -->
-            <el-form-item label="喷涂面公式">
-              <el-input
-                  type="textarea"
-                  v-model="spraySurfaceFormula"
-                  placeholder="请输入公式表达式，例如：expandSurfaceFront + expandSurfaceReverse"
-                  :rows="2"
-                  style="width: 100%;"
-                  @focus="setActiveFormulaField('spraySurface')"
-              />
-              <el-button type="primary" size="small" @click="testSpraySurfaceFormula" style="margin-top: 10px;">
-                测试公式
-              </el-button>
-              <div v-if="spraySurfaceFormulaTestResult" class="formula-test-result">
-                <el-alert
-                    :title="spraySurfaceFormulaTestResult.success ? '公式有效' : '公式无效'"
-                    :type="spraySurfaceFormulaTestResult.success ? 'success' : 'error'"
-                    :description="spraySurfaceFormulaTestResult.message"
-                    show-icon
-                    :closable="false"
-                    style="margin-top: 10px;"
-                ></el-alert>
-              </div>
-            </el-form-item>
+            <div class="formula-config-section">
+              <el-form-item label="喷涂面公式">
+                <el-input
+                    type="textarea"
+                    v-model="spraySurfaceFormula"
+                    placeholder="请输入公式表达式，例如：expandSurfaceFront + expandSurfaceReverse"
+                    :rows="2"
+                    style="width: 100%;"
+                    @focus="setActiveFormulaField('spraySurface')"
+                />
+                <div class="formula-action-bar">
+                  <el-button type="primary" size="small" @click="testSpraySurfaceFormula">测试公式</el-button>
+                  <span class="formula-tips">依赖于合计和重量的计算</span>
+                </div>
+                <div v-if="spraySurfaceFormulaTestResult" class="formula-test-result">
+                  <el-alert
+                      :title="spraySurfaceFormulaTestResult.success ? '公式有效' : '公式无效'"
+                      :type="spraySurfaceFormulaTestResult.success ? 'success' : 'error'"
+                      :description="spraySurfaceFormulaTestResult.message"
+                      show-icon
+                      :closable="false"
+                      style="margin-top: 10px;"
+                  ></el-alert>
+                </div>
+              </el-form-item>
+            </div>
 
             <!-- 合计公式配置 -->
-            <el-form-item label="合计公式">
-              <el-input
-                  type="textarea"
-                  v-model="summaryFormula"
-                  placeholder="请输入公式表达式，例如：length * quantity / 1000"
-                  :rows="2"
-                  style="width: 100%;"
-                  @focus="setActiveFormulaField('summary')"
-              />
-              <el-button type="primary" size="small" @click="testFormula" style="margin-top: 10px;">测试公式</el-button>
-              <div v-if="formulaTestResult" class="formula-test-result">
-                <el-alert
-                    :title="formulaTestResult.success ? '公式有效' : '公式无效'"
-                    :type="formulaTestResult.success ? 'success' : 'error'"
-                    :description="formulaTestResult.message"
-                    show-icon
-                    :closable="false"
-                    style="margin-top: 10px;"
-                ></el-alert>
-              </div>
-            </el-form-item>
+            <div class="formula-config-section">
+              <el-form-item label="合计公式">
+                <el-input
+                    type="textarea"
+                    v-model="summaryFormula"
+                    placeholder="请输入公式表达式，例如：length * quantity / 1000"
+                    :rows="2"
+                    style="width: 100%;"
+                    @focus="setActiveFormulaField('summary')"
+                />
+                <div class="formula-action-bar">
+                  <el-button type="primary" size="small" @click="testFormula">测试公式</el-button>
+                  <span class="formula-tips">基础计算项</span>
+                </div>
+                <div v-if="formulaTestResult" class="formula-test-result">
+                  <el-alert
+                      :title="formulaTestResult.success ? '公式有效' : '公式无效'"
+                      :type="formulaTestResult.success ? 'success' : 'error'"
+                      :description="formulaTestResult.message"
+                      show-icon
+                      :closable="false"
+                      style="margin-top: 10px;"
+                  ></el-alert>
+                </div>
+              </el-form-item>
+            </div>
 
             <div class="formula-quick-tools">
+              <div class="formula-tools-header">
+                <i class="el-icon-magic-stick"></i>
+                <span>公式构建工具</span>
+              </div>
+              <el-divider></el-divider>
               <div class="tool-section">
-                <div class="tool-section-title">点击插入字段:</div>
+                <div class="tool-section-title">
+                  <i class="el-icon-data-line"></i>
+                  点击插入字段:
+                </div>
                 <div class="tags-container">
                   <el-tag
                       v-for="field in formulaFields"
@@ -336,26 +361,41 @@
                 </div>
               </div>
               <div class="tool-section">
-                <div class="tool-section-title">点击插入操作符:</div>
+                <div class="tool-section-title">
+                  <i class="el-icon-operation"></i>
+                  点击插入操作符:
+                </div>
                 <div class="tags-container">
-                  <el-tag type="info" size="small" effect="plain" class="clickable-tag"
+                  <el-tag type="info" size="small" effect="plain" class="clickable-tag operator-tag"
                           @click="insertOperatorToActiveFormula('+')">+ 加
                   </el-tag>
-                  <el-tag type="info" size="small" effect="plain" class="clickable-tag"
+                  <el-tag type="info" size="small" effect="plain" class="clickable-tag operator-tag"
                           @click="insertOperatorToActiveFormula('-')">- 减
                   </el-tag>
-                  <el-tag type="info" size="small" effect="plain" class="clickable-tag"
+                  <el-tag type="info" size="small" effect="plain" class="clickable-tag operator-tag"
                           @click="insertOperatorToActiveFormula('*')">* 乘
                   </el-tag>
-                  <el-tag type="info" size="small" effect="plain" class="clickable-tag"
+                  <el-tag type="info" size="small" effect="plain" class="clickable-tag operator-tag"
                           @click="insertOperatorToActiveFormula('/')">/ 除
                   </el-tag>
-                  <el-tag type="info" size="small" effect="plain" class="clickable-tag"
+                  <el-tag type="info" size="small" effect="plain" class="clickable-tag operator-tag"
                           @click="insertOperatorToActiveFormula('(')">(
                   </el-tag>
-                  <el-tag type="info" size="small" effect="plain" class="clickable-tag"
+                  <el-tag type="info" size="small" effect="plain" class="clickable-tag operator-tag"
                           @click="insertOperatorToActiveFormula(')')">)
                   </el-tag>
+                </div>
+              </div>
+              <div class="formula-tips-section">
+                <div class="tip-item">
+                  <i class="el-icon-info"></i>
+                  <span>当前编辑: <strong>{{
+                      activeFormulaField === 'weight' ? '重量公式' : activeFormulaField === 'spraySurface' ? '喷涂面公式' : '合计公式'
+                    }}</strong></span>
+                </div>
+                <div class="tip-item">
+                  <i class="el-icon-info"></i>
+                  <span>点击输入框可切换当前编辑的公式</span>
                 </div>
               </div>
             </div>
@@ -369,8 +409,8 @@
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button type="primary" icon="el-icon-check" @click="submitForm">确 定</el-button>
+        <el-button icon="el-icon-close" @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -1022,27 +1062,245 @@ export default {
 </script>
 
 <style scoped>
-.clickable-tag {
-  cursor: pointer;
-  margin-right: 5px;
-  margin-bottom: 5px;
+/* 基础样式优化 */
+.app-container {
+  padding: 20px;
 }
 
-.formula-quick-tools {
-  margin-top: 10px;
-  border: 1px dashed #dcdfe6;
-  padding: 10px;
+/* 表格样式优化 */
+.el-table {
+  margin-top: 15px;
+  border-radius: 4px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
+}
+
+/* 表格行悬停效果 */
+/deep/ .el-table__row {
+  transition: all 0.3s;
+}
+
+/deep/ .el-table__row:hover {
+  background-color: #f0f7ff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
+}
+
+/* 表格操作按钮效果 */
+/deep/ .el-button--text {
+  transition: all 0.3s;
+}
+
+/deep/ .el-button--text:hover {
+  transform: translateY(-1px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* 操作按钮间距优化 */
+.mb8 {
+  margin-bottom: 12px;
+}
+
+.mb8 .el-button {
+  margin-right: 8px;
+  transition: all 0.3s;
+}
+
+.mb8 .el-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* 表单样式优化 */
+.el-form-item {
+  margin-bottom: 22px;
+}
+
+/* 表单中的输入控件样式 */
+.el-input-number,
+.el-input {
+  width: 100%;
+}
+
+/* 对话框样式优化 */
+/deep/ .el-dialog {
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+/deep/ .el-dialog__header {
+  background-color: #f5f7fa;
+  padding: 15px 20px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+/deep/ .el-dialog__title {
+  font-weight: 600;
+  color: #303133;
+}
+
+/* 对话框内容区样式 */
+.el-dialog__body {
+  padding: 20px 25px;
+}
+
+/* 对话框底部按钮区域 */
+/deep/ .el-dialog__footer {
+  border-top: 1px solid #ebeef5;
+  padding: 15px 20px;
+  background-color: #f9f9f9;
+}
+
+/* 基础信息区域样式 */
+.basic-info-section {
+  background-color: #f9fcff;
+  border-radius: 4px;
+  padding: 16px;
+  margin-bottom: 20px;
+  border: 1px solid #ebeef5;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #303133;
+  margin-bottom: 16px;
+  border-left: 3px solid #409EFF;
+  padding-left: 10px;
+}
+
+/* 自定义输入框样式 */
+.custom-input,
+.custom-input-number {
+  transition: all 0.3s;
   border-radius: 4px;
 }
 
+.custom-input:hover,
+.custom-input-number:hover {
+  border-color: #409EFF;
+}
+
+.disabled-input {
+  background-color: #f5f7fa;
+  color: #909399;
+  border: 1px dashed #dcdfe6;
+}
+
+/* 公式配置区样式优化 */
+.el-divider {
+  margin: 24px 0 16px;
+}
+
+.el-divider__text {
+  font-size: 16px;
+  font-weight: 500;
+  color: #303133;
+}
+
+/* 公式输入区样式 */
+.formula-config-section {
+  background-color: #f9f9f9;
+  border-radius: 4px;
+  padding: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s;
+}
+
+.formula-config-section:hover {
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.09);
+}
+
+.formula-config-section .el-form-item {
+  margin-bottom: 0;
+}
+
+.formula-action-bar {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.formula-tips {
+  margin-left: 10px;
+  font-size: 13px;
+  color: #909399;
+  font-style: italic;
+}
+
+/* 公式测试结果区域样式 */
+.formula-test-result {
+  margin-top: 12px;
+}
+
+/* 公式工具区样式优化 */
+.formula-quick-tools {
+  margin-top: 16px;
+  border: 1px solid #ebeef5;
+  padding: 16px;
+  border-radius: 4px;
+  background-color: #fafafa;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.formula-tools-header {
+  font-size: 16px;
+  font-weight: 500;
+  color: #303133;
+  display: flex;
+  align-items: center;
+}
+
+.formula-tools-header i {
+  margin-right: 6px;
+  color: #409EFF;
+}
+
+.formula-tips-section {
+  margin-top: 16px;
+  padding: 10px;
+  background-color: #ecf5ff;
+  border-radius: 4px;
+  font-size: 13px;
+  color: #606266;
+}
+
+.tip-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.tip-item:last-child {
+  margin-bottom: 0;
+}
+
+.tip-item i {
+  color: #409EFF;
+  margin-right: 6px;
+}
+
 .tool-section {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.tool-section:last-child {
+  margin-bottom: 0;
 }
 
 .tool-section-title {
   font-size: 14px;
   color: #606266;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+}
+
+.tool-section-title i {
+  margin-right: 6px;
+  color: #409EFF;
 }
 
 .tags-container {
@@ -1050,7 +1308,63 @@ export default {
   flex-wrap: wrap;
 }
 
-.formula-test-result {
+/* 可点击标签样式优化 */
+.clickable-tag {
+  cursor: pointer;
+  margin-right: 8px;
+  margin-bottom: 8px;
+  transition: all 0.2s;
+}
+
+.clickable-tag:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.operator-tag {
+  background-color: #f0f2f5;
+  font-weight: bold;
+  min-width: 50px;
+  text-align: center;
+}
+
+/* 按钮样式优化 */
+.dialog-footer {
   margin-top: 10px;
+}
+
+.dialog-footer .el-button {
+  min-width: 90px;
+  transition: all 0.3s;
+}
+
+.dialog-footer .el-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* 列间距调整 */
+.el-row {
+  margin-bottom: 0 !important;
+}
+
+.el-col {
+  padding-bottom: 8px;
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.el-alert {
+  animation: fadeIn 0.3s ease-out;
 }
 </style>
