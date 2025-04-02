@@ -39,6 +39,26 @@ public class BsDeviceDataController extends BaseController {
     @Resource
     private IBsDeviceDataService bsDeviceDataService;
 
+    @ApiOperation("查询设备实时数据")
+    @GetMapping("/realtime/{deviceId}")
+    public AjaxResult getRealTimeData(@PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceDataService.getRealTimeData(deviceId));
+    }
+
+    @ApiOperation("获取参数的历史数据, 取最新30条")
+    @GetMapping("/history/{deviceId}/{propertyId}")
+    public AjaxResult getPropertyHistory(@PathVariable("deviceId") Long deviceId, @PathVariable("propertyId") Long propertyId) {
+        return AjaxResult.success(bsDeviceDataService.getPropertyHistory(deviceId, propertyId));
+    }
+
+    @ApiOperation("获取设备所有参数历史数据, 取最新30条")
+    @GetMapping("/total/history/{deviceId}")
+    public AjaxResult getDeviceTotalHistory(@PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceDataService.getTotalPropertyHistory(deviceId));
+    }
+
+
+
     @ApiOperation("查询设备上报数据列表")
     @PreAuthorize("@ss.hasPermi('business:device_data:list')")
     @GetMapping("/list")

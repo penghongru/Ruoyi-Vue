@@ -2,6 +2,8 @@ package com.ruoyi.business.iot.mapper;
 
 import java.util.List;
 import com.ruoyi.business.iot.domain.BsDeviceData;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 
 /**
  * 设备上报数据Mapper接口
@@ -57,4 +59,9 @@ public interface BsDeviceDataMapper {
      * @return 结果
      */
     int deleteBsDeviceDataByIds(Long[] ids);
+
+    @Select("select batch_no from bs_device_data where device_id = #{deviceId} order by load_date limit 1")
+    String getLastBatchNo(@Param("deviceId") Long deviceId);
+
+    List<BsDeviceData> getPropertyHistory(@Param("deviceId")Long deviceId,@Param("propertyId") Long propertyId);
 }
