@@ -33,6 +33,7 @@ public class NettyServerHandler extends BaseHandler {
                     .stream()
                     .map(data -> String.format("%02X", data))
                     .collect(Collectors.joining(""));
+            LOGGER.info("接收到指令:{}", format);
             future.complete(format);
             ctx.channel().attr(RESPONSE_FUTURE).set(null);
         });
@@ -41,13 +42,16 @@ public class NettyServerHandler extends BaseHandler {
     public static String sendCommandAndWait(BsGateway gateway, String command) {
         Channel channel = gatewayChannelMap.get(gateway.getId());
         if (channel == null) {
-            throw new ServiceException("网关信道:" + gateway.getCode() + " 不存在");
+            LOGGER.info("网关信道:{} 不存在", gateway.getCode());
+            return "";
         }
         if ("离线".equals(gateway.getGatewayStatus()) || !channel.isActive()) {
-            throw new ServiceException("网关:" + gateway.getCode() + " 已离线");
+            LOGGER.info("网关信道:{} 已离线", gateway.getCode());
+            return "";
         }
         CompletableFuture<String> future = new CompletableFuture<>();
         channel.attr(RESPONSE_FUTURE).set(future);
+        LOGGER.info("发送指令:{}", command);
         String sendCommand = ModbusRtuUtils.transform(command).replaceAll(" ", "");
         channel.writeAndFlush(sendCommand);
         try {

@@ -15,6 +15,8 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.handler.NettyServerHandler;
 import com.ruoyi.iot.util.ModbusRtuUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -24,6 +26,7 @@ import java.util.stream.Collectors;
 
 @Component
 public class IotMonitor {
+    private static final Logger LOGGER = LoggerFactory.getLogger(IotMonitor.class);
     @Resource
     private IBsGatewayService gatewayService;
     @Resource
@@ -78,6 +81,15 @@ public class IotMonitor {
                     Long readLocation = property.getReadLocation();
                     Long readLength = property.getReadLength();
                     if (readLocation == null || readLength == null) {
+                        return;
+                    }
+                    int start = readLocation.intValue();
+                    int end = start + readLength.intValue();
+                    if (StringUtils.isEmpty(response)) {
+                        return;
+                    }
+                    if (start < 0 || start >= response.length() || end < 0 || end > response.length()) {
+                        LOGGER.error("数据长度不足");
                         return;
                     }
                     String dataStr = this.hexToBinary(response.substring(readLocation.intValue(), readLocation.intValue() + readLength.intValue()));
