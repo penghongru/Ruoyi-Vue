@@ -19,6 +19,7 @@ import com.ruoyi.business.service.IWarehouseRecordService;
 import com.ruoyi.business.service.IWasteService;
 import com.ruoyi.business.service.IWasteSourceService;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.sign.Md5Utils;
@@ -57,7 +58,6 @@ public class JZPlatformService {
     private String bciId;
     private Map<String, String> urlMap;
     private String deptId;
-    private String recordId;
 
     public void init() {
         HwPlatformConfig hwPlatformConfig = hwPlatformConfigService.getDefaultPlatformConfig(SecurityUtils.getUserId().toString());
@@ -83,7 +83,7 @@ public class JZPlatformService {
         body.put("bciId", getBciId());
         body.put("ysDepartmentId", "340122");
         body.put("zcDepartmentId", "220563");
-        body.put("wlpgId", getRecordId());
+        body.put("wlpgId", getRecordId(waste));
         body.put("wldbEndFrom", "1");
         body.put("wlerComponents", waste.getName());
         body.put("wlerHarmfulIngredient", waste.getDangerous());
@@ -126,32 +126,35 @@ public class JZPlatformService {
     }
 
 
-    public synchronized String getRecordId() {
-        if (StringUtils.isBlank(recordId)) {
-            HttpResponse<String> response = null;
-            try {
-                TreeMap<String, Object> body = new TreeMap<>();
-                body.put("page", ImmutableMap.of(
-                        "current", "1", "size", "10"
-                ));
-                body.put("bciId", getBciId());
-                Map<String, String> headers = generateHeader(body);
-                Unirest.setTimeouts(0, 0);
-                response = Unirest.post(urlMap.get("gather"))
-                        .headers(headers)
-                        .body(JSONObject.toJSONString(body))
-                        .asString();
-                JSONObject jsonObject = JSONObject.parseObject(response.getBody());
-                JSONObject data = jsonObject.getJSONObject("data");
-                JSONArray records = data.getJSONArray("records");
-                JSONObject record = JSONObject.from(records.get(0));
-                recordId = record.getString("id");
-                return recordId;
-            } catch (UnirestException e) {
-                throw new ServiceException("获取台账部门列表失败");
-            }
+    public synchronized String getRecordId(Waste waste) {
+        String recordId = null;
+        HttpResponse<String> response = null;
+        try {
+            TreeMap<String, Object> body = new TreeMap<>();
+            body.put("page", ImmutableMap.of(
+                    "current", "1", "size", "10"
+            ));
+            body.put("bciId", getBciId());
+            body.put("wlpgBcode", waste.getBigNo());
+            body.put("wlpgScode", waste.getLittleNo());
+            body.put("wlpgName", waste.getName());
+            body.put("wlpgYear", DateUtils.parseDateToStr("yyyy", DateUtils.getNowDate()));
+            body.put("type", "11");
+            Map<String, String> headers = generateHeader(body);
+            Unirest.setTimeouts(0, 0);
+            response = Unirest.post(urlMap.get("gather"))
+                    .headers(headers)
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+            JSONObject jsonObject = JSONObject.parseObject(response.getBody());
+            JSONObject data = jsonObject.getJSONObject("data");
+            JSONArray records = data.getJSONArray("records");
+            JSONObject record = JSONObject.from(records.get(0));
+            recordId = record.getString("id");
+            return recordId;
+        } catch (UnirestException e) {
+            throw new ServiceException("获取台账部门列表失败");
         }
-        return recordId;
     }
 
     public synchronized String requestDeptId() {
@@ -215,7 +218,7 @@ public class JZPlatformService {
             throw new ServiceException("废物不存在");
         }
         body.put("bciId", getBciId());
-        body.put("wlpgId", getRecordId());
+        body.put("wlpgId", getRecordId(waste));
         body.put("wlprQx", "1");
         String shape = waste.getPattern();
         if (StringUtils.isEmpty(shape)) {
