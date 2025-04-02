@@ -99,7 +99,7 @@
           <image-preview :height="50" :src="scope.row.productImg" :width="50"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="在线图片" prop="onlineImg" width="100">
+      <!-- <el-table-column align="center" label="在线图片" prop="onlineImg" width="100">
         <template slot-scope="scope">
           <image-preview :height="50" :src="scope.row.onlineImg" :width="50"/>
         </template>
@@ -118,7 +118,7 @@
         <template slot-scope="scope">
           <image-preview :height="50" :src="scope.row.runningImg" :width="50"/>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="80">
         <template slot-scope="scope">
           <div>
