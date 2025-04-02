@@ -33,7 +33,7 @@ public class IotMonitor {
     /**
      * 执行终端数据查询
      */
-    @Scheduled(fixedRate = 3000)
+    @Scheduled(fixedRate = 15000)
     public void monitor() {
         BsGateway query = new BsGateway();
         query.setGatewayStatus("正常");
@@ -86,7 +86,7 @@ public class IotMonitor {
 
     public void storageData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, BsHardwareProperty property, String batchNo, String data) {
         BsDeviceData deviceData = new BsDeviceData();
-        deviceData.setValue(analysisData(property.getType(), property.getExpandFactor(), property.getSerialNumber().intValue(), data));
+        deviceData.setValue(analysisData(property.getType(), Optional.of(property).map(BsHardwareProperty::getExpandFactor).orElse(1.0), property.getSerialNumber().intValue(), data));
         deviceData.setGatewayId(gateway.getId());
         deviceData.setGatewayCode(gateway.getCode());
         deviceData.setGatewayName(gateway.getName());
@@ -130,7 +130,7 @@ public class IotMonitor {
             case "有符号整数":
                 return String.valueOf(Integer.parseInt(data, 2) * expandFactor);
             case "浮点值":
-                return String.valueOf(Float.intBitsToFloat(Integer.parseUnsignedInt(data, 2)) * expandFactor);
+                return String.format("%.6f", Float.intBitsToFloat(Integer.parseUnsignedInt(data, 2)) * expandFactor);
             case "位序值":
                 StringBuilder builder = new StringBuilder(data);
                 return builder.reverse().charAt(serialNumber) + "";

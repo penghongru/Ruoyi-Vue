@@ -63,7 +63,7 @@ spring:
       sharding:
         tables:
           bs_device_data:  # 逻辑表名
-            actual-data-nodes: ds0.bs_device_data_${device_code}  # 动态表名
+            actual-data-nodes: ds0.bs_device_data_$->{device_code}  # 动态表名
             table-strategy:
               standard:
                 sharding-column: device_code  # 分片键
@@ -72,7 +72,7 @@ spring:
           device-code-inline:
             type: INLINE
             props:
-              algorithm-expression: bs_device_data_${device_code}  # 直接以 device_code 作为表名后缀
+              algorithm-expression: bs_device_data_$->{device_code}  # 直接以 device_code 作为表名后缀
     props:
       sql-show: true  # 显示实际路由的 SQL
   # 数据源配置
