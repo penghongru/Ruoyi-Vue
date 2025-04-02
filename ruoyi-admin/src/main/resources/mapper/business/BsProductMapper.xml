@@ -83,12 +83,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="code != null and code != ''">code = #{code},</if>
             <if test="name != null and name != ''">name = #{name},</if>
             <if test="flag != null and flag != ''">flag = #{flag},</if>
-            <if test="description != null and description != ''">description = #{description},</if>
-            <if test="productImg != null and productImg != ''">product_img = #{productImg},</if>
-            <if test="onlineImg != null and onlineImg != ''">online_img = #{onlineImg},</if>
-            <if test="offlineImg != null and offlineImg != ''">offline_img = #{offlineImg},</if>
-            <if test="alarmImg != null and alarmImg != ''">alarm_img = #{alarmImg},</if>
-            <if test="runningImg != null and runningImg != ''">running_img = #{runningImg},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="productImg != null">product_img = #{productImg},</if>
+            <if test="onlineImg != null">online_img = #{onlineImg},</if>
+            <if test="offlineImg != null">offline_img = #{offlineImg},</if>
+            <if test="alarmImg != null">alarm_img = #{alarmImg},</if>
+            <if test="runningImg != null">running_img = #{runningImg},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
