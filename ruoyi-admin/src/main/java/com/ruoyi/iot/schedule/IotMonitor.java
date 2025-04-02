@@ -65,11 +65,11 @@ public class IotMonitor {
                 .map(readCommand -> JSONArray.parseArray(readCommand, String.class))
                 .orElse(Collections.emptyList());
         for (int i = 0; i < commands.size(); i++) {
-            parseData(gateway, device, hardware, batchNo, commands.get(i),i);
+            parseData(gateway, device, hardware, batchNo, commands.get(i), i + 1);
         }
     }
 
-    public void parseData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, String batchNo, String command,int index) {
+    public void parseData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, String batchNo, String command, int index) {
         String response = NettyServerHandler.sendCommandAndWait(gateway, command);
         Optional.ofNullable(hardware)
                 .map(BsHardware::getBsHardwarePropertyList)
