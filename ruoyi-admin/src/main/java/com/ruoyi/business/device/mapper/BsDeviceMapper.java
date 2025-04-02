@@ -2,6 +2,7 @@ package com.ruoyi.business.device.mapper;
 
 import java.util.List;
 import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -60,4 +61,6 @@ public interface BsDeviceMapper {
     int deleteBsDeviceByIds(Long[] ids);
 
     BsDevice selectBsDeviceByCode(@Param("code") String code);
+
+    List<DeviceMonitor> selectMonitorDeviceList(DeviceMonitor deviceMonitor);
 }

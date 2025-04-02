@@ -63,6 +63,67 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateTime"    column="update_time"    />
     </resultMap>
 
+
+    <resultMap type="DeviceMonitor" id="MonitorDeviceResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="name"    column="name"    />
+        <result property="displayName"    column="display_name"    />
+        <result property="nameplate"    column="nameplate"    />
+        <result property="rootCompanyName"    column="root_company_name"    />
+        <result property="model"    column="model"    />
+        <result property="hardwareId"    column="hardware_id"    />
+        <result property="hardwareName"    column="hardware_name"    />
+        <result property="gatewayId"    column="gateway_id"    />
+        <result property="gatewayName"    column="gateway_name"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="industry"    column="industry"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="projectName"    column="project_name"    />
+        <result property="chargerName"    column="charger_name"    />
+        <result property="chargerPhone"    column="charger_phone"    />
+        <result property="description"    column="description"    />
+        <result property="cmdCode"    column="cmd_code"    />
+        <result property="replaceDate"    column="replace_date"    />
+        <result property="replaceCompany"    column="replace_company"    />
+        <result property="replacerName"    column="replacer_name"    />
+        <result property="replacerPhone"    column="replacer_phone"    />
+        <result property="deviceImg"    column="device_img"    />
+        <result property="rateFlow"    column="rate_flow"    />
+        <result property="areaData"    column="area_data"    />
+        <result property="status"    column="status"    />
+        <result property="coordinate"    column="coordinate"    />
+        <result property="detailAddress"    column="detail_address"    />
+        <result property="salesId"    column="sales_id"    />
+        <result property="salesName"    column="sales_name"    />
+        <result property="salesPhone"    column="sales_phone"    />
+        <result property="salesOrderCode"    column="sales_order_code"    />
+        <result property="salesType"    column="sales_type"    />
+        <result property="readDate"    column="read_date"    />
+        <result property="activeDate"    column="active_date"    />
+        <result property="salesDate"    column="sales_date"    />
+        <result property="status"    column="status"    />
+        <result property="isTest"    column="is_test"    />
+        <result property="isAlarm"    column="is_alarm"    />
+        <result property="isMaintain"    column="is_maintain"    />
+        <result property="isFix"    column="is_fix"    />
+        <result property="isPressurePoint"    column="is_pressure_point"    />
+        <result property="isPressureDiff"    column="is_pressure_diff"    />
+        <result property="isGasRegenerate"    column="is_gas_regenerate"    />
+        <result property="isTotalPowerCost"    column="is_total_power_cost"    />
+        <result property="isTotalFlow"    column="is_total_flow"    />
+        <result property="isAirPowerCost"    column="is_air_power_cost"    />
+        <result property="isDryerFlow"    column="is_dryer_flow"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
     <sql id="selectBsDeviceVo">
         select id, code, name, display_name, nameplate, root_company_name, model, hardware_id, hardware_name, gateway_id, gateway_name, customer_id, customer_name, industry, agent_id, agent_name, project_id, project_name, charger_name, charger_phone, description, cmd_code, replace_date, replace_company, replacer_name, replacer_phone, device_img, rate_flow, area_data, coordinate, detail_address, sales_id, sales_name, sales_phone, sales_order_code, sales_type, read_date, active_date, sales_date, status, is_test, is_alarm, is_maintain, is_fix, is_pressure_point, is_pressure_diff, is_gas_regenerate, is_total_power_cost, is_total_flow, is_air_power_cost, is_dryer_flow, del_flag, create_by, create_time, update_by, update_time from bs_device
     </sql>
@@ -122,6 +183,77 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectBsDeviceByCode" parameterType="string" resultMap="BsDeviceResult">
         <include refid="selectBsDeviceVo"/>
         where `code` = #{code}
+    </select>
+    <select id="selectMonitorDeviceList" resultMap="MonitorDeviceResult" parameterType="DeviceMonitor">
+        select bs_device.id as id,
+               bs_device.code as code,
+               bs_device.name as name,
+               bs_device.display_name as display_name,
+               bs_device.nameplate as nameplate,
+               bs_device.root_company_name as root_company_name,
+               bs_device.model as model,
+               bs_device.hardware_id as hardware_id,
+               bs_device.hardware_name as hardware_name,
+               bs_device.gateway_id as gateway_id,
+               bs_device.gateway_name as gateway_name,
+               bs_device.customer_id as customer_id,
+               bs_device.customer_name as customer_name,
+               bs_device.industry as industry,
+               bs_device.agent_id as agent_id,
+               bs_device.agent_name as agent_name,
+               bs_device.project_id as project_id,
+               bs_device.project_name as project_name,
+               bs_device.charger_name as charger_name,
+               bs_device.charger_phone as charger_phone,
+               bs_device.description as description,
+               bs_device.cmd_code as cmd_code,
+               bs_device.replace_date as replace_date,
+               bs_device.replace_company as replace_company,
+               bs_device.replacer_name as replacer_name,
+               bs_device.replacer_phone as replacer_phone,
+               bs_device.device_img as device_img,
+               bs_device.rate_flow as rate_flow,
+               bs_device.area_data as area_data,
+               bs_device.coordinate as coordinate,
+               bs_device.detail_address as detail_address,
+               bs_device.sales_id as sales_id,
+               bs_device.sales_name as sales_name,
+               bs_device.sales_phone as sales_phone,
+               bs_device.sales_order_code as sales_order_code,
+               bs_device.sales_type as sales_type,
+               bs_device.read_date as read_date,
+               bs_device.active_date as active_date,
+               bs_device.sales_date as sales_date,
+               bs_device.status as status,
+               bs_device.is_test as is_test,
+               bs_device.is_alarm as is_alarm,
+               bs_device.is_maintain as is_maintain,
+               bs_device.is_fix as is_fix,
+               bs_device.is_pressure_point as is_pressure_point,
+               bs_device.is_pressure_diff as is_pressure_diff,
+               bs_device.is_gas_regenerate as is_gas_regenerate,
+               bs_device.is_total_power_cost as is_total_power_cost,
+               bs_device.is_total_flow as is_total_flow,
+               bs_device.is_air_power_cost as is_air_power_cost,
+               bs_device.is_dryer_flow as is_dryer_flow,
+               bs_device.del_flag as del_flag,
+               bs_device.create_by as create_by,
+               bs_device.create_time as create_time,
+               bs_device.update_by as update_by,
+               bs_device.update_time as update_time,
+               bs_gateway.gateway_status as status,
+               bs_product.flag as flag
+        from bs_device
+        left join bs_hardware on bs_device.hardware_id = bs_hardware.id
+        left join bs_product on bs_hardware.product_id = bs_product.id
+        left join bs_gateway on bs_device.gateway_id = bs_gateway.id
+        <where>
+            <if test="name != null  and name != ''"> and bs_device.name like concat('%', #{name}, '%')</if>
+            <if test="displayName != null  and displayName != ''"> and bs_device.display_name like concat('%', #{displayName}, '%')</if>
+            <if test="flag != null  and flag != ''"> and bs_product.flag = #{flag}</if>
+            <if test="status != null and status != ''">and bs_gateway.gateway_status = #{status}</if>
+        </where>
+        order by bs_device.create_time desc
     </select>
 
     <insert id="insertBsDevice" parameterType="BsDevice" useGeneratedKeys="true" keyProperty="id">

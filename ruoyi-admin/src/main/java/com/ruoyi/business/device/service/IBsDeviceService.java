@@ -2,6 +2,7 @@ package com.ruoyi.business.device.service;
 
 import java.util.List;
 import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
 
 /**
  * 设备管理Service接口
@@ -77,4 +78,6 @@ public interface IBsDeviceService {
     int deleteBsDeviceById(Long id);
 
     String sendCommand(String id, String command);
+
+    List<DeviceMonitor> selectMonitorDeviceList(DeviceMonitor deviceMonitor);
 }

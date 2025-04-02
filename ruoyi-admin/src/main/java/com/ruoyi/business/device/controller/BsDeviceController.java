@@ -1,6 +1,7 @@
 package com.ruoyi.business.device.controller;
 
 import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -51,6 +52,15 @@ public class BsDeviceController extends BaseController {
     public TableDataInfo list(BsDevice bsDevice) {
         startPage();
         List<BsDevice> list = bsDeviceService.selectBsDeviceList(bsDevice);
+        return getDataTable(list);
+    }
+
+    @ApiOperation("查询设备监控列表")
+    @PreAuthorize("@ss.hasPermi('business:device:list')")
+    @GetMapping("/monitor/list")
+    public TableDataInfo monitorList(DeviceMonitor deviceMonitor) {
+        startPage();
+        List<DeviceMonitor> list = bsDeviceService.selectMonitorDeviceList(deviceMonitor);
         return getDataTable(list);
     }
 
