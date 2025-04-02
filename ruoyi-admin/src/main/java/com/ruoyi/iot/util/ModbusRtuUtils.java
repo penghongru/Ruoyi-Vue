@@ -70,4 +70,10 @@ public class ModbusRtuUtils {
         byte[] addModbusCrc = addModbusCrc(bytes);
         return bytesToHex(addModbusCrc);
     }
+
+    public static String reactLittleEnd(String dataStr) {
+        String little = dataStr.substring(0, 4);
+        String big = dataStr.substring(4);
+        return big + little;
+    }
 }

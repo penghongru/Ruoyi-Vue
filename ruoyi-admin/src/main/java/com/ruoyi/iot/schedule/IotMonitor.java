@@ -14,6 +14,7 @@ import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.handler.NettyServerHandler;
+import com.ruoyi.iot.util.ModbusRtuUtils;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -55,32 +56,35 @@ public class IotMonitor {
     public void readData(BsGateway gateway, BsGatewayDevice device) {
         BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
         String batchNo = DateUtils.parseDateToStr("yyyyMMddHHmmssSSS", new Date());
-        Optional.ofNullable(hardware)
+        List<String> commands = Optional.ofNullable(hardware)
                 .map(BsHardware::getReadCommand)
                 .filter(StringUtils::isNotEmpty)
                 .map(readCommand -> JSONArray.parseArray(readCommand, String.class))
-                .orElse(Collections.emptyList())
-                .forEach(command -> this.parseData(gateway, device, hardware, batchNo, command));
+                .orElse(Collections.emptyList());
+        for (int i = 0; i < commands.size(); i++) {
+            parseData(gateway, device, hardware, batchNo, commands.get(i),i);
+        }
     }
 
-    public void parseData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, String batchNo, String command) {
+    public void parseData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, String batchNo, String command,int index) {
         String response = NettyServerHandler.sendCommandAndWait(gateway, command);
         Optional.ofNullable(hardware)
                 .map(BsHardware::getBsHardwarePropertyList)
                 .orElse(Collections.emptyList())
                 .stream()
                 .filter(property -> property.getReadLength() > 0)
+                .filter(property -> Integer.parseInt(property.getInstructNum()) == index)
                 .forEach(property -> {
                     Long readLocation = property.getReadLocation();
                     Long readLength = property.getReadLength();
                     if (readLocation == null || readLength == null) {
                         return;
                     }
-                    StringBuilder dataStr = new StringBuilder(this.hexToBinary(response.substring(readLocation.intValue(), readLocation.intValue() + readLength.intValue())));
+                    String dataStr = this.hexToBinary(response.substring(readLocation.intValue(), readLocation.intValue() + readLength.intValue()));
                     if ("1".equals(property.getIsLittleEnd())) {
-                        dataStr.reverse();
+                        dataStr = ModbusRtuUtils.reactLittleEnd(dataStr);
                     }
-                    storageData(gateway, device, hardware, property, batchNo, dataStr.toString());
+                    storageData(gateway, device, hardware, property, batchNo, dataStr);
                 });
     }
 
