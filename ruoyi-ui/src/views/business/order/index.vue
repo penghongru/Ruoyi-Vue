@@ -31,7 +31,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="!singleSelect">
       <el-col :span="1.5">
         <el-button
             type="primary"
@@ -82,7 +82,7 @@
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status"/>
       <el-table-column label="备注" align="center" prop="remark"/>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="!singleSelect">
         <template slot-scope="scope">
           <el-button
               size="mini"

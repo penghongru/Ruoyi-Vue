@@ -139,7 +139,7 @@ export default {
       // 表单校验
       rules: {
         delFlag: [
-          {required: true, message: "删除标记: 0-正常;2-删除不能为空", trigger: "blur"}
+          { required: true, message: "删除标记: 0-正常;2-删除不能为空", trigger:"blur" }
         ],
       },
       // 是否显示表单
@@ -227,7 +227,7 @@ export default {
       this.resetForm("form");
     },
     /** 订单产品序号 */
-    rowOrderProductIndex({row, rowIndex}) {
+    rowOrderProductIndex({ row, rowIndex }) {
       row.index = rowIndex + 1;
     },
     /** 订单产品添加按钮操作 */
@@ -247,7 +247,7 @@ export default {
       } else {
         const orderProductList = this.orderProductList;
         const checkedOrderProduct = this.checkedOrderProduct;
-        this.orderProductList = orderProductList.filter(function (item) {
+        this.orderProductList = orderProductList.filter(function(item) {
           return checkedOrderProduct.indexOf(item.index) == -1
         });
       }
@@ -257,7 +257,7 @@ export default {
       this.checkedOrderProduct = selection.map(item => item.index)
     },
     /** 订单付款序号 */
-    rowOrderPaymentIndex({row, rowIndex}) {
+    rowOrderPaymentIndex({ row, rowIndex }) {
       row.index = rowIndex + 1;
     },
     /** 订单付款添加按钮操作 */
@@ -278,7 +278,7 @@ export default {
       } else {
         const orderPaymentList = this.orderPaymentList;
         const checkedOrderPayment = this.checkedOrderPayment;
-        this.orderPaymentList = orderPaymentList.filter(function (item) {
+        this.orderPaymentList = orderPaymentList.filter(function(item) {
           return checkedOrderPayment.indexOf(item.index) == -1
         });
       }

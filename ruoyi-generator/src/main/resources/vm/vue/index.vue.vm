@@ -183,6 +183,7 @@
 
 <script>
   import { list${BusinessName}, del${BusinessName} } from "@/api/${moduleName}/${businessName}";
+  import ${BusinessName}Form from "@/views/${moduleName}/${businessName}/${className}-form.vue";
 
   export default {
     name: "${BusinessName}",
