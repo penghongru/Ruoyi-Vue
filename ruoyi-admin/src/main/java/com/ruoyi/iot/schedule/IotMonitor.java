@@ -3,7 +3,10 @@ package com.ruoyi.iot.schedule;
 import com.alibaba.fastjson2.JSONArray;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
-import com.ruoyi.business.device.domain.*;
+import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.domain.BsGateway;
+import com.ruoyi.business.device.domain.BsHardware;
+import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
@@ -35,6 +38,21 @@ public class IotMonitor {
     private ThreadPoolTaskExecutor executor;
     @Resource
     private IBsDeviceService deviceService;
+
+    /**
+     * 清理过期数据
+     *
+     * @param dayOffset 清理dayOffset天前的数据
+     */
+    public void cleanExpireData(Integer dayOffset) {
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(new Date());
+        cal.add(Calendar.DATE, -dayOffset);
+        Date flagDate = cal.getTime();
+        String flagDateStr = DateUtils.parseDateToStr("yyyy-MM-dd", flagDate) + " 00:00:00";
+        int affect = deviceDataService.deleteDataBefore(DateUtils.parseDate(flagDateStr));
+        LOGGER.info("清理过期数据, 清理 {} 条数据", affect);
+    }
 
     /**
      * 执行终端数据查询, 通过定时任务框架 quartz 调用

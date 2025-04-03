@@ -3,7 +3,6 @@ package com.ruoyi.business.iot.service.impl;
 import com.google.common.collect.ImmutableList;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsHardware;
-import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsHardwareService;
@@ -17,10 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -169,5 +165,10 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
                 .map(PropertyHistory::new)
                 .peek(property -> property.setHistory(getPropertyHistory(deviceId, property.getId())))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public int deleteDataBefore(Date date) {
+        return bsDeviceDataMapper.deleteDataBefore(date);
     }
 }
