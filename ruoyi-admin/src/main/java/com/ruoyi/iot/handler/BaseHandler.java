@@ -9,11 +9,12 @@ import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.util.AttributeKey;
 
 import java.math.BigInteger;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-public abstract class BaseHandler extends SimpleChannelInboundHandler<String> {
+public abstract class BaseHandler<T> extends SimpleChannelInboundHandler<T> {
     public static final AttributeKey<Long> GATEWAY_ID = AttributeKey.valueOf("GATEWAY_ID");
     public static final AttributeKey<String> GATEWAY_CODE = AttributeKey.valueOf("GATEWAY_CODE");
     public static final AttributeKey<CompletableFuture<String>> RESPONSE_FUTURE = AttributeKey.valueOf("RESPONSE_FUTURE");
@@ -59,5 +60,38 @@ public abstract class BaseHandler extends SimpleChannelInboundHandler<String> {
 
     public static List<String> splitByStream(String input, int length) {
         return Lists.newArrayList(Splitter.fixedLength(length).split(input));
+    }
+
+    public static byte[] hexStringToByteArray(String hex) {
+        hex = hex.toUpperCase().replaceAll("\\s+", "");
+        if (hex.length() % 2 != 0) {
+            throw new IllegalArgumentException("Hex string length must be even");
+        }
+
+        byte[] bytes = new byte[hex.length() / 2];
+        for (int i = 0; i < bytes.length; i++) {
+            int high = Character.digit(hex.charAt(i*2), 16);
+            int low = Character.digit(hex.charAt(i*2+1), 16);
+            if (high == -1 || low == -1) {
+                throw new IllegalArgumentException("Invalid hex char at position " + i*2);
+            }
+            bytes[i] = (byte) ((high << 4) | low);
+        }
+        return bytes;
+    }
+
+    // 新增字节序转换方法
+    public static byte[] swapByteOrder(byte[] data, int wordSize) {
+        ByteBuffer buffer = ByteBuffer.wrap(data);
+        ByteBuffer result = ByteBuffer.allocate(data.length);
+
+        for (int i=0; i<data.length; i+=wordSize*2) {
+            byte[] segment = new byte[wordSize*2];
+            buffer.get(segment);
+            for (int j=segment.length-1; j>=0; j--) {
+                result.put(segment[j]);
+            }
+        }
+        return result.array();
     }
 }

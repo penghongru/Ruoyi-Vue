@@ -2,6 +2,7 @@ package com.ruoyi.business.device.service.impl;
 
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
+import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
 import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
@@ -24,8 +25,6 @@ import java.util.List;
 public class BsDeviceServiceImpl implements IBsDeviceService {
     @Resource
     private BsDeviceMapper bsDeviceMapper;
-    @Resource
-    private NettyServerHandler nettyServerHandler;
     @Resource
     private IBsGatewayService gatewayService;
 
@@ -123,6 +122,12 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     public String sendCommand(String id, String command) {
         long deviceId = Long.parseLong(id);
         BsGateway gateway = gatewayService.selectBsGatewayByDeviceId(deviceId);
-        return nettyServerHandler.sendCommandAndWait(gateway, command);
+        return NettyServerHandler.sendCommandAndWait(gateway, command);
     }
+
+    @Override
+    public List<DeviceMonitor> selectMonitorDeviceList(DeviceMonitor deviceMonitor) {
+        return bsDeviceMapper.selectMonitorDeviceList(deviceMonitor);
+    }
+
 }

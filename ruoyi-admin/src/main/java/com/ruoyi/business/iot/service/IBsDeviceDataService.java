@@ -1,6 +1,9 @@
 package com.ruoyi.business.iot.service;
 
 import java.util.List;
+
+import com.ruoyi.business.device.domain.BsHardwareProperty;
+import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 
 /**
@@ -73,4 +76,10 @@ public interface IBsDeviceDataService {
      * @return 结果
      */
     int deleteBsDeviceDataById(Long id);
+
+    List<PropertyHistory> getRealTimeData(Long deviceId);
+
+    List<BsDeviceData> getPropertyHistory(Long deviceId, Long propertyId);
+
+    List<PropertyHistory> getTotalPropertyHistory(Long deviceId);
 }

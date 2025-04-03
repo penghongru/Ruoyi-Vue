@@ -14,32 +14,38 @@ import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.handler.NettyServerHandler;
-import org.springframework.scheduling.annotation.Scheduled;
+import com.ruoyi.iot.util.ModbusRtuUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@Component
+@Component("iotMonitor")
 public class IotMonitor {
+    private static final Logger LOGGER = LoggerFactory.getLogger(IotMonitor.class);
     @Resource
     private IBsGatewayService gatewayService;
     @Resource
     private IBsHardwareService hardwareService;
     @Resource
     private IBsDeviceDataService deviceDataService;
+    @Resource
+    private ThreadPoolTaskExecutor executor;
 
     /**
-     * 执行终端数据查询
+     * 执行终端数据查询, 通过定时任务框架 quartz 调用
      */
-    @Scheduled(fixedRate = 3000)
     public void monitor() {
         BsGateway query = new BsGateway();
         query.setGatewayStatus("正常");
         Optional.ofNullable(gatewayService.selectBsGatewayList(query))
                 .orElse(Collections.emptyList())
                 .stream()
+                .map(gateway -> gatewayService.selectBsGatewayById(gateway.getId()))
                 .filter(gateway -> Integer.parseInt(gateway.getSignStrength()) > 0)
                 .forEach(this::trans2Device);
     }
@@ -49,47 +55,69 @@ public class IotMonitor {
                 .map(BsGateway::getBsGatewayDeviceList)
                 .orElse(Collections.emptyList())
                 .forEach(device -> {
-                    readData(gateway, device);
+                    executor.execute(() -> {
+                        try {
+                            readData(gateway, device);
+                        } catch (Exception e) {
+                            LOGGER.error("执行网关: {} 设备: {} 读取数据失败, 原因: {}", gateway.getName(), device.getName(), e.getMessage());
+                        }
+                    });
                 });
     }
 
     public void readData(BsGateway gateway, BsGatewayDevice device) {
         BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
         String batchNo = DateUtils.parseDateToStr("yyyyMMddHHmmssSSS", new Date());
-        Optional.ofNullable(hardware)
+        List<String> commands = Optional.ofNullable(hardware)
                 .map(BsHardware::getReadCommand)
                 .filter(StringUtils::isNotEmpty)
                 .map(readCommand -> JSONArray.parseArray(readCommand, String.class))
-                .orElse(Collections.emptyList())
-                .forEach(command -> {
-                    this.parseData(gateway, device, hardware, batchNo, command);
-                });
+                .orElse(Collections.emptyList());
+        for (int index = 0; index < commands.size(); index++) {
+            try {
+                parseData(gateway, device, hardware, batchNo, commands.get(index), index + 1);
+            } catch (Exception e) {
+                LOGGER.error("向 网关: {}  设备: {} 发送命令: {} 执行失败, 原因: {}", gateway.getName(), device.getName(), commands.get(index), e.getMessage());
+            }
+        }
     }
 
-    public void parseData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, String batchNo, String command) {
+    public void parseData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, String batchNo, String command, int index) {
         String response = NettyServerHandler.sendCommandAndWait(gateway, command);
         Optional.ofNullable(hardware)
                 .map(BsHardware::getBsHardwarePropertyList)
                 .orElse(Collections.emptyList())
                 .stream()
                 .filter(property -> property.getReadLength() > 0)
+                .filter(property -> Integer.parseInt(property.getInstructNum()) == index)
                 .forEach(property -> {
                     Long readLocation = property.getReadLocation();
                     Long readLength = property.getReadLength();
                     if (readLocation == null || readLength == null) {
                         return;
                     }
-                    StringBuilder dataStr = new StringBuilder(this.hexToBinary(response.substring(readLocation.intValue(), readLocation.intValue() + readLength.intValue())));
-                    if ("1".equals(property.getIsLittleEnd())) {
-                        dataStr.reverse();
+                    int start = readLocation.intValue();
+                    int end = start + readLength.intValue();
+                    if (StringUtils.isEmpty(response)) {
+                        return;
                     }
-                    storageData(gateway, device, hardware, property, batchNo, dataStr.toString());
+                    if (start < 0 || start >= response.length() || end < 0 || end > response.length()) {
+                        LOGGER.error("数据长度不足以支持解析,发送指令:{},返回数据:{},设备:{}, 提取参数:{}, 提取索引起点:{},提取索引终点:{}", command, response, device.getName(), property.getName(), start, end);
+                        return;
+                    }
+                    String originValue = response.substring(readLocation.intValue(), readLocation.intValue() + readLength.intValue());
+                    // 拷贝原始数据, 进行大小端处理判断, 原始数据不做变动
+                    String dataStr = new String(originValue);
+                    if ("1".equals(property.getIsLittleEnd())) {
+                        dataStr = ModbusRtuUtils.reactLittleEnd(originValue);
+                    }
+                    storageData(gateway, device, hardware, property, batchNo, dataStr, originValue);
                 });
     }
 
-    public void storageData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, BsHardwareProperty property, String batchNo, String data) {
+    public void storageData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, BsHardwareProperty property, String batchNo, String data, String originValue) {
         BsDeviceData deviceData = new BsDeviceData();
-        deviceData.setValue(analysisData(property.getType(), property.getExpandFactor(), property.getSerialNumber().intValue(), data));
+        deviceData.setValue(analysisData(property.getType(), Optional.of(property).map(BsHardwareProperty::getExpandFactor).orElse(1.0), property.getSerialNumber().intValue(), data));
         deviceData.setGatewayId(gateway.getId());
         deviceData.setGatewayCode(gateway.getCode());
         deviceData.setGatewayName(gateway.getName());
@@ -103,7 +131,7 @@ public class IotMonitor {
         deviceData.setPropertyCode(property.getCode());
         deviceData.setPropertyName(property.getName());
         deviceData.setPropertyUnit(property.getUnit());
-        deviceData.setOriginValue(binaryToHexByTable(data));
+        deviceData.setOriginValue(originValue);
         deviceData.setBatchNo(batchNo);
         deviceDataService.insertBsDeviceData(deviceData);
     }
@@ -111,7 +139,7 @@ public class IotMonitor {
     public String analysisData(String type, Double expandFactor, int serialNumber, String data) {
         switch (type) {
             case "BCD码":
-                return Lists.newArrayList(Splitter.fixedLength(4).split(data))
+                return Lists.newArrayList(Splitter.fixedLength(4).split(this.hexToBinary(data)))
                         .stream()
                         .map(
                                 s -> Long.parseLong(s, 2)
@@ -119,7 +147,7 @@ public class IotMonitor {
                         .map(String::valueOf)
                         .collect(Collectors.joining());
             case "时间12位":
-                return DateUtils.parseDateToStr("HH:mm:ss", DateUtils.parseDate(Lists.newArrayList(Splitter.fixedLength(4).split(data))
+                return DateUtils.parseDateToStr("HH:mm:ss", DateUtils.parseDate(Lists.newArrayList(Splitter.fixedLength(4).split(this.hexToBinary(data)))
                         .stream()
                         .map(
                                 s -> Long.parseLong(s, 2)
@@ -127,13 +155,13 @@ public class IotMonitor {
                         .map(String::valueOf)
                         .collect(Collectors.joining())));
             case "时间戳":
-                return DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", new Date(Long.parseLong(data, 2)));
+                return DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", new Date(Long.parseLong(data, 16)));
             case "无符号整数":
-                return String.valueOf(Integer.parseUnsignedInt(data, 2) * expandFactor);
+                return String.valueOf(Integer.parseUnsignedInt(data, 16) * expandFactor);
             case "有符号整数":
-                return String.valueOf(Integer.parseInt(data, 2) * expandFactor);
+                return String.valueOf(Integer.parseInt(data, 16) * expandFactor);
             case "浮点值":
-                return String.valueOf(Float.intBitsToFloat(Integer.parseUnsignedInt(data, 2)) * expandFactor);
+                return String.format("%.6f", Float.intBitsToFloat(Integer.parseUnsignedInt(data, 16)) * expandFactor);
             case "位序值":
                 StringBuilder builder = new StringBuilder(data);
                 return builder.reverse().charAt(serialNumber) + "";

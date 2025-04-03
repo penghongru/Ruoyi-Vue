@@ -57,6 +57,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectBsDeviceDataVo"/>
         where id = #{id}
     </select>
+    <select id="getPropertyHistory" parameterType="Long" resultMap="BsDeviceDataResult">
+        <include refid="selectBsDeviceDataVo"/>
+        where property_id = #{propertyId} and load_date > #{loadDate} order by load_date limit 30
+    </select>
 
     <insert id="insertBsDeviceData" parameterType="BsDeviceData" useGeneratedKeys="true" keyProperty="id">
         insert into bs_device_data

@@ -49,38 +49,17 @@ user:
 
 # Spring配置
 spring:
-  # 数据分表配置
-  shardingsphere:
-    datasource:
-      names: ds0
-      ds0:
-        type: com.zaxxer.hikari.HikariDataSource  # 或使用 druid
-        driver-class-name: com.mysql.cj.jdbc.Driver
-        url: jdbc:mysql://47.107.230.14:3306/beta-saas?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-        username: beta-saas
-        password: kYDXf8SSBLW4nRJC
-    rules:
-      sharding:
-        tables:
-          bs_device_data:  # 逻辑表名
-            actual-data-nodes: ds0.bs_device_data_${device_code}  # 动态表名
-            table-strategy:
-              standard:
-                sharding-column: device_code  # 分片键
-                sharding-algorithm-name: device-code-inline
-        sharding-algorithms:
-          device-code-inline:
-            type: INLINE
-            props:
-              algorithm-expression: bs_device_data_${device_code}  # 直接以 device_code 作为表名后缀
-    props:
-      sql-show: true  # 显示实际路由的 SQL
   # 数据源配置
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
     driverClassName: com.mysql.cj.jdbc.Driver
     druid:
       # 主库数据源
+#      master:
+#        # 开发环境
+#        url: jdbc:mysql://127.0.0.1:3306/beta-saas?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+#        username: root
+#        password: 123456
       master:
         # 开发环境
         url: jdbc:mysql://47.107.230.14:3306/beta-saas?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8

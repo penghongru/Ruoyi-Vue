@@ -5,6 +5,7 @@ import java.nio.ByteBuffer;
 
 public class ModbusRtuUtils {
     private static final int[] CRC_TABLE = new int[256];
+    private static final char[] HEX_ARRAY = "0123456789ABCDEF".toCharArray();
 
     static {
         for (int i = 0; i < 256; i++) {
@@ -23,21 +24,29 @@ public class ModbusRtuUtils {
     public static int computeCrc(byte[] data) {
         int crc = 0xFFFF;
         for (byte b : data) {
-            int index = (crc ^ (b & 0xFF)) & 0xFF;
-            crc = (crc >> 8) ^ CRC_TABLE[index];
+            crc ^= (b & 0xFF);
+            for (int i = 0; i < 8; i++) {
+                if ((crc & 0x0001) != 0) {
+                    crc = (crc >> 1) ^ 0xA001; // 多项式修正[10](@ref)
+                } else {
+                    crc >>= 1;
+                }
+            }
         }
         return crc;
     }
 
     /**
-     * 将字节数组转换为十六进制字符串（空格分隔）
+     * 将字节数组转换为十六进制字符串
      */
     public static String bytesToHex(byte[] bytes) {
-        StringBuilder hex = new StringBuilder();
-        for (byte b : bytes) {
-            hex.append(String.format("%02X ", b));
+        char[] hexChars = new char[bytes.length * 2];
+        for (int i = 0; i < bytes.length; i++) {
+            int v = bytes[i] & 0xFF;
+            hexChars[i * 2] = HEX_ARRAY[v >>> 4];
+            hexChars[i * 2 + 1] = HEX_ARRAY[v & 0x0F];
         }
-        return hex.toString().trim(); // 移除末尾空格
+        return new String(hexChars);
     }
 
     public static byte[] hexStringToBytes(String hex) {
@@ -69,5 +78,11 @@ public class ModbusRtuUtils {
         byte[] bytes = hexStringToBytes(command);
         byte[] addModbusCrc = addModbusCrc(bytes);
         return bytesToHex(addModbusCrc);
+    }
+
+    public static String reactLittleEnd(String dataStr) {
+        String little = dataStr.substring(0, 4);
+        String big = dataStr.substring(4);
+        return big + little;
     }
 }

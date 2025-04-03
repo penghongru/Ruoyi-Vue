@@ -1,17 +1,17 @@
 /*
  Navicat Premium Data Transfer
 
- Source Server         : 贝腾saas-测试
+ Source Server         : 本地mysql
  Source Server Type    : MySQL
- Source Server Version : 50744 (5.7.44-log)
- Source Host           : 47.107.230.14:3306
+ Source Server Version : 50735 (5.7.35)
+ Source Host           : localhost:3306
  Source Schema         : beta-saas
 
  Target Server Type    : MySQL
- Target Server Version : 50744 (5.7.44-log)
+ Target Server Version : 50735 (5.7.35)
  File Encoding         : 65001
 
- Date: 19/02/2025 14:58:46
+ Date: 02/04/2025 18:45:16
 */
 
 SET NAMES utf8mb4;
@@ -39,7 +39,7 @@ CREATE TABLE `bs_agent`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '代理商表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '代理商表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_agent
@@ -51,19 +51,20 @@ CREATE TABLE `bs_agent`  (
 DROP TABLE IF EXISTS `bs_approval`;
 CREATE TABLE `bs_approval`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '审批编号',
-  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '审批名称',
+  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '审批编号',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '审批名称',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '审批配置表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 201 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '审批配置表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_approval
 -- ----------------------------
+INSERT INTO `bs_approval` VALUES (200, '22', '测试', '0', 'admin', '2025-03-31 11:35:27', 'admin', '2025-03-31 11:35:38');
 
 -- ----------------------------
 -- Table structure for bs_approval_order
@@ -71,17 +72,17 @@ CREATE TABLE `bs_approval`  (
 DROP TABLE IF EXISTS `bs_approval_order`;
 CREATE TABLE `bs_approval_order`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `approval_id` bigint(20) NOT NULL COMMENT '审批单编号',
-  `approval_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '审批单名称',
-  `approval_type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '审批类型',
-  `content` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '审批内容',
+  `approval_id` bigint(20) NULL DEFAULT NULL COMMENT '审批单编号',
+  `approval_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '审批单名称',
+  `approval_type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '审批类型',
+  `content` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '审批内容',
   `data` varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '审批数据',
-  `status` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '审批状态',
-  `applier_id` bigint(20) NOT NULL COMMENT '申请人编号',
-  `applier_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '申请人名称',
-  `current_process_id` bigint(20) NOT NULL COMMENT '当前审批流程编号',
-  `current_approval_people_id` bigint(20) NOT NULL COMMENT '当前审批人员编号',
-  `current_approval_people_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '当前审批人员名称',
+  `status` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '审批状态',
+  `applier_id` bigint(20) NULL DEFAULT NULL COMMENT '申请人编号',
+  `applier_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '申请人名称',
+  `current_process_id` bigint(20) NULL DEFAULT NULL COMMENT '当前审批流程编号',
+  `current_approval_people_id` bigint(20) NULL DEFAULT NULL COMMENT '当前审批人员编号',
+  `current_approval_people_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '当前审批人员名称',
   `pre_approval_count` int(11) NULL DEFAULT 0 COMMENT '待审批人数',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
@@ -89,7 +90,7 @@ CREATE TABLE `bs_approval_order`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '审批单表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '审批单表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_approval_order
@@ -101,13 +102,13 @@ CREATE TABLE `bs_approval_order`  (
 DROP TABLE IF EXISTS `bs_approval_order_process`;
 CREATE TABLE `bs_approval_order_process`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `approval_order_id` bigint(20) NOT NULL COMMENT '审批单编号',
-  `step_id` bigint(20) NOT NULL COMMENT '审批步骤编号',
-  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '步骤名称',
-  `amount` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '审批金额',
-  `approval_people_id` bigint(20) NOT NULL COMMENT '审批人员编号',
-  `approval_people_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '审批人员名称',
-  `status` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '审批状态',
+  `approval_order_id` bigint(20) NULL DEFAULT NULL COMMENT '审批单编号',
+  `step_id` bigint(20) NULL DEFAULT NULL COMMENT '审批步骤编号',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '步骤名称',
+  `amount` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '审批金额',
+  `approval_people_id` bigint(20) NULL DEFAULT NULL COMMENT '审批人员编号',
+  `approval_people_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '审批人员名称',
+  `status` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '审批状态',
   `approval_date` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '审批时间',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
@@ -115,7 +116,7 @@ CREATE TABLE `bs_approval_order_process`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '审批单流程表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '审批单流程表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_approval_order_process
@@ -127,11 +128,11 @@ CREATE TABLE `bs_approval_order_process`  (
 DROP TABLE IF EXISTS `bs_approval_step`;
 CREATE TABLE `bs_approval_step`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `approval_id` bigint(20) NOT NULL COMMENT '审批配置编号',
-  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '步骤名称',
-  `amount` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '审批金额',
-  `approval_people_id` bigint(20) NOT NULL COMMENT '审批人员编号',
-  `approval_people_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '审批人员名称',
+  `approval_id` bigint(20) NULL DEFAULT NULL COMMENT '审批配置编号',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '步骤名称',
+  `amount` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '审批金额',
+  `approval_people_id` bigint(20) NULL DEFAULT NULL COMMENT '审批人员编号',
+  `approval_people_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '审批人员名称',
   `sort_weight` int(11) NULL DEFAULT 0 COMMENT '排序',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
@@ -139,7 +140,7 @@ CREATE TABLE `bs_approval_step`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '审批配置步骤表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '审批配置步骤表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_approval_step
@@ -151,45 +152,45 @@ CREATE TABLE `bs_approval_step`  (
 DROP TABLE IF EXISTS `bs_device`;
 CREATE TABLE `bs_device`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备编号',
-  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备名称',
-  `display_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '显示名称',
-  `nameplate` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '铭牌型号',
-  `root_company_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '总公司名称',
-  `model` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备型号',
-  `hardware_id` bigint(20) NOT NULL COMMENT '硬件编号',
-  `hardware_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '硬件名称',
-  `gateway_id` bigint(20) NOT NULL COMMENT '网关编号',
-  `gateway_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '网关名称',
-  `customer_id` bigint(20) NOT NULL COMMENT '客户编号',
-  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '客户名称',
-  `industry` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '行业',
-  `agent_id` bigint(20) NOT NULL COMMENT '代理商编号',
-  `agent_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '代理商名称',
-  `project_id` bigint(20) NOT NULL COMMENT '项目编号',
-  `project_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '项目名称',
-  `charger_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '负责人名称',
-  `charger_phone` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '负责人电话',
-  `description` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备描述',
-  `cmd_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '485编号',
-  `replace_date` datetime NOT NULL COMMENT '更换日期',
-  `replace_company` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '更换单位',
-  `replacer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '更换人',
-  `replacer_phone` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '更换人电话',
-  `device_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备图片',
-  `rate_flow` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '额定流量',
-  `area_data` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '省市区',
-  `coordinate` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '坐标',
-  `detail_address` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '详细地址',
-  `sales_id` bigint(20) NOT NULL COMMENT '销售员编号',
-  `sales_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '销售员名称',
-  `sales_phone` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '销售员电话',
-  `sales_order_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '销售订单编号',
-  `sales_type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '销售类型',
+  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备编号',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备名称',
+  `display_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '显示名称',
+  `nameplate` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '铭牌型号',
+  `root_company_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '总公司名称',
+  `model` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备型号',
+  `hardware_id` bigint(20) NULL DEFAULT NULL COMMENT '硬件编号',
+  `hardware_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '硬件名称',
+  `gateway_id` bigint(20) NULL DEFAULT NULL COMMENT '网关编号',
+  `gateway_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '网关名称',
+  `customer_id` bigint(20) NULL DEFAULT NULL COMMENT '客户编号',
+  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '客户名称',
+  `industry` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '行业',
+  `agent_id` bigint(20) NULL DEFAULT NULL COMMENT '代理商编号',
+  `agent_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '代理商名称',
+  `project_id` bigint(20) NULL DEFAULT NULL COMMENT '项目编号',
+  `project_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '项目名称',
+  `charger_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '负责人名称',
+  `charger_phone` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '负责人电话',
+  `description` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备描述',
+  `cmd_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '485编号',
+  `replace_date` datetime NULL DEFAULT NULL COMMENT '更换日期',
+  `replace_company` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '更换单位',
+  `replacer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '更换人',
+  `replacer_phone` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '更换人电话',
+  `device_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备图片',
+  `rate_flow` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '额定流量',
+  `area_data` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '省市区',
+  `coordinate` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '坐标',
+  `detail_address` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '详细地址',
+  `sales_id` bigint(20) NULL DEFAULT NULL COMMENT '销售员编号',
+  `sales_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '销售员名称',
+  `sales_phone` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '销售员电话',
+  `sales_order_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '销售订单编号',
+  `sales_type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '销售类型',
   `read_date` datetime NULL DEFAULT NULL COMMENT '读取日期',
   `active_date` datetime NULL DEFAULT NULL COMMENT '激活日期',
   `sales_date` datetime NULL DEFAULT NULL COMMENT '销售日期',
-  `status` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '状态',
+  `status` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '状态',
   `is_test` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否测试',
   `is_alarm` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否报警',
   `is_maintain` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否保养中',
@@ -206,11 +207,845 @@ CREATE TABLE `bs_device`  (
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '设备表' ROW_FORMAT = Dynamic;
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `code`(`code`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 204 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '设备表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_device
+-- ----------------------------
+INSERT INTO `bs_device` VALUES (200, '12', NULL, '', '', '', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '0', '0', '0', '0', '0', '1', '1', '0', '0', '1', '0', '0', 'admin', '2025-03-31 22:34:31', 'admin', '2025-03-31 22:34:31');
+INSERT INTO `bs_device` VALUES (201, 'PDP20241126001', '贝腾露点传感器A', '', '', '', 'BTLDCGQ-60', 202, NULL, 200, NULL, 200, NULL, '', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '01', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '直销', NULL, NULL, NULL, NULL, '0', '0', '0', '0', '1', '0', '0', '0', '0', '0', '0', '0', 'admin', '2025-04-02 10:02:16', 'admin', '2025-04-02 10:08:52');
+INSERT INTO `bs_device` VALUES (202, ' LLJ202410290002', '管道流量计0#', '', '', '', 'BTFM-100', 203, NULL, 200, NULL, 200, NULL, '', 200, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '0', '0', '0', '0', '1', '0', '0', '0', '0', '0', '0', '0', 'admin', '2025-04-02 14:01:45', 'admin', '2025-04-02 14:01:45');
+INSERT INTO `bs_device` VALUES (203, 'DB202303290001', '智能电表（工程）', '', '', '', 'DTS4921', 204, NULL, 202, NULL, 200, NULL, '', 200, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '直销', NULL, NULL, NULL, NULL, '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', 'admin', '2025-04-02 17:51:51', 'admin', '2025-04-02 17:51:51');
+
+-- ----------------------------
+-- Table structure for bs_device_data
+-- ----------------------------
+DROP TABLE IF EXISTS `bs_device_data`;
+CREATE TABLE `bs_device_data`  (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
+  `gateway_id` bigint(20) NULL DEFAULT NULL COMMENT '网关编号',
+  `gateway_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '网关编码',
+  `gateway_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '网关名称',
+  `device_id` bigint(20) NULL DEFAULT NULL COMMENT '设备编号',
+  `device_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备编码',
+  `device_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备名称',
+  `hardware_id` bigint(20) NULL DEFAULT NULL COMMENT '硬件编号',
+  `hardware_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '硬件编码',
+  `hardware_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '硬件名称',
+  `property_id` bigint(20) NULL DEFAULT NULL COMMENT '属性编号',
+  `property_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性编码',
+  `property_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性名称',
+  `property_unit` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性单位',
+  `value` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性值',
+  `origin_value` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '初始数据',
+  `batch_no` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '批次号',
+  `load_date` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '上报时间',
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 15181 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '设备上报数据表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of bs_device_data
+-- ----------------------------
+INSERT INTO `bs_device_data` VALUES (14472, 202, 'E8FDF86DA386', '工程部电表', 202, '203', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '237.5', '00000947', '20250402175302879', '2025-04-02 17:53:03');
+INSERT INTO `bs_device_data` VALUES (14473, 202, 'E8FDF86DA386', '工程部电表', 202, '203', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '234.8', '0000092C', '20250402175302879', '2025-04-02 17:53:03');
+INSERT INTO `bs_device_data` VALUES (14474, 202, 'E8FDF86DA386', '工程部电表', 202, '203', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '233.8', '00000922', '20250402175302879', '2025-04-02 17:53:03');
+INSERT INTO `bs_device_data` VALUES (14475, 202, 'E8FDF86DA386', '工程部电表', 202, '203', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 216, 'D00004', 'A相电流', 'A', '1.32', '00000528', '20250402175302879', '2025-04-02 17:53:03');
+INSERT INTO `bs_device_data` VALUES (14476, 202, 'E8FDF86DA386', '工程部电表', 202, '203', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 217, 'D00005', 'B相电流', 'A', '0.12', '00000078', '20250402175302879', '2025-04-02 17:53:03');
+INSERT INTO `bs_device_data` VALUES (14477, 202, 'E8FDF86DA386', '工程部电表', 202, '203', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 218, 'D00006', 'C相电流', 'A', '0.751', '000002EF', '20250402175302879', '2025-04-02 17:53:03');
+INSERT INTO `bs_device_data` VALUES (14478, 202, 'E8FDF86DA386', '工程部电表', 202, '203', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 219, 'D00007', '总有功功率', 'W', '0.0', '00000000', '20250402175302879', '2025-04-02 17:53:03');
+INSERT INTO `bs_device_data` VALUES (14479, 202, 'E8FDF86DA386', '工程部电表', 202, '203', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 220, 'D00010', '当前总有功电能', 'kWh', '23.75', '00000947', '20250402175302879', '2025-04-02 17:53:03');
+INSERT INTO `bs_device_data` VALUES (14480, 202, 'E8FDF86DA386', '工程部电表', 202, '203', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175302879', '2025-04-02 17:53:03');
+INSERT INTO `bs_device_data` VALUES (14481, 202, 'E8FDF86DA386', '工程部电表', 202, '203', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.118299665E8', 'BD5819EF', '20250402175302879', '2025-04-02 17:53:03');
+INSERT INTO `bs_device_data` VALUES (14482, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '237.10000000000002', '00000943', '20250402175317876', '2025-04-02 17:53:18');
+INSERT INTO `bs_device_data` VALUES (14483, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '235.3', '00000931', '20250402175317876', '2025-04-02 17:53:18');
+INSERT INTO `bs_device_data` VALUES (14484, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '233.70000000000002', '00000921', '20250402175317876', '2025-04-02 17:53:18');
+INSERT INTO `bs_device_data` VALUES (14485, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 216, 'D00004', 'A相电流', 'A', '1.32', '00000528', '20250402175317876', '2025-04-02 17:53:18');
+INSERT INTO `bs_device_data` VALUES (14486, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 217, 'D00005', 'B相电流', 'A', '0.12', '00000078', '20250402175317876', '2025-04-02 17:53:18');
+INSERT INTO `bs_device_data` VALUES (14487, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 218, 'D00006', 'C相电流', 'A', '0.751', '000002EF', '20250402175317876', '2025-04-02 17:53:18');
+INSERT INTO `bs_device_data` VALUES (14488, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 219, 'D00007', '总有功功率', 'W', '0.0', '00000000', '20250402175317876', '2025-04-02 17:53:18');
+INSERT INTO `bs_device_data` VALUES (14489, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 220, 'D00010', '当前总有功电能', 'kWh', '23.71', '00000943', '20250402175317876', '2025-04-02 17:53:18');
+INSERT INTO `bs_device_data` VALUES (14490, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175317876', '2025-04-02 17:53:18');
+INSERT INTO `bs_device_data` VALUES (14491, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.118299665E8', 'BD5819EF', '20250402175317876', '2025-04-02 17:53:18');
+INSERT INTO `bs_device_data` VALUES (14492, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '236.3', '0000093B', '20250402175332874', '2025-04-02 17:53:33');
+INSERT INTO `bs_device_data` VALUES (14493, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '234.4', '00000928', '20250402175332874', '2025-04-02 17:53:33');
+INSERT INTO `bs_device_data` VALUES (14494, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '232.70000000000002', '00000917', '20250402175332874', '2025-04-02 17:53:33');
+INSERT INTO `bs_device_data` VALUES (14495, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 216, 'D00004', 'A相电流', 'A', '1.28', '00000500', '20250402175332874', '2025-04-02 17:53:33');
+INSERT INTO `bs_device_data` VALUES (14496, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 217, 'D00005', 'B相电流', 'A', '0.12', '00000078', '20250402175332874', '2025-04-02 17:53:33');
+INSERT INTO `bs_device_data` VALUES (14497, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 218, 'D00006', 'C相电流', 'A', '0.751', '000002EF', '20250402175332874', '2025-04-02 17:53:33');
+INSERT INTO `bs_device_data` VALUES (14498, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 219, 'D00007', '总有功功率', 'W', '0.0', '00000000', '20250402175332874', '2025-04-02 17:53:33');
+INSERT INTO `bs_device_data` VALUES (14499, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 220, 'D00010', '当前总有功电能', 'kWh', '23.63', '0000093B', '20250402175332874', '2025-04-02 17:53:33');
+INSERT INTO `bs_device_data` VALUES (14500, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175332874', '2025-04-02 17:53:33');
+INSERT INTO `bs_device_data` VALUES (14501, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.118299665E8', 'BD5819EF', '20250402175332874', '2025-04-02 17:53:33');
+INSERT INTO `bs_device_data` VALUES (14502, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '236.3', '0000093B', '20250402175347876', '2025-04-02 17:53:48');
+INSERT INTO `bs_device_data` VALUES (14503, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '233.8', '00000922', '20250402175347876', '2025-04-02 17:53:48');
+INSERT INTO `bs_device_data` VALUES (14504, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '232.8', '00000918', '20250402175347876', '2025-04-02 17:53:48');
+INSERT INTO `bs_device_data` VALUES (14505, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 216, 'D00004', 'A相电流', 'A', '1.28', '00000500', '20250402175347876', '2025-04-02 17:53:48');
+INSERT INTO `bs_device_data` VALUES (14506, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 217, 'D00005', 'B相电流', 'A', '0.12', '00000078', '20250402175347876', '2025-04-02 17:53:48');
+INSERT INTO `bs_device_data` VALUES (14507, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 218, 'D00006', 'C相电流', 'A', '0.751', '000002EF', '20250402175347876', '2025-04-02 17:53:48');
+INSERT INTO `bs_device_data` VALUES (14508, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 219, 'D00007', '总有功功率', 'W', '0.0', '00000000', '20250402175347876', '2025-04-02 17:53:48');
+INSERT INTO `bs_device_data` VALUES (14509, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 220, 'D00010', '当前总有功电能', 'kWh', '23.63', '0000093B', '20250402175347876', '2025-04-02 17:53:48');
+INSERT INTO `bs_device_data` VALUES (14510, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175347876', '2025-04-02 17:53:48');
+INSERT INTO `bs_device_data` VALUES (14511, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.118299665E8', 'BD5819EF', '20250402175347876', '2025-04-02 17:53:48');
+INSERT INTO `bs_device_data` VALUES (14512, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '237.4', '00000946', '20250402175402877', '2025-04-02 17:54:03');
+INSERT INTO `bs_device_data` VALUES (14513, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '234.9', '0000092D', '20250402175402877', '2025-04-02 17:54:03');
+INSERT INTO `bs_device_data` VALUES (14514, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '233.60000000000002', '00000920', '20250402175402877', '2025-04-02 17:54:03');
+INSERT INTO `bs_device_data` VALUES (14515, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 216, 'D00004', 'A相电流', 'A', '1.28', '00000500', '20250402175402877', '2025-04-02 17:54:03');
+INSERT INTO `bs_device_data` VALUES (14516, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 217, 'D00005', 'B相电流', 'A', '0.12', '00000078', '20250402175402877', '2025-04-02 17:54:03');
+INSERT INTO `bs_device_data` VALUES (14517, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 218, 'D00006', 'C相电流', 'A', '0.751', '000002EF', '20250402175402877', '2025-04-02 17:54:03');
+INSERT INTO `bs_device_data` VALUES (14518, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 219, 'D00007', '总有功功率', 'W', '0.0', '00000000', '20250402175402877', '2025-04-02 17:54:03');
+INSERT INTO `bs_device_data` VALUES (14519, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 220, 'D00010', '当前总有功电能', 'kWh', '23.740000000000002', '00000946', '20250402175402877', '2025-04-02 17:54:03');
+INSERT INTO `bs_device_data` VALUES (14520, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175402877', '2025-04-02 17:54:03');
+INSERT INTO `bs_device_data` VALUES (14521, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.118299665E8', 'BD5819EF', '20250402175402877', '2025-04-02 17:54:03');
+INSERT INTO `bs_device_data` VALUES (14522, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '236.9', '00000941', '20250402175417878', '2025-04-02 17:54:18');
+INSERT INTO `bs_device_data` VALUES (14523, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '234.9', '0000092D', '20250402175417878', '2025-04-02 17:54:18');
+INSERT INTO `bs_device_data` VALUES (14524, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '233.4', '0000091E', '20250402175417878', '2025-04-02 17:54:18');
+INSERT INTO `bs_device_data` VALUES (14525, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 216, 'D00004', 'A相电流', 'A', '1.28', '00000500', '20250402175417878', '2025-04-02 17:54:18');
+INSERT INTO `bs_device_data` VALUES (14526, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 217, 'D00005', 'B相电流', 'A', '0.12', '00000078', '20250402175417878', '2025-04-02 17:54:18');
+INSERT INTO `bs_device_data` VALUES (14527, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 218, 'D00006', 'C相电流', 'A', '0.751', '000002EF', '20250402175417878', '2025-04-02 17:54:18');
+INSERT INTO `bs_device_data` VALUES (14528, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 219, 'D00007', '总有功功率', 'W', '0.0', '00000000', '20250402175417878', '2025-04-02 17:54:18');
+INSERT INTO `bs_device_data` VALUES (14529, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 220, 'D00010', '当前总有功电能', 'kWh', '23.69', '00000941', '20250402175417878', '2025-04-02 17:54:18');
+INSERT INTO `bs_device_data` VALUES (14530, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175417878', '2025-04-02 17:54:18');
+INSERT INTO `bs_device_data` VALUES (14531, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.118299665E8', 'BD5819EF', '20250402175417878', '2025-04-02 17:54:18');
+INSERT INTO `bs_device_data` VALUES (14532, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '236.9', '00000941', '20250402175432876', '2025-04-02 17:54:33');
+INSERT INTO `bs_device_data` VALUES (14533, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '234.70000000000002', '0000092B', '20250402175432876', '2025-04-02 17:54:33');
+INSERT INTO `bs_device_data` VALUES (14534, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '233.20000000000002', '0000091C', '20250402175432876', '2025-04-02 17:54:33');
+INSERT INTO `bs_device_data` VALUES (14535, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 216, 'D00004', 'A相电流', 'A', '1.28', '00000500', '20250402175432876', '2025-04-02 17:54:33');
+INSERT INTO `bs_device_data` VALUES (14536, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 217, 'D00005', 'B相电流', 'A', '0.12', '00000078', '20250402175432876', '2025-04-02 17:54:33');
+INSERT INTO `bs_device_data` VALUES (14537, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 218, 'D00006', 'C相电流', 'A', '0.751', '000002EF', '20250402175432876', '2025-04-02 17:54:33');
+INSERT INTO `bs_device_data` VALUES (14538, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 219, 'D00007', '总有功功率', 'W', '0.0', '00000000', '20250402175432876', '2025-04-02 17:54:33');
+INSERT INTO `bs_device_data` VALUES (14539, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 220, 'D00010', '当前总有功电能', 'kWh', '23.69', '00000941', '20250402175432876', '2025-04-02 17:54:33');
+INSERT INTO `bs_device_data` VALUES (14540, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175432876', '2025-04-02 17:54:33');
+INSERT INTO `bs_device_data` VALUES (14541, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.118299665E8', 'BD5819EF', '20250402175432876', '2025-04-02 17:54:33');
+INSERT INTO `bs_device_data` VALUES (14542, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '237.60000000000002', '00000948', '20250402175447879', '2025-04-02 17:54:48');
+INSERT INTO `bs_device_data` VALUES (14543, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '235.3', '00000931', '20250402175447879', '2025-04-02 17:54:48');
+INSERT INTO `bs_device_data` VALUES (14544, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '235.3', '00000931', '20250402175447879', '2025-04-02 17:54:48');
+INSERT INTO `bs_device_data` VALUES (14545, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 216, 'D00004', 'A相电流', 'A', '1.28', '00000500', '20250402175447879', '2025-04-02 17:54:48');
+INSERT INTO `bs_device_data` VALUES (14546, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 217, 'D00005', 'B相电流', 'A', '0.12', '00000078', '20250402175447879', '2025-04-02 17:54:48');
+INSERT INTO `bs_device_data` VALUES (14547, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 218, 'D00006', 'C相电流', 'A', '0.751', '000002EF', '20250402175447879', '2025-04-02 17:54:48');
+INSERT INTO `bs_device_data` VALUES (14548, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 219, 'D00007', '总有功功率', 'W', '0.0', '00000000', '20250402175447879', '2025-04-02 17:54:48');
+INSERT INTO `bs_device_data` VALUES (14549, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 220, 'D00010', '当前总有功电能', 'kWh', '23.76', '00000948', '20250402175447879', '2025-04-02 17:54:48');
+INSERT INTO `bs_device_data` VALUES (14550, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175447879', '2025-04-02 17:54:48');
+INSERT INTO `bs_device_data` VALUES (14551, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.118299665E8', 'BD5819EF', '20250402175447879', '2025-04-02 17:54:48');
+INSERT INTO `bs_device_data` VALUES (14552, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '236.9', '00000941', '20250402175502876', '2025-04-02 17:55:03');
+INSERT INTO `bs_device_data` VALUES (14553, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '234.3', '00000927', '20250402175502876', '2025-04-02 17:55:03');
+INSERT INTO `bs_device_data` VALUES (14554, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '234.60000000000002', '0000092A', '20250402175502876', '2025-04-02 17:55:03');
+INSERT INTO `bs_device_data` VALUES (14555, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 216, 'D00004', 'A相电流', 'A', '1.28', '00000500', '20250402175502876', '2025-04-02 17:55:03');
+INSERT INTO `bs_device_data` VALUES (14556, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 217, 'D00005', 'B相电流', 'A', '0.12', '00000078', '20250402175502876', '2025-04-02 17:55:03');
+INSERT INTO `bs_device_data` VALUES (14557, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 218, 'D00006', 'C相电流', 'A', '0.751', '000002EF', '20250402175502876', '2025-04-02 17:55:03');
+INSERT INTO `bs_device_data` VALUES (14558, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 219, 'D00007', '总有功功率', 'W', '0.0', '00000000', '20250402175502876', '2025-04-02 17:55:03');
+INSERT INTO `bs_device_data` VALUES (14559, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 220, 'D00010', '当前总有功电能', 'kWh', '23.69', '00000941', '20250402175502876', '2025-04-02 17:55:03');
+INSERT INTO `bs_device_data` VALUES (14560, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175502876', '2025-04-02 17:55:03');
+INSERT INTO `bs_device_data` VALUES (14561, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175502876', '2025-04-02 17:55:03');
+INSERT INTO `bs_device_data` VALUES (14562, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175502876', '2025-04-02 17:55:03');
+INSERT INTO `bs_device_data` VALUES (14563, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '235.0', '0000092E', '20250402175517877', '2025-04-02 17:55:18');
+INSERT INTO `bs_device_data` VALUES (14564, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '233.10000000000002', '0000091B', '20250402175517877', '2025-04-02 17:55:18');
+INSERT INTO `bs_device_data` VALUES (14565, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '235.10000000000002', '0000092F', '20250402175517877', '2025-04-02 17:55:18');
+INSERT INTO `bs_device_data` VALUES (14566, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 216, 'D00004', 'A相电流', 'A', '1.28', '00000500', '20250402175517877', '2025-04-02 17:55:18');
+INSERT INTO `bs_device_data` VALUES (14567, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 217, 'D00005', 'B相电流', 'A', '0.12', '00000078', '20250402175517877', '2025-04-02 17:55:18');
+INSERT INTO `bs_device_data` VALUES (14568, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 218, 'D00006', 'C相电流', 'A', '0.751', '000002EF', '20250402175517877', '2025-04-02 17:55:18');
+INSERT INTO `bs_device_data` VALUES (14569, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 219, 'D00007', '总有功功率', 'W', '0.0', '00000000', '20250402175517877', '2025-04-02 17:55:18');
+INSERT INTO `bs_device_data` VALUES (14570, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 220, 'D00010', '当前总有功电能', 'kWh', '23.5', '0000092E', '20250402175517877', '2025-04-02 17:55:18');
+INSERT INTO `bs_device_data` VALUES (14571, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175517877', '2025-04-02 17:55:18');
+INSERT INTO `bs_device_data` VALUES (14572, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175517877', '2025-04-02 17:55:18');
+INSERT INTO `bs_device_data` VALUES (14573, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175517877', '2025-04-02 17:55:18');
+INSERT INTO `bs_device_data` VALUES (14574, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '236.0', '00000938', '20250402175532879', '2025-04-02 17:55:33');
+INSERT INTO `bs_device_data` VALUES (14575, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '235.4', '00000932', '20250402175532879', '2025-04-02 17:55:33');
+INSERT INTO `bs_device_data` VALUES (14576, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '235.70000000000002', '00000935', '20250402175532879', '2025-04-02 17:55:33');
+INSERT INTO `bs_device_data` VALUES (14577, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 216, 'D00004', 'A相电流', 'A', '1.28', '00000500', '20250402175532879', '2025-04-02 17:55:33');
+INSERT INTO `bs_device_data` VALUES (14578, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 217, 'D00005', 'B相电流', 'A', '0.12', '00000078', '20250402175532879', '2025-04-02 17:55:33');
+INSERT INTO `bs_device_data` VALUES (14579, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 218, 'D00006', 'C相电流', 'A', '0.751', '000002EF', '20250402175532879', '2025-04-02 17:55:33');
+INSERT INTO `bs_device_data` VALUES (14580, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 219, 'D00007', '总有功功率', 'W', '0.0', '00000000', '20250402175532879', '2025-04-02 17:55:33');
+INSERT INTO `bs_device_data` VALUES (14581, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 220, 'D00010', '当前总有功电能', 'kWh', '23.6', '00000938', '20250402175532879', '2025-04-02 17:55:33');
+INSERT INTO `bs_device_data` VALUES (14582, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175532879', '2025-04-02 17:55:33');
+INSERT INTO `bs_device_data` VALUES (14583, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175532879', '2025-04-02 17:55:33');
+INSERT INTO `bs_device_data` VALUES (14584, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175532879', '2025-04-02 17:55:33');
+INSERT INTO `bs_device_data` VALUES (14585, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '235.3', '00000931', '20250402175547879', '2025-04-02 17:55:48');
+INSERT INTO `bs_device_data` VALUES (14586, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '233.60000000000002', '00000920', '20250402175547879', '2025-04-02 17:55:48');
+INSERT INTO `bs_device_data` VALUES (14587, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '234.4', '00000928', '20250402175547879', '2025-04-02 17:55:48');
+INSERT INTO `bs_device_data` VALUES (14588, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 216, 'D00004', 'A相电流', 'A', '1.28', '00000500', '20250402175547879', '2025-04-02 17:55:48');
+INSERT INTO `bs_device_data` VALUES (14589, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 217, 'D00005', 'B相电流', 'A', '0.12', '00000078', '20250402175547879', '2025-04-02 17:55:48');
+INSERT INTO `bs_device_data` VALUES (14590, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 218, 'D00006', 'C相电流', 'A', '0.751', '000002EF', '20250402175547879', '2025-04-02 17:55:48');
+INSERT INTO `bs_device_data` VALUES (14591, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 219, 'D00007', '总有功功率', 'W', '0.0', '00000000', '20250402175547879', '2025-04-02 17:55:48');
+INSERT INTO `bs_device_data` VALUES (14592, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 220, 'D00010', '当前总有功电能', 'kWh', '23.53', '00000931', '20250402175547879', '2025-04-02 17:55:48');
+INSERT INTO `bs_device_data` VALUES (14593, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175547879', '2025-04-02 17:55:48');
+INSERT INTO `bs_device_data` VALUES (14594, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175547879', '2025-04-02 17:55:48');
+INSERT INTO `bs_device_data` VALUES (14595, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175547879', '2025-04-02 17:55:48');
+INSERT INTO `bs_device_data` VALUES (14596, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '236.20000000000002', '0000093A', '20250402175602882', '2025-04-02 17:56:03');
+INSERT INTO `bs_device_data` VALUES (14597, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '234.5', '00000929', '20250402175602882', '2025-04-02 17:56:03');
+INSERT INTO `bs_device_data` VALUES (14598, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '235.20000000000002', '00000930', '20250402175602882', '2025-04-02 17:56:03');
+INSERT INTO `bs_device_data` VALUES (14599, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 216, 'D00004', 'A相电流', 'A', '1.28', '00000500', '20250402175602882', '2025-04-02 17:56:03');
+INSERT INTO `bs_device_data` VALUES (14600, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 217, 'D00005', 'B相电流', 'A', '0.12', '00000078', '20250402175602882', '2025-04-02 17:56:03');
+INSERT INTO `bs_device_data` VALUES (14601, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 218, 'D00006', 'C相电流', 'A', '0.751', '000002EF', '20250402175602882', '2025-04-02 17:56:03');
+INSERT INTO `bs_device_data` VALUES (14602, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 219, 'D00007', '总有功功率', 'W', '0.0', '00000000', '20250402175602882', '2025-04-02 17:56:03');
+INSERT INTO `bs_device_data` VALUES (14603, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 220, 'D00010', '当前总有功电能', 'kWh', '23.62', '0000093A', '20250402175602882', '2025-04-02 17:56:03');
+INSERT INTO `bs_device_data` VALUES (14604, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175602882', '2025-04-02 17:56:03');
+INSERT INTO `bs_device_data` VALUES (14605, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175602882', '2025-04-02 17:56:03');
+INSERT INTO `bs_device_data` VALUES (14606, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175602882', '2025-04-02 17:56:03');
+INSERT INTO `bs_device_data` VALUES (14607, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '236.4', '0000093C', '20250402175617876', '2025-04-02 17:56:18');
+INSERT INTO `bs_device_data` VALUES (14608, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '234.70000000000002', '0000092B', '20250402175617876', '2025-04-02 17:56:18');
+INSERT INTO `bs_device_data` VALUES (14609, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '235.5', '00000933', '20250402175617876', '2025-04-02 17:56:18');
+INSERT INTO `bs_device_data` VALUES (14610, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 216, 'D00004', 'A相电流', 'A', '1.28', '00000500', '20250402175617876', '2025-04-02 17:56:18');
+INSERT INTO `bs_device_data` VALUES (14611, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 217, 'D00005', 'B相电流', 'A', '0.12', '00000078', '20250402175617876', '2025-04-02 17:56:18');
+INSERT INTO `bs_device_data` VALUES (14612, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 218, 'D00006', 'C相电流', 'A', '0.751', '000002EF', '20250402175617876', '2025-04-02 17:56:18');
+INSERT INTO `bs_device_data` VALUES (14613, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 219, 'D00007', '总有功功率', 'W', '0.0', '00000000', '20250402175617876', '2025-04-02 17:56:18');
+INSERT INTO `bs_device_data` VALUES (14614, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 220, 'D00010', '当前总有功电能', 'kWh', '23.64', '0000093C', '20250402175617876', '2025-04-02 17:56:18');
+INSERT INTO `bs_device_data` VALUES (14615, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175617876', '2025-04-02 17:56:18');
+INSERT INTO `bs_device_data` VALUES (14616, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175617876', '2025-04-02 17:56:18');
+INSERT INTO `bs_device_data` VALUES (14617, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175617876', '2025-04-02 17:56:18');
+INSERT INTO `bs_device_data` VALUES (14618, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '235.8', '00000936', '20250402175632875', '2025-04-02 17:56:33');
+INSERT INTO `bs_device_data` VALUES (14619, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '233.8', '00000922', '20250402175632875', '2025-04-02 17:56:33');
+INSERT INTO `bs_device_data` VALUES (14620, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '234.8', '0000092C', '20250402175632875', '2025-04-02 17:56:33');
+INSERT INTO `bs_device_data` VALUES (14621, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 216, 'D00004', 'A相电流', 'A', '1.28', '00000500', '20250402175632875', '2025-04-02 17:56:33');
+INSERT INTO `bs_device_data` VALUES (14622, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 217, 'D00005', 'B相电流', 'A', '0.12', '00000078', '20250402175632875', '2025-04-02 17:56:33');
+INSERT INTO `bs_device_data` VALUES (14623, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 218, 'D00006', 'C相电流', 'A', '0.751', '000002EF', '20250402175632875', '2025-04-02 17:56:33');
+INSERT INTO `bs_device_data` VALUES (14624, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 219, 'D00007', '总有功功率', 'W', '0.0', '00000000', '20250402175632875', '2025-04-02 17:56:33');
+INSERT INTO `bs_device_data` VALUES (14625, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 220, 'D00010', '当前总有功电能', 'kWh', '23.580000000000002', '00000936', '20250402175632875', '2025-04-02 17:56:33');
+INSERT INTO `bs_device_data` VALUES (14626, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175632875', '2025-04-02 17:56:33');
+INSERT INTO `bs_device_data` VALUES (14627, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175632875', '2025-04-02 17:56:33');
+INSERT INTO `bs_device_data` VALUES (14628, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175632875', '2025-04-02 17:56:33');
+INSERT INTO `bs_device_data` VALUES (14629, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175704976', '2025-04-02 17:57:05');
+INSERT INTO `bs_device_data` VALUES (14630, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175704976', '2025-04-02 17:57:05');
+INSERT INTO `bs_device_data` VALUES (14631, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175704976', '2025-04-02 17:57:05');
+INSERT INTO `bs_device_data` VALUES (14632, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175719972', '2025-04-02 17:57:20');
+INSERT INTO `bs_device_data` VALUES (14633, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175719972', '2025-04-02 17:57:20');
+INSERT INTO `bs_device_data` VALUES (14634, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175719972', '2025-04-02 17:57:20');
+INSERT INTO `bs_device_data` VALUES (14635, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175734975', '2025-04-02 17:57:35');
+INSERT INTO `bs_device_data` VALUES (14636, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175734975', '2025-04-02 17:57:35');
+INSERT INTO `bs_device_data` VALUES (14637, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175734975', '2025-04-02 17:57:35');
+INSERT INTO `bs_device_data` VALUES (14638, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175749975', '2025-04-02 17:58:15');
+INSERT INTO `bs_device_data` VALUES (14639, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175749975', '2025-04-02 17:58:16');
+INSERT INTO `bs_device_data` VALUES (14640, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175749975', '2025-04-02 17:58:16');
+INSERT INTO `bs_device_data` VALUES (14641, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175817333', '2025-04-02 17:58:19');
+INSERT INTO `bs_device_data` VALUES (14642, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175817333', '2025-04-02 17:58:19');
+INSERT INTO `bs_device_data` VALUES (14643, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175817333', '2025-04-02 17:58:19');
+INSERT INTO `bs_device_data` VALUES (14644, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175819972', '2025-04-02 17:58:20');
+INSERT INTO `bs_device_data` VALUES (14645, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175819972', '2025-04-02 17:58:20');
+INSERT INTO `bs_device_data` VALUES (14646, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175819972', '2025-04-02 17:58:20');
+INSERT INTO `bs_device_data` VALUES (14647, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175834972', '2025-04-02 17:58:35');
+INSERT INTO `bs_device_data` VALUES (14648, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175834972', '2025-04-02 17:58:35');
+INSERT INTO `bs_device_data` VALUES (14649, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175834972', '2025-04-02 17:58:35');
+INSERT INTO `bs_device_data` VALUES (14650, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175849969', '2025-04-02 17:58:50');
+INSERT INTO `bs_device_data` VALUES (14651, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175849969', '2025-04-02 17:58:50');
+INSERT INTO `bs_device_data` VALUES (14652, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175849969', '2025-04-02 17:58:50');
+INSERT INTO `bs_device_data` VALUES (14653, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175904973', '2025-04-02 17:59:05');
+INSERT INTO `bs_device_data` VALUES (14654, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175904973', '2025-04-02 17:59:05');
+INSERT INTO `bs_device_data` VALUES (14655, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175904973', '2025-04-02 17:59:05');
+INSERT INTO `bs_device_data` VALUES (14656, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175919971', '2025-04-02 17:59:20');
+INSERT INTO `bs_device_data` VALUES (14657, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175919971', '2025-04-02 17:59:20');
+INSERT INTO `bs_device_data` VALUES (14658, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175919971', '2025-04-02 17:59:20');
+INSERT INTO `bs_device_data` VALUES (14659, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175934971', '2025-04-02 17:59:35');
+INSERT INTO `bs_device_data` VALUES (14660, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175934971', '2025-04-02 17:59:35');
+INSERT INTO `bs_device_data` VALUES (14661, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175934971', '2025-04-02 17:59:35');
+INSERT INTO `bs_device_data` VALUES (14662, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402175949971', '2025-04-02 17:59:50');
+INSERT INTO `bs_device_data` VALUES (14663, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402175949971', '2025-04-02 17:59:50');
+INSERT INTO `bs_device_data` VALUES (14664, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402175949971', '2025-04-02 17:59:50');
+INSERT INTO `bs_device_data` VALUES (14665, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180004973', '2025-04-02 18:00:05');
+INSERT INTO `bs_device_data` VALUES (14666, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180004973', '2025-04-02 18:00:05');
+INSERT INTO `bs_device_data` VALUES (14667, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180004973', '2025-04-02 18:00:05');
+INSERT INTO `bs_device_data` VALUES (14668, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180019974', '2025-04-02 18:00:20');
+INSERT INTO `bs_device_data` VALUES (14669, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180019974', '2025-04-02 18:00:20');
+INSERT INTO `bs_device_data` VALUES (14670, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180019974', '2025-04-02 18:00:20');
+INSERT INTO `bs_device_data` VALUES (14671, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180034971', '2025-04-02 18:00:35');
+INSERT INTO `bs_device_data` VALUES (14672, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180034971', '2025-04-02 18:00:35');
+INSERT INTO `bs_device_data` VALUES (14673, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180034971', '2025-04-02 18:00:35');
+INSERT INTO `bs_device_data` VALUES (14674, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180049970', '2025-04-02 18:00:50');
+INSERT INTO `bs_device_data` VALUES (14675, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180049970', '2025-04-02 18:00:50');
+INSERT INTO `bs_device_data` VALUES (14676, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180049970', '2025-04-02 18:00:50');
+INSERT INTO `bs_device_data` VALUES (14677, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180104972', '2025-04-02 18:01:05');
+INSERT INTO `bs_device_data` VALUES (14678, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180104972', '2025-04-02 18:01:05');
+INSERT INTO `bs_device_data` VALUES (14679, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180104972', '2025-04-02 18:01:05');
+INSERT INTO `bs_device_data` VALUES (14680, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180119973', '2025-04-02 18:01:20');
+INSERT INTO `bs_device_data` VALUES (14681, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180119973', '2025-04-02 18:01:20');
+INSERT INTO `bs_device_data` VALUES (14682, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180119973', '2025-04-02 18:01:20');
+INSERT INTO `bs_device_data` VALUES (14683, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180134968', '2025-04-02 18:01:35');
+INSERT INTO `bs_device_data` VALUES (14684, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180134968', '2025-04-02 18:01:35');
+INSERT INTO `bs_device_data` VALUES (14685, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180134968', '2025-04-02 18:01:35');
+INSERT INTO `bs_device_data` VALUES (14686, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180149973', '2025-04-02 18:01:50');
+INSERT INTO `bs_device_data` VALUES (14687, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180149973', '2025-04-02 18:01:50');
+INSERT INTO `bs_device_data` VALUES (14688, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180149973', '2025-04-02 18:01:50');
+INSERT INTO `bs_device_data` VALUES (14689, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180204972', '2025-04-02 18:02:05');
+INSERT INTO `bs_device_data` VALUES (14690, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180204972', '2025-04-02 18:02:05');
+INSERT INTO `bs_device_data` VALUES (14691, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180204972', '2025-04-02 18:02:05');
+INSERT INTO `bs_device_data` VALUES (14692, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180219970', '2025-04-02 18:02:20');
+INSERT INTO `bs_device_data` VALUES (14693, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180219970', '2025-04-02 18:02:20');
+INSERT INTO `bs_device_data` VALUES (14694, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180219970', '2025-04-02 18:02:20');
+INSERT INTO `bs_device_data` VALUES (14695, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180234970', '2025-04-02 18:02:35');
+INSERT INTO `bs_device_data` VALUES (14696, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180234970', '2025-04-02 18:02:35');
+INSERT INTO `bs_device_data` VALUES (14697, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180234970', '2025-04-02 18:02:35');
+INSERT INTO `bs_device_data` VALUES (14698, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180249970', '2025-04-02 18:02:50');
+INSERT INTO `bs_device_data` VALUES (14699, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180249970', '2025-04-02 18:02:50');
+INSERT INTO `bs_device_data` VALUES (14700, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180249970', '2025-04-02 18:02:50');
+INSERT INTO `bs_device_data` VALUES (14701, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180304972', '2025-04-02 18:03:05');
+INSERT INTO `bs_device_data` VALUES (14702, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180304972', '2025-04-02 18:03:05');
+INSERT INTO `bs_device_data` VALUES (14703, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180304972', '2025-04-02 18:03:05');
+INSERT INTO `bs_device_data` VALUES (14704, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180319979', '2025-04-02 18:03:20');
+INSERT INTO `bs_device_data` VALUES (14705, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180319979', '2025-04-02 18:03:20');
+INSERT INTO `bs_device_data` VALUES (14706, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180319979', '2025-04-02 18:03:20');
+INSERT INTO `bs_device_data` VALUES (14707, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180334972', '2025-04-02 18:03:35');
+INSERT INTO `bs_device_data` VALUES (14708, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180334972', '2025-04-02 18:03:35');
+INSERT INTO `bs_device_data` VALUES (14709, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180334972', '2025-04-02 18:03:35');
+INSERT INTO `bs_device_data` VALUES (14710, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180349973', '2025-04-02 18:03:50');
+INSERT INTO `bs_device_data` VALUES (14711, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180349973', '2025-04-02 18:03:50');
+INSERT INTO `bs_device_data` VALUES (14712, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180349973', '2025-04-02 18:03:50');
+INSERT INTO `bs_device_data` VALUES (14713, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180404969', '2025-04-02 18:04:05');
+INSERT INTO `bs_device_data` VALUES (14714, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180404969', '2025-04-02 18:04:05');
+INSERT INTO `bs_device_data` VALUES (14715, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180404969', '2025-04-02 18:04:05');
+INSERT INTO `bs_device_data` VALUES (14716, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180419974', '2025-04-02 18:04:20');
+INSERT INTO `bs_device_data` VALUES (14717, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180419974', '2025-04-02 18:04:20');
+INSERT INTO `bs_device_data` VALUES (14718, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180419974', '2025-04-02 18:04:20');
+INSERT INTO `bs_device_data` VALUES (14719, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180434971', '2025-04-02 18:04:35');
+INSERT INTO `bs_device_data` VALUES (14720, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180434971', '2025-04-02 18:04:35');
+INSERT INTO `bs_device_data` VALUES (14721, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180434971', '2025-04-02 18:04:35');
+INSERT INTO `bs_device_data` VALUES (14722, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180449975', '2025-04-02 18:04:50');
+INSERT INTO `bs_device_data` VALUES (14723, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180449975', '2025-04-02 18:04:50');
+INSERT INTO `bs_device_data` VALUES (14724, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180449975', '2025-04-02 18:04:50');
+INSERT INTO `bs_device_data` VALUES (14725, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180504971', '2025-04-02 18:05:05');
+INSERT INTO `bs_device_data` VALUES (14726, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180504971', '2025-04-02 18:05:05');
+INSERT INTO `bs_device_data` VALUES (14727, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180504971', '2025-04-02 18:05:05');
+INSERT INTO `bs_device_data` VALUES (14728, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180519969', '2025-04-02 18:05:20');
+INSERT INTO `bs_device_data` VALUES (14729, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180519969', '2025-04-02 18:05:20');
+INSERT INTO `bs_device_data` VALUES (14730, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180519969', '2025-04-02 18:05:20');
+INSERT INTO `bs_device_data` VALUES (14731, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180534968', '2025-04-02 18:05:35');
+INSERT INTO `bs_device_data` VALUES (14732, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180534968', '2025-04-02 18:05:35');
+INSERT INTO `bs_device_data` VALUES (14733, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180534968', '2025-04-02 18:05:35');
+INSERT INTO `bs_device_data` VALUES (14734, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180549968', '2025-04-02 18:05:50');
+INSERT INTO `bs_device_data` VALUES (14735, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180549968', '2025-04-02 18:05:50');
+INSERT INTO `bs_device_data` VALUES (14736, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180549968', '2025-04-02 18:05:50');
+INSERT INTO `bs_device_data` VALUES (14737, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180604969', '2025-04-02 18:06:05');
+INSERT INTO `bs_device_data` VALUES (14738, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180604969', '2025-04-02 18:06:05');
+INSERT INTO `bs_device_data` VALUES (14739, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180604969', '2025-04-02 18:06:05');
+INSERT INTO `bs_device_data` VALUES (14740, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180619969', '2025-04-02 18:06:20');
+INSERT INTO `bs_device_data` VALUES (14741, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180619969', '2025-04-02 18:06:20');
+INSERT INTO `bs_device_data` VALUES (14742, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180619969', '2025-04-02 18:06:20');
+INSERT INTO `bs_device_data` VALUES (14743, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180634970', '2025-04-02 18:06:35');
+INSERT INTO `bs_device_data` VALUES (14744, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180634970', '2025-04-02 18:06:35');
+INSERT INTO `bs_device_data` VALUES (14745, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180634970', '2025-04-02 18:06:35');
+INSERT INTO `bs_device_data` VALUES (14746, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180649968', '2025-04-02 18:06:50');
+INSERT INTO `bs_device_data` VALUES (14747, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180649968', '2025-04-02 18:06:50');
+INSERT INTO `bs_device_data` VALUES (14748, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180649968', '2025-04-02 18:06:50');
+INSERT INTO `bs_device_data` VALUES (14749, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180704975', '2025-04-02 18:07:05');
+INSERT INTO `bs_device_data` VALUES (14750, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180704975', '2025-04-02 18:07:05');
+INSERT INTO `bs_device_data` VALUES (14751, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180704975', '2025-04-02 18:07:05');
+INSERT INTO `bs_device_data` VALUES (14752, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180719979', '2025-04-02 18:07:20');
+INSERT INTO `bs_device_data` VALUES (14753, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180719979', '2025-04-02 18:07:20');
+INSERT INTO `bs_device_data` VALUES (14754, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180719979', '2025-04-02 18:07:20');
+INSERT INTO `bs_device_data` VALUES (14755, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180734968', '2025-04-02 18:07:35');
+INSERT INTO `bs_device_data` VALUES (14756, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180734968', '2025-04-02 18:07:35');
+INSERT INTO `bs_device_data` VALUES (14757, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180734968', '2025-04-02 18:07:35');
+INSERT INTO `bs_device_data` VALUES (14758, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180749968', '2025-04-02 18:07:50');
+INSERT INTO `bs_device_data` VALUES (14759, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180749968', '2025-04-02 18:07:50');
+INSERT INTO `bs_device_data` VALUES (14760, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180749968', '2025-04-02 18:07:50');
+INSERT INTO `bs_device_data` VALUES (14761, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180804972', '2025-04-02 18:08:05');
+INSERT INTO `bs_device_data` VALUES (14762, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180804972', '2025-04-02 18:08:05');
+INSERT INTO `bs_device_data` VALUES (14763, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180804972', '2025-04-02 18:08:05');
+INSERT INTO `bs_device_data` VALUES (14764, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180819969', '2025-04-02 18:08:20');
+INSERT INTO `bs_device_data` VALUES (14765, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180819969', '2025-04-02 18:08:20');
+INSERT INTO `bs_device_data` VALUES (14766, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180819969', '2025-04-02 18:08:20');
+INSERT INTO `bs_device_data` VALUES (14767, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180834967', '2025-04-02 18:08:35');
+INSERT INTO `bs_device_data` VALUES (14768, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180834967', '2025-04-02 18:08:35');
+INSERT INTO `bs_device_data` VALUES (14769, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180834967', '2025-04-02 18:08:35');
+INSERT INTO `bs_device_data` VALUES (14770, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180849968', '2025-04-02 18:08:50');
+INSERT INTO `bs_device_data` VALUES (14771, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180849968', '2025-04-02 18:08:50');
+INSERT INTO `bs_device_data` VALUES (14772, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180849968', '2025-04-02 18:08:50');
+INSERT INTO `bs_device_data` VALUES (14773, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180904968', '2025-04-02 18:09:05');
+INSERT INTO `bs_device_data` VALUES (14774, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180904968', '2025-04-02 18:09:05');
+INSERT INTO `bs_device_data` VALUES (14775, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180904968', '2025-04-02 18:09:05');
+INSERT INTO `bs_device_data` VALUES (14776, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180919970', '2025-04-02 18:09:20');
+INSERT INTO `bs_device_data` VALUES (14777, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180919970', '2025-04-02 18:09:20');
+INSERT INTO `bs_device_data` VALUES (14778, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180919970', '2025-04-02 18:09:20');
+INSERT INTO `bs_device_data` VALUES (14779, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180934970', '2025-04-02 18:09:35');
+INSERT INTO `bs_device_data` VALUES (14780, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180934970', '2025-04-02 18:09:35');
+INSERT INTO `bs_device_data` VALUES (14781, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180934970', '2025-04-02 18:09:35');
+INSERT INTO `bs_device_data` VALUES (14782, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402180949980', '2025-04-02 18:09:50');
+INSERT INTO `bs_device_data` VALUES (14783, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402180949980', '2025-04-02 18:09:50');
+INSERT INTO `bs_device_data` VALUES (14784, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402180949980', '2025-04-02 18:09:50');
+INSERT INTO `bs_device_data` VALUES (14785, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181004972', '2025-04-02 18:10:05');
+INSERT INTO `bs_device_data` VALUES (14786, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181004972', '2025-04-02 18:10:05');
+INSERT INTO `bs_device_data` VALUES (14787, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181004972', '2025-04-02 18:10:05');
+INSERT INTO `bs_device_data` VALUES (14788, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181019969', '2025-04-02 18:10:20');
+INSERT INTO `bs_device_data` VALUES (14789, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181019969', '2025-04-02 18:10:20');
+INSERT INTO `bs_device_data` VALUES (14790, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181019969', '2025-04-02 18:10:20');
+INSERT INTO `bs_device_data` VALUES (14791, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181034968', '2025-04-02 18:10:35');
+INSERT INTO `bs_device_data` VALUES (14792, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181034968', '2025-04-02 18:10:35');
+INSERT INTO `bs_device_data` VALUES (14793, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181034968', '2025-04-02 18:10:35');
+INSERT INTO `bs_device_data` VALUES (14794, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181049968', '2025-04-02 18:10:50');
+INSERT INTO `bs_device_data` VALUES (14795, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181049968', '2025-04-02 18:10:50');
+INSERT INTO `bs_device_data` VALUES (14796, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181049968', '2025-04-02 18:10:50');
+INSERT INTO `bs_device_data` VALUES (14797, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181104970', '2025-04-02 18:11:05');
+INSERT INTO `bs_device_data` VALUES (14798, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181104970', '2025-04-02 18:11:05');
+INSERT INTO `bs_device_data` VALUES (14799, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181104970', '2025-04-02 18:11:05');
+INSERT INTO `bs_device_data` VALUES (14800, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181119967', '2025-04-02 18:11:20');
+INSERT INTO `bs_device_data` VALUES (14801, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181119967', '2025-04-02 18:11:20');
+INSERT INTO `bs_device_data` VALUES (14802, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181119967', '2025-04-02 18:11:20');
+INSERT INTO `bs_device_data` VALUES (14803, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181134967', '2025-04-02 18:11:35');
+INSERT INTO `bs_device_data` VALUES (14804, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181134967', '2025-04-02 18:11:35');
+INSERT INTO `bs_device_data` VALUES (14805, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181134967', '2025-04-02 18:11:35');
+INSERT INTO `bs_device_data` VALUES (14806, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181149967', '2025-04-02 18:11:50');
+INSERT INTO `bs_device_data` VALUES (14807, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181149967', '2025-04-02 18:11:50');
+INSERT INTO `bs_device_data` VALUES (14808, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181149967', '2025-04-02 18:11:50');
+INSERT INTO `bs_device_data` VALUES (14809, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181204967', '2025-04-02 18:12:05');
+INSERT INTO `bs_device_data` VALUES (14810, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181204967', '2025-04-02 18:12:05');
+INSERT INTO `bs_device_data` VALUES (14811, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181204967', '2025-04-02 18:12:05');
+INSERT INTO `bs_device_data` VALUES (14812, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181219968', '2025-04-02 18:12:20');
+INSERT INTO `bs_device_data` VALUES (14813, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181219968', '2025-04-02 18:12:20');
+INSERT INTO `bs_device_data` VALUES (14814, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181219968', '2025-04-02 18:12:20');
+INSERT INTO `bs_device_data` VALUES (14815, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181234971', '2025-04-02 18:12:35');
+INSERT INTO `bs_device_data` VALUES (14816, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181234971', '2025-04-02 18:12:35');
+INSERT INTO `bs_device_data` VALUES (14817, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181234971', '2025-04-02 18:12:35');
+INSERT INTO `bs_device_data` VALUES (14818, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181249970', '2025-04-02 18:12:50');
+INSERT INTO `bs_device_data` VALUES (14819, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181249970', '2025-04-02 18:12:50');
+INSERT INTO `bs_device_data` VALUES (14820, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181249970', '2025-04-02 18:12:50');
+INSERT INTO `bs_device_data` VALUES (14821, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181304967', '2025-04-02 18:13:05');
+INSERT INTO `bs_device_data` VALUES (14822, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181304967', '2025-04-02 18:13:05');
+INSERT INTO `bs_device_data` VALUES (14823, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181304967', '2025-04-02 18:13:05');
+INSERT INTO `bs_device_data` VALUES (14824, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181319969', '2025-04-02 18:13:20');
+INSERT INTO `bs_device_data` VALUES (14825, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181319969', '2025-04-02 18:13:20');
+INSERT INTO `bs_device_data` VALUES (14826, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181319969', '2025-04-02 18:13:20');
+INSERT INTO `bs_device_data` VALUES (14827, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181334970', '2025-04-02 18:13:35');
+INSERT INTO `bs_device_data` VALUES (14828, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181334970', '2025-04-02 18:13:35');
+INSERT INTO `bs_device_data` VALUES (14829, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181334970', '2025-04-02 18:13:35');
+INSERT INTO `bs_device_data` VALUES (14830, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181349970', '2025-04-02 18:13:50');
+INSERT INTO `bs_device_data` VALUES (14831, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181349970', '2025-04-02 18:13:50');
+INSERT INTO `bs_device_data` VALUES (14832, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181349970', '2025-04-02 18:13:50');
+INSERT INTO `bs_device_data` VALUES (14833, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181404969', '2025-04-02 18:14:05');
+INSERT INTO `bs_device_data` VALUES (14834, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181404969', '2025-04-02 18:14:05');
+INSERT INTO `bs_device_data` VALUES (14835, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181404969', '2025-04-02 18:14:05');
+INSERT INTO `bs_device_data` VALUES (14836, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181419967', '2025-04-02 18:14:20');
+INSERT INTO `bs_device_data` VALUES (14837, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181419967', '2025-04-02 18:14:20');
+INSERT INTO `bs_device_data` VALUES (14838, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181419967', '2025-04-02 18:14:20');
+INSERT INTO `bs_device_data` VALUES (14839, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181434968', '2025-04-02 18:14:35');
+INSERT INTO `bs_device_data` VALUES (14840, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181434968', '2025-04-02 18:14:35');
+INSERT INTO `bs_device_data` VALUES (14841, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181434968', '2025-04-02 18:14:35');
+INSERT INTO `bs_device_data` VALUES (14842, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181449972', '2025-04-02 18:14:50');
+INSERT INTO `bs_device_data` VALUES (14843, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181449972', '2025-04-02 18:14:50');
+INSERT INTO `bs_device_data` VALUES (14844, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181449972', '2025-04-02 18:14:50');
+INSERT INTO `bs_device_data` VALUES (14845, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181504979', '2025-04-02 18:15:05');
+INSERT INTO `bs_device_data` VALUES (14846, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181504979', '2025-04-02 18:15:05');
+INSERT INTO `bs_device_data` VALUES (14847, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181504979', '2025-04-02 18:15:05');
+INSERT INTO `bs_device_data` VALUES (14848, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181519983', '2025-04-02 18:15:20');
+INSERT INTO `bs_device_data` VALUES (14849, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181519983', '2025-04-02 18:15:20');
+INSERT INTO `bs_device_data` VALUES (14850, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181519983', '2025-04-02 18:15:20');
+INSERT INTO `bs_device_data` VALUES (14851, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181534967', '2025-04-02 18:15:35');
+INSERT INTO `bs_device_data` VALUES (14852, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181534967', '2025-04-02 18:15:35');
+INSERT INTO `bs_device_data` VALUES (14853, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181534967', '2025-04-02 18:15:35');
+INSERT INTO `bs_device_data` VALUES (14854, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181549978', '2025-04-02 18:15:50');
+INSERT INTO `bs_device_data` VALUES (14855, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181549978', '2025-04-02 18:15:50');
+INSERT INTO `bs_device_data` VALUES (14856, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181549978', '2025-04-02 18:15:50');
+INSERT INTO `bs_device_data` VALUES (14857, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181604967', '2025-04-02 18:16:05');
+INSERT INTO `bs_device_data` VALUES (14858, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181604967', '2025-04-02 18:16:05');
+INSERT INTO `bs_device_data` VALUES (14859, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181604967', '2025-04-02 18:16:05');
+INSERT INTO `bs_device_data` VALUES (14860, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181619969', '2025-04-02 18:16:20');
+INSERT INTO `bs_device_data` VALUES (14861, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181619969', '2025-04-02 18:16:20');
+INSERT INTO `bs_device_data` VALUES (14862, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181619969', '2025-04-02 18:16:20');
+INSERT INTO `bs_device_data` VALUES (14863, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181634968', '2025-04-02 18:16:35');
+INSERT INTO `bs_device_data` VALUES (14864, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181634968', '2025-04-02 18:16:35');
+INSERT INTO `bs_device_data` VALUES (14865, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181634968', '2025-04-02 18:16:35');
+INSERT INTO `bs_device_data` VALUES (14866, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181649969', '2025-04-02 18:16:50');
+INSERT INTO `bs_device_data` VALUES (14867, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181649969', '2025-04-02 18:16:50');
+INSERT INTO `bs_device_data` VALUES (14868, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181649969', '2025-04-02 18:16:50');
+INSERT INTO `bs_device_data` VALUES (14869, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181704967', '2025-04-02 18:17:05');
+INSERT INTO `bs_device_data` VALUES (14870, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181704967', '2025-04-02 18:17:05');
+INSERT INTO `bs_device_data` VALUES (14871, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181704967', '2025-04-02 18:17:05');
+INSERT INTO `bs_device_data` VALUES (14872, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181741442', '2025-04-02 18:17:41');
+INSERT INTO `bs_device_data` VALUES (14873, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181741442', '2025-04-02 18:17:41');
+INSERT INTO `bs_device_data` VALUES (14874, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181741442', '2025-04-02 18:17:41');
+INSERT INTO `bs_device_data` VALUES (14875, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181756448', '2025-04-02 18:17:56');
+INSERT INTO `bs_device_data` VALUES (14876, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181756448', '2025-04-02 18:17:56');
+INSERT INTO `bs_device_data` VALUES (14877, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181756448', '2025-04-02 18:17:56');
+INSERT INTO `bs_device_data` VALUES (14878, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181811444', '2025-04-02 18:18:11');
+INSERT INTO `bs_device_data` VALUES (14879, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181811444', '2025-04-02 18:18:11');
+INSERT INTO `bs_device_data` VALUES (14880, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181811444', '2025-04-02 18:18:11');
+INSERT INTO `bs_device_data` VALUES (14881, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181826440', '2025-04-02 18:18:26');
+INSERT INTO `bs_device_data` VALUES (14882, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181826440', '2025-04-02 18:18:26');
+INSERT INTO `bs_device_data` VALUES (14883, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181826440', '2025-04-02 18:18:26');
+INSERT INTO `bs_device_data` VALUES (14884, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181850449', '2025-04-02 18:18:50');
+INSERT INTO `bs_device_data` VALUES (14885, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181850449', '2025-04-02 18:18:50');
+INSERT INTO `bs_device_data` VALUES (14886, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181850449', '2025-04-02 18:18:50');
+INSERT INTO `bs_device_data` VALUES (14887, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181905447', '2025-04-02 18:19:05');
+INSERT INTO `bs_device_data` VALUES (14888, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181905447', '2025-04-02 18:19:05');
+INSERT INTO `bs_device_data` VALUES (14889, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181905447', '2025-04-02 18:19:05');
+INSERT INTO `bs_device_data` VALUES (14890, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181920449', '2025-04-02 18:19:20');
+INSERT INTO `bs_device_data` VALUES (14891, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181920449', '2025-04-02 18:19:20');
+INSERT INTO `bs_device_data` VALUES (14892, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181920449', '2025-04-02 18:19:20');
+INSERT INTO `bs_device_data` VALUES (14893, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181935449', '2025-04-02 18:19:35');
+INSERT INTO `bs_device_data` VALUES (14894, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181935449', '2025-04-02 18:19:35');
+INSERT INTO `bs_device_data` VALUES (14895, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181935449', '2025-04-02 18:19:35');
+INSERT INTO `bs_device_data` VALUES (14896, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402181950448', '2025-04-02 18:19:50');
+INSERT INTO `bs_device_data` VALUES (14897, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402181950448', '2025-04-02 18:19:50');
+INSERT INTO `bs_device_data` VALUES (14898, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402181950448', '2025-04-02 18:19:50');
+INSERT INTO `bs_device_data` VALUES (14899, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182005448', '2025-04-02 18:20:05');
+INSERT INTO `bs_device_data` VALUES (14900, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182005448', '2025-04-02 18:20:05');
+INSERT INTO `bs_device_data` VALUES (14901, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182005448', '2025-04-02 18:20:05');
+INSERT INTO `bs_device_data` VALUES (14902, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182020448', '2025-04-02 18:20:20');
+INSERT INTO `bs_device_data` VALUES (14903, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182020448', '2025-04-02 18:20:20');
+INSERT INTO `bs_device_data` VALUES (14904, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182020448', '2025-04-02 18:20:20');
+INSERT INTO `bs_device_data` VALUES (14905, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182035463', '2025-04-02 18:20:35');
+INSERT INTO `bs_device_data` VALUES (14906, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182035463', '2025-04-02 18:20:35');
+INSERT INTO `bs_device_data` VALUES (14907, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182035463', '2025-04-02 18:20:35');
+INSERT INTO `bs_device_data` VALUES (14908, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182050452', '2025-04-02 18:20:50');
+INSERT INTO `bs_device_data` VALUES (14909, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182050452', '2025-04-02 18:20:50');
+INSERT INTO `bs_device_data` VALUES (14910, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182050452', '2025-04-02 18:20:50');
+INSERT INTO `bs_device_data` VALUES (14911, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182105446', '2025-04-02 18:21:05');
+INSERT INTO `bs_device_data` VALUES (14912, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182105446', '2025-04-02 18:21:05');
+INSERT INTO `bs_device_data` VALUES (14913, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182105446', '2025-04-02 18:21:05');
+INSERT INTO `bs_device_data` VALUES (14914, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182120449', '2025-04-02 18:21:20');
+INSERT INTO `bs_device_data` VALUES (14915, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182120449', '2025-04-02 18:21:20');
+INSERT INTO `bs_device_data` VALUES (14916, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182120449', '2025-04-02 18:21:20');
+INSERT INTO `bs_device_data` VALUES (14917, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182135446', '2025-04-02 18:21:35');
+INSERT INTO `bs_device_data` VALUES (14918, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182135446', '2025-04-02 18:21:35');
+INSERT INTO `bs_device_data` VALUES (14919, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182135446', '2025-04-02 18:21:35');
+INSERT INTO `bs_device_data` VALUES (14920, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182150462', '2025-04-02 18:21:50');
+INSERT INTO `bs_device_data` VALUES (14921, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182150462', '2025-04-02 18:21:50');
+INSERT INTO `bs_device_data` VALUES (14922, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182150462', '2025-04-02 18:21:50');
+INSERT INTO `bs_device_data` VALUES (14923, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182205459', '2025-04-02 18:22:05');
+INSERT INTO `bs_device_data` VALUES (14924, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182205459', '2025-04-02 18:22:05');
+INSERT INTO `bs_device_data` VALUES (14925, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182205459', '2025-04-02 18:22:05');
+INSERT INTO `bs_device_data` VALUES (14926, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182220451', '2025-04-02 18:22:20');
+INSERT INTO `bs_device_data` VALUES (14927, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182220451', '2025-04-02 18:22:20');
+INSERT INTO `bs_device_data` VALUES (14928, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182220451', '2025-04-02 18:22:20');
+INSERT INTO `bs_device_data` VALUES (14929, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182235445', '2025-04-02 18:22:35');
+INSERT INTO `bs_device_data` VALUES (14930, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182235445', '2025-04-02 18:22:35');
+INSERT INTO `bs_device_data` VALUES (14931, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182235445', '2025-04-02 18:22:35');
+INSERT INTO `bs_device_data` VALUES (14932, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182250445', '2025-04-02 18:22:50');
+INSERT INTO `bs_device_data` VALUES (14933, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182250445', '2025-04-02 18:22:50');
+INSERT INTO `bs_device_data` VALUES (14934, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182250445', '2025-04-02 18:22:50');
+INSERT INTO `bs_device_data` VALUES (14935, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182305450', '2025-04-02 18:23:05');
+INSERT INTO `bs_device_data` VALUES (14936, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182305450', '2025-04-02 18:23:05');
+INSERT INTO `bs_device_data` VALUES (14937, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182305450', '2025-04-02 18:23:05');
+INSERT INTO `bs_device_data` VALUES (14938, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182320454', '2025-04-02 18:23:20');
+INSERT INTO `bs_device_data` VALUES (14939, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182320454', '2025-04-02 18:23:20');
+INSERT INTO `bs_device_data` VALUES (14940, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182320454', '2025-04-02 18:23:20');
+INSERT INTO `bs_device_data` VALUES (14941, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182335448', '2025-04-02 18:23:35');
+INSERT INTO `bs_device_data` VALUES (14942, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182335448', '2025-04-02 18:23:35');
+INSERT INTO `bs_device_data` VALUES (14943, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182335448', '2025-04-02 18:23:35');
+INSERT INTO `bs_device_data` VALUES (14944, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182350446', '2025-04-02 18:23:50');
+INSERT INTO `bs_device_data` VALUES (14945, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182350446', '2025-04-02 18:23:50');
+INSERT INTO `bs_device_data` VALUES (14946, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182350446', '2025-04-02 18:23:50');
+INSERT INTO `bs_device_data` VALUES (14947, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182405446', '2025-04-02 18:24:05');
+INSERT INTO `bs_device_data` VALUES (14948, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182405446', '2025-04-02 18:24:05');
+INSERT INTO `bs_device_data` VALUES (14949, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182405446', '2025-04-02 18:24:05');
+INSERT INTO `bs_device_data` VALUES (14950, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182420445', '2025-04-02 18:24:20');
+INSERT INTO `bs_device_data` VALUES (14951, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182420445', '2025-04-02 18:24:20');
+INSERT INTO `bs_device_data` VALUES (14952, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182420445', '2025-04-02 18:24:20');
+INSERT INTO `bs_device_data` VALUES (14953, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182435446', '2025-04-02 18:24:35');
+INSERT INTO `bs_device_data` VALUES (14954, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182435446', '2025-04-02 18:24:35');
+INSERT INTO `bs_device_data` VALUES (14955, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182435446', '2025-04-02 18:24:35');
+INSERT INTO `bs_device_data` VALUES (14956, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182450445', '2025-04-02 18:24:50');
+INSERT INTO `bs_device_data` VALUES (14957, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182450445', '2025-04-02 18:24:50');
+INSERT INTO `bs_device_data` VALUES (14958, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182450445', '2025-04-02 18:24:50');
+INSERT INTO `bs_device_data` VALUES (14959, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182505446', '2025-04-02 18:25:05');
+INSERT INTO `bs_device_data` VALUES (14960, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182505446', '2025-04-02 18:25:05');
+INSERT INTO `bs_device_data` VALUES (14961, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182505446', '2025-04-02 18:25:05');
+INSERT INTO `bs_device_data` VALUES (14962, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182520446', '2025-04-02 18:25:20');
+INSERT INTO `bs_device_data` VALUES (14963, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182520446', '2025-04-02 18:25:20');
+INSERT INTO `bs_device_data` VALUES (14964, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182520446', '2025-04-02 18:25:20');
+INSERT INTO `bs_device_data` VALUES (14965, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182535448', '2025-04-02 18:25:35');
+INSERT INTO `bs_device_data` VALUES (14966, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182535448', '2025-04-02 18:25:35');
+INSERT INTO `bs_device_data` VALUES (14967, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182535448', '2025-04-02 18:25:35');
+INSERT INTO `bs_device_data` VALUES (14968, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182550445', '2025-04-02 18:25:50');
+INSERT INTO `bs_device_data` VALUES (14969, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182550445', '2025-04-02 18:25:50');
+INSERT INTO `bs_device_data` VALUES (14970, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182550445', '2025-04-02 18:25:50');
+INSERT INTO `bs_device_data` VALUES (14971, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182605446', '2025-04-02 18:26:05');
+INSERT INTO `bs_device_data` VALUES (14972, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182605446', '2025-04-02 18:26:05');
+INSERT INTO `bs_device_data` VALUES (14973, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182605446', '2025-04-02 18:26:05');
+INSERT INTO `bs_device_data` VALUES (14974, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182620446', '2025-04-02 18:26:20');
+INSERT INTO `bs_device_data` VALUES (14975, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182620446', '2025-04-02 18:26:20');
+INSERT INTO `bs_device_data` VALUES (14976, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182620446', '2025-04-02 18:26:20');
+INSERT INTO `bs_device_data` VALUES (14977, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182635445', '2025-04-02 18:26:35');
+INSERT INTO `bs_device_data` VALUES (14978, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182635445', '2025-04-02 18:26:35');
+INSERT INTO `bs_device_data` VALUES (14979, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182635445', '2025-04-02 18:26:35');
+INSERT INTO `bs_device_data` VALUES (14980, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182650445', '2025-04-02 18:26:50');
+INSERT INTO `bs_device_data` VALUES (14981, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182650445', '2025-04-02 18:26:50');
+INSERT INTO `bs_device_data` VALUES (14982, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182650445', '2025-04-02 18:26:50');
+INSERT INTO `bs_device_data` VALUES (14983, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182705446', '2025-04-02 18:27:05');
+INSERT INTO `bs_device_data` VALUES (14984, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182705446', '2025-04-02 18:27:05');
+INSERT INTO `bs_device_data` VALUES (14985, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182705446', '2025-04-02 18:27:05');
+INSERT INTO `bs_device_data` VALUES (14986, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182720444', '2025-04-02 18:27:20');
+INSERT INTO `bs_device_data` VALUES (14987, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182720444', '2025-04-02 18:27:20');
+INSERT INTO `bs_device_data` VALUES (14988, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182720444', '2025-04-02 18:27:20');
+INSERT INTO `bs_device_data` VALUES (14989, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182735445', '2025-04-02 18:27:35');
+INSERT INTO `bs_device_data` VALUES (14990, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182735445', '2025-04-02 18:27:35');
+INSERT INTO `bs_device_data` VALUES (14991, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182735445', '2025-04-02 18:27:35');
+INSERT INTO `bs_device_data` VALUES (14992, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182750445', '2025-04-02 18:27:50');
+INSERT INTO `bs_device_data` VALUES (14993, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182750445', '2025-04-02 18:27:50');
+INSERT INTO `bs_device_data` VALUES (14994, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182750445', '2025-04-02 18:27:50');
+INSERT INTO `bs_device_data` VALUES (14995, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182805446', '2025-04-02 18:28:05');
+INSERT INTO `bs_device_data` VALUES (14996, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182805446', '2025-04-02 18:28:05');
+INSERT INTO `bs_device_data` VALUES (14997, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182805446', '2025-04-02 18:28:05');
+INSERT INTO `bs_device_data` VALUES (14998, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182820444', '2025-04-02 18:28:20');
+INSERT INTO `bs_device_data` VALUES (14999, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182820444', '2025-04-02 18:28:20');
+INSERT INTO `bs_device_data` VALUES (15000, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182820444', '2025-04-02 18:28:20');
+INSERT INTO `bs_device_data` VALUES (15001, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182835445', '2025-04-02 18:28:35');
+INSERT INTO `bs_device_data` VALUES (15002, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182835445', '2025-04-02 18:28:35');
+INSERT INTO `bs_device_data` VALUES (15003, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182835445', '2025-04-02 18:28:35');
+INSERT INTO `bs_device_data` VALUES (15004, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182850445', '2025-04-02 18:28:50');
+INSERT INTO `bs_device_data` VALUES (15005, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182850445', '2025-04-02 18:28:50');
+INSERT INTO `bs_device_data` VALUES (15006, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182850445', '2025-04-02 18:28:50');
+INSERT INTO `bs_device_data` VALUES (15007, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182905449', '2025-04-02 18:29:05');
+INSERT INTO `bs_device_data` VALUES (15008, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182905449', '2025-04-02 18:29:05');
+INSERT INTO `bs_device_data` VALUES (15009, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182905449', '2025-04-02 18:29:05');
+INSERT INTO `bs_device_data` VALUES (15010, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182920454', '2025-04-02 18:29:20');
+INSERT INTO `bs_device_data` VALUES (15011, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182920454', '2025-04-02 18:29:20');
+INSERT INTO `bs_device_data` VALUES (15012, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182920454', '2025-04-02 18:29:20');
+INSERT INTO `bs_device_data` VALUES (15013, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182935458', '2025-04-02 18:29:35');
+INSERT INTO `bs_device_data` VALUES (15014, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182935458', '2025-04-02 18:29:35');
+INSERT INTO `bs_device_data` VALUES (15015, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182935458', '2025-04-02 18:29:35');
+INSERT INTO `bs_device_data` VALUES (15016, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402182950449', '2025-04-02 18:29:50');
+INSERT INTO `bs_device_data` VALUES (15017, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402182950449', '2025-04-02 18:29:50');
+INSERT INTO `bs_device_data` VALUES (15018, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402182950449', '2025-04-02 18:29:50');
+INSERT INTO `bs_device_data` VALUES (15019, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183005443', '2025-04-02 18:30:05');
+INSERT INTO `bs_device_data` VALUES (15020, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183005443', '2025-04-02 18:30:05');
+INSERT INTO `bs_device_data` VALUES (15021, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183005443', '2025-04-02 18:30:05');
+INSERT INTO `bs_device_data` VALUES (15022, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183020445', '2025-04-02 18:30:20');
+INSERT INTO `bs_device_data` VALUES (15023, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183020445', '2025-04-02 18:30:20');
+INSERT INTO `bs_device_data` VALUES (15024, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183020445', '2025-04-02 18:30:20');
+INSERT INTO `bs_device_data` VALUES (15025, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183035445', '2025-04-02 18:30:35');
+INSERT INTO `bs_device_data` VALUES (15026, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183035445', '2025-04-02 18:30:35');
+INSERT INTO `bs_device_data` VALUES (15027, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183035445', '2025-04-02 18:30:35');
+INSERT INTO `bs_device_data` VALUES (15028, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183050445', '2025-04-02 18:30:50');
+INSERT INTO `bs_device_data` VALUES (15029, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183050445', '2025-04-02 18:30:50');
+INSERT INTO `bs_device_data` VALUES (15030, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183050445', '2025-04-02 18:30:50');
+INSERT INTO `bs_device_data` VALUES (15031, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183105445', '2025-04-02 18:31:05');
+INSERT INTO `bs_device_data` VALUES (15032, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183105445', '2025-04-02 18:31:05');
+INSERT INTO `bs_device_data` VALUES (15033, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183105445', '2025-04-02 18:31:05');
+INSERT INTO `bs_device_data` VALUES (15034, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183120446', '2025-04-02 18:31:20');
+INSERT INTO `bs_device_data` VALUES (15035, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183120446', '2025-04-02 18:31:20');
+INSERT INTO `bs_device_data` VALUES (15036, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183120446', '2025-04-02 18:31:20');
+INSERT INTO `bs_device_data` VALUES (15037, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183135446', '2025-04-02 18:31:35');
+INSERT INTO `bs_device_data` VALUES (15038, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183135446', '2025-04-02 18:31:35');
+INSERT INTO `bs_device_data` VALUES (15039, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183135446', '2025-04-02 18:31:35');
+INSERT INTO `bs_device_data` VALUES (15040, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183150445', '2025-04-02 18:31:50');
+INSERT INTO `bs_device_data` VALUES (15041, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183150445', '2025-04-02 18:31:50');
+INSERT INTO `bs_device_data` VALUES (15042, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183150445', '2025-04-02 18:31:50');
+INSERT INTO `bs_device_data` VALUES (15043, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183205445', '2025-04-02 18:32:05');
+INSERT INTO `bs_device_data` VALUES (15044, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183205445', '2025-04-02 18:32:05');
+INSERT INTO `bs_device_data` VALUES (15045, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183205445', '2025-04-02 18:32:05');
+INSERT INTO `bs_device_data` VALUES (15046, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183220445', '2025-04-02 18:32:20');
+INSERT INTO `bs_device_data` VALUES (15047, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183220445', '2025-04-02 18:32:20');
+INSERT INTO `bs_device_data` VALUES (15048, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183220445', '2025-04-02 18:32:20');
+INSERT INTO `bs_device_data` VALUES (15049, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183235444', '2025-04-02 18:32:35');
+INSERT INTO `bs_device_data` VALUES (15050, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183235444', '2025-04-02 18:32:35');
+INSERT INTO `bs_device_data` VALUES (15051, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183235444', '2025-04-02 18:32:35');
+INSERT INTO `bs_device_data` VALUES (15052, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183250444', '2025-04-02 18:32:50');
+INSERT INTO `bs_device_data` VALUES (15053, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183250444', '2025-04-02 18:32:50');
+INSERT INTO `bs_device_data` VALUES (15054, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183250444', '2025-04-02 18:32:50');
+INSERT INTO `bs_device_data` VALUES (15055, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183305445', '2025-04-02 18:33:05');
+INSERT INTO `bs_device_data` VALUES (15056, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183305445', '2025-04-02 18:33:05');
+INSERT INTO `bs_device_data` VALUES (15057, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183305445', '2025-04-02 18:33:05');
+INSERT INTO `bs_device_data` VALUES (15058, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183320444', '2025-04-02 18:33:20');
+INSERT INTO `bs_device_data` VALUES (15059, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183320444', '2025-04-02 18:33:20');
+INSERT INTO `bs_device_data` VALUES (15060, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183320444', '2025-04-02 18:33:20');
+INSERT INTO `bs_device_data` VALUES (15061, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183335446', '2025-04-02 18:33:35');
+INSERT INTO `bs_device_data` VALUES (15062, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183335446', '2025-04-02 18:33:35');
+INSERT INTO `bs_device_data` VALUES (15063, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183335446', '2025-04-02 18:33:35');
+INSERT INTO `bs_device_data` VALUES (15064, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183350444', '2025-04-02 18:33:50');
+INSERT INTO `bs_device_data` VALUES (15065, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183350444', '2025-04-02 18:33:50');
+INSERT INTO `bs_device_data` VALUES (15066, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183350444', '2025-04-02 18:33:50');
+INSERT INTO `bs_device_data` VALUES (15067, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183405447', '2025-04-02 18:34:05');
+INSERT INTO `bs_device_data` VALUES (15068, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183405447', '2025-04-02 18:34:05');
+INSERT INTO `bs_device_data` VALUES (15069, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183405447', '2025-04-02 18:34:05');
+INSERT INTO `bs_device_data` VALUES (15070, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183420450', '2025-04-02 18:34:20');
+INSERT INTO `bs_device_data` VALUES (15071, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183420450', '2025-04-02 18:34:20');
+INSERT INTO `bs_device_data` VALUES (15072, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183420450', '2025-04-02 18:34:20');
+INSERT INTO `bs_device_data` VALUES (15073, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183435444', '2025-04-02 18:34:35');
+INSERT INTO `bs_device_data` VALUES (15074, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183435444', '2025-04-02 18:34:35');
+INSERT INTO `bs_device_data` VALUES (15075, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183435444', '2025-04-02 18:34:35');
+INSERT INTO `bs_device_data` VALUES (15076, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183450444', '2025-04-02 18:34:50');
+INSERT INTO `bs_device_data` VALUES (15077, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183450444', '2025-04-02 18:34:50');
+INSERT INTO `bs_device_data` VALUES (15078, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183450444', '2025-04-02 18:34:50');
+INSERT INTO `bs_device_data` VALUES (15079, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183505453', '2025-04-02 18:35:05');
+INSERT INTO `bs_device_data` VALUES (15080, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183505453', '2025-04-02 18:35:05');
+INSERT INTO `bs_device_data` VALUES (15081, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183505453', '2025-04-02 18:35:05');
+INSERT INTO `bs_device_data` VALUES (15082, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183520445', '2025-04-02 18:35:20');
+INSERT INTO `bs_device_data` VALUES (15083, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183520445', '2025-04-02 18:35:20');
+INSERT INTO `bs_device_data` VALUES (15084, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183520445', '2025-04-02 18:35:20');
+INSERT INTO `bs_device_data` VALUES (15085, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183535459', '2025-04-02 18:35:35');
+INSERT INTO `bs_device_data` VALUES (15086, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183535459', '2025-04-02 18:35:35');
+INSERT INTO `bs_device_data` VALUES (15087, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183535459', '2025-04-02 18:35:35');
+INSERT INTO `bs_device_data` VALUES (15088, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183550453', '2025-04-02 18:35:50');
+INSERT INTO `bs_device_data` VALUES (15089, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183550453', '2025-04-02 18:35:50');
+INSERT INTO `bs_device_data` VALUES (15090, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183550453', '2025-04-02 18:35:50');
+INSERT INTO `bs_device_data` VALUES (15091, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183605448', '2025-04-02 18:36:05');
+INSERT INTO `bs_device_data` VALUES (15092, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183605448', '2025-04-02 18:36:05');
+INSERT INTO `bs_device_data` VALUES (15093, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183605448', '2025-04-02 18:36:05');
+INSERT INTO `bs_device_data` VALUES (15094, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183620444', '2025-04-02 18:36:20');
+INSERT INTO `bs_device_data` VALUES (15095, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183620444', '2025-04-02 18:36:20');
+INSERT INTO `bs_device_data` VALUES (15096, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183620444', '2025-04-02 18:36:20');
+INSERT INTO `bs_device_data` VALUES (15097, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183635449', '2025-04-02 18:36:35');
+INSERT INTO `bs_device_data` VALUES (15098, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183635449', '2025-04-02 18:36:35');
+INSERT INTO `bs_device_data` VALUES (15099, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183635449', '2025-04-02 18:36:35');
+INSERT INTO `bs_device_data` VALUES (15100, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183650446', '2025-04-02 18:36:50');
+INSERT INTO `bs_device_data` VALUES (15101, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183650446', '2025-04-02 18:36:50');
+INSERT INTO `bs_device_data` VALUES (15102, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183650446', '2025-04-02 18:36:50');
+INSERT INTO `bs_device_data` VALUES (15103, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183705445', '2025-04-02 18:37:05');
+INSERT INTO `bs_device_data` VALUES (15104, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183705445', '2025-04-02 18:37:05');
+INSERT INTO `bs_device_data` VALUES (15105, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183705445', '2025-04-02 18:37:05');
+INSERT INTO `bs_device_data` VALUES (15106, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183718899', '2025-04-02 18:37:19');
+INSERT INTO `bs_device_data` VALUES (15107, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183718899', '2025-04-02 18:37:19');
+INSERT INTO `bs_device_data` VALUES (15108, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183718899', '2025-04-02 18:37:19');
+INSERT INTO `bs_device_data` VALUES (15109, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183733890', '2025-04-02 18:37:34');
+INSERT INTO `bs_device_data` VALUES (15110, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183733890', '2025-04-02 18:37:34');
+INSERT INTO `bs_device_data` VALUES (15111, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183733890', '2025-04-02 18:37:34');
+INSERT INTO `bs_device_data` VALUES (15112, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183748887', '2025-04-02 18:37:49');
+INSERT INTO `bs_device_data` VALUES (15113, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183748887', '2025-04-02 18:37:49');
+INSERT INTO `bs_device_data` VALUES (15114, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183748887', '2025-04-02 18:37:49');
+INSERT INTO `bs_device_data` VALUES (15115, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183803890', '2025-04-02 18:38:04');
+INSERT INTO `bs_device_data` VALUES (15116, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183803890', '2025-04-02 18:38:04');
+INSERT INTO `bs_device_data` VALUES (15117, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183803890', '2025-04-02 18:38:04');
+INSERT INTO `bs_device_data` VALUES (15118, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183818888', '2025-04-02 18:38:19');
+INSERT INTO `bs_device_data` VALUES (15119, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183818888', '2025-04-02 18:38:19');
+INSERT INTO `bs_device_data` VALUES (15120, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183818888', '2025-04-02 18:38:19');
+INSERT INTO `bs_device_data` VALUES (15121, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183833888', '2025-04-02 18:38:34');
+INSERT INTO `bs_device_data` VALUES (15122, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183833888', '2025-04-02 18:38:34');
+INSERT INTO `bs_device_data` VALUES (15123, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183833888', '2025-04-02 18:38:34');
+INSERT INTO `bs_device_data` VALUES (15124, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183848888', '2025-04-02 18:38:49');
+INSERT INTO `bs_device_data` VALUES (15125, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183848888', '2025-04-02 18:38:49');
+INSERT INTO `bs_device_data` VALUES (15126, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183848888', '2025-04-02 18:38:49');
+INSERT INTO `bs_device_data` VALUES (15127, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183903888', '2025-04-02 18:39:04');
+INSERT INTO `bs_device_data` VALUES (15128, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183903888', '2025-04-02 18:39:04');
+INSERT INTO `bs_device_data` VALUES (15129, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183903888', '2025-04-02 18:39:04');
+INSERT INTO `bs_device_data` VALUES (15130, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183918890', '2025-04-02 18:39:19');
+INSERT INTO `bs_device_data` VALUES (15131, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183918890', '2025-04-02 18:39:19');
+INSERT INTO `bs_device_data` VALUES (15132, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183918890', '2025-04-02 18:39:19');
+INSERT INTO `bs_device_data` VALUES (15133, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183933887', '2025-04-02 18:39:34');
+INSERT INTO `bs_device_data` VALUES (15134, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183933887', '2025-04-02 18:39:34');
+INSERT INTO `bs_device_data` VALUES (15135, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183933887', '2025-04-02 18:39:34');
+INSERT INTO `bs_device_data` VALUES (15136, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402183948901', '2025-04-02 18:39:49');
+INSERT INTO `bs_device_data` VALUES (15137, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402183948901', '2025-04-02 18:39:49');
+INSERT INTO `bs_device_data` VALUES (15138, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402183948901', '2025-04-02 18:39:49');
+INSERT INTO `bs_device_data` VALUES (15139, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402184003898', '2025-04-02 18:40:04');
+INSERT INTO `bs_device_data` VALUES (15140, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402184003898', '2025-04-02 18:40:04');
+INSERT INTO `bs_device_data` VALUES (15141, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402184003898', '2025-04-02 18:40:04');
+INSERT INTO `bs_device_data` VALUES (15142, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402184018893', '2025-04-02 18:40:19');
+INSERT INTO `bs_device_data` VALUES (15143, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402184018893', '2025-04-02 18:40:19');
+INSERT INTO `bs_device_data` VALUES (15144, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402184018893', '2025-04-02 18:40:19');
+INSERT INTO `bs_device_data` VALUES (15145, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402184033900', '2025-04-02 18:40:34');
+INSERT INTO `bs_device_data` VALUES (15146, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402184033900', '2025-04-02 18:40:34');
+INSERT INTO `bs_device_data` VALUES (15147, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402184033900', '2025-04-02 18:40:34');
+INSERT INTO `bs_device_data` VALUES (15148, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402184048892', '2025-04-02 18:40:49');
+INSERT INTO `bs_device_data` VALUES (15149, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402184048892', '2025-04-02 18:40:49');
+INSERT INTO `bs_device_data` VALUES (15150, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402184048892', '2025-04-02 18:40:49');
+INSERT INTO `bs_device_data` VALUES (15151, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402184103887', '2025-04-02 18:41:04');
+INSERT INTO `bs_device_data` VALUES (15152, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402184103887', '2025-04-02 18:41:04');
+INSERT INTO `bs_device_data` VALUES (15153, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402184103887', '2025-04-02 18:41:04');
+INSERT INTO `bs_device_data` VALUES (15154, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402184118892', '2025-04-02 18:41:19');
+INSERT INTO `bs_device_data` VALUES (15155, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402184118892', '2025-04-02 18:41:19');
+INSERT INTO `bs_device_data` VALUES (15156, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402184118892', '2025-04-02 18:41:19');
+INSERT INTO `bs_device_data` VALUES (15157, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402184133887', '2025-04-02 18:41:34');
+INSERT INTO `bs_device_data` VALUES (15158, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402184133887', '2025-04-02 18:41:34');
+INSERT INTO `bs_device_data` VALUES (15159, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402184133887', '2025-04-02 18:41:34');
+INSERT INTO `bs_device_data` VALUES (15160, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402184148888', '2025-04-02 18:41:49');
+INSERT INTO `bs_device_data` VALUES (15161, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402184148888', '2025-04-02 18:41:49');
+INSERT INTO `bs_device_data` VALUES (15162, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402184148888', '2025-04-02 18:41:49');
+INSERT INTO `bs_device_data` VALUES (15163, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402184203889', '2025-04-02 18:42:05');
+INSERT INTO `bs_device_data` VALUES (15164, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402184203889', '2025-04-02 18:42:05');
+INSERT INTO `bs_device_data` VALUES (15165, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402184203889', '2025-04-02 18:42:05');
+INSERT INTO `bs_device_data` VALUES (15166, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402184218889', '2025-04-02 18:42:19');
+INSERT INTO `bs_device_data` VALUES (15167, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402184218889', '2025-04-02 18:42:19');
+INSERT INTO `bs_device_data` VALUES (15168, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402184218889', '2025-04-02 18:42:19');
+INSERT INTO `bs_device_data` VALUES (15169, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402184233888', '2025-04-02 18:42:34');
+INSERT INTO `bs_device_data` VALUES (15170, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402184233888', '2025-04-02 18:42:34');
+INSERT INTO `bs_device_data` VALUES (15171, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402184233888', '2025-04-02 18:42:34');
+INSERT INTO `bs_device_data` VALUES (15172, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402184248889', '2025-04-02 18:42:49');
+INSERT INTO `bs_device_data` VALUES (15173, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402184248889', '2025-04-02 18:42:49');
+INSERT INTO `bs_device_data` VALUES (15174, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402184248889', '2025-04-02 18:42:49');
+INSERT INTO `bs_device_data` VALUES (15175, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402184303887', '2025-04-02 18:43:04');
+INSERT INTO `bs_device_data` VALUES (15176, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402184303887', '2025-04-02 18:43:04');
+INSERT INTO `bs_device_data` VALUES (15177, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402184303887', '2025-04-02 18:43:04');
+INSERT INTO `bs_device_data` VALUES (15178, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 213, 'D00001', 'A相电压', 'V', '124102.3', '0012EFBF', '20250402184318889', '2025-04-02 18:43:19');
+INSERT INTO `bs_device_data` VALUES (15179, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 214, 'D00002', 'B相电压', 'V', '-1.1083612830000001E8', 'BDEFBFBD', '20250402184318889', '2025-04-02 18:43:19');
+INSERT INTO `bs_device_data` VALUES (15180, 202, 'E8FDF86DA386', '工程部电表', 202, 'DB202303290001', '智能电表（工程）', 204, 'D00301', '智能电表-浙江鼎硕', 215, 'D00003', 'C相电压', 'V', '4.3514258900000006E7', '19EFBFBD', '20250402184318889', '2025-04-02 18:43:19');
+
+-- ----------------------------
+-- Table structure for bs_device_data_203
+-- ----------------------------
+DROP TABLE IF EXISTS `bs_device_data_203`;
+CREATE TABLE `bs_device_data_203`  (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
+  `gateway_id` bigint(20) NULL DEFAULT NULL COMMENT '网关编号',
+  `gateway_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '网关编码',
+  `gateway_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '网关名称',
+  `device_id` bigint(20) NULL DEFAULT NULL COMMENT '设备编号',
+  `device_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备编码',
+  `device_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备名称',
+  `hardware_id` bigint(20) NULL DEFAULT NULL COMMENT '硬件编号',
+  `hardware_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '硬件编码',
+  `hardware_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '硬件名称',
+  `property_id` bigint(20) NULL DEFAULT NULL COMMENT '属性编号',
+  `property_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性编码',
+  `property_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性名称',
+  `property_unit` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性单位',
+  `value` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性值',
+  `origin_value` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '初始数据',
+  `batch_no` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '批次号',
+  `load_date` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '上报时间',
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '设备上报数据表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of bs_device_data_203
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for bs_device_data_db202303290001
+-- ----------------------------
+DROP TABLE IF EXISTS `bs_device_data_db202303290001`;
+CREATE TABLE `bs_device_data_db202303290001`  (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
+  `gateway_id` bigint(20) NULL DEFAULT NULL COMMENT '网关编号',
+  `gateway_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '网关编码',
+  `gateway_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '网关名称',
+  `device_id` bigint(20) NULL DEFAULT NULL COMMENT '设备编号',
+  `device_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备编码',
+  `device_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备名称',
+  `hardware_id` bigint(20) NULL DEFAULT NULL COMMENT '硬件编号',
+  `hardware_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '硬件编码',
+  `hardware_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '硬件名称',
+  `property_id` bigint(20) NULL DEFAULT NULL COMMENT '属性编号',
+  `property_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性编码',
+  `property_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性名称',
+  `property_unit` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性单位',
+  `value` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性值',
+  `origin_value` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '初始数据',
+  `batch_no` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '批次号',
+  `load_date` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '上报时间',
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '设备上报数据表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of bs_device_data_db202303290001
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for bs_device_data_pdp20241126001
+-- ----------------------------
+DROP TABLE IF EXISTS `bs_device_data_pdp20241126001`;
+CREATE TABLE `bs_device_data_pdp20241126001`  (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
+  `gateway_id` bigint(20) NULL DEFAULT NULL COMMENT '网关编号',
+  `gateway_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '网关编码',
+  `gateway_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '网关名称',
+  `device_id` bigint(20) NULL DEFAULT NULL COMMENT '设备编号',
+  `device_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备编码',
+  `device_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备名称',
+  `hardware_id` bigint(20) NULL DEFAULT NULL COMMENT '硬件编号',
+  `hardware_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '硬件编码',
+  `hardware_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '硬件名称',
+  `property_id` bigint(20) NULL DEFAULT NULL COMMENT '属性编号',
+  `property_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性编码',
+  `property_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性名称',
+  `property_unit` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性单位',
+  `value` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性值',
+  `origin_value` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '初始数据',
+  `batch_no` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '批次号',
+  `load_date` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '上报时间',
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '设备上报数据表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of bs_device_data_pdp20241126001
 -- ----------------------------
 
 -- ----------------------------
@@ -228,7 +1063,7 @@ CREATE TABLE `bs_employee`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '员工表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '员工表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_employee
@@ -260,7 +1095,7 @@ CREATE TABLE `bs_end_customer`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '终端客户表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '终端客户表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_end_customer
@@ -281,7 +1116,7 @@ CREATE TABLE `bs_engineer_after_sale`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '售后工程师表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '售后工程师表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_engineer_after_sale
@@ -302,7 +1137,7 @@ CREATE TABLE `bs_engineer_repair`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '维修工程师表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '维修工程师表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_engineer_repair
@@ -314,31 +1149,31 @@ CREATE TABLE `bs_engineer_repair`  (
 DROP TABLE IF EXISTS `bs_fault_bill`;
 CREATE TABLE `bs_fault_bill`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `device_id` bigint(20) NOT NULL COMMENT '设备编号',
-  `device_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备名称',
-  `agent_id` bigint(20) NOT NULL COMMENT '代理商编号',
-  `agent_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '代理商名称',
-  `customer_id` bigint(20) NOT NULL COMMENT '客户编号',
-  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '客户名称',
-  `project_id` bigint(20) NOT NULL COMMENT '项目编号',
-  `project_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '项目名称',
-  `description` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '故障描述',
-  `status` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '故障状态',
-  `start_time` datetime NOT NULL COMMENT '故障开始时间',
-  `end_time` datetime NOT NULL COMMENT '故障结束时间',
-  `duration` bigint(20) NOT NULL COMMENT '故障持续时间',
-  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '故障类型',
-  `fault_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '故障图片',
-  `fix_id` bigint(20) NOT NULL COMMENT '维修单编号',
-  `fix_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '维修单号',
-  `fix_type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '维修类型',
+  `device_id` bigint(20) NULL DEFAULT NULL COMMENT '设备编号',
+  `device_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备名称',
+  `agent_id` bigint(20) NULL DEFAULT NULL COMMENT '代理商编号',
+  `agent_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '代理商名称',
+  `customer_id` bigint(20) NULL DEFAULT NULL COMMENT '客户编号',
+  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '客户名称',
+  `project_id` bigint(20) NULL DEFAULT NULL COMMENT '项目编号',
+  `project_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '项目名称',
+  `description` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '故障描述',
+  `status` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '故障状态',
+  `start_time` datetime NULL DEFAULT NULL COMMENT '故障开始时间',
+  `end_time` datetime NULL DEFAULT NULL COMMENT '故障结束时间',
+  `duration` bigint(20) NULL DEFAULT NULL COMMENT '故障持续时间',
+  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '故障类型',
+  `fault_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '故障图片',
+  `fix_id` bigint(20) NULL DEFAULT NULL COMMENT '维修单编号',
+  `fix_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '维修单号',
+  `fix_type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '维修类型',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '故障表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '故障表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_fault_bill
@@ -350,17 +1185,17 @@ CREATE TABLE `bs_fault_bill`  (
 DROP TABLE IF EXISTS `bs_feedback`;
 CREATE TABLE `bs_feedback`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `customer_id` bigint(20) NOT NULL COMMENT '客户编号',
-  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '客户名称',
-  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '反馈类型',
-  `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '反馈内容',
+  `customer_id` bigint(20) NULL DEFAULT NULL COMMENT '客户编号',
+  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '客户名称',
+  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '反馈类型',
+  `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '反馈内容',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '反馈表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '反馈表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_feedback
@@ -372,42 +1207,48 @@ CREATE TABLE `bs_feedback`  (
 DROP TABLE IF EXISTS `bs_gateway`;
 CREATE TABLE `bs_gateway`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '网关编号',
-  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '网关名称',
-  `customer_id` bigint(20) NOT NULL COMMENT '客户编号',
-  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '客户名称',
-  `agent_id` bigint(20) NOT NULL COMMENT '代理商编号',
-  `agent_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '代理商名称',
-  `project_id` bigint(20) NOT NULL COMMENT '项目编号',
-  `project_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '项目名称',
+  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '网关编号',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '网关名称',
+  `customer_id` bigint(20) NULL DEFAULT NULL COMMENT '客户编号',
+  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '客户名称',
+  `agent_id` bigint(20) NULL DEFAULT NULL COMMENT '代理商编号',
+  `agent_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '代理商名称',
+  `project_id` bigint(20) NULL DEFAULT NULL COMMENT '项目编号',
+  `project_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '项目名称',
   `is_test` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否测试',
-  `read_interval` int(11) NOT NULL COMMENT '读取间隔(s)',
-  `description` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '网关描述',
-  `gateway_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '网关图片',
-  `area_data` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '省市区',
-  `coordinate` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '坐标',
-  `street` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '街道',
-  `community` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '社区',
-  `end_community` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '小区',
-  `detail_address` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '详细地址',
-  `ccid` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'CCID',
-  `card_number` int(11) NOT NULL COMMENT '物联网卡号',
-  `combo` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '物联网卡套餐',
-  `used_traffic` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '已用流量',
-  `card_open_date` datetime NOT NULL COMMENT '物联网卡开卡时间',
-  `card_expire_date` datetime NOT NULL COMMENT '物联网卡到期时间',
-  `card_status` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '物联网卡状态',
+  `read_interval` int(11) NULL DEFAULT NULL COMMENT '读取间隔(s)',
+  `description` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '网关描述',
+  `gateway_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '网关图片',
+  `area_data` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '省市区',
+  `coordinate` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '坐标',
+  `street` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '街道',
+  `community` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '社区',
+  `end_community` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '小区',
+  `detail_address` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '详细地址',
+  `ccid` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'CCID',
+  `sign_strength` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '信号强度',
+  `gateway_status` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '网关状态',
+  `card_number` int(11) NULL DEFAULT NULL COMMENT '物联网卡号',
+  `combo` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '物联网卡套餐',
+  `used_traffic` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '已用流量',
+  `card_open_date` datetime NULL DEFAULT NULL COMMENT '物联网卡开卡时间',
+  `card_expire_date` datetime NULL DEFAULT NULL COMMENT '物联网卡到期时间',
+  `card_status` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '物联网卡状态',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '网关表' ROW_FORMAT = Dynamic;
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `code`(`code`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 203 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '网关表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_gateway
 -- ----------------------------
+INSERT INTO `bs_gateway` VALUES (200, '861551054268271', '861551054268271', 200, '深圳市贝腾科技有限公司', 200, '贝腾直销', 200, '2222', '0', 60, '     ', '/profile/upload/2025/03/10/你脑子呢？！！！_20250310145146A001.png', '   ', '113.863182,22.601373', '   ', '   ', '   ', '   ', '898604401918C1026029', '31', '正常', 1, '300', '2.15', '2024-01-01 00:00:00', '2024-12-31 00:00:00', '2', '0', 'admin', '2025-03-10 14:56:21', 'admin', '2025-04-02 16:44:37');
+INSERT INTO `bs_gateway` VALUES (201, '861551053298246', '空压站朝宇冷干过滤机', 1, '深圳市贝腾科技有限公司1', 1, '贝腾直销', 1, ' ', '0', 60, ' ', '/profile/upload/2025/03/10/你脑子呢？！！！_20250310151257A002.png', ' 广东省 / 深圳市 / 宝安区', '114.522834,22.751518', '西乡街道', '1', '1', '广东省深圳市宝安区西乡街道臣田三路', '89860405191841712625', '22', '离线', 1, '300', '2.18', '2025-03-02 00:00:00', '2025-03-27 00:00:00', '2', '0', 'admin', '2025-03-10 15:15:44', 'admin', '2025-03-11 12:41:42');
+INSERT INTO `bs_gateway` VALUES (202, 'E8FDF86DA386', '工程部电表', NULL, '深圳市贝腾科技有限公司', NULL, '贝腾直销', NULL, NULL, '0', 60, NULL, NULL, '广东省 / 深圳市 / 宝安区', '', '西乡街道', NULL, NULL, '广东省深圳市宝安区西乡街道臣田三路', '+', '22', '正常', NULL, '0', '0', '2025-03-11 00:00:00', '2025-03-27 00:00:00', '0', '0', 'admin', '2025-03-11 09:22:56', 'admin', '2025-04-02 17:53:17');
 
 -- ----------------------------
 -- Table structure for bs_gateway_device
@@ -415,14 +1256,15 @@ CREATE TABLE `bs_gateway`  (
 DROP TABLE IF EXISTS `bs_gateway_device`;
 CREATE TABLE `bs_gateway_device`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `gateway_id` bigint(20) NOT NULL COMMENT '网关编号',
-  `subnet_coed` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '子网关编号',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备编号',
-  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备名称',
-  `hardware_id` bigint(20) NOT NULL COMMENT '硬件编号',
-  `hardware_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '硬件名称',
-  `model_id` bigint(20) NOT NULL COMMENT '型号编号',
-  `model_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '型号名称',
+  `gateway_id` bigint(20) NULL DEFAULT NULL COMMENT '网关编号',
+  `subnet_coed` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '子网关编号',
+  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备编号',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备名称',
+  `cmd_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '485编号',
+  `hardware_id` bigint(20) NULL DEFAULT NULL COMMENT '硬件编号',
+  `hardware_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '硬件名称',
+  `model_id` bigint(20) NULL DEFAULT NULL COMMENT '型号编号',
+  `model_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '型号名称',
   `is_test` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否测试',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
@@ -430,11 +1272,14 @@ CREATE TABLE `bs_gateway_device`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '网关设备表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 205 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '网关设备表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_gateway_device
 -- ----------------------------
+INSERT INTO `bs_gateway_device` VALUES (200, 200, '  ', 'PDP20241126001', '贝腾露点传感器A', NULL, 202, '露点传感器F113', 200, 'BTLDCGQ-60', '0', NULL, 'admin', '2025-03-10 14:56:21', 'admin', '2025-04-02 16:44:37');
+INSERT INTO `bs_gateway_device` VALUES (201, 201, '1', '202110126666-1', '朝宇冷干过滤机', NULL, 1, '贝腾一体机-压差（56）', 1, 'ZYLG170-A', '0', NULL, 'admin', '2025-03-10 15:15:44', 'admin', '2025-03-11 12:41:42');
+INSERT INTO `bs_gateway_device` VALUES (202, 202, '', 'DB202303290001', '智能电表（工程）', NULL, 204, '智能电表-浙江鼎硕', 200, 'DTS4921', '0', NULL, 'admin', '2025-03-11 09:22:56', 'admin', '2025-04-02 17:53:17');
 
 -- ----------------------------
 -- Table structure for bs_hardware
@@ -442,31 +1287,37 @@ CREATE TABLE `bs_gateway_device`  (
 DROP TABLE IF EXISTS `bs_hardware`;
 CREATE TABLE `bs_hardware`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '硬件编号',
-  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '硬件名称',
-  `product_id` bigint(20) NOT NULL COMMENT '产品编号',
-  `product_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '产品名称',
-  `factory_id` bigint(20) NOT NULL COMMENT '厂商编号',
-  `factory_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '厂商名称',
-  `description` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '硬件描述',
-  `hardware_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '硬件图片',
-  `online_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '在线图片',
-  `offline_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '离线图片',
-  `alarm_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '报警图片',
-  `running_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '运行图片',
-  `read_command` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '读取命令',
-  `check_method` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '校验方式',
+  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '硬件编号',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '硬件名称',
+  `product_id` bigint(20) NULL DEFAULT NULL COMMENT '产品编号',
+  `product_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '产品名称',
+  `factory_id` bigint(20) NULL DEFAULT NULL COMMENT '厂商编号',
+  `factory_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '厂商名称',
+  `description` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '硬件描述',
+  `hardware_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '硬件图片',
+  `online_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '在线图片',
+  `offline_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '离线图片',
+  `alarm_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '报警图片',
+  `running_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '运行图片',
+  `read_command` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '读取命令',
+  `check_method` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '校验方式',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '硬件表' ROW_FORMAT = Dynamic;
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `code`(`code`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 205 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '硬件表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_hardware
 -- ----------------------------
+INSERT INTO `bs_hardware` VALUES (200, 's s', '3', 1, NULL, 2, NULL, '22', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '0', 'admin', '2025-03-27 00:31:03', 'admin', '2025-03-31 11:38:20');
+INSERT INTO `bs_hardware` VALUES (201, 'sss', '333', 204, NULL, 3, NULL, '33', NULL, NULL, NULL, NULL, NULL, '[\"22\",\"33\",\"44\"]', '3', '0', 'admin', '2025-03-31 11:39:19', 'admin', '2025-04-01 21:42:08');
+INSERT INTO `bs_hardware` VALUES (202, 'P00101', '露点传感器F113', 205, NULL, 200, NULL, '贝腾科技露点传感器F113A', NULL, NULL, NULL, NULL, NULL, '[\"01030000001E\"]', 'modbus', '0', 'admin', '2025-04-02 09:54:18', 'admin', '2025-04-02 16:21:22');
+INSERT INTO `bs_hardware` VALUES (203, 'L002001', '贝腾热式流量计', 206, NULL, 200, NULL, 'Modbus RS485 9600,偶校验，8,1', NULL, NULL, NULL, NULL, NULL, '[\"01030000001E\"]', 'modbus', '0', 'admin', '2025-04-02 14:00:23', 'admin', '2025-04-02 16:21:27');
+INSERT INTO `bs_hardware` VALUES (204, 'D00301', '智能电表-浙江鼎硕', 207, NULL, 200, NULL, '4p三相电子式导轨智能电能表（modbus-RTU协议）', NULL, NULL, NULL, NULL, NULL, '[\"010301000010\",\"0103001D0002\"]', 'modbus', '0', 'admin', '2025-04-02 17:48:07', 'admin', '2025-04-02 17:48:07');
 
 -- ----------------------------
 -- Table structure for bs_hardware_property
@@ -474,28 +1325,50 @@ CREATE TABLE `bs_hardware`  (
 DROP TABLE IF EXISTS `bs_hardware_property`;
 CREATE TABLE `bs_hardware_property`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `hardware_id` bigint(20) NOT NULL COMMENT '硬件编号',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '属性编号',
-  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '属性名称',
-  `unit` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '属性单位',
-  `instruct_num` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '指令序号',
-  `read_location` int(11) NOT NULL COMMENT '读取位置',
-  `read_length` int(11) NOT NULL COMMENT '读取长度',
-  `expand_factor` double NOT NULL COMMENT '扩大系数',
+  `hardware_id` bigint(20) NULL DEFAULT NULL COMMENT '硬件编号',
+  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性编号',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性名称',
+  `unit` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性单位',
+  `instruct_num` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '指令序号',
+  `read_location` int(11) NULL DEFAULT NULL COMMENT '读取位置',
+  `read_length` int(11) NULL DEFAULT NULL COMMENT '读取长度',
+  `expand_factor` double NULL DEFAULT NULL COMMENT '扩大系数',
   `is_little_end` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否小端',
-  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '数据类型',
-  `serial_number` int(11) NOT NULL COMMENT '数据序号',
+  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '数据类型',
+  `serial_number` int(11) NULL DEFAULT NULL COMMENT '数据序号',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '硬件属性表' ROW_FORMAT = Dynamic;
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `code`(`code`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 221 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '硬件属性表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_hardware_property
 -- ----------------------------
+INSERT INTO `bs_hardware_property` VALUES (200, 201, '33', '3', '3', '3', 3, 3, NULL, '', '', NULL, NULL, 'admin', '2025-03-31 11:39:19', 'admin', '2025-04-01 21:42:08');
+INSERT INTO `bs_hardware_property` VALUES (201, 202, 'P00001', '温度', '℃', '1', 6, 8, NULL, '1', '浮点值', 0, NULL, 'admin', '2025-04-02 09:54:18', 'admin', '2025-04-02 14:47:36');
+INSERT INTO `bs_hardware_property` VALUES (202, 202, 'P00002', '相对湿度', '%', '1', 14, 8, NULL, '1', '浮点值', 0, NULL, 'admin', '2025-04-02 09:54:18', 'admin', '2025-04-02 14:47:36');
+INSERT INTO `bs_hardware_property` VALUES (203, 202, 'P00003', '压力露点', '℃td', '1', 22, 8, NULL, '1', '浮点值', 0, NULL, 'admin', '2025-04-02 09:54:18', 'admin', '2025-04-02 14:47:36');
+INSERT INTO `bs_hardware_property` VALUES (204, 202, 'P00004', '绝对湿度', 'mg/m³', '1', 46, 8, NULL, '1', '浮点值', 0, NULL, 'admin', '2025-04-02 09:54:18', 'admin', '2025-04-02 14:47:36');
+INSERT INTO `bs_hardware_property` VALUES (205, 203, 'L00001', '瞬时流量', 'Nm³/h', '1', 6, 8, NULL, '1', '浮点值', 0, NULL, 'admin', '2025-04-02 14:00:23', 'admin', '2025-04-02 14:00:23');
+INSERT INTO `bs_hardware_property` VALUES (206, 203, 'L00002', '瞬时流速', 'Nm/s', '1', 14, 8, NULL, '1', '浮点值', 0, NULL, 'admin', '2025-04-02 14:00:23', 'admin', '2025-04-02 14:00:23');
+INSERT INTO `bs_hardware_property` VALUES (207, 203, 'L00003', '累积流量', 'Nm³', '1', 46, 8, NULL, '1', '浮点值', 0, NULL, 'admin', '2025-04-02 14:00:23', 'admin', '2025-04-02 14:00:23');
+INSERT INTO `bs_hardware_property` VALUES (208, 203, 'L00004', '介质温度', '℃', '1', 54, 8, NULL, '1', '浮点值', 0, NULL, 'admin', '2025-04-02 14:00:23', 'admin', '2025-04-02 14:00:23');
+INSERT INTO `bs_hardware_property` VALUES (209, 203, 'L00005', '压力', 'Mpa', '1', 22, 0, NULL, '0', '无符号整数', 0, NULL, 'admin', '2025-04-02 14:00:23', 'admin', '2025-04-02 14:00:23');
+INSERT INTO `bs_hardware_property` VALUES (210, 203, 'L00006', '当前电流值', 'A', '1', 22, 8, NULL, '1', '浮点值', 0, NULL, 'admin', '2025-04-02 14:00:23', 'admin', '2025-04-02 14:00:23');
+INSERT INTO `bs_hardware_property` VALUES (211, 203, 'L00007', '频率', 'Hz', '1', 30, 0, NULL, '0', '无符号整数', 0, NULL, 'admin', '2025-04-02 14:00:23', 'admin', '2025-04-02 14:00:23');
+INSERT INTO `bs_hardware_property` VALUES (212, 203, 'L00009', 'Modbus设备ID', '', '1', 214, 4, NULL, '0', '无符号整数', 0, NULL, 'admin', '2025-04-02 14:00:23', 'admin', '2025-04-02 14:00:23');
+INSERT INTO `bs_hardware_property` VALUES (213, 204, 'D00001', 'A相电压', 'V', '1', 6, 8, 0.1, '0', '无符号整数', 0, NULL, 'admin', '2025-04-02 17:48:07', 'admin', '2025-04-02 17:49:54');
+INSERT INTO `bs_hardware_property` VALUES (214, 204, 'D00002', 'B相电压', 'V', '1', 14, 8, 0.1, '0', '无符号整数', 0, NULL, 'admin', '2025-04-02 17:48:07', 'admin', '2025-04-02 17:49:56');
+INSERT INTO `bs_hardware_property` VALUES (215, 204, 'D00003', 'C相电压', 'V', '1', 22, 8, 0.1, '0', '无符号整数', 0, NULL, 'admin', '2025-04-02 17:48:07', 'admin', '2025-04-02 17:50:09');
+INSERT INTO `bs_hardware_property` VALUES (216, 204, 'D00004', 'A相电流', 'A', '1', 30, 8, 0.001, '0', '无符号整数', 0, NULL, 'admin', '2025-04-02 17:48:07', 'admin', '2025-04-02 17:50:10');
+INSERT INTO `bs_hardware_property` VALUES (217, 204, 'D00005', 'B相电流', 'A', '1', 38, 8, 0.001, '0', '无符号整数', 0, NULL, 'admin', '2025-04-02 17:48:07', 'admin', '2025-04-02 17:50:11');
+INSERT INTO `bs_hardware_property` VALUES (218, 204, 'D00006', 'C相电流', 'A', '1', 46, 8, 0.001, '0', '无符号整数', 0, NULL, 'admin', '2025-04-02 17:48:07', 'admin', '2025-04-02 17:50:12');
+INSERT INTO `bs_hardware_property` VALUES (219, 204, 'D00007', '总有功功率', 'W', '1', 62, 8, 0.1, '0', '无符号整数', 0, NULL, 'admin', '2025-04-02 17:48:07', 'admin', '2025-04-02 17:50:15');
+INSERT INTO `bs_hardware_property` VALUES (220, 204, 'D00010', '当前总有功电能', 'kWh', '2', 6, 8, 0.01, '0', '无符号整数', 0, NULL, 'admin', '2025-04-02 17:48:07', 'admin', '2025-04-02 17:50:18');
 
 -- ----------------------------
 -- Table structure for bs_knowledge
@@ -503,9 +1376,9 @@ CREATE TABLE `bs_hardware_property`  (
 DROP TABLE IF EXISTS `bs_knowledge`;
 CREATE TABLE `bs_knowledge`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '文件名称',
-  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '文件类型',
-  `file_path` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '文件路径',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '文件名称',
+  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '文件类型',
+  `file_path` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '文件路径',
   `description` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '描述',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
@@ -513,11 +1386,13 @@ CREATE TABLE `bs_knowledge`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '知识库表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 202 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '知识库表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_knowledge
 -- ----------------------------
+INSERT INTO `bs_knowledge` VALUES (200, 'test.txt', 'text/plain', '/profile/upload/2025/03/31/test_20250331220959A004.txt', '22', '0', 'admin', '2025-03-31 22:03:14', 'admin', '2025-03-31 22:10:03');
+INSERT INTO `bs_knowledge` VALUES (201, '测试知识库文档.txt', 'text/plain', '/profile/upload/2025/04/01/测试知识库文档_20250401105705A006.txt', '测试知识库', '0', 'admin', '2025-04-01 10:57:17', 'admin', '2025-04-01 10:57:17');
 
 -- ----------------------------
 -- Table structure for bs_product
@@ -525,26 +1400,32 @@ CREATE TABLE `bs_knowledge`  (
 DROP TABLE IF EXISTS `bs_product`;
 CREATE TABLE `bs_product`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '产品编号',
-  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '产品名称',
-  `flag` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '产品标识',
-  `description` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '产品描述',
-  `product_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '产品图片',
-  `online_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '在线图片',
-  `offline_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '离线图片',
-  `alarm_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '报警图片',
-  `running_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '运行图片',
+  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '产品编号',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '产品名称',
+  `flag` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '产品标识',
+  `description` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '产品描述',
+  `product_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '产品图片',
+  `online_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '在线图片',
+  `offline_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '离线图片',
+  `alarm_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '报警图片',
+  `running_img` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '运行图片',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '产品表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 208 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '产品表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_product
 -- ----------------------------
+INSERT INTO `bs_product` VALUES (200, 'test1', 'test', '空压机', '做22', NULL, NULL, NULL, NULL, NULL, '0', 'admin', '2025-03-20 20:27:26', 'admin', '2025-03-20 20:27:26');
+INSERT INTO `bs_product` VALUES (203, '222', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '0', 'admin', '2025-03-20 21:05:57', 'admin', '2025-03-26 23:34:55');
+INSERT INTO `bs_product` VALUES (204, 'A001', '模芯干燥机（初始）', '干燥机', '2022年12月9日按照标准协议重新校对完成，适用于所有模芯干燥机', NULL, NULL, NULL, NULL, NULL, '0', 'admin', '2025-03-27 14:25:42', 'admin', '2025-03-28 08:59:46');
+INSERT INTO `bs_product` VALUES (205, 'P001', '露点传感器F113', '传感器', '贝腾露点传感器F113', '/profile/upload/2025/04/02/logo_20250402111033A002.png', NULL, NULL, NULL, NULL, '0', 'admin', '2025-04-02 09:45:41', 'admin', '2025-04-02 11:10:41');
+INSERT INTO `bs_product` VALUES (206, 'L002', '流量计', '传感器', '贝腾热式气体质量流量计、科迈捷涡街流量计都使用', NULL, NULL, NULL, NULL, NULL, '0', 'admin', '2025-04-02 13:56:05', 'admin', '2025-04-02 13:56:05');
+INSERT INTO `bs_product` VALUES (207, 'D002', '单相电子式电能表', '传感器', '浙江鼎硕电气有限公司  DDS4921', NULL, NULL, NULL, NULL, NULL, '0', 'admin', '2025-04-02 17:43:45', 'admin', '2025-04-02 17:44:32');
 
 -- ----------------------------
 -- Table structure for bs_product_alarm
@@ -552,23 +1433,25 @@ CREATE TABLE `bs_product`  (
 DROP TABLE IF EXISTS `bs_product_alarm`;
 CREATE TABLE `bs_product_alarm`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `product_id` bigint(20) NOT NULL COMMENT '产品编号',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '报警编号',
-  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '报警名称',
-  `alarm_1` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '1级报警值',
-  `alarm_2` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '2级报警值',
-  `alarm_3` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '3级报警值',
+  `product_id` bigint(20) NULL DEFAULT NULL COMMENT '产品编号',
+  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '报警编号',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '报警名称',
+  `alarm_1` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '1级报警值',
+  `alarm_2` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '2级报警值',
+  `alarm_3` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '3级报警值',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '产品报警表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 206 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '产品报警表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_product_alarm
 -- ----------------------------
+INSERT INTO `bs_product_alarm` VALUES (204, 203, NULL, NULL, NULL, NULL, NULL, '0', '', '2025-03-26 23:34:43', '', '2025-03-26 23:34:43');
+INSERT INTO `bs_product_alarm` VALUES (205, 203, NULL, NULL, NULL, NULL, NULL, '0', '', '2025-03-26 23:34:43', '', '2025-03-26 23:34:43');
 
 -- ----------------------------
 -- Table structure for bs_product_fit
@@ -576,21 +1459,22 @@ CREATE TABLE `bs_product_alarm`  (
 DROP TABLE IF EXISTS `bs_product_fit`;
 CREATE TABLE `bs_product_fit`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `product_id` bigint(20) NOT NULL COMMENT '产品编号',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '配件编号',
-  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '配件名称',
-  `price` decimal(10, 2) NOT NULL COMMENT '配件价格',
+  `product_id` bigint(20) NULL DEFAULT NULL COMMENT '产品编号',
+  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '配件编号',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '配件名称',
+  `price` decimal(10, 2) NULL DEFAULT NULL COMMENT '配件价格',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '产品配件表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 203 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '产品配件表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_product_fit
 -- ----------------------------
+INSERT INTO `bs_product_fit` VALUES (202, 203, NULL, NULL, NULL, '0', '', '2025-03-26 23:34:43', '', '2025-03-26 23:34:43');
 
 -- ----------------------------
 -- Table structure for bs_product_model
@@ -598,18 +1482,18 @@ CREATE TABLE `bs_product_fit`  (
 DROP TABLE IF EXISTS `bs_product_model`;
 CREATE TABLE `bs_product_model`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `product_id` bigint(20) NOT NULL COMMENT '产品编号',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备型号',
-  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '型号名称',
-  `description` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '型号描述',
-  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '型号类型',
+  `product_id` bigint(20) NULL DEFAULT NULL COMMENT '产品编号',
+  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备型号',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '型号名称',
+  `description` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '型号描述',
+  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '型号类型',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '产品型号表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '产品型号表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_product_model
@@ -621,21 +1505,21 @@ CREATE TABLE `bs_product_model`  (
 DROP TABLE IF EXISTS `bs_product_monitor`;
 CREATE TABLE `bs_product_monitor`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `customer_id` bigint(20) NOT NULL COMMENT '客户编号',
-  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '客户名称',
-  `production_date` datetime NOT NULL COMMENT '生产日期',
-  `product_id` bigint(20) NOT NULL COMMENT '产品编号',
-  `product_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '产品名称',
-  `product_unit` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '产品单位',
-  `qualified_count` int(11) NOT NULL COMMENT '合格数量',
-  `unqualified_count` int(11) NOT NULL COMMENT '不合格数量',
+  `customer_id` bigint(20) NULL DEFAULT NULL COMMENT '客户编号',
+  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '客户名称',
+  `production_date` datetime NULL DEFAULT NULL COMMENT '生产日期',
+  `product_id` bigint(20) NULL DEFAULT NULL COMMENT '产品编号',
+  `product_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '产品名称',
+  `product_unit` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '产品单位',
+  `qualified_count` int(11) NULL DEFAULT NULL COMMENT '合格数量',
+  `unqualified_count` int(11) NULL DEFAULT NULL COMMENT '不合格数量',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '生产管理表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '生产管理表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_product_monitor
@@ -647,24 +1531,24 @@ CREATE TABLE `bs_product_monitor`  (
 DROP TABLE IF EXISTS `bs_product_property`;
 CREATE TABLE `bs_product_property`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `product_id` bigint(20) NOT NULL COMMENT '产品编号',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '属性编号',
-  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '属性名称',
-  `unit` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '属性单位',
-  `max` int(11) NOT NULL COMMENT '最大值',
-  `min` int(11) NOT NULL COMMENT '最小值',
-  `icon` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '属性图标',
-  `gro` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '属性分组',
-  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '属性类型',
+  `product_id` bigint(20) NULL DEFAULT NULL COMMENT '产品编号',
+  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性编号',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性名称',
+  `unit` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性单位',
+  `max` int(11) NULL DEFAULT NULL COMMENT '最大值',
+  `min` int(11) NULL DEFAULT NULL COMMENT '最小值',
+  `icon` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性图标',
+  `gro` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性分组',
+  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '属性类型',
   `is_accumulate` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否累计',
   `is_show` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否显示',
   `is_chart` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否图表',
   `is_setter` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否设置值',
   `is_group` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否组态显示',
   `is_alarm` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否报警',
-  `alarm_1` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '1级报警值',
-  `alarm_2` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '2级报警值',
-  `alarm_3` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '3级报警值',
+  `alarm_1` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '1级报警值',
+  `alarm_2` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '2级报警值',
+  `alarm_3` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '3级报警值',
   `error_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '报警标识',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
@@ -672,11 +1556,29 @@ CREATE TABLE `bs_product_property`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '产品属性表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 271 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '产品属性表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_product_property
 -- ----------------------------
+INSERT INTO `bs_product_property` VALUES (210, 203, '1213', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '0', '1', '0', '0', '0', '0', NULL, NULL, NULL, '0', '0', '', '2025-03-26 23:34:49', '', '2025-03-26 23:34:49');
+INSERT INTO `bs_product_property` VALUES (211, 203, '2331', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '0', '1', '0', '0', '0', '0', NULL, NULL, NULL, '0', '0', '', '2025-03-26 23:34:43', '', '2025-03-26 23:34:43');
+INSERT INTO `bs_product_property` VALUES (212, 203, 'wefaf', 'asfas', 'rw', 11, 1, 'ss', '11', '111', '0', '1', '0', '0', '0', '0', NULL, NULL, NULL, '0', '0', '', '2025-03-20 21:05:57', '', '2025-03-20 21:05:57');
+INSERT INTO `bs_product_property` VALUES (241, 205, 'P00001', '温度', '℃', NULL, NULL, NULL, NULL, NULL, '0', '1', '1', '0', '1', '0', NULL, NULL, NULL, '0', '0', '', '2025-04-02 09:45:41', '', '2025-04-02 09:45:41');
+INSERT INTO `bs_product_property` VALUES (242, 205, 'P00002', '相对湿度', '%', NULL, NULL, NULL, NULL, NULL, '0', '1', '1', '0', '0', '0', NULL, NULL, NULL, '0', '0', '', '2025-04-02 09:45:41', '', '2025-04-02 09:45:41');
+INSERT INTO `bs_product_property` VALUES (243, 205, 'P00003', '压力露点', '℃td', NULL, NULL, NULL, NULL, NULL, '0', '1', '1', '0', '1', '0', '>10|压力露点升高', NULL, NULL, '0', '0', '', '2025-04-02 09:45:41', '', '2025-04-02 09:45:41');
+INSERT INTO `bs_product_property` VALUES (244, 205, 'P00004', '绝对湿度', 'mg/m³', NULL, NULL, NULL, NULL, NULL, '0', '1', '1', '0', '1', '0', NULL, NULL, NULL, '0', '0', '', '2025-04-02 09:45:41', '', '2025-04-02 09:45:41');
+INSERT INTO `bs_product_property` VALUES (245, 206, 'L00001', '瞬时流量', 'Nm³/h', NULL, NULL, NULL, NULL, NULL, '0', '1', '1', '0', '1', '0', NULL, NULL, NULL, '0', '0', '', '2025-04-02 13:56:04', '', '2025-04-02 13:56:04');
+INSERT INTO `bs_product_property` VALUES (246, 206, 'L00002', '瞬时流速', 'Nm/s', NULL, NULL, NULL, NULL, NULL, '0', '1', '1', '0', '1', '0', NULL, NULL, NULL, '0', '0', '', '2025-04-02 13:56:04', '', '2025-04-02 13:56:04');
+INSERT INTO `bs_product_property` VALUES (247, 206, 'L00003', '累积流量', 'Nm³', NULL, NULL, NULL, NULL, NULL, '0', '1', '1', '0', '1', '0', NULL, NULL, NULL, '0', '0', '', '2025-04-02 13:56:04', '', '2025-04-02 13:56:04');
+INSERT INTO `bs_product_property` VALUES (248, 206, 'L00004', '介质温度', '℃', NULL, NULL, NULL, NULL, NULL, '0', '1', '1', '0', '1', '0', NULL, NULL, NULL, '0', '0', '', '2025-04-02 13:56:04', '', '2025-04-02 13:56:04');
+INSERT INTO `bs_product_property` VALUES (249, 206, 'L00005', '压力', 'Mpa', NULL, NULL, NULL, NULL, NULL, '0', '1', '1', '0', '1', '0', NULL, NULL, NULL, '0', '0', '', '2025-04-02 13:56:04', '', '2025-04-02 13:56:04');
+INSERT INTO `bs_product_property` VALUES (250, 206, 'L00006', '当前电流值', 'A', NULL, NULL, NULL, NULL, NULL, '0', '1', '0', '0', '0', '0', NULL, NULL, NULL, '0', '0', '', '2025-04-02 13:56:04', '', '2025-04-02 13:56:04');
+INSERT INTO `bs_product_property` VALUES (251, 206, 'L00007', '频率', 'Hz', NULL, NULL, NULL, NULL, NULL, '0', '1', '0', '0', '0', '0', NULL, NULL, NULL, '0', '0', '', '2025-04-02 13:56:04', '', '2025-04-02 13:56:04');
+INSERT INTO `bs_product_property` VALUES (267, 207, 'D00007', '有功功率', 'W', NULL, NULL, NULL, NULL, NULL, '0', '1', '1', '0', '1', '0', NULL, NULL, NULL, '0', '0', '', '2025-04-02 17:43:44', '', '2025-04-02 17:43:44');
+INSERT INTO `bs_product_property` VALUES (268, 207, 'D00010', '总有功电能', 'kWh', NULL, NULL, NULL, NULL, NULL, '0', '1', '1', '0', '1', '0', NULL, NULL, NULL, '0', '0', '', '2025-04-02 17:43:44', '', '2025-04-02 17:43:44');
+INSERT INTO `bs_product_property` VALUES (269, 207, 'D00007', '有功功率', 'W', NULL, NULL, NULL, NULL, NULL, '0', '1', '1', '0', '1', '0', NULL, NULL, NULL, '0', '0', '', '2025-04-02 17:43:44', '', '2025-04-02 17:43:44');
+INSERT INTO `bs_product_property` VALUES (270, 207, 'D00010', '总有功电能', 'kWh', NULL, NULL, NULL, NULL, NULL, '0', '1', '1', '0', '1', '0', NULL, NULL, NULL, '0', '0', '', '2025-04-02 17:43:44', '', '2025-04-02 17:43:44');
 
 -- ----------------------------
 -- Table structure for bs_revisit_bill
@@ -684,21 +1586,21 @@ CREATE TABLE `bs_product_property`  (
 DROP TABLE IF EXISTS `bs_revisit_bill`;
 CREATE TABLE `bs_revisit_bill`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `customer_id` bigint(20) NOT NULL COMMENT '客户编号',
-  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '客户名称',
-  `visitor_id` bigint(20) NOT NULL COMMENT '回访人编号',
-  `visitor_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '回访人名称',
-  `contact` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '联系方式',
-  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '回访巡检',
-  `visit_method` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '回访方式',
-  `description` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '回访描述',
+  `customer_id` bigint(20) NULL DEFAULT NULL COMMENT '客户编号',
+  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '客户名称',
+  `visitor_id` bigint(20) NULL DEFAULT NULL COMMENT '回访人编号',
+  `visitor_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '回访人名称',
+  `contact` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '联系方式',
+  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '回访巡检',
+  `visit_method` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '回访方式',
+  `description` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '回访描述',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '回访巡检保养表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '回访巡检保养表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_revisit_bill
@@ -719,7 +1621,7 @@ CREATE TABLE `bs_sales`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '销售人员表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '销售人员表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_sales
@@ -731,14 +1633,14 @@ CREATE TABLE `bs_sales`  (
 DROP TABLE IF EXISTS `bs_sequence_apply`;
 CREATE TABLE `bs_sequence_apply`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '申请单号',
-  `customer_id` bigint(20) NOT NULL COMMENT '客户编号',
-  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '客户名称',
-  `device_id` bigint(20) NOT NULL COMMENT '设备编号',
-  `device_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备名称',
-  `identify_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '识别号',
+  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '申请单号',
+  `customer_id` bigint(20) NULL DEFAULT NULL COMMENT '客户编号',
+  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '客户名称',
+  `device_id` bigint(20) NULL DEFAULT NULL COMMENT '设备编号',
+  `device_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备名称',
+  `identify_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '识别号',
   `sequence_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '序列号',
-  `status` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '状态',
+  `status` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '状态',
   `reply_date` datetime NULL DEFAULT NULL COMMENT '回复时间',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
@@ -746,7 +1648,7 @@ CREATE TABLE `bs_sequence_apply`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '序列申请表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '序列申请表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_sequence_apply
@@ -758,38 +1660,38 @@ CREATE TABLE `bs_sequence_apply`  (
 DROP TABLE IF EXISTS `bs_statistic_air_compress`;
 CREATE TABLE `bs_statistic_air_compress`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `statistic_date` datetime NOT NULL COMMENT '统计日期',
-  `agent_id` bigint(20) NOT NULL COMMENT '代理商编号',
-  `agent_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '代理商名称',
-  `customer_id` bigint(20) NOT NULL COMMENT '客户编号',
-  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '客户名称',
-  `device_id` bigint(20) NOT NULL COMMENT '设备编号',
-  `device_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备名称',
-  `pdp_max` decimal(10, 2) NOT NULL COMMENT 'PDP露点峰值',
-  `pdp_min` decimal(10, 2) NOT NULL COMMENT 'PDP露点低值',
-  `pdp_avg` decimal(10, 2) NOT NULL COMMENT 'PDP露点平均值',
-  `flow_max` decimal(10, 2) NOT NULL COMMENT '流量峰值',
-  `flow_min` decimal(10, 2) NOT NULL COMMENT '最小流量低值',
-  `flow_avg` decimal(10, 2) NOT NULL COMMENT '流量平均值',
-  `flow_total` decimal(10, 2) NOT NULL COMMENT '流量总量',
-  `power_max` decimal(10, 2) NOT NULL COMMENT '用电量峰值',
-  `power_min` decimal(10, 2) NOT NULL COMMENT '用电量低值',
-  `power_avg` decimal(10, 2) NOT NULL COMMENT '用电量平均值',
-  `power_total` decimal(10, 2) NOT NULL COMMENT '用电总量',
-  `in_air_temp_max` decimal(10, 2) NOT NULL COMMENT '进气温度峰值',
-  `in_air_temp_min` decimal(10, 2) NOT NULL COMMENT '进气温度低值',
-  `in_air_temp_avg` decimal(10, 2) NOT NULL COMMENT '进气温度平均值',
-  `work_pressure` decimal(10, 2) NOT NULL COMMENT '工作压力',
-  `work_pressure_max` decimal(10, 2) NOT NULL COMMENT '工作压力峰值',
-  `work_pressure_min` decimal(10, 2) NOT NULL COMMENT '工作压力低值',
-  `work_pressure_avg` decimal(10, 2) NOT NULL COMMENT '工作压力平均值',
+  `statistic_date` datetime NULL DEFAULT NULL COMMENT '统计日期',
+  `agent_id` bigint(20) NULL DEFAULT NULL COMMENT '代理商编号',
+  `agent_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '代理商名称',
+  `customer_id` bigint(20) NULL DEFAULT NULL COMMENT '客户编号',
+  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '客户名称',
+  `device_id` bigint(20) NULL DEFAULT NULL COMMENT '设备编号',
+  `device_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备名称',
+  `pdp_max` decimal(10, 2) NULL DEFAULT NULL COMMENT 'PDP露点峰值',
+  `pdp_min` decimal(10, 2) NULL DEFAULT NULL COMMENT 'PDP露点低值',
+  `pdp_avg` decimal(10, 2) NULL DEFAULT NULL COMMENT 'PDP露点平均值',
+  `flow_max` decimal(10, 2) NULL DEFAULT NULL COMMENT '流量峰值',
+  `flow_min` decimal(10, 2) NULL DEFAULT NULL COMMENT '最小流量低值',
+  `flow_avg` decimal(10, 2) NULL DEFAULT NULL COMMENT '流量平均值',
+  `flow_total` decimal(10, 2) NULL DEFAULT NULL COMMENT '流量总量',
+  `power_max` decimal(10, 2) NULL DEFAULT NULL COMMENT '用电量峰值',
+  `power_min` decimal(10, 2) NULL DEFAULT NULL COMMENT '用电量低值',
+  `power_avg` decimal(10, 2) NULL DEFAULT NULL COMMENT '用电量平均值',
+  `power_total` decimal(10, 2) NULL DEFAULT NULL COMMENT '用电总量',
+  `in_air_temp_max` decimal(10, 2) NULL DEFAULT NULL COMMENT '进气温度峰值',
+  `in_air_temp_min` decimal(10, 2) NULL DEFAULT NULL COMMENT '进气温度低值',
+  `in_air_temp_avg` decimal(10, 2) NULL DEFAULT NULL COMMENT '进气温度平均值',
+  `work_pressure` decimal(10, 2) NULL DEFAULT NULL COMMENT '工作压力',
+  `work_pressure_max` decimal(10, 2) NULL DEFAULT NULL COMMENT '工作压力峰值',
+  `work_pressure_min` decimal(10, 2) NULL DEFAULT NULL COMMENT '工作压力低值',
+  `work_pressure_avg` decimal(10, 2) NULL DEFAULT NULL COMMENT '工作压力平均值',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '压缩空气能耗及质量统计表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '压缩空气能耗及质量统计表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_statistic_air_compress
@@ -801,32 +1703,32 @@ CREATE TABLE `bs_statistic_air_compress`  (
 DROP TABLE IF EXISTS `bs_statistic_device_status`;
 CREATE TABLE `bs_statistic_device_status`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `statistic_date` datetime NOT NULL COMMENT '统计日期',
-  `agent_id` bigint(20) NOT NULL COMMENT '代理商编号',
-  `agent_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '代理商名称',
-  `customer_id` bigint(20) NOT NULL COMMENT '客户编号',
-  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '客户名称',
-  `device_id` bigint(20) NOT NULL COMMENT '设备编号',
-  `device_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备名称',
-  `gas_use` decimal(10, 2) NOT NULL COMMENT '用气量',
-  `power_use` decimal(10, 2) NOT NULL COMMENT '用电量',
-  `running_time` decimal(10, 2) NOT NULL COMMENT '运行时长',
-  `idle_time` decimal(10, 2) NOT NULL COMMENT '空闲时长',
-  `fault_time` decimal(10, 2) NOT NULL COMMENT '故障时长',
-  `offline_time` decimal(10, 2) NOT NULL COMMENT '离线时长',
-  `temp_1_time` decimal(10, 2) NOT NULL COMMENT '温度-80℃到-70℃时长',
-  `temp_2_time` decimal(10, 2) NOT NULL COMMENT '温度-70℃到-40℃时长',
-  `temp_3_time` decimal(10, 2) NOT NULL COMMENT '温度-40℃到-20℃时长',
-  `temp_4_time` decimal(10, 2) NOT NULL COMMENT '温度-20℃到0℃时长',
-  `temp_5_time` decimal(10, 2) NOT NULL COMMENT '温度0℃到10℃时长',
-  `temp_6_time` decimal(10, 2) NOT NULL COMMENT '温度大于10℃时长',
+  `statistic_date` datetime NULL DEFAULT NULL COMMENT '统计日期',
+  `agent_id` bigint(20) NULL DEFAULT NULL COMMENT '代理商编号',
+  `agent_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '代理商名称',
+  `customer_id` bigint(20) NULL DEFAULT NULL COMMENT '客户编号',
+  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '客户名称',
+  `device_id` bigint(20) NULL DEFAULT NULL COMMENT '设备编号',
+  `device_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备名称',
+  `gas_use` decimal(10, 2) NULL DEFAULT NULL COMMENT '用气量',
+  `power_use` decimal(10, 2) NULL DEFAULT NULL COMMENT '用电量',
+  `running_time` decimal(10, 2) NULL DEFAULT NULL COMMENT '运行时长',
+  `idle_time` decimal(10, 2) NULL DEFAULT NULL COMMENT '空闲时长',
+  `fault_time` decimal(10, 2) NULL DEFAULT NULL COMMENT '故障时长',
+  `offline_time` decimal(10, 2) NULL DEFAULT NULL COMMENT '离线时长',
+  `temp_1_time` decimal(10, 2) NULL DEFAULT NULL COMMENT '温度-80℃到-70℃时长',
+  `temp_2_time` decimal(10, 2) NULL DEFAULT NULL COMMENT '温度-70℃到-40℃时长',
+  `temp_3_time` decimal(10, 2) NULL DEFAULT NULL COMMENT '温度-40℃到-20℃时长',
+  `temp_4_time` decimal(10, 2) NULL DEFAULT NULL COMMENT '温度-20℃到0℃时长',
+  `temp_5_time` decimal(10, 2) NULL DEFAULT NULL COMMENT '温度0℃到10℃时长',
+  `temp_6_time` decimal(10, 2) NULL DEFAULT NULL COMMENT '温度大于10℃时长',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '设备状态统计表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '设备状态统计表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_statistic_device_status
@@ -838,21 +1740,21 @@ CREATE TABLE `bs_statistic_device_status`  (
 DROP TABLE IF EXISTS `bs_statistic_sales_trend`;
 CREATE TABLE `bs_statistic_sales_trend`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '编号',
-  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '销售单号',
-  `device_id` bigint(20) NOT NULL COMMENT '设备编号',
-  `device_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备名称',
-  `device_model` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备型号',
-  `device_address` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备地址',
-  `sales_type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '销售类型',
-  `sales_id` bigint(20) NOT NULL COMMENT '销售人员编号',
-  `sales_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '销售人员名称',
-  `sales_amount` decimal(10, 2) NOT NULL COMMENT '销售金额',
-  `device_charger` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '设备负责人',
+  `code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '销售单号',
+  `device_id` bigint(20) NULL DEFAULT NULL COMMENT '设备编号',
+  `device_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备名称',
+  `device_model` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备型号',
+  `device_address` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备地址',
+  `sales_type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '销售类型',
+  `sales_id` bigint(20) NULL DEFAULT NULL COMMENT '销售人员编号',
+  `sales_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '销售人员名称',
+  `sales_amount` decimal(10, 2) NULL DEFAULT NULL COMMENT '销售金额',
+  `device_charger` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备负责人',
   `sales_date` datetime NULL DEFAULT NULL COMMENT '销售时间',
-  `agent_id` bigint(20) NOT NULL COMMENT '代理商编号',
-  `agent_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '代理商名称',
-  `customer_id` bigint(20) NOT NULL COMMENT '客户编号',
-  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '客户名称',
+  `agent_id` bigint(20) NULL DEFAULT NULL COMMENT '代理商编号',
+  `agent_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '代理商名称',
+  `customer_id` bigint(20) NULL DEFAULT NULL COMMENT '客户编号',
+  `customer_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '客户名称',
   `root_company_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '总公司名称',
   `industry_type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '行业类型',
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
@@ -861,7 +1763,7 @@ CREATE TABLE `bs_statistic_sales_trend`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '销售趋势统计表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 200 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '销售趋势统计表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of bs_statistic_sales_trend
@@ -894,7 +1796,7 @@ CREATE TABLE `gen_table`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`table_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 31 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '代码生成业务表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 32 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '代码生成业务表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of gen_table
@@ -919,7 +1821,7 @@ INSERT INTO `gen_table` VALUES (18, 'bs_product_model', '产品型号表', NULL,
 INSERT INTO `gen_table` VALUES (19, 'bs_product_property', '产品属性表', NULL, NULL, 'BsProductProperty', 'crud', 'element-ui', 'com.ruoyi.business', 'business', 'product_property', '产品属性', 'hongru', '0', '/', '{}', 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33', NULL);
 INSERT INTO `gen_table` VALUES (20, 'bs_hardware', '硬件表', 'bs_hardware_property', 'hardware_id', 'BsHardware', 'sub', 'element-ui', 'com.ruoyi.business', 'business', 'hardware', '硬件管理', 'hongru', '0', '/', '{\"parentMenuId\":2001}', 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14', NULL);
 INSERT INTO `gen_table` VALUES (21, 'bs_hardware_property', '硬件属性表', NULL, NULL, 'BsHardwareProperty', 'crud', 'element-ui', 'com.ruoyi.business', 'business', 'hardware_property', '硬件属性', 'hongru', '0', '/', '{}', 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:36:01', NULL);
-INSERT INTO `gen_table` VALUES (22, 'bs_gateway', '网关表', 'bs_gateway_device', 'gateway_id', 'BsGateway', 'sub', 'element-ui', 'com.ruoyi.business', 'business', 'gateway', '网关管理', 'hongru', '0', '/', '{\"parentMenuId\":\"2001\"}', 'admin', '2025-02-18 09:51:34', '', '2025-02-18 09:55:18', NULL);
+INSERT INTO `gen_table` VALUES (22, 'bs_gateway', '网关表', 'bs_gateway_device', 'gateway_id', 'BsGateway', 'sub', 'element-ui', 'com.ruoyi.device', 'device', 'gateway', '网关管理', 'hongru', '0', '/', '{\"parentMenuId\":\"2001\"}', 'admin', '2025-02-18 09:51:34', '', '2025-03-11 12:36:21', NULL);
 INSERT INTO `gen_table` VALUES (23, 'bs_gateway_device', '网关设备表', NULL, NULL, 'BsGatewayDevice', 'crud', 'element-ui', 'com.ruoyi.business', 'business', 'gateway_device', '网关设备', 'hongru', '0', '/', '{}', 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:51:57', NULL);
 INSERT INTO `gen_table` VALUES (24, 'bs_device', '设备表', NULL, NULL, 'BsDevice', 'crud', 'element-ui', 'com.ruoyi.business', 'business', 'device', '设备管理', 'hongru', '0', '/', '{\"parentMenuId\":\"2001\"}', 'admin', '2025-02-19 05:26:12', '', '2025-02-19 05:36:56', NULL);
 INSERT INTO `gen_table` VALUES (25, 'bs_fault_bill', '故障表', NULL, NULL, 'BsFaultBill', 'crud', 'element-ui', 'com.ruoyi.business', 'business', 'fault_bill', '故障管理', 'hongru', '0', '/', '{\"parentMenuId\":\"2003\"}', 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:04', NULL);
@@ -928,6 +1830,7 @@ INSERT INTO `gen_table` VALUES (27, 'bs_sequence_apply', '序列申请表', NULL
 INSERT INTO `gen_table` VALUES (28, 'bs_statistic_sales_trend', '销售趋势统计表', NULL, NULL, 'BsStatisticSalesTrend', 'crud', 'element-ui', 'com.ruoyi.business', 'business', 'statistic_sales_trend', '销售趋势统计报表', 'hongru', '0', '/', '{\"parentMenuId\":\"2004\"}', 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:33', NULL);
 INSERT INTO `gen_table` VALUES (29, 'bs_statistic_device_status', '设备状态统计表', NULL, NULL, 'BsStatisticDeviceStatus', 'crud', 'element-ui', 'com.ruoyi.business', 'business', 'statistic_device_status', '设备状态统计报表', 'hongru', '0', '/', '{\"parentMenuId\":2004}', 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:39', NULL);
 INSERT INTO `gen_table` VALUES (30, 'bs_statistic_air_compress', '压缩空气能耗及质量统计表', NULL, NULL, 'BsStatisticAirCompress', 'crud', 'element-ui', 'com.ruoyi.business', 'business', 'statistic_air_compress', '压缩空气能耗及质量统计报表', 'hongru', '0', '/', '{\"parentMenuId\":2004}', 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11', NULL);
+INSERT INTO `gen_table` VALUES (31, 'bs_device_data', '设备上报数据表', NULL, NULL, 'BsDeviceData', 'crud', 'element-ui', 'com.ruoyi.business', 'business', 'device_data', '设备上报数据', 'hongru', '0', '/', '{}', 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:41:54', NULL);
 
 -- ----------------------------
 -- Table structure for gen_table_column
@@ -957,513 +1860,534 @@ CREATE TABLE `gen_table_column`  (
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (`column_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 524 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '代码生成业务表字段' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 545 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '代码生成业务表字段' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of gen_table_column
 -- ----------------------------
-INSERT INTO `gen_table_column` VALUES (1, 1, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (2, 1, 'user_id', '用户编号', 'bigint(20)', 'Long', 'userId', '0', '0', '0', '1', '1', '0', '0', 'EQ', 'input', '', 2, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (3, 1, 'code', '代理商编码', 'varchar(64)', 'String', 'code', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (4, 1, 'phone', '联系电话', 'varchar(64)', 'String', 'phone', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (5, 1, 'address', '联系地址', 'varchar(64)', 'String', 'address', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 5, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (6, 1, 'description', '描述', 'varchar(64)', 'String', 'description', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 6, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (7, 1, 'sales_id', '销售人员编号', 'bigint(20)', 'Long', 'salesId', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 7, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (8, 1, 'sales_name', '销售人员名称', 'varchar(64)', 'String', 'salesName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 8, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (9, 1, 'area_type', '运行数据省市区', 'varchar(64)', 'String', 'areaType', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'select', '', 9, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (10, 1, 'air_compress_ratio', '压缩空气名称', 'varchar(64)', 'String', 'airCompressRatio', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 10, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (11, 1, 'coordinate', '坐标', 'varchar(64)', 'String', 'coordinate', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 11, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (12, 1, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 12, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (13, 1, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 13, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (14, 1, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 14, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (15, 1, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 15, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (16, 1, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 16, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:20:45');
-INSERT INTO `gen_table_column` VALUES (17, 2, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:37:18');
-INSERT INTO `gen_table_column` VALUES (18, 2, 'user_id', '用户编号', 'bigint(20)', 'Long', 'userId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:37:18');
-INSERT INTO `gen_table_column` VALUES (19, 2, 'parent_id', '上级编号', 'bigint(20)', 'Long', 'parentId', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 3, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:37:18');
-INSERT INTO `gen_table_column` VALUES (20, 2, 'description', '描述', 'varchar(64)', 'String', 'description', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 4, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:37:18');
-INSERT INTO `gen_table_column` VALUES (21, 2, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 5, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:37:18');
-INSERT INTO `gen_table_column` VALUES (22, 2, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:37:18');
-INSERT INTO `gen_table_column` VALUES (23, 2, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 7, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:37:18');
-INSERT INTO `gen_table_column` VALUES (24, 2, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 8, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:37:18');
-INSERT INTO `gen_table_column` VALUES (25, 2, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 9, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:37:18');
-INSERT INTO `gen_table_column` VALUES (26, 3, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (27, 3, 'user_id', '用户编号', 'bigint(20)', 'Long', 'userId', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 2, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (28, 3, 'code', '客户编码', 'varchar(64)', 'String', 'code', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (29, 3, 'address', '联系地址', 'varchar(64)', 'String', 'address', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 4, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (30, 3, 'description', '描述', 'varchar(64)', 'String', 'description', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 5, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (31, 3, 'sales_id', '销售人员编号', 'bigint(20)', 'Long', 'salesId', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 6, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (32, 3, 'sales_name', '销售人员名称', 'varchar(64)', 'String', 'salesName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (33, 3, 'agent_id', '代理商编号', 'bigint(20)', 'Long', 'agentId', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 8, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (34, 3, 'agent_name', '代理商名称', 'varchar(64)', 'String', 'agentName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 9, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (35, 3, 'level', '客户级别', 'varchar(64)', 'String', 'level', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (36, 3, 'flag', '客户标识', 'varchar(64)', 'String', 'flag', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 11, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (37, 3, 'config_img', '组态图片', 'varchar(1024)', 'String', 'configImg', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'textarea', '', 12, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (38, 3, 'config_link', '组态链接', 'varchar(1024)', 'String', 'configLink', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'textarea', '', 13, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (39, 3, 'industry_type', '行业类型', 'varchar(64)', 'String', 'industryType', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'select', '', 14, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (40, 3, 'coordinate', '坐标', 'varchar(64)', 'String', 'coordinate', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 15, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (41, 3, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 16, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (42, 3, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 17, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (43, 3, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 18, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (44, 3, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 19, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (45, 3, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 20, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:06');
-INSERT INTO `gen_table_column` VALUES (46, 4, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:45');
-INSERT INTO `gen_table_column` VALUES (47, 4, 'user_id', '用户编号', 'bigint(20)', 'Long', 'userId', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 2, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:45');
-INSERT INTO `gen_table_column` VALUES (48, 4, 'wx_public_id', '公众号id', 'varchar(64)', 'String', 'wxPublicId', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 3, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:45');
-INSERT INTO `gen_table_column` VALUES (49, 4, 'address', '居住地址', 'varchar(64)', 'String', 'address', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 4, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:45');
-INSERT INTO `gen_table_column` VALUES (50, 4, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 5, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:45');
-INSERT INTO `gen_table_column` VALUES (51, 4, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:45');
-INSERT INTO `gen_table_column` VALUES (52, 4, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 7, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:45');
-INSERT INTO `gen_table_column` VALUES (53, 4, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 8, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:45');
-INSERT INTO `gen_table_column` VALUES (54, 4, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 9, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:38:45');
-INSERT INTO `gen_table_column` VALUES (55, 5, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:28');
-INSERT INTO `gen_table_column` VALUES (56, 5, 'user_id', '用户编号', 'bigint(20)', 'Long', 'userId', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:28');
-INSERT INTO `gen_table_column` VALUES (57, 5, 'wx_public_id', '公众号id', 'varchar(64)', 'String', 'wxPublicId', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 3, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:28');
-INSERT INTO `gen_table_column` VALUES (58, 5, 'address', '居住地址', 'varchar(64)', 'String', 'address', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 4, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:28');
-INSERT INTO `gen_table_column` VALUES (59, 5, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 5, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:28');
-INSERT INTO `gen_table_column` VALUES (60, 5, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:28');
-INSERT INTO `gen_table_column` VALUES (61, 5, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 7, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:28');
-INSERT INTO `gen_table_column` VALUES (62, 5, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 8, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:28');
-INSERT INTO `gen_table_column` VALUES (63, 5, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 9, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:28');
-INSERT INTO `gen_table_column` VALUES (64, 6, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:41');
-INSERT INTO `gen_table_column` VALUES (65, 6, 'user_id', '用户编号', 'bigint(20)', 'Long', 'userId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:41');
-INSERT INTO `gen_table_column` VALUES (66, 6, 'wx_public_id', '公众号id', 'varchar(64)', 'String', 'wxPublicId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:41');
-INSERT INTO `gen_table_column` VALUES (67, 6, 'address', '居住地址', 'varchar(64)', 'String', 'address', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:41');
-INSERT INTO `gen_table_column` VALUES (68, 6, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 5, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:41');
-INSERT INTO `gen_table_column` VALUES (69, 6, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:41');
-INSERT INTO `gen_table_column` VALUES (70, 6, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 7, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:41');
-INSERT INTO `gen_table_column` VALUES (71, 6, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 8, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:41');
-INSERT INTO `gen_table_column` VALUES (72, 6, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 9, 'admin', '2025-02-14 23:15:16', '', '2025-02-14 23:39:41');
-INSERT INTO `gen_table_column` VALUES (93, 8, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 05:06:47', '', '2025-02-18 05:07:54');
-INSERT INTO `gen_table_column` VALUES (94, 8, 'name', '文件名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-18 05:06:47', '', '2025-02-18 05:07:54');
-INSERT INTO `gen_table_column` VALUES (95, 8, 'type', '文件类型', 'varchar(64)', 'String', 'type', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 05:06:47', '', '2025-02-18 05:07:54');
-INSERT INTO `gen_table_column` VALUES (96, 8, 'file_path', '文件路径', 'varchar(64)', 'String', 'filePath', '0', '0', '1', '1', '1', '0', '0', 'EQ', 'fileUpload', '', 4, 'admin', '2025-02-18 05:06:47', '', '2025-02-18 05:07:54');
-INSERT INTO `gen_table_column` VALUES (97, 8, 'description', '描述', 'varchar(64)', 'String', 'description', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 5, 'admin', '2025-02-18 05:06:47', '', '2025-02-18 05:07:54');
-INSERT INTO `gen_table_column` VALUES (98, 8, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2025-02-18 05:06:47', '', '2025-02-18 05:07:54');
-INSERT INTO `gen_table_column` VALUES (99, 8, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 7, 'admin', '2025-02-18 05:06:47', '', '2025-02-18 05:07:54');
-INSERT INTO `gen_table_column` VALUES (100, 8, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 8, 'admin', '2025-02-18 05:06:47', '', '2025-02-18 05:07:54');
-INSERT INTO `gen_table_column` VALUES (101, 8, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 9, 'admin', '2025-02-18 05:06:47', '', '2025-02-18 05:07:54');
-INSERT INTO `gen_table_column` VALUES (102, 8, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 10, 'admin', '2025-02-18 05:06:47', '', '2025-02-18 05:07:54');
-INSERT INTO `gen_table_column` VALUES (103, 9, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 05:17:03', '', '2025-02-18 05:17:59');
-INSERT INTO `gen_table_column` VALUES (104, 9, 'code', '审批编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-18 05:17:03', '', '2025-02-18 05:17:59');
-INSERT INTO `gen_table_column` VALUES (105, 9, 'name', '审批名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 05:17:03', '', '2025-02-18 05:17:59');
-INSERT INTO `gen_table_column` VALUES (106, 9, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 4, 'admin', '2025-02-18 05:17:03', '', '2025-02-18 05:17:59');
-INSERT INTO `gen_table_column` VALUES (107, 9, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 5, 'admin', '2025-02-18 05:17:03', '', '2025-02-18 05:17:59');
-INSERT INTO `gen_table_column` VALUES (108, 9, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 6, 'admin', '2025-02-18 05:17:03', '', '2025-02-18 05:17:59');
-INSERT INTO `gen_table_column` VALUES (109, 9, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 7, 'admin', '2025-02-18 05:17:03', '', '2025-02-18 05:17:59');
-INSERT INTO `gen_table_column` VALUES (110, 9, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 8, 'admin', '2025-02-18 05:17:03', '', '2025-02-18 05:17:59');
-INSERT INTO `gen_table_column` VALUES (111, 10, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 05:17:03', '', '2025-02-18 05:17:23');
-INSERT INTO `gen_table_column` VALUES (112, 10, 'approval_id', '审批配置编号', 'bigint(20)', 'Long', 'approvalId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 05:17:03', '', '2025-02-18 05:17:23');
-INSERT INTO `gen_table_column` VALUES (113, 10, 'name', '步骤名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 05:17:03', '', '2025-02-18 05:17:23');
-INSERT INTO `gen_table_column` VALUES (114, 10, 'amount', '审批金额', 'varchar(64)', 'String', 'amount', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2025-02-18 05:17:03', '', '2025-02-18 05:17:23');
-INSERT INTO `gen_table_column` VALUES (115, 10, 'approval_people_id', '审批人员编号', 'bigint(20)', 'Long', 'approvalPeopleId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 05:17:03', '', '2025-02-18 05:17:23');
-INSERT INTO `gen_table_column` VALUES (116, 10, 'approval_people_name', '审批人员名称', 'varchar(64)', 'String', 'approvalPeopleName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 6, 'admin', '2025-02-18 05:17:04', '', '2025-02-18 05:17:23');
-INSERT INTO `gen_table_column` VALUES (117, 10, 'sort_weight', '排序', 'int(11)', 'Long', 'sortWeight', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2025-02-18 05:17:04', '', '2025-02-18 05:17:23');
-INSERT INTO `gen_table_column` VALUES (118, 10, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 8, 'admin', '2025-02-18 05:17:04', '', '2025-02-18 05:17:23');
-INSERT INTO `gen_table_column` VALUES (119, 10, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 9, 'admin', '2025-02-18 05:17:04', '', '2025-02-18 05:17:23');
-INSERT INTO `gen_table_column` VALUES (120, 10, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 10, 'admin', '2025-02-18 05:17:04', '', '2025-02-18 05:17:23');
-INSERT INTO `gen_table_column` VALUES (121, 10, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-02-18 05:17:04', '', '2025-02-18 05:17:23');
-INSERT INTO `gen_table_column` VALUES (122, 10, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 12, 'admin', '2025-02-18 05:17:04', '', '2025-02-18 05:17:23');
-INSERT INTO `gen_table_column` VALUES (123, 11, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 05:33:02', '', '2025-02-18 05:34:13');
-INSERT INTO `gen_table_column` VALUES (124, 11, 'approval_id', '审批单编号', 'bigint(20)', 'Long', 'approvalId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 05:33:02', '', '2025-02-18 05:34:13');
-INSERT INTO `gen_table_column` VALUES (125, 11, 'approval_name', '审批单名称', 'varchar(64)', 'String', 'approvalName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 05:33:02', '', '2025-02-18 05:34:13');
-INSERT INTO `gen_table_column` VALUES (126, 11, 'approval_type', '审批类型', 'varchar(64)', 'String', 'approvalType', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-18 05:33:02', '', '2025-02-18 05:34:13');
-INSERT INTO `gen_table_column` VALUES (127, 11, 'content', '审批内容', 'varchar(256)', 'String', 'content', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'editor', '', 5, 'admin', '2025-02-18 05:33:02', '', '2025-02-18 05:34:13');
-INSERT INTO `gen_table_column` VALUES (128, 11, 'data', '审批数据', 'varchar(512)', 'String', 'data', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'textarea', '', 6, 'admin', '2025-02-18 05:33:02', '', '2025-02-18 05:34:13');
-INSERT INTO `gen_table_column` VALUES (129, 11, 'status', '审批状态', 'varchar(64)', 'String', 'status', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_approval_status', 7, 'admin', '2025-02-18 05:33:02', '', '2025-02-18 05:34:13');
-INSERT INTO `gen_table_column` VALUES (130, 11, 'applier_id', '申请人编号', 'bigint(20)', 'Long', 'applierId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 8, 'admin', '2025-02-18 05:33:02', '', '2025-02-18 05:34:13');
-INSERT INTO `gen_table_column` VALUES (131, 11, 'applier_name', '申请人名称', 'varchar(64)', 'String', 'applierName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 9, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:34:13');
-INSERT INTO `gen_table_column` VALUES (132, 11, 'current_process_id', '当前审批流程编号', 'bigint(20)', 'Long', 'currentProcessId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 10, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:34:14');
-INSERT INTO `gen_table_column` VALUES (133, 11, 'current_approval_people_id', '当前审批人员编号', 'bigint(20)', 'Long', 'currentApprovalPeopleId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 11, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:34:14');
-INSERT INTO `gen_table_column` VALUES (134, 11, 'current_approval_people_name', '当前审批人员名称', 'varchar(64)', 'String', 'currentApprovalPeopleName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 12, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:34:14');
-INSERT INTO `gen_table_column` VALUES (135, 11, 'pre_approval_count', '待审批人数', 'int(11)', 'Long', 'preApprovalCount', '0', '0', '0', '1', '1', '1', '0', 'EQ', 'input', '', 13, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:34:14');
-INSERT INTO `gen_table_column` VALUES (136, 11, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 14, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:34:14');
-INSERT INTO `gen_table_column` VALUES (137, 11, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 15, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:34:14');
-INSERT INTO `gen_table_column` VALUES (138, 11, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 16, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:34:14');
-INSERT INTO `gen_table_column` VALUES (139, 11, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 17, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:34:14');
-INSERT INTO `gen_table_column` VALUES (140, 11, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 18, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:34:14');
-INSERT INTO `gen_table_column` VALUES (141, 12, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:33:18');
-INSERT INTO `gen_table_column` VALUES (142, 12, 'approval_order_id', '审批单编号', 'bigint(20)', 'Long', 'approvalOrderId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:33:18');
-INSERT INTO `gen_table_column` VALUES (143, 12, 'step_id', '审批步骤编号', 'bigint(20)', 'Long', 'stepId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:33:18');
-INSERT INTO `gen_table_column` VALUES (144, 12, 'name', '步骤名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:33:18');
-INSERT INTO `gen_table_column` VALUES (145, 12, 'amount', '审批金额', 'varchar(64)', 'String', 'amount', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:33:19');
-INSERT INTO `gen_table_column` VALUES (146, 12, 'approval_people_id', '审批人员编号', 'bigint(20)', 'Long', 'approvalPeopleId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:33:19');
-INSERT INTO `gen_table_column` VALUES (147, 12, 'approval_people_name', '审批人员名称', 'varchar(64)', 'String', 'approvalPeopleName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:33:19');
-INSERT INTO `gen_table_column` VALUES (148, 12, 'status', '审批状态', 'varchar(64)', 'String', 'status', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'radio', '', 8, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:33:19');
-INSERT INTO `gen_table_column` VALUES (149, 12, 'approval_date', '审批时间', 'datetime', 'Date', 'approvalDate', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 9, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:33:19');
-INSERT INTO `gen_table_column` VALUES (150, 12, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 10, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:33:19');
-INSERT INTO `gen_table_column` VALUES (151, 12, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:33:19');
-INSERT INTO `gen_table_column` VALUES (152, 12, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 12, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:33:19');
-INSERT INTO `gen_table_column` VALUES (153, 12, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 13, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:33:19');
-INSERT INTO `gen_table_column` VALUES (154, 12, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 14, 'admin', '2025-02-18 05:33:03', '', '2025-02-18 05:33:19');
-INSERT INTO `gen_table_column` VALUES (155, 13, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 05:50:28', '', '2025-02-18 05:51:12');
-INSERT INTO `gen_table_column` VALUES (156, 13, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 2, 'admin', '2025-02-18 05:50:28', '', '2025-02-18 05:51:12');
-INSERT INTO `gen_table_column` VALUES (157, 13, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 05:50:28', '', '2025-02-18 05:51:13');
-INSERT INTO `gen_table_column` VALUES (158, 13, 'visitor_id', '回访人编号', 'bigint(20)', 'Long', 'visitorId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 4, 'admin', '2025-02-18 05:50:28', '', '2025-02-18 05:51:13');
-INSERT INTO `gen_table_column` VALUES (159, 13, 'visitor_name', '回访人名称', 'varchar(64)', 'String', 'visitorName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 5, 'admin', '2025-02-18 05:50:28', '', '2025-02-18 05:51:13');
-INSERT INTO `gen_table_column` VALUES (160, 13, 'contact', '联系方式', 'varchar(64)', 'String', 'contact', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 6, 'admin', '2025-02-18 05:50:28', '', '2025-02-18 05:51:13');
-INSERT INTO `gen_table_column` VALUES (161, 13, 'type', '回访巡检', 'varchar(64)', 'String', 'type', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_revisit_type', 7, 'admin', '2025-02-18 05:50:28', '', '2025-02-18 05:51:13');
-INSERT INTO `gen_table_column` VALUES (162, 13, 'visit_method', '回访方式', 'varchar(64)', 'String', 'visitMethod', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_revisit_method', 8, 'admin', '2025-02-18 05:50:28', '', '2025-02-18 05:51:13');
-INSERT INTO `gen_table_column` VALUES (163, 13, 'description', '回访描述', 'varchar(256)', 'String', 'description', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'textarea', '', 9, 'admin', '2025-02-18 05:50:28', '', '2025-02-18 05:51:13');
-INSERT INTO `gen_table_column` VALUES (164, 13, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 10, 'admin', '2025-02-18 05:50:28', '', '2025-02-18 05:51:13');
-INSERT INTO `gen_table_column` VALUES (165, 13, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-02-18 05:50:28', '', '2025-02-18 05:51:13');
-INSERT INTO `gen_table_column` VALUES (166, 13, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 12, 'admin', '2025-02-18 05:50:28', '', '2025-02-18 05:51:13');
-INSERT INTO `gen_table_column` VALUES (167, 13, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 13, 'admin', '2025-02-18 05:50:28', '', '2025-02-18 05:51:13');
-INSERT INTO `gen_table_column` VALUES (168, 13, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 14, 'admin', '2025-02-18 05:50:28', '', '2025-02-18 05:51:13');
-INSERT INTO `gen_table_column` VALUES (169, 14, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 08:29:00', '', '2025-02-18 08:32:46');
-INSERT INTO `gen_table_column` VALUES (170, 14, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 2, 'admin', '2025-02-18 08:29:00', '', '2025-02-18 08:32:46');
-INSERT INTO `gen_table_column` VALUES (171, 14, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 08:29:00', '', '2025-02-18 08:32:46');
-INSERT INTO `gen_table_column` VALUES (172, 14, 'production_date', '生产日期', 'datetime', 'Date', 'productionDate', '0', '0', '1', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 4, 'admin', '2025-02-18 08:29:00', '', '2025-02-18 08:32:46');
-INSERT INTO `gen_table_column` VALUES (173, 14, 'product_id', '产品编号', 'bigint(20)', 'Long', 'productId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 5, 'admin', '2025-02-18 08:29:00', '', '2025-02-18 08:32:46');
-INSERT INTO `gen_table_column` VALUES (174, 14, 'product_name', '产品名称', 'varchar(64)', 'String', 'productName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 6, 'admin', '2025-02-18 08:29:00', '', '2025-02-18 08:32:46');
-INSERT INTO `gen_table_column` VALUES (175, 14, 'product_unit', '产品单位', 'varchar(64)', 'String', 'productUnit', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2025-02-18 08:29:00', '', '2025-02-18 08:32:46');
-INSERT INTO `gen_table_column` VALUES (176, 14, 'qualified_count', '合格数量', 'int(11)', 'Long', 'qualifiedCount', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-02-18 08:29:00', '', '2025-02-18 08:32:46');
-INSERT INTO `gen_table_column` VALUES (177, 14, 'unqualified_count', '不合格数量', 'int(11)', 'Long', 'unqualifiedCount', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 9, 'admin', '2025-02-18 08:29:00', '', '2025-02-18 08:32:46');
-INSERT INTO `gen_table_column` VALUES (178, 14, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 10, 'admin', '2025-02-18 08:29:00', '', '2025-02-18 08:32:46');
-INSERT INTO `gen_table_column` VALUES (179, 14, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-02-18 08:29:00', '', '2025-02-18 08:32:46');
-INSERT INTO `gen_table_column` VALUES (180, 14, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 12, 'admin', '2025-02-18 08:29:00', '', '2025-02-18 08:32:46');
-INSERT INTO `gen_table_column` VALUES (181, 14, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 13, 'admin', '2025-02-18 08:29:01', '', '2025-02-18 08:32:46');
-INSERT INTO `gen_table_column` VALUES (182, 14, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 14, 'admin', '2025-02-18 08:29:01', '', '2025-02-18 08:32:46');
-INSERT INTO `gen_table_column` VALUES (183, 15, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 08:53:06', '', '2025-02-18 09:17:22');
-INSERT INTO `gen_table_column` VALUES (184, 15, 'code', '产品编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-18 08:53:06', '', '2025-02-18 09:17:22');
-INSERT INTO `gen_table_column` VALUES (185, 15, 'name', '产品名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 08:53:06', '', '2025-02-18 09:17:22');
-INSERT INTO `gen_table_column` VALUES (186, 15, 'flag', '产品标识', 'varchar(64)', 'String', 'flag', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'radio', 'beta_product_flag', 4, 'admin', '2025-02-18 08:53:06', '', '2025-02-18 09:17:22');
-INSERT INTO `gen_table_column` VALUES (187, 15, 'description', '产品描述', 'varchar(256)', 'String', 'description', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'textarea', '', 5, 'admin', '2025-02-18 08:53:06', '', '2025-02-18 09:17:22');
-INSERT INTO `gen_table_column` VALUES (188, 15, 'product_img', '产品图片', 'varchar(256)', 'String', 'productImg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'imageUpload', '', 6, 'admin', '2025-02-18 08:53:06', '', '2025-02-18 09:17:22');
-INSERT INTO `gen_table_column` VALUES (189, 15, 'online_img', '在线图片', 'varchar(256)', 'String', 'onlineImg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'imageUpload', '', 7, 'admin', '2025-02-18 08:53:06', '', '2025-02-18 09:17:22');
-INSERT INTO `gen_table_column` VALUES (190, 15, 'offline_img', '离线图片', 'varchar(256)', 'String', 'offlineImg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'imageUpload', '', 8, 'admin', '2025-02-18 08:53:06', '', '2025-02-18 09:17:22');
-INSERT INTO `gen_table_column` VALUES (191, 15, 'alarm_img', '报警图片', 'varchar(256)', 'String', 'alarmImg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'imageUpload', '', 9, 'admin', '2025-02-18 08:53:06', '', '2025-02-18 09:17:22');
-INSERT INTO `gen_table_column` VALUES (192, 15, 'running_img', '运行图片', 'varchar(256)', 'String', 'runningImg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'imageUpload', '', 10, 'admin', '2025-02-18 08:53:06', '', '2025-02-18 09:17:22');
-INSERT INTO `gen_table_column` VALUES (193, 15, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-02-18 08:53:06', '', '2025-02-18 09:17:22');
-INSERT INTO `gen_table_column` VALUES (194, 15, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 12, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 09:17:22');
-INSERT INTO `gen_table_column` VALUES (195, 15, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 13, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 09:17:22');
-INSERT INTO `gen_table_column` VALUES (196, 15, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 14, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 09:17:22');
-INSERT INTO `gen_table_column` VALUES (197, 15, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 15, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 09:17:22');
-INSERT INTO `gen_table_column` VALUES (198, 16, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:21');
-INSERT INTO `gen_table_column` VALUES (199, 16, 'product_id', '产品编号', 'bigint(20)', 'Long', 'productId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:21');
-INSERT INTO `gen_table_column` VALUES (200, 16, 'code', '报警编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:21');
-INSERT INTO `gen_table_column` VALUES (201, 16, 'name', '报警名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:21');
-INSERT INTO `gen_table_column` VALUES (202, 16, 'alarm_1', '1级报警值', 'varchar(64)', 'String', 'alarm1', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:21');
-INSERT INTO `gen_table_column` VALUES (203, 16, 'alarm_2', '2级报警值', 'varchar(64)', 'String', 'alarm2', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:21');
-INSERT INTO `gen_table_column` VALUES (204, 16, 'alarm_3', '3级报警值', 'varchar(64)', 'String', 'alarm3', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:21');
-INSERT INTO `gen_table_column` VALUES (205, 16, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 8, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:21');
-INSERT INTO `gen_table_column` VALUES (206, 16, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 9, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:21');
-INSERT INTO `gen_table_column` VALUES (207, 16, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 10, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:21');
-INSERT INTO `gen_table_column` VALUES (208, 16, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:21');
-INSERT INTO `gen_table_column` VALUES (209, 16, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 12, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:21');
-INSERT INTO `gen_table_column` VALUES (210, 17, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:11');
-INSERT INTO `gen_table_column` VALUES (211, 17, 'product_id', '产品编号', 'bigint(20)', 'Long', 'productId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:11');
-INSERT INTO `gen_table_column` VALUES (212, 17, 'code', '配件编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:12');
-INSERT INTO `gen_table_column` VALUES (213, 17, 'name', '配件名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:12');
-INSERT INTO `gen_table_column` VALUES (214, 17, 'price', '配件价格', 'decimal(10,2)', 'BigDecimal', 'price', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:12');
-INSERT INTO `gen_table_column` VALUES (215, 17, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:12');
-INSERT INTO `gen_table_column` VALUES (216, 17, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 7, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:12');
-INSERT INTO `gen_table_column` VALUES (217, 17, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 8, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:12');
-INSERT INTO `gen_table_column` VALUES (218, 17, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 9, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:12');
-INSERT INTO `gen_table_column` VALUES (219, 17, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 10, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:56:12');
-INSERT INTO `gen_table_column` VALUES (220, 18, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:55:58');
-INSERT INTO `gen_table_column` VALUES (221, 18, 'product_id', '产品编号', 'bigint(20)', 'Long', 'productId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 08:53:07', '', '2025-02-18 08:55:58');
-INSERT INTO `gen_table_column` VALUES (222, 18, 'code', '设备型号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:55:58');
-INSERT INTO `gen_table_column` VALUES (223, 18, 'name', '型号名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:55:58');
-INSERT INTO `gen_table_column` VALUES (224, 18, 'description', '型号描述', 'varchar(256)', 'String', 'description', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:55:58');
-INSERT INTO `gen_table_column` VALUES (225, 18, 'type', '型号类型', 'varchar(64)', 'String', 'type', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', '', 6, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:55:58');
-INSERT INTO `gen_table_column` VALUES (226, 18, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 7, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:55:58');
-INSERT INTO `gen_table_column` VALUES (227, 18, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 8, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:55:58');
-INSERT INTO `gen_table_column` VALUES (228, 18, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 9, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:55:58');
-INSERT INTO `gen_table_column` VALUES (229, 18, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 10, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:55:58');
-INSERT INTO `gen_table_column` VALUES (230, 18, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 11, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:55:59');
-INSERT INTO `gen_table_column` VALUES (231, 19, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (232, 19, 'product_id', '产品编号', 'bigint(20)', 'Long', 'productId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (233, 19, 'code', '属性编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (234, 19, 'name', '属性名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (235, 19, 'unit', '属性单位', 'varchar(64)', 'String', 'unit', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (236, 19, 'max', '最大值', 'int(11)', 'Long', 'max', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (237, 19, 'min', '最小值', 'int(11)', 'Long', 'min', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (238, 19, 'icon', '属性图标', 'varchar(256)', 'String', 'icon', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (239, 19, 'gro', '属性分组', 'varchar(64)', 'String', 'gro', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 9, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (240, 19, 'type', '属性类型', 'varchar(64)', 'String', 'type', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', '', 10, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (241, 19, 'is_accumulate', '是否累计', 'char(1)', 'String', 'isAccumulate', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 11, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (242, 19, 'is_show', '是否显示', 'char(1)', 'String', 'isShow', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 12, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (243, 19, 'is_chart', '是否图表', 'char(1)', 'String', 'isChart', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 13, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (244, 19, 'is_setter', '是否设置值', 'char(1)', 'String', 'isSetter', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 14, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (245, 19, 'is_group', '是否组态显示', 'char(1)', 'String', 'isGroup', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 15, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (246, 19, 'is_alarm', '是否报警', 'char(1)', 'String', 'isAlarm', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 16, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (247, 19, 'alarm_1', '1级报警值', 'varchar(64)', 'String', 'alarm1', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 17, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (248, 19, 'alarm_2', '2级报警值', 'varchar(64)', 'String', 'alarm2', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 18, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (249, 19, 'alarm_3', '3级报警值', 'varchar(64)', 'String', 'alarm3', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 19, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (250, 19, 'error_flag', '报警标识', 'char(1)', 'String', 'errorFlag', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 20, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (251, 19, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 21, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (252, 19, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 22, 'admin', '2025-02-18 08:53:08', '', '2025-02-18 08:56:33');
-INSERT INTO `gen_table_column` VALUES (253, 19, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 23, 'admin', '2025-02-18 08:53:09', '', '2025-02-18 08:56:34');
-INSERT INTO `gen_table_column` VALUES (254, 19, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 24, 'admin', '2025-02-18 08:53:09', '', '2025-02-18 08:56:34');
-INSERT INTO `gen_table_column` VALUES (255, 19, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 25, 'admin', '2025-02-18 08:53:09', '', '2025-02-18 08:56:34');
-INSERT INTO `gen_table_column` VALUES (256, 20, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (257, 20, 'code', '硬件编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (258, 20, 'name', '硬件名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (259, 20, 'product_id', '产品编号', 'bigint(20)', 'Long', 'productId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 4, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (260, 20, 'product_name', '产品名称', 'varchar(64)', 'String', 'productName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 5, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (261, 20, 'factory_id', '厂商编号', 'bigint(20)', 'Long', 'factoryId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (262, 20, 'factory_name', '厂商名称', 'varchar(64)', 'String', 'factoryName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (263, 20, 'description', '硬件描述', 'varchar(256)', 'String', 'description', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 8, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (264, 20, 'hardware_img', '硬件图片', 'varchar(256)', 'String', 'hardwareImg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'imageUpload', '', 9, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (265, 20, 'online_img', '在线图片', 'varchar(256)', 'String', 'onlineImg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'imageUpload', '', 10, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (266, 20, 'offline_img', '离线图片', 'varchar(256)', 'String', 'offlineImg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'imageUpload', '', 11, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (267, 20, 'alarm_img', '报警图片', 'varchar(256)', 'String', 'alarmImg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'imageUpload', '', 12, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (268, 20, 'running_img', '运行图片', 'varchar(256)', 'String', 'runningImg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'imageUpload', '', 13, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (269, 20, 'read_command', '读取命令', 'varchar(256)', 'String', 'readCommand', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 14, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (270, 20, 'check_method', '校验方式', 'varchar(256)', 'String', 'checkMethod', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 15, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (271, 20, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 16, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (272, 20, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 17, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (273, 20, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 18, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (274, 20, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 19, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (275, 20, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 20, 'admin', '2025-02-18 09:31:44', '', '2025-02-18 09:33:14');
-INSERT INTO `gen_table_column` VALUES (276, 21, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (277, 21, 'hardware_id', '硬件编号', 'bigint(20)', 'Long', 'hardwareId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (278, 21, 'code', '属性编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (279, 21, 'name', '属性名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (280, 21, 'unit', '属性单位', 'varchar(64)', 'String', 'unit', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (281, 21, 'instruct_num', '指令序号', 'varchar(64)', 'String', 'instructNum', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (282, 21, 'read_location', '读取位置', 'int(11)', 'Long', 'readLocation', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (283, 21, 'read_length', '读取长度', 'int(11)', 'Long', 'readLength', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (284, 21, 'expand_factor', '扩大系数', 'double', 'Double', 'expandFactor', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'textarea', '', 9, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (285, 21, 'is_little_end', '是否小端', 'char(1)', 'String', 'isLittleEnd', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (286, 21, 'type', '数据类型', 'varchar(64)', 'String', 'type', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_hardware_data_type', 11, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (287, 21, 'serial_number', '数据序号', 'int(11)', 'Long', 'serialNumber', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 12, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (288, 21, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 13, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (289, 21, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 14, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (290, 21, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 15, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (291, 21, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 16, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (292, 21, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 17, 'admin', '2025-02-18 09:31:45', '', '2025-02-18 09:36:01');
-INSERT INTO `gen_table_column` VALUES (293, 22, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 09:51:34', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (294, 22, 'code', '网关编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-18 09:51:34', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (295, 22, 'name', '网关名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 09:51:34', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (296, 22, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 4, 'admin', '2025-02-18 09:51:34', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (297, 22, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 5, 'admin', '2025-02-18 09:51:34', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (298, 22, 'agent_id', '代理商编号', 'bigint(20)', 'Long', 'agentId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 6, 'admin', '2025-02-18 09:51:34', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (299, 22, 'agent_name', '代理商名称', 'varchar(64)', 'String', 'agentName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (300, 22, 'project_id', '项目编号', 'bigint(20)', 'Long', 'projectId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 8, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (301, 22, 'project_name', '项目名称', 'varchar(64)', 'String', 'projectName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 9, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (302, 22, 'is_test', '是否测试', 'char(1)', 'String', 'isTest', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (303, 22, 'read_interval', '读取间隔(s)', 'int(11)', 'Long', 'readInterval', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 11, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (304, 22, 'description', '网关描述', 'varchar(256)', 'String', 'description', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 12, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (305, 22, 'gateway_img', '网关图片', 'varchar(256)', 'String', 'gatewayImg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'imageUpload', '', 13, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (306, 22, 'area_data', '省市区', 'varchar(256)', 'String', 'areaData', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 14, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (307, 22, 'coordinate', '坐标', 'varchar(256)', 'String', 'coordinate', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 15, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (308, 22, 'street', '街道', 'varchar(256)', 'String', 'street', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 16, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (309, 22, 'community', '社区', 'varchar(256)', 'String', 'community', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 17, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (310, 22, 'end_community', '小区', 'varchar(256)', 'String', 'endCommunity', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 18, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (311, 22, 'detail_address', '详细地址', 'varchar(256)', 'String', 'detailAddress', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 19, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (312, 22, 'ccid', 'CCID', 'varchar(64)', 'String', 'ccid', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 20, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (313, 22, 'card_number', '物联网卡号', 'int(11)', 'Long', 'cardNumber', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 21, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (314, 22, 'combo', '物联网卡套餐', 'varchar(64)', 'String', 'combo', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 22, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (315, 22, 'used_traffic', '已用流量', 'varchar(64)', 'String', 'usedTraffic', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 23, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (316, 22, 'card_open_date', '物联网卡开卡时间', 'datetime', 'Date', 'cardOpenDate', '0', '0', '1', '1', '1', '1', '0', 'BETWEEN', 'datetime', '', 24, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (317, 22, 'card_expire_date', '物联网卡到期时间', 'datetime', 'Date', 'cardExpireDate', '0', '0', '1', '1', '1', '1', '0', 'BETWEEN', 'datetime', '', 25, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (318, 22, 'card_status', '物联网卡状态', 'varchar(64)', 'String', 'cardStatus', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 26, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (319, 22, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 27, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:18');
-INSERT INTO `gen_table_column` VALUES (320, 22, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 28, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:19');
-INSERT INTO `gen_table_column` VALUES (321, 22, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 29, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:19');
-INSERT INTO `gen_table_column` VALUES (322, 22, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 30, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:19');
-INSERT INTO `gen_table_column` VALUES (323, 22, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 31, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:55:19');
-INSERT INTO `gen_table_column` VALUES (324, 23, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:51:57');
-INSERT INTO `gen_table_column` VALUES (325, 23, 'gateway_id', '网关编号', 'bigint(20)', 'Long', 'gatewayId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:51:58');
-INSERT INTO `gen_table_column` VALUES (326, 23, 'subnet_coed', '子网关编号', 'varchar(64)', 'String', 'subnetCoed', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:51:58');
-INSERT INTO `gen_table_column` VALUES (327, 23, 'code', '设备编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:51:58');
-INSERT INTO `gen_table_column` VALUES (328, 23, 'name', '设备名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 5, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:51:58');
-INSERT INTO `gen_table_column` VALUES (329, 23, 'hardware_id', '硬件编号', 'bigint(20)', 'Long', 'hardwareId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:51:58');
-INSERT INTO `gen_table_column` VALUES (330, 23, 'hardware_name', '硬件名称', 'varchar(64)', 'String', 'hardwareName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:51:58');
-INSERT INTO `gen_table_column` VALUES (331, 23, 'model_id', '型号编号', 'bigint(20)', 'Long', 'modelId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-02-18 09:51:35', '', '2025-02-18 09:51:58');
-INSERT INTO `gen_table_column` VALUES (332, 23, 'model_name', '型号名称', 'varchar(64)', 'String', 'modelName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 9, 'admin', '2025-02-18 09:51:36', '', '2025-02-18 09:51:58');
-INSERT INTO `gen_table_column` VALUES (333, 23, 'is_test', '是否测试', 'char(1)', 'String', 'isTest', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2025-02-18 09:51:36', '', '2025-02-18 09:51:58');
-INSERT INTO `gen_table_column` VALUES (334, 23, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-02-18 09:51:36', '', '2025-02-18 09:51:58');
-INSERT INTO `gen_table_column` VALUES (335, 23, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 12, 'admin', '2025-02-18 09:51:36', '', '2025-02-18 09:51:58');
-INSERT INTO `gen_table_column` VALUES (336, 23, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 13, 'admin', '2025-02-18 09:51:36', '', '2025-02-18 09:51:58');
-INSERT INTO `gen_table_column` VALUES (337, 23, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 14, 'admin', '2025-02-18 09:51:36', '', '2025-02-18 09:51:58');
-INSERT INTO `gen_table_column` VALUES (338, 23, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 15, 'admin', '2025-02-18 09:51:36', '', '2025-02-18 09:51:58');
-INSERT INTO `gen_table_column` VALUES (339, 24, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-19 05:26:12', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (340, 24, 'code', '设备编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-19 05:26:12', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (341, 24, 'name', '设备名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-19 05:26:12', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (342, 24, 'display_name', '显示名称', 'varchar(64)', 'String', 'displayName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-19 05:26:12', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (343, 24, 'nameplate', '铭牌型号', 'varchar(64)', 'String', 'nameplate', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 5, 'admin', '2025-02-19 05:26:12', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (344, 24, 'root_company_name', '总公司名称', 'varchar(64)', 'String', 'rootCompanyName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 6, 'admin', '2025-02-19 05:26:12', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (345, 24, 'model', '设备型号', 'varchar(64)', 'String', 'model', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-19 05:26:12', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (346, 24, 'hardware_id', '硬件编号', 'bigint(20)', 'Long', 'hardwareId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 8, 'admin', '2025-02-19 05:26:12', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (347, 24, 'hardware_name', '硬件名称', 'varchar(64)', 'String', 'hardwareName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 9, 'admin', '2025-02-19 05:26:12', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (348, 24, 'gateway_id', '网关编号', 'bigint(20)', 'Long', 'gatewayId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 10, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (349, 24, 'gateway_name', '网关名称', 'varchar(64)', 'String', 'gatewayName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 11, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (350, 24, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 12, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (351, 24, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 13, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (352, 24, 'industry', '行业', 'varchar(64)', 'String', 'industry', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'select', 'beta_custoemr_industry', 14, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (353, 24, 'agent_id', '代理商编号', 'bigint(20)', 'Long', 'agentId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 15, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (354, 24, 'agent_name', '代理商名称', 'varchar(64)', 'String', 'agentName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 16, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (355, 24, 'project_id', '项目编号', 'bigint(20)', 'Long', 'projectId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 17, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (356, 24, 'project_name', '项目名称', 'varchar(64)', 'String', 'projectName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 18, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (357, 24, 'charger_name', '负责人名称', 'varchar(64)', 'String', 'chargerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 19, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (358, 24, 'charger_phone', '负责人电话', 'varchar(64)', 'String', 'chargerPhone', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 20, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (359, 24, 'description', '设备描述', 'varchar(256)', 'String', 'description', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 21, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (361, 24, 'replace_date', '更换日期', 'datetime', 'Date', 'replaceDate', '0', '0', '1', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 23, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (362, 24, 'replace_company', '更换单位', 'varchar(64)', 'String', 'replaceCompany', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 24, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (363, 24, 'replacer_name', '更换人', 'varchar(64)', 'String', 'replacerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 25, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (364, 24, 'replacer_phone', '更换人电话', 'varchar(64)', 'String', 'replacerPhone', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 26, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (365, 24, 'device_img', '设备图片', 'varchar(256)', 'String', 'deviceImg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'imageUpload', '', 27, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (366, 24, 'rate_flow', '额定流量', 'varchar(64)', 'String', 'rateFlow', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 28, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (367, 24, 'area_data', '省市区', 'varchar(256)', 'String', 'areaData', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 29, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (368, 24, 'coordinate', '坐标', 'varchar(256)', 'String', 'coordinate', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 30, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (369, 24, 'detail_address', '详细地址', 'varchar(256)', 'String', 'detailAddress', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 31, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (370, 24, 'sales_id', '销售员编号', 'bigint(20)', 'Long', 'salesId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 32, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (371, 24, 'sales_name', '销售员名称', 'varchar(64)', 'String', 'salesName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 33, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (372, 24, 'sales_phone', '销售员电话', 'varchar(64)', 'String', 'salesPhone', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 34, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (373, 24, 'sales_order_code', '销售订单编号', 'varchar(64)', 'String', 'salesOrderCode', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 35, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (374, 24, 'sales_type', '销售类型', 'varchar(64)', 'String', 'salesType', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'radio', 'beta_device_sales_type', 36, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (375, 24, 'read_date', '读取日期', 'datetime', 'Date', 'readDate', '0', '0', '0', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 37, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (376, 24, 'active_date', '激活日期', 'datetime', 'Date', 'activeDate', '0', '0', '0', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 38, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (377, 24, 'sales_date', '销售日期', 'datetime', 'Date', 'salesDate', '0', '0', '0', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 39, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (378, 24, 'status', '状态', 'varchar(64)', 'String', 'status', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_device_status', 40, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (379, 24, 'is_test', '是否测试', 'char(1)', 'String', 'isTest', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 41, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (380, 24, 'is_alarm', '是否报警', 'char(1)', 'String', 'isAlarm', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 42, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (381, 24, 'is_maintain', '是否保养中', 'char(1)', 'String', 'isMaintain', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 43, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (382, 24, 'is_fix', '是否维修中', 'char(1)', 'String', 'isFix', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 44, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (383, 24, 'is_pressure_point', '是否显示压力露点', 'char(1)', 'String', 'isPressurePoint', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 45, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (384, 24, 'is_pressure_diff', '是否显示压差', 'char(1)', 'String', 'isPressureDiff', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 46, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (385, 24, 'is_gas_regenerate', '是否显示再生气耗', 'char(1)', 'String', 'isGasRegenerate', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 47, 'admin', '2025-02-19 05:26:13', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (386, 24, 'is_total_power_cost', '是否总耗统计', 'char(1)', 'String', 'isTotalPowerCost', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 48, 'admin', '2025-02-19 05:26:14', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (387, 24, 'is_total_flow', '是否总流量统计', 'char(1)', 'String', 'isTotalFlow', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 49, 'admin', '2025-02-19 05:26:14', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (388, 24, 'is_air_power_cost', '是否空压机电耗统计', 'char(1)', 'String', 'isAirPowerCost', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 50, 'admin', '2025-02-19 05:26:14', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (389, 24, 'is_dryer_flow', '是否干燥机电耗统计', 'char(1)', 'String', 'isDryerFlow', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 51, 'admin', '2025-02-19 05:26:14', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (390, 24, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 52, 'admin', '2025-02-19 05:26:14', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (391, 24, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 53, 'admin', '2025-02-19 05:26:14', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (392, 24, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 54, 'admin', '2025-02-19 05:26:14', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (393, 24, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 55, 'admin', '2025-02-19 05:26:14', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (394, 24, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 56, 'admin', '2025-02-19 05:26:14', '', '2025-02-19 05:36:57');
-INSERT INTO `gen_table_column` VALUES (395, 24, 'cmd_code', '485编号', 'varchar(64)', 'String', 'cmdCode', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 22, '', '2025-02-19 05:35:28', '', '2025-02-19 05:36:56');
-INSERT INTO `gen_table_column` VALUES (396, 25, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:04');
-INSERT INTO `gen_table_column` VALUES (397, 25, 'device_id', '设备编号', 'bigint(20)', 'Long', 'deviceId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 2, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:04');
-INSERT INTO `gen_table_column` VALUES (398, 25, 'device_name', '设备名称', 'varchar(64)', 'String', 'deviceName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:04');
-INSERT INTO `gen_table_column` VALUES (399, 25, 'agent_id', '代理商编号', 'bigint(20)', 'Long', 'agentId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 4, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (400, 25, 'agent_name', '代理商名称', 'varchar(64)', 'String', 'agentName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 5, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (401, 25, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 6, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (402, 25, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (403, 25, 'project_id', '项目编号', 'bigint(20)', 'Long', 'projectId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 8, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (404, 25, 'project_name', '项目名称', 'varchar(64)', 'String', 'projectName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 9, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (405, 25, 'description', '故障描述', 'varchar(256)', 'String', 'description', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'textarea', '', 10, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (406, 25, 'status', '故障状态', 'varchar(64)', 'String', 'status', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_fault_status', 11, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (407, 25, 'start_time', '故障开始时间', 'datetime', 'Date', 'startTime', '0', '0', '1', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 12, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (408, 25, 'end_time', '故障结束时间', 'datetime', 'Date', 'endTime', '0', '0', '1', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 13, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (409, 25, 'duration', '故障持续时间', 'bigint(20)', 'Long', 'duration', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 14, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (410, 25, 'type', '故障类型', 'varchar(64)', 'String', 'type', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', '', 15, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (411, 25, 'fault_img', '故障图片', 'varchar(256)', 'String', 'faultImg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'imageUpload', '', 16, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (412, 25, 'fix_id', '维修单编号', 'bigint(20)', 'Long', 'fixId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 17, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (413, 25, 'fix_code', '维修单号', 'varchar(64)', 'String', 'fixCode', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 18, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (414, 25, 'fix_type', '维修类型', 'varchar(64)', 'String', 'fixType', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'radio', 'beta_fix_type', 19, 'admin', '2025-02-19 07:18:31', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (415, 25, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 20, 'admin', '2025-02-19 07:18:32', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (416, 25, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 21, 'admin', '2025-02-19 07:18:32', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (417, 25, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 22, 'admin', '2025-02-19 07:18:32', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (418, 25, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 23, 'admin', '2025-02-19 07:18:32', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (419, 25, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 24, 'admin', '2025-02-19 07:18:32', '', '2025-02-19 07:23:05');
-INSERT INTO `gen_table_column` VALUES (420, 26, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-19 07:29:55', '', '2025-02-19 07:31:09');
-INSERT INTO `gen_table_column` VALUES (421, 26, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 2, 'admin', '2025-02-19 07:29:55', '', '2025-02-19 07:31:09');
-INSERT INTO `gen_table_column` VALUES (422, 26, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-19 07:29:55', '', '2025-02-19 07:31:09');
-INSERT INTO `gen_table_column` VALUES (423, 26, 'type', '反馈类型', 'varchar(64)', 'String', 'type', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', '', 4, 'admin', '2025-02-19 07:29:55', '', '2025-02-19 07:31:09');
-INSERT INTO `gen_table_column` VALUES (424, 26, 'content', '反馈内容', 'varchar(256)', 'String', 'content', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'editor', '', 5, 'admin', '2025-02-19 07:29:55', '', '2025-02-19 07:31:09');
-INSERT INTO `gen_table_column` VALUES (425, 26, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2025-02-19 07:29:55', '', '2025-02-19 07:31:09');
-INSERT INTO `gen_table_column` VALUES (426, 26, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 7, 'admin', '2025-02-19 07:29:55', '', '2025-02-19 07:31:09');
-INSERT INTO `gen_table_column` VALUES (427, 26, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 8, 'admin', '2025-02-19 07:29:55', '', '2025-02-19 07:31:09');
-INSERT INTO `gen_table_column` VALUES (428, 26, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 9, 'admin', '2025-02-19 07:29:55', '', '2025-02-19 07:31:09');
-INSERT INTO `gen_table_column` VALUES (429, 26, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 10, 'admin', '2025-02-19 07:29:55', '', '2025-02-19 07:31:09');
-INSERT INTO `gen_table_column` VALUES (430, 27, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-19 07:39:37', '', '2025-02-19 07:41:59');
-INSERT INTO `gen_table_column` VALUES (431, 27, 'code', '申请单号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-19 07:39:37', '', '2025-02-19 07:41:59');
-INSERT INTO `gen_table_column` VALUES (432, 27, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 3, 'admin', '2025-02-19 07:39:37', '', '2025-02-19 07:41:59');
-INSERT INTO `gen_table_column` VALUES (433, 27, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-19 07:39:37', '', '2025-02-19 07:41:59');
-INSERT INTO `gen_table_column` VALUES (434, 27, 'device_id', '设备编号', 'bigint(20)', 'Long', 'deviceId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 5, 'admin', '2025-02-19 07:39:37', '', '2025-02-19 07:41:59');
-INSERT INTO `gen_table_column` VALUES (435, 27, 'device_name', '设备名称', 'varchar(64)', 'String', 'deviceName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 6, 'admin', '2025-02-19 07:39:37', '', '2025-02-19 07:41:59');
-INSERT INTO `gen_table_column` VALUES (436, 27, 'identify_code', '识别号', 'varchar(64)', 'String', 'identifyCode', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-19 07:39:37', '', '2025-02-19 07:41:59');
-INSERT INTO `gen_table_column` VALUES (437, 27, 'sequence_code', '序列号', 'varchar(64)', 'String', 'sequenceCode', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 8, 'admin', '2025-02-19 07:39:37', '', '2025-02-19 07:41:59');
-INSERT INTO `gen_table_column` VALUES (438, 27, 'status', '状态', 'varchar(64)', 'String', 'status', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_sequence_apply_status', 9, 'admin', '2025-02-19 07:39:37', '', '2025-02-19 07:41:59');
-INSERT INTO `gen_table_column` VALUES (439, 27, 'reply_date', '回复时间', 'datetime', 'Date', 'replyDate', '0', '0', '0', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 10, 'admin', '2025-02-19 07:39:37', '', '2025-02-19 07:42:00');
-INSERT INTO `gen_table_column` VALUES (440, 27, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '0', NULL, NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-02-19 07:39:37', '', '2025-02-19 07:42:00');
-INSERT INTO `gen_table_column` VALUES (441, 27, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 12, 'admin', '2025-02-19 07:39:37', '', '2025-02-19 07:42:00');
-INSERT INTO `gen_table_column` VALUES (442, 27, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 13, 'admin', '2025-02-19 07:39:37', '', '2025-02-19 07:42:00');
-INSERT INTO `gen_table_column` VALUES (443, 27, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 14, 'admin', '2025-02-19 07:39:37', '', '2025-02-19 07:42:00');
-INSERT INTO `gen_table_column` VALUES (444, 27, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 15, 'admin', '2025-02-19 07:39:37', '', '2025-02-19 07:42:00');
-INSERT INTO `gen_table_column` VALUES (445, 28, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:33');
-INSERT INTO `gen_table_column` VALUES (446, 28, 'code', '销售单号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:33');
-INSERT INTO `gen_table_column` VALUES (447, 28, 'device_id', '设备编号', 'bigint(20)', 'Long', 'deviceId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 3, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:33');
-INSERT INTO `gen_table_column` VALUES (448, 28, 'device_name', '设备名称', 'varchar(64)', 'String', 'deviceName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:33');
-INSERT INTO `gen_table_column` VALUES (449, 28, 'device_model', '设备型号', 'varchar(64)', 'String', 'deviceModel', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 5, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:33');
-INSERT INTO `gen_table_column` VALUES (450, 28, 'device_address', '设备地址', 'varchar(64)', 'String', 'deviceAddress', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 6, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:33');
-INSERT INTO `gen_table_column` VALUES (451, 28, 'sales_type', '销售类型', 'varchar(64)', 'String', 'salesType', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_device_sales_type', 7, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:33');
-INSERT INTO `gen_table_column` VALUES (452, 28, 'sales_id', '销售人员编号', 'bigint(20)', 'Long', 'salesId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 8, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:33');
-INSERT INTO `gen_table_column` VALUES (453, 28, 'sales_name', '销售人员名称', 'varchar(64)', 'String', 'salesName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 9, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:33');
-INSERT INTO `gen_table_column` VALUES (454, 28, 'sales_amount', '销售金额', 'decimal(10,2)', 'BigDecimal', 'salesAmount', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 10, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:33');
-INSERT INTO `gen_table_column` VALUES (455, 28, 'device_charger', '设备负责人', 'varchar(64)', 'String', 'deviceCharger', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 11, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:33');
-INSERT INTO `gen_table_column` VALUES (456, 28, 'sales_date', '销售时间', 'datetime', 'Date', 'salesDate', '0', '0', '0', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 12, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:33');
-INSERT INTO `gen_table_column` VALUES (457, 28, 'agent_id', '代理商编号', 'bigint(20)', 'Long', 'agentId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 13, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:33');
-INSERT INTO `gen_table_column` VALUES (458, 28, 'agent_name', '代理商名称', 'varchar(64)', 'String', 'agentName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 14, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:33');
-INSERT INTO `gen_table_column` VALUES (459, 28, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 15, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:34');
-INSERT INTO `gen_table_column` VALUES (460, 28, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 16, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:34');
-INSERT INTO `gen_table_column` VALUES (461, 28, 'root_company_name', '总公司名称', 'varchar(64)', 'String', 'rootCompanyName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 17, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:34');
-INSERT INTO `gen_table_column` VALUES (462, 28, 'industry_type', '行业类型', 'varchar(64)', 'String', 'industryType', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'select', 'beta_custoemr_industry', 18, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:34');
-INSERT INTO `gen_table_column` VALUES (463, 28, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '0', NULL, NULL, NULL, 'EQ', 'input', '', 19, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:34');
-INSERT INTO `gen_table_column` VALUES (464, 28, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 20, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:34');
-INSERT INTO `gen_table_column` VALUES (465, 28, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 21, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:34');
-INSERT INTO `gen_table_column` VALUES (466, 28, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 22, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:34');
-INSERT INTO `gen_table_column` VALUES (467, 28, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 23, 'admin', '2025-02-19 07:50:06', '', '2025-02-19 07:51:34');
-INSERT INTO `gen_table_column` VALUES (468, 29, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:39');
-INSERT INTO `gen_table_column` VALUES (469, 29, 'statistic_date', '统计日期', 'datetime', 'Date', 'statisticDate', '0', '0', '1', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 2, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:39');
-INSERT INTO `gen_table_column` VALUES (470, 29, 'agent_id', '代理商编号', 'bigint(20)', 'Long', 'agentId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 3, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:39');
-INSERT INTO `gen_table_column` VALUES (471, 29, 'agent_name', '代理商名称', 'varchar(64)', 'String', 'agentName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:39');
-INSERT INTO `gen_table_column` VALUES (472, 29, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 5, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:39');
-INSERT INTO `gen_table_column` VALUES (473, 29, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 6, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:39');
-INSERT INTO `gen_table_column` VALUES (474, 29, 'device_id', '设备编号', 'bigint(20)', 'Long', 'deviceId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 7, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:39');
-INSERT INTO `gen_table_column` VALUES (475, 29, 'device_name', '设备名称', 'varchar(64)', 'String', 'deviceName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 8, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:39');
-INSERT INTO `gen_table_column` VALUES (476, 29, 'gas_use', '用气量', 'decimal(10,2)', 'BigDecimal', 'gasUse', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 9, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (477, 29, 'power_use', '用电量', 'decimal(10,2)', 'BigDecimal', 'powerUse', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 10, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (478, 29, 'running_time', '运行时长', 'decimal(10,2)', 'BigDecimal', 'runningTime', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 11, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (479, 29, 'idle_time', '空闲时长', 'decimal(10,2)', 'BigDecimal', 'idleTime', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 12, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (480, 29, 'fault_time', '故障时长', 'decimal(10,2)', 'BigDecimal', 'faultTime', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 13, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (481, 29, 'offline_time', '离线时长', 'decimal(10,2)', 'BigDecimal', 'offlineTime', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 14, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (482, 29, 'temp_1_time', '温度-80℃到-70℃时长', 'decimal(10,2)', 'BigDecimal', 'temp1Time', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 15, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (483, 29, 'temp_2_time', '温度-70℃到-40℃时长', 'decimal(10,2)', 'BigDecimal', 'temp2Time', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 16, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (484, 29, 'temp_3_time', '温度-40℃到-20℃时长', 'decimal(10,2)', 'BigDecimal', 'temp3Time', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 17, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (485, 29, 'temp_4_time', '温度-20℃到0℃时长', 'decimal(10,2)', 'BigDecimal', 'temp4Time', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 18, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (486, 29, 'temp_5_time', '温度0℃到10℃时长', 'decimal(10,2)', 'BigDecimal', 'temp5Time', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 19, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (487, 29, 'temp_6_time', '温度大于10℃时长', 'decimal(10,2)', 'BigDecimal', 'temp6Time', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 20, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (488, 29, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 21, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (489, 29, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 22, 'admin', '2025-02-19 08:02:44', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (490, 29, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 23, 'admin', '2025-02-19 08:02:45', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (491, 29, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 24, 'admin', '2025-02-19 08:02:45', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (492, 29, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 25, 'admin', '2025-02-19 08:02:45', '', '2025-02-19 08:03:40');
-INSERT INTO `gen_table_column` VALUES (493, 30, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (494, 30, 'statistic_date', '统计日期', 'datetime', 'Date', 'statisticDate', '0', '0', '1', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 2, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (495, 30, 'agent_id', '代理商编号', 'bigint(20)', 'Long', 'agentId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 3, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (496, 30, 'agent_name', '代理商名称', 'varchar(64)', 'String', 'agentName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (497, 30, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 5, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (498, 30, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 6, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (499, 30, 'device_id', '设备编号', 'bigint(20)', 'Long', 'deviceId', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 7, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (500, 30, 'device_name', '设备名称', 'varchar(64)', 'String', 'deviceName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 8, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (501, 30, 'pdp_max', 'PDP露点峰值', 'decimal(10,2)', 'BigDecimal', 'pdpMax', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 9, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (502, 30, 'pdp_min', 'PDP露点低值', 'decimal(10,2)', 'BigDecimal', 'pdpMin', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 10, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (503, 30, 'pdp_avg', 'PDP露点平均值', 'decimal(10,2)', 'BigDecimal', 'pdpAvg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 11, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (504, 30, 'flow_max', '流量峰值', 'decimal(10,2)', 'BigDecimal', 'flowMax', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 12, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (505, 30, 'flow_min', '最小流量低值', 'decimal(10,2)', 'BigDecimal', 'flowMin', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 13, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (506, 30, 'flow_avg', '流量平均值', 'decimal(10,2)', 'BigDecimal', 'flowAvg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 14, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (507, 30, 'flow_total', '流量总量', 'decimal(10,2)', 'BigDecimal', 'flowTotal', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 15, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (508, 30, 'power_max', '用电量峰值', 'decimal(10,2)', 'BigDecimal', 'powerMax', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 16, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (509, 30, 'power_min', '用电量低值', 'decimal(10,2)', 'BigDecimal', 'powerMin', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 17, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (510, 30, 'power_avg', '用电量平均值', 'decimal(10,2)', 'BigDecimal', 'powerAvg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 18, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (511, 30, 'power_total', '用电总量', 'decimal(10,2)', 'BigDecimal', 'powerTotal', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 19, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (512, 30, 'in_air_temp_max', '进气温度峰值', 'decimal(10,2)', 'BigDecimal', 'inAirTempMax', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 20, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (513, 30, 'in_air_temp_min', '进气温度低值', 'decimal(10,2)', 'BigDecimal', 'inAirTempMin', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 21, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (514, 30, 'in_air_temp_avg', '进气温度平均值', 'decimal(10,2)', 'BigDecimal', 'inAirTempAvg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 22, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (515, 30, 'work_pressure', '工作压力', 'decimal(10,2)', 'BigDecimal', 'workPressure', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 23, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (516, 30, 'work_pressure_max', '工作压力峰值', 'decimal(10,2)', 'BigDecimal', 'workPressureMax', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 24, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:11');
-INSERT INTO `gen_table_column` VALUES (517, 30, 'work_pressure_min', '工作压力低值', 'decimal(10,2)', 'BigDecimal', 'workPressureMin', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 25, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:12');
-INSERT INTO `gen_table_column` VALUES (518, 30, 'work_pressure_avg', '工作压力平均值', 'decimal(10,2)', 'BigDecimal', 'workPressureAvg', '0', '0', '1', '1', '1', '1', '0', 'EQ', 'input', '', 26, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:12');
-INSERT INTO `gen_table_column` VALUES (519, 30, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '0', NULL, NULL, NULL, 'EQ', 'input', '', 27, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:12');
-INSERT INTO `gen_table_column` VALUES (520, 30, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 28, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:12');
-INSERT INTO `gen_table_column` VALUES (521, 30, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 29, 'admin', '2025-02-19 08:12:26', '', '2025-02-19 08:13:12');
-INSERT INTO `gen_table_column` VALUES (522, 30, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 30, 'admin', '2025-02-19 08:12:27', '', '2025-02-19 08:13:12');
-INSERT INTO `gen_table_column` VALUES (523, 30, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 31, 'admin', '2025-02-19 08:12:27', '', '2025-02-19 08:13:12');
+INSERT INTO `gen_table_column` VALUES (1, 1, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:08');
+INSERT INTO `gen_table_column` VALUES (2, 1, 'user_id', '用户编号', 'bigint(20)', 'Long', 'userId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:08');
+INSERT INTO `gen_table_column` VALUES (3, 1, 'code', '代理商编码', 'varchar(64)', 'String', 'code', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:08');
+INSERT INTO `gen_table_column` VALUES (4, 1, 'phone', '联系电话', 'varchar(64)', 'String', 'phone', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:08');
+INSERT INTO `gen_table_column` VALUES (5, 1, 'address', '联系地址', 'varchar(64)', 'String', 'address', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:08');
+INSERT INTO `gen_table_column` VALUES (6, 1, 'description', '描述', 'varchar(64)', 'String', 'description', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:08');
+INSERT INTO `gen_table_column` VALUES (7, 1, 'sales_id', '销售人员编号', 'bigint(20)', 'Long', 'salesId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:08');
+INSERT INTO `gen_table_column` VALUES (8, 1, 'sales_name', '销售人员名称', 'varchar(64)', 'String', 'salesName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 8, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:08');
+INSERT INTO `gen_table_column` VALUES (9, 1, 'area_type', '运行数据省市区', 'varchar(64)', 'String', 'areaType', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'select', '', 9, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:08');
+INSERT INTO `gen_table_column` VALUES (10, 1, 'air_compress_ratio', '压缩空气名称', 'varchar(64)', 'String', 'airCompressRatio', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:08');
+INSERT INTO `gen_table_column` VALUES (11, 1, 'coordinate', '坐标', 'varchar(64)', 'String', 'coordinate', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 11, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:08');
+INSERT INTO `gen_table_column` VALUES (12, 1, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 12, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:08');
+INSERT INTO `gen_table_column` VALUES (13, 1, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 13, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:09');
+INSERT INTO `gen_table_column` VALUES (14, 1, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 14, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:09');
+INSERT INTO `gen_table_column` VALUES (15, 1, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 15, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:09');
+INSERT INTO `gen_table_column` VALUES (16, 1, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 16, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:09');
+INSERT INTO `gen_table_column` VALUES (17, 2, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:01');
+INSERT INTO `gen_table_column` VALUES (18, 2, 'user_id', '用户编号', 'bigint(20)', 'Long', 'userId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:01');
+INSERT INTO `gen_table_column` VALUES (19, 2, 'parent_id', '上级编号', 'bigint(20)', 'Long', 'parentId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:01');
+INSERT INTO `gen_table_column` VALUES (20, 2, 'description', '描述', 'varchar(64)', 'String', 'description', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:01');
+INSERT INTO `gen_table_column` VALUES (21, 2, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 5, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:01');
+INSERT INTO `gen_table_column` VALUES (22, 2, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:01');
+INSERT INTO `gen_table_column` VALUES (23, 2, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 7, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:01');
+INSERT INTO `gen_table_column` VALUES (24, 2, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 8, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:01');
+INSERT INTO `gen_table_column` VALUES (25, 2, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 9, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:30:01');
+INSERT INTO `gen_table_column` VALUES (26, 3, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (27, 3, 'user_id', '用户编号', 'bigint(20)', 'Long', 'userId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (28, 3, 'code', '客户编码', 'varchar(64)', 'String', 'code', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (29, 3, 'address', '联系地址', 'varchar(64)', 'String', 'address', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (30, 3, 'description', '描述', 'varchar(64)', 'String', 'description', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (31, 3, 'sales_id', '销售人员编号', 'bigint(20)', 'Long', 'salesId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (32, 3, 'sales_name', '销售人员名称', 'varchar(64)', 'String', 'salesName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (33, 3, 'agent_id', '代理商编号', 'bigint(20)', 'Long', 'agentId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (34, 3, 'agent_name', '代理商名称', 'varchar(64)', 'String', 'agentName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 9, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (35, 3, 'level', '客户级别', 'varchar(64)', 'String', 'level', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (36, 3, 'flag', '客户标识', 'varchar(64)', 'String', 'flag', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 11, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (37, 3, 'config_img', '组态图片', 'varchar(1024)', 'String', 'configImg', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'textarea', '', 12, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (38, 3, 'config_link', '组态链接', 'varchar(1024)', 'String', 'configLink', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'textarea', '', 13, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (39, 3, 'industry_type', '行业类型', 'varchar(64)', 'String', 'industryType', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'select', '', 14, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (40, 3, 'coordinate', '坐标', 'varchar(64)', 'String', 'coordinate', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 15, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (41, 3, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 16, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (42, 3, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 17, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (43, 3, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 18, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (44, 3, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 19, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (45, 3, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 20, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:59');
+INSERT INTO `gen_table_column` VALUES (46, 4, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:56');
+INSERT INTO `gen_table_column` VALUES (47, 4, 'user_id', '用户编号', 'bigint(20)', 'Long', 'userId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:56');
+INSERT INTO `gen_table_column` VALUES (48, 4, 'wx_public_id', '公众号id', 'varchar(64)', 'String', 'wxPublicId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:56');
+INSERT INTO `gen_table_column` VALUES (49, 4, 'address', '居住地址', 'varchar(64)', 'String', 'address', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:56');
+INSERT INTO `gen_table_column` VALUES (50, 4, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 5, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:56');
+INSERT INTO `gen_table_column` VALUES (51, 4, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:56');
+INSERT INTO `gen_table_column` VALUES (52, 4, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 7, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:57');
+INSERT INTO `gen_table_column` VALUES (53, 4, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 8, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:57');
+INSERT INTO `gen_table_column` VALUES (54, 4, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 9, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:57');
+INSERT INTO `gen_table_column` VALUES (55, 5, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:54');
+INSERT INTO `gen_table_column` VALUES (56, 5, 'user_id', '用户编号', 'bigint(20)', 'Long', 'userId', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:54');
+INSERT INTO `gen_table_column` VALUES (57, 5, 'wx_public_id', '公众号id', 'varchar(64)', 'String', 'wxPublicId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:54');
+INSERT INTO `gen_table_column` VALUES (58, 5, 'address', '居住地址', 'varchar(64)', 'String', 'address', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:54');
+INSERT INTO `gen_table_column` VALUES (59, 5, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 5, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:54');
+INSERT INTO `gen_table_column` VALUES (60, 5, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:54');
+INSERT INTO `gen_table_column` VALUES (61, 5, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 7, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:54');
+INSERT INTO `gen_table_column` VALUES (62, 5, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 8, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:54');
+INSERT INTO `gen_table_column` VALUES (63, 5, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 9, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:54');
+INSERT INTO `gen_table_column` VALUES (64, 6, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:52');
+INSERT INTO `gen_table_column` VALUES (65, 6, 'user_id', '用户编号', 'bigint(20)', 'Long', 'userId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:52');
+INSERT INTO `gen_table_column` VALUES (66, 6, 'wx_public_id', '公众号id', 'varchar(64)', 'String', 'wxPublicId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:52');
+INSERT INTO `gen_table_column` VALUES (67, 6, 'address', '居住地址', 'varchar(64)', 'String', 'address', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:52');
+INSERT INTO `gen_table_column` VALUES (68, 6, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 5, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:52');
+INSERT INTO `gen_table_column` VALUES (69, 6, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:52');
+INSERT INTO `gen_table_column` VALUES (70, 6, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 7, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:52');
+INSERT INTO `gen_table_column` VALUES (71, 6, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 8, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:52');
+INSERT INTO `gen_table_column` VALUES (72, 6, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 9, 'admin', '2025-02-14 23:15:16', '', '2025-03-10 16:29:52');
+INSERT INTO `gen_table_column` VALUES (93, 8, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 05:06:47', '', '2025-03-10 16:30:11');
+INSERT INTO `gen_table_column` VALUES (94, 8, 'name', '文件名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-18 05:06:47', '', '2025-03-10 16:30:11');
+INSERT INTO `gen_table_column` VALUES (95, 8, 'type', '文件类型', 'varchar(64)', 'String', 'type', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 05:06:47', '', '2025-03-10 16:30:11');
+INSERT INTO `gen_table_column` VALUES (96, 8, 'file_path', '文件路径', 'varchar(64)', 'String', 'filePath', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'fileUpload', '', 4, 'admin', '2025-02-18 05:06:47', '', '2025-03-10 16:30:11');
+INSERT INTO `gen_table_column` VALUES (97, 8, 'description', '描述', 'varchar(64)', 'String', 'description', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 05:06:47', '', '2025-03-10 16:30:11');
+INSERT INTO `gen_table_column` VALUES (98, 8, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2025-02-18 05:06:47', '', '2025-03-10 16:30:11');
+INSERT INTO `gen_table_column` VALUES (99, 8, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 7, 'admin', '2025-02-18 05:06:47', '', '2025-03-10 16:30:11');
+INSERT INTO `gen_table_column` VALUES (100, 8, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 8, 'admin', '2025-02-18 05:06:47', '', '2025-03-10 16:30:11');
+INSERT INTO `gen_table_column` VALUES (101, 8, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 9, 'admin', '2025-02-18 05:06:47', '', '2025-03-10 16:30:11');
+INSERT INTO `gen_table_column` VALUES (102, 8, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 10, 'admin', '2025-02-18 05:06:47', '', '2025-03-10 16:30:11');
+INSERT INTO `gen_table_column` VALUES (103, 9, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 05:17:03', '', '2025-03-10 16:30:16');
+INSERT INTO `gen_table_column` VALUES (104, 9, 'code', '审批编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-18 05:17:03', '', '2025-03-10 16:30:16');
+INSERT INTO `gen_table_column` VALUES (105, 9, 'name', '审批名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 05:17:03', '', '2025-03-10 16:30:16');
+INSERT INTO `gen_table_column` VALUES (106, 9, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 4, 'admin', '2025-02-18 05:17:03', '', '2025-03-10 16:30:16');
+INSERT INTO `gen_table_column` VALUES (107, 9, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 5, 'admin', '2025-02-18 05:17:03', '', '2025-03-10 16:30:16');
+INSERT INTO `gen_table_column` VALUES (108, 9, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 6, 'admin', '2025-02-18 05:17:03', '', '2025-03-10 16:30:16');
+INSERT INTO `gen_table_column` VALUES (109, 9, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 7, 'admin', '2025-02-18 05:17:03', '', '2025-03-10 16:30:16');
+INSERT INTO `gen_table_column` VALUES (110, 9, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 8, 'admin', '2025-02-18 05:17:03', '', '2025-03-10 16:30:16');
+INSERT INTO `gen_table_column` VALUES (111, 10, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 05:17:03', '', '2025-03-10 16:30:13');
+INSERT INTO `gen_table_column` VALUES (112, 10, 'approval_id', '审批配置编号', 'bigint(20)', 'Long', 'approvalId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 05:17:03', '', '2025-03-10 16:30:13');
+INSERT INTO `gen_table_column` VALUES (113, 10, 'name', '步骤名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 05:17:03', '', '2025-03-10 16:30:13');
+INSERT INTO `gen_table_column` VALUES (114, 10, 'amount', '审批金额', 'varchar(64)', 'String', 'amount', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2025-02-18 05:17:03', '', '2025-03-10 16:30:13');
+INSERT INTO `gen_table_column` VALUES (115, 10, 'approval_people_id', '审批人员编号', 'bigint(20)', 'Long', 'approvalPeopleId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 05:17:03', '', '2025-03-10 16:30:13');
+INSERT INTO `gen_table_column` VALUES (116, 10, 'approval_people_name', '审批人员名称', 'varchar(64)', 'String', 'approvalPeopleName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 6, 'admin', '2025-02-18 05:17:04', '', '2025-03-10 16:30:13');
+INSERT INTO `gen_table_column` VALUES (117, 10, 'sort_weight', '排序', 'int(11)', 'Long', 'sortWeight', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2025-02-18 05:17:04', '', '2025-03-10 16:30:13');
+INSERT INTO `gen_table_column` VALUES (118, 10, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 8, 'admin', '2025-02-18 05:17:04', '', '2025-03-10 16:30:13');
+INSERT INTO `gen_table_column` VALUES (119, 10, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 9, 'admin', '2025-02-18 05:17:04', '', '2025-03-10 16:30:13');
+INSERT INTO `gen_table_column` VALUES (120, 10, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 10, 'admin', '2025-02-18 05:17:04', '', '2025-03-10 16:30:13');
+INSERT INTO `gen_table_column` VALUES (121, 10, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-02-18 05:17:04', '', '2025-03-10 16:30:13');
+INSERT INTO `gen_table_column` VALUES (122, 10, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 12, 'admin', '2025-02-18 05:17:04', '', '2025-03-10 16:30:13');
+INSERT INTO `gen_table_column` VALUES (123, 11, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 05:33:02', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (124, 11, 'approval_id', '审批单编号', 'bigint(20)', 'Long', 'approvalId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 05:33:02', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (125, 11, 'approval_name', '审批单名称', 'varchar(64)', 'String', 'approvalName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 05:33:02', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (126, 11, 'approval_type', '审批类型', 'varchar(64)', 'String', 'approvalType', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-18 05:33:02', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (127, 11, 'content', '审批内容', 'varchar(256)', 'String', 'content', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'editor', '', 5, 'admin', '2025-02-18 05:33:02', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (128, 11, 'data', '审批数据', 'varchar(512)', 'String', 'data', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'textarea', '', 6, 'admin', '2025-02-18 05:33:02', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (129, 11, 'status', '审批状态', 'varchar(64)', 'String', 'status', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_approval_status', 7, 'admin', '2025-02-18 05:33:02', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (130, 11, 'applier_id', '申请人编号', 'bigint(20)', 'Long', 'applierId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-02-18 05:33:02', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (131, 11, 'applier_name', '申请人名称', 'varchar(64)', 'String', 'applierName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 9, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (132, 11, 'current_process_id', '当前审批流程编号', 'bigint(20)', 'Long', 'currentProcessId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (133, 11, 'current_approval_people_id', '当前审批人员编号', 'bigint(20)', 'Long', 'currentApprovalPeopleId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 11, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (134, 11, 'current_approval_people_name', '当前审批人员名称', 'varchar(64)', 'String', 'currentApprovalPeopleName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 12, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (135, 11, 'pre_approval_count', '待审批人数', 'int(11)', 'Long', 'preApprovalCount', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 13, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (136, 11, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 14, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (137, 11, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 15, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (138, 11, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 16, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (139, 11, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 17, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (140, 11, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 18, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:18');
+INSERT INTO `gen_table_column` VALUES (141, 12, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:29');
+INSERT INTO `gen_table_column` VALUES (142, 12, 'approval_order_id', '审批单编号', 'bigint(20)', 'Long', 'approvalOrderId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:29');
+INSERT INTO `gen_table_column` VALUES (143, 12, 'step_id', '审批步骤编号', 'bigint(20)', 'Long', 'stepId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:29');
+INSERT INTO `gen_table_column` VALUES (144, 12, 'name', '步骤名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:29');
+INSERT INTO `gen_table_column` VALUES (145, 12, 'amount', '审批金额', 'varchar(64)', 'String', 'amount', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:29');
+INSERT INTO `gen_table_column` VALUES (146, 12, 'approval_people_id', '审批人员编号', 'bigint(20)', 'Long', 'approvalPeopleId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:29');
+INSERT INTO `gen_table_column` VALUES (147, 12, 'approval_people_name', '审批人员名称', 'varchar(64)', 'String', 'approvalPeopleName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:29');
+INSERT INTO `gen_table_column` VALUES (148, 12, 'status', '审批状态', 'varchar(64)', 'String', 'status', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'radio', '', 8, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:29');
+INSERT INTO `gen_table_column` VALUES (149, 12, 'approval_date', '审批时间', 'datetime', 'Date', 'approvalDate', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 9, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:30');
+INSERT INTO `gen_table_column` VALUES (150, 12, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 10, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:30');
+INSERT INTO `gen_table_column` VALUES (151, 12, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:30');
+INSERT INTO `gen_table_column` VALUES (152, 12, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 12, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:30');
+INSERT INTO `gen_table_column` VALUES (153, 12, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 13, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:30');
+INSERT INTO `gen_table_column` VALUES (154, 12, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 14, 'admin', '2025-02-18 05:33:03', '', '2025-03-10 16:30:30');
+INSERT INTO `gen_table_column` VALUES (155, 13, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 05:50:28', '', '2025-03-10 16:30:32');
+INSERT INTO `gen_table_column` VALUES (156, 13, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 05:50:28', '', '2025-03-10 16:30:32');
+INSERT INTO `gen_table_column` VALUES (157, 13, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 05:50:28', '', '2025-03-10 16:30:32');
+INSERT INTO `gen_table_column` VALUES (158, 13, 'visitor_id', '回访人编号', 'bigint(20)', 'Long', 'visitorId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2025-02-18 05:50:28', '', '2025-03-10 16:30:32');
+INSERT INTO `gen_table_column` VALUES (159, 13, 'visitor_name', '回访人名称', 'varchar(64)', 'String', 'visitorName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 5, 'admin', '2025-02-18 05:50:28', '', '2025-03-10 16:30:32');
+INSERT INTO `gen_table_column` VALUES (160, 13, 'contact', '联系方式', 'varchar(64)', 'String', 'contact', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 6, 'admin', '2025-02-18 05:50:28', '', '2025-03-10 16:30:32');
+INSERT INTO `gen_table_column` VALUES (161, 13, 'type', '回访巡检', 'varchar(64)', 'String', 'type', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_revisit_type', 7, 'admin', '2025-02-18 05:50:28', '', '2025-03-10 16:30:32');
+INSERT INTO `gen_table_column` VALUES (162, 13, 'visit_method', '回访方式', 'varchar(64)', 'String', 'visitMethod', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_revisit_method', 8, 'admin', '2025-02-18 05:50:28', '', '2025-03-10 16:30:32');
+INSERT INTO `gen_table_column` VALUES (163, 13, 'description', '回访描述', 'varchar(256)', 'String', 'description', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'textarea', '', 9, 'admin', '2025-02-18 05:50:28', '', '2025-03-10 16:30:32');
+INSERT INTO `gen_table_column` VALUES (164, 13, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 10, 'admin', '2025-02-18 05:50:28', '', '2025-03-10 16:30:32');
+INSERT INTO `gen_table_column` VALUES (165, 13, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-02-18 05:50:28', '', '2025-03-10 16:30:32');
+INSERT INTO `gen_table_column` VALUES (166, 13, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 12, 'admin', '2025-02-18 05:50:28', '', '2025-03-10 16:30:32');
+INSERT INTO `gen_table_column` VALUES (167, 13, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 13, 'admin', '2025-02-18 05:50:28', '', '2025-03-10 16:30:32');
+INSERT INTO `gen_table_column` VALUES (168, 13, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 14, 'admin', '2025-02-18 05:50:28', '', '2025-03-10 16:30:32');
+INSERT INTO `gen_table_column` VALUES (169, 14, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 08:29:00', '', '2025-03-10 16:30:38');
+INSERT INTO `gen_table_column` VALUES (170, 14, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 08:29:00', '', '2025-03-10 16:30:38');
+INSERT INTO `gen_table_column` VALUES (171, 14, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 08:29:00', '', '2025-03-10 16:30:38');
+INSERT INTO `gen_table_column` VALUES (172, 14, 'production_date', '生产日期', 'datetime', 'Date', 'productionDate', '0', '0', '1', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 4, 'admin', '2025-02-18 08:29:00', '', '2025-03-10 16:30:38');
+INSERT INTO `gen_table_column` VALUES (173, 14, 'product_id', '产品编号', 'bigint(20)', 'Long', 'productId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 08:29:00', '', '2025-03-10 16:30:38');
+INSERT INTO `gen_table_column` VALUES (174, 14, 'product_name', '产品名称', 'varchar(64)', 'String', 'productName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 6, 'admin', '2025-02-18 08:29:00', '', '2025-03-10 16:30:38');
+INSERT INTO `gen_table_column` VALUES (175, 14, 'product_unit', '产品单位', 'varchar(64)', 'String', 'productUnit', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2025-02-18 08:29:00', '', '2025-03-10 16:30:38');
+INSERT INTO `gen_table_column` VALUES (176, 14, 'qualified_count', '合格数量', 'int(11)', 'Long', 'qualifiedCount', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-02-18 08:29:00', '', '2025-03-10 16:30:38');
+INSERT INTO `gen_table_column` VALUES (177, 14, 'unqualified_count', '不合格数量', 'int(11)', 'Long', 'unqualifiedCount', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 9, 'admin', '2025-02-18 08:29:00', '', '2025-03-10 16:30:38');
+INSERT INTO `gen_table_column` VALUES (178, 14, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 10, 'admin', '2025-02-18 08:29:00', '', '2025-03-10 16:30:38');
+INSERT INTO `gen_table_column` VALUES (179, 14, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-02-18 08:29:00', '', '2025-03-10 16:30:38');
+INSERT INTO `gen_table_column` VALUES (180, 14, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 12, 'admin', '2025-02-18 08:29:00', '', '2025-03-10 16:30:38');
+INSERT INTO `gen_table_column` VALUES (181, 14, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 13, 'admin', '2025-02-18 08:29:01', '', '2025-03-10 16:30:38');
+INSERT INTO `gen_table_column` VALUES (182, 14, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 14, 'admin', '2025-02-18 08:29:01', '', '2025-03-10 16:30:38');
+INSERT INTO `gen_table_column` VALUES (183, 15, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 08:53:06', '', '2025-03-10 16:30:40');
+INSERT INTO `gen_table_column` VALUES (184, 15, 'code', '产品编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-18 08:53:06', '', '2025-03-10 16:30:40');
+INSERT INTO `gen_table_column` VALUES (185, 15, 'name', '产品名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 08:53:06', '', '2025-03-10 16:30:40');
+INSERT INTO `gen_table_column` VALUES (186, 15, 'flag', '产品标识', 'varchar(64)', 'String', 'flag', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'radio', 'beta_product_flag', 4, 'admin', '2025-02-18 08:53:06', '', '2025-03-10 16:30:40');
+INSERT INTO `gen_table_column` VALUES (187, 15, 'description', '产品描述', 'varchar(256)', 'String', 'description', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'textarea', '', 5, 'admin', '2025-02-18 08:53:06', '', '2025-03-10 16:30:40');
+INSERT INTO `gen_table_column` VALUES (188, 15, 'product_img', '产品图片', 'varchar(256)', 'String', 'productImg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'imageUpload', '', 6, 'admin', '2025-02-18 08:53:06', '', '2025-03-10 16:30:40');
+INSERT INTO `gen_table_column` VALUES (189, 15, 'online_img', '在线图片', 'varchar(256)', 'String', 'onlineImg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'imageUpload', '', 7, 'admin', '2025-02-18 08:53:06', '', '2025-03-10 16:30:40');
+INSERT INTO `gen_table_column` VALUES (190, 15, 'offline_img', '离线图片', 'varchar(256)', 'String', 'offlineImg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'imageUpload', '', 8, 'admin', '2025-02-18 08:53:06', '', '2025-03-10 16:30:40');
+INSERT INTO `gen_table_column` VALUES (191, 15, 'alarm_img', '报警图片', 'varchar(256)', 'String', 'alarmImg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'imageUpload', '', 9, 'admin', '2025-02-18 08:53:06', '', '2025-03-10 16:30:40');
+INSERT INTO `gen_table_column` VALUES (192, 15, 'running_img', '运行图片', 'varchar(256)', 'String', 'runningImg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'imageUpload', '', 10, 'admin', '2025-02-18 08:53:06', '', '2025-03-10 16:30:40');
+INSERT INTO `gen_table_column` VALUES (193, 15, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-02-18 08:53:06', '', '2025-03-10 16:30:40');
+INSERT INTO `gen_table_column` VALUES (194, 15, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 12, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:40');
+INSERT INTO `gen_table_column` VALUES (195, 15, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 13, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:40');
+INSERT INTO `gen_table_column` VALUES (196, 15, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 14, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:41');
+INSERT INTO `gen_table_column` VALUES (197, 15, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 15, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:41');
+INSERT INTO `gen_table_column` VALUES (198, 16, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:49');
+INSERT INTO `gen_table_column` VALUES (199, 16, 'product_id', '产品编号', 'bigint(20)', 'Long', 'productId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:49');
+INSERT INTO `gen_table_column` VALUES (200, 16, 'code', '报警编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:49');
+INSERT INTO `gen_table_column` VALUES (201, 16, 'name', '报警名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:49');
+INSERT INTO `gen_table_column` VALUES (202, 16, 'alarm_1', '1级报警值', 'varchar(64)', 'String', 'alarm1', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:49');
+INSERT INTO `gen_table_column` VALUES (203, 16, 'alarm_2', '2级报警值', 'varchar(64)', 'String', 'alarm2', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:49');
+INSERT INTO `gen_table_column` VALUES (204, 16, 'alarm_3', '3级报警值', 'varchar(64)', 'String', 'alarm3', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:49');
+INSERT INTO `gen_table_column` VALUES (205, 16, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 8, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:49');
+INSERT INTO `gen_table_column` VALUES (206, 16, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 9, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:49');
+INSERT INTO `gen_table_column` VALUES (207, 16, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 10, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:49');
+INSERT INTO `gen_table_column` VALUES (208, 16, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:49');
+INSERT INTO `gen_table_column` VALUES (209, 16, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 12, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:49');
+INSERT INTO `gen_table_column` VALUES (210, 17, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:47');
+INSERT INTO `gen_table_column` VALUES (211, 17, 'product_id', '产品编号', 'bigint(20)', 'Long', 'productId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:47');
+INSERT INTO `gen_table_column` VALUES (212, 17, 'code', '配件编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:47');
+INSERT INTO `gen_table_column` VALUES (213, 17, 'name', '配件名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:47');
+INSERT INTO `gen_table_column` VALUES (214, 17, 'price', '配件价格', 'decimal(10,2)', 'BigDecimal', 'price', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:47');
+INSERT INTO `gen_table_column` VALUES (215, 17, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:47');
+INSERT INTO `gen_table_column` VALUES (216, 17, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 7, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:47');
+INSERT INTO `gen_table_column` VALUES (217, 17, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 8, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:47');
+INSERT INTO `gen_table_column` VALUES (218, 17, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 9, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:47');
+INSERT INTO `gen_table_column` VALUES (219, 17, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 10, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:47');
+INSERT INTO `gen_table_column` VALUES (220, 18, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:44');
+INSERT INTO `gen_table_column` VALUES (221, 18, 'product_id', '产品编号', 'bigint(20)', 'Long', 'productId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 08:53:07', '', '2025-03-10 16:30:44');
+INSERT INTO `gen_table_column` VALUES (222, 18, 'code', '设备型号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:44');
+INSERT INTO `gen_table_column` VALUES (223, 18, 'name', '型号名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:44');
+INSERT INTO `gen_table_column` VALUES (224, 18, 'description', '型号描述', 'varchar(256)', 'String', 'description', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:44');
+INSERT INTO `gen_table_column` VALUES (225, 18, 'type', '型号类型', 'varchar(64)', 'String', 'type', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', '', 6, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:44');
+INSERT INTO `gen_table_column` VALUES (226, 18, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 7, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:44');
+INSERT INTO `gen_table_column` VALUES (227, 18, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 8, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:44');
+INSERT INTO `gen_table_column` VALUES (228, 18, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 9, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:44');
+INSERT INTO `gen_table_column` VALUES (229, 18, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 10, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:44');
+INSERT INTO `gen_table_column` VALUES (230, 18, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 11, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:44');
+INSERT INTO `gen_table_column` VALUES (231, 19, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (232, 19, 'product_id', '产品编号', 'bigint(20)', 'Long', 'productId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (233, 19, 'code', '属性编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (234, 19, 'name', '属性名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (235, 19, 'unit', '属性单位', 'varchar(64)', 'String', 'unit', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (236, 19, 'max', '最大值', 'int(11)', 'Long', 'max', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (237, 19, 'min', '最小值', 'int(11)', 'Long', 'min', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (238, 19, 'icon', '属性图标', 'varchar(256)', 'String', 'icon', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (239, 19, 'gro', '属性分组', 'varchar(64)', 'String', 'gro', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 9, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (240, 19, 'type', '属性类型', 'varchar(64)', 'String', 'type', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', '', 10, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (241, 19, 'is_accumulate', '是否累计', 'char(1)', 'String', 'isAccumulate', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 11, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (242, 19, 'is_show', '是否显示', 'char(1)', 'String', 'isShow', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 12, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (243, 19, 'is_chart', '是否图表', 'char(1)', 'String', 'isChart', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 13, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (244, 19, 'is_setter', '是否设置值', 'char(1)', 'String', 'isSetter', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 14, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (245, 19, 'is_group', '是否组态显示', 'char(1)', 'String', 'isGroup', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 15, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (246, 19, 'is_alarm', '是否报警', 'char(1)', 'String', 'isAlarm', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 16, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:51');
+INSERT INTO `gen_table_column` VALUES (247, 19, 'alarm_1', '1级报警值', 'varchar(64)', 'String', 'alarm1', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 17, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:52');
+INSERT INTO `gen_table_column` VALUES (248, 19, 'alarm_2', '2级报警值', 'varchar(64)', 'String', 'alarm2', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 18, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:52');
+INSERT INTO `gen_table_column` VALUES (249, 19, 'alarm_3', '3级报警值', 'varchar(64)', 'String', 'alarm3', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 19, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:52');
+INSERT INTO `gen_table_column` VALUES (250, 19, 'error_flag', '报警标识', 'char(1)', 'String', 'errorFlag', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 20, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:52');
+INSERT INTO `gen_table_column` VALUES (251, 19, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 21, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:52');
+INSERT INTO `gen_table_column` VALUES (252, 19, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 22, 'admin', '2025-02-18 08:53:08', '', '2025-03-10 16:30:52');
+INSERT INTO `gen_table_column` VALUES (253, 19, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 23, 'admin', '2025-02-18 08:53:09', '', '2025-03-10 16:30:52');
+INSERT INTO `gen_table_column` VALUES (254, 19, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 24, 'admin', '2025-02-18 08:53:09', '', '2025-03-10 16:30:52');
+INSERT INTO `gen_table_column` VALUES (255, 19, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 25, 'admin', '2025-02-18 08:53:09', '', '2025-03-10 16:30:52');
+INSERT INTO `gen_table_column` VALUES (256, 20, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:55');
+INSERT INTO `gen_table_column` VALUES (257, 20, 'code', '硬件编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:55');
+INSERT INTO `gen_table_column` VALUES (258, 20, 'name', '硬件名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:55');
+INSERT INTO `gen_table_column` VALUES (259, 20, 'product_id', '产品编号', 'bigint(20)', 'Long', 'productId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:55');
+INSERT INTO `gen_table_column` VALUES (260, 20, 'product_name', '产品名称', 'varchar(64)', 'String', 'productName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 5, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:55');
+INSERT INTO `gen_table_column` VALUES (261, 20, 'factory_id', '厂商编号', 'bigint(20)', 'Long', 'factoryId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:55');
+INSERT INTO `gen_table_column` VALUES (262, 20, 'factory_name', '厂商名称', 'varchar(64)', 'String', 'factoryName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:55');
+INSERT INTO `gen_table_column` VALUES (263, 20, 'description', '硬件描述', 'varchar(256)', 'String', 'description', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:56');
+INSERT INTO `gen_table_column` VALUES (264, 20, 'hardware_img', '硬件图片', 'varchar(256)', 'String', 'hardwareImg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'imageUpload', '', 9, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:56');
+INSERT INTO `gen_table_column` VALUES (265, 20, 'online_img', '在线图片', 'varchar(256)', 'String', 'onlineImg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'imageUpload', '', 10, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:56');
+INSERT INTO `gen_table_column` VALUES (266, 20, 'offline_img', '离线图片', 'varchar(256)', 'String', 'offlineImg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'imageUpload', '', 11, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:56');
+INSERT INTO `gen_table_column` VALUES (267, 20, 'alarm_img', '报警图片', 'varchar(256)', 'String', 'alarmImg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'imageUpload', '', 12, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:56');
+INSERT INTO `gen_table_column` VALUES (268, 20, 'running_img', '运行图片', 'varchar(256)', 'String', 'runningImg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'imageUpload', '', 13, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:56');
+INSERT INTO `gen_table_column` VALUES (269, 20, 'read_command', '读取命令', 'varchar(256)', 'String', 'readCommand', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 14, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:56');
+INSERT INTO `gen_table_column` VALUES (270, 20, 'check_method', '校验方式', 'varchar(256)', 'String', 'checkMethod', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 15, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:56');
+INSERT INTO `gen_table_column` VALUES (271, 20, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 16, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:56');
+INSERT INTO `gen_table_column` VALUES (272, 20, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 17, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:56');
+INSERT INTO `gen_table_column` VALUES (273, 20, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 18, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:56');
+INSERT INTO `gen_table_column` VALUES (274, 20, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 19, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:56');
+INSERT INTO `gen_table_column` VALUES (275, 20, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 20, 'admin', '2025-02-18 09:31:44', '', '2025-03-10 16:30:56');
+INSERT INTO `gen_table_column` VALUES (276, 21, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:53');
+INSERT INTO `gen_table_column` VALUES (277, 21, 'hardware_id', '硬件编号', 'bigint(20)', 'Long', 'hardwareId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:53');
+INSERT INTO `gen_table_column` VALUES (278, 21, 'code', '属性编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:53');
+INSERT INTO `gen_table_column` VALUES (279, 21, 'name', '属性名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:53');
+INSERT INTO `gen_table_column` VALUES (280, 21, 'unit', '属性单位', 'varchar(64)', 'String', 'unit', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:53');
+INSERT INTO `gen_table_column` VALUES (281, 21, 'instruct_num', '指令序号', 'varchar(64)', 'String', 'instructNum', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:53');
+INSERT INTO `gen_table_column` VALUES (282, 21, 'read_location', '读取位置', 'int(11)', 'Long', 'readLocation', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:54');
+INSERT INTO `gen_table_column` VALUES (283, 21, 'read_length', '读取长度', 'int(11)', 'Long', 'readLength', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:54');
+INSERT INTO `gen_table_column` VALUES (284, 21, 'expand_factor', '扩大系数', 'double', 'Double', 'expandFactor', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'textarea', '', 9, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:54');
+INSERT INTO `gen_table_column` VALUES (285, 21, 'is_little_end', '是否小端', 'char(1)', 'String', 'isLittleEnd', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:54');
+INSERT INTO `gen_table_column` VALUES (286, 21, 'type', '数据类型', 'varchar(64)', 'String', 'type', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_hardware_data_type', 11, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:54');
+INSERT INTO `gen_table_column` VALUES (287, 21, 'serial_number', '数据序号', 'int(11)', 'Long', 'serialNumber', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 12, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:54');
+INSERT INTO `gen_table_column` VALUES (288, 21, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 13, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:54');
+INSERT INTO `gen_table_column` VALUES (289, 21, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 14, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:54');
+INSERT INTO `gen_table_column` VALUES (290, 21, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 15, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:54');
+INSERT INTO `gen_table_column` VALUES (291, 21, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 16, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:54');
+INSERT INTO `gen_table_column` VALUES (292, 21, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 17, 'admin', '2025-02-18 09:31:45', '', '2025-03-10 16:30:54');
+INSERT INTO `gen_table_column` VALUES (293, 22, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 09:51:34', '', '2025-03-11 12:36:21');
+INSERT INTO `gen_table_column` VALUES (294, 22, 'code', '网关编号', 'varchar(64)', 'String', 'code', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-18 09:51:34', '', '2025-03-11 12:36:21');
+INSERT INTO `gen_table_column` VALUES (295, 22, 'name', '网关名称', 'varchar(64)', 'String', 'name', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-18 09:51:34', '', '2025-03-11 12:36:21');
+INSERT INTO `gen_table_column` VALUES (296, 22, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2025-02-18 09:51:34', '', '2025-03-11 12:36:21');
+INSERT INTO `gen_table_column` VALUES (297, 22, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 5, 'admin', '2025-02-18 09:51:34', '', '2025-03-11 12:36:21');
+INSERT INTO `gen_table_column` VALUES (298, 22, 'agent_id', '代理商编号', 'bigint(20)', 'Long', 'agentId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-18 09:51:34', '', '2025-03-11 12:36:21');
+INSERT INTO `gen_table_column` VALUES (299, 22, 'agent_name', '代理商名称', 'varchar(64)', 'String', 'agentName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:21');
+INSERT INTO `gen_table_column` VALUES (300, 22, 'project_id', '项目编号', 'bigint(20)', 'Long', 'projectId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:21');
+INSERT INTO `gen_table_column` VALUES (301, 22, 'project_name', '项目名称', 'varchar(64)', 'String', 'projectName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 9, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:21');
+INSERT INTO `gen_table_column` VALUES (302, 22, 'is_test', '是否测试', 'char(1)', 'String', 'isTest', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:21');
+INSERT INTO `gen_table_column` VALUES (303, 22, 'read_interval', '读取间隔(s)', 'int(11)', 'Long', 'readInterval', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 11, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:21');
+INSERT INTO `gen_table_column` VALUES (304, 22, 'description', '网关描述', 'varchar(256)', 'String', 'description', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 12, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:21');
+INSERT INTO `gen_table_column` VALUES (305, 22, 'gateway_img', '网关图片', 'varchar(256)', 'String', 'gatewayImg', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'imageUpload', '', 13, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:21');
+INSERT INTO `gen_table_column` VALUES (306, 22, 'area_data', '省市区', 'varchar(256)', 'String', 'areaData', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 14, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:21');
+INSERT INTO `gen_table_column` VALUES (307, 22, 'coordinate', '坐标', 'varchar(256)', 'String', 'coordinate', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 15, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:21');
+INSERT INTO `gen_table_column` VALUES (308, 22, 'street', '街道', 'varchar(256)', 'String', 'street', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 16, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (309, 22, 'community', '社区', 'varchar(256)', 'String', 'community', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 17, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (310, 22, 'end_community', '小区', 'varchar(256)', 'String', 'endCommunity', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 18, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (311, 22, 'detail_address', '详细地址', 'varchar(256)', 'String', 'detailAddress', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 19, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (312, 22, 'ccid', 'CCID', 'varchar(64)', 'String', 'ccid', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 20, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (313, 22, 'card_number', '物联网卡号', 'int(11)', 'Long', 'cardNumber', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 23, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (314, 22, 'combo', '物联网卡套餐', 'varchar(64)', 'String', 'combo', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 24, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (315, 22, 'used_traffic', '已用流量', 'varchar(64)', 'String', 'usedTraffic', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 25, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (316, 22, 'card_open_date', '物联网卡开卡时间', 'datetime', 'Date', 'cardOpenDate', '0', '0', '0', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 26, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (317, 22, 'card_expire_date', '物联网卡到期时间', 'datetime', 'Date', 'cardExpireDate', '0', '0', '0', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 27, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (318, 22, 'card_status', '物联网卡状态', 'varchar(64)', 'String', 'cardStatus', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 28, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (319, 22, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 29, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (320, 22, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 30, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (321, 22, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 31, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (322, 22, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 32, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (323, 22, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 33, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (324, 23, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:00');
+INSERT INTO `gen_table_column` VALUES (325, 23, 'gateway_id', '网关编号', 'bigint(20)', 'Long', 'gatewayId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:00');
+INSERT INTO `gen_table_column` VALUES (326, 23, 'subnet_coed', '子网关编号', 'varchar(64)', 'String', 'subnetCoed', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:00');
+INSERT INTO `gen_table_column` VALUES (327, 23, 'code', '设备编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:00');
+INSERT INTO `gen_table_column` VALUES (328, 23, 'name', '设备名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 5, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:00');
+INSERT INTO `gen_table_column` VALUES (329, 23, 'hardware_id', '硬件编号', 'bigint(20)', 'Long', 'hardwareId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:00');
+INSERT INTO `gen_table_column` VALUES (330, 23, 'hardware_name', '硬件名称', 'varchar(64)', 'String', 'hardwareName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:00');
+INSERT INTO `gen_table_column` VALUES (331, 23, 'model_id', '型号编号', 'bigint(20)', 'Long', 'modelId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-02-18 09:51:35', '', '2025-03-11 12:36:00');
+INSERT INTO `gen_table_column` VALUES (332, 23, 'model_name', '型号名称', 'varchar(64)', 'String', 'modelName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 9, 'admin', '2025-02-18 09:51:36', '', '2025-03-11 12:36:00');
+INSERT INTO `gen_table_column` VALUES (333, 23, 'is_test', '是否测试', 'char(1)', 'String', 'isTest', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 11, 'admin', '2025-02-18 09:51:36', '', '2025-03-11 12:36:00');
+INSERT INTO `gen_table_column` VALUES (334, 23, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 12, 'admin', '2025-02-18 09:51:36', '', '2025-03-11 12:36:00');
+INSERT INTO `gen_table_column` VALUES (335, 23, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 13, 'admin', '2025-02-18 09:51:36', '', '2025-03-11 12:36:00');
+INSERT INTO `gen_table_column` VALUES (336, 23, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 14, 'admin', '2025-02-18 09:51:36', '', '2025-03-11 12:36:00');
+INSERT INTO `gen_table_column` VALUES (337, 23, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 15, 'admin', '2025-02-18 09:51:36', '', '2025-03-11 12:36:00');
+INSERT INTO `gen_table_column` VALUES (338, 23, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 16, 'admin', '2025-02-18 09:51:36', '', '2025-03-11 12:36:00');
+INSERT INTO `gen_table_column` VALUES (339, 24, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-19 05:26:12', '', '2025-03-10 16:31:04');
+INSERT INTO `gen_table_column` VALUES (340, 24, 'code', '设备编号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-19 05:26:12', '', '2025-03-10 16:31:04');
+INSERT INTO `gen_table_column` VALUES (341, 24, 'name', '设备名称', 'varchar(64)', 'String', 'name', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-19 05:26:12', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (342, 24, 'display_name', '显示名称', 'varchar(64)', 'String', 'displayName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-19 05:26:12', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (343, 24, 'nameplate', '铭牌型号', 'varchar(64)', 'String', 'nameplate', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 5, 'admin', '2025-02-19 05:26:12', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (344, 24, 'root_company_name', '总公司名称', 'varchar(64)', 'String', 'rootCompanyName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 6, 'admin', '2025-02-19 05:26:12', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (345, 24, 'model', '设备型号', 'varchar(64)', 'String', 'model', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-19 05:26:12', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (346, 24, 'hardware_id', '硬件编号', 'bigint(20)', 'Long', 'hardwareId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-02-19 05:26:12', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (347, 24, 'hardware_name', '硬件名称', 'varchar(64)', 'String', 'hardwareName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 9, 'admin', '2025-02-19 05:26:12', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (348, 24, 'gateway_id', '网关编号', 'bigint(20)', 'Long', 'gatewayId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (349, 24, 'gateway_name', '网关名称', 'varchar(64)', 'String', 'gatewayName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 11, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (350, 24, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 12, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (351, 24, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 13, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (352, 24, 'industry', '行业', 'varchar(64)', 'String', 'industry', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_custoemr_industry', 14, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (353, 24, 'agent_id', '代理商编号', 'bigint(20)', 'Long', 'agentId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 15, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (354, 24, 'agent_name', '代理商名称', 'varchar(64)', 'String', 'agentName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 16, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (355, 24, 'project_id', '项目编号', 'bigint(20)', 'Long', 'projectId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 17, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (356, 24, 'project_name', '项目名称', 'varchar(64)', 'String', 'projectName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 18, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (357, 24, 'charger_name', '负责人名称', 'varchar(64)', 'String', 'chargerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 19, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (358, 24, 'charger_phone', '负责人电话', 'varchar(64)', 'String', 'chargerPhone', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 20, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (359, 24, 'description', '设备描述', 'varchar(256)', 'String', 'description', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 21, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (361, 24, 'replace_date', '更换日期', 'datetime', 'Date', 'replaceDate', '0', '0', '1', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 23, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (362, 24, 'replace_company', '更换单位', 'varchar(64)', 'String', 'replaceCompany', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 24, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (363, 24, 'replacer_name', '更换人', 'varchar(64)', 'String', 'replacerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 25, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (364, 24, 'replacer_phone', '更换人电话', 'varchar(64)', 'String', 'replacerPhone', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 26, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (365, 24, 'device_img', '设备图片', 'varchar(256)', 'String', 'deviceImg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'imageUpload', '', 27, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (366, 24, 'rate_flow', '额定流量', 'varchar(64)', 'String', 'rateFlow', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 28, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (367, 24, 'area_data', '省市区', 'varchar(256)', 'String', 'areaData', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 29, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (368, 24, 'coordinate', '坐标', 'varchar(256)', 'String', 'coordinate', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 30, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (369, 24, 'detail_address', '详细地址', 'varchar(256)', 'String', 'detailAddress', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 31, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (370, 24, 'sales_id', '销售员编号', 'bigint(20)', 'Long', 'salesId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 32, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (371, 24, 'sales_name', '销售员名称', 'varchar(64)', 'String', 'salesName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 33, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (372, 24, 'sales_phone', '销售员电话', 'varchar(64)', 'String', 'salesPhone', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 34, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (373, 24, 'sales_order_code', '销售订单编号', 'varchar(64)', 'String', 'salesOrderCode', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 35, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (374, 24, 'sales_type', '销售类型', 'varchar(64)', 'String', 'salesType', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'radio', 'beta_device_sales_type', 36, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (375, 24, 'read_date', '读取日期', 'datetime', 'Date', 'readDate', '0', '0', '0', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 37, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (376, 24, 'active_date', '激活日期', 'datetime', 'Date', 'activeDate', '0', '0', '0', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 38, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (377, 24, 'sales_date', '销售日期', 'datetime', 'Date', 'salesDate', '0', '0', '0', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 39, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (378, 24, 'status', '状态', 'varchar(64)', 'String', 'status', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_device_status', 40, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (379, 24, 'is_test', '是否测试', 'char(1)', 'String', 'isTest', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 41, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (380, 24, 'is_alarm', '是否报警', 'char(1)', 'String', 'isAlarm', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 42, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (381, 24, 'is_maintain', '是否保养中', 'char(1)', 'String', 'isMaintain', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 43, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (382, 24, 'is_fix', '是否维修中', 'char(1)', 'String', 'isFix', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 44, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (383, 24, 'is_pressure_point', '是否显示压力露点', 'char(1)', 'String', 'isPressurePoint', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 45, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (384, 24, 'is_pressure_diff', '是否显示压差', 'char(1)', 'String', 'isPressureDiff', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 46, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (385, 24, 'is_gas_regenerate', '是否显示再生气耗', 'char(1)', 'String', 'isGasRegenerate', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 47, 'admin', '2025-02-19 05:26:13', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (386, 24, 'is_total_power_cost', '是否总耗统计', 'char(1)', 'String', 'isTotalPowerCost', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 48, 'admin', '2025-02-19 05:26:14', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (387, 24, 'is_total_flow', '是否总流量统计', 'char(1)', 'String', 'isTotalFlow', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 49, 'admin', '2025-02-19 05:26:14', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (388, 24, 'is_air_power_cost', '是否空压机电耗统计', 'char(1)', 'String', 'isAirPowerCost', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 50, 'admin', '2025-02-19 05:26:14', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (389, 24, 'is_dryer_flow', '是否干燥机电耗统计', 'char(1)', 'String', 'isDryerFlow', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 51, 'admin', '2025-02-19 05:26:14', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (390, 24, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 52, 'admin', '2025-02-19 05:26:14', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (391, 24, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 53, 'admin', '2025-02-19 05:26:14', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (392, 24, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 54, 'admin', '2025-02-19 05:26:14', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (393, 24, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 55, 'admin', '2025-02-19 05:26:14', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (394, 24, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 56, 'admin', '2025-02-19 05:26:14', '', '2025-03-10 16:31:06');
+INSERT INTO `gen_table_column` VALUES (395, 24, 'cmd_code', '485编号', 'varchar(64)', 'String', 'cmdCode', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 22, '', '2025-02-19 05:35:28', '', '2025-03-10 16:31:05');
+INSERT INTO `gen_table_column` VALUES (396, 25, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (397, 25, 'device_id', '设备编号', 'bigint(20)', 'Long', 'deviceId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (398, 25, 'device_name', '设备名称', 'varchar(64)', 'String', 'deviceName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (399, 25, 'agent_id', '代理商编号', 'bigint(20)', 'Long', 'agentId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 4, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (400, 25, 'agent_name', '代理商名称', 'varchar(64)', 'String', 'agentName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 5, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (401, 25, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (402, 25, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (403, 25, 'project_id', '项目编号', 'bigint(20)', 'Long', 'projectId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (404, 25, 'project_name', '项目名称', 'varchar(64)', 'String', 'projectName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 9, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (405, 25, 'description', '故障描述', 'varchar(256)', 'String', 'description', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'textarea', '', 10, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (406, 25, 'status', '故障状态', 'varchar(64)', 'String', 'status', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_fault_status', 11, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (407, 25, 'start_time', '故障开始时间', 'datetime', 'Date', 'startTime', '0', '0', '1', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 12, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (408, 25, 'end_time', '故障结束时间', 'datetime', 'Date', 'endTime', '0', '0', '1', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 13, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (409, 25, 'duration', '故障持续时间', 'bigint(20)', 'Long', 'duration', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 14, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (410, 25, 'type', '故障类型', 'varchar(64)', 'String', 'type', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', '', 15, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (411, 25, 'fault_img', '故障图片', 'varchar(256)', 'String', 'faultImg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'imageUpload', '', 16, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (412, 25, 'fix_id', '维修单编号', 'bigint(20)', 'Long', 'fixId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 17, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (413, 25, 'fix_code', '维修单号', 'varchar(64)', 'String', 'fixCode', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 18, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (414, 25, 'fix_type', '维修类型', 'varchar(64)', 'String', 'fixType', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'radio', 'beta_fix_type', 19, 'admin', '2025-02-19 07:18:31', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (415, 25, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 20, 'admin', '2025-02-19 07:18:32', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (416, 25, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 21, 'admin', '2025-02-19 07:18:32', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (417, 25, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 22, 'admin', '2025-02-19 07:18:32', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (418, 25, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 23, 'admin', '2025-02-19 07:18:32', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (419, 25, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 24, 'admin', '2025-02-19 07:18:32', '', '2025-03-10 16:31:08');
+INSERT INTO `gen_table_column` VALUES (420, 26, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-19 07:29:55', '', '2025-03-10 16:31:10');
+INSERT INTO `gen_table_column` VALUES (421, 26, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-19 07:29:55', '', '2025-03-10 16:31:10');
+INSERT INTO `gen_table_column` VALUES (422, 26, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 3, 'admin', '2025-02-19 07:29:55', '', '2025-03-10 16:31:10');
+INSERT INTO `gen_table_column` VALUES (423, 26, 'type', '反馈类型', 'varchar(64)', 'String', 'type', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', '', 4, 'admin', '2025-02-19 07:29:55', '', '2025-03-10 16:31:10');
+INSERT INTO `gen_table_column` VALUES (424, 26, 'content', '反馈内容', 'varchar(256)', 'String', 'content', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'editor', '', 5, 'admin', '2025-02-19 07:29:55', '', '2025-03-10 16:31:10');
+INSERT INTO `gen_table_column` VALUES (425, 26, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 6, 'admin', '2025-02-19 07:29:55', '', '2025-03-10 16:31:10');
+INSERT INTO `gen_table_column` VALUES (426, 26, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 7, 'admin', '2025-02-19 07:29:55', '', '2025-03-10 16:31:10');
+INSERT INTO `gen_table_column` VALUES (427, 26, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 8, 'admin', '2025-02-19 07:29:55', '', '2025-03-10 16:31:10');
+INSERT INTO `gen_table_column` VALUES (428, 26, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 9, 'admin', '2025-02-19 07:29:55', '', '2025-03-10 16:31:10');
+INSERT INTO `gen_table_column` VALUES (429, 26, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 10, 'admin', '2025-02-19 07:29:55', '', '2025-03-10 16:31:10');
+INSERT INTO `gen_table_column` VALUES (430, 27, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-19 07:39:37', '', '2025-03-10 16:31:12');
+INSERT INTO `gen_table_column` VALUES (431, 27, 'code', '申请单号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-02-19 07:39:37', '', '2025-03-10 16:31:12');
+INSERT INTO `gen_table_column` VALUES (432, 27, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-19 07:39:37', '', '2025-03-10 16:31:12');
+INSERT INTO `gen_table_column` VALUES (433, 27, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-19 07:39:37', '', '2025-03-10 16:31:12');
+INSERT INTO `gen_table_column` VALUES (434, 27, 'device_id', '设备编号', 'bigint(20)', 'Long', 'deviceId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-19 07:39:37', '', '2025-03-10 16:31:12');
+INSERT INTO `gen_table_column` VALUES (435, 27, 'device_name', '设备名称', 'varchar(64)', 'String', 'deviceName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 6, 'admin', '2025-02-19 07:39:37', '', '2025-03-10 16:31:13');
+INSERT INTO `gen_table_column` VALUES (436, 27, 'identify_code', '识别号', 'varchar(64)', 'String', 'identifyCode', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-02-19 07:39:37', '', '2025-03-10 16:31:13');
+INSERT INTO `gen_table_column` VALUES (437, 27, 'sequence_code', '序列号', 'varchar(64)', 'String', 'sequenceCode', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 8, 'admin', '2025-02-19 07:39:37', '', '2025-03-10 16:31:13');
+INSERT INTO `gen_table_column` VALUES (438, 27, 'status', '状态', 'varchar(64)', 'String', 'status', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_sequence_apply_status', 9, 'admin', '2025-02-19 07:39:37', '', '2025-03-10 16:31:13');
+INSERT INTO `gen_table_column` VALUES (439, 27, 'reply_date', '回复时间', 'datetime', 'Date', 'replyDate', '0', '0', '0', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 10, 'admin', '2025-02-19 07:39:37', '', '2025-03-10 16:31:13');
+INSERT INTO `gen_table_column` VALUES (440, 27, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 11, 'admin', '2025-02-19 07:39:37', '', '2025-03-10 16:31:13');
+INSERT INTO `gen_table_column` VALUES (441, 27, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 12, 'admin', '2025-02-19 07:39:37', '', '2025-03-10 16:31:13');
+INSERT INTO `gen_table_column` VALUES (442, 27, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 13, 'admin', '2025-02-19 07:39:37', '', '2025-03-10 16:31:13');
+INSERT INTO `gen_table_column` VALUES (443, 27, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 14, 'admin', '2025-02-19 07:39:37', '', '2025-03-10 16:31:13');
+INSERT INTO `gen_table_column` VALUES (444, 27, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 15, 'admin', '2025-02-19 07:39:37', '', '2025-03-10 16:31:13');
+INSERT INTO `gen_table_column` VALUES (445, 28, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:16');
+INSERT INTO `gen_table_column` VALUES (446, 28, 'code', '销售单号', 'varchar(64)', 'String', 'code', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 2, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:16');
+INSERT INTO `gen_table_column` VALUES (447, 28, 'device_id', '设备编号', 'bigint(20)', 'Long', 'deviceId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:16');
+INSERT INTO `gen_table_column` VALUES (448, 28, 'device_name', '设备名称', 'varchar(64)', 'String', 'deviceName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:16');
+INSERT INTO `gen_table_column` VALUES (449, 28, 'device_model', '设备型号', 'varchar(64)', 'String', 'deviceModel', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 5, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:16');
+INSERT INTO `gen_table_column` VALUES (450, 28, 'device_address', '设备地址', 'varchar(64)', 'String', 'deviceAddress', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:16');
+INSERT INTO `gen_table_column` VALUES (451, 28, 'sales_type', '销售类型', 'varchar(64)', 'String', 'salesType', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'select', 'beta_device_sales_type', 7, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:16');
+INSERT INTO `gen_table_column` VALUES (452, 28, 'sales_id', '销售人员编号', 'bigint(20)', 'Long', 'salesId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:16');
+INSERT INTO `gen_table_column` VALUES (453, 28, 'sales_name', '销售人员名称', 'varchar(64)', 'String', 'salesName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 9, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:17');
+INSERT INTO `gen_table_column` VALUES (454, 28, 'sales_amount', '销售金额', 'decimal(10,2)', 'BigDecimal', 'salesAmount', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:17');
+INSERT INTO `gen_table_column` VALUES (455, 28, 'device_charger', '设备负责人', 'varchar(64)', 'String', 'deviceCharger', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 11, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:17');
+INSERT INTO `gen_table_column` VALUES (456, 28, 'sales_date', '销售时间', 'datetime', 'Date', 'salesDate', '0', '0', '0', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 12, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:17');
+INSERT INTO `gen_table_column` VALUES (457, 28, 'agent_id', '代理商编号', 'bigint(20)', 'Long', 'agentId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 13, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:17');
+INSERT INTO `gen_table_column` VALUES (458, 28, 'agent_name', '代理商名称', 'varchar(64)', 'String', 'agentName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 14, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:17');
+INSERT INTO `gen_table_column` VALUES (459, 28, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 15, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:17');
+INSERT INTO `gen_table_column` VALUES (460, 28, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 16, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:17');
+INSERT INTO `gen_table_column` VALUES (461, 28, 'root_company_name', '总公司名称', 'varchar(64)', 'String', 'rootCompanyName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 17, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:17');
+INSERT INTO `gen_table_column` VALUES (462, 28, 'industry_type', '行业类型', 'varchar(64)', 'String', 'industryType', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'select', 'beta_custoemr_industry', 18, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:17');
+INSERT INTO `gen_table_column` VALUES (463, 28, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 19, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:17');
+INSERT INTO `gen_table_column` VALUES (464, 28, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 20, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:17');
+INSERT INTO `gen_table_column` VALUES (465, 28, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 21, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:17');
+INSERT INTO `gen_table_column` VALUES (466, 28, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 22, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:17');
+INSERT INTO `gen_table_column` VALUES (467, 28, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 23, 'admin', '2025-02-19 07:50:06', '', '2025-03-10 16:31:17');
+INSERT INTO `gen_table_column` VALUES (468, 29, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (469, 29, 'statistic_date', '统计日期', 'datetime', 'Date', 'statisticDate', '0', '0', '1', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 2, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (470, 29, 'agent_id', '代理商编号', 'bigint(20)', 'Long', 'agentId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (471, 29, 'agent_name', '代理商名称', 'varchar(64)', 'String', 'agentName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (472, 29, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (473, 29, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 6, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (474, 29, 'device_id', '设备编号', 'bigint(20)', 'Long', 'deviceId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (475, 29, 'device_name', '设备名称', 'varchar(64)', 'String', 'deviceName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 8, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (476, 29, 'gas_use', '用气量', 'decimal(10,2)', 'BigDecimal', 'gasUse', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 9, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (477, 29, 'power_use', '用电量', 'decimal(10,2)', 'BigDecimal', 'powerUse', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (478, 29, 'running_time', '运行时长', 'decimal(10,2)', 'BigDecimal', 'runningTime', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 11, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (479, 29, 'idle_time', '空闲时长', 'decimal(10,2)', 'BigDecimal', 'idleTime', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 12, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (480, 29, 'fault_time', '故障时长', 'decimal(10,2)', 'BigDecimal', 'faultTime', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 13, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (481, 29, 'offline_time', '离线时长', 'decimal(10,2)', 'BigDecimal', 'offlineTime', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 14, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (482, 29, 'temp_1_time', '温度-80℃到-70℃时长', 'decimal(10,2)', 'BigDecimal', 'temp1Time', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 15, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (483, 29, 'temp_2_time', '温度-70℃到-40℃时长', 'decimal(10,2)', 'BigDecimal', 'temp2Time', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 16, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (484, 29, 'temp_3_time', '温度-40℃到-20℃时长', 'decimal(10,2)', 'BigDecimal', 'temp3Time', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 17, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (485, 29, 'temp_4_time', '温度-20℃到0℃时长', 'decimal(10,2)', 'BigDecimal', 'temp4Time', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 18, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (486, 29, 'temp_5_time', '温度0℃到10℃时长', 'decimal(10,2)', 'BigDecimal', 'temp5Time', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 19, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (487, 29, 'temp_6_time', '温度大于10℃时长', 'decimal(10,2)', 'BigDecimal', 'temp6Time', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 20, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (488, 29, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 21, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (489, 29, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 22, 'admin', '2025-02-19 08:02:44', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (490, 29, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 23, 'admin', '2025-02-19 08:02:45', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (491, 29, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 24, 'admin', '2025-02-19 08:02:45', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (492, 29, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 25, 'admin', '2025-02-19 08:02:45', '', '2025-03-10 16:31:22');
+INSERT INTO `gen_table_column` VALUES (493, 30, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:24');
+INSERT INTO `gen_table_column` VALUES (494, 30, 'statistic_date', '统计日期', 'datetime', 'Date', 'statisticDate', '0', '0', '1', '1', '1', '1', '1', 'BETWEEN', 'datetime', '', 2, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:24');
+INSERT INTO `gen_table_column` VALUES (495, 30, 'agent_id', '代理商编号', 'bigint(20)', 'Long', 'agentId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:24');
+INSERT INTO `gen_table_column` VALUES (496, 30, 'agent_name', '代理商名称', 'varchar(64)', 'String', 'agentName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:24');
+INSERT INTO `gen_table_column` VALUES (497, 30, 'customer_id', '客户编号', 'bigint(20)', 'Long', 'customerId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:24');
+INSERT INTO `gen_table_column` VALUES (498, 30, 'customer_name', '客户名称', 'varchar(64)', 'String', 'customerName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 6, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:24');
+INSERT INTO `gen_table_column` VALUES (499, 30, 'device_id', '设备编号', 'bigint(20)', 'Long', 'deviceId', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 7, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:24');
+INSERT INTO `gen_table_column` VALUES (500, 30, 'device_name', '设备名称', 'varchar(64)', 'String', 'deviceName', '0', '0', '1', '1', '1', '1', '1', 'LIKE', 'input', '', 8, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:24');
+INSERT INTO `gen_table_column` VALUES (501, 30, 'pdp_max', 'PDP露点峰值', 'decimal(10,2)', 'BigDecimal', 'pdpMax', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 9, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:24');
+INSERT INTO `gen_table_column` VALUES (502, 30, 'pdp_min', 'PDP露点低值', 'decimal(10,2)', 'BigDecimal', 'pdpMin', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 10, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:24');
+INSERT INTO `gen_table_column` VALUES (503, 30, 'pdp_avg', 'PDP露点平均值', 'decimal(10,2)', 'BigDecimal', 'pdpAvg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 11, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:24');
+INSERT INTO `gen_table_column` VALUES (504, 30, 'flow_max', '流量峰值', 'decimal(10,2)', 'BigDecimal', 'flowMax', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 12, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:24');
+INSERT INTO `gen_table_column` VALUES (505, 30, 'flow_min', '最小流量低值', 'decimal(10,2)', 'BigDecimal', 'flowMin', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 13, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (506, 30, 'flow_avg', '流量平均值', 'decimal(10,2)', 'BigDecimal', 'flowAvg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 14, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (507, 30, 'flow_total', '流量总量', 'decimal(10,2)', 'BigDecimal', 'flowTotal', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 15, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (508, 30, 'power_max', '用电量峰值', 'decimal(10,2)', 'BigDecimal', 'powerMax', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 16, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (509, 30, 'power_min', '用电量低值', 'decimal(10,2)', 'BigDecimal', 'powerMin', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 17, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (510, 30, 'power_avg', '用电量平均值', 'decimal(10,2)', 'BigDecimal', 'powerAvg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 18, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (511, 30, 'power_total', '用电总量', 'decimal(10,2)', 'BigDecimal', 'powerTotal', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 19, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (512, 30, 'in_air_temp_max', '进气温度峰值', 'decimal(10,2)', 'BigDecimal', 'inAirTempMax', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 20, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (513, 30, 'in_air_temp_min', '进气温度低值', 'decimal(10,2)', 'BigDecimal', 'inAirTempMin', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 21, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (514, 30, 'in_air_temp_avg', '进气温度平均值', 'decimal(10,2)', 'BigDecimal', 'inAirTempAvg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 22, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (515, 30, 'work_pressure', '工作压力', 'decimal(10,2)', 'BigDecimal', 'workPressure', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 23, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (516, 30, 'work_pressure_max', '工作压力峰值', 'decimal(10,2)', 'BigDecimal', 'workPressureMax', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 24, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (517, 30, 'work_pressure_min', '工作压力低值', 'decimal(10,2)', 'BigDecimal', 'workPressureMin', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 25, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (518, 30, 'work_pressure_avg', '工作压力平均值', 'decimal(10,2)', 'BigDecimal', 'workPressureAvg', '0', '0', '1', '1', '1', '1', '1', 'EQ', 'input', '', 26, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (519, 30, 'del_flag', '删除标志（0代表存在 2代表删除）', 'char(1)', 'String', 'delFlag', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 27, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (520, 30, 'create_by', '创建者', 'varchar(64)', 'String', 'createBy', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 28, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (521, 30, 'create_time', '创建时间', 'datetime', 'Date', 'createTime', '0', '0', '0', '1', NULL, NULL, NULL, 'EQ', 'datetime', '', 29, 'admin', '2025-02-19 08:12:26', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (522, 30, 'update_by', '更新者', 'varchar(64)', 'String', 'updateBy', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'input', '', 30, 'admin', '2025-02-19 08:12:27', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (523, 30, 'update_time', '更新时间', 'datetime', 'Date', 'updateTime', '0', '0', '0', '1', '1', NULL, NULL, 'EQ', 'datetime', '', 31, 'admin', '2025-02-19 08:12:27', '', '2025-03-10 16:31:25');
+INSERT INTO `gen_table_column` VALUES (524, 22, 'sign_strength', '信号强度', 'varchar(64)', 'String', 'signStrength', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 22, '', '2025-03-10 16:31:00', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (525, 22, 'gateway_status', '网关状态', 'varchar(64)', 'String', 'gatewayStatus', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', '', 21, '', '2025-03-11 11:52:20', '', '2025-03-11 12:36:22');
+INSERT INTO `gen_table_column` VALUES (526, 23, 'cmd_code', '485编号', 'varchar(64)', 'String', 'cmdCode', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 10, '', '2025-03-11 12:36:00', '', NULL);
+INSERT INTO `gen_table_column` VALUES (527, 31, 'id', '编号', 'bigint(20)', 'Long', 'id', '1', '1', '0', '1', NULL, NULL, NULL, 'EQ', 'input', '', 1, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (528, 31, 'gateway_id', '网关编号', 'bigint(20)', 'Long', 'gatewayId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 2, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (529, 31, 'gateway_code', '网关编码', 'varchar(64)', 'String', 'gatewayCode', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 3, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (530, 31, 'gateway_name', '网关名称', 'varchar(64)', 'String', 'gatewayName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 4, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (531, 31, 'device_id', '设备编号', 'bigint(20)', 'Long', 'deviceId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 5, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (532, 31, 'device_code', '设备编码', 'varchar(64)', 'String', 'deviceCode', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 6, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (533, 31, 'device_name', '设备名称', 'varchar(64)', 'String', 'deviceName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 7, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (534, 31, 'hardware_id', '硬件编号', 'varchar(64)', 'Long', 'hardwareId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 8, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (535, 31, 'hardware_code', '硬件编码', 'varchar(64)', 'String', 'hardwareCode', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 9, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (536, 31, 'hardware_name', '硬件名称', 'varchar(64)', 'String', 'hardwareName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 10, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (537, 31, 'property_id', '属性编号', 'bigint(20)', 'Long', 'propertyId', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 11, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (538, 31, 'property_code', '属性编码', 'varchar(64)', 'String', 'propertyCode', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 12, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (539, 31, 'property_name', '属性名称', 'varchar(64)', 'String', 'propertyName', '0', '0', '0', '1', '1', '1', '1', 'LIKE', 'input', '', 13, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (540, 31, 'property_unit', '属性单位', 'varchar(64)', 'String', 'propertyUnit', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 14, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (541, 31, 'value', '属性值', 'varchar(64)', 'String', 'value', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 15, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (542, 31, 'origin_value', '初始数据', 'varchar(64)', 'String', 'originValue', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 16, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:51');
+INSERT INTO `gen_table_column` VALUES (543, 31, 'batch_no', '批次号', 'varchar(64)', 'String', 'batchNo', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'input', '', 17, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:52');
+INSERT INTO `gen_table_column` VALUES (544, 31, 'load_date', '上报时间', 'datetime', 'Date', 'loadDate', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'datetime', '', 18, 'admin', '2025-03-12 08:41:36', '', '2025-03-12 08:48:52');
 
 -- ----------------------------
 -- Table structure for sys_config
@@ -1745,7 +2669,7 @@ CREATE TABLE `sys_logininfor`  (
   PRIMARY KEY (`info_id`) USING BTREE,
   INDEX `idx_sys_logininfor_s`(`status`) USING BTREE,
   INDEX `idx_sys_logininfor_lt`(`login_time`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 107 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '系统访问记录' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 170 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '系统访问记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_logininfor
@@ -1757,6 +2681,69 @@ INSERT INTO `sys_logininfor` VALUES (103, 'admin', '127.0.0.1', '内网IP', 'Chr
 INSERT INTO `sys_logininfor` VALUES (104, 'admin', '119.123.133.56', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-02-18 10:17:01');
 INSERT INTO `sys_logininfor` VALUES (105, 'admin', '119.123.133.56', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-02-18 10:18:44');
 INSERT INTO `sys_logininfor` VALUES (106, 'admin', '119.123.133.56', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-02-18 11:22:15');
+INSERT INTO `sys_logininfor` VALUES (107, 'admin', '112.97.83.80', 'XX XX', 'Chrome Mobile', 'Android 1.x', '0', '登录成功', '2025-02-26 09:01:30');
+INSERT INTO `sys_logininfor` VALUES (108, 'admin', '223.104.68.174', 'XX XX', 'Apple WebKit', 'Mac OS X (iPhone)', '0', '登录成功', '2025-02-26 09:02:02');
+INSERT INTO `sys_logininfor` VALUES (109, 'admin', '119.123.135.231', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-02-26 11:20:11');
+INSERT INTO `sys_logininfor` VALUES (110, 'admin', '119.123.135.231', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-02-26 11:21:39');
+INSERT INTO `sys_logininfor` VALUES (111, 'admin', '119.123.135.231', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-02-26 11:22:42');
+INSERT INTO `sys_logininfor` VALUES (112, 'admin', '223.104.79.89', 'XX XX', 'Chrome Mobile', 'Android 1.x', '0', '登录成功', '2025-02-27 15:26:29');
+INSERT INTO `sys_logininfor` VALUES (113, 'admin', '223.104.79.89', 'XX XX', 'Chrome Mobile', 'Android 1.x', '0', '登录成功', '2025-02-27 15:28:57');
+INSERT INTO `sys_logininfor` VALUES (114, 'admin', '119.123.135.231', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-03-01 09:37:35');
+INSERT INTO `sys_logininfor` VALUES (115, 'admin', '113.87.130.54', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-03-04 08:40:13');
+INSERT INTO `sys_logininfor` VALUES (116, 'admin', '127.0.0.1', '内网IP', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-03-11 09:02:31');
+INSERT INTO `sys_logininfor` VALUES (117, 'admin', '103.86.47.223', 'XX XX', 'Chrome 13', 'Mac OS X', '1', '用户不存在/密码错误', '2025-03-14 23:02:33');
+INSERT INTO `sys_logininfor` VALUES (118, 'admin', '103.86.47.223', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-14 23:02:33');
+INSERT INTO `sys_logininfor` VALUES (119, 'ry', '103.86.47.223', 'XX XX', 'Chrome 13', 'Mac OS X', '1', '用户不存在/密码错误', '2025-03-14 23:02:34');
+INSERT INTO `sys_logininfor` VALUES (120, 'ry', '103.86.47.223', 'XX XX', 'Chrome 13', 'Mac OS X', '1', '用户不存在/密码错误', '2025-03-14 23:02:34');
+INSERT INTO `sys_logininfor` VALUES (121, 'ruoyi', '103.86.47.223', 'XX XX', 'Chrome 13', 'Mac OS X', '1', '用户不存在/密码错误', '2025-03-14 23:02:35');
+INSERT INTO `sys_logininfor` VALUES (122, 'ruoyi', '103.86.47.223', 'XX XX', 'Chrome 13', 'Mac OS X', '1', '用户不存在/密码错误', '2025-03-14 23:02:35');
+INSERT INTO `sys_logininfor` VALUES (123, 'admin', '14.154.100.249', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-15 18:16:23');
+INSERT INTO `sys_logininfor` VALUES (124, 'admin', '113.87.130.3', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-03-17 13:47:05');
+INSERT INTO `sys_logininfor` VALUES (125, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-20 14:45:35');
+INSERT INTO `sys_logininfor` VALUES (126, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '退出成功', '2025-03-20 16:04:34');
+INSERT INTO `sys_logininfor` VALUES (127, 'admin', '192.168.101.10', '内网IP', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-03-20 16:26:15');
+INSERT INTO `sys_logininfor` VALUES (128, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-20 17:05:58');
+INSERT INTO `sys_logininfor` VALUES (129, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '退出成功', '2025-03-20 17:06:01');
+INSERT INTO `sys_logininfor` VALUES (130, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-20 17:16:09');
+INSERT INTO `sys_logininfor` VALUES (131, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '退出成功', '2025-03-20 17:16:15');
+INSERT INTO `sys_logininfor` VALUES (132, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-20 17:27:26');
+INSERT INTO `sys_logininfor` VALUES (133, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '退出成功', '2025-03-20 17:35:41');
+INSERT INTO `sys_logininfor` VALUES (134, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-20 17:35:44');
+INSERT INTO `sys_logininfor` VALUES (135, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '退出成功', '2025-03-20 17:56:49');
+INSERT INTO `sys_logininfor` VALUES (136, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-20 17:56:54');
+INSERT INTO `sys_logininfor` VALUES (137, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-20 20:11:45');
+INSERT INTO `sys_logininfor` VALUES (138, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-20 21:09:45');
+INSERT INTO `sys_logininfor` VALUES (139, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '退出成功', '2025-03-20 21:09:52');
+INSERT INTO `sys_logininfor` VALUES (140, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '退出成功', '2025-03-20 21:12:40');
+INSERT INTO `sys_logininfor` VALUES (141, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-20 21:12:58');
+INSERT INTO `sys_logininfor` VALUES (142, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-20 21:16:13');
+INSERT INTO `sys_logininfor` VALUES (143, 'admin', '120.86.33.46', 'XX XX', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-03-20 21:29:07');
+INSERT INTO `sys_logininfor` VALUES (144, 'admin', '119.123.133.169', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-03-21 08:13:01');
+INSERT INTO `sys_logininfor` VALUES (145, 'admin', '119.123.133.169', 'XX XX', 'Chrome 12', 'Windows 10', '0', '退出成功', '2025-03-21 13:36:29');
+INSERT INTO `sys_logininfor` VALUES (146, 'admin', '119.123.133.169', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-03-21 13:36:30');
+INSERT INTO `sys_logininfor` VALUES (147, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '退出成功', '2025-03-21 13:59:54');
+INSERT INTO `sys_logininfor` VALUES (148, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '退出成功', '2025-03-21 14:00:10');
+INSERT INTO `sys_logininfor` VALUES (149, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-21 14:01:47');
+INSERT INTO `sys_logininfor` VALUES (150, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-21 14:17:37');
+INSERT INTO `sys_logininfor` VALUES (151, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '退出成功', '2025-03-21 14:55:30');
+INSERT INTO `sys_logininfor` VALUES (152, 'admin', '14.153.2.62', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-21 14:55:51');
+INSERT INTO `sys_logininfor` VALUES (153, 'admin', '14.155.3.75', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-25 21:25:06');
+INSERT INTO `sys_logininfor` VALUES (154, 'admin', '14.155.3.75', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-26 22:26:29');
+INSERT INTO `sys_logininfor` VALUES (155, 'admin', '119.123.132.55', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-03-27 10:03:10');
+INSERT INTO `sys_logininfor` VALUES (156, 'admin', '119.123.133.61', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-03-29 09:16:07');
+INSERT INTO `sys_logininfor` VALUES (157, 'admin', '119.123.133.61', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-03-31 08:34:24');
+INSERT INTO `sys_logininfor` VALUES (158, 'admin', '14.155.124.170', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-03-31 20:34:51');
+INSERT INTO `sys_logininfor` VALUES (159, 'admin', '119.123.133.61', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-04-01 09:27:16');
+INSERT INTO `sys_logininfor` VALUES (160, 'admin', '120.86.41.77', 'XX XX', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-04-01 09:45:23');
+INSERT INTO `sys_logininfor` VALUES (161, 'admin', '120.86.41.77', 'XX XX', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-04-01 10:02:06');
+INSERT INTO `sys_logininfor` VALUES (162, 'admin', '120.86.41.77', 'XX XX', 'Chrome 13', 'Windows 10', '0', '退出成功', '2025-04-01 10:30:25');
+INSERT INTO `sys_logininfor` VALUES (163, 'admin', '120.86.41.77', 'XX XX', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-04-01 10:30:57');
+INSERT INTO `sys_logininfor` VALUES (164, 'admin', '120.86.41.77', 'XX XX', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-04-01 17:42:56');
+INSERT INTO `sys_logininfor` VALUES (165, 'admin', '116.30.15.164', 'XX XX', 'Chrome 13', 'Mac OS X', '0', '登录成功', '2025-04-01 20:43:00');
+INSERT INTO `sys_logininfor` VALUES (166, 'admin', '119.123.133.61', 'XX XX', 'Chrome 12', 'Windows 10', '0', '登录成功', '2025-04-02 08:37:37');
+INSERT INTO `sys_logininfor` VALUES (167, 'admin', '120.86.41.77', 'XX XX', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-04-02 09:36:25');
+INSERT INTO `sys_logininfor` VALUES (168, 'admin', '127.0.0.1', '内网IP', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-04-02 16:09:01');
+INSERT INTO `sys_logininfor` VALUES (169, 'admin', '127.0.0.1', '内网IP', 'Chrome 13', 'Windows 10', '0', '登录成功', '2025-04-02 17:41:41');
 
 -- ----------------------------
 -- Table structure for sys_menu
@@ -1873,13 +2860,13 @@ INSERT INTO `sys_menu` VALUES (1058, '导入代码', 116, 4, '#', '', '', 1, 0, 
 INSERT INTO `sys_menu` VALUES (1059, '预览代码', 116, 5, '#', '', '', 1, 0, 'F', '0', '0', 'tool:gen:preview', '#', 'admin', '2025-02-14 22:36:21', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (1060, '生成代码', 116, 6, '#', '', '', 1, 0, 'F', '0', '0', 'tool:gen:code', '#', 'admin', '2025-02-14 22:36:21', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (1061, '错误日志', 108, 3, 'errorlog', 'monitor/errorlog/index', '', 1, 0, 'C', '0', '0', 'errorlog', 'bug', 'admin', '2025-02-14 22:36:21', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2000, '审批中心', 0, 100, '/approval_center', NULL, NULL, 1, 0, 'M', '0', '0', '', '#', 'admin', '2025-02-14 22:38:45', 'admin', '2025-02-18 08:31:02', '');
-INSERT INTO `sys_menu` VALUES (2001, '设备管理', 0, 200, '/device_manage', NULL, NULL, 1, 0, 'M', '0', '0', '', '#', 'admin', '2025-02-14 22:39:05', 'admin', '2025-02-18 08:31:18', '');
-INSERT INTO `sys_menu` VALUES (2002, '设备监控', 0, 300, '/device_monitor', NULL, NULL, 1, 0, 'M', '0', '0', '', '#', 'admin', '2025-02-14 22:41:11', 'admin', '2025-02-18 08:31:27', '');
-INSERT INTO `sys_menu` VALUES (2003, '售后服务', 0, 500, '/after_sale', NULL, NULL, 1, 0, 'M', '0', '0', '', '#', 'admin', '2025-02-14 22:42:25', 'admin', '2025-02-18 08:31:52', '');
+INSERT INTO `sys_menu` VALUES (2000, '审批中心', 0, 100, '/approval_center', NULL, NULL, 1, 0, 'M', '0', '0', '', 'example', 'admin', '2025-02-14 22:38:45', 'admin', '2025-03-15 18:28:39', '');
+INSERT INTO `sys_menu` VALUES (2001, '设备管理', 0, 200, '/device_manage', NULL, NULL, 1, 0, 'M', '0', '0', '', 'radio', 'admin', '2025-02-14 22:39:05', 'admin', '2025-03-15 18:29:58', '');
+INSERT INTO `sys_menu` VALUES (2002, '设备监控', 0, 300, '/device_monitor', NULL, NULL, 1, 0, 'M', '0', '0', '', 'chart', 'admin', '2025-02-14 22:41:11', 'admin', '2025-03-15 18:30:09', '');
+INSERT INTO `sys_menu` VALUES (2003, '售后服务', 0, 500, '/after_sale', NULL, NULL, 1, 0, 'M', '0', '0', '', 'theme', 'admin', '2025-02-14 22:42:25', 'admin', '2025-03-15 18:31:34', '');
 INSERT INTO `sys_menu` VALUES (2004, '统计报表', 0, 600, '/statistic_report', NULL, NULL, 1, 0, 'M', '0', '0', '', '#', 'admin', '2025-02-14 22:44:21', 'admin', '2025-02-18 08:32:06', '');
 INSERT INTO `sys_menu` VALUES (2005, '基础数据', 0, 700, '/basic', NULL, NULL, 1, 0, 'M', '0', '0', '', '#', 'admin', '2025-02-14 23:19:15', 'admin', '2025-02-18 08:32:16', '');
-INSERT INTO `sys_menu` VALUES (2006, '代理商', 2005, 1, 'agent', 'business/agent/index', NULL, 1, 0, 'C', '0', '0', 'business:agent:list', '#', 'admin', '2025-02-14 23:22:02', '', NULL, '代理商菜单');
+INSERT INTO `sys_menu` VALUES (2006, '渠道伙伴', 2005, 1, 'agent', 'business/agent/index', NULL, 1, 0, 'C', '0', '0', 'business:agent:list', '#', 'admin', '2025-02-14 23:22:02', 'admin', '2025-04-01 12:02:03', '代理商菜单');
 INSERT INTO `sys_menu` VALUES (2007, '代理商查询', 2006, 1, '#', '', NULL, 1, 0, 'F', '0', '0', 'business:agent:query', '#', 'admin', '2025-02-14 23:22:02', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2008, '代理商新增', 2006, 2, '#', '', NULL, 1, 0, 'F', '0', '0', 'business:agent:add', '#', 'admin', '2025-02-14 23:22:02', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2009, '代理商修改', 2006, 3, '#', '', NULL, 1, 0, 'F', '0', '0', 'business:agent:edit', '#', 'admin', '2025-02-14 23:22:02', '', NULL, '');
@@ -1915,7 +2902,7 @@ INSERT INTO `sys_menu` VALUES (2038, '销售人员新增', 2036, 2, '#', '', NUL
 INSERT INTO `sys_menu` VALUES (2039, '销售人员修改', 2036, 3, '#', '', NULL, 1, 0, 'F', '0', '0', 'business:sales:edit', '#', 'admin', '2025-02-14 23:41:04', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2040, '销售人员删除', 2036, 4, '#', '', NULL, 1, 0, 'F', '0', '0', 'business:sales:remove', '#', 'admin', '2025-02-14 23:41:04', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2041, '销售人员导出', 2036, 5, '#', '', NULL, 1, 0, 'F', '0', '0', 'business:sales:export', '#', 'admin', '2025-02-14 23:41:04', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2042, '知识库', 0, 800, 'knowledge', 'business/knowledge/index', NULL, 1, 0, 'C', '0', '0', 'business:knowledge:list', '#', 'admin', '2025-02-18 05:08:44', 'admin', '2025-02-18 08:32:23', '知识库菜单');
+INSERT INTO `sys_menu` VALUES (2042, '知识库', 0, 800, 'knowledge', 'business/knowledge/index', NULL, 1, 0, 'C', '0', '0', 'business:knowledge:list', '#', 'admin', '2025-02-18 05:08:44', 'admin', '2025-03-31 20:36:12', '知识库菜单');
 INSERT INTO `sys_menu` VALUES (2043, '知识库查询', 2042, 1, '#', '', NULL, 1, 0, 'F', '0', '0', 'business:knowledge:query', '#', 'admin', '2025-02-18 05:08:44', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2044, '知识库新增', 2042, 2, '#', '', NULL, 1, 0, 'F', '0', '0', 'business:knowledge:add', '#', 'admin', '2025-02-18 05:08:44', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2045, '知识库修改', 2042, 3, '#', '', NULL, 1, 0, 'F', '0', '0', 'business:knowledge:edit', '#', 'admin', '2025-02-18 05:08:44', '', NULL, '');
@@ -1939,7 +2926,7 @@ INSERT INTO `sys_menu` VALUES (2062, '回访巡检保养新增', 2060, 2, '#', '
 INSERT INTO `sys_menu` VALUES (2063, '回访巡检保养修改', 2060, 3, '#', '', NULL, 1, 0, 'F', '0', '0', 'business:revisit:edit', '#', 'admin', '2025-02-18 05:51:44', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2064, '回访巡检保养删除', 2060, 4, '#', '', NULL, 1, 0, 'F', '0', '0', 'business:revisit:remove', '#', 'admin', '2025-02-18 05:51:44', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2065, '回访巡检保养导出', 2060, 5, '#', '', NULL, 1, 0, 'F', '0', '0', 'business:revisit:export', '#', 'admin', '2025-02-18 05:51:44', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2066, '项目监控', 0, 400, '/project_monitor', NULL, NULL, 1, 0, 'M', '0', '0', '', '#', 'admin', '2025-02-18 08:30:28', 'admin', '2025-02-18 08:31:39', '');
+INSERT INTO `sys_menu` VALUES (2066, '项目监控', 0, 400, '/project_monitor', NULL, NULL, 1, 0, 'M', '0', '0', '', 'star', 'admin', '2025-02-18 08:30:28', 'admin', '2025-03-15 18:31:23', '');
 INSERT INTO `sys_menu` VALUES (2067, '生产管理', 2066, 1, 'product_monitor', 'business/product_monitor/index', NULL, 1, 0, 'C', '0', '0', 'business:product_monitor:list', '#', 'admin', '2025-02-18 08:33:29', '', NULL, '生产管理菜单');
 INSERT INTO `sys_menu` VALUES (2068, '生产管理查询', 2067, 1, '#', '', NULL, 1, 0, 'F', '0', '0', 'business:product_monitor:query', '#', 'admin', '2025-02-18 08:33:29', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2069, '生产管理新增', 2067, 2, '#', '', NULL, 1, 0, 'F', '0', '0', 'business:product_monitor:add', '#', 'admin', '2025-02-18 08:33:29', '', NULL, '');
@@ -2057,7 +3044,7 @@ CREATE TABLE `sys_oper_log`  (
   INDEX `idx_sys_oper_log_bt`(`business_type`) USING BTREE,
   INDEX `idx_sys_oper_log_s`(`status`) USING BTREE,
   INDEX `idx_sys_oper_log_ot`(`oper_time`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 292 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '操作日志记录' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 459 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '操作日志记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_oper_log
@@ -2254,6 +3241,173 @@ INSERT INTO `sys_oper_log` VALUES (288, '代码生成', 8, 'com.ruoyi.generator.
 INSERT INTO `sys_oper_log` VALUES (289, '代码生成', 6, 'com.ruoyi.generator.controller.GenController.importTableSave()', 'POST', 1, 'admin', '研发部门', '/tool/gen/importTable', '127.0.0.1', '内网IP', '{\"tables\":\"bs_statistic_air_compress\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-02-19 08:12:27', 1004);
 INSERT INTO `sys_oper_log` VALUES (290, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门', '/tool/gen', '127.0.0.1', '内网IP', '{\"businessName\":\"statistic_air_compress\",\"className\":\"BsStatisticAirCompress\",\"columns\":[{\"capJavaField\":\"Id\",\"columnComment\":\"编号\",\"columnId\":493,\"columnName\":\"id\",\"columnType\":\"bigint(20)\",\"createBy\":\"admin\",\"createTime\":\"2025-02-19 08:12:26\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":true,\"insert\":true,\"isIncrement\":\"1\",\"isInsert\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"id\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":30,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"StatisticDate\",\"columnComment\":\"统计日期\",\"columnId\":494,\"columnName\":\"statistic_date\",\"columnType\":\"datetime\",\"createBy\":\"admin\",\"createTime\":\"2025-02-19 08:12:26\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"datetime\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"1\",\"javaField\":\"statisticDate\",\"javaType\":\"Date\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"BETWEEN\",\"required\":true,\"sort\":2,\"superColumn\":false,\"tableId\":30,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"AgentId\",\"columnComment\":\"代理商编号\",\"columnId\":495,\"columnName\":\"agent_id\",\"columnType\":\"bigint(20)\",\"createBy\":\"admin\",\"createTime\":\"2025-02-19 08:12:26\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"0\",\"isRequired\":\"1\",\"javaField\":\"agentId\",\"javaType\":\"Long\",\"list\":true,\"params\":{},\"pk\":false,\"query\":false,\"queryType\":\"EQ\",\"required\":true,\"sort\":3,\"superColumn\":false,\"tableId\":30,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"AgentName\",\"columnComment\":\"代理商名称\",\"columnId\":496,\"columnName\":\"agent_name\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-02-19 08:12:26\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-02-19 08:13:12', 1081);
 INSERT INTO `sys_oper_log` VALUES (291, '代码生成', 8, 'com.ruoyi.generator.controller.GenController.batchGenCode()', 'GET', 1, 'admin', '研发部门', '/tool/gen/batchGenCode', '127.0.0.1', '内网IP', '{\"tables\":\"bs_statistic_air_compress\"}', NULL, 0, NULL, '2025-02-19 08:13:22', 163);
+INSERT INTO `sys_oper_log` VALUES (292, '反馈评价管理', 5, 'com.ruoyi.business.after.controller.BsFeedbackController.export()', 'POST', 1, 'admin', '研发部门', '/business/feedback/export', '119.123.135.231', 'XX XX', '{\"pageSize\":\"10\",\"pageNum\":\"1\"}', NULL, 0, NULL, '2025-02-26 15:41:15', 1182);
+INSERT INTO `sys_oper_log` VALUES (293, '网关管理', 1, 'com.ruoyi.business.device.controller.BsGatewayController.add()', 'POST', 1, 'admin', '研发部门', '/business/gateway', '127.0.0.1', '内网IP', '{\"agentId\":1,\"agentName\":\"贝腾直销\",\"areaData\":\" 广东省 / 深圳市 / 宝安区\",\"bsGatewayDeviceList\":[{\"code\":\"202110126666-1\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 15:15:44\",\"gatewayId\":201,\"hardwareId\":1,\"hardwareName\":\"贝腾一体机-压差（56）\",\"isTest\":\"0\",\"modelId\":1,\"modelName\":\"ZYLG170-A\",\"name\":\"朝宇冷干过滤机\",\"params\":{},\"subnetCoed\":\"1\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-10 15:15:44\"}],\"cardExpireDate\":\"2025-03-27\",\"cardNumber\":1,\"cardOpenDate\":\"2025-03-02\",\"cardStatus\":\"2\",\"ccid\":\"89860405191841712625\",\"code\":\"861551053298246\",\"combo\":\"300\",\"community\":\"1\",\"coordinate\":\"0.000000,0.000000\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 15:15:44\",\"customerId\":1,\"customerName\":\"深圳市贝腾科技有限公司1\",\"description\":\" \",\"detailAddress\":\"广东省深圳市宝安区西乡街道臣田三路\",\"endCommunity\":\"1\",\"gatewayImg\":\"/profile/upload/2025/03/10/你脑子呢？！！！_20250310151257A002.png\",\"id\":201,\"isTest\":\"0\",\"name\":\"空压站朝宇冷干过滤机\",\"params\":{},\"projectId\":1,\"projectName\":\" \",\"readInterval\":60,\"street\":\"西乡街道\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-10 15:15:44\",\"usedTraffic\":\"2.18\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 15:15:43', 215);
+INSERT INTO `sys_oper_log` VALUES (294, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_sales', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:29:52', 413);
+INSERT INTO `sys_oper_log` VALUES (295, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_engineer_repair', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:29:55', 376);
+INSERT INTO `sys_oper_log` VALUES (296, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_engineer_after_sale', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:29:57', 397);
+INSERT INTO `sys_oper_log` VALUES (297, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_end_customer', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:29:59', 781);
+INSERT INTO `sys_oper_log` VALUES (298, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_employee', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:01', 359);
+INSERT INTO `sys_oper_log` VALUES (299, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_agent', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:03', 568);
+INSERT INTO `sys_oper_log` VALUES (300, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_agent', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:09', 570);
+INSERT INTO `sys_oper_log` VALUES (301, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_knowledge', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:11', 374);
+INSERT INTO `sys_oper_log` VALUES (302, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_approval_step', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:13', 438);
+INSERT INTO `sys_oper_log` VALUES (303, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_approval', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:16', 314);
+INSERT INTO `sys_oper_log` VALUES (304, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_approval_order', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:18', 611);
+INSERT INTO `sys_oper_log` VALUES (305, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_approval_order_process', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:26', 491);
+INSERT INTO `sys_oper_log` VALUES (306, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_approval_order_process', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:30', 500);
+INSERT INTO `sys_oper_log` VALUES (307, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_revisit_bill', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:32', 493);
+INSERT INTO `sys_oper_log` VALUES (308, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_product_monitor', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:34', 487);
+INSERT INTO `sys_oper_log` VALUES (309, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_product_monitor', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:39', 478);
+INSERT INTO `sys_oper_log` VALUES (310, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_product', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:41', 503);
+INSERT INTO `sys_oper_log` VALUES (311, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_product_model', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:44', 390);
+INSERT INTO `sys_oper_log` VALUES (312, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_product_fit', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:47', 361);
+INSERT INTO `sys_oper_log` VALUES (313, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_product_alarm', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:50', 416);
+INSERT INTO `sys_oper_log` VALUES (314, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_product_property', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:52', 791);
+INSERT INTO `sys_oper_log` VALUES (315, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_hardware_property', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:54', 558);
+INSERT INTO `sys_oper_log` VALUES (316, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_hardware', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:30:56', 642);
+INSERT INTO `sys_oper_log` VALUES (317, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_gateway', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:31:00', 996);
+INSERT INTO `sys_oper_log` VALUES (318, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_gateway_device', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:31:02', 501);
+INSERT INTO `sys_oper_log` VALUES (319, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_device', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:31:06', 1683);
+INSERT INTO `sys_oper_log` VALUES (320, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_fault_bill', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:31:08', 753);
+INSERT INTO `sys_oper_log` VALUES (321, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_feedback', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:31:11', 358);
+INSERT INTO `sys_oper_log` VALUES (322, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_sequence_apply', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:31:13', 500);
+INSERT INTO `sys_oper_log` VALUES (323, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_statistic_sales_trend', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:31:17', 725);
+INSERT INTO `sys_oper_log` VALUES (324, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_statistic_air_compress', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:31:20', 956);
+INSERT INTO `sys_oper_log` VALUES (325, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_statistic_device_status', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:31:23', 781);
+INSERT INTO `sys_oper_log` VALUES (326, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_statistic_air_compress', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-10 16:31:25', 954);
+INSERT INTO `sys_oper_log` VALUES (327, '代码生成', 8, 'com.ruoyi.generator.controller.GenController.batchGenCode()', 'GET', 1, 'admin', '研发部门', '/tool/gen/batchGenCode', '127.0.0.1', '内网IP', '{\"tables\":\"bs_statistic_air_compress,bs_statistic_device_status,bs_statistic_sales_trend,bs_sequence_apply,bs_feedback,bs_fault_bill,bs_device,bs_gateway_device,bs_gateway,bs_hardware,bs_hardware_property,bs_product_property,bs_product_alarm,bs_product_fit,bs_product_model,bs_product,bs_product_monitor,bs_revisit_bill,bs_approval_order_process,bs_approval_order,bs_approval,bs_approval_step,bs_knowledge,bs_agent,bs_employee,bs_end_customer,bs_engineer_after_sale,bs_engineer_repair,bs_sales\"}', NULL, 0, NULL, '2025-03-10 16:31:29', 2064);
+INSERT INTO `sys_oper_log` VALUES (328, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_gateway', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-11 09:02:53', 975);
+INSERT INTO `sys_oper_log` VALUES (329, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门', '/tool/gen', '127.0.0.1', '内网IP', '{\"businessName\":\"gateway\",\"className\":\"BsGateway\",\"columns\":[{\"capJavaField\":\"Id\",\"columnComment\":\"编号\",\"columnId\":293,\"columnName\":\"id\",\"columnType\":\"bigint(20)\",\"createBy\":\"admin\",\"createTime\":\"2025-02-18 09:51:34\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":true,\"insert\":true,\"isIncrement\":\"1\",\"isInsert\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"id\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":22,\"updateBy\":\"\",\"updateTime\":\"2025-03-11 09:02:52\",\"usableColumn\":false},{\"capJavaField\":\"Code\",\"columnComment\":\"网关编号\",\"columnId\":294,\"columnName\":\"code\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-02-18 09:51:34\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"1\",\"javaField\":\"code\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"LIKE\",\"required\":true,\"sort\":2,\"superColumn\":false,\"tableId\":22,\"updateBy\":\"\",\"updateTime\":\"2025-03-11 09:02:52\",\"usableColumn\":false},{\"capJavaField\":\"Name\",\"columnComment\":\"网关名称\",\"columnId\":295,\"columnName\":\"name\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-02-18 09:51:34\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"1\",\"javaField\":\"name\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"LIKE\",\"required\":true,\"sort\":3,\"superColumn\":false,\"tableId\":22,\"updateBy\":\"\",\"updateTime\":\"2025-03-11 09:02:52\",\"usableColumn\":false},{\"capJavaField\":\"CustomerId\",\"columnComment\":\"客户编号\",\"columnId\":296,\"columnName\":\"customer_id\",\"columnType\":\"bigint(20)\",\"createBy\":\"admin\",\"createTime\":\"2025-02-18 09:51:34\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-11 09:05:26', 917);
+INSERT INTO `sys_oper_log` VALUES (330, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_gateway', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-11 09:16:05', 1166);
+INSERT INTO `sys_oper_log` VALUES (331, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_gateway', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-11 09:18:08', 1133);
+INSERT INTO `sys_oper_log` VALUES (332, '网关管理', 1, 'com.ruoyi.business.device.controller.BsGatewayController.add()', 'POST', 1, 'admin', '研发部门', '/business/gateway', '127.0.0.1', '内网IP', '{\"agentName\":\"贝腾直销\",\"areaData\":\"广东省 / 深圳市 / 宝安区\",\"bsGatewayDeviceList\":[{\"code\":\"DB202303290001\",\"createBy\":\"admin\",\"createTime\":\"2025-03-11 09:22:55\",\"gatewayId\":202,\"hardwareName\":\"智能电表-浙江鼎硕\",\"isTest\":\"\",\"modelName\":\"DTS4921\",\"name\":\"智能电表（工程）\",\"params\":{},\"subnetCoed\":\"\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-11 09:22:55\"}],\"cardExpireDate\":\"2025-03-27\",\"cardOpenDate\":\"2025-03-11\",\"cardStatus\":\"0\",\"ccid\":\"\\u0001+\\u0001\",\"code\":\"E8FDF86DA386\",\"combo\":\"0\",\"createBy\":\"admin\",\"createTime\":\"2025-03-11 09:22:55\",\"customerName\":\"深圳市贝腾科技有限公司\",\"detailAddress\":\"广东省深圳市宝安区西乡街道臣田三路\",\"id\":202,\"name\":\"工程部电表\",\"params\":{},\"readInterval\":60,\"street\":\"西乡街道\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-11 09:22:55\",\"usedTraffic\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-11 09:22:55', 148);
+INSERT INTO `sys_oper_log` VALUES (333, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_gateway', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-11 11:52:20', 1148);
+INSERT INTO `sys_oper_log` VALUES (334, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门', '/tool/gen', '127.0.0.1', '内网IP', '{\"businessName\":\"gateway\",\"className\":\"BsGateway\",\"columns\":[{\"capJavaField\":\"Id\",\"columnComment\":\"编号\",\"columnId\":293,\"columnName\":\"id\",\"columnType\":\"bigint(20)\",\"createBy\":\"admin\",\"createTime\":\"2025-02-18 09:51:34\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":true,\"insert\":true,\"isIncrement\":\"1\",\"isInsert\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"id\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":22,\"updateBy\":\"\",\"updateTime\":\"2025-03-11 11:52:19\",\"usableColumn\":false},{\"capJavaField\":\"Code\",\"columnComment\":\"网关编号\",\"columnId\":294,\"columnName\":\"code\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-02-18 09:51:34\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"code\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"LIKE\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":22,\"updateBy\":\"\",\"updateTime\":\"2025-03-11 11:52:19\",\"usableColumn\":false},{\"capJavaField\":\"Name\",\"columnComment\":\"网关名称\",\"columnId\":295,\"columnName\":\"name\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-02-18 09:51:34\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"name\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"LIKE\",\"required\":false,\"sort\":3,\"superColumn\":false,\"tableId\":22,\"updateBy\":\"\",\"updateTime\":\"2025-03-11 11:52:19\",\"usableColumn\":false},{\"capJavaField\":\"CustomerId\",\"columnComment\":\"客户编号\",\"columnId\":296,\"columnName\":\"customer_id\",\"columnType\":\"bigint(20)\",\"createBy\":\"admin\",\"createTime\":\"2025-02-18 09:51:34\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\"', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-11 11:52:45', 1054);
+INSERT INTO `sys_oper_log` VALUES (335, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_gateway_device', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-11 12:21:39', 620);
+INSERT INTO `sys_oper_log` VALUES (336, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_gateway_device', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-11 12:36:00', 604);
+INSERT INTO `sys_oper_log` VALUES (337, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_gateway', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-11 12:36:10', 992);
+INSERT INTO `sys_oper_log` VALUES (338, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门', '/tool/gen', '127.0.0.1', '内网IP', '{\"businessName\":\"gateway\",\"className\":\"BsGateway\",\"columns\":[{\"capJavaField\":\"Id\",\"columnComment\":\"编号\",\"columnId\":293,\"columnName\":\"id\",\"columnType\":\"bigint(20)\",\"createBy\":\"admin\",\"createTime\":\"2025-02-18 09:51:34\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":true,\"insert\":true,\"isIncrement\":\"1\",\"isInsert\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"id\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":22,\"updateBy\":\"\",\"updateTime\":\"2025-03-11 12:36:09\",\"usableColumn\":false},{\"capJavaField\":\"Code\",\"columnComment\":\"网关编号\",\"columnId\":294,\"columnName\":\"code\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-02-18 09:51:34\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"code\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"LIKE\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":22,\"updateBy\":\"\",\"updateTime\":\"2025-03-11 12:36:09\",\"usableColumn\":false},{\"capJavaField\":\"Name\",\"columnComment\":\"网关名称\",\"columnId\":295,\"columnName\":\"name\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-02-18 09:51:34\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"name\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"LIKE\",\"required\":false,\"sort\":3,\"superColumn\":false,\"tableId\":22,\"updateBy\":\"\",\"updateTime\":\"2025-03-11 12:36:09\",\"usableColumn\":false},{\"capJavaField\":\"CustomerId\",\"columnComment\":\"客户编号\",\"columnId\":296,\"columnName\":\"customer_id\",\"columnType\":\"bigint(20)\",\"createBy\":\"admin\",\"createTime\":\"2025-02-18 09:51:34\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\"', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-11 12:36:22', 1026);
+INSERT INTO `sys_oper_log` VALUES (339, '网关管理', 2, 'com.ruoyi.business.device.controller.BsGatewayController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/gateway', '127.0.0.1', '内网IP', '{\"agentName\":\"贝腾直销\",\"areaData\":\"广东省 / 深圳市 / 宝安区\",\"bsGatewayDeviceList\":[{\"cmdCode\":\"01\",\"code\":\"DB202303290001\",\"createBy\":\"admin\",\"createTime\":\"2025-03-11 09:22:56\",\"gatewayId\":202,\"hardwareName\":\"智能电表-浙江鼎硕\",\"id\":202,\"isTest\":\"\",\"modelName\":\"DTS4921\",\"name\":\"智能电表（工程）\",\"params\":{},\"subnetCoed\":\"\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-11 12:41:34\"}],\"cardExpireDate\":\"2025-03-27\",\"cardOpenDate\":\"2025-03-11\",\"cardStatus\":\"0\",\"ccid\":\"\\u0001+\\u0001\",\"code\":\"E8FDF86DA386\",\"combo\":\"0\",\"createBy\":\"admin\",\"createTime\":\"2025-03-11 09:22:56\",\"customerName\":\"深圳市贝腾科技有限公司\",\"delFlag\":\"0\",\"detailAddress\":\"广东省深圳市宝安区西乡街道臣田三路\",\"gatewayStatus\":\"正常\",\"id\":202,\"isTest\":\"0\",\"name\":\"工程部电表\",\"params\":{},\"readInterval\":60,\"street\":\"西乡街道\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-11 12:41:34\",\"usedTraffic\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-11 12:41:34', 183);
+INSERT INTO `sys_oper_log` VALUES (340, '网关管理', 2, 'com.ruoyi.business.device.controller.BsGatewayController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/gateway', '127.0.0.1', '内网IP', '{\"agentId\":1,\"agentName\":\"贝腾直销\",\"areaData\":\" 广东省 / 深圳市 / 宝安区\",\"bsGatewayDeviceList\":[{\"cmdCode\":\"01\",\"code\":\"202110126666-1\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 15:15:44\",\"gatewayId\":201,\"hardwareId\":1,\"hardwareName\":\"贝腾一体机-压差（56）\",\"id\":201,\"isTest\":\"0\",\"modelId\":1,\"modelName\":\"ZYLG170-A\",\"name\":\"朝宇冷干过滤机\",\"params\":{},\"subnetCoed\":\"1\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-11 12:41:41\"}],\"cardExpireDate\":\"2025-03-27\",\"cardNumber\":1,\"cardOpenDate\":\"2025-03-02\",\"cardStatus\":\"2\",\"ccid\":\"89860405191841712625\",\"code\":\"861551053298246\",\"combo\":\"300\",\"community\":\"1\",\"coordinate\":\"114.522834,22.751518\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 15:15:44\",\"customerId\":1,\"customerName\":\"深圳市贝腾科技有限公司1\",\"delFlag\":\"0\",\"description\":\" \",\"detailAddress\":\"广东省深圳市宝安区西乡街道臣田三路\",\"endCommunity\":\"1\",\"gatewayImg\":\"/profile/upload/2025/03/10/你脑子呢？！！！_20250310151257A002.png\",\"gatewayStatus\":\"正常\",\"id\":201,\"isTest\":\"0\",\"name\":\"空压站朝宇冷干过滤机\",\"params\":{},\"projectId\":1,\"projectName\":\" \",\"readInterval\":60,\"signStrength\":\"26\",\"street\":\"西乡街道\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-11 12:41:41\",\"usedTraffic\":\"2.18\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-11 12:41:41', 157);
+INSERT INTO `sys_oper_log` VALUES (341, '网关管理', 2, 'com.ruoyi.business.device.controller.BsGatewayController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/gateway', '127.0.0.1', '内网IP', '{\"agentId\":-1,\"agentName\":\"贝腾直销\",\"areaData\":\"   \",\"bsGatewayDeviceList\":[{\"cmdCode\":\"01\",\"code\":\"1\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 14:56:21\",\"gatewayId\":200,\"hardwareId\":1,\"hardwareName\":\"BTLDCGQ-60\",\"id\":200,\"isTest\":\"0\",\"modelId\":1,\"modelName\":\"BTLDCGQ-60\",\"name\":\"贝腾露点传感器A\",\"params\":{},\"subnetCoed\":\"  \",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-11 12:41:48\"}],\"cardExpireDate\":\"2024-12-31\",\"cardNumber\":1,\"cardOpenDate\":\"2024-01-01\",\"cardStatus\":\"2\",\"ccid\":\"898604401918C1026029\",\"code\":\"861551054268271\",\"combo\":\"300\",\"community\":\"   \",\"coordinate\":\"113.869674,22.597311\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 14:56:21\",\"customerId\":-1,\"customerName\":\"深圳市贝腾科技有限公司\",\"delFlag\":\"0\",\"description\":\"     \",\"detailAddress\":\"   \",\"endCommunity\":\"   \",\"gatewayImg\":\"/profile/upload/2025/03/10/你脑子呢？！！！_20250310145146A001.png\",\"gatewayStatus\":\"正常\",\"id\":200,\"isTest\":\"0\",\"name\":\"测试网关\",\"params\":{},\"projectId\":11,\"projectName\":\"2222\",\"readInterval\":60,\"signStrength\":\"31\",\"street\":\"   \",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-11 12:41:48\",\"usedTraffic\":\"2.15\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-11 12:41:47', 148);
+INSERT INTO `sys_oper_log` VALUES (342, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.editSave()', 'PUT', 1, 'admin', '研发部门', '/tool/gen', '127.0.0.1', '内网IP', '{\"businessName\":\"device_data\",\"className\":\"BsDeviceData\",\"columns\":[{\"capJavaField\":\"Id\",\"columnComment\":\"编号\",\"columnId\":527,\"columnName\":\"id\",\"columnType\":\"bigint(20)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-12 08:41:36\",\"dictType\":\"\",\"edit\":false,\"htmlType\":\"input\",\"increment\":true,\"insert\":true,\"isIncrement\":\"1\",\"isInsert\":\"1\",\"isPk\":\"1\",\"isRequired\":\"0\",\"javaField\":\"id\",\"javaType\":\"Long\",\"list\":false,\"params\":{},\"pk\":true,\"query\":false,\"queryType\":\"EQ\",\"required\":false,\"sort\":1,\"superColumn\":false,\"tableId\":31,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"GatewayId\",\"columnComment\":\"网关编号\",\"columnId\":528,\"columnName\":\"gateway_id\",\"columnType\":\"bigint(20)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-12 08:41:36\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"gatewayId\",\"javaType\":\"Long\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":2,\"superColumn\":false,\"tableId\":31,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"GatewayCode\",\"columnComment\":\"网关编码\",\"columnId\":529,\"columnName\":\"gateway_code\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-12 08:41:36\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQuery\":\"1\",\"isRequired\":\"0\",\"javaField\":\"gatewayCode\",\"javaType\":\"String\",\"list\":true,\"params\":{},\"pk\":false,\"query\":true,\"queryType\":\"EQ\",\"required\":false,\"sort\":3,\"superColumn\":false,\"tableId\":31,\"updateBy\":\"\",\"usableColumn\":false},{\"capJavaField\":\"GatewayName\",\"columnComment\":\"网关名称\",\"columnId\":530,\"columnName\":\"gateway_name\",\"columnType\":\"varchar(64)\",\"createBy\":\"admin\",\"createTime\":\"2025-03-12 08:41:36\",\"dictType\":\"\",\"edit\":true,\"htmlType\":\"input\",\"increment\":false,\"insert\":true,\"isEdit\":\"1\",\"isIncrement\":\"0\",\"isInsert\":\"1\",\"isList\":\"1\",\"isPk\":\"0\",\"isQue', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-12 08:41:54', 655);
+INSERT INTO `sys_oper_log` VALUES (343, '代码生成', 6, 'com.ruoyi.generator.controller.GenController.importTableSave()', 'POST', 1, 'admin', '研发部门', '/tool/gen/importTable', '127.0.0.1', '内网IP', '{\"tables\":\"bs_device_data\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-12 08:41:56', 742);
+INSERT INTO `sys_oper_log` VALUES (344, '代码生成', 8, 'com.ruoyi.generator.controller.GenController.batchGenCode()', 'GET', 1, 'admin', '研发部门', '/tool/gen/batchGenCode', '127.0.0.1', '内网IP', '{\"tables\":\"bs_device_data\"}', NULL, 0, NULL, '2025-03-12 08:41:57', 153);
+INSERT INTO `sys_oper_log` VALUES (345, '代码生成', 2, 'com.ruoyi.generator.controller.GenController.synchDb()', 'GET', 1, 'admin', '研发部门', '/tool/gen/synchDb/bs_device_data', '127.0.0.1', '内网IP', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-12 08:48:52', 685);
+INSERT INTO `sys_oper_log` VALUES (346, '菜单管理', 2, 'com.ruoyi.web.controller.system.SysMenuController.edit()', 'PUT', 1, 'admin', '研发部门', '/system/menu', '14.154.100.249', 'XX XX', '{\"children\":[],\"createTime\":\"2025-02-14 22:38:45\",\"icon\":\"example\",\"isCache\":\"0\",\"isFrame\":\"1\",\"menuId\":2000,\"menuName\":\"审批中心\",\"menuType\":\"M\",\"orderNum\":100,\"params\":{},\"parentId\":0,\"path\":\"/approval_center\",\"perms\":\"\",\"status\":\"0\",\"updateBy\":\"admin\",\"visible\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-15 18:28:39', 45);
+INSERT INTO `sys_oper_log` VALUES (347, '菜单管理', 2, 'com.ruoyi.web.controller.system.SysMenuController.edit()', 'PUT', 1, 'admin', '研发部门', '/system/menu', '14.154.100.249', 'XX XX', '{\"children\":[],\"createTime\":\"2025-02-14 22:39:05\",\"icon\":\"radio\",\"isCache\":\"0\",\"isFrame\":\"1\",\"menuId\":2001,\"menuName\":\"设备管理\",\"menuType\":\"M\",\"orderNum\":200,\"params\":{},\"parentId\":0,\"path\":\"/device_manage\",\"perms\":\"\",\"status\":\"0\",\"updateBy\":\"admin\",\"visible\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-15 18:29:58', 23);
+INSERT INTO `sys_oper_log` VALUES (348, '菜单管理', 2, 'com.ruoyi.web.controller.system.SysMenuController.edit()', 'PUT', 1, 'admin', '研发部门', '/system/menu', '14.154.100.249', 'XX XX', '{\"children\":[],\"createTime\":\"2025-02-14 22:41:11\",\"icon\":\"chart\",\"isCache\":\"0\",\"isFrame\":\"1\",\"menuId\":2002,\"menuName\":\"设备监控\",\"menuType\":\"M\",\"orderNum\":300,\"params\":{},\"parentId\":0,\"path\":\"/device_monitor\",\"perms\":\"\",\"status\":\"0\",\"updateBy\":\"admin\",\"visible\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-15 18:30:09', 10);
+INSERT INTO `sys_oper_log` VALUES (349, '菜单管理', 2, 'com.ruoyi.web.controller.system.SysMenuController.edit()', 'PUT', 1, 'admin', '研发部门', '/system/menu', '14.154.100.249', 'XX XX', '{\"children\":[],\"createTime\":\"2025-02-18 08:30:28\",\"icon\":\"online\",\"isCache\":\"0\",\"isFrame\":\"1\",\"menuId\":2066,\"menuName\":\"项目监控\",\"menuType\":\"M\",\"orderNum\":400,\"params\":{},\"parentId\":0,\"path\":\"/project_monitor\",\"perms\":\"\",\"status\":\"0\",\"updateBy\":\"admin\",\"visible\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-15 18:30:54', 11);
+INSERT INTO `sys_oper_log` VALUES (350, '菜单管理', 2, 'com.ruoyi.web.controller.system.SysMenuController.edit()', 'PUT', 1, 'admin', '研发部门', '/system/menu', '14.154.100.249', 'XX XX', '{\"children\":[],\"createTime\":\"2025-02-18 08:30:28\",\"icon\":\"star\",\"isCache\":\"0\",\"isFrame\":\"1\",\"menuId\":2066,\"menuName\":\"项目监控\",\"menuType\":\"M\",\"orderNum\":400,\"params\":{},\"parentId\":0,\"path\":\"/project_monitor\",\"perms\":\"\",\"status\":\"0\",\"updateBy\":\"admin\",\"visible\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-15 18:31:23', 8);
+INSERT INTO `sys_oper_log` VALUES (351, '菜单管理', 2, 'com.ruoyi.web.controller.system.SysMenuController.edit()', 'PUT', 1, 'admin', '研发部门', '/system/menu', '14.154.100.249', 'XX XX', '{\"children\":[],\"createTime\":\"2025-02-14 22:42:25\",\"icon\":\"theme\",\"isCache\":\"0\",\"isFrame\":\"1\",\"menuId\":2003,\"menuName\":\"售后服务\",\"menuType\":\"M\",\"orderNum\":500,\"params\":{},\"parentId\":0,\"path\":\"/after_sale\",\"perms\":\"\",\"status\":\"0\",\"updateBy\":\"admin\",\"visible\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-15 18:31:34', 8);
+INSERT INTO `sys_oper_log` VALUES (352, '产品', 1, 'com.ruoyi.business.device.controller.BsProductController.add()', 'POST', 1, 'admin', '研发部门', '/business/product', '14.153.2.62', 'XX XX', '{\"code\":\"test1\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 20:27:25\",\"description\":\"做22\",\"flag\":\"空压机\",\"id\":200,\"name\":\"test\",\"params\":{},\"updateBy\":\"admin\",\"updateTime\":\"2025-03-20 20:27:25\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-20 20:27:25', 26);
+INSERT INTO `sys_oper_log` VALUES (353, '产品', 1, 'com.ruoyi.business.device.controller.BsProductController.add()', 'POST', 1, 'admin', '研发部门', '/business/product', '14.153.2.62', 'XX XX', '{\"createBy\":\"admin\",\"createTime\":\"2025-03-20 20:56:20\",\"id\":201,\"params\":{},\"properties\":[{\"code\":\"sd\",\"id\":200,\"params\":{},\"productId\":201},{\"code\":\"dd\",\"id\":201,\"params\":{},\"productId\":201}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-20 20:56:20\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-20 20:56:20', 36);
+INSERT INTO `sys_oper_log` VALUES (354, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '14.153.2.62', 'XX XX', '{\"alarms\":[],\"code\":\"d d d\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 20:56:21\",\"delFlag\":\"0\",\"description\":\"d2\",\"fits\":[],\"flag\":\"空压机\",\"id\":201,\"models\":[],\"name\":\"112\",\"params\":{},\"properties\":[{\"code\":\"sd\",\"createBy\":\"\",\"createTime\":\"2025-03-20 20:56:20\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":200,\"isAccumulate\":\"false\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"false\",\"params\":{},\"productId\":201,\"updateBy\":\"\",\"updateTime\":\"2025-03-20 20:56:20\"},{\"code\":\"dd\",\"createBy\":\"\",\"createTime\":\"2025-03-20 20:56:20\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":201,\"isAccumulate\":\"false\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"false\",\"params\":{},\"productId\":201,\"updateBy\":\"\",\"updateTime\":\"2025-03-20 20:56:20\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-20 21:03:56\"}', NULL, 1, '\n### Error updating database.  Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 201\' at line 1\n### The error may exist in URL [jar:file:/www/wwwroot/workspace/beta-saas/ruoyi-admin.jar!/BOOT-INF/classes!/mapper/business/BsProductPropertyMapper.xml]\n### The error may involve defaultParameterMap\n### The error occurred while setting parameters\n### SQL: deletefrom bs_product_property where product_id = ?\n### Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 201\' at line 1\n; bad SQL grammar []; nested exception is java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 201\' at line 1', '2025-03-20 21:03:56', 158);
+INSERT INTO `sys_oper_log` VALUES (355, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '14.153.2.62', 'XX XX', '{\"alarms\":[],\"code\":\"test1\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 20:27:26\",\"delFlag\":\"0\",\"description\":\"做22\",\"fits\":[],\"flag\":\"空压机\",\"id\":200,\"models\":[],\"name\":\"test\",\"params\":{},\"properties\":[],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-20 21:04:03\"}', NULL, 1, '\n### Error updating database.  Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 200\' at line 1\n### The error may exist in URL [jar:file:/www/wwwroot/workspace/beta-saas/ruoyi-admin.jar!/BOOT-INF/classes!/mapper/business/BsProductPropertyMapper.xml]\n### The error may involve defaultParameterMap\n### The error occurred while setting parameters\n### SQL: deletefrom bs_product_property where product_id = ?\n### Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 200\' at line 1\n; bad SQL grammar []; nested exception is java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 200\' at line 1', '2025-03-20 21:04:03', 15);
+INSERT INTO `sys_oper_log` VALUES (356, '产品', 1, 'com.ruoyi.business.device.controller.BsProductController.add()', 'POST', 1, 'admin', '研发部门', '/business/product', '14.153.2.62', 'XX XX', '{\"code\":\"ddd\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 21:04:18\",\"id\":202,\"params\":{},\"properties\":[{\"code\":\"2\",\"isShow\":\"true\",\"params\":{},\"productId\":202},{\"code\":\"23\",\"isShow\":\"true\",\"params\":{}}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-20 21:04:18\"}', NULL, 1, '\n### Error updating database.  Cause: com.mysql.cj.jdbc.exceptions.MysqlDataTruncation: Data truncation: Data too long for column \'is_show\' at row 1\n### The error may exist in URL [jar:file:/www/wwwroot/workspace/beta-saas/ruoyi-admin.jar!/BOOT-INF/classes!/mapper/business/BsProductPropertyMapper.xml]\n### The error may involve com.ruoyi.business.device.mapper.BsProductPropertyMapper.insertBsProductProperty-Inline\n### The error occurred while setting parameters\n### SQL: insert into bs_product_property          ( product_id,             code,                                                                                                                     is_show )           values ( ?,             ?,                                                                                                                     ? )\n### Cause: com.mysql.cj.jdbc.exceptions.MysqlDataTruncation: Data truncation: Data too long for column \'is_show\' at row 1\n; Data truncation: Data too long for column \'is_show\' at row 1; nested exception is com.mysql.cj.jdbc.exceptions.MysqlDataTruncation: Data truncation: Data too long for column \'is_show\' at row 1', '2025-03-20 21:04:18', 9);
+INSERT INTO `sys_oper_log` VALUES (357, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '14.153.2.62', 'XX XX', '{\"alarms\":[],\"createBy\":\"admin\",\"createTime\":\"2025-03-20 20:56:21\",\"delFlag\":\"0\",\"fits\":[],\"id\":201,\"models\":[],\"params\":{},\"properties\":[{\"code\":\"sd\",\"createBy\":\"\",\"createTime\":\"2025-03-20 20:56:20\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":200,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":201,\"updateBy\":\"\",\"updateTime\":\"2025-03-20 20:56:20\"},{\"code\":\"dd\",\"createBy\":\"\",\"createTime\":\"2025-03-20 20:56:20\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":201,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":201,\"updateBy\":\"\",\"updateTime\":\"2025-03-20 20:56:20\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-20 21:05:42\"}', NULL, 1, '\n### Error updating database.  Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 201\' at line 1\n### The error may exist in URL [jar:file:/www/wwwroot/workspace/beta-saas/ruoyi-admin.jar!/BOOT-INF/classes!/mapper/business/BsProductPropertyMapper.xml]\n### The error may involve defaultParameterMap\n### The error occurred while setting parameters\n### SQL: deletefrom bs_product_property where product_id = ?\n### Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 201\' at line 1\n; bad SQL grammar []; nested exception is java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 201\' at line 1', '2025-03-20 21:05:42', 8);
+INSERT INTO `sys_oper_log` VALUES (358, '产品', 1, 'com.ruoyi.business.device.controller.BsProductController.add()', 'POST', 1, 'admin', '研发部门', '/business/product', '14.153.2.62', 'XX XX', '{\"code\":\"222\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 21:05:57\",\"id\":203,\"params\":{},\"properties\":[{\"icon\":\"ss\",\"id\":202,\"isAccumulate\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":203}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-20 21:05:57\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-20 21:05:57', 12);
+INSERT INTO `sys_oper_log` VALUES (359, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '14.153.2.62', 'XX XX', '{\"alarms\":[],\"code\":\"222\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"fits\":[],\"id\":203,\"models\":[],\"params\":{},\"properties\":[{\"createBy\":\"\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"icon\":\"ss\",\"id\":202,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":203,\"updateBy\":\"\",\"updateTime\":\"2025-03-20 21:05:57\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-20 21:05:59\"}', NULL, 1, '\n### Error updating database.  Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1\n### The error may exist in URL [jar:file:/www/wwwroot/workspace/beta-saas/ruoyi-admin.jar!/BOOT-INF/classes!/mapper/business/BsProductPropertyMapper.xml]\n### The error may involve defaultParameterMap\n### The error occurred while setting parameters\n### SQL: deletefrom bs_product_property where product_id = ?\n### Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1\n; bad SQL grammar []; nested exception is java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1', '2025-03-20 21:05:59', 4);
+INSERT INTO `sys_oper_log` VALUES (360, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '14.153.2.62', 'XX XX', '{\"alarms\":[],\"code\":\"222\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"fits\":[],\"id\":203,\"models\":[],\"params\":{},\"properties\":[{\"createBy\":\"\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"icon\":\"ss\",\"id\":202,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":203,\"updateBy\":\"\",\"updateTime\":\"2025-03-20 21:05:57\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-20 21:06:10\"}', NULL, 1, '\n### Error updating database.  Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1\n### The error may exist in URL [jar:file:/www/wwwroot/workspace/beta-saas/ruoyi-admin.jar!/BOOT-INF/classes!/mapper/business/BsProductPropertyMapper.xml]\n### The error may involve defaultParameterMap\n### The error occurred while setting parameters\n### SQL: deletefrom bs_product_property where product_id = ?\n### Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1\n; bad SQL grammar []; nested exception is java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1', '2025-03-20 21:06:10', 10);
+INSERT INTO `sys_oper_log` VALUES (361, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '120.86.33.46', 'XX XX', '{\"alarms\":[],\"code\":\"222\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"fits\":[],\"id\":203,\"models\":[],\"params\":{},\"properties\":[{\"code\":\"wefaf\",\"createBy\":\"\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"gro\":\"11\",\"icon\":\"ss\",\"id\":202,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"max\":11,\"min\":1,\"name\":\"asfas\",\"params\":{},\"productId\":203,\"type\":\"111\",\"unit\":\"rw\",\"updateBy\":\"\",\"updateTime\":\"2025-03-20 21:05:57\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-20 21:29:29\"}', NULL, 1, '\n### Error updating database.  Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1\n### The error may exist in URL [jar:file:/www/wwwroot/workspace/beta-saas/ruoyi-admin.jar!/BOOT-INF/classes!/mapper/business/BsProductPropertyMapper.xml]\n### The error may involve defaultParameterMap\n### The error occurred while setting parameters\n### SQL: deletefrom bs_product_property where product_id = ?\n### Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1\n; bad SQL grammar []; nested exception is java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1', '2025-03-20 21:29:29', 15);
+INSERT INTO `sys_oper_log` VALUES (362, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '120.86.33.46', 'XX XX', '{\"alarms\":[],\"code\":\"222\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"fits\":[],\"id\":203,\"models\":[],\"params\":{},\"properties\":[{\"code\":\"wefaf\",\"createBy\":\"\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"gro\":\"11\",\"icon\":\"ss\",\"id\":202,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"max\":11,\"min\":1,\"name\":\"asfas\",\"params\":{},\"productId\":203,\"type\":\"111\",\"unit\":\"rw\",\"updateBy\":\"\",\"updateTime\":\"2025-03-20 21:05:57\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-20 21:29:43\"}', NULL, 1, '\n### Error updating database.  Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1\n### The error may exist in URL [jar:file:/www/wwwroot/workspace/beta-saas/ruoyi-admin.jar!/BOOT-INF/classes!/mapper/business/BsProductPropertyMapper.xml]\n### The error may involve defaultParameterMap\n### The error occurred while setting parameters\n### SQL: deletefrom bs_product_property where product_id = ?\n### Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1\n; bad SQL grammar []; nested exception is java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1', '2025-03-20 21:29:43', 4);
+INSERT INTO `sys_oper_log` VALUES (363, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '120.86.33.46', 'XX XX', '{\"alarms\":[],\"code\":\"222\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"fits\":[],\"id\":203,\"models\":[],\"params\":{},\"properties\":[{\"code\":\"wefaf\",\"createBy\":\"\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"gro\":\"11\",\"icon\":\"ss\",\"id\":202,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"max\":11,\"min\":1,\"name\":\"asfas\",\"params\":{},\"productId\":203,\"type\":\"111\",\"unit\":\"rw\",\"updateBy\":\"\",\"updateTime\":\"2025-03-20 21:05:57\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-20 21:29:48\"}', NULL, 1, '\n### Error updating database.  Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1\n### The error may exist in URL [jar:file:/www/wwwroot/workspace/beta-saas/ruoyi-admin.jar!/BOOT-INF/classes!/mapper/business/BsProductPropertyMapper.xml]\n### The error may involve defaultParameterMap\n### The error occurred while setting parameters\n### SQL: deletefrom bs_product_property where product_id = ?\n### Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1\n; bad SQL grammar []; nested exception is java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1', '2025-03-20 21:29:48', 5);
+INSERT INTO `sys_oper_log` VALUES (364, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '120.86.33.46', 'XX XX', '{\"alarms\":[],\"code\":\"222\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"fits\":[],\"id\":203,\"models\":[],\"params\":{},\"properties\":[{\"code\":\"wefaf\",\"createBy\":\"\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"gro\":\"11\",\"icon\":\"ss\",\"id\":202,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"max\":11,\"min\":1,\"name\":\"asfas\",\"params\":{},\"productId\":203,\"type\":\"111\",\"unit\":\"rw\",\"updateBy\":\"\",\"updateTime\":\"2025-03-20 21:05:57\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-20 21:30:03\"}', NULL, 1, '\n### Error updating database.  Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1\n### The error may exist in URL [jar:file:/www/wwwroot/workspace/beta-saas/ruoyi-admin.jar!/BOOT-INF/classes!/mapper/business/BsProductPropertyMapper.xml]\n### The error may involve defaultParameterMap\n### The error occurred while setting parameters\n### SQL: deletefrom bs_product_property where product_id = ?\n### Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1\n; bad SQL grammar []; nested exception is java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'deletefrom bs_product_property where product_id = 203\' at line 1', '2025-03-20 21:30:03', 11);
+INSERT INTO `sys_oper_log` VALUES (365, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '120.86.33.46', 'XX XX', '{\"alarms\":[],\"code\":\"222\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"fits\":[],\"id\":203,\"models\":[],\"params\":{},\"properties\":[{\"code\":\"wefaf\",\"createBy\":\"\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"gro\":\"11\",\"icon\":\"ss\",\"id\":203,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"max\":11,\"min\":1,\"name\":\"asfas\",\"params\":{},\"productId\":203,\"type\":\"111\",\"unit\":\"rw\",\"updateBy\":\"\",\"updateTime\":\"2025-03-20 21:05:57\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-20 21:32:32\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-20 21:32:33', 128);
+INSERT INTO `sys_oper_log` VALUES (366, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '14.153.2.62', 'XX XX', '{\"alarms\":[],\"code\":\"222\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"fits\":[],\"id\":203,\"models\":[],\"params\":{},\"properties\":[{\"code\":\"wefaf\",\"createBy\":\"\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"gro\":\"11\",\"icon\":\"ss\",\"id\":204,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"max\":11,\"min\":1,\"name\":\"asfas\",\"params\":{},\"productId\":203,\"type\":\"111\",\"unit\":\"rw\",\"updateBy\":\"\",\"updateTime\":\"2025-03-20 21:05:57\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-20 21:33:31\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-20 21:33:32', 29);
+INSERT INTO `sys_oper_log` VALUES (367, '产品', 3, 'com.ruoyi.business.device.controller.BsProductController.remove()', 'DELETE', 1, 'admin', '研发部门', '/business/product/201', '14.153.2.62', 'XX XX', '{}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-20 23:02:23', 65);
+INSERT INTO `sys_oper_log` VALUES (368, '产品', 5, 'com.ruoyi.business.device.controller.BsProductController.export()', 'POST', 1, 'admin', '研发部门', '/business/product/export', '119.123.133.169', 'XX XX', '{\"pageSize\":\"10\",\"pageNum\":\"1\"}', NULL, 0, NULL, '2025-03-21 08:45:11', 1262);
+INSERT INTO `sys_oper_log` VALUES (369, '产品', 5, 'com.ruoyi.business.device.controller.BsProductController.export()', 'POST', 1, 'admin', '研发部门', '/business/product/export', '119.123.133.169', 'XX XX', '{\"pageSize\":\"10\",\"pageNum\":\"1\"}', NULL, 0, NULL, '2025-03-21 10:23:39', 111);
+INSERT INTO `sys_oper_log` VALUES (370, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '14.155.3.75', 'XX XX', '{\"alarms\":[{\"id\":200,\"params\":{},\"productId\":203},{\"id\":201,\"params\":{},\"productId\":203}],\"code\":\"222\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"fits\":[{\"id\":200,\"params\":{},\"productId\":203}],\"id\":203,\"models\":[],\"params\":{},\"properties\":[{\"code\":\"wefaf\",\"createBy\":\"\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"gro\":\"11\",\"icon\":\"ss\",\"id\":205,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"max\":11,\"min\":1,\"name\":\"asfas\",\"params\":{},\"productId\":203,\"type\":\"111\",\"unit\":\"rw\",\"updateBy\":\"\",\"updateTime\":\"2025-03-20 21:05:57\"},{\"id\":206,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":203}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-26 23:34:43\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-26 23:34:43', 72);
+INSERT INTO `sys_oper_log` VALUES (371, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '14.155.3.75', 'XX XX', '{\"alarms\":[{\"createBy\":\"\",\"createTime\":\"2025-03-26 23:34:43\",\"delFlag\":\"0\",\"id\":202,\"params\":{},\"productId\":203,\"updateBy\":\"\",\"updateTime\":\"2025-03-26 23:34:43\"},{\"createBy\":\"\",\"createTime\":\"2025-03-26 23:34:43\",\"delFlag\":\"0\",\"id\":203,\"params\":{},\"productId\":203,\"updateBy\":\"\",\"updateTime\":\"2025-03-26 23:34:43\"}],\"code\":\"222\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"fits\":[{\"createBy\":\"\",\"createTime\":\"2025-03-26 23:34:43\",\"delFlag\":\"0\",\"id\":201,\"params\":{},\"productId\":203,\"updateBy\":\"\",\"updateTime\":\"2025-03-26 23:34:43\"}],\"id\":203,\"models\":[],\"params\":{},\"properties\":[{\"createBy\":\"\",\"createTime\":\"2025-03-26 23:34:43\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":207,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":203,\"updateBy\":\"\",\"updateTime\":\"2025-03-26 23:34:43\"},{\"code\":\"wefaf\",\"createBy\":\"\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"gro\":\"11\",\"icon\":\"ss\",\"id\":208,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"max\":11,\"min\":1,\"name\":\"asfas\",\"params\":{},\"productId\":203,\"type\":\"111\",\"unit\":\"rw\",\"updateBy\":\"\",\"updateTime\":\"2025-03-20 21:05:57\"},{\"id\":209,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":203}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-26 23:34:49\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-26 23:34:49', 26);
+INSERT INTO `sys_oper_log` VALUES (372, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '14.155.3.75', 'XX XX', '{\"alarms\":[{\"createBy\":\"\",\"createTime\":\"2025-03-26 23:34:43\",\"delFlag\":\"0\",\"id\":204,\"params\":{},\"productId\":203,\"updateBy\":\"\",\"updateTime\":\"2025-03-26 23:34:43\"},{\"createBy\":\"\",\"createTime\":\"2025-03-26 23:34:43\",\"delFlag\":\"0\",\"id\":205,\"params\":{},\"productId\":203,\"updateBy\":\"\",\"updateTime\":\"2025-03-26 23:34:43\"}],\"code\":\"222\",\"createBy\":\"admin\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"fits\":[{\"createBy\":\"\",\"createTime\":\"2025-03-26 23:34:43\",\"delFlag\":\"0\",\"id\":202,\"params\":{},\"productId\":203,\"updateBy\":\"\",\"updateTime\":\"2025-03-26 23:34:43\"}],\"id\":203,\"models\":[],\"params\":{},\"properties\":[{\"code\":\"1213\",\"createBy\":\"\",\"createTime\":\"2025-03-26 23:34:49\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":210,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":203,\"updateBy\":\"\",\"updateTime\":\"2025-03-26 23:34:49\"},{\"code\":\"2331\",\"createBy\":\"\",\"createTime\":\"2025-03-26 23:34:43\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":211,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":203,\"updateBy\":\"\",\"updateTime\":\"2025-03-26 23:34:43\"},{\"code\":\"wefaf\",\"createBy\":\"\",\"createTime\":\"2025-03-20 21:05:57\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"gro\":\"11\",\"icon\":\"ss\",\"id\":212,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"max\":11,\"min\":1,\"name\":\"asfas\",\"params\":{},\"productId\":203,\"type\":\"111\",\"unit\":\"rw\",\"updateBy\":\"\",\"updateTime\":\"2025-03-20 21:05:57\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-26 23:34:54\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-26 23:34:54', 33);
+INSERT INTO `sys_oper_log` VALUES (373, '硬件管理', 1, 'com.ruoyi.business.device.controller.BsHardwareController.add()', 'POST', 1, 'admin', '研发部门', '/business/hardware', '14.155.3.75', 'XX XX', '{\"bsHardwarePropertyList\":[],\"code\":\"s s\",\"createBy\":\"admin\",\"createTime\":\"2025-03-27 00:31:02\",\"description\":\"22\",\"factoryId\":2,\"id\":200,\"name\":\"3\",\"params\":{},\"productId\":1,\"updateBy\":\"admin\",\"updateTime\":\"2025-03-27 00:31:02\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-27 00:31:02', 95);
+INSERT INTO `sys_oper_log` VALUES (374, '产品', 1, 'com.ruoyi.business.device.controller.BsProductController.add()', 'POST', 1, 'admin', '研发部门', '/business/product', '119.123.132.55', 'XX XX', '{\"code\":\"A001\",\"createBy\":\"admin\",\"createTime\":\"2025-03-27 14:25:42\",\"description\":\"2022年12月9日按照标准协议重新校对完成，适用于所有模芯干燥机\",\"flag\":\"干燥机\",\"id\":204,\"name\":\"模芯干燥机（初始）\",\"params\":{},\"properties\":[],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-27 14:25:42\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-27 14:25:42', 10);
+INSERT INTO `sys_oper_log` VALUES (375, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '119.123.132.55', 'XX XX', '{\"alarms\":[],\"code\":\"A001\",\"createBy\":\"admin\",\"createTime\":\"2025-03-27 14:25:42\",\"delFlag\":\"0\",\"description\":\"2022年12月9日按照标准协议重新校对完成，适用于所有模芯干燥机\",\"fits\":[],\"flag\":\"空压机\",\"id\":204,\"models\":[],\"name\":\"模芯干燥机（初始）\",\"params\":{},\"properties\":[],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-28 08:59:41\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-28 08:59:41', 14);
+INSERT INTO `sys_oper_log` VALUES (376, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '119.123.132.55', 'XX XX', '{\"alarms\":[],\"code\":\"A001\",\"createBy\":\"admin\",\"createTime\":\"2025-03-27 14:25:42\",\"delFlag\":\"0\",\"description\":\"2022年12月9日按照标准协议重新校对完成，适用于所有模芯干燥机\",\"fits\":[],\"flag\":\"干燥机\",\"id\":204,\"models\":[],\"name\":\"模芯干燥机（初始）\",\"params\":{},\"properties\":[],\"updateBy\":\"admin\",\"updateTime\":\"2025-03-28 08:59:46\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-28 08:59:46', 13);
+INSERT INTO `sys_oper_log` VALUES (377, '岗位管理', 1, 'com.ruoyi.web.controller.system.SysPostController.add()', 'POST', 1, 'admin', '研发部门', '/system/post', '119.123.133.61', 'XX XX', '{\"createBy\":\"admin\",\"flag\":false,\"params\":{},\"postCode\":\"5\",\"postId\":5,\"postName\":\"测试工程师\",\"postSort\":0,\"status\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 08:35:40', 38);
+INSERT INTO `sys_oper_log` VALUES (378, '岗位管理', 2, 'com.ruoyi.web.controller.system.SysPostController.edit()', 'PUT', 1, 'admin', '研发部门', '/system/post', '119.123.133.61', 'XX XX', '{\"createBy\":\"admin\",\"createTime\":\"2025-03-31 08:35:40\",\"flag\":false,\"params\":{},\"postCode\":\"5\",\"postId\":5,\"postName\":\"测试工程师\",\"postSort\":1,\"status\":\"0\",\"updateBy\":\"admin\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 08:35:45', 11);
+INSERT INTO `sys_oper_log` VALUES (379, '岗位管理', 2, 'com.ruoyi.web.controller.system.SysPostController.edit()', 'PUT', 1, 'admin', '研发部门', '/system/post', '119.123.133.61', 'XX XX', '{\"createBy\":\"admin\",\"createTime\":\"2025-03-31 08:35:40\",\"flag\":false,\"params\":{},\"postCode\":\"5\",\"postId\":5,\"postName\":\"测试工程师\",\"postSort\":5,\"status\":\"0\",\"updateBy\":\"admin\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 08:35:50', 10);
+INSERT INTO `sys_oper_log` VALUES (380, '岗位管理', 2, 'com.ruoyi.web.controller.system.SysPostController.edit()', 'PUT', 1, 'admin', '研发部门', '/system/post', '119.123.133.61', 'XX XX', '{\"createBy\":\"admin\",\"createTime\":\"2025-03-31 08:35:40\",\"flag\":false,\"params\":{},\"postCode\":\"test\",\"postId\":5,\"postName\":\"测试工程师\",\"postSort\":5,\"status\":\"0\",\"updateBy\":\"admin\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 08:36:39', 11);
+INSERT INTO `sys_oper_log` VALUES (381, '角色管理', 1, 'com.ruoyi.web.controller.system.SysRoleController.add()', 'POST', 1, 'admin', '研发部门', '/system/role', '119.123.133.61', 'XX XX', '{\"admin\":false,\"createBy\":\"admin\",\"deptCheckStrictly\":true,\"deptIds\":[],\"flag\":false,\"menuCheckStrictly\":true,\"menuIds\":[2000,2048,2049,2050,2051,2052,2053,2054,2055,2056,2057,2058,2059,2001,2073,2074,2075,2076,2077,2078,2079,2080,2081,2082,2083,2084,2085,2086,2087,2088,2089,2090,2091,2092,2093,2094,2095,2096,2002,2066,2067,2068,2069,2070,2071,2072,2003,2060,2061,2062,2063,2064,2065,2097,2098,2099,2100,2101,2102,2103,2104,2105,2106,2107,2108,2109,2110,2111,2112,2113,2114,2004,2115,2116,2117,2118,2119,2120,2121,2122,2123,2124,2125,2126,2127,2128,2129,2130,2131,2132,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047,1,100,1000,1001,1002,1003,1004,1005,1006,101,1007,1008,1009,1010,1011,102,1012,1013,1014,1015,103,1016,1017,1018,1019,104,1020,1021,1022,1023,1024,105,1025,1026,1027,1028,1029,106,1030,1031,1032,1033,1034,107,1035,1036,1037,1038,108,500,1039,1040,1041,501,1042,1043,1044,1045,1061,2,109,1046,1047,1048,110,1049,1050,1051,1052,1053,1054,111,112,113,114,3,115,116,1055,1056,1057,1058,1059,1060,117],\"params\":{},\"roleId\":105,\"roleKey\":\"2\",\"roleName\":\"客户服务\",\"roleSort\":0,\"status\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 08:37:45', 24);
+INSERT INTO `sys_oper_log` VALUES (382, '角色管理', 1, 'com.ruoyi.web.controller.system.SysRoleController.add()', 'POST', 1, 'admin', '研发部门', '/system/role', '119.123.133.61', 'XX XX', '{\"admin\":false,\"deptCheckStrictly\":true,\"deptIds\":[],\"flag\":false,\"menuCheckStrictly\":true,\"menuIds\":[2000,2048,2049,2050,2051,2052,2053,2054,2055,2056,2057,2058,2059,2001,2073,2074,2075,2076,2077,2078,2079,2080,2081,2082,2083,2084,2085,2086,2087,2088,2089,2090,2091,2092,2093,2094,2095,2096,2002,2066,2067,2068,2069,2070,2071,2072,2003,2060,2061,2062,2063,2064,2065,2097,2098,2099,2100,2101,2102,2103,2104,2105,2106,2107,2108,2109,2110,2111,2112,2113,2114,2004,2115,2116,2117,2118,2119,2120,2121,2122,2123,2124,2125,2126,2127,2128,2129,2130,2131,2132,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047,1,100,1000,1001,1002,1003,1004,1005,1006,101,1007,1008,1009,1010,1011,102,1012,1013,1014,1015,103,1016,1017,1018,1019,104,1020,1021,1022,1023,1024,105,1025,1026,1027,1028,1029,106,1030,1031,1032,1033,1034,107,1035,1036,1037,1038,108,500,1039,1040,1041,501,1042,1043,1044,1045,1061,2,109,1046,1047,1048,110,1049,1050,1051,1052,1053,1054,111,112,113,114,3,115,116,1055,1056,1057,1058,1059,1060,117],\"params\":{},\"roleKey\":\"6\",\"roleName\":\"客户服务\",\"roleSort\":1,\"status\":\"0\"}', '{\"msg\":\"新增角色\'客户服务\'失败，角色名称已存在\",\"code\":500}', 0, NULL, '2025-03-31 08:38:35', 3);
+INSERT INTO `sys_oper_log` VALUES (383, '审批配置', 1, 'com.ruoyi.business.approval.controller.BsApprovalController.add()', 'POST', 1, 'admin', '研发部门', '/business/approval', '119.123.133.61', 'XX XX', '{\"bsApprovalStepList\":[],\"code\":\"11\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:35:27\",\"id\":200,\"name\":\"测试\",\"params\":{},\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 11:35:27\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 11:35:27', 14);
+INSERT INTO `sys_oper_log` VALUES (384, '审批配置', 2, 'com.ruoyi.business.approval.controller.BsApprovalController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/approval', '119.123.133.61', 'XX XX', '{\"bsApprovalStepList\":[],\"code\":\"22\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:35:27\",\"delFlag\":\"0\",\"id\":200,\"name\":\"测试\",\"params\":{},\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 11:35:38\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 11:35:38', 10);
+INSERT INTO `sys_oper_log` VALUES (385, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '119.123.133.61', 'XX XX', '{\"admin\":false,\"code\":\"11\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:37:59\",\"params\":{},\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 11:37:59\",\"userId\":11}', NULL, 1, 'rawPassword cannot be null', '2025-03-31 11:37:59', 18);
+INSERT INTO `sys_oper_log` VALUES (386, '硬件管理', 2, 'com.ruoyi.business.device.controller.BsHardwareController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/hardware', '14.155.124.170', 'XX XX', '{\"bsHardwarePropertyList\":[],\"code\":\"s s\",\"createBy\":\"admin\",\"createTime\":\"2025-03-27 00:31:03\",\"delFlag\":\"0\",\"description\":\"22\",\"factoryId\":2,\"id\":200,\"name\":\"3\",\"params\":{},\"productId\":1,\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 11:38:20\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 11:38:20', 10);
+INSERT INTO `sys_oper_log` VALUES (387, '硬件管理', 1, 'com.ruoyi.business.device.controller.BsHardwareController.add()', 'POST', 1, 'admin', '研发部门', '/business/hardware', '14.155.124.170', 'XX XX', '{\"bsHardwarePropertyList\":[{\"code\":\"33\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"expandFactor\":null,\"hardwareId\":201,\"instructNum\":\"3\",\"isLittleEnd\":\"\",\"name\":\"3\",\"params\":{},\"readLength\":3,\"readLocation\":3,\"type\":\"\",\"unit\":\"3\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 11:39:19\"}],\"checkMethod\":\"3\",\"code\":\"sss\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"description\":\"33\",\"factoryId\":3,\"id\":201,\"name\":\"333\",\"params\":{},\"productId\":3,\"readCommand\":\"33\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 11:39:19\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 11:39:19', 20);
+INSERT INTO `sys_oper_log` VALUES (388, '菜单管理', 2, 'com.ruoyi.web.controller.system.SysMenuController.edit()', 'PUT', 1, 'admin', '研发部门', '/system/menu', '14.155.124.170', 'XX XX', '{\"children\":[],\"component\":\"business/knowledge/index\",\"createTime\":\"2025-02-18 05:08:44\",\"icon\":\"#\",\"isCache\":\"0\",\"isFrame\":\"1\",\"menuId\":2042,\"menuName\":\"知识库\",\"menuType\":\"M\",\"orderNum\":800,\"params\":{},\"parentId\":0,\"path\":\"knowledge\",\"perms\":\"business:knowledge:list\",\"status\":\"0\",\"updateBy\":\"admin\",\"visible\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 20:36:00', 41);
+INSERT INTO `sys_oper_log` VALUES (389, '菜单管理', 2, 'com.ruoyi.web.controller.system.SysMenuController.edit()', 'PUT', 1, 'admin', '研发部门', '/system/menu', '14.155.124.170', 'XX XX', '{\"children\":[],\"component\":\"business/knowledge/index\",\"createTime\":\"2025-02-18 05:08:44\",\"icon\":\"#\",\"isCache\":\"0\",\"isFrame\":\"1\",\"menuId\":2042,\"menuName\":\"知识库\",\"menuType\":\"C\",\"orderNum\":800,\"params\":{},\"parentId\":0,\"path\":\"knowledge\",\"perms\":\"business:knowledge:list\",\"status\":\"0\",\"updateBy\":\"admin\",\"visible\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 20:36:12', 14);
+INSERT INTO `sys_oper_log` VALUES (390, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '14.155.124.170', 'XX XX', '{\"address\":\"s\",\"admin\":false,\"code\":\"2\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 21:26:08\",\"description\":\"22\",\"params\":{},\"phone\":\"d\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 21:26:08\",\"userId\":3}', NULL, 1, 'rawPassword cannot be null', '2025-03-31 21:26:08', 1);
+INSERT INTO `sys_oper_log` VALUES (391, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '14.155.124.170', 'XX XX', '{\"address\":\"s\",\"admin\":false,\"airCompressRatio\":\"3\",\"code\":\"2\",\"coordinate\":\"3\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 21:26:12\",\"description\":\"22\",\"params\":{},\"phone\":\"d\",\"salesId\":3,\"salesName\":\"3\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 21:26:12\",\"userId\":3}', NULL, 1, 'rawPassword cannot be null', '2025-03-31 21:26:12', 1);
+INSERT INTO `sys_oper_log` VALUES (392, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '14.155.124.170', 'XX XX', '{\"address\":\"s\",\"admin\":false,\"airCompressRatio\":\"3\",\"code\":\"2\",\"coordinate\":\"3\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 21:26:15\",\"description\":\"22\",\"params\":{},\"phone\":\"d\",\"salesId\":3,\"salesName\":\"3\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 21:26:15\"}', NULL, 1, 'rawPassword cannot be null', '2025-03-31 21:26:15', 1);
+INSERT INTO `sys_oper_log` VALUES (393, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '14.155.124.170', 'XX XX', '{\"address\":\"s\",\"admin\":false,\"airCompressRatio\":\"3\",\"code\":\"1\",\"coordinate\":\"3\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 21:26:19\",\"description\":\"22\",\"params\":{},\"phone\":\"d\",\"salesId\":1,\"salesName\":\"3\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 21:26:19\"}', NULL, 1, 'rawPassword cannot be null', '2025-03-31 21:26:20', 1);
+INSERT INTO `sys_oper_log` VALUES (394, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '14.155.124.170', 'XX XX', '{\"address\":\"s\",\"admin\":false,\"airCompressRatio\":\"3\",\"code\":\"1\",\"coordinate\":\"3\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 21:31:48\",\"description\":\"22\",\"params\":{},\"phone\":\"d\",\"salesId\":1,\"salesName\":\"3\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 21:31:48\"}', NULL, 1, 'rawPassword cannot be null', '2025-03-31 21:31:48', 1);
+INSERT INTO `sys_oper_log` VALUES (395, '代码生成', 8, 'com.ruoyi.generator.controller.GenController.batchGenCode()', 'GET', 1, 'admin', '研发部门', '/tool/gen/batchGenCode', '14.155.124.170', 'XX XX', '{\"tables\":\"bs_agent\"}', NULL, 0, NULL, '2025-03-31 21:32:44', 341);
+INSERT INTO `sys_oper_log` VALUES (396, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '14.155.124.170', 'XX XX', '{\"address\":\"s\",\"admin\":false,\"airCompressRatio\":\"3\",\"code\":\"1\",\"coordinate\":\"3\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 21:33:08\",\"description\":\"22\",\"params\":{},\"phone\":\"d\",\"salesId\":1,\"salesName\":\"3\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 21:33:08\",\"userId\":1}', NULL, 1, 'rawPassword cannot be null', '2025-03-31 21:33:08', 0);
+INSERT INTO `sys_oper_log` VALUES (397, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '14.155.124.170', 'XX XX', '{\"address\":\"1\",\"admin\":false,\"airCompressRatio\":\"3\",\"code\":\"1\",\"coordinate\":\"1\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 21:33:55\",\"description\":\"1\",\"params\":{},\"phone\":\"1\",\"salesId\":2,\"salesName\":\"3\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 21:33:55\",\"userId\":3}', NULL, 1, 'rawPassword cannot be null', '2025-03-31 21:33:55', 1);
+INSERT INTO `sys_oper_log` VALUES (398, '销售人员', 1, 'com.ruoyi.business.basic.controller.BsSalesController.add()', 'POST', 1, 'admin', '研发部门', '/business/sales', '14.155.124.170', 'XX XX', '{\"address\":\"444\",\"admin\":false,\"createBy\":\"admin\",\"createTime\":\"2025-03-31 21:53:39\",\"params\":{},\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 21:53:39\",\"userId\":123,\"wxPublicId\":\"123\"}', NULL, 1, 'rawPassword cannot be null', '2025-03-31 21:53:39', 12);
+INSERT INTO `sys_oper_log` VALUES (399, '销售人员', 1, 'com.ruoyi.business.basic.controller.BsSalesController.add()', 'POST', 1, 'admin', '研发部门', '/business/sales', '14.155.124.170', 'XX XX', '{\"address\":\"2\",\"admin\":false,\"createBy\":\"admin\",\"createTime\":\"2025-03-31 21:54:01\",\"params\":{},\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 21:54:01\",\"userId\":12,\"wxPublicId\":\"2\"}', NULL, 1, 'rawPassword cannot be null', '2025-03-31 21:54:01', 1);
+INSERT INTO `sys_oper_log` VALUES (400, '销售人员', 1, 'com.ruoyi.business.basic.controller.BsSalesController.add()', 'POST', 1, 'admin', '研发部门', '/business/sales', '14.155.124.170', 'XX XX', '{\"address\":\"2\",\"admin\":false,\"createBy\":\"admin\",\"createTime\":\"2025-03-31 21:54:33\",\"params\":{},\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 21:54:33\",\"userId\":12,\"wxPublicId\":\"2\"}', NULL, 1, 'rawPassword cannot be null', '2025-03-31 21:54:33', 1);
+INSERT INTO `sys_oper_log` VALUES (401, '销售人员', 1, 'com.ruoyi.business.basic.controller.BsSalesController.add()', 'POST', 1, 'admin', '研发部门', '/business/sales', '14.155.124.170', 'XX XX', '{\"address\":\"4\",\"admin\":false,\"createBy\":\"admin\",\"createTime\":\"2025-03-31 21:54:56\",\"params\":{},\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 21:54:56\",\"userId\":12,\"wxPublicId\":\"3\"}', NULL, 1, 'rawPassword cannot be null', '2025-03-31 21:54:56', 1);
+INSERT INTO `sys_oper_log` VALUES (402, '员工', 1, 'com.ruoyi.business.basic.controller.BsEmployeeController.add()', 'POST', 1, 'admin', '研发部门', '/business/employee', '14.155.124.170', 'XX XX', '{\"admin\":false,\"createBy\":\"admin\",\"createTime\":\"2025-03-31 21:57:42\",\"description\":\"3\",\"params\":{},\"parentId\":3,\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 21:57:42\",\"userId\":12}', NULL, 1, 'rawPassword cannot be null', '2025-03-31 21:57:42', 11);
+INSERT INTO `sys_oper_log` VALUES (403, '维修工程师', 1, 'com.ruoyi.business.basic.controller.BsEngineerRepairController.add()', 'POST', 1, 'admin', '研发部门', '/business/engineer_repair', '14.155.124.170', 'XX XX', '{\"address\":\"33\",\"admin\":false,\"createBy\":\"admin\",\"createTime\":\"2025-03-31 21:59:45\",\"params\":{},\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 21:59:45\",\"userId\":33,\"wxPublicId\":\"2\"}', NULL, 1, 'rawPassword cannot be null', '2025-03-31 21:59:45', 8);
+INSERT INTO `sys_oper_log` VALUES (404, '知识库', 1, 'com.ruoyi.business.root.controller.BsKnowledgeController.add()', 'POST', 1, 'admin', '研发部门', '/business/knowledge', '14.155.124.170', 'XX XX', '{\"createBy\":\"admin\",\"createTime\":\"2025-03-31 22:03:13\",\"description\":\"22\",\"filePath\":\"/profile/upload/2025/03/31/test_20250331220308A001.txt\",\"id\":200,\"name\":\"ss\",\"params\":{},\"type\":\"22\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 22:03:13\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 22:03:13', 10);
+INSERT INTO `sys_oper_log` VALUES (405, '知识库', 2, 'com.ruoyi.business.root.controller.BsKnowledgeController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/knowledge', '14.155.124.170', 'XX XX', '{\"createBy\":\"admin\",\"createTime\":\"2025-03-31 22:03:14\",\"delFlag\":\"0\",\"description\":\"22\",\"filePath\":\"/profile/upload/2025/03/31/test_20250331220959A004.txt\",\"id\":200,\"name\":\"test.txt\",\"params\":{},\"type\":\"text/plain\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 22:10:03\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 22:10:03', 7);
+INSERT INTO `sys_oper_log` VALUES (406, '硬件管理', 2, 'com.ruoyi.business.device.controller.BsHardwareController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/hardware', '14.155.124.170', 'XX XX', '{\"bsHardwarePropertyList\":[{\"code\":\"33\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"expandFactor\":null,\"hardwareId\":201,\"id\":200,\"instructNum\":\"3\",\"isLittleEnd\":\"\",\"name\":\"3\",\"params\":{},\"readLength\":3,\"readLocation\":3,\"type\":\"\",\"unit\":\"3\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 22:23:16\"}],\"checkMethod\":\"3\",\"code\":\"sss\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"delFlag\":\"0\",\"description\":\"33\",\"factoryId\":3,\"id\":201,\"name\":\"333\",\"params\":{},\"readCommand\":\"33\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 22:23:16\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 22:23:16', 13);
+INSERT INTO `sys_oper_log` VALUES (407, '硬件管理', 2, 'com.ruoyi.business.device.controller.BsHardwareController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/hardware', '14.155.124.170', 'XX XX', '{\"bsHardwarePropertyList\":[{\"code\":\"33\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"expandFactor\":null,\"hardwareId\":201,\"id\":200,\"instructNum\":\"3\",\"isLittleEnd\":\"\",\"name\":\"3\",\"params\":{},\"readLength\":3,\"readLocation\":3,\"type\":\"\",\"unit\":\"3\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 22:24:17\"}],\"checkMethod\":\"3\",\"code\":\"sss\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"delFlag\":\"0\",\"description\":\"33\",\"factoryId\":3,\"id\":201,\"name\":\"333\",\"params\":{},\"readCommand\":\"33\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 22:24:17\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 22:24:17', 11);
+INSERT INTO `sys_oper_log` VALUES (408, '硬件管理', 2, 'com.ruoyi.business.device.controller.BsHardwareController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/hardware', '14.155.124.170', 'XX XX', '{\"bsHardwarePropertyList\":[{\"code\":\"33\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"expandFactor\":null,\"hardwareId\":201,\"id\":200,\"instructNum\":\"3\",\"isLittleEnd\":\"\",\"name\":\"3\",\"params\":{},\"readLength\":3,\"readLocation\":3,\"type\":\"\",\"unit\":\"3\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 22:25:55\"}],\"checkMethod\":\"3\",\"code\":\"sss\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"delFlag\":\"0\",\"description\":\"33\",\"factoryId\":3,\"id\":201,\"name\":\"333\",\"params\":{},\"readCommand\":\"33\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 22:25:55\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 22:25:55', 11);
+INSERT INTO `sys_oper_log` VALUES (409, '硬件管理', 2, 'com.ruoyi.business.device.controller.BsHardwareController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/hardware', '14.155.124.170', 'XX XX', '{\"bsHardwarePropertyList\":[{\"code\":\"33\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"expandFactor\":null,\"hardwareId\":201,\"id\":200,\"instructNum\":\"3\",\"isLittleEnd\":\"\",\"name\":\"3\",\"params\":{},\"readLength\":3,\"readLocation\":3,\"type\":\"\",\"unit\":\"3\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 22:30:51\"}],\"checkMethod\":\"3\",\"code\":\"sss\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"delFlag\":\"0\",\"description\":\"33\",\"factoryId\":3,\"id\":201,\"name\":\"333\",\"params\":{},\"productId\":203,\"readCommand\":\"33\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 22:30:51\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 22:30:51', 16);
+INSERT INTO `sys_oper_log` VALUES (410, '硬件管理', 2, 'com.ruoyi.business.device.controller.BsHardwareController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/hardware', '14.155.124.170', 'XX XX', '{\"bsHardwarePropertyList\":[{\"code\":\"33\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"expandFactor\":null,\"hardwareId\":201,\"id\":200,\"instructNum\":\"3\",\"isLittleEnd\":\"\",\"name\":\"3\",\"params\":{},\"readLength\":3,\"readLocation\":3,\"type\":\"\",\"unit\":\"3\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 22:31:03\"}],\"checkMethod\":\"3\",\"code\":\"sss\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"delFlag\":\"0\",\"description\":\"33\",\"factoryId\":3,\"id\":201,\"name\":\"333\",\"params\":{},\"productId\":204,\"readCommand\":\"33\",\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 22:31:03\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 22:31:03', 13);
+INSERT INTO `sys_oper_log` VALUES (411, '设备管理', 1, 'com.ruoyi.business.device.controller.BsDeviceController.add()', 'POST', 1, 'admin', '研发部门', '/business/device', '14.155.124.170', 'XX XX', '{\"code\":\"12\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 22:34:31\",\"id\":200,\"isAirPowerCost\":\"1\",\"isGasRegenerate\":\"1\",\"isPressureDiff\":\"1\",\"params\":{},\"updateBy\":\"admin\",\"updateTime\":\"2025-03-31 22:34:31\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-03-31 22:34:31', 23);
+INSERT INTO `sys_oper_log` VALUES (412, '硬件管理', 2, 'com.ruoyi.business.device.controller.BsHardwareController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/hardware', '119.123.133.61', 'XX XX', '{\"bsHardwarePropertyList\":[{\"code\":\"33\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"expandFactor\":null,\"hardwareId\":201,\"id\":200,\"instructNum\":\"3\",\"isLittleEnd\":\"\",\"name\":\"3\",\"params\":{},\"readLength\":3,\"readLocation\":3,\"type\":\"\",\"unit\":\"3\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 10:55:11\"}],\"checkMethod\":\"3\",\"code\":\"sss\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"delFlag\":\"0\",\"description\":\"33\",\"factoryId\":3,\"id\":201,\"name\":\"333\",\"params\":{},\"productId\":203,\"readCommand\":\"33\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 10:55:11\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 10:55:11', 12);
+INSERT INTO `sys_oper_log` VALUES (413, '知识库', 1, 'com.ruoyi.business.root.controller.BsKnowledgeController.add()', 'POST', 1, 'admin', '研发部门', '/business/knowledge', '119.123.133.61', 'XX XX', '{\"createBy\":\"admin\",\"createTime\":\"2025-04-01 10:57:16\",\"description\":\"测试知识库\",\"filePath\":\"/profile/upload/2025/04/01/测试知识库文档_20250401105705A006.txt\",\"id\":201,\"name\":\"测试知识库文档.txt\",\"params\":{},\"type\":\"text/plain\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 10:57:16\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 10:57:16', 9);
+INSERT INTO `sys_oper_log` VALUES (414, '菜单管理', 2, 'com.ruoyi.web.controller.system.SysMenuController.edit()', 'PUT', 1, 'admin', '研发部门', '/system/menu', '14.155.124.170', 'XX XX', '{\"children\":[],\"component\":\"business/agent/index\",\"createTime\":\"2025-02-14 23:22:02\",\"icon\":\"#\",\"isCache\":\"0\",\"isFrame\":\"1\",\"menuId\":2006,\"menuName\":\"渠道伙伴\",\"menuType\":\"C\",\"orderNum\":1,\"params\":{},\"parentId\":2005,\"path\":\"agent\",\"perms\":\"business:agent:list\",\"status\":\"0\",\"updateBy\":\"admin\",\"visible\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 12:02:03', 15);
+INSERT INTO `sys_oper_log` VALUES (415, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '119.123.133.61', 'XX XX', '{\"address\":\"深圳市\",\"admin\":false,\"code\":\"测试1\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 13:36:15\",\"params\":{},\"phone\":\"18888888888\",\"salesName\":\"测试员\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 13:36:15\",\"userId\":1}', NULL, 1, 'rawPassword cannot be null', '2025-04-01 13:36:15', 1);
+INSERT INTO `sys_oper_log` VALUES (416, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '119.123.133.61', 'XX XX', '{\"address\":\"深圳市\",\"admin\":false,\"code\":\"测试1\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 13:36:19\",\"params\":{},\"phone\":\"18888888888\",\"salesName\":\"测试员\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 13:36:19\",\"userId\":1}', NULL, 1, 'rawPassword cannot be null', '2025-04-01 13:36:19', 2);
+INSERT INTO `sys_oper_log` VALUES (417, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '119.123.133.61', 'XX XX', '{\"address\":\"深圳市\",\"admin\":false,\"code\":\"测试1\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 13:36:22\",\"params\":{},\"phone\":\"18888888888\",\"salesName\":\"测试员\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 13:36:22\",\"userId\":1}', NULL, 1, 'rawPassword cannot be null', '2025-04-01 13:36:22', 2);
+INSERT INTO `sys_oper_log` VALUES (418, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '119.123.133.61', 'XX XX', '{\"address\":\"深圳市\",\"admin\":false,\"airCompressRatio\":\"测试\",\"code\":\"测试1\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 13:36:31\",\"params\":{},\"phone\":\"18888888888\",\"salesId\":111,\"salesName\":\"测试员\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 13:36:31\",\"userId\":1}', NULL, 1, 'rawPassword cannot be null', '2025-04-01 13:36:31', 0);
+INSERT INTO `sys_oper_log` VALUES (419, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '119.123.133.61', 'XX XX', '{\"address\":\"深圳市\",\"admin\":false,\"airCompressRatio\":\"测试\",\"code\":\"测试1\",\"coordinate\":\"0,0\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 13:36:39\",\"params\":{},\"phone\":\"18888888888\",\"salesId\":111,\"salesName\":\"测试员\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 13:36:39\",\"userId\":1}', NULL, 1, 'rawPassword cannot be null', '2025-04-01 13:36:39', 1);
+INSERT INTO `sys_oper_log` VALUES (420, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '119.123.133.61', 'XX XX', '{\"address\":\"深圳市\",\"admin\":false,\"airCompressRatio\":\"测试\",\"code\":\"测试1\",\"coordinate\":\"0,0\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 13:36:43\",\"description\":\"测试的\",\"params\":{},\"phone\":\"18888888888\",\"salesId\":111,\"salesName\":\"测试员\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 13:36:43\",\"userId\":1}', NULL, 1, 'rawPassword cannot be null', '2025-04-01 13:36:43', 0);
+INSERT INTO `sys_oper_log` VALUES (421, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '119.123.133.61', 'XX XX', '{\"address\":\"深圳市\",\"admin\":false,\"airCompressRatio\":\"测试\",\"code\":\"测试1\",\"coordinate\":\"\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 13:36:51\",\"description\":\"测试\",\"params\":{},\"phone\":\"18888888888\",\"salesId\":111,\"salesName\":\"测试员\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 13:36:51\",\"userId\":1}', NULL, 1, 'rawPassword cannot be null', '2025-04-01 13:36:51', 1);
+INSERT INTO `sys_oper_log` VALUES (422, '代理商', 1, 'com.ruoyi.business.basic.controller.BsAgentController.add()', 'POST', 1, 'admin', '研发部门', '/business/agent', '119.123.133.61', 'XX XX', '{\"address\":\"深圳市\",\"admin\":false,\"airCompressRatio\":\"测试\",\"code\":\"测试1\",\"coordinate\":\"\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 13:36:58\",\"description\":\"测试\",\"params\":{},\"phone\":\"18888888888\",\"salesId\":111,\"salesName\":\"测试员\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 13:36:58\",\"userId\":1}', NULL, 1, 'rawPassword cannot be null', '2025-04-01 13:36:58', 1);
+INSERT INTO `sys_oper_log` VALUES (423, '售后工程师', 1, 'com.ruoyi.business.basic.controller.BsEngineerAfterSaleController.add()', 'POST', 1, 'admin', '研发部门', '/business/after_sale', '119.123.133.61', 'XX XX', '{\"address\":\"深圳市\",\"admin\":false,\"createBy\":\"admin\",\"createTime\":\"2025-04-01 13:37:35\",\"params\":{},\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 13:37:35\",\"userId\":11,\"wxPublicId\":\"111\"}', NULL, 1, 'rawPassword cannot be null', '2025-04-01 13:37:35', 5);
+INSERT INTO `sys_oper_log` VALUES (424, '员工', 1, 'com.ruoyi.business.basic.controller.BsEmployeeController.add()', 'POST', 1, 'admin', '研发部门', '/business/employee', '119.123.133.61', 'XX XX', '{\"admin\":false,\"createBy\":\"admin\",\"createTime\":\"2025-04-01 13:37:48\",\"description\":\"11\",\"params\":{},\"parentId\":11,\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 13:37:48\",\"userId\":11}', NULL, 1, 'rawPassword cannot be null', '2025-04-01 13:37:48', 1);
+INSERT INTO `sys_oper_log` VALUES (425, '终端客户', 1, 'com.ruoyi.business.basic.controller.BsEndCustomerController.add()', 'POST', 1, 'admin', '研发部门', '/business/end_customer', '119.123.133.61', 'XX XX', '{\"address\":\"11\",\"admin\":false,\"agentId\":111,\"agentName\":\"1\",\"code\":\"11\",\"createBy\":\"admin\",\"createTime\":\"2025-04-01 13:38:02\",\"description\":\"11\",\"flag\":\"11\",\"level\":\"11\",\"params\":{},\"salesId\":11,\"salesName\":\"11\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 13:38:02\",\"userId\":11}', NULL, 1, 'rawPassword cannot be null', '2025-04-01 13:38:02', 9);
+INSERT INTO `sys_oper_log` VALUES (426, '维修工程师', 1, 'com.ruoyi.business.basic.controller.BsEngineerRepairController.add()', 'POST', 1, 'admin', '研发部门', '/business/engineer_repair', '119.123.133.61', 'XX XX', '{\"address\":\"11\",\"admin\":false,\"createBy\":\"admin\",\"createTime\":\"2025-04-01 13:38:10\",\"params\":{},\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 13:38:10\",\"userId\":11,\"wxPublicId\":\"11\"}', NULL, 1, 'rawPassword cannot be null', '2025-04-01 13:38:10', 1);
+INSERT INTO `sys_oper_log` VALUES (427, '销售人员', 1, 'com.ruoyi.business.basic.controller.BsSalesController.add()', 'POST', 1, 'admin', '研发部门', '/business/sales', '119.123.133.61', 'XX XX', '{\"address\":\"11\",\"admin\":false,\"createBy\":\"admin\",\"createTime\":\"2025-04-01 13:38:15\",\"params\":{},\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 13:38:15\",\"userId\":11,\"wxPublicId\":\"11\"}', NULL, 1, 'rawPassword cannot be null', '2025-04-01 13:38:15', 1);
+INSERT INTO `sys_oper_log` VALUES (428, '硬件管理', 2, 'com.ruoyi.business.device.controller.BsHardwareController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/hardware', '116.30.15.164', 'XX XX', '{\"bsHardwarePropertyList\":[{\"code\":\"33\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"expandFactor\":null,\"hardwareId\":201,\"id\":200,\"instructNum\":\"3\",\"isLittleEnd\":\"\",\"name\":\"3\",\"params\":{},\"readLength\":3,\"readLocation\":3,\"type\":\"\",\"unit\":\"3\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 20:52:05\"}],\"checkMethod\":\"3\",\"code\":\"sss\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"delFlag\":\"0\",\"description\":\"33\",\"factoryId\":3,\"id\":201,\"name\":\"333\",\"params\":{},\"productId\":204,\"readCommand\":\"33\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 20:52:05\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 20:52:05', 12);
+INSERT INTO `sys_oper_log` VALUES (429, '硬件管理', 2, 'com.ruoyi.business.device.controller.BsHardwareController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/hardware', '116.30.15.164', 'XX XX', '{\"bsHardwarePropertyList\":[{\"code\":\"33\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"expandFactor\":null,\"hardwareId\":201,\"id\":200,\"instructNum\":\"3\",\"isLittleEnd\":\"\",\"name\":\"3\",\"params\":{},\"readLength\":3,\"readLocation\":3,\"type\":\"\",\"unit\":\"3\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 21:42:07\"}],\"checkMethod\":\"3\",\"code\":\"sss\",\"createBy\":\"admin\",\"createTime\":\"2025-03-31 11:39:19\",\"delFlag\":\"0\",\"description\":\"33\",\"factoryId\":3,\"id\":201,\"name\":\"333\",\"params\":{},\"productId\":204,\"readCommand\":\"[\\\"22\\\",\\\"33\\\",\\\"44\\\"]\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-01 21:42:07\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-01 21:42:07', 12);
+INSERT INTO `sys_oper_log` VALUES (430, '产品', 1, 'com.ruoyi.business.device.controller.BsProductController.add()', 'POST', 1, 'admin', '研发部门', '/business/product', '120.86.41.77', 'XX XX', '{\"code\":\"P001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:45:41\",\"description\":\"贝腾露点传感器F113\",\"flag\":\"传感器\",\"id\":205,\"name\":\"露点传感器F113\",\"params\":{},\"properties\":[{\"code\":\"P00001\",\"id\":213,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"温度\",\"params\":{},\"productId\":205,\"unit\":\"℃\"},{\"code\":\"P00002\",\"id\":214,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"相对湿度\",\"params\":{},\"productId\":205,\"unit\":\"%\"},{\"alarm1\":\">10|压力露点升高\",\"code\":\"P00003\",\"id\":215,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"压力露点\",\"params\":{},\"productId\":205,\"unit\":\"℃td\"},{\"code\":\"P00004\",\"id\":216,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"绝对湿度\",\"params\":{},\"productId\":205,\"unit\":\"mg/m³\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 09:45:41\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 09:45:41', 273);
+INSERT INTO `sys_oper_log` VALUES (431, '硬件管理', 1, 'com.ruoyi.business.device.controller.BsHardwareController.add()', 'POST', 1, 'admin', '研发部门', '/business/hardware', '120.86.41.77', 'XX XX', '{\"bsHardwarePropertyList\":[{\"code\":\"P00001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"温度\",\"params\":{},\"readLength\":8,\"readLocation\":6,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"℃\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 09:54:18\"},{\"code\":\"P00002\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"相对湿度\",\"params\":{},\"readLength\":8,\"readLocation\":14,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"%\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 09:54:18\"},{\"code\":\"P00003\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"压力露点\",\"params\":{},\"readLength\":8,\"readLocation\":22,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"℃td\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 09:54:18\"},{\"code\":\"P00004\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"绝对湿度\",\"params\":{},\"readLength\":8,\"readLocation\":46,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"mg/m³\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 09:54:18\"}],\"checkMethod\":\"modbus\",\"code\":\"P00101\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"description\":\"贝腾科技露点传感器F113A\",\"factoryId\":200,\"id\":202,\"name\":\"露点传感器F113\",\"params\":{},\"productId\":205,\"readCommand\":\"[\\\"01030000001E\\\"]\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 09:54:18\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 09:54:18', 105);
+INSERT INTO `sys_oper_log` VALUES (432, '硬件管理', 2, 'com.ruoyi.business.device.controller.BsHardwareController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/hardware', '120.86.41.77', 'XX XX', '{\"bsHardwarePropertyList\":[{\"code\":\"P00001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"id\":201,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"温度\",\"params\":{},\"readLength\":8,\"readLocation\":6,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"℃\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 09:57:38\"},{\"code\":\"P00002\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"id\":202,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"相对湿度\",\"params\":{},\"readLength\":8,\"readLocation\":14,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"%\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 09:57:38\"},{\"code\":\"P00003\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"id\":203,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"压力露点\",\"params\":{},\"readLength\":8,\"readLocation\":22,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"℃td\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 09:57:38\"},{\"code\":\"P00004\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"id\":204,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"绝对湿度\",\"params\":{},\"readLength\":8,\"readLocation\":46,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"mg/m³\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 09:57:38\"}],\"checkMethod\":\"modbus\",\"code\":\"P00101\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"delFlag\":\"0\",\"description\":\"贝腾科技露点传感器F113A\",\"factoryId\":200,\"id\":202,\"name\":\"露点传感器F113\",\"params\":{},\"productId\":205,\"readCommand\":\"[\\\"01030000001E\\\"]\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 09:57:38\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 09:57:38', 30);
+INSERT INTO `sys_oper_log` VALUES (433, '设备管理', 1, 'com.ruoyi.business.device.controller.BsDeviceController.add()', 'POST', 1, 'admin', '研发部门', '/business/device', '120.86.41.77', 'XX XX', '{\"cmdCode\":\"01\",\"code\":\"PDP20241126001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 10:02:16\",\"customerId\":200,\"gatewayId\":200,\"hardwareId\":202,\"id\":201,\"isAirPowerCost\":\"0\",\"isDryerFlow\":\"0\",\"isGasRegenerate\":\"0\",\"isPressureDiff\":\"0\",\"isPressurePoint\":\"1\",\"isTotalFlow\":\"0\",\"isTotalPowerCost\":\"0\",\"model\":\"BTLDCGQ-60\",\"name\":\"贝腾露点传感器A\",\"params\":{},\"salesType\":\"直销\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 10:02:16\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 10:02:16', 35);
+INSERT INTO `sys_oper_log` VALUES (434, '设备管理', 2, 'com.ruoyi.business.device.controller.BsDeviceController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/device', '120.86.41.77', 'XX XX', '{\"cmdCode\":\"01\",\"code\":\"PDP20241126001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 10:02:16\",\"customerId\":200,\"delFlag\":\"0\",\"displayName\":\"\",\"gatewayId\":200,\"hardwareId\":202,\"id\":201,\"industry\":\"\",\"isAirPowerCost\":\"0\",\"isAlarm\":\"0\",\"isDryerFlow\":\"0\",\"isFix\":\"0\",\"isGasRegenerate\":\"0\",\"isMaintain\":\"0\",\"isPressureDiff\":\"0\",\"isPressurePoint\":\"1\",\"isTest\":\"0\",\"isTotalFlow\":\"0\",\"isTotalPowerCost\":\"0\",\"model\":\"BTLDCGQ-60\",\"name\":\"贝腾露点传感器A\",\"nameplate\":\"\",\"params\":{},\"rootCompanyName\":\"\",\"salesType\":\"直销\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 10:08:52\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 10:08:52', 13);
+INSERT INTO `sys_oper_log` VALUES (435, '网关管理', 2, 'com.ruoyi.business.device.controller.BsGatewayController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/gateway', '120.86.41.77', 'XX XX', '{\"agentId\":200,\"agentName\":\"贝腾直销\",\"areaData\":\"   \",\"bsGatewayDeviceList\":[{\"cmdCode\":\"01\",\"code\":\"PDP20241126001\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 14:56:21\",\"gatewayId\":200,\"hardwareId\":202,\"hardwareName\":\"露点传感器F113\",\"id\":200,\"isTest\":\"0\",\"modelId\":200,\"modelName\":\"BTLDCGQ-60\",\"name\":\"贝腾露点传感器A\",\"params\":{},\"subnetCoed\":\"  \",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 10:10:37\"}],\"cardExpireDate\":\"2024-12-31\",\"cardNumber\":1,\"cardOpenDate\":\"2024-01-01\",\"cardStatus\":\"2\",\"ccid\":\"898604401918C1026029\",\"combo\":\"300\",\"community\":\"   \",\"coordinate\":\"113.863182,22.601373\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 14:56:21\",\"customerId\":200,\"customerName\":\"深圳市贝腾科技有限公司\",\"delFlag\":\"0\",\"description\":\"     \",\"detailAddress\":\"   \",\"endCommunity\":\"   \",\"gatewayImg\":\"/profile/upload/2025/03/10/你脑子呢？！！！_20250310145146A001.png\",\"gatewayStatus\":\"正常\",\"id\":200,\"isTest\":\"0\",\"name\":\"861551054268271\",\"params\":{},\"projectId\":200,\"projectName\":\"2222\",\"readInterval\":60,\"signStrength\":\"24\",\"street\":\"   \",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 10:10:37\",\"usedTraffic\":\"2.15\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 10:10:38', 53);
+INSERT INTO `sys_oper_log` VALUES (436, '产品', 5, 'com.ruoyi.business.device.controller.BsProductController.export()', 'POST', 1, 'admin', '研发部门', '/business/product/export', '119.123.133.61', 'XX XX', '{\"pageSize\":\"10\",\"pageNum\":\"1\"}', NULL, 0, NULL, '2025-04-02 11:06:35', 1031);
+INSERT INTO `sys_oper_log` VALUES (437, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '119.123.133.61', 'XX XX', '{\"alarms\":[],\"code\":\"P001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"description\":\"贝腾露点传感器F113\",\"fits\":[],\"flag\":\"传感器\",\"id\":205,\"models\":[],\"name\":\"露点传感器F113\",\"params\":{},\"productImg\":\"/profile/upload/2025/04/02/图片1_20250402110736A001.png\",\"properties\":[{\"code\":\"P00001\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":217,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"温度\",\"params\":{},\"productId\":205,\"unit\":\"℃\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"code\":\"P00002\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":218,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"相对湿度\",\"params\":{},\"productId\":205,\"unit\":\"%\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"alarm1\":\">10|压力露点升高\",\"code\":\"P00003\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":219,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"压力露点\",\"params\":{},\"productId\":205,\"unit\":\"℃td\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"code\":\"P00004\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":220,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"绝对湿度\",\"params\":{},\"productId\":205,\"unit\":\"mg/m³\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 11:07:41\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 11:07:41', 41);
+INSERT INTO `sys_oper_log` VALUES (438, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '119.123.133.61', 'XX XX', '{\"alarms\":[],\"code\":\"P001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"description\":\"贝腾露点传感器F113\",\"fits\":[],\"flag\":\"传感器\",\"id\":205,\"models\":[],\"name\":\"露点传感器F113\",\"params\":{},\"productImg\":\"\",\"properties\":[{\"code\":\"P00001\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":221,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"温度\",\"params\":{},\"productId\":205,\"unit\":\"℃\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"code\":\"P00002\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":222,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"相对湿度\",\"params\":{},\"productId\":205,\"unit\":\"%\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"alarm1\":\">10|压力露点升高\",\"code\":\"P00003\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":223,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"压力露点\",\"params\":{},\"productId\":205,\"unit\":\"℃td\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"code\":\"P00004\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":224,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"绝对湿度\",\"params\":{},\"productId\":205,\"unit\":\"mg/m³\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 11:07:48\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 11:07:48', 44);
+INSERT INTO `sys_oper_log` VALUES (439, '产品', 5, 'com.ruoyi.business.device.controller.BsProductController.export()', 'POST', 1, 'admin', '研发部门', '/business/product/export', '119.123.133.61', 'XX XX', '{\"pageSize\":\"10\",\"pageNum\":\"1\"}', NULL, 0, NULL, '2025-04-02 11:07:59', 71);
+INSERT INTO `sys_oper_log` VALUES (440, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '119.123.133.61', 'XX XX', '{\"alarms\":[],\"code\":\"P001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"description\":\"贝腾露点传感器F113\",\"fits\":[],\"flag\":\"传感器\",\"id\":205,\"models\":[],\"name\":\"露点传感器F113\",\"params\":{},\"productImg\":\"\",\"properties\":[{\"code\":\"P00001\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":225,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"温度\",\"params\":{},\"productId\":205,\"unit\":\"℃\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"code\":\"P00002\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":226,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"相对湿度\",\"params\":{},\"productId\":205,\"unit\":\"%\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"alarm1\":\">10|压力露点升高\",\"code\":\"P00003\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":227,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"压力露点\",\"params\":{},\"productId\":205,\"unit\":\"℃td\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"code\":\"P00004\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":228,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"绝对湿度\",\"params\":{},\"productId\":205,\"unit\":\"mg/m³\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 11:08:29\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 11:08:29', 28);
+INSERT INTO `sys_oper_log` VALUES (441, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '116.30.15.164', 'XX XX', '{\"alarms\":[],\"code\":\"P001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"description\":\"贝腾露点传感器F113\",\"fits\":[],\"flag\":\"传感器\",\"id\":205,\"models\":[],\"name\":\"露点传感器F113\",\"params\":{},\"productImg\":\"\",\"properties\":[{\"code\":\"P00001\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":229,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"温度\",\"params\":{},\"productId\":205,\"unit\":\"℃\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"code\":\"P00002\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":230,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"相对湿度\",\"params\":{},\"productId\":205,\"unit\":\"%\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"alarm1\":\">10|压力露点升高\",\"code\":\"P00003\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":231,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"压力露点\",\"params\":{},\"productId\":205,\"unit\":\"℃td\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"code\":\"P00004\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":232,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"绝对湿度\",\"params\":{},\"productId\":205,\"unit\":\"mg/m³\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 11:10:14\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 11:10:14', 27);
+INSERT INTO `sys_oper_log` VALUES (442, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '116.30.15.164', 'XX XX', '{\"alarms\":[],\"code\":\"P001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"description\":\"贝腾露点传感器F113\",\"fits\":[],\"flag\":\"传感器\",\"id\":205,\"models\":[],\"name\":\"露点传感器F113\",\"params\":{},\"productImg\":\"/profile/upload/2025/04/02/图片1_20250402110736A001.png,/profile/upload/2025/04/02/logo_20250402111033A002.png\",\"properties\":[{\"code\":\"P00001\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":233,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"温度\",\"params\":{},\"productId\":205,\"unit\":\"℃\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"code\":\"P00002\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":234,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"相对湿度\",\"params\":{},\"productId\":205,\"unit\":\"%\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"alarm1\":\">10|压力露点升高\",\"code\":\"P00003\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":235,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"压力露点\",\"params\":{},\"productId\":205,\"unit\":\"℃td\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"code\":\"P00004\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":236,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"绝对湿度\",\"params\":{},\"productId\":205,\"unit\":\"mg/m³\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 11:10:34\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 11:10:34', 35);
+INSERT INTO `sys_oper_log` VALUES (443, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '116.30.15.164', 'XX XX', '{\"alarms\":[],\"code\":\"P001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"description\":\"贝腾露点传感器F113\",\"fits\":[],\"flag\":\"传感器\",\"id\":205,\"models\":[],\"name\":\"露点传感器F113\",\"params\":{},\"productImg\":\"/profile/upload/2025/04/02/logo_20250402111033A002.png\",\"properties\":[{\"code\":\"P00001\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":237,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"温度\",\"params\":{},\"productId\":205,\"unit\":\"℃\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"code\":\"P00002\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":238,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"相对湿度\",\"params\":{},\"productId\":205,\"unit\":\"%\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"alarm1\":\">10|压力露点升高\",\"code\":\"P00003\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":239,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"压力露点\",\"params\":{},\"productId\":205,\"unit\":\"℃td\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"code\":\"P00004\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":240,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"绝对湿度\",\"params\":{},\"productId\":205,\"unit\":\"mg/m³\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 11:10:37\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 11:10:37', 28);
+INSERT INTO `sys_oper_log` VALUES (444, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '116.30.15.164', 'XX XX', '{\"alarms\":[],\"code\":\"P001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"description\":\"贝腾露点传感器F113\",\"fits\":[],\"flag\":\"传感器\",\"id\":205,\"models\":[],\"name\":\"露点传感器F113\",\"params\":{},\"productImg\":\"\",\"properties\":[{\"code\":\"P00001\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":241,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"温度\",\"params\":{},\"productId\":205,\"unit\":\"℃\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"code\":\"P00002\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":242,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"相对湿度\",\"params\":{},\"productId\":205,\"unit\":\"%\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"alarm1\":\">10|压力露点升高\",\"code\":\"P00003\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":243,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"压力露点\",\"params\":{},\"productId\":205,\"unit\":\"℃td\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"},{\"code\":\"P00004\",\"createBy\":\"\",\"createTime\":\"2025-04-02 09:45:41\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":244,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"绝对湿度\",\"params\":{},\"productId\":205,\"unit\":\"mg/m³\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 09:45:41\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 11:10:40\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 11:10:40', 28);
+INSERT INTO `sys_oper_log` VALUES (445, '硬件管理', 2, 'com.ruoyi.business.device.controller.BsHardwareController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/hardware', '120.86.41.77', 'XX XX', '{\"bsHardwarePropertyList\":[{\"code\":\"P00001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"id\":201,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"温度\",\"params\":{},\"readLength\":8,\"readLocation\":6,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"℃\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 11:38:40\"},{\"code\":\"P00002\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"id\":202,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"相对湿度\",\"params\":{},\"readLength\":8,\"readLocation\":14,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"%\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 11:38:40\"},{\"code\":\"P00003\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"id\":203,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"压力露点\",\"params\":{},\"readLength\":8,\"readLocation\":22,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"℃td\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 11:38:40\"},{\"code\":\"P00004\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"id\":204,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"绝对湿度\",\"params\":{},\"readLength\":8,\"readLocation\":46,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"mg/m³\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 11:38:40\"}],\"checkMethod\":\"modbus\",\"code\":\"P00101\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"delFlag\":\"0\",\"description\":\"贝腾科技露点传感器F113A\",\"factoryId\":200,\"id\":202,\"name\":\"露点传感器F113\",\"params\":{},\"productId\":205,\"readCommand\":\"[\\\"01030000001E\\\"]\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 11:38:40\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 11:38:40', 39);
+INSERT INTO `sys_oper_log` VALUES (446, '产品', 1, 'com.ruoyi.business.device.controller.BsProductController.add()', 'POST', 1, 'admin', '研发部门', '/business/product', '120.86.41.77', 'XX XX', '{\"code\":\"L002\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 13:56:04\",\"description\":\"贝腾热式气体质量流量计、科迈捷涡街流量计都使用\",\"flag\":\"传感器\",\"id\":206,\"name\":\"流量计\",\"params\":{},\"properties\":[{\"code\":\"L00001\",\"id\":245,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"瞬时流量\",\"params\":{},\"productId\":206,\"unit\":\"Nm³/h\"},{\"code\":\"L00002\",\"id\":246,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"瞬时流速\",\"params\":{},\"productId\":206,\"unit\":\"Nm/s\"},{\"code\":\"L00003\",\"id\":247,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"累积流量\",\"params\":{},\"productId\":206,\"unit\":\"Nm³\"},{\"code\":\"L00004\",\"id\":248,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"介质温度\",\"params\":{},\"productId\":206,\"unit\":\"℃\"},{\"code\":\"L00005\",\"id\":249,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"压力\",\"params\":{},\"productId\":206,\"unit\":\"Mpa\"},{\"code\":\"L00006\",\"id\":250,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"当前电流值\",\"params\":{},\"productId\":206,\"unit\":\"A\"},{\"code\":\"L00007\",\"id\":251,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"频率\",\"params\":{},\"productId\":206,\"unit\":\"Hz\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 13:56:04\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 13:56:04', 37);
+INSERT INTO `sys_oper_log` VALUES (447, '硬件管理', 1, 'com.ruoyi.business.device.controller.BsHardwareController.add()', 'POST', 1, 'admin', '研发部门', '/business/hardware', '120.86.41.77', 'XX XX', '{\"bsHardwarePropertyList\":[{\"code\":\"L00001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 14:00:22\",\"expandFactor\":null,\"hardwareId\":203,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"瞬时流量\",\"params\":{},\"readLength\":8,\"readLocation\":6,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"Nm³/h\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 14:00:22\"},{\"code\":\"L00002\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 14:00:22\",\"expandFactor\":null,\"hardwareId\":203,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"瞬时流速\",\"params\":{},\"readLength\":8,\"readLocation\":14,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"Nm/s\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 14:00:22\"},{\"code\":\"L00003\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 14:00:22\",\"expandFactor\":null,\"hardwareId\":203,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"累积流量\",\"params\":{},\"readLength\":8,\"readLocation\":46,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"Nm³\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 14:00:22\"},{\"code\":\"L00004\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 14:00:22\",\"expandFactor\":null,\"hardwareId\":203,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"介质温度\",\"params\":{},\"readLength\":8,\"readLocation\":54,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"℃\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 14:00:22\"},{\"code\":\"L00005\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 14:00:22\",\"expandFactor\":null,\"hardwareId\":203,\"instructNum\":\"1\",\"isLittleEnd\":\"0\",\"name\":\"压力\",\"params\":{},\"readLength\":0,\"readLocation\":22,\"serialNumber\":0,\"type\":\"无符号整数\",\"unit\":\"Mpa\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 14:00:22\"},{\"code\":\"L00006\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 14:00:22\",\"expandFactor\":null,\"hardwareId\":203,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"当前电流值\",\"params\":{},\"readLength\":8,\"readLocation\":22,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"A\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 14:00:22\"},{\"code\":\"L00007\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 14:00:22\",\"expandFactor\":null,\"hardwareId\":203,\"instructNum\":\"1\",\"isLittleEnd\":\"0\",\"name\":\"频率\",\"params\":{},', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 14:00:22', 47);
+INSERT INTO `sys_oper_log` VALUES (448, '设备管理', 1, 'com.ruoyi.business.device.controller.BsDeviceController.add()', 'POST', 1, 'admin', '研发部门', '/business/device', '120.86.41.77', 'XX XX', '{\"agentId\":200,\"code\":\" LLJ202410290002\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 14:01:44\",\"customerId\":200,\"gatewayId\":200,\"hardwareId\":203,\"id\":202,\"isAirPowerCost\":\"0\",\"isDryerFlow\":\"0\",\"isGasRegenerate\":\"0\",\"isPressureDiff\":\"0\",\"isPressurePoint\":\"1\",\"isTotalFlow\":\"0\",\"isTotalPowerCost\":\"0\",\"model\":\"BTFM-100\",\"name\":\"管道流量计0#\",\"params\":{},\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 14:01:44\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 14:01:44', 10);
+INSERT INTO `sys_oper_log` VALUES (449, '网关管理', 2, 'com.ruoyi.business.device.controller.BsGatewayController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/gateway', '120.86.41.77', 'XX XX', '{\"agentId\":200,\"agentName\":\"贝腾直销\",\"areaData\":\"   \",\"bsGatewayDeviceList\":[{\"cmdCode\":\"01\",\"code\":\"PDP20241126001\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 14:56:21\",\"gatewayId\":200,\"hardwareId\":202,\"hardwareName\":\"露点传感器F113\",\"id\":200,\"isTest\":\"0\",\"modelId\":200,\"modelName\":\"BTLDCGQ-60\",\"name\":\"贝腾露点传感器A\",\"params\":{},\"subnetCoed\":\"  \",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 14:02:57\"},{\"cmdCode\":\"03\",\"code\":\" LLJ202410290002\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 14:56:21\",\"gatewayId\":200,\"hardwareId\":203,\"hardwareName\":\"贝腾热式流量计\",\"isTest\":\"0\",\"modelId\":200,\"modelName\":\"BTFM-100\",\"name\":\"管道流量计0#\",\"params\":{},\"subnetCoed\":\"\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 14:02:57\"}],\"cardExpireDate\":\"2024-12-31\",\"cardNumber\":1,\"cardOpenDate\":\"2024-01-01\",\"cardStatus\":\"2\",\"ccid\":\"898604401918C1026029\",\"combo\":\"300\",\"community\":\"   \",\"coordinate\":\"113.863182,22.601373\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 14:56:21\",\"customerId\":200,\"customerName\":\"深圳市贝腾科技有限公司\",\"delFlag\":\"0\",\"description\":\"     \",\"detailAddress\":\"   \",\"endCommunity\":\"   \",\"gatewayImg\":\"/profile/upload/2025/03/10/你脑子呢？！！！_20250310145146A001.png\",\"gatewayStatus\":\"正常\",\"id\":200,\"isTest\":\"0\",\"name\":\"861551054268271\",\"params\":{},\"projectId\":200,\"projectName\":\"2222\",\"readInterval\":60,\"signStrength\":\"31\",\"street\":\"   \",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 14:02:57\",\"usedTraffic\":\"2.15\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 14:02:57', 21);
+INSERT INTO `sys_oper_log` VALUES (450, '硬件管理', 2, 'com.ruoyi.business.device.controller.BsHardwareController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/hardware', '120.86.41.77', 'XX XX', '{\"bsHardwarePropertyList\":[{\"code\":\"P00001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"id\":201,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"温度\",\"params\":{},\"readLength\":8,\"readLocation\":6,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"℃\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 14:47:36\"},{\"code\":\"P00002\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"id\":202,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"相对湿度\",\"params\":{},\"readLength\":8,\"readLocation\":14,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"%\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 14:47:36\"},{\"code\":\"P00003\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"id\":203,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"压力露点\",\"params\":{},\"readLength\":8,\"readLocation\":22,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"℃td\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 14:47:36\"},{\"code\":\"P00004\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"expandFactor\":null,\"hardwareId\":202,\"id\":204,\"instructNum\":\"1\",\"isLittleEnd\":\"1\",\"name\":\"绝对湿度\",\"params\":{},\"readLength\":8,\"readLocation\":46,\"serialNumber\":0,\"type\":\"浮点值\",\"unit\":\"mg/m³\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 14:47:36\"}],\"checkMethod\":\"modbus\",\"code\":\"P00101\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 09:54:18\",\"delFlag\":\"0\",\"description\":\"贝腾科技露点传感器F113A\",\"factoryId\":200,\"id\":202,\"name\":\"露点传感器F113\",\"params\":{},\"productId\":205,\"readCommand\":\"[\\\"010300000014\\\"]\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 14:47:36\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 14:47:36', 16);
+INSERT INTO `sys_oper_log` VALUES (451, '网关管理', 2, 'com.ruoyi.business.device.controller.BsGatewayController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/gateway', '127.0.0.1', '内网IP', '{\"agentId\":200,\"agentName\":\"贝腾直销\",\"areaData\":\"   \",\"bsGatewayDeviceList\":[{\"cmdCode\":\"01\",\"code\":\"PDP20241126001\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 14:56:21\",\"gatewayId\":200,\"hardwareId\":202,\"hardwareName\":\"露点传感器F113\",\"id\":200,\"isTest\":\"0\",\"modelId\":200,\"modelName\":\"BTLDCGQ-60\",\"name\":\"贝腾露点传感器A\",\"params\":{},\"subnetCoed\":\"  \",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 16:09:21\"},{\"cmdCode\":\"03\",\"code\":\" LLJ202410290002\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 14:56:21\",\"gatewayId\":200,\"hardwareId\":203,\"hardwareName\":\"贝腾热式流量计\",\"id\":203,\"isTest\":\"0\",\"modelId\":200,\"modelName\":\"BTFM-100\",\"name\":\"管道流量计0#\",\"params\":{},\"subnetCoed\":\"\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 16:09:21\"}],\"cardExpireDate\":\"2024-12-31\",\"cardNumber\":1,\"cardOpenDate\":\"2024-01-01\",\"cardStatus\":\"2\",\"ccid\":\"898604401918C1026029\",\"combo\":\"300\",\"community\":\"   \",\"coordinate\":\"113.863182,22.601373\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 14:56:21\",\"customerId\":200,\"customerName\":\"深圳市贝腾科技有限公司\",\"delFlag\":\"0\",\"description\":\"     \",\"detailAddress\":\"   \",\"endCommunity\":\"   \",\"gatewayImg\":\"/profile/upload/2025/03/10/你脑子呢？！！！_20250310145146A001.png\",\"gatewayStatus\":\"正常\",\"id\":200,\"isTest\":\"0\",\"name\":\"861551054268271\",\"params\":{},\"projectId\":200,\"projectName\":\"2222\",\"readInterval\":60,\"signStrength\":\"31\",\"street\":\"   \",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 16:09:21\",\"usedTraffic\":\"2.15\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 16:09:21', 18);
+INSERT INTO `sys_oper_log` VALUES (452, '网关管理', 2, 'com.ruoyi.business.device.controller.BsGatewayController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/gateway', '127.0.0.1', '内网IP', '{\"agentId\":200,\"agentName\":\"贝腾直销\",\"areaData\":\"   \",\"bsGatewayDeviceList\":[{\"code\":\"PDP20241126001\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 14:56:21\",\"gatewayId\":200,\"hardwareId\":202,\"hardwareName\":\"露点传感器F113\",\"id\":200,\"isTest\":\"0\",\"modelId\":200,\"modelName\":\"BTLDCGQ-60\",\"name\":\"贝腾露点传感器A\",\"params\":{},\"subnetCoed\":\"  \",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 16:44:36\"}],\"cardExpireDate\":\"2024-12-31\",\"cardNumber\":1,\"cardOpenDate\":\"2024-01-01\",\"cardStatus\":\"2\",\"ccid\":\"898604401918C1026029\",\"combo\":\"300\",\"community\":\"   \",\"coordinate\":\"113.863182,22.601373\",\"createBy\":\"admin\",\"createTime\":\"2025-03-10 14:56:21\",\"customerId\":200,\"customerName\":\"深圳市贝腾科技有限公司\",\"delFlag\":\"0\",\"description\":\"     \",\"detailAddress\":\"   \",\"endCommunity\":\"   \",\"gatewayImg\":\"/profile/upload/2025/03/10/你脑子呢？！！！_20250310145146A001.png\",\"gatewayStatus\":\"正常\",\"id\":200,\"isTest\":\"0\",\"name\":\"861551054268271\",\"params\":{},\"projectId\":200,\"projectName\":\"2222\",\"readInterval\":60,\"signStrength\":\"31\",\"street\":\"   \",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 16:44:36\",\"usedTraffic\":\"2.15\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 16:44:36', 28);
+INSERT INTO `sys_oper_log` VALUES (453, '产品', 1, 'com.ruoyi.business.device.controller.BsProductController.add()', 'POST', 1, 'admin', '研发部门', '/business/product', '127.0.0.1', '内网IP', '{\"code\":\"D002\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 17:43:44\",\"description\":\"浙江鼎硕电气有限公司  DDS4921\",\"flag\":\"传感器\",\"id\":207,\"name\":\"单相电子式电能表\",\"params\":{},\"properties\":[{\"code\":\"D00007\",\"id\":252,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"有功功率\",\"params\":{},\"productId\":207,\"unit\":\"W\"},{\"code\":\"D00010\",\"id\":253,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"总有功电能\",\"params\":{},\"productId\":207,\"unit\":\"kWh\"},{\"code\":\"D00007\",\"id\":254,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"有功功率\",\"params\":{},\"productId\":207,\"unit\":\"W\"},{\"code\":\"D00010\",\"id\":255,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"总有功电能\",\"params\":{},\"productId\":207,\"unit\":\"kWh\"},{\"id\":256,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":207},{\"id\":257,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":207},{\"id\":258,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":207},{\"id\":259,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":207},{\"id\":260,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":207},{\"id\":261,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":207},{\"id\":262,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":207},{\"id\":263,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":207},{\"id\":264,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"0\",\"isGroup\":\"0\",\"isSetter\":\"0\",\"isShow\":\"1\",\"params\":{},\"productId\":', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 17:43:45', 38);
+INSERT INTO `sys_oper_log` VALUES (454, '产品', 2, 'com.ruoyi.business.device.controller.BsProductController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/product', '127.0.0.1', '内网IP', '{\"alarms\":[],\"code\":\"D002\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 17:43:45\",\"delFlag\":\"0\",\"description\":\"浙江鼎硕电气有限公司  DDS4921\",\"fits\":[],\"flag\":\"传感器\",\"id\":207,\"models\":[],\"name\":\"单相电子式电能表\",\"params\":{},\"properties\":[{\"code\":\"D00007\",\"createBy\":\"\",\"createTime\":\"2025-04-02 17:43:44\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":267,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"有功功率\",\"params\":{},\"productId\":207,\"unit\":\"W\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 17:43:44\"},{\"code\":\"D00010\",\"createBy\":\"\",\"createTime\":\"2025-04-02 17:43:44\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":268,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"总有功电能\",\"params\":{},\"productId\":207,\"unit\":\"kWh\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 17:43:44\"},{\"code\":\"D00007\",\"createBy\":\"\",\"createTime\":\"2025-04-02 17:43:44\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":269,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"有功功率\",\"params\":{},\"productId\":207,\"unit\":\"W\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 17:43:44\"},{\"code\":\"D00010\",\"createBy\":\"\",\"createTime\":\"2025-04-02 17:43:44\",\"delFlag\":\"0\",\"errorFlag\":\"0\",\"id\":270,\"isAccumulate\":\"0\",\"isAlarm\":\"0\",\"isChart\":\"1\",\"isGroup\":\"1\",\"isSetter\":\"0\",\"isShow\":\"1\",\"name\":\"总有功电能\",\"params\":{},\"productId\":207,\"unit\":\"kWh\",\"updateBy\":\"\",\"updateTime\":\"2025-04-02 17:43:44\"}],\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 17:44:31\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 17:44:31', 16);
+INSERT INTO `sys_oper_log` VALUES (455, '硬件管理', 1, 'com.ruoyi.business.device.controller.BsHardwareController.add()', 'POST', 1, 'admin', '研发部门', '/business/hardware', '127.0.0.1', '内网IP', '{\"bsHardwarePropertyList\":[{\"code\":\"D00001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 17:48:06\",\"expandFactor\":null,\"hardwareId\":204,\"instructNum\":\"1\",\"isLittleEnd\":\"0\",\"name\":\"A相电压\",\"params\":{},\"readLength\":8,\"readLocation\":6,\"serialNumber\":0,\"type\":\"无符号整数\",\"unit\":\"V\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 17:48:06\"},{\"code\":\"D00002\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 17:48:06\",\"expandFactor\":null,\"hardwareId\":204,\"instructNum\":\"1\",\"isLittleEnd\":\"0\",\"name\":\"B相电压\",\"params\":{},\"readLength\":8,\"readLocation\":14,\"serialNumber\":0,\"type\":\"无符号整数\",\"unit\":\"V\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 17:48:06\"},{\"code\":\"D00003\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 17:48:06\",\"expandFactor\":null,\"hardwareId\":204,\"instructNum\":\"1\",\"isLittleEnd\":\"0\",\"name\":\"C相电压\",\"params\":{},\"readLength\":8,\"readLocation\":22,\"serialNumber\":0,\"type\":\"无符号整数\",\"unit\":\"V\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 17:48:06\"},{\"code\":\"D00004\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 17:48:06\",\"expandFactor\":null,\"hardwareId\":204,\"instructNum\":\"1\",\"isLittleEnd\":\"0\",\"name\":\"A相电流\",\"params\":{},\"readLength\":8,\"readLocation\":30,\"serialNumber\":0,\"type\":\"无符号整数\",\"unit\":\"A\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 17:48:06\"},{\"code\":\"D00005\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 17:48:06\",\"expandFactor\":null,\"hardwareId\":204,\"instructNum\":\"1\",\"isLittleEnd\":\"0\",\"name\":\"B相电流\",\"params\":{},\"readLength\":8,\"readLocation\":38,\"serialNumber\":0,\"type\":\"无符号整数\",\"unit\":\"A\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 17:48:06\"},{\"code\":\"D00006\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 17:48:06\",\"expandFactor\":null,\"hardwareId\":204,\"instructNum\":\"1\",\"isLittleEnd\":\"0\",\"name\":\"C相电流\",\"params\":{},\"readLength\":8,\"readLocation\":46,\"serialNumber\":0,\"type\":\"无符号整数\",\"unit\":\"A\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 17:48:06\"},{\"code\":\"D00007\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 17:48:06\",\"expandFactor\":null,\"hardwareId\":204,\"instructNum\":\"1\",\"isLittleEnd\":\"0\",\"name\":\"总有功功率\",\"params\":', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 17:48:06', 27);
+INSERT INTO `sys_oper_log` VALUES (456, '设备管理', 1, 'com.ruoyi.business.device.controller.BsDeviceController.add()', 'POST', 1, 'admin', '研发部门', '/business/device', '127.0.0.1', '内网IP', '{\"agentId\":200,\"code\":\"DB202303290001\",\"createBy\":\"admin\",\"createTime\":\"2025-04-02 17:51:50\",\"customerId\":200,\"gatewayId\":202,\"hardwareId\":204,\"id\":203,\"isAirPowerCost\":\"0\",\"isDryerFlow\":\"0\",\"isFix\":\"0\",\"isGasRegenerate\":\"0\",\"isMaintain\":\"0\",\"isPressureDiff\":\"0\",\"isPressurePoint\":\"0\",\"isTotalFlow\":\"0\",\"isTotalPowerCost\":\"0\",\"model\":\"DTS4921\",\"name\":\"智能电表（工程）\",\"params\":{},\"salesType\":\"直销\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 17:51:50\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 17:51:50', 11);
+INSERT INTO `sys_oper_log` VALUES (457, '网关管理', 2, 'com.ruoyi.business.device.controller.BsGatewayController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/gateway', '127.0.0.1', '内网IP', '{\"agentName\":\"贝腾直销\",\"areaData\":\"广东省 / 深圳市 / 宝安区\",\"bsGatewayDeviceList\":[{\"cmdCode\":\"01\",\"code\":\"203\",\"createBy\":\"admin\",\"createTime\":\"2025-03-11 09:22:56\",\"gatewayId\":202,\"hardwareId\":204,\"hardwareName\":\"智能电表-浙江鼎硕\",\"id\":202,\"isTest\":\"0\",\"modelId\":200,\"modelName\":\"DTS4921\",\"name\":\"智能电表（工程）\",\"params\":{},\"subnetCoed\":\"\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 17:52:57\"}],\"cardExpireDate\":\"2025-03-27\",\"cardOpenDate\":\"2025-03-11\",\"cardStatus\":\"0\",\"ccid\":\"\\u0001+\\u0001\",\"combo\":\"0\",\"coordinate\":\"\",\"createBy\":\"admin\",\"createTime\":\"2025-03-11 09:22:56\",\"customerName\":\"深圳市贝腾科技有限公司\",\"delFlag\":\"0\",\"detailAddress\":\"广东省深圳市宝安区西乡街道臣田三路\",\"gatewayStatus\":\"正常\",\"id\":202,\"isTest\":\"0\",\"name\":\"工程部电表\",\"params\":{},\"readInterval\":60,\"signStrength\":\"22\",\"street\":\"西乡街道\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 17:52:57\",\"usedTraffic\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 17:52:57', 24);
+INSERT INTO `sys_oper_log` VALUES (458, '网关管理', 2, 'com.ruoyi.business.device.controller.BsGatewayController.edit()', 'PUT', 1, 'admin', '研发部门', '/business/gateway', '127.0.0.1', '内网IP', '{\"agentName\":\"贝腾直销\",\"areaData\":\"广东省 / 深圳市 / 宝安区\",\"bsGatewayDeviceList\":[{\"cmdCode\":\"01\",\"code\":\"DB202303290001\",\"createBy\":\"admin\",\"createTime\":\"2025-03-11 09:22:56\",\"gatewayId\":202,\"hardwareId\":204,\"hardwareName\":\"智能电表-浙江鼎硕\",\"id\":202,\"isTest\":\"0\",\"modelId\":200,\"modelName\":\"DTS4921\",\"name\":\"智能电表（工程）\",\"params\":{},\"subnetCoed\":\"\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 17:53:17\"}],\"cardExpireDate\":\"2025-03-27\",\"cardOpenDate\":\"2025-03-11\",\"cardStatus\":\"0\",\"ccid\":\"\\u0001+\\u0001\",\"combo\":\"0\",\"coordinate\":\"\",\"createBy\":\"admin\",\"createTime\":\"2025-03-11 09:22:56\",\"customerName\":\"深圳市贝腾科技有限公司\",\"delFlag\":\"0\",\"detailAddress\":\"广东省深圳市宝安区西乡街道臣田三路\",\"gatewayStatus\":\"正常\",\"id\":202,\"isTest\":\"0\",\"name\":\"工程部电表\",\"params\":{},\"readInterval\":60,\"signStrength\":\"22\",\"street\":\"西乡街道\",\"updateBy\":\"admin\",\"updateTime\":\"2025-04-02 17:53:17\",\"usedTraffic\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2025-04-02 17:53:17', 6);
 
 -- ----------------------------
 -- Table structure for sys_post
@@ -2271,7 +3425,7 @@ CREATE TABLE `sys_post`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`post_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '岗位信息表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '岗位信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_post
@@ -2280,6 +3434,7 @@ INSERT INTO `sys_post` VALUES (1, 'ceo', '董事长', 1, '0', 'admin', '2025-02-
 INSERT INTO `sys_post` VALUES (2, 'se', '项目经理', 2, '0', 'admin', '2025-02-14 22:36:21', '', NULL, '');
 INSERT INTO `sys_post` VALUES (3, 'hr', '人力资源', 3, '0', 'admin', '2025-02-14 22:36:21', '', NULL, '');
 INSERT INTO `sys_post` VALUES (4, 'user', '普通员工', 4, '0', 'admin', '2025-02-14 22:36:21', '', NULL, '');
+INSERT INTO `sys_post` VALUES (5, 'test', '测试工程师', 5, '0', 'admin', '2025-03-31 08:35:40', 'admin', '2025-03-31 08:36:39', NULL);
 
 -- ----------------------------
 -- Table structure for sys_role
@@ -2301,7 +3456,7 @@ CREATE TABLE `sys_role`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`role_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 105 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '角色信息表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 106 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '角色信息表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_role
@@ -2313,6 +3468,7 @@ INSERT INTO `sys_role` VALUES (101, '终端客户', '终端客户', 0, '1', 1, 1
 INSERT INTO `sys_role` VALUES (102, '维修工程师', '维修工程师', 0, '1', 1, 1, '0', '0', 'admin', '2025-02-18 08:20:45', '', NULL, NULL);
 INSERT INTO `sys_role` VALUES (103, '销售人员', '销售人员', 0, '1', 1, 1, '0', '0', 'admin', '2025-02-18 08:20:56', '', NULL, NULL);
 INSERT INTO `sys_role` VALUES (104, '售后工程师', '售后工程师', 0, '1', 1, 1, '0', '0', 'admin', '2025-02-18 08:21:08', '', NULL, NULL);
+INSERT INTO `sys_role` VALUES (105, '客户服务', '2', 0, '1', 1, 1, '0', '0', 'admin', '2025-03-31 08:37:45', '', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_role_dept
@@ -2429,6 +3585,224 @@ INSERT INTO `sys_role_menu` VALUES (2, 1057);
 INSERT INTO `sys_role_menu` VALUES (2, 1058);
 INSERT INTO `sys_role_menu` VALUES (2, 1059);
 INSERT INTO `sys_role_menu` VALUES (2, 1060);
+INSERT INTO `sys_role_menu` VALUES (105, 1);
+INSERT INTO `sys_role_menu` VALUES (105, 2);
+INSERT INTO `sys_role_menu` VALUES (105, 3);
+INSERT INTO `sys_role_menu` VALUES (105, 100);
+INSERT INTO `sys_role_menu` VALUES (105, 101);
+INSERT INTO `sys_role_menu` VALUES (105, 102);
+INSERT INTO `sys_role_menu` VALUES (105, 103);
+INSERT INTO `sys_role_menu` VALUES (105, 104);
+INSERT INTO `sys_role_menu` VALUES (105, 105);
+INSERT INTO `sys_role_menu` VALUES (105, 106);
+INSERT INTO `sys_role_menu` VALUES (105, 107);
+INSERT INTO `sys_role_menu` VALUES (105, 108);
+INSERT INTO `sys_role_menu` VALUES (105, 109);
+INSERT INTO `sys_role_menu` VALUES (105, 110);
+INSERT INTO `sys_role_menu` VALUES (105, 111);
+INSERT INTO `sys_role_menu` VALUES (105, 112);
+INSERT INTO `sys_role_menu` VALUES (105, 113);
+INSERT INTO `sys_role_menu` VALUES (105, 114);
+INSERT INTO `sys_role_menu` VALUES (105, 115);
+INSERT INTO `sys_role_menu` VALUES (105, 116);
+INSERT INTO `sys_role_menu` VALUES (105, 117);
+INSERT INTO `sys_role_menu` VALUES (105, 500);
+INSERT INTO `sys_role_menu` VALUES (105, 501);
+INSERT INTO `sys_role_menu` VALUES (105, 1000);
+INSERT INTO `sys_role_menu` VALUES (105, 1001);
+INSERT INTO `sys_role_menu` VALUES (105, 1002);
+INSERT INTO `sys_role_menu` VALUES (105, 1003);
+INSERT INTO `sys_role_menu` VALUES (105, 1004);
+INSERT INTO `sys_role_menu` VALUES (105, 1005);
+INSERT INTO `sys_role_menu` VALUES (105, 1006);
+INSERT INTO `sys_role_menu` VALUES (105, 1007);
+INSERT INTO `sys_role_menu` VALUES (105, 1008);
+INSERT INTO `sys_role_menu` VALUES (105, 1009);
+INSERT INTO `sys_role_menu` VALUES (105, 1010);
+INSERT INTO `sys_role_menu` VALUES (105, 1011);
+INSERT INTO `sys_role_menu` VALUES (105, 1012);
+INSERT INTO `sys_role_menu` VALUES (105, 1013);
+INSERT INTO `sys_role_menu` VALUES (105, 1014);
+INSERT INTO `sys_role_menu` VALUES (105, 1015);
+INSERT INTO `sys_role_menu` VALUES (105, 1016);
+INSERT INTO `sys_role_menu` VALUES (105, 1017);
+INSERT INTO `sys_role_menu` VALUES (105, 1018);
+INSERT INTO `sys_role_menu` VALUES (105, 1019);
+INSERT INTO `sys_role_menu` VALUES (105, 1020);
+INSERT INTO `sys_role_menu` VALUES (105, 1021);
+INSERT INTO `sys_role_menu` VALUES (105, 1022);
+INSERT INTO `sys_role_menu` VALUES (105, 1023);
+INSERT INTO `sys_role_menu` VALUES (105, 1024);
+INSERT INTO `sys_role_menu` VALUES (105, 1025);
+INSERT INTO `sys_role_menu` VALUES (105, 1026);
+INSERT INTO `sys_role_menu` VALUES (105, 1027);
+INSERT INTO `sys_role_menu` VALUES (105, 1028);
+INSERT INTO `sys_role_menu` VALUES (105, 1029);
+INSERT INTO `sys_role_menu` VALUES (105, 1030);
+INSERT INTO `sys_role_menu` VALUES (105, 1031);
+INSERT INTO `sys_role_menu` VALUES (105, 1032);
+INSERT INTO `sys_role_menu` VALUES (105, 1033);
+INSERT INTO `sys_role_menu` VALUES (105, 1034);
+INSERT INTO `sys_role_menu` VALUES (105, 1035);
+INSERT INTO `sys_role_menu` VALUES (105, 1036);
+INSERT INTO `sys_role_menu` VALUES (105, 1037);
+INSERT INTO `sys_role_menu` VALUES (105, 1038);
+INSERT INTO `sys_role_menu` VALUES (105, 1039);
+INSERT INTO `sys_role_menu` VALUES (105, 1040);
+INSERT INTO `sys_role_menu` VALUES (105, 1041);
+INSERT INTO `sys_role_menu` VALUES (105, 1042);
+INSERT INTO `sys_role_menu` VALUES (105, 1043);
+INSERT INTO `sys_role_menu` VALUES (105, 1044);
+INSERT INTO `sys_role_menu` VALUES (105, 1045);
+INSERT INTO `sys_role_menu` VALUES (105, 1046);
+INSERT INTO `sys_role_menu` VALUES (105, 1047);
+INSERT INTO `sys_role_menu` VALUES (105, 1048);
+INSERT INTO `sys_role_menu` VALUES (105, 1049);
+INSERT INTO `sys_role_menu` VALUES (105, 1050);
+INSERT INTO `sys_role_menu` VALUES (105, 1051);
+INSERT INTO `sys_role_menu` VALUES (105, 1052);
+INSERT INTO `sys_role_menu` VALUES (105, 1053);
+INSERT INTO `sys_role_menu` VALUES (105, 1054);
+INSERT INTO `sys_role_menu` VALUES (105, 1055);
+INSERT INTO `sys_role_menu` VALUES (105, 1056);
+INSERT INTO `sys_role_menu` VALUES (105, 1057);
+INSERT INTO `sys_role_menu` VALUES (105, 1058);
+INSERT INTO `sys_role_menu` VALUES (105, 1059);
+INSERT INTO `sys_role_menu` VALUES (105, 1060);
+INSERT INTO `sys_role_menu` VALUES (105, 1061);
+INSERT INTO `sys_role_menu` VALUES (105, 2000);
+INSERT INTO `sys_role_menu` VALUES (105, 2001);
+INSERT INTO `sys_role_menu` VALUES (105, 2002);
+INSERT INTO `sys_role_menu` VALUES (105, 2003);
+INSERT INTO `sys_role_menu` VALUES (105, 2004);
+INSERT INTO `sys_role_menu` VALUES (105, 2005);
+INSERT INTO `sys_role_menu` VALUES (105, 2006);
+INSERT INTO `sys_role_menu` VALUES (105, 2007);
+INSERT INTO `sys_role_menu` VALUES (105, 2008);
+INSERT INTO `sys_role_menu` VALUES (105, 2009);
+INSERT INTO `sys_role_menu` VALUES (105, 2010);
+INSERT INTO `sys_role_menu` VALUES (105, 2011);
+INSERT INTO `sys_role_menu` VALUES (105, 2012);
+INSERT INTO `sys_role_menu` VALUES (105, 2013);
+INSERT INTO `sys_role_menu` VALUES (105, 2014);
+INSERT INTO `sys_role_menu` VALUES (105, 2015);
+INSERT INTO `sys_role_menu` VALUES (105, 2016);
+INSERT INTO `sys_role_menu` VALUES (105, 2017);
+INSERT INTO `sys_role_menu` VALUES (105, 2018);
+INSERT INTO `sys_role_menu` VALUES (105, 2019);
+INSERT INTO `sys_role_menu` VALUES (105, 2020);
+INSERT INTO `sys_role_menu` VALUES (105, 2021);
+INSERT INTO `sys_role_menu` VALUES (105, 2022);
+INSERT INTO `sys_role_menu` VALUES (105, 2023);
+INSERT INTO `sys_role_menu` VALUES (105, 2024);
+INSERT INTO `sys_role_menu` VALUES (105, 2025);
+INSERT INTO `sys_role_menu` VALUES (105, 2026);
+INSERT INTO `sys_role_menu` VALUES (105, 2027);
+INSERT INTO `sys_role_menu` VALUES (105, 2028);
+INSERT INTO `sys_role_menu` VALUES (105, 2029);
+INSERT INTO `sys_role_menu` VALUES (105, 2030);
+INSERT INTO `sys_role_menu` VALUES (105, 2031);
+INSERT INTO `sys_role_menu` VALUES (105, 2032);
+INSERT INTO `sys_role_menu` VALUES (105, 2033);
+INSERT INTO `sys_role_menu` VALUES (105, 2034);
+INSERT INTO `sys_role_menu` VALUES (105, 2035);
+INSERT INTO `sys_role_menu` VALUES (105, 2036);
+INSERT INTO `sys_role_menu` VALUES (105, 2037);
+INSERT INTO `sys_role_menu` VALUES (105, 2038);
+INSERT INTO `sys_role_menu` VALUES (105, 2039);
+INSERT INTO `sys_role_menu` VALUES (105, 2040);
+INSERT INTO `sys_role_menu` VALUES (105, 2041);
+INSERT INTO `sys_role_menu` VALUES (105, 2042);
+INSERT INTO `sys_role_menu` VALUES (105, 2043);
+INSERT INTO `sys_role_menu` VALUES (105, 2044);
+INSERT INTO `sys_role_menu` VALUES (105, 2045);
+INSERT INTO `sys_role_menu` VALUES (105, 2046);
+INSERT INTO `sys_role_menu` VALUES (105, 2047);
+INSERT INTO `sys_role_menu` VALUES (105, 2048);
+INSERT INTO `sys_role_menu` VALUES (105, 2049);
+INSERT INTO `sys_role_menu` VALUES (105, 2050);
+INSERT INTO `sys_role_menu` VALUES (105, 2051);
+INSERT INTO `sys_role_menu` VALUES (105, 2052);
+INSERT INTO `sys_role_menu` VALUES (105, 2053);
+INSERT INTO `sys_role_menu` VALUES (105, 2054);
+INSERT INTO `sys_role_menu` VALUES (105, 2055);
+INSERT INTO `sys_role_menu` VALUES (105, 2056);
+INSERT INTO `sys_role_menu` VALUES (105, 2057);
+INSERT INTO `sys_role_menu` VALUES (105, 2058);
+INSERT INTO `sys_role_menu` VALUES (105, 2059);
+INSERT INTO `sys_role_menu` VALUES (105, 2060);
+INSERT INTO `sys_role_menu` VALUES (105, 2061);
+INSERT INTO `sys_role_menu` VALUES (105, 2062);
+INSERT INTO `sys_role_menu` VALUES (105, 2063);
+INSERT INTO `sys_role_menu` VALUES (105, 2064);
+INSERT INTO `sys_role_menu` VALUES (105, 2065);
+INSERT INTO `sys_role_menu` VALUES (105, 2066);
+INSERT INTO `sys_role_menu` VALUES (105, 2067);
+INSERT INTO `sys_role_menu` VALUES (105, 2068);
+INSERT INTO `sys_role_menu` VALUES (105, 2069);
+INSERT INTO `sys_role_menu` VALUES (105, 2070);
+INSERT INTO `sys_role_menu` VALUES (105, 2071);
+INSERT INTO `sys_role_menu` VALUES (105, 2072);
+INSERT INTO `sys_role_menu` VALUES (105, 2073);
+INSERT INTO `sys_role_menu` VALUES (105, 2074);
+INSERT INTO `sys_role_menu` VALUES (105, 2075);
+INSERT INTO `sys_role_menu` VALUES (105, 2076);
+INSERT INTO `sys_role_menu` VALUES (105, 2077);
+INSERT INTO `sys_role_menu` VALUES (105, 2078);
+INSERT INTO `sys_role_menu` VALUES (105, 2079);
+INSERT INTO `sys_role_menu` VALUES (105, 2080);
+INSERT INTO `sys_role_menu` VALUES (105, 2081);
+INSERT INTO `sys_role_menu` VALUES (105, 2082);
+INSERT INTO `sys_role_menu` VALUES (105, 2083);
+INSERT INTO `sys_role_menu` VALUES (105, 2084);
+INSERT INTO `sys_role_menu` VALUES (105, 2085);
+INSERT INTO `sys_role_menu` VALUES (105, 2086);
+INSERT INTO `sys_role_menu` VALUES (105, 2087);
+INSERT INTO `sys_role_menu` VALUES (105, 2088);
+INSERT INTO `sys_role_menu` VALUES (105, 2089);
+INSERT INTO `sys_role_menu` VALUES (105, 2090);
+INSERT INTO `sys_role_menu` VALUES (105, 2091);
+INSERT INTO `sys_role_menu` VALUES (105, 2092);
+INSERT INTO `sys_role_menu` VALUES (105, 2093);
+INSERT INTO `sys_role_menu` VALUES (105, 2094);
+INSERT INTO `sys_role_menu` VALUES (105, 2095);
+INSERT INTO `sys_role_menu` VALUES (105, 2096);
+INSERT INTO `sys_role_menu` VALUES (105, 2097);
+INSERT INTO `sys_role_menu` VALUES (105, 2098);
+INSERT INTO `sys_role_menu` VALUES (105, 2099);
+INSERT INTO `sys_role_menu` VALUES (105, 2100);
+INSERT INTO `sys_role_menu` VALUES (105, 2101);
+INSERT INTO `sys_role_menu` VALUES (105, 2102);
+INSERT INTO `sys_role_menu` VALUES (105, 2103);
+INSERT INTO `sys_role_menu` VALUES (105, 2104);
+INSERT INTO `sys_role_menu` VALUES (105, 2105);
+INSERT INTO `sys_role_menu` VALUES (105, 2106);
+INSERT INTO `sys_role_menu` VALUES (105, 2107);
+INSERT INTO `sys_role_menu` VALUES (105, 2108);
+INSERT INTO `sys_role_menu` VALUES (105, 2109);
+INSERT INTO `sys_role_menu` VALUES (105, 2110);
+INSERT INTO `sys_role_menu` VALUES (105, 2111);
+INSERT INTO `sys_role_menu` VALUES (105, 2112);
+INSERT INTO `sys_role_menu` VALUES (105, 2113);
+INSERT INTO `sys_role_menu` VALUES (105, 2114);
+INSERT INTO `sys_role_menu` VALUES (105, 2115);
+INSERT INTO `sys_role_menu` VALUES (105, 2116);
+INSERT INTO `sys_role_menu` VALUES (105, 2117);
+INSERT INTO `sys_role_menu` VALUES (105, 2118);
+INSERT INTO `sys_role_menu` VALUES (105, 2119);
+INSERT INTO `sys_role_menu` VALUES (105, 2120);
+INSERT INTO `sys_role_menu` VALUES (105, 2121);
+INSERT INTO `sys_role_menu` VALUES (105, 2122);
+INSERT INTO `sys_role_menu` VALUES (105, 2123);
+INSERT INTO `sys_role_menu` VALUES (105, 2124);
+INSERT INTO `sys_role_menu` VALUES (105, 2125);
+INSERT INTO `sys_role_menu` VALUES (105, 2126);
+INSERT INTO `sys_role_menu` VALUES (105, 2127);
+INSERT INTO `sys_role_menu` VALUES (105, 2128);
+INSERT INTO `sys_role_menu` VALUES (105, 2129);
+INSERT INTO `sys_role_menu` VALUES (105, 2130);
+INSERT INTO `sys_role_menu` VALUES (105, 2131);
+INSERT INTO `sys_role_menu` VALUES (105, 2132);
 
 -- ----------------------------
 -- Table structure for sys_user
@@ -2461,7 +3835,7 @@ CREATE TABLE `sys_user`  (
 -- ----------------------------
 -- Records of sys_user
 -- ----------------------------
-INSERT INTO `sys_user` VALUES (1, NULL, 103, 'admin', '管理员', '00', 'peng_hongru@163.com', '15888888888', '1', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '119.123.133.56', '2025-02-18 11:22:15', 'admin', '2025-02-14 22:36:21', '', '2025-02-18 11:22:15', '管理员');
+INSERT INTO `sys_user` VALUES (1, NULL, 103, 'admin', '管理员', '00', 'peng_hongru@163.com', '15888888888', '1', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '127.0.0.1', '2025-04-02 17:41:41', 'admin', '2025-02-14 22:36:21', '', '2025-04-02 17:41:41', '管理员');
 INSERT INTO `sys_user` VALUES (2, NULL, 105, 'test', '测试员', '00', 'peng_hongru@163.com', '15666666666', '1', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '127.0.0.1', '2025-02-14 22:36:21', 'admin', '2025-02-14 22:36:21', '', NULL, '测试员');
 
 -- ----------------------------

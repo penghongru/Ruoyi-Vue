@@ -73,4 +73,6 @@ public interface IBsProductPropertyService {
      * @return 结果
      */
     int deleteBsProductPropertyById(Long id);
+
+    BsProductProperty selectBsProductPropertyByCode(String code);
 }
