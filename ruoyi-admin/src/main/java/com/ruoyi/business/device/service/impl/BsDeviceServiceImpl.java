@@ -26,8 +26,6 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Resource
     private BsDeviceMapper bsDeviceMapper;
     @Resource
-    private NettyServerHandler nettyServerHandler;
-    @Resource
     private IBsGatewayService gatewayService;
 
     @Override
@@ -124,7 +122,7 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     public String sendCommand(String id, String command) {
         long deviceId = Long.parseLong(id);
         BsGateway gateway = gatewayService.selectBsGatewayByDeviceId(deviceId);
-        return nettyServerHandler.sendCommandAndWait(gateway, command);
+        return NettyServerHandler.sendCommandAndWait(gateway, command);
     }
 
     @Override

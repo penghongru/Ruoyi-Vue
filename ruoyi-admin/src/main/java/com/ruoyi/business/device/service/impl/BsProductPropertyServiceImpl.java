@@ -102,4 +102,9 @@ public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
     public int deleteBsProductPropertyById(Long id) {
         return bsProductPropertyMapper.deleteBsProductPropertyById(id);
     }
+
+    @Override
+    public BsProductProperty selectBsProductPropertyByCode(String code) {
+        return bsProductPropertyMapper.selectBsProductPropertyByNo(code);
+    }
 }

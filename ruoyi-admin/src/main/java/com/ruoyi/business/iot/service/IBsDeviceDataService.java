@@ -77,7 +77,7 @@ public interface IBsDeviceDataService {
      */
     int deleteBsDeviceDataById(Long id);
 
-    List<BsDeviceData> getRealTimeData(Long deviceId);
+    List<PropertyHistory> getRealTimeData(Long deviceId);
 
     List<BsDeviceData> getPropertyHistory(Long deviceId, Long propertyId);
 

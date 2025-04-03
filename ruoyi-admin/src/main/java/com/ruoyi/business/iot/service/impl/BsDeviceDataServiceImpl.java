@@ -1,11 +1,13 @@
 package com.ruoyi.business.iot.service.impl;
 
+import com.google.common.collect.ImmutableList;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsHardware;
 import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsHardwareService;
+import com.ruoyi.business.device.service.IBsProductPropertyService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.mapper.BsDeviceDataMapper;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
@@ -37,6 +39,8 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
     private IBsHardwareService hardwareService;
     @Resource
     private IBsDeviceService deviceService;
+    @Resource
+    private IBsProductPropertyService productPropertyService;
 
     /**
      * 查询设备上报数据
@@ -122,11 +126,30 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
     }
 
     @Override
-    public List<BsDeviceData> getRealTimeData(Long deviceId) {
-        String batchNo = bsDeviceDataMapper.getLastBatchNo(deviceId);
-        BsDeviceData query = new BsDeviceData();
-        query.setBatchNo(batchNo);
-        return bsDeviceDataMapper.selectBsDeviceDataList(query);
+    public List<PropertyHistory> getRealTimeData(Long deviceId) {
+        Map<String, BsDeviceData> dataMap = Optional.ofNullable(deviceId)
+                .map(bsDeviceDataMapper::getLastBatchNo)
+                .map(batchNo -> {
+                    BsDeviceData query = new BsDeviceData();
+                    query.setBatchNo(batchNo);
+                    return query;
+                })
+                .map(bsDeviceDataMapper::selectBsDeviceDataList)
+                .orElse(Collections.emptyList())
+                .stream().collect(Collectors.toMap(BsDeviceData::getPropertyCode, v -> v));
+        return Optional.ofNullable(deviceId)
+                .map(deviceService::selectBsDeviceById)
+                .map(BsDevice::getHardwareId)
+                .map(hardwareService::selectBsHardwareById)
+                .map(BsHardware::getBsHardwarePropertyList)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(PropertyHistory::new)
+                .peek(property -> {
+                    property.setConfig(productPropertyService.selectBsProductPropertyByCode(property.getCode()));
+                    property.setHistory(ImmutableList.of(dataMap.get(property.getCode())));
+                })
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -144,8 +167,7 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
                 .orElse(Collections.emptyList())
                 .stream()
                 .map(PropertyHistory::new)
-                .peek(property -> {
-                    property.setHistory(getPropertyHistory(deviceId, property.getId()));
-                }).collect(Collectors.toList());
+                .peek(property -> property.setHistory(getPropertyHistory(deviceId, property.getId())))
+                .collect(Collectors.toList());
     }
 }
