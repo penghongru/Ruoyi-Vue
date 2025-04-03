@@ -67,17 +67,6 @@
         >删除
         </el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-            type="warning"
-            plain
-            icon="el-icon-download"
-            size="mini"
-            @click="handleExport"
-            v-hasPermi="['business:order:export']"
-        >导出
-        </el-button>
-      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -183,14 +172,6 @@ export default {
         orderDate: null,
         status: null,
       },
-      // 表单参数
-      form: {},
-      // 表单校验
-      rules: {
-        delFlag: [
-          {required: true, message: "删除标记: 0-正常;2-删除不能为空", trigger: "blur"}
-        ],
-      }
     };
   },
   created() {
@@ -246,6 +227,18 @@ export default {
       }
       this.$emit('onMultipleSelect', this.selection)
     },
+    /** 新增按钮操作 */
+    handleAdd() {
+      this.$refs.orderForm.handleAdd(() => {
+        this.getList();
+      });
+    },
+    /** 修改按钮操作 */
+    handleUpdate(row) {
+      this.$refs.orderForm.handleUpdate(row, () => {
+        this.getList();
+      });
+    },
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
@@ -256,7 +249,7 @@ export default {
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {
       });
-    }
+    },
   }
 };
 </script>
