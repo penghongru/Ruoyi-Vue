@@ -31,6 +31,21 @@ ssh -N -R *:9000:localhost:9000 root@47.107.230.14
 -Dio.netty.allocator.type=pooled
 -Dio.netty.leakDetection.level=paranoid
 
+bs_device_data 最新数据查看
+
+SELECT
+gateway_name,
+hardware_name,
+device_name,
+property_name,
+property_unit,
+`value`,
+origin_value,
+load_date
+FROM bs_device_data
+ORDER BY load_date DESC
+LIMIT 50
+
 
 注册包数据
 8000041000|861551054268271|898604401918C1026029|460046099206029|113.869674,22.597311|#001#003#010

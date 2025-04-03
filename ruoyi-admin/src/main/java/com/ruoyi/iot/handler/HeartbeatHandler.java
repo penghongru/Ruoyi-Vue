@@ -81,7 +81,7 @@ public class HeartbeatHandler extends BaseHandler<Object> {
             BsGateway gateway = gatewayService.selectBsGatewayByCode(getGatewayCode(channel));
             gateway.setSignStrength(heartBeatMap.get("信号强度").toString());
             gateway.setCoordinate(heartBeatMap.get("坐标").toString());
-            gatewayService.updateBsGateway(gateway);
+            gatewayService.updateBsGatewayOrigin(gateway);
         }
         LOGGER.info("网关: {} 心跳包数据：{}", getGatewayCode(channel), JSONObject.toJSONString(heartBeatMap));
     }

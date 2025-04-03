@@ -113,6 +113,18 @@ public class BsGatewayController extends BaseController {
         return toAjax(bsGatewayService.updateBsGateway(bsGateway));
     }
 
+    @ApiOperation("修改网关管理, 不处理设备数据")
+    @PreAuthorize("@ss.hasPermi('business:gateway:edit')")
+    @Log(title = "网关管理", businessType = BusinessType.UPDATE)
+    @PutMapping("/origin")
+    public AjaxResult editOrigin(@RequestBody BsGateway bsGateway) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        bsGateway.setUpdateBy(username);
+        bsGateway.setUpdateTime(nowDate);
+        return toAjax(bsGatewayService.updateBsGatewayOrigin(bsGateway));
+    }
+
     @ApiOperation("批量修改网关管理")
     @PreAuthorize("@ss.hasPermi('business:gateway:edit')")
     @Log(title = "网关管理", businessType = BusinessType.UPDATE)

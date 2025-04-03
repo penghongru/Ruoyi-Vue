@@ -207,4 +207,9 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     public BsGateway selectBsGatewayByDeviceId(Long deviceId) {
         return bsGatewayMapper.selectBsGatewayByDeviceId(deviceId);
     }
+
+    @Override
+    public int updateBsGatewayOrigin(BsGateway gateway) {
+        return bsGatewayMapper.updateBsGateway(gateway);
+    }
 }

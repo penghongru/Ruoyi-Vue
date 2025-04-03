@@ -98,7 +98,7 @@ public class RegisterHandler extends BaseHandler<Object> {
                     break;
             }
         }
-        Optional.ofNullable(gateway).ifPresent(gatewayService::updateBsGateway);
+        Optional.ofNullable(gateway).ifPresent(gatewayService::updateBsGatewayOrigin);
         LOGGER.info("网关: {} 注册包数据：{}", getGatewayCode(channel), JSONObject.toJSONString(registerMap));
     }
 }
