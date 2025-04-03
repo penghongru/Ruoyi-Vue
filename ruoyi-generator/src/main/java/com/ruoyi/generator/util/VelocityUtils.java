@@ -151,6 +151,7 @@ public class VelocityUtils {
         templates.add("vm/xml/mapper.xml.vm");
         templates.add("vm/sql/sql.vm");
         templates.add("vm/js/api.js.vm");
+        templates.add("vm/vue/single-select.vue.vm");
         if (GenConstants.TPL_CRUD.equals(tplCategory)) {
             templates.add(useWebType + "/index.vue.vm");
         } else if (GenConstants.TPL_TREE.equals(tplCategory)) {
@@ -204,6 +205,8 @@ public class VelocityUtils {
             result.add(StringUtils.format("{}/api/{}/{}.js", vuePath, moduleName, businessName));
         } else if (template.contains("index.vue.vm")) {
             result.add(StringUtils.format("{}/views/{}/{}/index.vue", vuePath, moduleName, businessName));
+        } else if (template.contains("single-select.vue.vm")) {
+            result.add(StringUtils.format("{}/views/{}/{}/{}-single-select.vue", vuePath, moduleName, businessName, StringUtils.uncapitalize(className)));
         } else if (template.contains("index-tree.vue.vm")) {
             result.add(StringUtils.format("{}/views/{}/{}/index.vue", vuePath, moduleName, businessName));
         }
