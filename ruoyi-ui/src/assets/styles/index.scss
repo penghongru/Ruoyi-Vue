@@ -1059,3 +1059,15 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
 .el-radio__label {
   padding-left: 0 !important;
 }
+
+.porduct-properties .el-input-group__prepend {
+  width: 120px !important;
+  text-align: center !important;
+}
+.porduct-properties .el-input__inner {
+  display: block !important;
+}
+
+.el-dialog__body {
+  padding: 0 20px 20px 20px !important;
+}

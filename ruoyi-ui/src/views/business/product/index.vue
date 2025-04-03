@@ -119,7 +119,7 @@
           <image-preview :height="50" :src="scope.row.runningImg" :width="50"/>
         </template>
       </el-table-column> -->
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="80">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="95">
         <template slot-scope="scope">
           <div>
             <el-button
@@ -161,8 +161,8 @@
     />
 
     <!-- 添加或修改产品对话框 -->
-    <el-drawer :title="title" :visible.sync="open" append-to-body size="960px">
-      <el-form ref="form" :model="form" :rules="rules" label-width="90px" class="p-l-lg p-r-lg">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="90%">
+      <el-form ref="form" :model="form" :rules="rules" label-width="90px">
         <el-tabs>
           <el-tab-pane label="产品信息">
             <el-row :gutter="20">
@@ -230,139 +230,153 @@
           <el-tab-pane label="产品属性">
             <el-button type="primary" @click="addProperty" size="mini" class="pull-right m-r">添加</el-button>
 
-            <el-row :gutter="10" class="w100 d-fr">
-              <el-col :span="12" v-for="(propertie, idx) in form.properties" :key="'propertie-' + idx">
-                <div class="box-dashed p-10 m-t pos-r">
+            <div class="w100 d-fr">
+              <div class="box-dashed porduct-properties p-10 m-t pos-r" v-for="(propertie, idx) in form.properties" :key="'propertie-' + idx">
+                <el-row :gutter="10" class="w100 d-fr">
                   <el-button 
                     class="pos-a"
-                    style="right: -10px; top: -10px; z-index: 9;"
+                    style="right: -16px; top: -10px; z-index: 9;"
                     icon="el-icon-delete"
                     size="mini"
                     circle
                     @click="removeItemByKey('properties', idx)">
                   </el-button>
 
-                  <el-input v-model="form.properties[idx].code" placeholder="请输入属性编号" size="mini">
-                    <template slot="prepend">属性编号</template>
-                  </el-input>
-                  <el-input v-model="form.properties[idx].name" placeholder="请输入属性名称" size="mini" class="m-t">
-                    <template slot="prepend">属性名称</template>
-                  </el-input>
-                  <el-input v-model="form.properties[idx].unit" placeholder="请输入属性单位" size="mini" class="m-t">
-                    <template slot="prepend">属性单位</template>
-                  </el-input>
-                  <el-input v-model="form.properties[idx].min" placeholder="请输入值下限" size="mini" class="m-t">
-                    <template slot="prepend">值下限</template>
-                  </el-input>
-                  <el-input v-model="form.properties[idx].max" placeholder="请输入值上限" size="mini" class="m-t">
-                    <template slot="prepend">值上限</template>
-                  </el-input>
-                  <el-input v-model="form.properties[idx].icon" placeholder="请输入属性图标" size="mini" class="m-t">
-                    <template slot="prepend">属性图标</template>
-                  </el-input>
-                  <el-input v-model="form.properties[idx].gro" placeholder="请输入属性分组" size="mini" class="m-t">
-                    <template slot="prepend">属性分组</template>
-                  </el-input>
-                  <el-input v-model="form.properties[idx].type" placeholder="请输入属性类型" size="mini" class="m-t">
-                    <template slot="prepend">属性类型</template>
-                  </el-input>
-                  <el-row :gutter="10">
-                    <el-col :span="12">
-                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
-                        <div class="el-input-group__prepend">是否累加值</div>
-                        <div class="el-input__inner">
-                          <el-switch v-model="form.properties[idx].isAccumulate" active-value="1" inactive-value="0"> 
-                            <template slot="active">是</template>
-                            <template slot="inactive">否</template>
-                          </el-switch>
-                        </div>
+                  <el-col :span="12">
+                    <el-input v-model="form.properties[idx].code" placeholder="请输入属性编号" size="mini">
+                      <template slot="prepend">属性编号</template>
+                    </el-input>
+                  </el-col>
+                  <el-col :span="12">
+                    <el-input v-model="form.properties[idx].name" placeholder="请输入属性名称" size="mini">
+                      <template slot="prepend">属性名称</template>
+                    </el-input>
+                  </el-col>
+                  <el-col :span="12">
+                    <el-input v-model="form.properties[idx].unit" placeholder="请输入属性单位" size="mini" class="m-t">
+                      <template slot="prepend">属性单位</template>
+                    </el-input>
+                  </el-col>
+                  <el-col :span="12">
+                    <el-input v-model="form.properties[idx].min" placeholder="请输入值下限" size="mini" class="m-t">
+                      <template slot="prepend">值下限</template>
+                    </el-input>
+                  </el-col>
+                  <el-col :span="12">
+                    <el-input v-model="form.properties[idx].max" placeholder="请输入值上限" size="mini" class="m-t">
+                      <template slot="prepend">值上限</template>
+                    </el-input>
+                  </el-col>
+                  <el-col :span="12">
+                    <el-input v-model="form.properties[idx].icon" placeholder="请输入属性图标" size="mini" class="m-t">
+                      <template slot="prepend">属性图标</template>
+                    </el-input>
+                  </el-col>
+                  <el-col :span="12">
+                    <el-input v-model="form.properties[idx].gro" placeholder="请输入属性分组" size="mini" class="m-t">
+                      <template slot="prepend">属性分组</template>
+                    </el-input>
+                  </el-col>
+                  <el-col :span="12">
+                    <el-input v-model="form.properties[idx].type" placeholder="请输入属性类型" size="mini" class="m-t">
+                      <template slot="prepend">属性类型</template>
+                    </el-input>
+                  </el-col>
+                  <el-col :span="8">
+                    <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                      <div class="el-input-group__prepend">是否累加值</div>
+                      <div class="el-input__inner">
+                        <el-switch v-model="form.properties[idx].isAccumulate" active-value="1" inactive-value="0"> 
+                          <template slot="active">是</template>
+                          <template slot="inactive">否</template>
+                        </el-switch>
                       </div>
-                    </el-col>
-                    <el-col :span="12">
-                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
-                        <div class="el-input-group__prepend">是否显示</div>
-                        <div class="el-input__inner">
-                          <el-switch v-model="form.properties[idx].isShow" active-value="1" inactive-value="0">
-                          </el-switch> 
-                        </div>
+                    </div>
+                  </el-col>
+                  <el-col :span="8">
+                    <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                      <div class="el-input-group__prepend" style="width: 100px;">是否显示</div>
+                      <div class="el-input__inner">
+                        <el-switch v-model="form.properties[idx].isShow" active-value="1" inactive-value="0">
+                        </el-switch> 
                       </div>
-                    </el-col>
-                    <el-col :span="12">
-                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
-                        <div class="el-input-group__prepend">是否图表</div>
-                        <div class="el-input__inner">
-                          <el-switch v-model="form.properties[idx].isChart" active-value="1" inactive-value="0"> 
-                            <template slot="active">是</template>
-                            <template slot="inactive">否</template>
-                          </el-switch>
-                        </div>
+                    </div>
+                  </el-col>
+                  <el-col :span="8">
+                    <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                      <div class="el-input-group__prepend">是否图表</div>
+                      <div class="el-input__inner">
+                        <el-switch v-model="form.properties[idx].isChart" active-value="1" inactive-value="0"> 
+                          <template slot="active">是</template>
+                          <template slot="inactive">否</template>
+                        </el-switch>
                       </div>
-                    </el-col>
-                    <el-col :span="12">
-                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
-                        <div class="el-input-group__prepend">是否设置值</div>
-                        <div class="el-input__inner">
-                          <el-switch v-model="form.properties[idx].isSetter" active-value="1" inactive-value="0">
-                            <template slot="active">是</template>
-                            <template slot="inactive">否</template>
-                          </el-switch> 
-                        </div>
+                    </div>
+                  </el-col>
+                  <el-col :span="8">
+                    <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                      <div class="el-input-group__prepend">是否设置值</div>
+                      <div class="el-input__inner">
+                        <el-switch v-model="form.properties[idx].isSetter" active-value="1" inactive-value="0">
+                          <template slot="active">是</template>
+                          <template slot="inactive">否</template>
+                        </el-switch> 
                       </div>
-                    </el-col>
-                    <el-col :span="12">
-                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
-                        <div class="el-input-group__prepend">是否组态显示</div>
-                        <div class="el-input__inner">
-                          <el-switch v-model="form.properties[idx].isGroup" active-value="1" inactive-value="0"> 
-                            <template slot="active">是</template>
-                            <template slot="inactive">否</template>
-                          </el-switch>
-                        </div>
+                    </div>
+                  </el-col>
+                  <el-col :span="8">
+                    <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                      <div class="el-input-group__prepend">是否组态显示</div>
+                      <div class="el-input__inner">
+                        <el-switch v-model="form.properties[idx].isGroup" active-value="1" inactive-value="0"> 
+                          <template slot="active">是</template>
+                          <template slot="inactive">否</template>
+                        </el-switch>
                       </div>
-                    </el-col>
-                    <el-col :span="12">
-                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
-                        <div class="el-input-group__prepend">是否报警</div>
-                        <div class="el-input__inner">
-                          <el-switch v-model="form.properties[idx].isAlarm" active-value="1" inactive-value="0">
-                            <template slot="active">是</template>
-                            <template slot="inactive">否</template>
-                          </el-switch> 
-                        </div>
+                    </div>
+                  </el-col>
+                  <el-col :span="8">
+                    <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                      <div class="el-input-group__prepend">是否报警</div>
+                      <div class="el-input__inner">
+                        <el-switch v-model="form.properties[idx].isAlarm" active-value="1" inactive-value="0">
+                          <template slot="active">是</template>
+                          <template slot="inactive">否</template>
+                        </el-switch> 
                       </div>
-                    </el-col>
-                    <el-col :span="24">
-                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
-                        <div class="el-input-group__prepend">报警标识</div>
-                        <div class="el-input__inner">
-                          <el-radio-group v-model="form.properties[idx].errorFlag" size="mini">
-                            <el-radio-button label="无"></el-radio-button>
-                            <el-radio-button label="1级"></el-radio-button>
-                            <el-radio-button label="2级"></el-radio-button>
-                            <el-radio-button label="3级"></el-radio-button>
-                          </el-radio-group>
-                        </div>
+                    </div>
+                  </el-col>
+                  <el-col :span="24">
+                    <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                      <div class="el-input-group__prepend">报警标识</div>
+                      <div class="el-input__inner">
+                        <el-radio-group v-model="form.properties[idx].errorFlag" size="mini">
+                          <el-radio label="无"></el-radio>
+                          <el-radio label="1级"></el-radio>
+                          <el-radio label="2级"></el-radio>
+                          <el-radio label="3级"></el-radio>
+                        </el-radio-group>
                       </div>
-                    </el-col>
-                    <el-col :span="24">
-                      <el-input v-model="form.properties[idx].alarm1" placeholder="请输入1级报警值" size="mini" class="m-t">
-                        <template slot="prepend">1级报警值</template>
-                      </el-input>
-                    </el-col>
-                    <el-col :span="24">
-                      <el-input v-model="form.properties[idx].alarm2" placeholder="请输入2级报警值" size="mini" class="m-t">
-                        <template slot="prepend">2级报警值</template>
-                      </el-input>
-                    </el-col>
-                    <el-col :span="24">
-                      <el-input v-model="form.properties[idx].alarm3" placeholder="请输入3级报警值" size="mini" class="m-t">
-                        <template slot="prepend">3级报警值</template>
-                      </el-input>
-                    </el-col>
-                  </el-row>
-                </div>
-              </el-col>
-            </el-row>
+                    </div>
+                  </el-col>
+                  <el-col :span="8">
+                    <el-input v-model="form.properties[idx].alarm1" placeholder="请输入1级报警值" size="mini" class="m-t">
+                      <template slot="prepend">1级报警值</template>
+                    </el-input>
+                  </el-col>
+                  <el-col :span="8">
+                    <el-input v-model="form.properties[idx].alarm2" placeholder="请输入2级报警值" size="mini" class="m-t">
+                      <template slot="prepend">2级报警值</template>
+                    </el-input>
+                  </el-col>
+                  <el-col :span="8">
+                    <el-input v-model="form.properties[idx].alarm3" placeholder="请输入3级报警值" size="mini" class="m-t">
+                      <template slot="prepend">3级报警值</template>
+                    </el-input>
+                  </el-col>
+                </el-row>
+              </div>
+            </div>
           </el-tab-pane>
           <el-tab-pane label="设备型号">
             <el-button type="primary" @click="addProperty" size="mini" class="pull-right m-r">添加</el-button>
@@ -501,11 +515,11 @@
           </el-tab-pane>
         </el-tabs>
       </el-form>
-      <div class="drawer-footer m-t">
+      <div class="dialog-footer m-t">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-drawer>
+    </el-dialog>
   </div>
 </template>
 
@@ -623,6 +637,9 @@ export default {
         alarmImg: null,
         runningImg: null,
         properties: [],
+        properties: [],
+        fits: [],
+        alarms: [],
         delFlag: null,
         createBy: null,
         createTime: null,
