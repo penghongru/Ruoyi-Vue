@@ -54,7 +54,15 @@ public class IotMonitor {
         Optional.ofNullable(gateway)
                 .map(BsGateway::getBsGatewayDeviceList)
                 .orElse(Collections.emptyList())
-                .forEach(device -> readData(gateway, device));
+                .forEach(device -> {
+                    executor.execute(() -> {
+                        try {
+                            readData(gateway, device);
+                        } catch (Exception e) {
+                            LOGGER.error("执行网关: {} 设备: {} 读取数据失败, 原因: {}", gateway.getName(), device.getName(), e.getMessage());
+                        }
+                    });
+                });
     }
 
     public void readData(BsGateway gateway, BsGatewayDevice device) {
