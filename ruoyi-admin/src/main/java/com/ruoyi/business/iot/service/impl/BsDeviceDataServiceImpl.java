@@ -72,7 +72,7 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
      */
     @Override
     public int insertBsDeviceData(BsDeviceData bsDeviceData) {
-        tableManager.createDeviceDataTableIfNotExist(bsDeviceData.getDeviceCode());
+//        tableManager.createDeviceDataTableIfNotExist(bsDeviceData.getDeviceCode());
         return bsDeviceDataMapper.insertBsDeviceData(bsDeviceData);
     }
 
