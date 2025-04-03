@@ -22,29 +22,74 @@ import java.util.concurrent.TimeoutException;
 
 @ChannelHandler.Sharable
 @Component
-public class NettyServerHandler extends BaseHandler<String> {
+public class NettyServerHandler extends BaseHandler<Object> {
     private static final Logger LOGGER = LoggerFactory.getLogger(NettyServerHandler.class);
 
     @Override
-    protected void channelRead0(ChannelHandlerContext ctx, String msg) {
-        LOGGER.debug("NettyServerHandler收到消息: 长度={}", msg.length());
-        
+    protected void channelRead0(ChannelHandlerContext ctx, Object msg) {
+        LOGGER.debug("NettyServerHandler收到消息类型: {}", msg.getClass().getSimpleName());
         Optional.of(ctx).map(ChannelHandlerContext::channel)
                 .map(channel -> channel.attr(RESPONSE_FUTURE))
                 .map(Attribute::get)
                 .ifPresent(future -> {
-                    ByteBuf buffer = Unpooled.wrappedBuffer(msg.getBytes());
-                    byte[] rawBytes = new byte[buffer.readableBytes()];
-                    buffer.readBytes(rawBytes);
-
-                    LOGGER.debug("消息前8个字节: {}", bytesToDebugHex(rawBytes, 8));
-
-                    String hexData = ModbusRtuUtils.bytesToHex(rawBytes);
-                    LOGGER.info("接收到网关 {} 返回数据:{}", Optional.of(ctx).map(ChannelHandlerContext::channel).map(channel -> channel.attr(GATEWAY_CODE).get()).orElse(""), hexData);
-                    future.complete(hexData);
-                    ctx.channel().attr(RESPONSE_FUTURE).set(null);
-                    buffer.release();
+                    try {
+                        byte[] rawBytes;
+                        // 根据消息类型进行不同处理
+                        if (msg instanceof ByteBuf) {
+                            // 处理ByteBuf类型消息（Modbus数据）
+                            ByteBuf buf = (ByteBuf) msg;
+                            rawBytes = new byte[buf.readableBytes()];
+                            buf.getBytes(buf.readerIndex(), rawBytes);
+                            // SimpleChannelInboundHandler会自动释放ByteBuf
+                        } else if (msg instanceof String) {
+                            // 处理String类型消息（心跳、注册）
+                            String strMsg = (String) msg;
+                            LOGGER.debug("接收到String消息，长度: {}", strMsg.length());
+                            // 由于心跳和注册消息不需要CRC校验，直接返回
+                            if (isHeartbeatOrRegister(strMsg)) {
+                                LOGGER.debug("检测到心跳或注册消息，无需CRC校验");
+                                future.complete(strMsg);
+                                ctx.channel().attr(RESPONSE_FUTURE).set(null);
+                                return;
+                            }
+                            // 否则将字符串转为字节数组
+                            ByteBuf buffer = Unpooled.wrappedBuffer(strMsg.getBytes());
+                            try {
+                                rawBytes = new byte[buffer.readableBytes()];
+                                buffer.readBytes(rawBytes);
+                            } finally {
+                                buffer.release();
+                            }
+                        } else {
+                            // 不支持的消息类型
+                            LOGGER.warn("收到不支持的消息类型: {}", msg.getClass().getName());
+                            return;
+                        }
+                        LOGGER.debug("消息前8个字节: {}", bytesToDebugHex(rawBytes, 8));
+                        // CRC校验
+                        if (!validateCrc(rawBytes)) {
+                            LOGGER.warn("来自网关 {} 的CRC校验失败", getGatewayCode(ctx.channel()));
+                            return;
+                        }
+                        String hexData = ModbusRtuUtils.bytesToHex(rawBytes);
+                        LOGGER.info("接收到网关 {} 返回数据:{}", 
+                                Optional.of(ctx).map(ChannelHandlerContext::channel)
+                                       .map(channel -> channel.attr(GATEWAY_CODE).get())
+                                       .orElse(""), 
+                                hexData);
+                        future.complete(hexData);
+                        ctx.channel().attr(RESPONSE_FUTURE).set(null);
+                    } catch (Exception e) {
+                        LOGGER.error("处理消息时发生错误", e);
+                    }
                 });
+    }
+    
+    /**
+     * 判断消息是否为心跳或注册消息
+     */
+    private boolean isHeartbeatOrRegister(String msg) {
+        return msg.startsWith("4000041000") || msg.startsWith("8000041000");
     }
 
     private boolean validateCrc(byte[] data) {
@@ -53,7 +98,15 @@ public class NettyServerHandler extends BaseHandler<String> {
         int receivedCrc = ((data[data.length - 1] & 0xFF) << 8) | (data[data.length - 2] & 0xFF);
         int computedCrc = ModbusRtuUtils.computeCrc(payload);
 
-        return (computedCrc & 0xFFFF) == receivedCrc;
+        boolean result = (computedCrc & 0xFFFF) == receivedCrc;
+        
+        // 打印CRC校验信息用于调试
+        LOGGER.debug("CRC检验: 接收={}, 计算={}, 结果={}", 
+                Integer.toHexString(receivedCrc), 
+                Integer.toHexString(computedCrc & 0xFFFF),
+                result);
+                
+        return result;
     }
 
     /**
@@ -83,9 +136,17 @@ public class NettyServerHandler extends BaseHandler<String> {
         }
         CompletableFuture<String> future = new CompletableFuture<>();
         channel.attr(RESPONSE_FUTURE).set(future);
+        
+        // 转换命令并添加CRC校验
         String sendCommand = ModbusRtuUtils.transform(command).replaceAll(" ", "");
         LOGGER.info("向网关: {} 发送指令:{}", gateway.getName(), sendCommand);
-        channel.writeAndFlush(Unpooled.wrappedBuffer(hexStringToByteArray(sendCommand)));
+        
+        // 转换为字节数组并发送
+        byte[] commandBytes = hexStringToByteArray(sendCommand);
+        LOGGER.debug("发送字节: {}", Arrays.toString(commandBytes));
+        
+        channel.writeAndFlush(Unpooled.wrappedBuffer(commandBytes));
+        
         try {
             return future.get(5, TimeUnit.SECONDS);
         } catch (TimeoutException e) {

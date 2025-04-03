@@ -2,6 +2,7 @@ package com.ruoyi.iot.handler;
 
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import org.slf4j.Logger;
@@ -16,14 +17,29 @@ import java.util.Optional;
  */
 @ChannelHandler.Sharable
 @Component
-public class StatusHandler extends BaseHandler<String> {
+public class StatusHandler extends BaseHandler<Object> {
     private static final Logger LOGGER = LoggerFactory.getLogger(StatusHandler.class);
     @Resource
     private IBsGatewayService gatewayService;
 
     @Override
-    protected void channelRead0(ChannelHandlerContext ctx, String msg) {
+    protected void channelRead0(ChannelHandlerContext ctx, Object msg) {
+         if (msg instanceof ByteBuf) {
+            // 对于ByteBuf类型的消息，需要增加引用计数再传递
+            ByteBuf byteBuf = (ByteBuf) msg;
+            try {
+                // 增加引用计数，然后传递给下一个处理器
+                // 注意：fireChannelRead不会自动释放消息，但SimpleChannelInboundHandler会在处理完后释放
+                LOGGER.debug("传递ByteBuf消息，当前引用计数: {}", byteBuf.refCnt());
+                ctx.fireChannelRead(byteBuf.retain());
+                return;
+            } catch (Exception e) {
+                LOGGER.error("处理ByteBuf消息时发生错误", e);
+            }
+        }
+        // 传递给下一个处理器
         ctx.fireChannelRead(msg);
+
     }
 
     @Override

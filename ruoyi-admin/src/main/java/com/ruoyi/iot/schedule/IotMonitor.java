@@ -66,7 +66,11 @@ public class IotMonitor {
                 .map(readCommand -> JSONArray.parseArray(readCommand, String.class))
                 .orElse(Collections.emptyList());
         for (int index = 0; index < commands.size(); index++) {
-            parseData(gateway, device, hardware, batchNo, commands.get(index), index + 1);
+            try {
+                parseData(gateway, device, hardware, batchNo, commands.get(index), index + 1);
+            } catch (Exception e) {
+                LOGGER.error("向 网关: {}  设备: {} 发送命令: {} 执行失败, 原因: {}", gateway.getName(), device.getName(), commands.get(index), e.getMessage());
+            }
         }
     }
 

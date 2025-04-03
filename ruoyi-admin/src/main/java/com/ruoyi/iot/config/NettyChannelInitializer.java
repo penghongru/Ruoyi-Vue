@@ -38,8 +38,6 @@ public class NettyChannelInitializer extends ChannelInitializer<SocketChannel> {
         ch.pipeline().addLast(heartbeatHandler);
         // 添加注册处理器
         ch.pipeline().addLast(registerHandler);
-        // 处理粘包/拆包 - 增加最大帧长度到8192避免异常
-        ch.pipeline().addLast(new LengthFieldBasedFrameDecoder(8192, 4, 2));
         // 自定义业务处理器
         ch.pipeline().addLast(nettyServerHandler);
         // 空闲处理器

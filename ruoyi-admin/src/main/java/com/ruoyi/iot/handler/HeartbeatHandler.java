@@ -3,6 +3,7 @@ package com.ruoyi.iot.handler;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -11,7 +12,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import javax.print.DocFlavor;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -20,20 +20,41 @@ import java.util.Map;
  */
 @ChannelHandler.Sharable
 @Component
-public class HeartbeatHandler extends BaseHandler<String> {
+public class HeartbeatHandler extends BaseHandler<Object> {
     private static final Logger LOGGER = LoggerFactory.getLogger(HeartbeatHandler.class);
 
     @Resource
     private IBsGatewayService gatewayService;
 
     @Override
-    protected void channelRead0(ChannelHandlerContext ctx, String msg) {
-        if (msg.startsWith("4000041000")) {
-            parseHeartBeatMsg(ctx.channel(), msg);
-        } else {
-            // 处理业务逻辑
-            ctx.fireChannelRead(msg);
+    protected void channelRead0(ChannelHandlerContext ctx, Object msg) {
+        // 只处理String类型的心跳消息，其他类型透传
+        if (msg instanceof String) {
+            String strMsg = (String) msg;
+            if (strMsg.startsWith("4000041000")) {
+                // 处理心跳消息
+                parseHeartBeatMsg(ctx.channel(), strMsg);
+                // 心跳消息在这里处理完毕，不再向下传递
+                return;
+            }
+        } else if (msg instanceof ByteBuf) {
+            // 对于ByteBuf类型的消息，需要增加引用计数再传递
+            ByteBuf byteBuf = (ByteBuf) msg;
+            try {
+                // 增加引用计数，然后传递给下一个处理器
+                // 注意：fireChannelRead不会自动释放消息，但SimpleChannelInboundHandler会在处理完后释放
+                LOGGER.debug("传递ByteBuf消息，当前引用计数: {}", byteBuf.refCnt());
+                ctx.fireChannelRead(byteBuf.retain());
+                return;
+            } catch (Exception e) {
+                LOGGER.error("处理ByteBuf消息时发生错误", e);
+            }
         }
+        
+        // 对于非心跳消息和ByteBuf消息，直接传递给下一个处理器
+        // SimpleChannelInboundHandler默认会在此方法返回后自动释放消息
+        // 但由于我们调用了fireChannelRead传递消息，需要禁止自动释放
+        ctx.fireChannelRead(msg);
     }
 
     private void parseHeartBeatMsg(Channel channel, String msg) {
