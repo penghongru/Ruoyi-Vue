@@ -12,8 +12,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -33,7 +31,7 @@ public class NettyServerHandler extends BaseHandler {
                     .stream()
                     .map(data -> String.format("%02X", data))
                     .collect(Collectors.joining(""));
-            LOGGER.info("接收到指令:{}", format);
+            LOGGER.info("接收到网关 {} 返回数据:{}",Optional.of(ctx).map(ChannelHandlerContext::channel).map(channel -> channel.attr(GATEWAY_CODE).get()).orElse(""), format);
             future.complete(format);
             ctx.channel().attr(RESPONSE_FUTURE).set(null);
         });
@@ -51,8 +49,8 @@ public class NettyServerHandler extends BaseHandler {
         }
         CompletableFuture<String> future = new CompletableFuture<>();
         channel.attr(RESPONSE_FUTURE).set(future);
-        LOGGER.info("发送指令:{}", command);
         String sendCommand = ModbusRtuUtils.transform(command).replaceAll(" ", "");
+        LOGGER.info("向网关: {} 发送指令:{}", gateway.getName(), sendCommand);
         channel.writeAndFlush(sendCommand);
         try {
             return future.get(5, TimeUnit.SECONDS);

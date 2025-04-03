@@ -17,11 +17,13 @@ import com.ruoyi.iot.handler.NettyServerHandler;
 import com.ruoyi.iot.util.ModbusRtuUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.stream.Collectors;
 
 @Component("iotMonitor")
@@ -33,6 +35,8 @@ public class IotMonitor {
     private IBsHardwareService hardwareService;
     @Resource
     private IBsDeviceDataService deviceDataService;
+    @Resource
+    private ThreadPoolTaskExecutor executor;
 
     /**
      * 执行终端数据查询, 通过定时任务框架 quartz 调用
@@ -64,7 +68,14 @@ public class IotMonitor {
                 .map(readCommand -> JSONArray.parseArray(readCommand, String.class))
                 .orElse(Collections.emptyList());
         for (int i = 0; i < commands.size(); i++) {
-            parseData(gateway, device, hardware, batchNo, commands.get(i), i + 1);
+            int index = i;
+            executor.execute(() -> {
+                try {
+                    parseData(gateway, device, hardware, batchNo, commands.get(index), index + 1);
+                } catch (Exception e) {
+                    LOGGER.error("向 网关: {}  设备: {} 发送命令: {} 执行失败, 原因: {}", gateway.getName(), device.getName(), commands.get(index),e.getMessage());
+                }
+            });
         }
     }
 
@@ -97,11 +108,11 @@ public class IotMonitor {
                     if ("1".equals(property.getIsLittleEnd())) {
                         dataStr = ModbusRtuUtils.reactLittleEnd(originValue);
                     }
-                    storageData(gateway, device, hardware, property, batchNo, dataStr,originValue);
+                    storageData(gateway, device, hardware, property, batchNo, dataStr, originValue);
                 });
     }
 
-    public void storageData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, BsHardwareProperty property, String batchNo, String data,String originValue) {
+    public void storageData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, BsHardwareProperty property, String batchNo, String data, String originValue) {
         BsDeviceData deviceData = new BsDeviceData();
         deviceData.setValue(analysisData(property.getType(), Optional.of(property).map(BsHardwareProperty::getExpandFactor).orElse(1.0), property.getSerialNumber().intValue(), data));
         deviceData.setGatewayId(gateway.getId());
