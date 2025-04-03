@@ -79,6 +79,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                 .stream()
                 .peek(device -> {
                     device.setGatewayId(bsGateway.getId());
+                    device.setGatewayName(bsGateway.getName());
                 })
                 .forEach(deviceService::insertBsDevice);
         return affect;
@@ -113,12 +114,20 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                 .orElse(Collections.emptyList())
                 .stream()
                 .filter(device -> Objects.isNull(device.getId()))
+                .peek(device -> {
+                    device.setGatewayId(bsGateway.getId());
+                    device.setGatewayName(bsGateway.getName());
+                })
                 .forEach(deviceService::insertBsDevice);
         Optional.ofNullable(bsGateway)
                 .map(BsGateway::getDeviceList)
                 .orElse(Collections.emptyList())
                 .stream()
                 .filter(device -> Objects.nonNull(device.getId()))
+                .peek(device -> {
+                    device.setGatewayId(bsGateway.getId());
+                    device.setGatewayName(bsGateway.getName());
+                })
                 .forEach(deviceService::updateBsDevice);
         Optional.ofNullable(bsGateway)
                 .map(BsGateway::getDeviceList)
