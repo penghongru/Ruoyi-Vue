@@ -30,14 +30,16 @@ public class ModbusRtuUtils {
     }
 
     /**
-     * 将字节数组转换为十六进制字符串（空格分隔）
+     * 将字节数组转换为十六进制字符串
      */
     public static String bytesToHex(byte[] bytes) {
-        StringBuilder hex = new StringBuilder();
-        for (byte b : bytes) {
-            hex.append(String.format("%02X ", b));
+        char[] hexChars = new char[bytes.length * 2];
+        for (int i = 0; i < bytes.length; i++) {
+            int v = bytes[i] & 0xFF; // 将 byte 转为无符号整数
+            hexChars[i * 2] = "0123456789ABCDEF".charAt(v >>> 4); // 高4位
+            hexChars[i * 2 + 1] = "0123456789ABCDEF".charAt(v & 0x0F); // 低4位
         }
-        return hex.toString().trim(); // 移除末尾空格
+        return new String(hexChars);
     }
 
     public static byte[] hexStringToBytes(String hex) {
