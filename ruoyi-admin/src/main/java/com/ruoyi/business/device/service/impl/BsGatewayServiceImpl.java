@@ -1,34 +1,33 @@
 package com.ruoyi.business.device.service.impl;
 
+import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
-import com.ruoyi.business.device.domain.BsGatewayDevice;
-import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.business.device.mapper.BsGatewayMapper;
+import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.handler.NettyServerHandler;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 网关管理Service业务层处理
  *
  * @author hongru
- * @date 2025-02-18
+ * @date 2025-04-04
  */
 @Service
 public class BsGatewayServiceImpl implements IBsGatewayService {
     @Resource
     private BsGatewayMapper bsGatewayMapper;
     @Resource
-    private NettyServerHandler nettyServerHandler;
+    private IBsDeviceService deviceService;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -43,7 +42,11 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
      */
     @Override
     public BsGateway selectBsGatewayById(Long id) {
-        return bsGatewayMapper.selectBsGatewayById(id);
+        BsGateway gateway = bsGatewayMapper.selectBsGatewayById(id);
+        BsDevice query = new BsDevice();
+        query.setGatewayId(id);
+        gateway.setDeviceList(deviceService.selectBsDeviceList(query));
+        return gateway;
     }
 
     /**
@@ -69,9 +72,16 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         if (checkCodeExist(bsGateway.getCode())) {
             throw new ServiceException("网关编码已存在");
         }
-        int rows = bsGatewayMapper.insertBsGateway(bsGateway);
-        insertBsGatewayDevice(bsGateway);
-        return rows;
+        int affect = bsGatewayMapper.insertBsGateway(bsGateway);
+        Optional.of(bsGateway)
+                .map(BsGateway::getDeviceList)
+                .orElse(Collections.emptyList())
+                .stream()
+                .peek(device -> {
+                    device.setGatewayId(bsGateway.getId());
+                })
+                .forEach(deviceService::insertBsDevice);
+        return affect;
     }
 
     @Transactional
@@ -88,13 +98,41 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
      * @param bsGateway 网关管理
      * @return 结果
      */
-    @Transactional
     @Override
     public int updateBsGateway(BsGateway bsGateway) {
-        bsGateway.setCode(null);
-        bsGatewayMapper.deleteBsGatewayDeviceByGatewayId(bsGateway.getId());
-        insertBsGatewayDevice(bsGateway);
-        return bsGatewayMapper.updateBsGateway(bsGateway);
+        int affect = bsGatewayMapper.updateBsGateway(bsGateway);
+        Map<Long, BsDevice> oldDeviceMap = Optional.ofNullable(bsGateway)
+                .map(BsGateway::getId)
+                .map(this::selectBsGatewayById)
+                .map(BsGateway::getDeviceList)
+                .orElse(Collections.emptyList())
+                .stream()
+                .collect(Collectors.toMap(BsDevice::getId, v -> v));
+        Optional.ofNullable(bsGateway)
+                .map(BsGateway::getDeviceList)
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> Objects.isNull(device.getId()))
+                .forEach(deviceService::insertBsDevice);
+        Optional.ofNullable(bsGateway)
+                .map(BsGateway::getDeviceList)
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> Objects.nonNull(device.getId()))
+                .forEach(deviceService::updateBsDevice);
+        Optional.ofNullable(bsGateway)
+                .map(BsGateway::getDeviceList)
+                .orElse(Collections.emptyList())
+                .forEach(device -> {
+                    oldDeviceMap.remove(device.getId());
+                });
+        Optional.of(oldDeviceMap)
+                .map(Map::values)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(BsDevice::getId)
+                .forEach(deviceService::deleteBsDeviceById);
+        return affect;
     }
 
     @Transactional
@@ -111,10 +149,9 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
      * @param ids 需要删除的网关管理主键
      * @return 结果
      */
-    @Transactional
     @Override
     public int deleteBsGatewayByIds(Long[] ids) {
-        bsGatewayMapper.deleteBsGatewayDeviceByGatewayIds(ids);
+        deleteDevice(ids);
         return bsGatewayMapper.deleteBsGatewayByIds(ids);
     }
 
@@ -124,18 +161,31 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
      * @param id 网关管理主键
      * @return 结果
      */
-    @Transactional
     @Override
     public int deleteBsGatewayById(Long id) {
-        bsGatewayMapper.deleteBsGatewayDeviceByGatewayId(id);
+        deleteDevice(id);
         return bsGatewayMapper.deleteBsGatewayById(id);
+    }
+
+    public void deleteDevice(Long... ids) {
+        Stream.of(ids)
+                .flatMap(gatewayId -> {
+                    BsDevice query = new BsDevice();
+                    query.setGatewayId(gatewayId);
+                    return Optional.of(query)
+                            .map(deviceService::selectBsDeviceList)
+                            .map(Collection::stream)
+                            .orElse(Stream.empty());
+                })
+                .map(BsDevice::getId)
+                .forEach(deviceService::deleteBsDeviceById);
     }
 
     @Override
     public String sendCommand(String id, String command) {
         long gatewayId = Long.parseLong(id);
         return Optional.ofNullable(selectBsGatewayById(gatewayId))
-                .map(gateway -> nettyServerHandler.sendCommandAndWait(gateway, command))
+                .map(gateway -> NettyServerHandler.sendCommandAndWait(gateway, command))
                 .orElse("");
     }
 
@@ -147,29 +197,5 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     @Override
     public BsGateway selectBsGatewayByDeviceId(Long deviceId) {
         return bsGatewayMapper.selectBsGatewayByDeviceId(deviceId);
-    }
-
-    /**
-     * 新增网关设备信息
-     *
-     * @param bsGateway 网关管理对象
-     */
-    public void insertBsGatewayDevice(BsGateway bsGateway) {
-        List<BsGatewayDevice> bsGatewayDeviceList = bsGateway.getBsGatewayDeviceList();
-        Long id = bsGateway.getId();
-        if (StringUtils.isNotNull(bsGatewayDeviceList)) {
-            List<BsGatewayDevice> list = new ArrayList<BsGatewayDevice>();
-            for (BsGatewayDevice bsGatewayDevice : bsGatewayDeviceList) {
-                bsGatewayDevice.setGatewayId(id);
-                bsGatewayDevice.setCreateBy(bsGateway.getCreateBy());
-                bsGatewayDevice.setCreateTime(bsGateway.getCreateTime());
-                bsGatewayDevice.setUpdateBy(bsGateway.getUpdateBy());
-                bsGatewayDevice.setUpdateTime(bsGateway.getUpdateTime());
-                list.add(bsGatewayDevice);
-            }
-            if (!list.isEmpty()) {
-                bsGatewayMapper.batchBsGatewayDevice(list);
-            }
-        }
     }
 }

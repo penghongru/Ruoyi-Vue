@@ -2,20 +2,18 @@ package com.ruoyi.business.device.service;
 
 import java.util.List;
 import com.ruoyi.business.device.domain.BsGateway;
-import org.apache.ibatis.annotations.Param;
 
 /**
  * 网关管理Service接口
- * 
+ *
  * @author hongru
- * @date 2025-02-18
+ * @date 2025-04-04
  */
 public interface IBsGatewayService {
     boolean checkCodeExist(String code);
-
     /**
      * 查询网关管理
-     * 
+     *
      * @param id 网关管理主键
      * @return 网关管理
      */
@@ -23,7 +21,7 @@ public interface IBsGatewayService {
 
     /**
      * 查询网关管理列表
-     * 
+     *
      * @param bsGateway 网关管理
      * @return 网关管理集合
      */
@@ -31,7 +29,7 @@ public interface IBsGatewayService {
 
     /**
      * 新增网关管理
-     * 
+     *
      * @param bsGateway 网关管理
      * @return 结果
      */
@@ -47,7 +45,7 @@ public interface IBsGatewayService {
 
     /**
      * 修改网关管理
-     * 
+     *
      * @param bsGateway 网关管理
      * @return 结果
      */
@@ -55,7 +53,7 @@ public interface IBsGatewayService {
 
     /**
      * 批量修改网关管理
-     * 
+     *
      * @param bsGatewayList 网关管理集合
      * @return 结果
      */
@@ -63,7 +61,7 @@ public interface IBsGatewayService {
 
     /**
      * 批量删除网关管理
-     * 
+     *
      * @param ids 需要删除的网关管理主键集合
      * @return 结果
      */
@@ -71,7 +69,7 @@ public interface IBsGatewayService {
 
     /**
      * 删除网关管理信息
-     * 
+     *
      * @param id 网关管理主键
      * @return 结果
      */
