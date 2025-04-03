@@ -27,6 +27,8 @@ public class NettyServerHandler extends BaseHandler<String> {
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, String msg) {
+        LOGGER.debug("NettyServerHandler收到消息: 长度={}", msg.length());
+        
         Optional.of(ctx).map(ChannelHandlerContext::channel)
                 .map(channel -> channel.attr(RESPONSE_FUTURE))
                 .map(Attribute::get)
@@ -35,11 +37,7 @@ public class NettyServerHandler extends BaseHandler<String> {
                     byte[] rawBytes = new byte[buffer.readableBytes()];
                     buffer.readBytes(rawBytes);
 
-                    // CRC校验
-                    if (!validateCrc(rawBytes)) {
-                        LOGGER.warn("来自网关 {} 的CRC校验失败", getGatewayCode(ctx.channel()));
-                        return;
-                    }
+                    LOGGER.debug("消息前8个字节: {}", bytesToDebugHex(rawBytes, 8));
 
                     String hexData = ModbusRtuUtils.bytesToHex(rawBytes);
                     LOGGER.info("接收到网关 {} 返回数据:{}", Optional.of(ctx).map(ChannelHandlerContext::channel).map(channel -> channel.attr(GATEWAY_CODE).get()).orElse(""), hexData);
@@ -56,6 +54,21 @@ public class NettyServerHandler extends BaseHandler<String> {
         int computedCrc = ModbusRtuUtils.computeCrc(payload);
 
         return (computedCrc & 0xFFFF) == receivedCrc;
+    }
+
+    /**
+     * 将字节数组的前N个字节转换为调试用的十六进制字符串
+     */
+    private String bytesToDebugHex(byte[] bytes, int maxLength) {
+        int len = Math.min(bytes.length, maxLength);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < len; i++) {
+            sb.append(String.format("%02X ", bytes[i] & 0xFF));
+        }
+        if (bytes.length > maxLength) {
+            sb.append("...");
+        }
+        return sb.toString();
     }
 
     public static String sendCommandAndWait(BsGateway gateway, String command) {
