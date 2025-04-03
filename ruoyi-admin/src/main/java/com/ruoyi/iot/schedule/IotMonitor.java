@@ -24,7 +24,7 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@Component
+@Component("iotMonitor")
 public class IotMonitor {
     private static final Logger LOGGER = LoggerFactory.getLogger(IotMonitor.class);
     @Resource
@@ -35,9 +35,8 @@ public class IotMonitor {
     private IBsDeviceDataService deviceDataService;
 
     /**
-     * 执行终端数据查询
+     * 执行终端数据查询, 通过定时任务框架 quartz 调用
      */
-    @Scheduled(fixedRate = 15000)
     public void monitor() {
         BsGateway query = new BsGateway();
         query.setGatewayStatus("正常");
@@ -92,15 +91,17 @@ public class IotMonitor {
                         LOGGER.error("数据长度不足");
                         return;
                     }
-                    String dataStr = this.hexToBinary(response.substring(readLocation.intValue(), readLocation.intValue() + readLength.intValue()));
+                    String originValue = response.substring(readLocation.intValue(), readLocation.intValue() + readLength.intValue());
+                    // 拷贝原始数据, 进行大小端处理判断, 原始数据不做变动
+                    String dataStr = new String(originValue);
                     if ("1".equals(property.getIsLittleEnd())) {
-                        dataStr = ModbusRtuUtils.reactLittleEnd(dataStr);
+                        dataStr = ModbusRtuUtils.reactLittleEnd(originValue);
                     }
-                    storageData(gateway, device, hardware, property, batchNo, dataStr);
+                    storageData(gateway, device, hardware, property, batchNo, dataStr,originValue);
                 });
     }
 
-    public void storageData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, BsHardwareProperty property, String batchNo, String data) {
+    public void storageData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, BsHardwareProperty property, String batchNo, String data,String originValue) {
         BsDeviceData deviceData = new BsDeviceData();
         deviceData.setValue(analysisData(property.getType(), Optional.of(property).map(BsHardwareProperty::getExpandFactor).orElse(1.0), property.getSerialNumber().intValue(), data));
         deviceData.setGatewayId(gateway.getId());
@@ -116,7 +117,7 @@ public class IotMonitor {
         deviceData.setPropertyCode(property.getCode());
         deviceData.setPropertyName(property.getName());
         deviceData.setPropertyUnit(property.getUnit());
-        deviceData.setOriginValue(binaryToHexByTable(data));
+        deviceData.setOriginValue(originValue);
         deviceData.setBatchNo(batchNo);
         deviceDataService.insertBsDeviceData(deviceData);
     }
@@ -124,7 +125,7 @@ public class IotMonitor {
     public String analysisData(String type, Double expandFactor, int serialNumber, String data) {
         switch (type) {
             case "BCD码":
-                return Lists.newArrayList(Splitter.fixedLength(4).split(data))
+                return Lists.newArrayList(Splitter.fixedLength(4).split(this.hexToBinary(data)))
                         .stream()
                         .map(
                                 s -> Long.parseLong(s, 2)
@@ -132,7 +133,7 @@ public class IotMonitor {
                         .map(String::valueOf)
                         .collect(Collectors.joining());
             case "时间12位":
-                return DateUtils.parseDateToStr("HH:mm:ss", DateUtils.parseDate(Lists.newArrayList(Splitter.fixedLength(4).split(data))
+                return DateUtils.parseDateToStr("HH:mm:ss", DateUtils.parseDate(Lists.newArrayList(Splitter.fixedLength(4).split(this.hexToBinary(data)))
                         .stream()
                         .map(
                                 s -> Long.parseLong(s, 2)
@@ -140,13 +141,13 @@ public class IotMonitor {
                         .map(String::valueOf)
                         .collect(Collectors.joining())));
             case "时间戳":
-                return DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", new Date(Long.parseLong(data, 2)));
+                return DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", new Date(Long.parseLong(data, 16)));
             case "无符号整数":
-                return String.valueOf(Integer.parseUnsignedInt(data, 2) * expandFactor);
+                return String.valueOf(Integer.parseUnsignedInt(data, 16) * expandFactor);
             case "有符号整数":
-                return String.valueOf(Integer.parseInt(data, 2) * expandFactor);
+                return String.valueOf(Integer.parseInt(data, 16) * expandFactor);
             case "浮点值":
-                return String.format("%.6f", Float.intBitsToFloat(Integer.parseUnsignedInt(data, 2)) * expandFactor);
+                return String.format("%.6f", Float.intBitsToFloat(Integer.parseUnsignedInt(data, 16)) * expandFactor);
             case "位序值":
                 StringBuilder builder = new StringBuilder(data);
                 return builder.reverse().charAt(serialNumber) + "";
