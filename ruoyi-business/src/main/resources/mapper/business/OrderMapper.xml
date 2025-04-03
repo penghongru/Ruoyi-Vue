@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.OrderMapper">
+    
+    <resultMap type="Order" id="OrderResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="name"    column="name"    />
+        <result property="orderDate"    column="order_date"    />
+        <result property="status"    column="status"    />
+        <result property="remark"    column="remark"    />
+        <result property="metadata"    column="metadata"    />
+        <result property="tenantId"    column="tenant_id"    />
+        <result property="version"    column="version"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap id="OrderDetailResult" type="Order" extends="OrderResult">
+        <collection property="orderProductList" ofType="OrderProduct" column="id" select="selectOrderProductList" />
+        <collection property="orderPaymentList" ofType="OrderPayment" column="id" select="selectOrderPaymentList" />
+    </resultMap>
+
+    <resultMap type="OrderProduct" id="OrderProductResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
+        <result property="status"    column="status"    />
+        <result property="remark"    column="remark"    />
+        <result property="metadata"    column="metadata"    />
+        <result property="tenantId"    column="tenant_id"    />
+        <result property="version"    column="version"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+    <resultMap type="OrderPayment" id="OrderPaymentResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="payment"    column="payment"    />
+        <result property="payDate"    column="pay_date"    />
+        <result property="amount"    column="amount"    />
+        <result property="status"    column="status"    />
+        <result property="remark"    column="remark"    />
+        <result property="metadata"    column="metadata"    />
+        <result property="tenantId"    column="tenant_id"    />
+        <result property="version"    column="version"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+
+    <sql id="selectOrderVo">
+        select id, code, name, order_date, status, remark, metadata, tenant_id, version, del_flag, create_by, create_time, update_by, update_time from bi_order
+    </sql>
+
+    <select id="selectOrderList" parameterType="Order" resultMap="OrderResult">
+        <include refid="selectOrderVo"/>
+        <where>  
+            <if test="code != null  and code != ''"> and code = #{code}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="orderDate != null "> and order_date = #{orderDate}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
+            <if test="delFlag != null and delFlag != ''">and del_flag = #{defFlag}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectOrderById" parameterType="Long" resultMap="OrderDetailResult">
+        select id, code, name, order_date, status, remark, metadata, tenant_id, version, del_flag, create_by, create_time, update_by, update_time
+        from bi_order
+        where id = #{id}
+    </select>
+
+    <select id="selectOrderProductList" resultMap="OrderProductResult">
+        select id, code, order_id, product_id, product_name, status, remark, metadata, tenant_id, version, del_flag, create_by, create_time, update_by, update_time
+        from bi_order_product
+        where order_id = #{order_id}
+    </select>
+
+    <select id="selectOrderPaymentList" resultMap="OrderPaymentResult">
+        select id, code, order_id, payment, pay_date, amount, status, remark, metadata, tenant_id, version, del_flag, create_by, create_time, update_by, update_time
+        from bi_order_payment
+        where order_id = #{order_id}
+    </select>
+
+    <insert id="insertOrder" parameterType="Order" useGeneratedKeys="true" keyProperty="id">
+        insert into bi_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">code,</if>
+            <if test="name != null">name,</if>
+            <if test="orderDate != null">order_date,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="metadata != null">metadata,</if>
+            <if test="tenantId != null">tenant_id,</if>
+            <if test="version != null">version,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">#{code},</if>
+            <if test="name != null">#{name},</if>
+            <if test="orderDate != null">#{orderDate},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="metadata != null">#{metadata},</if>
+            <if test="tenantId != null">#{tenantId},</if>
+            <if test="version != null">#{version},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateOrder" parameterType="Order">
+        update bi_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null">code = #{code},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="orderDate != null">order_date = #{orderDate},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="metadata != null">metadata = #{metadata},</if>
+            <if test="tenantId != null">tenant_id = #{tenantId},</if>
+            <if test="version != null">version = #{version},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id} and version = (#{version} - 1)
+    </update>
+
+    <update id="deleteOrderById" parameterType="Long">
+        update bi_order set del_flag = '2' where id = #{id}
+    </update>
+
+    <update id="deleteOrderByIds" parameterType="String">
+        update bi_order set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <delete id="deleteOrderByIdReal" parameterType="Long">
+        delete from bi_order where id = #{id}
+    </delete>
+
+    <delete id="deleteOrderByIdsReal" parameterType="String">
+        delete from bi_order where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteOrderProductByOrderIds" parameterType="String">
+        delete from bi_order_product where order_id in
+        <foreach item="orderId" collection="array" open="(" separator="," close=")">
+            #{orderId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteOrderProductByOrderId" parameterType="Long">
+        delete from bi_order_product where order_id = #{orderId}
+    </delete>
+
+    <insert id="batchOrderProduct">
+        insert into bi_order_product( id, code, order_id, product_id, product_name, status, remark, metadata, tenant_id, version, del_flag, create_by, create_time, update_by, update_time) values
+		<foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.code}, #{item.orderId}, #{item.productId}, #{item.productName}, #{item.status}, #{item.remark}, #{item.metadata}, #{item.tenantId}, #{item.version}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+        </foreach>
+    </insert>
+
+    <delete id="deleteOrderPaymentByOrderIds" parameterType="String">
+        delete from bi_order_payment where order_id in
+        <foreach item="orderId" collection="array" open="(" separator="," close=")">
+            #{orderId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteOrderPaymentByOrderId" parameterType="Long">
+        delete from bi_order_payment where order_id = #{orderId}
+    </delete>
+
+    <insert id="batchOrderPayment">
+        insert into bi_order_payment( id, code, order_id, payment, pay_date, amount, status, remark, metadata, tenant_id, version, del_flag, create_by, create_time, update_by, update_time) values
+		<foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.code}, #{item.orderId}, #{item.payment}, #{item.payDate}, #{item.amount}, #{item.status}, #{item.remark}, #{item.metadata}, #{item.tenantId}, #{item.version}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+        </foreach>
+    </insert>
+</mapper>
