@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
  */
 @ChannelHandler.Sharable
 @Component
-public class RegisterHandler extends BaseHandler {
+public class RegisterHandler extends BaseHandler<String> {
     private static final Logger LOGGER = LoggerFactory.getLogger(RegisterHandler.class);
 
     @Resource

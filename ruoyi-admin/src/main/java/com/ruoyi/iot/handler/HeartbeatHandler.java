@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import javax.print.DocFlavor;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -19,7 +20,7 @@ import java.util.Map;
  */
 @ChannelHandler.Sharable
 @Component
-public class HeartbeatHandler extends BaseHandler {
+public class HeartbeatHandler extends BaseHandler<String> {
     private static final Logger LOGGER = LoggerFactory.getLogger(HeartbeatHandler.class);
 
     @Resource

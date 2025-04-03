@@ -16,7 +16,7 @@ import java.util.Optional;
  */
 @ChannelHandler.Sharable
 @Component
-public class StatusHandler extends BaseHandler {
+public class StatusHandler extends BaseHandler<String> {
     private static final Logger LOGGER = LoggerFactory.getLogger(StatusHandler.class);
     @Resource
     private IBsGatewayService gatewayService;

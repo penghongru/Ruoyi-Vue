@@ -17,13 +17,11 @@ import com.ruoyi.iot.handler.NettyServerHandler;
 import com.ruoyi.iot.util.ModbusRtuUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.util.*;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.stream.Collectors;
 
 @Component("iotMonitor")
@@ -73,7 +71,7 @@ public class IotMonitor {
                 try {
                     parseData(gateway, device, hardware, batchNo, commands.get(index), index + 1);
                 } catch (Exception e) {
-                    LOGGER.error("向 网关: {}  设备: {} 发送命令: {} 执行失败, 原因: {}", gateway.getName(), device.getName(), commands.get(index),e.getMessage());
+                    LOGGER.error("向 网关: {}  设备: {} 发送命令: {} 执行失败, 原因: {}", gateway.getName(), device.getName(), commands.get(index), e.getMessage());
                 }
             });
         }
@@ -99,7 +97,7 @@ public class IotMonitor {
                         return;
                     }
                     if (start < 0 || start >= response.length() || end < 0 || end > response.length()) {
-                        LOGGER.error("数据长度不足");
+                        LOGGER.error("数据长度不足以支持解析,发送指令:{},返回数据:{},设备:{}, 提取参数:{}, 提取索引起点:{},提取索引终点:{}", command, response, device.getName(), property.getName(), start, end);
                         return;
                     }
                     String originValue = response.substring(readLocation.intValue(), readLocation.intValue() + readLength.intValue());

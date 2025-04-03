@@ -7,6 +7,7 @@ import com.ruoyi.iot.handler.RegisterHandler;
 import com.ruoyi.iot.handler.StatusHandler;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.socket.SocketChannel;
+import io.netty.handler.codec.LengthFieldBasedFrameDecoder;
 import io.netty.handler.codec.string.StringDecoder;
 import io.netty.handler.timeout.IdleStateHandler;
 import org.springframework.stereotype.Component;
@@ -37,6 +38,8 @@ public class NettyChannelInitializer extends ChannelInitializer<SocketChannel> {
         ch.pipeline().addLast(heartbeatHandler);
         // 添加注册处理器
         ch.pipeline().addLast(registerHandler);
+        // 处理粘包/拆包
+        ch.pipeline().addLast(new LengthFieldBasedFrameDecoder(256, 4, 2));
         // 自定义业务处理器
         ch.pipeline().addLast(nettyServerHandler);
         // 空闲处理器

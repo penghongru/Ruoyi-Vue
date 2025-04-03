@@ -1,9 +1,10 @@
 package com.ruoyi.iot.handler;
 
-import com.google.common.primitives.Bytes;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.iot.util.ModbusRtuUtils;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -12,29 +13,49 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.stream.Collectors;
 
 @ChannelHandler.Sharable
 @Component
-public class NettyServerHandler extends BaseHandler {
+public class NettyServerHandler extends BaseHandler<String> {
     private static final Logger LOGGER = LoggerFactory.getLogger(NettyServerHandler.class);
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, String msg) {
-        Optional.of(ctx).map(ChannelHandlerContext::channel).map(channel -> channel.attr(RESPONSE_FUTURE)).map(Attribute::get).ifPresent(future -> {
-            String format = Bytes.asList(msg.getBytes())
-                    .stream()
-                    .map(data -> String.format("%02X", data))
-                    .collect(Collectors.joining(""));
-            LOGGER.info("接收到网关 {} 返回数据:{}",Optional.of(ctx).map(ChannelHandlerContext::channel).map(channel -> channel.attr(GATEWAY_CODE).get()).orElse(""), format);
-            future.complete(format);
-            ctx.channel().attr(RESPONSE_FUTURE).set(null);
-        });
+        Optional.of(ctx).map(ChannelHandlerContext::channel)
+                .map(channel -> channel.attr(RESPONSE_FUTURE))
+                .map(Attribute::get)
+                .ifPresent(future -> {
+                    ByteBuf buffer = Unpooled.wrappedBuffer(msg.getBytes());
+                    byte[] rawBytes = new byte[buffer.readableBytes()];
+                    buffer.readBytes(rawBytes);
+
+                    // CRC校验
+                    if (!validateCrc(rawBytes)) {
+                        LOGGER.warn("来自网关 {} 的CRC校验失败", getGatewayCode(ctx.channel()));
+                        return;
+                    }
+
+                    String hexData = ModbusRtuUtils.bytesToHex(rawBytes);
+                    LOGGER.info("接收到网关 {} 返回数据:{}", Optional.of(ctx).map(ChannelHandlerContext::channel).map(channel -> channel.attr(GATEWAY_CODE).get()).orElse(""), hexData);
+                    future.complete(hexData);
+                    ctx.channel().attr(RESPONSE_FUTURE).set(null);
+                    buffer.release();
+                });
+    }
+
+    private boolean validateCrc(byte[] data) {
+        if (data.length < 2) return false;
+        byte[] payload = Arrays.copyOfRange(data, 0, data.length - 2);
+        int receivedCrc = ((data[data.length - 1] & 0xFF) << 8) | (data[data.length - 2] & 0xFF);
+        int computedCrc = ModbusRtuUtils.computeCrc(payload);
+
+        return (computedCrc & 0xFFFF) == receivedCrc;
     }
 
     public static String sendCommandAndWait(BsGateway gateway, String command) {
@@ -51,7 +72,7 @@ public class NettyServerHandler extends BaseHandler {
         channel.attr(RESPONSE_FUTURE).set(future);
         String sendCommand = ModbusRtuUtils.transform(command).replaceAll(" ", "");
         LOGGER.info("向网关: {} 发送指令:{}", gateway.getName(), sendCommand);
-        channel.writeAndFlush(sendCommand);
+        channel.writeAndFlush(Unpooled.wrappedBuffer(hexStringToByteArray(sendCommand)));
         try {
             return future.get(5, TimeUnit.SECONDS);
         } catch (TimeoutException e) {

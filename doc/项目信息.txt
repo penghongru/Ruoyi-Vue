@@ -22,8 +22,9 @@ http://47.107.230.14:8081/doc.html#/home
 云服务器9000 端口转发至本地
 ssh -N -R *:9000:localhost:9000 root@47.107.230.14
 
-1. 当前给的账号在梳理逻辑时发现维修模块逻辑不通， 是否为菜单或按钮权限的缺失导致
-2. 需要提供一下数据库的链接与账号密码，我们对照一下看看设计上有没有遗漏
+项目启动参数添加netty优化参数
+-Dio.netty.allocator.type=pooled
+-Dio.netty.leakDetection.level=paranoid
 
 
 注册包数据
