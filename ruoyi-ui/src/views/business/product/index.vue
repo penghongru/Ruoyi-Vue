@@ -278,9 +278,23 @@
                     </el-input>
                   </el-col>
                   <el-col :span="12">
-                    <el-input v-model="form.properties[idx].type" placeholder="请输入属性类型" size="mini" class="m-t">
+                    <!-- <el-input v-model="form.properties[idx].type" placeholder="请输入属性类型" size="mini" class="m-t">
                       <template slot="prepend">属性类型</template>
-                    </el-input>
+                    </el-input> -->
+
+                    <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                      <div class="el-input-group__prepend">数据类型</div>
+                      <div class="el-input__inner pos-r" style="padding: 0; border: 0;">
+                        <el-select v-model="form.properties[idx].type" placeholder="请选择数据类型" size="mini" class="w100 pos-a" style="top: 0; left: 0;">
+                          <el-option
+                            v-for="dict in dict.type.product_attribute_type"
+                            :key="dict.value"
+                            :label="dict.label"
+                            :value="dict.value"
+                          ></el-option>
+                        </el-select>
+                      </div>
+                    </div>
                   </el-col>
                   <el-col :span="8">
                     <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
@@ -539,7 +553,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['beta_product_flag'],
+  dicts: ['beta_product_flag', 'product_attribute_type'],
   data() {
     return {
       selection: [],
