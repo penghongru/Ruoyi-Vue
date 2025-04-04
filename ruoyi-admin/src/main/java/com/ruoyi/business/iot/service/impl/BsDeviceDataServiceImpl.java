@@ -1,30 +1,21 @@
 package com.ruoyi.business.iot.service.impl;
 
-import com.google.common.collect.ImmutableList;
-import com.ruoyi.business.device.domain.BsDevice;
-import com.ruoyi.business.device.domain.BsHardware;
-import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductPropertyService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.mapper.BsDeviceDataMapper;
-import com.ruoyi.business.iot.mapper.TDengineDeviceDataMapper;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.config.TableManager;
-import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.Date;
+import java.util.List;
 
 /**
  * 设备上报数据Service业务层处理
@@ -48,7 +39,7 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
     private IBsProductPropertyService productPropertyService;
     @Resource(name = "tdengineDeviceDataService")
     private IBsDeviceDataService tdengineDeviceDataService;
-    
+
     /**
      * 查询设备上报数据
      *
