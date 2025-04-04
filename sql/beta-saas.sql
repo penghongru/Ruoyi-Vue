@@ -1,3 +1,25 @@
+drop table if exists bs_customer_configuration;
+create table bs_customer_configuration
+(
+    id                   bigint(20) auto_increment comment '编号',
+    code                 varchar(64) comment '组态编号',
+    name                 varchar(64) comment '组态名称',
+    device_customer_id   bigint(20) comment '设备客户编号',
+    device_customer_name varchar(64) comment '设备客户名称',
+    agent_id             bigint(20) comment '代理商编号',
+    agent_name           varchar(64) comment '代理商名称',
+    background_img       varchar(256) comment '背景图',
+    metadata             json comment '组态配置数据',
+    status               varchar(64) comment '状态',
+    del_flag             char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by            varchar(64) default '' comment '创建者',
+    create_time          datetime    default current_timestamp comment '创建时间',
+    update_by            varchar(64) default '' comment '更新者',
+    update_time          datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '客户组态表';
+
 drop table if exists bs_device_data;
 create table bs_device_data
 (

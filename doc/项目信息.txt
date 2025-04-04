@@ -1,6 +1,6 @@
 原物联网系统的登录网址和专门为贵司开发设置的登录账号，可以看到绝大多数功能。
 https://www.biteman-iot.com/admin/index.html#/indexHome
-账户：18682011050   密码：820110
+账户：18682011050 密码：820110
 
 
 
@@ -12,6 +12,11 @@ root密码：ktxc@123
 username: rahjvg0h
 password: 64cdf82e
 
+
+原数据库:
+jdbc:mysql//124.71.213.7:3306
+username: root
+password: Biteman2022!@#
 
 swagger 接口
 http://47.107.230.14:8081/doc.html#/home

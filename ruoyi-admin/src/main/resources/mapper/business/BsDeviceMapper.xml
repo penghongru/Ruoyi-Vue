@@ -16,6 +16,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="hardwareName"    column="hardware_name"    />
         <result property="gatewayId"    column="gateway_id"    />
         <result property="gatewayName"    column="gateway_name"    />
+        <result property="subGatewayCode"    column="sub_gateway_code"    />
         <result property="customerId"    column="customer_id"    />
         <result property="customerName"    column="customer_name"    />
         <result property="industry"    column="industry"    />
@@ -76,6 +77,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="hardwareName"    column="hardware_name"    />
         <result property="gatewayId"    column="gateway_id"    />
         <result property="gatewayName"    column="gateway_name"    />
+        <result property="subGatewayCode"    column="sub_gateway_code"    />
         <result property="customerId"    column="customer_id"    />
         <result property="customerName"    column="customer_name"    />
         <result property="industry"    column="industry"    />
@@ -125,7 +127,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsDeviceVo">
-        select id, code, name, display_name, nameplate, root_company_name, model, hardware_id, hardware_name, gateway_id, gateway_name, customer_id, customer_name, industry, agent_id, agent_name, project_id, project_name, charger_name, charger_phone, description, cmd_code, replace_date, replace_company, replacer_name, replacer_phone, device_img, rate_flow, area_data, coordinate, detail_address, sales_id, sales_name, sales_phone, sales_order_code, sales_type, read_date, active_date, sales_date, status, is_test, is_alarm, is_maintain, is_fix, is_pressure_point, is_pressure_diff, is_gas_regenerate, is_total_power_cost, is_total_flow, is_air_power_cost, is_dryer_flow, del_flag, create_by, create_time, update_by, update_time from bs_device
+        select id, code, name, display_name, nameplate, root_company_name, model, hardware_id, hardware_name, gateway_id, gateway_name, sub_gateway_code, customer_id, customer_name, industry, agent_id, agent_name, project_id, project_name, charger_name, charger_phone, description, cmd_code, replace_date, replace_company, replacer_name, replacer_phone, device_img, rate_flow, area_data, coordinate, detail_address, sales_id, sales_name, sales_phone, sales_order_code, sales_type, read_date, active_date, sales_date, status, is_test, is_alarm, is_maintain, is_fix, is_pressure_point, is_pressure_diff, is_gas_regenerate, is_total_power_cost, is_total_flow, is_air_power_cost, is_dryer_flow, del_flag, create_by, create_time, update_by, update_time from bs_device
     </sql>
 
     <select id="selectBsDeviceList" parameterType="BsDevice" resultMap="BsDeviceResult">
@@ -139,6 +141,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="model != null  and model != ''"> and model like concat('%', #{model}, '%')</if>
             <if test="hardwareName != null  and hardwareName != ''"> and hardware_name like concat('%', #{hardwareName}, '%')</if>
             <if test="gatewayName != null  and gatewayName != ''"> and gateway_name like concat('%', #{gatewayName}, '%')</if>
+            <if test="subGatewayCode != null  and subGatewayCode != ''"> and sub_gateway_code = #{subGatewayCode}</if>
             <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
             <if test="agentId != null "> and agent_id = #{agentId}</if>
             <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
@@ -196,6 +199,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                bs_device.hardware_name as hardware_name,
                bs_device.gateway_id as gateway_id,
                bs_device.gateway_name as gateway_name,
+               bs_device.sub_gateway_code as sub_gateway_code,
                bs_device.customer_id as customer_id,
                bs_device.customer_name as customer_name,
                bs_device.industry as industry,
@@ -269,6 +273,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="hardwareName != null and hardwareName != ''">hardware_name,</if>
             <if test="gatewayId != null">gateway_id,</if>
             <if test="gatewayName != null and gatewayName != ''">gateway_name,</if>
+            <if test="subGatewayCode != null">sub_gateway_code,</if>
             <if test="customerId != null">customer_id,</if>
             <if test="customerName != null and customerName != ''">customer_name,</if>
             <if test="industry != null and industry != ''">industry,</if>
@@ -314,7 +319,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="code != null and code != ''">#{code},</if>
             <if test="name != null and name != ''">#{name},</if>
@@ -326,6 +331,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="hardwareName != null and hardwareName != ''">#{hardwareName},</if>
             <if test="gatewayId != null">#{gatewayId},</if>
             <if test="gatewayName != null and gatewayName != ''">#{gatewayName},</if>
+            <if test="subGatewayCode != null">#{subGatewayCode},</if>
             <if test="customerId != null">#{customerId},</if>
             <if test="customerName != null and customerName != ''">#{customerName},</if>
             <if test="industry != null and industry != ''">#{industry},</if>
@@ -371,7 +377,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateBsDevice" parameterType="BsDevice">
@@ -387,6 +393,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="hardwareName != null and hardwareName != ''">hardware_name = #{hardwareName},</if>
             <if test="gatewayId != null">gateway_id = #{gatewayId},</if>
             <if test="gatewayName != null and gatewayName != ''">gateway_name = #{gatewayName},</if>
+            <if test="subGatewayCode != null">sub_gateway_code = #{subGatewayCode},</if>
             <if test="customerId != null">customer_id = #{customerId},</if>
             <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
             <if test="industry != null and industry != ''">industry = #{industry},</if>

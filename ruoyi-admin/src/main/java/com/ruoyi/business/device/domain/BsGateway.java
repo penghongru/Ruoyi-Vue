@@ -1,7 +1,8 @@
 package com.ruoyi.business.device.domain;
 
-import java.util.List;
 import java.util.Date;
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -14,7 +15,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 网关管理对象 bs_gateway
  *
  * @author hongru
- * @date 2025-03-11
+ * @date 2025-04-04
  */
 @ApiModel(value = "网关管理")
 public class BsGateway extends BaseEntity {
@@ -136,8 +137,8 @@ public class BsGateway extends BaseEntity {
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
-    @ApiModelProperty(value = "网关设备")
-    private List<BsGatewayDevice> bsGatewayDeviceList;
+    @ApiModelProperty("网关设备列表")
+    private List<BsDevice> deviceList;
 
     public void setId(Long id) {
         this.id = id;
@@ -343,14 +344,6 @@ public class BsGateway extends BaseEntity {
         return delFlag;
     }
 
-    public List<BsGatewayDevice> getBsGatewayDeviceList() {
-        return bsGatewayDeviceList;
-    }
-
-    public void setBsGatewayDeviceList(List<BsGatewayDevice> bsGatewayDeviceList) {
-        this.bsGatewayDeviceList = bsGatewayDeviceList;
-    }
-
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
@@ -387,7 +380,14 @@ public class BsGateway extends BaseEntity {
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
-                .append("bsGatewayDeviceList", getBsGatewayDeviceList())
                 .toString();
+    }
+
+    public List<BsDevice> getDeviceList() {
+        return deviceList;
+    }
+
+    public void setDeviceList(List<BsDevice> deviceList) {
+        this.deviceList = deviceList;
     }
 }

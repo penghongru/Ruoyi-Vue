@@ -3,10 +3,8 @@ package com.ruoyi.iot.schedule;
 import com.alibaba.fastjson2.JSONArray;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
-import com.ruoyi.business.device.domain.BsGateway;
-import com.ruoyi.business.device.domain.BsGatewayDevice;
-import com.ruoyi.business.device.domain.BsHardware;
-import com.ruoyi.business.device.domain.BsHardwareProperty;
+import com.ruoyi.business.device.domain.*;
+import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
@@ -35,6 +33,8 @@ public class IotMonitor {
     private IBsDeviceDataService deviceDataService;
     @Resource
     private ThreadPoolTaskExecutor executor;
+    @Resource
+    private IBsDeviceService deviceService;
 
     /**
      * 执行终端数据查询, 通过定时任务框架 quartz 调用
@@ -52,7 +52,13 @@ public class IotMonitor {
 
     public void trans2Device(BsGateway gateway) {
         Optional.ofNullable(gateway)
-                .map(BsGateway::getBsGatewayDeviceList)
+                .map(BsGateway::getId)
+                .map(gatewayId -> {
+                    BsDevice query = new BsDevice();
+                    query.setGatewayId(gatewayId);
+                    return query;
+                })
+                .map(deviceService::selectBsDeviceList)
                 .orElse(Collections.emptyList())
                 .forEach(device -> {
                     executor.execute(() -> {
@@ -65,7 +71,7 @@ public class IotMonitor {
                 });
     }
 
-    public void readData(BsGateway gateway, BsGatewayDevice device) {
+    public void readData(BsGateway gateway, BsDevice device) {
         BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
         String batchNo = DateUtils.parseDateToStr("yyyyMMddHHmmssSSS", new Date());
         List<String> commands = Optional.ofNullable(hardware)
@@ -82,7 +88,7 @@ public class IotMonitor {
         }
     }
 
-    public void parseData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, String batchNo, String command, int index) {
+    public void parseData(BsGateway gateway, BsDevice device, BsHardware hardware, String batchNo, String command, int index) {
         String response = NettyServerHandler.sendCommandAndWait(gateway, command);
         Optional.ofNullable(hardware)
                 .map(BsHardware::getBsHardwarePropertyList)
@@ -115,7 +121,7 @@ public class IotMonitor {
                 });
     }
 
-    public void storageData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, BsHardwareProperty property, String batchNo, String data, String originValue) {
+    public void storageData(BsGateway gateway, BsDevice device, BsHardware hardware, BsHardwareProperty property, String batchNo, String data, String originValue) {
         BsDeviceData deviceData = new BsDeviceData();
         deviceData.setValue(analysisData(property.getType(), Optional.of(property).map(BsHardwareProperty::getExpandFactor).orElse(1.0), property.getSerialNumber().intValue(), data));
         deviceData.setGatewayId(gateway.getId());
