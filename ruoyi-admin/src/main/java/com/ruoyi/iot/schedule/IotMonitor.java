@@ -51,7 +51,7 @@ public class IotMonitor {
         Date flagDate = cal.getTime();
         String flagDateStr = DateUtils.parseDateToStr("yyyy-MM-dd", flagDate) + " 00:00:00";
         int affect = deviceDataService.deleteDataBefore(DateUtils.parseDate(flagDateStr));
-        LOGGER.info("清理过期数据, 清理 {} 条数据", affect);
+        LOGGER.info("清理 {} 条过期数据", affect);
     }
 
     /**

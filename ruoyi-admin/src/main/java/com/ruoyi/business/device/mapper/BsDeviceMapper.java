@@ -4,6 +4,7 @@ import java.util.List;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Update;
 
 /**
  * 设备管理Mapper接口
@@ -63,4 +64,7 @@ public interface BsDeviceMapper {
     BsDevice selectBsDeviceByCode(@Param("code") String code);
 
     List<DeviceMonitor> selectMonitorDeviceList(DeviceMonitor deviceMonitor);
+
+    @Update("update bs_device set gateway_id = null, gateway_name = null where id = #{deviceId}")
+    int releaseGateway(@Param("deviceId") Long deviceId);
 }

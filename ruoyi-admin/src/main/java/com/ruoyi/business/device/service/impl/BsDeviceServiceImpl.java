@@ -130,4 +130,9 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         return bsDeviceMapper.selectMonitorDeviceList(deviceMonitor);
     }
 
+    @Override
+    public int releaseGateway(BsDevice device) {
+        return bsDeviceMapper.releaseGateway(device.getId());
+    }
+
 }

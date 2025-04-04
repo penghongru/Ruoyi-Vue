@@ -80,4 +80,6 @@ public interface IBsDeviceService {
     String sendCommand(String id, String command);
 
     List<DeviceMonitor> selectMonitorDeviceList(DeviceMonitor deviceMonitor);
+
+    int releaseGateway(BsDevice device);
 }

@@ -139,8 +139,11 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                 .map(Map::values)
                 .orElse(Collections.emptyList())
                 .stream()
-                .map(BsDevice::getId)
-                .forEach(deviceService::deleteBsDeviceById);
+                .peek(device -> {
+                    device.setGatewayId(null);
+                    device.setGatewayName(null);
+                })
+                .forEach(deviceService::releaseGateway);
         return affect;
     }
 
@@ -186,8 +189,11 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                             .map(Collection::stream)
                             .orElse(Stream.empty());
                 })
-                .map(BsDevice::getId)
-                .forEach(deviceService::deleteBsDeviceById);
+                .peek(device -> {
+                    device.setGatewayId(null);
+                    device.setGatewayName(null);
+                })
+                .forEach(deviceService::releaseGateway);
     }
 
     @Override
