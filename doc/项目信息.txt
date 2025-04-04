@@ -44,7 +44,7 @@ docker run -d `
 
 
 TDengine 建表
-CREATE STABLE IF NOT EXISTS device_data_stable (
+CREATE STABLE IF NOT EXISTS device_data (
   load_date TIMESTAMP,
   data_value varchar(64),
   origin_value varchar(64),

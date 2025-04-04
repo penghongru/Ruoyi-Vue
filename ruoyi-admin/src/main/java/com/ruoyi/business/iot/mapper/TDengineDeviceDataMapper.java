@@ -26,7 +26,7 @@ public interface TDengineDeviceDataMapper {
      * @param id 设备上报数据主键
      * @return 设备上报数据
      */
-    @Select("SELECT * FROM device_data_stable WHERE _id = #{id}")
+    @Select("SELECT * FROM device_data WHERE _id = #{id}")
     BsDeviceData selectBsDeviceDataById(Long id);
     
     /**
@@ -76,7 +76,7 @@ public interface TDengineDeviceDataMapper {
      * @param deviceId 设备ID
      * @return 批次号
      */
-    @Select("SELECT batch_no FROM device_data_stable WHERE device_id = #{deviceId} ORDER BY load_date DESC LIMIT 1")
+    @Select("SELECT batch_no FROM device_data WHERE device_id = #{deviceId} ORDER BY load_date DESC LIMIT 1")
     String getLastBatchNo(@Param("deviceId") Long deviceId);
     
     /**
@@ -94,28 +94,32 @@ public interface TDengineDeviceDataMapper {
      * @param date 日期
      * @return 结果
      */
-    @Delete("DELETE FROM device_data_stable WHERE load_date <= #{date}")
+    @Delete("DELETE FROM device_data WHERE load_date <= #{date}")
     int deleteDataBefore(@Param("date") Date date);
+    
+    /**
+     * 使用Statement直接执行SQL来创建子表
+     * 注：此方法需要在service层中通过JdbcTemplate或直接JDBC调用，而不是通过MyBatis
+     *
+     * @param sql 直接SQL语句创建子表
+     * @return 结果
+     */
+    int executeDirectSql(@Param("sql") String sql);
     
     /**
      * 创建子表
      *
-     * @param deviceId 设备ID
-     * @param deviceCode 设备编码
-     * @param deviceName 设备名称
-     * @param gatewayId 网关ID
-     * @param gatewayCode 网关编码
-     * @param gatewayName 网关名称
-     * @param hardwareId 硬件ID
-     * @param hardwareCode 硬件编码
-     * @param hardwareName 硬件名称
-     * @param propertyId 属性ID
-     * @param propertyCode 属性编码
-     * @param propertyName 属性名称
-     * @param propertyUnit 属性单位
+     * @param sql 直接SQL语句创建子表
      * @return 结果
      */
-    @Update("CREATE TABLE IF NOT EXISTS device_data_#{deviceCode} USING device_data_stable TAGS (#{gatewayId}, #{gatewayCode}, #{gatewayName}, #{deviceId}, #{deviceCode}, #{deviceName}, #{hardwareId}, #{hardwareCode}, #{hardwareName}, #{propertyId}, #{propertyCode}, #{propertyName}, #{propertyUnit})")
+    @Deprecated
+    @Update("${sql}")
+    int createSubTableWithSql(@Param("sql") String sql);
+    
+    /**
+     * 旧方法保留但不再使用，由于TDengine不支持参数化DDL语句
+     */
+    @Deprecated
     int createSubTable(@Param("deviceId") Long deviceId, @Param("deviceCode") String deviceCode, 
                        @Param("deviceName") String deviceName, @Param("gatewayId") Long gatewayId, 
                        @Param("gatewayCode") String gatewayCode, @Param("gatewayName") String gatewayName, 
