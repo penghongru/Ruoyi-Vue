@@ -32,7 +32,7 @@ public class IotMonitor {
     private IBsGatewayService gatewayService;
     @Resource
     private IBsHardwareService hardwareService;
-    @Resource
+    @Resource(name = "bsDeviceDataServiceImpl")
     private IBsDeviceDataService deviceDataService;
     @Resource
     private ThreadPoolTaskExecutor executor;
@@ -59,7 +59,7 @@ public class IotMonitor {
      */
     public void monitor() {
         BsGateway query = new BsGateway();
-        query.setGatewayStatus("正常");
+        // query.setGatewayStatus("正常");
         Optional.ofNullable(gatewayService.selectBsGatewayList(query))
                 .orElse(Collections.emptyList())
                 .stream()

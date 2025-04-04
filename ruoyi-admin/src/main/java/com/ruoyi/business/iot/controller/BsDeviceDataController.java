@@ -36,7 +36,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 @RestController
 @RequestMapping("/business/device_data")
 public class BsDeviceDataController extends BaseController {
-    @Resource
+    @Resource(name = "bsDeviceDataServiceImpl")
     private IBsDeviceDataService bsDeviceDataService;
 
     @ApiOperation("查询设备实时数据")
