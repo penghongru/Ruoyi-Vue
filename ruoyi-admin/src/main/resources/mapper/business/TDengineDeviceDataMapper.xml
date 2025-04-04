@@ -47,8 +47,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
     
     <insert id="insertBsDeviceData" parameterType="BsDeviceData">
-        INSERT INTO device_data_#{deviceCode} (load_date, data_value, origin_value) 
-        VALUES (#{loadDate}, #{value}, #{originValue})
+        INSERT INTO device_data_#{deviceCode} (load_date, data_value, origin_value,batch_no)
+        VALUES (#{loadDate}, #{value}, #{originValue},#{batchNo})
     </insert>
     
     <update id="updateBsDeviceData" parameterType="BsDeviceData">
@@ -56,6 +56,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <if test="value != null">data_value = #{value},</if>
         <if test="originValue != null">origin_value = #{originValue},</if>
         <if test="loadDate != null">load_date = #{loadDate}</if>
+        <if test="batchNo != null">batch_no = #{batchNo}</if>
         where _id = #{id}
     </update>
     

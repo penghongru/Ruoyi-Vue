@@ -47,7 +47,8 @@ TDengine 建表
 CREATE STABLE IF NOT EXISTS device_data_stable (
   load_date TIMESTAMP,
   data_value varchar(64),
-  origin_value varchar(64)
+  origin_value varchar(64),
+  batch_no varchar(64)
 ) TAGS (
   gateway_id BIGINT,
   gateway_code varchar(64),
@@ -61,8 +62,7 @@ CREATE STABLE IF NOT EXISTS device_data_stable (
   property_id BIGINT,
   property_code varchar(64),
   property_name varchar(64),
-  property_unit varchar(64),
-  batch_no varchar(64)
+  property_unit varchar(64)
 );
 
 

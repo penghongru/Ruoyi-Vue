@@ -113,15 +113,14 @@ public interface TDengineDeviceDataMapper {
      * @param propertyCode 属性编码
      * @param propertyName 属性名称
      * @param propertyUnit 属性单位
-     * @param batchNo 批次号
      * @return 结果
      */
-    @Update("CREATE TABLE IF NOT EXISTS device_data_#{deviceCode} USING device_data_stable TAGS (#{gatewayId}, #{gatewayCode}, #{gatewayName}, #{deviceId}, #{deviceCode}, #{deviceName}, #{hardwareId}, #{hardwareCode}, #{hardwareName}, #{propertyId}, #{propertyCode}, #{propertyName}, #{propertyUnit}, #{batchNo})")
+    @Update("CREATE TABLE IF NOT EXISTS device_data_#{deviceCode} USING device_data_stable TAGS (#{gatewayId}, #{gatewayCode}, #{gatewayName}, #{deviceId}, #{deviceCode}, #{deviceName}, #{hardwareId}, #{hardwareCode}, #{hardwareName}, #{propertyId}, #{propertyCode}, #{propertyName}, #{propertyUnit})")
     int createSubTable(@Param("deviceId") Long deviceId, @Param("deviceCode") String deviceCode, 
                        @Param("deviceName") String deviceName, @Param("gatewayId") Long gatewayId, 
                        @Param("gatewayCode") String gatewayCode, @Param("gatewayName") String gatewayName, 
                        @Param("hardwareId") Long hardwareId, @Param("hardwareCode") String hardwareCode, 
                        @Param("hardwareName") String hardwareName, @Param("propertyId") Long propertyId, 
                        @Param("propertyCode") String propertyCode, @Param("propertyName") String propertyName, 
-                       @Param("propertyUnit") String propertyUnit, @Param("batchNo") String batchNo);
+                       @Param("propertyUnit") String propertyUnit);
 } 

@@ -236,6 +236,6 @@ public class TDengineDeviceDataServiceImpl implements IBsDeviceDataService {
                 bsDeviceData.getHardwareId(), bsDeviceData.getHardwareCode(), 
                 bsDeviceData.getHardwareName(), bsDeviceData.getPropertyId(), 
                 bsDeviceData.getPropertyCode(), bsDeviceData.getPropertyName(), 
-                bsDeviceData.getPropertyUnit(), bsDeviceData.getBatchNo());
+                bsDeviceData.getPropertyUnit());
     }
 } 
