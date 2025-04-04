@@ -315,40 +315,43 @@
               <el-table-column align="center" label="序号" prop="index" width="50"/>
               <el-table-column label="属性编号" prop="code" width="150">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.code" placeholder="请输入属性编号"/>
+                  <!-- <el-input v-model="scope.row.code" placeholder="请输入属性编号"/> -->
+                  {{ scope.row.code }}
                 </template>
               </el-table-column>
               <el-table-column label="属性名称" prop="name" width="150">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.name" placeholder="请输入属性名称"/>
+                  <!-- <el-input v-model="scope.row.name" placeholder="请输入属性名称"/> -->
+                  {{ scope.row.name }}
                 </template>
               </el-table-column>
-              <el-table-column label="属性单位" prop="unit" width="150">
+              <el-table-column label="属性单位" prop="unit" width="120">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.unit" placeholder="请输入属性单位"/>
+                  <!-- <el-input v-model="scope.row.unit" placeholder="请输入属性单位"/> -->
+                  {{ scope.row.unit }}
                 </template>
               </el-table-column>
-              <el-table-column label="指令序号" prop="instructNum" width="120">
+              <el-table-column label="指令序号" prop="instructNum" width="100">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.instructNum" placeholder="请输入指令序号"/>
                 </template>
               </el-table-column>
-              <el-table-column label="读取位置" prop="readLocation" width="120">
+              <el-table-column label="读取位置" prop="readLocation" width="130">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.readLocation" placeholder="请输入读取位置"/>
                 </template>
               </el-table-column>
-              <el-table-column label="读取长度" prop="readLength" width="120">
+              <el-table-column label="读取长度" prop="readLength" width="130">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.readLength" placeholder="请输入读取长度"/>
                 </template>
               </el-table-column>
-              <el-table-column label="扩大系数" prop="type" width="120">
+              <el-table-column label="扩大系数" prop="type" width="130">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.expandFactor" placeholder="请输入扩大系数"/>
                 </template>
               </el-table-column>
-              <el-table-column label="是否小端" prop="isLittleEnd" width="80">
+              <el-table-column label="是否小端" prop="isLittleEnd" width="90">
                 <template slot-scope="scope">
                   <el-switch v-model="scope.row.isLittleEnd" active-value="1" inactive-value="0">
                   </el-switch> 

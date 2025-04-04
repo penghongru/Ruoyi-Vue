@@ -656,8 +656,8 @@
     />
 
     <!-- 添加或修改设备管理对话框 -->
-    <el-drawer :title="title" :visible.sync="open" append-to-body size="1024px">
-      <el-form ref="form" :model="form" :rules="rules" label-width="130px" class="p-l-lg p-r-lg">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="90%">
+      <el-form ref="form" :model="form" :rules="rules" label-width="130px">
         <el-tabs>
           <el-tab-pane label="网关信息">
             <el-row :gutter="20">
@@ -820,7 +820,7 @@
 
             <el-divider content-position="center">统计设置</el-divider>
             <el-row :gutter="20">
-              <el-col :span="12">
+              <el-col :span="8">
                 <el-form-item label="是否测试" prop="isTest">
                   <el-radio-group v-model="form.isTest">
                     <el-radio
@@ -832,7 +832,7 @@
                   </el-radio-group>
                 </el-form-item>
               </el-col>
-              <el-col :span="12">
+              <el-col :span="8">
                 <el-form-item label="是否报警" prop="isAlarm">
                   <el-radio-group v-model="form.isAlarm">
                     <el-radio
@@ -844,7 +844,7 @@
                   </el-radio-group>
                 </el-form-item>
               </el-col>
-              <el-col :span="12">
+              <el-col :span="8">
                 <el-form-item label="是否保养中" prop="isMaintain">
                   <el-radio-group v-model="form.isMaintain">
                     <el-radio
@@ -856,7 +856,7 @@
                   </el-radio-group>
                 </el-form-item>
               </el-col>
-              <el-col :span="12">
+              <el-col :span="8">
                 <el-form-item label="是否维修中" prop="isFix">
                   <el-radio-group v-model="form.isFix">
                     <el-radio
@@ -868,7 +868,7 @@
                   </el-radio-group>
                 </el-form-item>
               </el-col>
-              <el-col :span="12">
+              <el-col :span="8">
                 <el-form-item label="是否显示压力露点" prop="isPressurePoint">
                   <el-radio-group v-model="form.isPressurePoint">
                     <el-radio
@@ -880,7 +880,7 @@
                   </el-radio-group>
                 </el-form-item>
               </el-col>
-              <el-col :span="12">
+              <el-col :span="8">
                 <el-form-item label="是否显示压差" prop="isPressureDiff">
                   <el-radio-group v-model="form.isPressureDiff">
                     <el-radio
@@ -892,7 +892,7 @@
                   </el-radio-group>
                 </el-form-item>
               </el-col>
-              <el-col :span="12">
+              <el-col :span="8">
                 <el-form-item label="是否显示再生气耗" prop="isGasRegenerate">
                   <el-radio-group v-model="form.isGasRegenerate">
                     <el-radio
@@ -904,7 +904,7 @@
                   </el-radio-group>
                 </el-form-item>
               </el-col>
-              <el-col :span="12">
+              <el-col :span="8">
                 <el-form-item label="是否总耗统计" prop="isTotalPowerCost">
                   <el-radio-group v-model="form.isTotalPowerCost">
                     <el-radio
@@ -916,7 +916,7 @@
                   </el-radio-group>
                 </el-form-item>
               </el-col>
-              <el-col :span="12">
+              <el-col :span="8">
                 <el-form-item label="是否总流量统计" prop="isTotalFlow">
                   <el-radio-group v-model="form.isTotalFlow">
                     <el-radio
@@ -928,7 +928,7 @@
                   </el-radio-group>
                 </el-form-item>
               </el-col>
-              <el-col :span="12">
+              <el-col :span="8">
                 <el-form-item label="是否空压机电耗统计" prop="isAirPowerCost">
                   <el-radio-group v-model="form.isAirPowerCost">
                     <el-radio
@@ -940,7 +940,7 @@
                   </el-radio-group>
                 </el-form-item>
               </el-col>
-              <el-col :span="12">
+              <el-col :span="8">
                 <el-form-item label="是否干燥机电耗统计" prop="isDryerFlow">
                   <el-radio-group v-model="form.isDryerFlow">
                     <el-radio
@@ -1059,11 +1059,11 @@
 
         </el-tabs>
       </el-form>
-      <div class="drawer-footer m-t p-r">
+      <div class="dialog-footer m-t p-r">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-drawer>
+    </el-dialog>
   </div>
 </template>
 
