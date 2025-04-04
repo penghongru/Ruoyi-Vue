@@ -347,8 +347,8 @@
     />
 
     <!-- 添加或修改网关管理对话框 -->
-    <el-drawer :title="title" :visible.sync="open" append-to-body size="1024px">
-      <el-form ref="form" :model="form" :rules="rules" label-width="130px" class="p-l-lg p-r-lg">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="90%">
+      <el-form ref="form" :model="form" :rules="rules" label-width="130px">
         <el-tabs>
           <el-tab-pane label="网关信息">
             <el-row :gutter="20">
@@ -450,7 +450,7 @@
                 </el-button>
               </el-col>
             </el-row>
-            <el-table ref="bsGatewayDevice" :data="bsGatewayDeviceList"
+            <el-table ref="bsGatewayDevice" :data="deviceList"
                       :row-class-name="rowBsGatewayDeviceIndex" @selection-change="handleBsGatewayDeviceSelectionChange">
               <el-table-column align="center" type="selection" width="50"/>
               <el-table-column align="center" label="序号" prop="index" width="50"/>
@@ -469,16 +469,16 @@
                   <el-input v-model="scope.row.name" placeholder="请输入设备名称"/>
                 </template>
               </el-table-column>
-              <el-table-column label="硬件编号" prop="hardwareId" width="150">
+              <el-table-column label="硬件编号" prop="hardwareId" width="260">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.hardwareId" placeholder="请输入硬件编号"/>
+                  <ChoiceHardware v-model="scope.row.hardwareId"/>
                 </template>
               </el-table-column>
-              <el-table-column label="硬件名称" prop="hardwareName" width="150">
+              <!-- <el-table-column label="硬件名称" prop="hardwareName" width="150">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.hardwareName" placeholder="请输入硬件名称"/>
                 </template>
-              </el-table-column>
+              </el-table-column> -->
               <el-table-column label="型号编号" prop="modelId" width="150">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.modelId" placeholder="请输入型号编号"/>
@@ -562,19 +562,25 @@
         </el-tabs>
 
       </el-form>
-      <div class="drawer-footer m-t p-r">
+      <div class="dialog-footer m-t p-r">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-drawer>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {addGateway, delGateway, getGateway, listGateway, updateGateway} from "@/api/business/gateway";
+import { ChoiceDevice } from "@/components/DeviceManage";
+import { ChoiceHardware } from "@/components/HardwareManage";
 
 export default {
   name: "Gateway",
+  components: {
+    ChoiceDevice,
+    ChoiceHardware
+  },
   props: {
     // 数量限制
     singleSelect: {
@@ -606,7 +612,7 @@ export default {
       // 网关管理表格数据
       gatewayList: [],
       // 网关设备表格数据
-      bsGatewayDeviceList: [],
+      deviceList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -717,7 +723,7 @@ export default {
         updateBy: null,
         updateTime: null
       };
-      this.bsGatewayDeviceList = [];
+      this.deviceList = [];
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -763,7 +769,7 @@ export default {
       const id = row.id || this.ids
       getGateway(id).then(response => {
         this.form = response.data;
-        this.bsGatewayDeviceList = response.data.bsGatewayDeviceList;
+        this.deviceList = response.data.deviceList;
         this.open = true;
         this.title = "修改网关管理";
       });
@@ -772,7 +778,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.form.bsGatewayDeviceList = this.bsGatewayDeviceList;
+          this.form.deviceList = this.deviceList;
           if (this.form.id != null) {
             updateGateway(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -816,16 +822,16 @@ export default {
       obj.modelName = "";
       obj.cmdCode = "";
       obj.isTest = "";
-      this.bsGatewayDeviceList.push(obj);
+      this.deviceList.push(obj);
     },
     /** 网关设备删除按钮操作 */
     handleDeleteBsGatewayDevice() {
       if (this.checkedBsGatewayDevice.length == 0) {
         this.$modal.msgError("请先选择要删除的网关设备数据");
       } else {
-        const bsGatewayDeviceList = this.bsGatewayDeviceList;
+        const deviceList = this.deviceList;
         const checkedBsGatewayDevice = this.checkedBsGatewayDevice;
-        this.bsGatewayDeviceList = bsGatewayDeviceList.filter(function (item) {
+        this.deviceList = deviceList.filter(function (item) {
           return checkedBsGatewayDevice.indexOf(item.index) == -1
         });
       }

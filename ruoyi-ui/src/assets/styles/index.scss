@@ -1071,3 +1071,14 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
 .el-dialog__body {
   padding: 0 20px 20px 20px !important;
 }
+
+.group__prepend-box-160 .el-input-group__prepend {
+  width: 160px !important;
+  text-align: center !important;
+}
+.group__prepend-box-160 .el-input__inner {
+  display: block !important;
+}
+.el-radio__label {
+  margin-left: 3px !important;
+}
