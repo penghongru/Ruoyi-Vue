@@ -1,26 +1,26 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="审批单编号" prop="approvalId">
+                  <el-form-item label="审批配置编号" prop="approvalId">
                     <el-input
                         v-model="queryParams.approvalId"
-                        placeholder="请输入审批单编号"
+                        placeholder="请输入审批配置编号"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
                   </el-form-item>
-                  <el-form-item label="审批单名称" prop="approvalName">
+                  <el-form-item label="审批配置名称" prop="approvalName">
                     <el-input
                         v-model="queryParams.approvalName"
-                        placeholder="请输入审批单名称"
+                        placeholder="请输入审批配置名称"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
                   </el-form-item>
-                  <el-form-item label="审批类型" prop="approvalType">
+                  <el-form-item label="审核单编号" prop="code">
                     <el-input
-                        v-model="queryParams.approvalType"
-                        placeholder="请输入审批类型"
+                        v-model="queryParams.code"
+                        placeholder="请输入审核单编号"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -51,10 +51,29 @@
                         @keyup.enter.native="handleQuery"
                     />
                   </el-form-item>
+                  <el-form-item label="申请时间">
+                    <el-date-picker
+                        v-model="dateRangeApplyTime"
+                        style="width: 240px"
+                        value-format="yyyy-MM-dd"
+                        type="daterange"
+                        range-separator="-"
+                        start-placeholder="开始日期"
+                        end-placeholder="结束日期"
+                    ></el-date-picker>
+                  </el-form-item>
                   <el-form-item label="当前审批流程编号" prop="currentProcessId">
                     <el-input
                         v-model="queryParams.currentProcessId"
                         placeholder="请输入当前审批流程编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="当前审批流程名称" prop="currentProcessName">
+                    <el-input
+                        v-model="queryParams.currentProcessName"
+                        placeholder="请输入当前审批流程名称"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -138,9 +157,8 @@
     <el-table v-loading="loading" :data="approval_orderList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
               <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="审批单编号" align="center" prop="approvalId" />
-              <el-table-column label="审批单名称" align="center" prop="approvalName" />
-              <el-table-column label="审批类型" align="center" prop="approvalType" />
+              <el-table-column label="审批配置名称" align="center" prop="approvalName" />
+              <el-table-column label="审核单编号" align="center" prop="code" />
               <el-table-column label="审批内容" align="center" prop="content" />
               <el-table-column label="审批数据" align="center" prop="data" />
               <el-table-column label="审批状态" align="center" prop="status">
@@ -148,10 +166,13 @@
                       <dict-tag :options="dict.type.beta_approval_status" :value="scope.row.status"/>
                 </template>
               </el-table-column>
-              <el-table-column label="申请人编号" align="center" prop="applierId" />
               <el-table-column label="申请人名称" align="center" prop="applierName" />
-              <el-table-column label="当前审批流程编号" align="center" prop="currentProcessId" />
-              <el-table-column label="当前审批人员编号" align="center" prop="currentApprovalPeopleId" />
+              <el-table-column label="申请时间" align="center" prop="applyTime" width="180">
+                <template slot-scope="scope">
+                  <span>{{ parseTime(scope.row.applyTime, '{y}-{m}-{d}') }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="当前审批流程名称" align="center" prop="currentProcessName" />
               <el-table-column label="当前审批人员名称" align="center" prop="currentApprovalPeopleName" />
               <el-table-column label="待审批人数" align="center" prop="preApprovalCount" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -194,40 +215,28 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
                           <el-col :span="6">
-                            <el-form-item label="审批单编号" prop="approvalId">
-                              <el-input v-model="form.approvalId" placeholder="请输入审批单编号" />
+                            <el-form-item label="审批配置编号" prop="approvalId">
+                              <el-input v-model="form.approvalId" placeholder="请输入审批配置编号" />
                             </el-form-item>
                           </el-col>
                           <el-col :span="6">
-                            <el-form-item label="审批单名称" prop="approvalName">
-                              <el-input v-model="form.approvalName" placeholder="请输入审批单名称" />
+                            <el-form-item label="审批配置名称" prop="approvalName">
+                              <el-input v-model="form.approvalName" placeholder="请输入审批配置名称" />
                             </el-form-item>
                           </el-col>
                           <el-col :span="6">
-                            <el-form-item label="审批类型" prop="approvalType">
-                              <el-input v-model="form.approvalType" placeholder="请输入审批类型" />
+                            <el-form-item label="审核单编号" prop="code">
+                              <el-input v-model="form.code" placeholder="请输入审核单编号" />
                             </el-form-item>
                           </el-col>
                           <el-col :span="24">
-                            <el-form-item label="审批内容">
-                              <editor v-model="form.content" :min-height="192"/>
+                            <el-form-item label="审批内容" prop="content">
+                              <el-input v-model="form.content" type="textarea" placeholder="请输入内容" />
                             </el-form-item>
                           </el-col>
                           <el-col :span="24">
                             <el-form-item label="审批数据" prop="data">
                               <el-input v-model="form.data" type="textarea" placeholder="请输入内容" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="审批状态" prop="status">
-                              <el-select v-model="form.status" placeholder="请选择审批状态">
-                                <el-option
-                                    v-for="dict in dict.type.beta_approval_status"
-                                    :key="dict.value"
-                                    :label="dict.label"
-                                    :value="dict.value"
-                                ></el-option>
-                              </el-select>
                             </el-form-item>
                           </el-col>
                           <el-col :span="6">
@@ -241,8 +250,23 @@
                             </el-form-item>
                           </el-col>
                           <el-col :span="6">
+                            <el-form-item label="申请时间" prop="applyTime">
+                              <el-date-picker clearable
+                                              v-model="form.applyTime"
+                                              type="date"
+                                              value-format="yyyy-MM-dd"
+                                              placeholder="请选择申请时间">
+                              </el-date-picker>
+                            </el-form-item>
+                          </el-col>
+                          <el-col :span="6">
                             <el-form-item label="当前审批流程编号" prop="currentProcessId">
                               <el-input v-model="form.currentProcessId" placeholder="请输入当前审批流程编号" />
+                            </el-form-item>
+                          </el-col>
+                          <el-col :span="6">
+                            <el-form-item label="当前审批流程名称" prop="currentProcessName">
+                              <el-input v-model="form.currentProcessName" placeholder="请输入当前审批流程名称" />
                             </el-form-item>
                           </el-col>
                           <el-col :span="6">
@@ -258,11 +282,6 @@
                           <el-col :span="6">
                             <el-form-item label="待审批人数" prop="preApprovalCount">
                               <el-input v-model="form.preApprovalCount" placeholder="请输入待审批人数" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="删除标志" prop="delFlag">
-                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
                             </el-form-item>
                           </el-col>
         </el-row>
@@ -367,19 +386,21 @@
         title: "",
         // 是否显示弹出层
         open: false,
+        // 更新时间时间范围
+        dateRangeApplyTime: [],
         // 查询参数
         queryParams: {
           pageNum: 1,
           pageSize: 10,
                         approvalId: null,
                         approvalName: null,
-                        approvalType: null,
-                        content: null,
-                        data: null,
+                        code: null,
                         status: null,
                         applierId: null,
                         applierName: null,
+                        applyTime: null,
                         currentProcessId: null,
+                        currentProcessName: null,
                         currentApprovalPeopleId: null,
                         currentApprovalPeopleName: null,
                         preApprovalCount: null,
@@ -389,13 +410,10 @@
         // 表单校验
         rules: {
                         approvalId: [
-                    { required: true, message: "审批单编号不能为空", trigger: "blur" }
+                    { required: true, message: "审批配置编号不能为空", trigger: "blur" }
                   ],
                         approvalName: [
-                    { required: true, message: "审批单名称不能为空", trigger: "blur" }
-                  ],
-                        approvalType: [
-                    { required: true, message: "审批类型不能为空", trigger: "blur" }
+                    { required: true, message: "审批配置名称不能为空", trigger: "blur" }
                   ],
                         content: [
                     { required: true, message: "审批内容不能为空", trigger: "blur" }
@@ -428,6 +446,11 @@
       /** 查询审批单列表 */
       getList() {
         this.loading = true;
+        this.queryParams.params = {};
+        if (null != this.dateRangeApplyTime && '' != this.dateRangeApplyTime) {
+          this.queryParams.params["beginApplyTime"] = this.dateRangeApplyTime[0];
+          this.queryParams.params["endApplyTime"] = this.dateRangeApplyTime[1];
+        }
         listApproval_order(this.queryParams).then(response => {
           this.approval_orderList = response.rows;
           this.total = response.total;
@@ -445,13 +468,15 @@
                         id: null,
                         approvalId: null,
                         approvalName: null,
-                        approvalType: null,
+                        code: null,
                         content: null,
                         data: null,
                         status: null,
                         applierId: null,
                         applierName: null,
+                        applyTime: null,
                         currentProcessId: null,
+                        currentProcessName: null,
                         currentApprovalPeopleId: null,
                         currentApprovalPeopleName: null,
                         preApprovalCount: null,
@@ -471,6 +496,7 @@
       },
       /** 重置按钮操作 */
       resetQuery() {
+        this.dateRangeApplyTime = [];
         this.resetForm("queryForm");
         this.handleQuery();
       },

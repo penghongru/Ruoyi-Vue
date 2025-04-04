@@ -1,6 +1,8 @@
 package com.ruoyi.business.approval.domain;
 
 import java.util.List;
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
@@ -21,17 +23,16 @@ public class BsApprovalOrder extends BaseEntity {
     @ApiModelProperty(value = "编号")
     private Long id;
 
-    @Excel(name = "审批单编号")
-    @ApiModelProperty(value = "审批单编号")
+    @ApiModelProperty(value = "审批配置编号")
     private Long approvalId;
 
-    @Excel(name = "审批单名称")
-    @ApiModelProperty(value = "审批单名称")
+    @Excel(name = "审批配置名称")
+    @ApiModelProperty(value = "审批配置名称")
     private String approvalName;
 
-    @Excel(name = "审批类型")
-    @ApiModelProperty(value = "审批类型")
-    private String approvalType;
+    @Excel(name = "审核单编号")
+    @ApiModelProperty(value = "审核单编号")
+    private String code;
 
     @Excel(name = "审批内容")
     @ApiModelProperty(value = "审批内容")
@@ -45,7 +46,6 @@ public class BsApprovalOrder extends BaseEntity {
     @ApiModelProperty(value = "审批状态")
     private String status;
 
-    @Excel(name = "申请人编号")
     @ApiModelProperty(value = "申请人编号")
     private Long applierId;
 
@@ -53,11 +53,18 @@ public class BsApprovalOrder extends BaseEntity {
     @ApiModelProperty(value = "申请人名称")
     private String applierName;
 
-    @Excel(name = "当前审批流程编号")
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "申请时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "申请时间")
+    private Date applyTime;
+
     @ApiModelProperty(value = "当前审批流程编号")
     private Long currentProcessId;
 
-    @Excel(name = "当前审批人员编号")
+    @Excel(name = "当前审批流程名称")
+    @ApiModelProperty(value = "当前审批流程名称")
+    private String currentProcessName;
+
     @ApiModelProperty(value = "当前审批人员编号")
     private Long currentApprovalPeopleId;
 
@@ -96,12 +103,12 @@ public class BsApprovalOrder extends BaseEntity {
     public String getApprovalName() {
         return approvalName;
     }
-    public void setApprovalType(String approvalType) {
-        this.approvalType = approvalType;
+    public void setCode(String code) {
+        this.code = code;
     }
 
-    public String getApprovalType() {
-        return approvalType;
+    public String getCode() {
+        return code;
     }
     public void setContent(String content) {
         this.content = content;
@@ -138,12 +145,26 @@ public class BsApprovalOrder extends BaseEntity {
     public String getApplierName() {
         return applierName;
     }
+    public void setApplyTime(Date applyTime) {
+        this.applyTime = applyTime;
+    }
+
+    public Date getApplyTime() {
+        return applyTime;
+    }
     public void setCurrentProcessId(Long currentProcessId) {
         this.currentProcessId = currentProcessId;
     }
 
     public Long getCurrentProcessId() {
         return currentProcessId;
+    }
+    public void setCurrentProcessName(String currentProcessName) {
+        this.currentProcessName = currentProcessName;
+    }
+
+    public String getCurrentProcessName() {
+        return currentProcessName;
     }
     public void setCurrentApprovalPeopleId(Long currentApprovalPeopleId) {
         this.currentApprovalPeopleId = currentApprovalPeopleId;
@@ -188,13 +209,15 @@ public class BsApprovalOrder extends BaseEntity {
             .append("id", getId())
             .append("approvalId", getApprovalId())
             .append("approvalName", getApprovalName())
-            .append("approvalType", getApprovalType())
+            .append("code", getCode())
             .append("content", getContent())
             .append("data", getData())
             .append("status", getStatus())
             .append("applierId", getApplierId())
             .append("applierName", getApplierName())
+            .append("applyTime", getApplyTime())
             .append("currentProcessId", getCurrentProcessId())
+            .append("currentProcessName", getCurrentProcessName())
             .append("currentApprovalPeopleId", getCurrentApprovalPeopleId())
             .append("currentApprovalPeopleName", getCurrentApprovalPeopleName())
             .append("preApprovalCount", getPreApprovalCount())

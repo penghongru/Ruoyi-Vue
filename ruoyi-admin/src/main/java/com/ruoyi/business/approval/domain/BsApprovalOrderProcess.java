@@ -4,58 +4,55 @@ import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 审批单流程对象 bs_approval_order_process
- * 
+ *
  * @author hongru
- * @date 2025-02-18
+ * @date 2025-04-04
  */
-@ApiModel(value = "审批单流程")
 public class BsApprovalOrderProcess extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
-    @ApiModelProperty(value = "编号")
+    /** 编号 */
     private Long id;
 
+    /** 审批单编号 */
     @Excel(name = "审批单编号")
-    @ApiModelProperty(value = "审批单编号")
     private Long approvalOrderId;
 
+    /** 审批步骤编号 */
     @Excel(name = "审批步骤编号")
-    @ApiModelProperty(value = "审批步骤编号")
     private Long stepId;
 
+    /** 步骤名称 */
     @Excel(name = "步骤名称")
-    @ApiModelProperty(value = "步骤名称")
     private String name;
 
+    /** 审批金额 */
     @Excel(name = "审批金额")
-    @ApiModelProperty(value = "审批金额")
     private String amount;
 
+    /** 审批人员编号 */
     @Excel(name = "审批人员编号")
-    @ApiModelProperty(value = "审批人员编号")
     private Long approvalPeopleId;
 
+    /** 审批人员名称 */
     @Excel(name = "审批人员名称")
-    @ApiModelProperty(value = "审批人员名称")
     private String approvalPeopleName;
 
+    /** 审批状态 */
     @Excel(name = "审批状态")
-    @ApiModelProperty(value = "审批状态")
     private String status;
 
+    /** 审批时间 */
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "审批时间", width = 30, dateFormat = "yyyy-MM-dd")
-    @ApiModelProperty(value = "审批时间")
     private Date approvalDate;
 
-    @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
+    /** 删除标志（0代表存在 2代表删除） */
     private String delFlag;
 
     public void setId(Long id) {

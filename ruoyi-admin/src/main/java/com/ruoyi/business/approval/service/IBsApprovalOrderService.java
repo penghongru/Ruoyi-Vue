@@ -73,4 +73,8 @@ public interface IBsApprovalOrderService {
      * @return 结果
      */
     int deleteBsApprovalOrderById(Long id);
+
+    String agree(Long approvalOrderId);
+
+    String reject(Long approvalOrderId);
 }

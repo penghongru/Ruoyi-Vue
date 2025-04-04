@@ -1,17 +1,25 @@
 package com.ruoyi.business.approval.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import java.util.ArrayList;
-import com.ruoyi.common.utils.StringUtils;
-import org.springframework.transaction.annotation.Transactional;
-import com.ruoyi.business.approval.domain.BsApprovalOrderProcess;
-import com.ruoyi.business.approval.mapper.BsApprovalOrderMapper;
+import com.ruoyi.business.approval.domain.BsApproval;
 import com.ruoyi.business.approval.domain.BsApprovalOrder;
+import com.ruoyi.business.approval.domain.BsApprovalOrderProcess;
+import com.ruoyi.business.approval.domain.BsApprovalStep;
+import com.ruoyi.business.approval.mapper.BsApprovalOrderMapper;
+import com.ruoyi.business.approval.service.IBsApprovalOrderProcessService;
 import com.ruoyi.business.approval.service.IBsApprovalOrderService;
+import com.ruoyi.business.approval.service.IBsApprovalService;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.uuid.Seq;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 审批单Service业务层处理
@@ -23,6 +31,10 @@ import javax.annotation.Resource;
 public class BsApprovalOrderServiceImpl implements IBsApprovalOrderService {
     @Resource
     private BsApprovalOrderMapper bsApprovalOrderMapper;
+    @Resource
+    private IBsApprovalService approvalService;
+    @Resource
+    private IBsApprovalOrderProcessService approvalOrderProcessService;
 
     /**
      * 查询审批单
@@ -55,9 +67,33 @@ public class BsApprovalOrderServiceImpl implements IBsApprovalOrderService {
     @Transactional
     @Override
     public int insertBsApprovalOrder(BsApprovalOrder bsApprovalOrder) {
-        int rows = bsApprovalOrderMapper.insertBsApprovalOrder(bsApprovalOrder);
-        insertBsApprovalOrderProcess(bsApprovalOrder);
-        return rows;
+        bsApprovalOrder.setCode(Seq.getId("AO"));
+        bsApprovalOrder.setStatus("审批中");
+        Long approvalId = bsApprovalOrder.getApprovalId();
+        if (Objects.isNull(approvalId)) {
+            throw new ServiceException("审批单必添审批配置的id");
+        }
+        BsApproval approval = approvalService.selectBsApprovalById(approvalId);
+        if (Objects.isNull(approval)) {
+            throw new ServiceException("审批配置的id错误, 没有查询到对应的审批配置");
+        }
+        List<BsApprovalStep> stepList = Optional.of(approval)
+                .map(BsApproval::getBsApprovalStepList)
+                .orElse(Collections.emptyList());
+        bsApprovalOrder.setPreApprovalCount((long) stepList.size());
+        BsApprovalStep firstStep = stepList.stream().min((o1, o2) -> (int) (o1.getSortWeight() - o2.getSortWeight()))
+                .orElse(null);
+        if (Objects.isNull(firstStep)) {
+            throw new ServiceException("审批配置中未找到排序为1的审批步骤, 请确认审批配置是否正确");
+        }
+        bsApprovalOrder.setCurrentProcessId(firstStep.getId());
+        bsApprovalOrder.setCurrentProcessName(firstStep.getName());
+        bsApprovalOrder.setCurrentApprovalPeopleId(firstStep.getApprovalPeopleId());
+        bsApprovalOrder.setCurrentApprovalPeopleName(firstStep.getApprovalPeopleName());
+        bsApprovalOrder.setApplyTime(DateUtils.getNowDate());
+        bsApprovalOrder.setApplierId(SecurityUtils.getUserId());
+        bsApprovalOrder.setApplierName(SecurityUtils.getLoginUser().getUser().getNickName());
+        return bsApprovalOrderMapper.insertBsApprovalOrder(bsApprovalOrder);
     }
 
     @Transactional
@@ -77,8 +113,6 @@ public class BsApprovalOrderServiceImpl implements IBsApprovalOrderService {
     @Transactional
     @Override
     public int updateBsApprovalOrder(BsApprovalOrder bsApprovalOrder) {
-        bsApprovalOrderMapper.deleteBsApprovalOrderProcessByApprovalOrderId(bsApprovalOrder.getId());
-        insertBsApprovalOrderProcess(bsApprovalOrder);
         return bsApprovalOrderMapper.updateBsApprovalOrder(bsApprovalOrder);
     }
 
@@ -114,6 +148,112 @@ public class BsApprovalOrderServiceImpl implements IBsApprovalOrderService {
     public int deleteBsApprovalOrderById(Long id) {
         bsApprovalOrderMapper.deleteBsApprovalOrderProcessByApprovalOrderId(id);
         return bsApprovalOrderMapper.deleteBsApprovalOrderById(id);
+    }
+
+    @Transactional
+    @Override
+    public String agree(Long approvalOrderId) {
+        if (Objects.isNull(approvalOrderId)) {
+            throw new ServiceException("审批单id不能为空");
+        }
+        BsApprovalOrder approvalOrder = selectBsApprovalOrderById(approvalOrderId);
+        if (Objects.isNull(approvalOrder)) {
+            throw new ServiceException("审批单不存在");
+        }
+        if (!"审批中".equals(approvalOrder.getStatus())) {
+            throw new ServiceException("审批单状态不是审批中, 不可审批");
+        }
+        Long currentApprovalPeopleId = approvalOrder.getCurrentApprovalPeopleId();
+        if (!Objects.equals(SecurityUtils.getUserId(), currentApprovalPeopleId)) {
+            throw new ServiceException("当前操作人不是当前节点审批人");
+        }
+        approvalOrder.setPreApprovalCount(approvalOrder.getPreApprovalCount() - 1);
+        if (approvalOrder.getPreApprovalCount() == 0) {
+            approvalOrder.setStatus("已通过");
+        } else {
+            approvalOrder.setStatus("审批中");
+        }
+        // 获取审批步骤map
+        Map<Long, BsApprovalStep> stepMap = Optional.of(approvalOrder)
+                .map(BsApprovalOrder::getApprovalId)
+                .map(approvalService::selectBsApprovalById)
+                .map(BsApproval::getBsApprovalStepList)
+                .orElse(Collections.emptyList())
+                .stream()
+                .collect(Collectors.toMap(BsApprovalStep::getId, v -> v));
+        // 构造审批记录并存储
+        Long currentProcessId = approvalOrder.getCurrentProcessId();
+        BsApprovalStep approvalStep = stepMap.get(currentProcessId);
+        BsApprovalOrderProcess process = new BsApprovalOrderProcess();
+        process.setApprovalOrderId(approvalOrderId);
+        process.setStepId(approvalStep.getId());
+        process.setName(approvalStep.getName());
+        process.setAmount(approvalStep.getAmount());
+        process.setApprovalPeopleId(SecurityUtils.getUserId());
+        process.setApprovalPeopleName(SecurityUtils.getLoginUser().getUser().getNickName());
+        process.setStatus("同意");
+        process.setApprovalDate(DateUtils.getNowDate());
+        process.setDelFlag("0");
+        approvalOrderProcessService.insertBsApprovalOrderProcess(process);
+        // 获取下一步的审批信息
+        if (approvalOrder.getPreApprovalCount() == 0) {
+            // 已经是最后一个审批
+            return "success";
+        }
+        Long currentSortWeight = approvalStep.getSortWeight();
+        stepMap.values().stream()
+                .filter(step -> step.getSortWeight() == currentSortWeight + 1)
+                .findFirst()
+                .ifPresent(nextStep -> {
+                    approvalOrder.setCurrentProcessId(nextStep.getId());
+                    approvalOrder.setCurrentProcessName(nextStep.getName());
+                });
+        updateBsApprovalOrder(approvalOrder);
+        return "success";
+    }
+
+    @Transactional
+    @Override
+    public String reject(Long approvalOrderId) {
+        if (Objects.isNull(approvalOrderId)) {
+            throw new ServiceException("审批单id不能为空");
+        }
+        BsApprovalOrder approvalOrder = selectBsApprovalOrderById(approvalOrderId);
+        if (Objects.isNull(approvalOrder)) {
+            throw new ServiceException("审批单不存在");
+        }
+        if (!"审批中".equals(approvalOrder.getStatus())) {
+            throw new ServiceException("审批单状态不是审批中, 不可驳回");
+        }
+        Long currentApprovalPeopleId = approvalOrder.getCurrentApprovalPeopleId();
+        if (!Objects.equals(SecurityUtils.getUserId(), currentApprovalPeopleId)) {
+            throw new ServiceException("当前操作人不是当前节点审批人");
+        }
+        approvalOrder.setStatus("已拒绝");
+        // 获取审批步骤map
+        Map<Long, BsApprovalStep> stepMap = Optional.of(approvalOrder)
+                .map(BsApprovalOrder::getApprovalId)
+                .map(approvalService::selectBsApprovalById)
+                .map(BsApproval::getBsApprovalStepList)
+                .orElse(Collections.emptyList())
+                .stream()
+                .collect(Collectors.toMap(BsApprovalStep::getId, v -> v));
+        // 构造审批记录并存储
+        Long currentProcessId = approvalOrder.getCurrentProcessId();
+        BsApprovalStep approvalStep = stepMap.get(currentProcessId);
+        BsApprovalOrderProcess process = new BsApprovalOrderProcess();
+        process.setApprovalOrderId(approvalOrderId);
+        process.setStepId(approvalStep.getId());
+        process.setName(approvalStep.getName());
+        process.setAmount(approvalStep.getAmount());
+        process.setApprovalPeopleId(SecurityUtils.getUserId());
+        process.setApprovalPeopleName(SecurityUtils.getLoginUser().getUser().getNickName());
+        process.setStatus("已拒绝");
+        process.setApprovalDate(DateUtils.getNowDate());
+        process.setDelFlag("0");
+        approvalOrderProcessService.insertBsApprovalOrderProcess(process);
+        updateBsApprovalOrder(approvalOrder);
+        return "success";
     }
 
     /**

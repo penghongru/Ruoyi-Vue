@@ -39,6 +39,18 @@ public class BsApprovalOrderController extends BaseController {
     @Resource
     private IBsApprovalOrderService bsApprovalOrderService;
 
+    @ApiOperation("审批驳回")
+    @PostMapping("/reject/{approvalOrderId}")
+    public AjaxResult reject(@PathVariable("approvalOrderId") Long approvalOrderId) {
+        return AjaxResult.success(bsApprovalOrderService.reject(approvalOrderId));
+    }
+
+    @ApiOperation("审批通过")
+    @PostMapping("/agree/{approvalOrderId}")
+    public AjaxResult agree(@PathVariable("approvalOrderId") Long approvalOrderId) {
+        return AjaxResult.success(bsApprovalOrderService.agree(approvalOrderId));
+    }
+
     @ApiOperation("查询审批单列表")
     @PreAuthorize("@ss.hasPermi('business:approval_order:list')")
     @GetMapping("/list")
@@ -65,7 +77,7 @@ public class BsApprovalOrderController extends BaseController {
         return success(bsApprovalOrderService.selectBsApprovalOrderById(id));
     }
 
-    @ApiOperation("新增审批单")
+    @ApiOperation("新增审批单-(审批单流程数据后端自动控制,前端无需处理)")
     @PreAuthorize("@ss.hasPermi('business:approval_order:add')")
     @Log(title = "审批单", businessType = BusinessType.INSERT)
     @PostMapping
@@ -79,7 +91,7 @@ public class BsApprovalOrderController extends BaseController {
         return toAjax(bsApprovalOrderService.insertBsApprovalOrder(bsApprovalOrder));
     }
 
-    @ApiOperation("批量新增审批单")
+    @ApiOperation("批量新增审批单-(审批单流程数据后端自动控制,前端无需处理)")
     @PreAuthorize("@ss.hasPermi('business:approval_order:add')")
     @Log(title = "审批单", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
@@ -95,7 +107,7 @@ public class BsApprovalOrderController extends BaseController {
         return toAjax(bsApprovalOrderService.insertBsApprovalOrderBatch(bsApprovalOrderList));
     }
 
-    @ApiOperation("修改审批单")
+    @ApiOperation("修改审批单-(审批单流程数据后端自动控制,前端无需处理)")
     @PreAuthorize("@ss.hasPermi('business:approval_order:edit')")
     @Log(title = "审批单", businessType = BusinessType.UPDATE)
     @PutMapping
@@ -107,7 +119,7 @@ public class BsApprovalOrderController extends BaseController {
         return toAjax(bsApprovalOrderService.updateBsApprovalOrder(bsApprovalOrder));
     }
 
-    @ApiOperation("批量修改审批单")
+    @ApiOperation("批量修改审批单-(审批单流程数据后端自动控制,前端无需处理)")
     @PreAuthorize("@ss.hasPermi('business:approval_order:edit')")
     @Log(title = "审批单", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
