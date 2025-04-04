@@ -372,4 +372,99 @@ public class TDengineJdbcUtil {
         String sql = "DELETE FROM device_data WHERE load_date <= '" + formattedDate + "'";
         return executeDirectSql(sql);
     }
+
+    /**
+     * 获取指定时间范围内的设备属性历史数据，根据时间范围聚合
+     *
+     * @param deviceId   设备ID
+     * @param propertyId 属性ID
+     * @param startTime  开始时间
+     * @param endTime    结束时间
+     * @param interval   聚合时间间隔，如"1h"（小时）, "1d"（天）, "1n"（月）
+     * @return 聚合后的设备属性历史数据
+     */
+    public List<BsDeviceData> getPropertyHistoryWithTimeRange(Long deviceId, Long propertyId, Date startTime, Date endTime, String interval) {
+        // 格式化时间
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String startTimeStr = sdf.format(startTime);
+        String endTimeStr = sdf.format(endTime);
+        
+        // 构建SQL，使用TDengine的INTERVAL和聚合函数
+        // 注意：这里只聚合数值型字段data_value，其他非数值字段使用FIRST函数获取第一个值
+        String sql = String.format(
+            "SELECT " +
+            "  FIRST(_id) AS _id, " +
+            "  FIRST(gateway_id) AS gateway_id, " +
+            "  FIRST(gateway_code) AS gateway_code, " +
+            "  FIRST(gateway_name) AS gateway_name, " +
+            "  FIRST(device_id) AS device_id, " +
+            "  FIRST(device_code) AS device_code, " +
+            "  FIRST(device_name) AS device_name, " +
+            "  FIRST(hardware_id) AS hardware_id, " +
+            "  FIRST(hardware_code) AS hardware_code, " +
+            "  FIRST(hardware_name) AS hardware_name, " +
+            "  FIRST(property_id) AS property_id, " +
+            "  FIRST(property_code) AS property_code, " +
+            "  FIRST(property_name) AS property_name, " +
+            "  FIRST(property_unit) AS property_unit, " +
+            "  AVG(CAST(data_value AS DOUBLE)) AS data_value, " +  // 使用AVG聚合数值
+            "  FIRST(origin_value) AS origin_value, " +
+            "  FIRST(batch_no) AS batch_no, " +
+            "  _wstart AS load_date " +  // 使用窗口开始时间作为聚合后的时间点
+            "FROM device_data " +
+            "WHERE device_id = %d AND property_id = %d AND load_date BETWEEN '%s' AND '%s' " +
+            "INTERVAL(%s) " +
+            "ORDER BY load_date DESC",
+            deviceId, propertyId, startTimeStr, endTimeStr, interval
+        );
+        
+        log.info("执行TDengine聚合查询SQL: {}", sql);
+        
+        List<BsDeviceData> dataList = new ArrayList<>();
+        Connection conn = null;
+        Statement stmt = null;
+        ResultSet rs = null;
+        
+        try {
+            conn = tdengineDataSource.getConnection();
+            stmt = conn.createStatement();
+            rs = stmt.executeQuery(sql);
+            
+            while (rs.next()) {
+                BsDeviceData data = new BsDeviceData();
+                data.setId(rs.getLong("_id"));
+                data.setGatewayId(rs.getLong("gateway_id"));
+                data.setGatewayCode(rs.getString("gateway_code"));
+                data.setGatewayName(rs.getString("gateway_name"));
+                data.setDeviceId(rs.getLong("device_id"));
+                data.setDeviceCode(rs.getString("device_code"));
+                data.setDeviceName(rs.getString("device_name"));
+                data.setHardwareId(rs.getLong("hardware_id"));
+                data.setHardwareCode(rs.getString("hardware_code"));
+                data.setHardwareName(rs.getString("hardware_name"));
+                data.setPropertyId(rs.getLong("property_id"));
+                data.setPropertyCode(rs.getString("property_code"));
+                data.setPropertyName(rs.getString("property_name"));
+                data.setPropertyUnit(rs.getString("property_unit"));
+                
+                // 处理聚合后的数值
+                double avgValue = rs.getDouble("data_value");
+                // 四舍五入到两位小数（或根据实际需求调整精度）
+                String formattedValue = String.format("%.2f", avgValue);
+                data.setValue(formattedValue);
+                
+                data.setOriginValue(rs.getString("origin_value"));
+                data.setBatchNo(rs.getString("batch_no"));
+                data.setLoadDate(rs.getTimestamp("load_date"));
+                
+                dataList.add(data);
+            }
+        } catch (SQLException e) {
+            log.error("执行聚合查询失败: {}, 错误: {}", sql, e.getMessage(), e);
+        } finally {
+            closeResources(rs, stmt, conn);
+        }
+        
+        return dataList;
+    }
 } 

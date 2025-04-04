@@ -137,4 +137,19 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
     public int deleteDataBefore(Date date) {
         return tdengineDeviceDataService.deleteDataBefore(date);
     }
+
+    /**
+     * 获取指定时间范围内的设备属性历史数据，根据时间范围自动聚合
+     *
+     * @param deviceId   设备ID
+     * @param propertyId 属性ID
+     * @param startTime  开始时间
+     * @param endTime    结束时间
+     * @param interval   聚合时间间隔，例如"1h"（小时）, "1d"（天）, "1n"（月）
+     * @return 聚合后的设备属性历史数据
+     */
+    @Override
+    public List<BsDeviceData> getPropertyHistoryWithTimeRange(Long deviceId, Long propertyId, Date startTime, Date endTime, String interval) {
+        return tdengineDeviceDataService.getPropertyHistoryWithTimeRange(deviceId, propertyId, startTime, endTime, interval);
+    }
 }

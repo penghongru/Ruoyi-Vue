@@ -21,7 +21,9 @@ import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import java.util.Calendar;
 
 /**
  * 设备上报数据服务实现类 - TDengine版本
@@ -276,6 +278,63 @@ public class TDengineDeviceDataServiceImpl implements IBsDeviceDataService {
                 })
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * 获取指定时间范围内的设备属性历史数据，根据时间范围自动聚合
+     *
+     * @param deviceId   设备ID
+     * @param propertyId 属性ID
+     * @param startTime  开始时间
+     * @param endTime    结束时间
+     * @param interval   聚合时间间隔，例如"1h"（小时）, "1d"（天）, "1n"（月）
+     * @return 聚合后的设备属性历史数据
+     */
+    @Override
+    public List<BsDeviceData> getPropertyHistoryWithTimeRange(Long deviceId, Long propertyId, Date startTime, Date endTime, String interval) {
+        // 默认结束时间为当前时间
+        if (endTime == null) {
+            endTime = new Date();
+        }
+        
+        // 默认开始时间为结束时间前30天
+        if (startTime == null) {
+            Calendar calendar = Calendar.getInstance();
+            calendar.setTime(endTime);
+            calendar.add(Calendar.DAY_OF_MONTH, -30);
+            startTime = calendar.getTime();
+        }
+        
+        // 确保开始时间在结束时间之前
+        if (startTime.after(endTime)) {
+            Date temp = startTime;
+            startTime = endTime;
+            endTime = temp;
+        }
+        
+        // 如果未指定聚合间隔，根据时间范围自动确定
+        if (interval == null || interval.trim().isEmpty()) {
+            // 计算时间范围天数
+            long diffInMillies = endTime.getTime() - startTime.getTime();
+            long diffInDays = TimeUnit.DAYS.convert(diffInMillies, TimeUnit.MILLISECONDS);
+            
+            // 根据时间范围选择聚合粒度
+            if (diffInDays <= 7) {
+                // 一周内，按小时聚合
+                interval = "1h";
+            } else if (diffInDays <= 90) {
+                // 三个月内，按天聚合
+                interval = "1d";
+            } else {
+                // 超过三个月，按月聚合
+                interval = "1n";
+            }
+        }
+        
+        log.info("查询设备{}属性{}的历史数据，时间范围：{} 至 {}，聚合粒度：{}", 
+                deviceId, propertyId, startTime, endTime, interval);
+        
+        return tdengineJdbcUtil.getPropertyHistoryWithTimeRange(deviceId, propertyId, startTime, endTime, interval);
     }
 
     /**
