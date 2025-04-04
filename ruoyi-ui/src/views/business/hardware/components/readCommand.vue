@@ -26,20 +26,26 @@ export default {
     };
   },
   watch: {
-    'value': function (val) {
-      if (!val) {
-        return this.arr = []
-      }
-      try {
-        this.arr = JSON.parse(val)
-      } catch (e) {
-        this.arr = []
-      }
+    'value': function () {
+      this.refArr()
     }
   },
   computed: {
   },
+  created() {
+    this.refArr()
+  },
   methods: {
+    refArr () {
+      if (!this.value) {
+        return this.arr = []
+      }
+      try {
+        this.arr = JSON.parse(this.value)
+      } catch (e) {
+        this.arr = []
+      }
+    },
     setValue (value) {
       this.$emit('input', value)
       this.open = false
