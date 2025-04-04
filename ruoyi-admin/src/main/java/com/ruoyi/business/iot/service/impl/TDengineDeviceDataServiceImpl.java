@@ -7,6 +7,7 @@ import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.mapper.TDengineDeviceDataMapper;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.business.iot.util.TDengineJdbcUtil;
+import com.ruoyi.business.iot.util.TDengineRawJdbcUtil;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.utils.DateUtils;
@@ -37,6 +38,9 @@ public class TDengineDeviceDataServiceImpl implements IBsDeviceDataService {
 
     @Resource
     private TDengineJdbcUtil tdengineJdbcUtil;
+
+    @Resource
+    private TDengineRawJdbcUtil tdengineRawJdbcUtil;
 
     /**
      * 查询设备上报数据
@@ -280,53 +284,38 @@ public class TDengineDeviceDataServiceImpl implements IBsDeviceDataService {
      * @param bsDeviceData 设备上报数据
      */
     private void ensureSubTableExists(BsDeviceData bsDeviceData) {
-        // 使用字符串模板来构建SQL，避免使用PreparedStatement参数
+        // 获取表名和超级表名
         String tableName = "device_data_" + bsDeviceData.getDeviceCode();
+        String superTableName = "device_data";
         
-        // 为了避免SQL注入，对字符串类型的值进行特殊处理
-        String gatewayCode = TDengineJdbcUtil.escapeString(bsDeviceData.getGatewayCode());
-        String gatewayName = TDengineJdbcUtil.escapeString(bsDeviceData.getGatewayName());
-        String deviceCode = TDengineJdbcUtil.escapeString(bsDeviceData.getDeviceCode());
-        String deviceName = TDengineJdbcUtil.escapeString(bsDeviceData.getDeviceName());
-        String hardwareCode = TDengineJdbcUtil.escapeString(bsDeviceData.getHardwareCode());
-        String hardwareName = TDengineJdbcUtil.escapeString(bsDeviceData.getHardwareName());
-        String propertyCode = TDengineJdbcUtil.escapeString(bsDeviceData.getPropertyCode());
-        String propertyName = TDengineJdbcUtil.escapeString(bsDeviceData.getPropertyName());
-        String propertyUnit = TDengineJdbcUtil.escapeString(bsDeviceData.getPropertyUnit());
-
-        // 构建完整的SQL语句
-        String sql = String.format(
-                "CREATE TABLE IF NOT EXISTS %s USING device_data TAGS (%d, '%s', '%s', %d, '%s', '%s', %d, '%s', '%s', %d, '%s', '%s', '%s')",
-                tableName,
-                bsDeviceData.getGatewayId(),
-                gatewayCode,
-                gatewayName,
-                bsDeviceData.getDeviceId(),
-                deviceCode,
-                deviceName,
-                bsDeviceData.getHardwareId(),
-                hardwareCode,
-                hardwareName,
-                bsDeviceData.getPropertyId(),
-                propertyCode,
-                propertyName,
-                propertyUnit
+        log.info("正在创建TDengine子表: {}", tableName);
+        
+        // 使用原始JDBC工具执行特殊语法SQL
+        boolean result = tdengineRawJdbcUtil.createSubTable(
+            tableName,
+            superTableName,
+            // 添加所有标签值
+            bsDeviceData.getGatewayId(),
+            bsDeviceData.getGatewayCode(),
+            bsDeviceData.getGatewayName(),
+            bsDeviceData.getDeviceId(),
+            bsDeviceData.getDeviceCode(),
+            bsDeviceData.getDeviceName(),
+            bsDeviceData.getHardwareId(),
+            bsDeviceData.getHardwareCode(),
+            bsDeviceData.getHardwareName(),
+            bsDeviceData.getPropertyId(),
+            bsDeviceData.getPropertyCode(),
+            bsDeviceData.getPropertyName(),
+            bsDeviceData.getPropertyUnit()
         );
-
-        log.info("正在创建TDengine子表，SQL: {}", sql);
         
-        try {
-            // 使用TDengineJdbcUtil直接执行SQL
-            boolean result = tdengineJdbcUtil.executeDirectSql(sql);
-            if (!result) {
-                log.error("创建TDengine子表失败: {}", sql);
-                throw new RuntimeException("创建TDengine子表失败");
-            }
-            log.info("创建TDengine子表成功: {}", tableName);
-        } catch (Exception e) {
-            log.error("创建TDengine子表异常: {}, 错误: {}", tableName, e.getMessage(), e);
-            throw new RuntimeException("创建TDengine子表失败: " + e.getMessage(), e);
+        if (!result) {
+            log.error("创建TDengine子表失败: {}", tableName);
+            throw new RuntimeException("创建TDengine子表失败");
         }
+        
+        log.info("创建TDengine子表成功: {}", tableName);
     }
 
     /**
