@@ -33,6 +33,40 @@ ssh -N -R *:9000:localhost:9000 root@47.107.230.14
 
 bs_device_data 最新数据查看
 
+docker 部署TDengine
+docker run -d `
+  -p 6030:6030 `
+  -p 6041:6041 `
+  -p 6043-6060:6043-6060 `
+  --restart=always `
+  --name tdengine `
+  tdengine/tdengine:3.3.3.0
+
+
+TDengine 建表
+CREATE STABLE IF NOT EXISTS device_data_stable (
+  load_date TIMESTAMP,
+  data_value varchar(64),
+  origin_value varchar(64)
+) TAGS (
+  gateway_id BIGINT,
+  gateway_code varchar(64),
+  gateway_name varchar(64),
+  device_id BIGINT,
+  device_code varchar(64),
+  device_name varchar(64),
+  hardware_id BIGINT,
+  hardware_code varchar(64),
+  hardware_name varchar(64),
+  property_id BIGINT,
+  property_code varchar(64),
+  property_name varchar(64),
+  property_unit varchar(64),
+  batch_no varchar(64)
+);
+
+
+
 SELECT
 gateway_name,
 hardware_name,
