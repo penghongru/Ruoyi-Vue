@@ -10,7 +10,6 @@ import com.ruoyi.business.iot.util.TDengineJdbcUtil;
 import com.ruoyi.business.iot.util.TDengineRawJdbcUtil;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
-import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
