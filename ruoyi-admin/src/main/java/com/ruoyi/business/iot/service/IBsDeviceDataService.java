@@ -79,8 +79,6 @@ public interface IBsDeviceDataService {
 
     List<PropertyHistory> getRealTimeData(Long deviceId);
 
-    List<BsDeviceData> getPropertyHistory(Long deviceId, Long propertyId);
-
     /**
      * 获取指定时间范围内的设备属性历史数据，根据时间范围自动聚合
      *

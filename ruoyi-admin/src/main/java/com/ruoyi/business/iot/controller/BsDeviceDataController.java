@@ -71,20 +71,11 @@ public class BsDeviceDataController extends BaseController {
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date startTime,
             @ApiParam(value = "结束时间", example = "2025-01-31 23:59:59") 
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date endTime) {
-        
-        // 如果没有提供时间范围，则保持原有逻辑，取最新30条
-        if (startTime == null && endTime == null) {
-            return AjaxResult.success(bsDeviceDataService.getPropertyHistory(deviceId, propertyId));
-        }
-        
         // 如果提供了时间范围，则根据范围获取聚合数据
         AjaxResult result = AjaxResult.success();
-        
         // 计算时间范围天数
-        long diffInMillies = (endTime != null ? endTime.getTime() : System.currentTimeMillis()) - 
-                             (startTime != null ? startTime.getTime() : 0);
+        long diffInMillies = (endTime != null ? endTime.getTime() : System.currentTimeMillis()) - (startTime != null ? startTime.getTime() : 0);
         long diffInDays = TimeUnit.DAYS.convert(diffInMillies, TimeUnit.MILLISECONDS);
-        
         // 添加聚合类型信息
         String aggregationType;
         String interval;
@@ -98,13 +89,11 @@ public class BsDeviceDataController extends BaseController {
             aggregationType = "monthly"; // 按月聚合
             interval = "1n";
         }
-        
         result.put("data", bsDeviceDataService.getPropertyHistoryWithTimeRange(deviceId, propertyId, startTime, endTime, interval));
         result.put("aggregationType", aggregationType);
         result.put("startTime", startTime);
         result.put("endTime", endTime);
         result.put("timeSpanDays", diffInDays);
-        
         return result;
     }
 

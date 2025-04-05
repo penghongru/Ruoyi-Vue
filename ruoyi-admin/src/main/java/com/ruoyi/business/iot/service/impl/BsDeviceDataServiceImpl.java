@@ -109,11 +109,6 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
     }
 
     @Override
-    public List<BsDeviceData> getPropertyHistory(Long deviceId, Long propertyId) {
-        return tdengineDeviceDataService.getPropertyHistory(deviceId, propertyId);
-    }
-
-    @Override
     public List<PropertyHistory> getTotalPropertyHistory(Long deviceId) {
         return tdengineDeviceDataService.getTotalPropertyHistory(deviceId);
     }

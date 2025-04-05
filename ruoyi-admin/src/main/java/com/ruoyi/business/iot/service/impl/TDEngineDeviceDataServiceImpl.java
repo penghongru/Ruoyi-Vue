@@ -204,18 +204,6 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
     }
 
     /**
-     * 获取设备属性历史数据
-     *
-     * @param deviceId   设备ID
-     * @param propertyId 属性ID
-     * @return 设备属性历史数据
-     */
-    @Override
-    public List<BsDeviceData> getPropertyHistory(Long deviceId, Long propertyId) {
-        return tdengineDeviceDataMapper.getPropertyHistory(deviceId, propertyId);
-    }
-
-    /**
      * 获取设备所有属性的历史数据
      *
      * @param deviceId 设备ID
