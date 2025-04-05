@@ -132,7 +132,7 @@
     <el-table v-loading="loading" :data="hardwareList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="编号" prop="id"/>
+      <el-table-column align="center" label="编号" prop="id" width="75"/>
       <el-table-column align="center" label="硬件编号" prop="code"/>
       <el-table-column align="center" label="硬件名称" prop="name"/>
       <el-table-column align="center" label="产品" prop="productId"/>
@@ -167,7 +167,7 @@
       </el-table-column>
       <el-table-column align="center" label="读取命令" prop="readCommand"/>
       <el-table-column align="center" label="校验方式" prop="checkMethod"/> -->
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="110">
         <template slot-scope="scope">
           <div>
             <el-button
@@ -209,8 +209,8 @@
     />
 
     <!-- 添加或修改硬件管理对话框 -->
-    <el-drawer :title="title" :visible.sync="open" append-to-body size="1024px">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="p-l-lg p-r-lg">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="90%">
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-tabs>
           <el-tab-pane label="硬件信息">
             <el-row :gutter="20">
@@ -299,7 +299,7 @@
             </el-row>
           </el-tab-pane>
           <el-tab-pane label="硬件属性信息">
-            <el-row :gutter="10" class="mb8">
+            <!-- <el-row :gutter="10" class="mb8">
               <el-col :span="1.5">
                 <el-button icon="el-icon-plus" size="mini" type="primary" @click="handleAddBsHardwareProperty">添加
                 </el-button>
@@ -308,44 +308,53 @@
                 <el-button icon="el-icon-delete" size="mini" type="danger" @click="handleDeleteBsHardwareProperty">删除
                 </el-button>
               </el-col>
-            </el-row>
+            </el-row> -->
             <el-table ref="bsHardwareProperty" :data="bsHardwarePropertyList"
                       :row-class-name="rowBsHardwarePropertyIndex" @selection-change="handleBsHardwarePropertySelectionChange">
-              <el-table-column align="center" type="selection" width="50"/>
+              <!-- <el-table-column align="center" type="selection" width="50"/> -->
               <el-table-column align="center" label="序号" prop="index" width="50"/>
               <el-table-column label="属性编号" prop="code" width="150">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.code" placeholder="请输入属性编号"/>
+                  <!-- <el-input v-model="scope.row.code" placeholder="请输入属性编号"/> -->
+                  {{ scope.row.code }}
                 </template>
               </el-table-column>
               <el-table-column label="属性名称" prop="name" width="150">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.name" placeholder="请输入属性名称"/>
+                  <!-- <el-input v-model="scope.row.name" placeholder="请输入属性名称"/> -->
+                  {{ scope.row.name }}
                 </template>
               </el-table-column>
-              <el-table-column label="属性单位" prop="unit" width="150">
+              <el-table-column label="属性单位" prop="unit" width="120">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.unit" placeholder="请输入属性单位"/>
+                  <!-- <el-input v-model="scope.row.unit" placeholder="请输入属性单位"/> -->
+                  {{ scope.row.unit }}
                 </template>
               </el-table-column>
-              <el-table-column label="指令序号" prop="instructNum" width="150">
+              <el-table-column label="指令序号" prop="instructNum" width="100">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.instructNum" placeholder="请输入指令序号"/>
                 </template>
               </el-table-column>
-              <el-table-column label="读取位置" prop="readLocation" width="150">
+              <el-table-column label="读取位置" prop="readLocation" width="130">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.readLocation" placeholder="请输入读取位置"/>
                 </template>
               </el-table-column>
-              <el-table-column label="读取长度" prop="readLength" width="150">
+              <el-table-column label="读取长度" prop="readLength" width="130">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.readLength" placeholder="请输入读取长度"/>
                 </template>
               </el-table-column>
-              <el-table-column label="是否小端" prop="isLittleEnd" width="150">
+              <el-table-column label="扩大系数" prop="type" width="130">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.isLittleEnd" placeholder="请输入是否小端"/>
+                  <el-input v-model="scope.row.expandFactor" placeholder="请输入扩大系数"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="是否小端" prop="isLittleEnd" width="90">
+                <template slot-scope="scope">
+                  <el-switch v-model="scope.row.isLittleEnd" active-value="1" inactive-value="0">
+                  </el-switch> 
                 </template>
               </el-table-column>
               <el-table-column label="数据类型" prop="type" width="150">
@@ -369,16 +378,17 @@
           </el-tab-pane>
         </el-tabs>
       </el-form>
-      <div class="drawer-footer m-t p-r">
+      <div class="dialog-footer m-t p-r">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-drawer>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {addHardware, delHardware, getHardware, listHardware, updateHardware} from "@/api/business/hardware";
+import { getProduct } from '@/api/business/product'
 import { ChoiceProduct } from '@/components/ProductManage'
 import ReadCommand from './components/readCommand.vue'
 
@@ -453,7 +463,37 @@ export default {
   created() {
     this.getList();
   },
+  watch: {
+    'form.productId': function () {
+      if (this.open) {
+        console.log(this.form.productId)
+        this.refBbsHardwarePropertyList()
+      }
+    }
+  },
   methods: {
+    refBbsHardwarePropertyList () {
+      // this.bsHardwarePropertyList = [];
+      getProduct(this.form.productId).then((response) => {
+        var bsHardwarePropertyList = []
+        console.log(response.data.properties)
+        for (var idx in response.data.properties) {
+          let obj = {};
+          obj.code = response.data.properties[idx].code;
+          obj.name = response.data.properties[idx].name;
+          obj.unit = response.data.properties[idx].unit;
+          obj.instructNum = "";
+          obj.readLocation = "";
+          obj.readLength = "";
+          obj.expandFactor = "";
+          obj.isLittleEnd = 0;
+          obj.type = response.data.properties[idx].type;
+          obj.serialNumber = "";
+          bsHardwarePropertyList.push(obj);
+        }
+        this.$set(this, 'bsHardwarePropertyList', bsHardwarePropertyList)
+      })
+    },
     /** 查询硬件管理列表 */
     getList() {
       this.loading = true;

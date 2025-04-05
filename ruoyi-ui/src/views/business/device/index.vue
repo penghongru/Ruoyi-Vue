@@ -491,7 +491,7 @@
 
     <el-table v-loading="loading" :data="deviceList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="编号" prop="id"/>
+      <el-table-column align="center" label="编号" prop="id" width="70"/>
       <el-table-column align="center" label="设备编号" prop="code"/>
       <el-table-column align="center" label="设备名称" prop="name"/>
       <el-table-column align="center" label="显示名称" prop="displayName"/>
@@ -558,27 +558,27 @@
           <span>{{ parseTime(scope.row.salesDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column> -->
-      <el-table-column align="center" label="状态" prop="status">
+      <el-table-column align="center" label="状态" prop="status" width="110">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.beta_device_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="是否测试" prop="isTest">
+      <el-table-column align="center" label="是否测试" prop="isTest" width="110">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isTest"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="是否报警" prop="isAlarm">
+      <el-table-column align="center" label="是否报警" prop="isAlarm" width="110">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isAlarm"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="是否保养中" prop="isMaintain">
+      <el-table-column align="center" label="是否保养中" prop="isMaintain" width="110">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isMaintain"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="是否维修中" prop="isFix">
+      <el-table-column align="center" label="是否维修中" prop="isFix" width="110">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isFix"/>
         </template>
@@ -618,24 +618,28 @@
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isDryerFlow"/>
         </template>
       </el-table-column> -->
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="110">
         <template slot-scope="scope">
-          <el-button
-            v-hasPermi="['business:device:edit']"
-            icon="el-icon-edit"
-            size="mini"
-            type="text"
-            @click="handleUpdate(scope.row)"
-          >修改
-          </el-button>
-          <el-button
-            v-hasPermi="['business:device:remove']"
-            icon="el-icon-delete"
-            size="mini"
-            type="text"
-            @click="handleDelete(scope.row)"
-          >删除
-          </el-button>
+          <div>
+            <el-button
+              v-hasPermi="['business:device:edit']"
+              icon="el-icon-edit"
+              size="mini"
+              type="text"
+              @click="handleUpdate(scope.row)"
+            >修改设备
+            </el-button>
+          </div>
+          <div>
+            <el-button
+              v-hasPermi="['business:device:remove']"
+              icon="el-icon-delete"
+              size="mini"
+              type="text"
+              @click="handleDelete(scope.row)"
+            >删除设备
+            </el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -656,8 +660,8 @@
     />
 
     <!-- 添加或修改设备管理对话框 -->
-    <el-drawer :title="title" :visible.sync="open" append-to-body size="1024px">
-      <el-form ref="form" :model="form" :rules="rules" label-width="130px" class="p-l-lg p-r-lg">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="90%">
+      <el-form ref="form" :model="form" :rules="rules" label-width="130px">
         <el-tabs>
           <el-tab-pane label="网关信息">
             <el-row :gutter="20">
@@ -693,7 +697,7 @@
               </el-col>
               <el-col :span="12">
                 <el-form-item label="硬件编号" prop="hardwareId">
-                  <el-input v-model="form.hardwareId" placeholder="请输入硬件编号"/>
+                  <ChoiceHardware v-model="form.hardwareId"/>
                 </el-form-item>
               </el-col>
               <!-- <el-col :span="12">
@@ -703,7 +707,7 @@
               </el-col> -->
               <el-col :span="12">
                 <el-form-item label="网关编号" prop="gatewayId">
-                  <el-input v-model="form.gatewayId" placeholder="请输入网关编号"/>
+                  <ChoiceGateway v-model="form.gatewayId"/>
                 </el-form-item>
               </el-col>
               <!-- <el-col :span="12">
@@ -770,7 +774,7 @@
               </el-col>
               <el-col :span="12">
                 <el-form-item label="485编号" prop="cmdCode">
-                  <el-input v-model="form.cmdCode" placeholder="请输入485编号"/>
+                  <el-input-number v-model="form.cmdCode" placeholder="请输入485编号"/>
                 </el-form-item>
               </el-col>
             </el-row>
@@ -819,138 +823,161 @@
             </el-row>
 
             <el-divider content-position="center">统计设置</el-divider>
-            <el-row :gutter="20">
-              <el-col :span="12">
-                <el-form-item label="是否测试" prop="isTest">
-                  <el-radio-group v-model="form.isTest">
-                    <el-radio
-                      v-for="dict in dict.type.sys_int_yes_no"
-                      :key="dict.value"
-                      :label="dict.value"
-                    >{{ dict.label }}
-                    </el-radio>
-                  </el-radio-group>
-                </el-form-item>
+            <el-row :gutter="20" class="group__prepend-box-160">
+              <el-col :span="8">
+                <div class="m-t el-input el-input-group el-input-group--prepend">
+                  <div class="el-input-group__prepend">是否测试</div>
+                  <div class="el-input__inner">
+                    <el-radio-group v-model="form.isTest">
+                      <el-radio
+                        v-for="dict in dict.type.sys_int_yes_no"
+                        :key="dict.value"
+                        :label="dict.value"
+                      >{{ dict.label }}
+                      </el-radio>
+                    </el-radio-group>
+                  </div>
+                </div>
               </el-col>
-              <el-col :span="12">
-                <el-form-item label="是否报警" prop="isAlarm">
-                  <el-radio-group v-model="form.isAlarm">
-                    <el-radio
-                      v-for="dict in dict.type.sys_int_yes_no"
-                      :key="dict.value"
-                      :label="dict.value"
-                    >{{ dict.label }}
-                    </el-radio>
-                  </el-radio-group>
-                </el-form-item>
+              <el-col :span="8">
+                <div class="m-t el-input el-input-group el-input-group--prepend">
+                  <div class="el-input-group__prepend">是否报警</div>
+                  <div class="el-input__inner">
+                    <el-radio-group v-model="form.isAlarm">
+                      <el-radio
+                        v-for="dict in dict.type.sys_int_yes_no"
+                        :key="dict.value"
+                        :label="dict.value"
+                      >{{ dict.label }} </el-radio>
+                    </el-radio-group>
+                  </div>
+                </div>
               </el-col>
-              <el-col :span="12">
-                <el-form-item label="是否保养中" prop="isMaintain">
-                  <el-radio-group v-model="form.isMaintain">
-                    <el-radio
-                      v-for="dict in dict.type.sys_int_yes_no"
-                      :key="dict.value"
-                      :label="dict.value"
-                    >{{ dict.label }}
-                    </el-radio>
-                  </el-radio-group>
-                </el-form-item>
+              <el-col :span="8">
+                <div class="m-t el-input el-input-group el-input-group--prepend">
+                  <div class="el-input-group__prepend">是否保养中</div>
+                  <div class="el-input__inner">
+                    <el-radio-group v-model="form.isMaintain">
+                      <el-radio
+                        v-for="dict in dict.type.sys_int_yes_no"
+                        :key="dict.value"
+                        :label="dict.value"
+                      >{{ dict.label }} </el-radio>
+                    </el-radio-group>
+                  </div>
+                </div>
               </el-col>
-              <el-col :span="12">
-                <el-form-item label="是否维修中" prop="isFix">
-                  <el-radio-group v-model="form.isFix">
-                    <el-radio
-                      v-for="dict in dict.type.sys_int_yes_no"
-                      :key="dict.value"
-                      :label="dict.value"
-                    >{{ dict.label }}
-                    </el-radio>
-                  </el-radio-group>
-                </el-form-item>
+              <el-col :span="8">
+                <div class="m-t el-input el-input-group el-input-group--prepend">
+                  <div class="el-input-group__prepend">是否维修中</div>
+                  <div class="el-input__inner">
+                    <el-radio-group v-model="form.isFix">
+                      <el-radio
+                        v-for="dict in dict.type.sys_int_yes_no"
+                        :key="dict.value"
+                        :label="dict.value"
+                      >{{ dict.label }} </el-radio>
+                    </el-radio-group>
+                  </div>
+                </div>
               </el-col>
-              <el-col :span="12">
-                <el-form-item label="是否显示压力露点" prop="isPressurePoint">
-                  <el-radio-group v-model="form.isPressurePoint">
-                    <el-radio
-                      v-for="dict in dict.type.sys_int_yes_no"
-                      :key="dict.value"
-                      :label="dict.value"
-                    >{{ dict.label }}
-                    </el-radio>
-                  </el-radio-group>
-                </el-form-item>
+              <el-col :span="8">
+                <div class="m-t el-input el-input-group el-input-group--prepend">
+                  <div class="el-input-group__prepend">是否显示压力露点</div>
+                  <div class="el-input__inner">
+                    <el-radio-group v-model="form.isPressurePoint">
+                      <el-radio
+                        v-for="dict in dict.type.sys_int_yes_no"
+                        :key="dict.value"
+                        :label="dict.value"
+                      >{{ dict.label }} </el-radio>
+                    </el-radio-group>
+                  </div>
+                </div>
               </el-col>
-              <el-col :span="12">
-                <el-form-item label="是否显示压差" prop="isPressureDiff">
-                  <el-radio-group v-model="form.isPressureDiff">
-                    <el-radio
-                      v-for="dict in dict.type.sys_int_yes_no"
-                      :key="dict.value"
-                      :label="dict.value"
-                    >{{ dict.label }}
-                    </el-radio>
-                  </el-radio-group>
-                </el-form-item>
+              <el-col :span="8">
+                <div class="m-t el-input el-input-group el-input-group--prepend">
+                  <div class="el-input-group__prepend">是否显示压差</div>
+                  <div class="el-input__inner">
+                    <el-radio-group v-model="form.isPressureDiff">
+                      <el-radio
+                        v-for="dict in dict.type.sys_int_yes_no"
+                        :key="dict.value"
+                        :label="dict.value"
+                      >{{ dict.label }} </el-radio>
+                    </el-radio-group>
+                  </div>
+                </div>
               </el-col>
-              <el-col :span="12">
-                <el-form-item label="是否显示再生气耗" prop="isGasRegenerate">
-                  <el-radio-group v-model="form.isGasRegenerate">
-                    <el-radio
-                      v-for="dict in dict.type.sys_int_yes_no"
-                      :key="dict.value"
-                      :label="dict.value"
-                    >{{ dict.label }}
-                    </el-radio>
-                  </el-radio-group>
-                </el-form-item>
+              <el-col :span="8">
+                <div class="m-t el-input el-input-group el-input-group--prepend">
+                  <div class="el-input-group__prepend">是否显示再生气耗</div>
+                  <div class="el-input__inner">
+                    <el-radio-group v-model="form.isGasRegenerate"> 
+                      <el-radio
+                        v-for="dict in dict.type.sys_int_yes_no"
+                        :key="dict.value"
+                        :label="dict.value"
+                      >{{ dict.label }} </el-radio>
+                    </el-radio-group>
+                  </div>
+                </div>
               </el-col>
-              <el-col :span="12">
-                <el-form-item label="是否总耗统计" prop="isTotalPowerCost">
-                  <el-radio-group v-model="form.isTotalPowerCost">
-                    <el-radio
-                      v-for="dict in dict.type.sys_int_yes_no"
-                      :key="dict.value"
-                      :label="dict.value"
-                    >{{ dict.label }}
-                    </el-radio>
-                  </el-radio-group>
-                </el-form-item>
+              <el-col :span="8">
+                <div class="m-t el-input el-input-group el-input-group--prepend">
+                  <div class="el-input-group__prepend">是否总耗统计</div>
+                  <div class="el-input__inner">
+                    <el-radio-group v-model="form.isTotalPowerCost">
+                      <el-radio
+                        v-for="dict in dict.type.sys_int_yes_no"
+                        :key="dict.value"
+                        :label="dict.value"
+                      >{{ dict.label }} </el-radio>
+                    </el-radio-group>
+                  </div>
+                </div>
               </el-col>
-              <el-col :span="12">
-                <el-form-item label="是否总流量统计" prop="isTotalFlow">
-                  <el-radio-group v-model="form.isTotalFlow">
-                    <el-radio
-                      v-for="dict in dict.type.sys_int_yes_no"
-                      :key="dict.value"
-                      :label="dict.value"
-                    >{{ dict.label }}
-                    </el-radio>
-                  </el-radio-group>
-                </el-form-item>
+              <el-col :span="8">
+                <div class="m-t el-input el-input-group el-input-group--prepend">
+                  <div class="el-input-group__prepend">是否总流量统计</div>
+                  <div class="el-input__inner"> 
+                    <el-radio-group v-model="form.isTotalFlow">
+                      <el-radio
+                        v-for="dict in dict.type.sys_int_yes_no"
+                        :key="dict.value"
+                        :label="dict.value"
+                      >{{ dict.label }} </el-radio>
+                    </el-radio-group>
+                  </div>
+                </div>
               </el-col>
-              <el-col :span="12">
-                <el-form-item label="是否空压机电耗统计" prop="isAirPowerCost">
-                  <el-radio-group v-model="form.isAirPowerCost">
-                    <el-radio
-                      v-for="dict in dict.type.sys_int_yes_no"
-                      :key="dict.value"
-                      :label="dict.value"
-                    >{{ dict.label }}
-                    </el-radio>
-                  </el-radio-group>
-                </el-form-item>
+              <el-col :span="8">
+                <div class="m-t el-input el-input-group el-input-group--prepend">
+                  <div class="el-input-group__prepend">是否空压机电耗统计</div>
+                  <div class="el-input__inner">
+                    <el-radio-group v-model="form.isAirPowerCost">
+                      <el-radio
+                        v-for="dict in dict.type.sys_int_yes_no"
+                        :key="dict.value"
+                        :label="dict.value"
+                      >{{ dict.label }} </el-radio>
+                    </el-radio-group>
+                  </div>
+                </div>
               </el-col>
-              <el-col :span="12">
-                <el-form-item label="是否干燥机电耗统计" prop="isDryerFlow">
-                  <el-radio-group v-model="form.isDryerFlow">
-                    <el-radio
-                      v-for="dict in dict.type.sys_int_yes_no"
-                      :key="dict.value"
-                      :label="dict.value"
-                    >{{ dict.label }}
-                    </el-radio>
-                  </el-radio-group>
-                </el-form-item>
+              <el-col :span="8">
+                <div class="m-t el-input el-input-group el-input-group--prepend">
+                  <div class="el-input-group__prepend">是否干燥机电耗统计</div>
+                  <div class="el-input__inner">
+                    <el-radio-group v-model="form.isDryerFlow">
+                      <el-radio
+                        v-for="dict in dict.type.sys_int_yes_no"
+                        :key="dict.value"
+                        :label="dict.value"
+                      >{{ dict.label }} </el-radio>
+                    </el-radio-group>
+                  </div>
+                </div>
               </el-col>
             </el-row>
 
@@ -1059,19 +1086,25 @@
 
         </el-tabs>
       </el-form>
-      <div class="drawer-footer m-t p-r">
+      <div class="dialog-footer m-t p-r">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-drawer>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {addDevice, delDevice, getDevice, listDevice, updateDevice} from "@/api/business/device";
+import { ChoiceHardware } from "@/components/HardwareManage";
+import { ChoiceGateway } from "@/components/GatewayManage";
 
 export default {
   name: "Device",
+  components: {
+    ChoiceHardware,
+    ChoiceGateway
+  },
   props: {
     // 数量限制
     singleSelect: {
