@@ -34,6 +34,7 @@ ssh -N -R *:9000:localhost:9000 root@47.107.230.14
 bs_device_data 最新数据查看
 
 docker 部署TDengine
+win11 本地
 docker run -d `
   -p 6030:6030 `
   -p 6041:6041 `
@@ -42,6 +43,16 @@ docker run -d `
   --name tdengine `
   tdengine/tdengine:3.3.3.0
 
+linux
+docker run -d --name tdengine -v ~/tdengine/data:/var/lib/taos -v ~/tdengine/log:/var/log/taos -p 9030:6030 -p 9041:6041 -p 9043-9060:6043-6060 tdengine/tdengine:3.3.3.0
+密码: DXhqfY6RPUaDQRM32frTjZppHM8Vjstb
+
+TDengine 建库
+create database iot_data
+  PRECISION 'ms'
+  VGROUPS 8
+  REPLICA 1
+  DURATION 730d;
 
 TDengine 建表
 CREATE STABLE IF NOT EXISTS device_data (
