@@ -18,12 +18,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-import java.util.Calendar;
 
 /**
  * 设备上报数据服务实现类 - TDengine版本
@@ -103,7 +103,6 @@ public class TDengineDeviceDataServiceImpl implements IBsDeviceDataService {
         // 使用TDengineJdbcUtil直接插入数据
         boolean result = tdengineJdbcUtil.insertDeviceData(
                 bsDeviceData.getDeviceCode(),
-                DateUtils.getNowDate(),
                 bsDeviceData.getValue(),
                 bsDeviceData.getOriginValue(),
                 bsDeviceData.getBatchNo()
@@ -296,7 +295,7 @@ public class TDengineDeviceDataServiceImpl implements IBsDeviceDataService {
         if (endTime == null) {
             endTime = new Date();
         }
-        
+
         // 默认开始时间为结束时间前30天
         if (startTime == null) {
             Calendar calendar = Calendar.getInstance();
@@ -304,20 +303,20 @@ public class TDengineDeviceDataServiceImpl implements IBsDeviceDataService {
             calendar.add(Calendar.DAY_OF_MONTH, -30);
             startTime = calendar.getTime();
         }
-        
+
         // 确保开始时间在结束时间之前
         if (startTime.after(endTime)) {
             Date temp = startTime;
             startTime = endTime;
             endTime = temp;
         }
-        
+
         // 如果未指定聚合间隔，根据时间范围自动确定
         if (interval == null || interval.trim().isEmpty()) {
             // 计算时间范围天数
             long diffInMillies = endTime.getTime() - startTime.getTime();
             long diffInDays = TimeUnit.DAYS.convert(diffInMillies, TimeUnit.MILLISECONDS);
-            
+
             // 根据时间范围选择聚合粒度
             if (diffInDays <= 7) {
                 // 一周内，按小时聚合
@@ -330,10 +329,10 @@ public class TDengineDeviceDataServiceImpl implements IBsDeviceDataService {
                 interval = "1n";
             }
         }
-        
-        log.info("查询设备{}属性{}的历史数据，时间范围：{} 至 {}，聚合粒度：{}", 
+
+        log.info("查询设备{}属性{}的历史数据，时间范围：{} 至 {}，聚合粒度：{}",
                 deviceId, propertyId, startTime, endTime, interval);
-        
+
         return tdengineJdbcUtil.getPropertyHistoryWithTimeRange(deviceId, propertyId, startTime, endTime, interval);
     }
 
@@ -346,34 +345,34 @@ public class TDengineDeviceDataServiceImpl implements IBsDeviceDataService {
         // 获取表名和超级表名
         String tableName = "device_data_" + bsDeviceData.getDeviceCode();
         String superTableName = "device_data";
-        
+
         log.info("正在创建TDengine子表: {}", tableName);
-        
+
         // 使用原始JDBC工具执行特殊语法SQL
         boolean result = tdengineRawJdbcUtil.createSubTable(
-            tableName,
-            superTableName,
-            // 添加所有标签值
-            bsDeviceData.getGatewayId(),
-            bsDeviceData.getGatewayCode(),
-            bsDeviceData.getGatewayName(),
-            bsDeviceData.getDeviceId(),
-            bsDeviceData.getDeviceCode(),
-            bsDeviceData.getDeviceName(),
-            bsDeviceData.getHardwareId(),
-            bsDeviceData.getHardwareCode(),
-            bsDeviceData.getHardwareName(),
-            bsDeviceData.getPropertyId(),
-            bsDeviceData.getPropertyCode(),
-            bsDeviceData.getPropertyName(),
-            bsDeviceData.getPropertyUnit()
+                tableName,
+                superTableName,
+                // 添加所有标签值
+                bsDeviceData.getGatewayId(),
+                bsDeviceData.getGatewayCode(),
+                bsDeviceData.getGatewayName(),
+                bsDeviceData.getDeviceId(),
+                bsDeviceData.getDeviceCode(),
+                bsDeviceData.getDeviceName(),
+                bsDeviceData.getHardwareId(),
+                bsDeviceData.getHardwareCode(),
+                bsDeviceData.getHardwareName(),
+                bsDeviceData.getPropertyId(),
+                bsDeviceData.getPropertyCode(),
+                bsDeviceData.getPropertyName(),
+                bsDeviceData.getPropertyUnit()
         );
-        
+
         if (!result) {
             log.error("创建TDengine子表失败: {}", tableName);
             throw new RuntimeException("创建TDengine子表失败");
         }
-        
+
         log.info("创建TDengine子表成功: {}", tableName);
     }
 
