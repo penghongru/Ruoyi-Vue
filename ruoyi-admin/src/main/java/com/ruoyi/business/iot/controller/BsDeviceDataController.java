@@ -188,7 +188,7 @@ public class BsDeviceDataController extends BaseController {
         return result;
     }
 
-    @ApiOperation("获取设备所有参数历史数据, 取最新30条")
+    @ApiOperation("获取设备所有参数历史数据, 取当月数据每日聚合")
     @GetMapping("/total/history/{deviceId}")
     public AjaxResult getDeviceTotalHistory(@PathVariable("deviceId") Long deviceId) {
         return AjaxResult.success(bsDeviceDataService.getTotalPropertyHistory(deviceId));
