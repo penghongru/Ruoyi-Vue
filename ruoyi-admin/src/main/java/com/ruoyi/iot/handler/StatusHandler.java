@@ -70,6 +70,6 @@ public class StatusHandler extends BaseHandler<Object> {
                     gateway.setGatewayStatus("离线");
                     return gateway;
                 })
-                .ifPresent(gatewayService::updateBsGateway);
+                .ifPresent(gatewayService::updateBsGatewayOrigin);
     }
 }

@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.approval.mapper.BsApprovalOrderMapper">
+
+    <resultMap type="BsApprovalOrder" id="BsApprovalOrderResult">
+        <result property="id"    column="id"    />
+        <result property="approvalId"    column="approval_id"    />
+        <result property="approvalName"    column="approval_name"    />
+        <result property="code"    column="code"    />
+        <result property="content"    column="content"    />
+        <result property="data"    column="data"    />
+        <result property="status"    column="status"    />
+        <result property="applierId"    column="applier_id"    />
+        <result property="applierName"    column="applier_name"    />
+        <result property="applyTime"    column="apply_time"    />
+        <result property="currentProcessId"    column="current_process_id"    />
+        <result property="currentProcessName"    column="current_process_name"    />
+        <result property="currentApprovalPeopleId"    column="current_approval_people_id"    />
+        <result property="currentApprovalPeopleName"    column="current_approval_people_name"    />
+        <result property="preApprovalCount"    column="pre_approval_count"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap id="BsApprovalOrderBsApprovalOrderProcessResult" type="BsApprovalOrder" extends="BsApprovalOrderResult">
+        <collection property="bsApprovalOrderProcessList" notNullColumn="sub_id" javaType="java.util.List" resultMap="BsApprovalOrderProcessResult" />
+    </resultMap>
+
+    <resultMap type="BsApprovalOrderProcess" id="BsApprovalOrderProcessResult">
+        <result property="id"    column="sub_id"    />
+        <result property="approvalOrderId"    column="sub_approval_order_id"    />
+        <result property="stepId"    column="sub_step_id"    />
+        <result property="name"    column="sub_name"    />
+        <result property="amount"    column="sub_amount"    />
+        <result property="approvalPeopleId"    column="sub_approval_people_id"    />
+        <result property="approvalPeopleName"    column="sub_approval_people_name"    />
+        <result property="status"    column="sub_status"    />
+        <result property="approvalDate"    column="sub_approval_date"    />
+        <result property="delFlag"    column="sub_del_flag"    />
+        <result property="createBy"    column="sub_create_by"    />
+        <result property="createTime"    column="sub_create_time"    />
+        <result property="updateBy"    column="sub_update_by"    />
+        <result property="updateTime"    column="sub_update_time"    />
+    </resultMap>
+    <resultMap type="BsApprovalOrderProcess" id="BsApprovalOrderProcessOrigin">
+            <result property="id"    column="id"    />
+            <result property="approvalOrderId"    column="approval_order_id"    />
+            <result property="stepId"    column="step_id"    />
+            <result property="name"    column="name"    />
+            <result property="amount"    column="amount"    />
+            <result property="approvalPeopleId"    column="approval_people_id"    />
+            <result property="approvalPeopleName"    column="approval_people_name"    />
+            <result property="status"    column="status"    />
+            <result property="approvalDate"    column="approval_date"    />
+            <result property="delFlag"    column="del_flag"    />
+            <result property="createBy"    column="create_by"    />
+            <result property="createTime"    column="create_time"    />
+            <result property="updateBy"    column="update_by"    />
+            <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsApprovalOrderVo">
+        select id, approval_id, approval_name, code, content, data, status, applier_id, applier_name, apply_time, current_process_id, current_process_name, current_approval_people_id, current_approval_people_name, pre_approval_count, del_flag, create_by, create_time, update_by, update_time from bs_approval_order
+    </sql>
+
+    <select id="selectBsApprovalOrderList" parameterType="BsApprovalOrder" resultMap="BsApprovalOrderResult">
+        <include refid="selectBsApprovalOrderVo"/>
+        <where>
+            <if test="approvalId != null "> and approval_id = #{approvalId}</if>
+            <if test="approvalName != null  and approvalName != ''"> and approval_name like concat('%', #{approvalName}, '%')</if>
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="applierId != null "> and applier_id = #{applierId}</if>
+            <if test="applierName != null  and applierName != ''"> and applier_name like concat('%', #{applierName}, '%')</if>
+            <if test="params.beginApplyTime != null"> and apply_time &gt; #{params.beginApplyTime}</if>
+            <if test="params.endApplyTime != null"> and apply_time &lt; #{params.endApplyTime}</if>
+            <if test="currentProcessId != null "> and current_process_id = #{currentProcessId}</if>
+            <if test="currentProcessName != null  and currentProcessName != ''"> and current_process_name like concat('%', #{currentProcessName}, '%')</if>
+            <if test="currentApprovalPeopleId != null "> and current_approval_people_id = #{currentApprovalPeopleId}</if>
+            <if test="currentApprovalPeopleName != null  and currentApprovalPeopleName != ''"> and current_approval_people_name like concat('%', #{currentApprovalPeopleName}, '%')</if>
+            <if test="preApprovalCount != null "> and pre_approval_count = #{preApprovalCount}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsApprovalOrderById" parameterType="Long" resultMap="BsApprovalOrderBsApprovalOrderProcessResult">
+        select a.id, a.approval_id, a.approval_name, a.code, a.content, a.data, a.status, a.applier_id, a.applier_name, a.apply_time, a.current_process_id, a.current_process_name, a.current_approval_people_id, a.current_approval_people_name, a.pre_approval_count, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
+ b.id as sub_id, b.approval_order_id as sub_approval_order_id, b.step_id as sub_step_id, b.name as sub_name, b.amount as sub_amount, b.approval_people_id as sub_approval_people_id, b.approval_people_name as sub_approval_people_name, b.status as sub_status, b.approval_date as sub_approval_date, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
+        from bs_approval_order a
+        left join bs_approval_order_process b on b.approval_order_id = a.id
+        where a.id = #{id}
+    </select>
+
+    <insert id="insertBsApprovalOrder" parameterType="BsApprovalOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_approval_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="approvalId != null">approval_id,</if>
+            <if test="approvalName != null and approvalName != ''">approval_name,</if>
+            <if test="code != null">code,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="data != null">data,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="applierId != null">applier_id,</if>
+            <if test="applierName != null and applierName != ''">applier_name,</if>
+            <if test="applyTime != null">apply_time,</if>
+            <if test="currentProcessId != null">current_process_id,</if>
+            <if test="currentProcessName != null">current_process_name,</if>
+            <if test="currentApprovalPeopleId != null">current_approval_people_id,</if>
+            <if test="currentApprovalPeopleName != null and currentApprovalPeopleName != ''">current_approval_people_name,</if>
+            <if test="preApprovalCount != null">pre_approval_count,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="approvalId != null">#{approvalId},</if>
+            <if test="approvalName != null and approvalName != ''">#{approvalName},</if>
+            <if test="code != null">#{code},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="data != null">#{data},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="applierId != null">#{applierId},</if>
+            <if test="applierName != null and applierName != ''">#{applierName},</if>
+            <if test="applyTime != null">#{applyTime},</if>
+            <if test="currentProcessId != null">#{currentProcessId},</if>
+            <if test="currentProcessName != null">#{currentProcessName},</if>
+            <if test="currentApprovalPeopleId != null">#{currentApprovalPeopleId},</if>
+            <if test="currentApprovalPeopleName != null and currentApprovalPeopleName != ''">#{currentApprovalPeopleName},</if>
+            <if test="preApprovalCount != null">#{preApprovalCount},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsApprovalOrder" parameterType="BsApprovalOrder">
+        update bs_approval_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="approvalId != null">approval_id = #{approvalId},</if>
+            <if test="approvalName != null and approvalName != ''">approval_name = #{approvalName},</if>
+            <if test="code != null">code = #{code},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="data != null">data = #{data},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="applierId != null">applier_id = #{applierId},</if>
+            <if test="applierName != null and applierName != ''">applier_name = #{applierName},</if>
+            <if test="applyTime != null">apply_time = #{applyTime},</if>
+            <if test="currentProcessId != null">current_process_id = #{currentProcessId},</if>
+            <if test="currentProcessName != null">current_process_name = #{currentProcessName},</if>
+            <if test="currentApprovalPeopleId != null">current_approval_people_id = #{currentApprovalPeopleId},</if>
+            <if test="currentApprovalPeopleName != null and currentApprovalPeopleName != ''">current_approval_people_name = #{currentApprovalPeopleName},</if>
+            <if test="preApprovalCount != null">pre_approval_count = #{preApprovalCount},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsApprovalOrderById" parameterType="Long">
+        delete from bs_approval_order where id = #{id}
+    </delete>
+
+    <delete id="deleteBsApprovalOrderByIds" parameterType="String">
+        delete from bs_approval_order where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteBsApprovalOrderProcessByApprovalOrderIds" parameterType="String">
+        delete from bs_approval_order_process where approval_order_id in
+        <foreach item="approvalOrderId" collection="array" open="(" separator="," close=")">
+            #{approvalOrderId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteBsApprovalOrderProcessByApprovalOrderId" parameterType="Long">
+        delete from bs_approval_order_process where approval_order_id = #{approvalOrderId}
+    </delete>
+
+    <insert id="batchBsApprovalOrderProcess">
+        insert into bs_approval_order_process( id, approval_order_id, step_id, name, amount, approval_people_id, approval_people_name, status, approval_date, del_flag, create_by, create_time, update_by, update_time) values
+		<foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.approvalOrderId}, #{item.stepId}, #{item.name}, #{item.amount}, #{item.approvalPeopleId}, #{item.approvalPeopleName}, #{item.status}, #{item.approvalDate}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+        </foreach>
+    </insert>
+</mapper>

@@ -1,7 +1,9 @@
 package com.ruoyi.business.iot.mapper;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.business.iot.domain.BsDeviceData;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
@@ -64,4 +66,7 @@ public interface BsDeviceDataMapper {
     String getLastBatchNo(@Param("deviceId") Long deviceId);
 
     List<BsDeviceData> getPropertyHistory(@Param("deviceId")Long deviceId,@Param("propertyId") Long propertyId);
+
+    @Delete("delete from bs_device_data where load_date <= #{date}")
+    int deleteDataBefore(@Param("date") Date date);
 }

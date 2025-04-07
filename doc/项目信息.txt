@@ -31,6 +31,66 @@ ssh -N -R *:9000:localhost:9000 root@47.107.230.14
 -Dio.netty.allocator.type=pooled
 -Dio.netty.leakDetection.level=paranoid
 
+bs_device_data 最新数据查看
+
+docker 部署TDengine
+win11 本地
+docker run -d `
+  -p 6030:6030 `
+  -p 6041:6041 `
+  -p 6043-6060:6043-6060 `
+  --restart=always `
+  --name tdengine `
+  tdengine/tdengine:3.3.3.0
+
+linux
+docker run -d --name tdengine -v ~/tdengine/data:/var/lib/taos -v ~/tdengine/log:/var/log/taos -p 9030:6030 -p 9041:6041 -p 9043-9060:6043-6060 tdengine/tdengine:3.3.3.0
+密码: DXhqfY6RPUaDQRM32frTjZppHM8Vjstb
+
+TDengine 建库
+create database iot_data
+  PRECISION 'ms'
+  VGROUPS 8
+  REPLICA 1
+  DURATION 730d;
+
+TDengine 建表
+CREATE STABLE IF NOT EXISTS device_data (
+  load_date TIMESTAMP,
+  data_value varchar(64),
+  origin_value varchar(64),
+  batch_no varchar(64)
+) TAGS (
+  gateway_id BIGINT,
+  gateway_code varchar(64),
+  gateway_name varchar(64),
+  device_id BIGINT,
+  device_code varchar(64),
+  device_name varchar(64),
+  hardware_id BIGINT,
+  hardware_code varchar(64),
+  hardware_name varchar(64),
+  property_id BIGINT,
+  property_code varchar(64),
+  property_name varchar(64),
+  property_unit varchar(64)
+);
+
+
+
+SELECT
+gateway_name,
+hardware_name,
+device_name,
+property_name,
+property_unit,
+`value`,
+origin_value,
+load_date
+FROM bs_device_data
+ORDER BY load_date DESC
+LIMIT 50
+
 
 注册包数据
 8000041000|861551054268271|898604401918C1026029|460046099206029|113.869674,22.597311|#001#003#010

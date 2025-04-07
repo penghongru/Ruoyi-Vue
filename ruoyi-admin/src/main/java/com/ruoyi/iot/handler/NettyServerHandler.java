@@ -1,7 +1,9 @@
 package com.ruoyi.iot.handler;
 
 import com.ruoyi.business.device.domain.BsGateway;
+import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.iot.util.ModbusRtuUtils;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -13,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Resource;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -126,12 +129,10 @@ public class NettyServerHandler extends BaseHandler<Object> {
 
     public static String sendCommandAndWait(BsGateway gateway, String command) {
         Channel channel = gatewayChannelMap.get(gateway.getId());
-        if (channel == null) {
-            LOGGER.info("网关信道:{} 不存在", gateway.getCode());
-            return "";
-        }
-        if ("离线".equals(gateway.getGatewayStatus()) || !channel.isActive()) {
-            LOGGER.info("网关信道:{} 已离线", gateway.getCode());
+        if (channel == null||"离线".equals(gateway.getGatewayStatus()) || !channel.isActive()) {
+            LOGGER.info("网关信道:{} 无法连接", gateway.getCode());
+            gateway.setGatewayStatus("离线");
+            SpringUtils.getBean(IBsGatewayService.class).updateBsGatewayOrigin(gateway);
             return "";
         }
         CompletableFuture<String> future = new CompletableFuture<>();

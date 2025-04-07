@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.iot.mapper.TDengineDeviceDataMapper">
+
+    <resultMap type="BsDeviceData" id="TDengineDeviceDataResult">
+        <result property="id"    column="_id"    />
+        <result property="gatewayId"    column="gateway_id"    />
+        <result property="gatewayCode"    column="gateway_code"    />
+        <result property="gatewayName"    column="gateway_name"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="deviceCode"    column="device_code"    />
+        <result property="deviceName"    column="device_name"    />
+        <result property="hardwareId"    column="hardware_id"    />
+        <result property="hardwareCode"    column="hardware_code"    />
+        <result property="hardwareName"    column="hardware_name"    />
+        <result property="propertyId"    column="property_id"    />
+        <result property="propertyCode"    column="property_code"    />
+        <result property="propertyName"    column="property_name"    />
+        <result property="propertyUnit"    column="property_unit"    />
+        <result property="value"    column="data_value"    />
+        <result property="originValue"    column="origin_value"    />
+        <result property="batchNo"    column="batch_no"    />
+        <result property="loadDate"    column="load_date"    />
+    </resultMap>
+
+    <sql id="selectTDengineDeviceDataVo">
+        select _id, load_date, data_value, origin_value, batch_no, gateway_id, gateway_code, gateway_name, device_id, device_code, device_name, hardware_id, hardware_code, hardware_name, property_id, property_code, property_name, property_unit from device_data
+    </sql>
+
+    <select id="selectBsDeviceDataList" parameterType="BsDeviceData" resultMap="TDengineDeviceDataResult">
+        <include refid="selectTDengineDeviceDataVo"/>
+        <where>
+            <if test="deviceId != null "> and device_id = #{deviceId}</if>
+            <if test="deviceCode != null  and deviceCode != ''"> and device_code = #{deviceCode}</if>
+            <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
+            <if test="hardwareId != null "> and hardware_id = #{hardwareId}</if>
+            <if test="propertyId != null "> and property_id = #{propertyId}</if>
+            <if test="propertyCode != null  and propertyCode != ''"> and property_code = #{propertyCode}</if>
+            <if test="propertyName != null  and propertyName != ''"> and property_name like concat('%', #{propertyName}, '%')</if>
+            <if test="value != null  and value != ''"> and data_value = #{value}</if>
+            <if test="batchNo != null  and batchNo != ''"> and batch_no = #{batchNo}</if>
+            <if test="params.beginLoadDate != null and params.beginLoadDate != '' and params.endLoadDate != null and params.endLoadDate != ''"> and load_date between #{params.beginLoadDate} and #{params.endLoadDate}</if>
+        </where>
+        order by load_date desc
+    </select>
+    
+    <insert id="insertBsDeviceData" parameterType="BsDeviceData">
+        INSERT INTO device_data_#{deviceCode} (load_date, data_value, origin_value, batch_no)
+        VALUES (#{loadDate}, #{value}, #{originValue}, #{batchNo})
+    </insert>
+    
+    <update id="updateBsDeviceData" parameterType="BsDeviceData">
+        update device_data_#{deviceCode} set 
+        <if test="value != null">data_value = #{value},</if>
+        <if test="originValue != null">origin_value = #{originValue},</if>
+        <if test="batchNo != null">batch_no = #{batchNo},</if>
+        <if test="loadDate != null">load_date = #{loadDate}</if>
+        where _id = #{id}
+    </update>
+    
+    <delete id="deleteBsDeviceDataByIds" parameterType="String">
+        <foreach collection="array" item="id" separator=";">
+            DROP TABLE IF EXISTS device_data_#{id}
+        </foreach>
+    </delete>
+    
+    <select id="getPropertyHistory" resultMap="TDengineDeviceDataResult">
+        <include refid="selectTDengineDeviceDataVo"/>
+        where device_id = #{deviceId} and property_id = #{propertyId}
+        order by load_date desc
+    </select>
+    
+    <!-- 使用Statement直接执行SQL的mapper方法（该方法会在实现类中被重写） -->
+    <update id="executeDirectSql">
+        ${sql}
+    </update>
+</mapper> 

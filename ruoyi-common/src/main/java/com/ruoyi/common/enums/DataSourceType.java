@@ -15,5 +15,10 @@ public enum DataSourceType
     /**
      * 从库
      */
-    SLAVE
+    SLAVE,
+    
+    /**
+     * TDengine时序数据库
+     */
+    TDENGINE
 }

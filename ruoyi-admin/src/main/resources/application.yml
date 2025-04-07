@@ -54,28 +54,6 @@ spring:
     type: com.alibaba.druid.pool.DruidDataSource
     driverClassName: com.mysql.cj.jdbc.Driver
     druid:
-      # 主库数据源
-#      master:
-#        # 开发环境
-#        url: jdbc:mysql://127.0.0.1:3306/beta-saas?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-#        username: root
-#        password: 123456
-      master:
-        # 开发环境
-        url: jdbc:mysql://47.107.230.14:3306/beta-saas?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-        username: beta-saas
-        password: kYDXf8SSBLW4nRJC
-        # 生产环境
-      #        url: jdbc:mysql://124.71.213.7:3306/beta-saas-prod?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-      #        username: beta_saas_prod
-      #        password: gqh2ntDeLkix3RWM
-      # 从库数据源
-      slave:
-        # 从数据源开关/默认关闭
-        enabled: false
-        url:
-        username:
-        password:
       # 初始连接数
       initialSize: 5
       # 最小连接池数量
@@ -99,6 +77,57 @@ spring:
       testWhileIdle: true
       testOnBorrow: false
       testOnReturn: false
+      
+      # 主库数据源
+#      master:
+#        # 开发环境
+#        url: jdbc:mysql://127.0.0.1:3306/beta-saas?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+#        username: root
+#        password: 123456
+      master:
+        # 开发环境
+        url: jdbc:mysql://47.107.230.14:3306/beta-saas?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+        username: beta-saas
+        password: kYDXf8SSBLW4nRJC
+        # 生产环境
+      #        url: jdbc:mysql://124.71.213.7:3306/beta-saas-prod?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+      #        username: beta_saas_prod
+      #        password: gqh2ntDeLkix3RWM
+      # 从库数据源
+      slave:
+        # 从数据源开关/默认关闭
+        enabled: false
+        url:
+        username:
+        password:
+      # TDengine数据源
+      tdengine:
+        # TDengine数据源开关
+        enabled: true
+        url: jdbc:TAOS-RS://47.107.230.14:9041/iot_data?charset=UTF-8&timezone=Asia/Shanghai
+        username: root
+        password: 642179083
+        driverClassName: com.taosdata.jdbc.rs.RestfulDriver
+        # TDengine特有的验证查询
+        validationQuery: SELECT SERVER_STATUS()
+        testWhileIdle: true
+        testOnBorrow: true
+        # 禁用所有过滤器
+        filters: none
+        # 禁用连接池初始验证 - 避免验证查询问题
+        initConnectionSqls: SELECT SERVER_STATUS()
+        # 初始化最小连接
+        initialSize: 1
+        # 最小连接池数量
+        minIdle: 1
+        # 最大连接池数量
+        maxActive: 20
+        # 禁用所有过滤器
+        filter:
+          stat:
+            enabled: false
+          wall:
+            enabled: false
       webStatFilter:
         enabled: true
       statViewServlet:
@@ -156,7 +185,7 @@ spring:
         # 连接池中的最大空闲连接
         max-idle: 8
         # 连接池的最大数据库连接数
-        max-active: 8
+        max-active: 20
         # #连接池最大阻塞等待时间（使用负值表示没有限制）
         max-wait: -1ms
 

@@ -77,6 +77,12 @@
             <version>4.1.68.Final</version>
         </dependency>
 
+        <!-- TDengine 依赖 -->
+        <dependency>
+            <groupId>com.taosdata.jdbc</groupId>
+            <artifactId>taos-jdbcdriver</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>

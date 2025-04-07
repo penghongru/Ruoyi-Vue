@@ -1,9 +1,5 @@
 package com.ruoyi.business.iot.service.impl;
 
-import com.google.common.collect.ImmutableList;
-import com.ruoyi.business.device.domain.BsDevice;
-import com.ruoyi.business.device.domain.BsHardware;
-import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsHardwareService;
@@ -11,17 +7,15 @@ import com.ruoyi.business.device.service.IBsProductPropertyService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.mapper.BsDeviceDataMapper;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
-import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.annotation.DataSource;
+import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.config.TableManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.Collections;
+import java.util.Date;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * 设备上报数据Service业务层处理
@@ -30,7 +24,9 @@ import java.util.stream.Collectors;
  * @date 2025-03-12
  */
 @Service
+@DataSource(DataSourceType.TDENGINE)
 public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
+
     @Resource
     private BsDeviceDataMapper bsDeviceDataMapper;
     @Resource
@@ -41,6 +37,8 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
     private IBsDeviceService deviceService;
     @Resource
     private IBsProductPropertyService productPropertyService;
+    @Resource(name = "tdengineDeviceDataService")
+    private IBsDeviceDataService tdengineDeviceDataService;
 
     /**
      * 查询设备上报数据
@@ -50,7 +48,7 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
      */
     @Override
     public BsDeviceData selectBsDeviceDataById(Long id) {
-        return bsDeviceDataMapper.selectBsDeviceDataById(id);
+        return tdengineDeviceDataService.selectBsDeviceDataById(id);
     }
 
     /**
@@ -61,7 +59,7 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
      */
     @Override
     public List<BsDeviceData> selectBsDeviceDataList(BsDeviceData bsDeviceData) {
-        return bsDeviceDataMapper.selectBsDeviceDataList(bsDeviceData);
+        return tdengineDeviceDataService.selectBsDeviceDataList(bsDeviceData);
     }
 
     /**
@@ -72,16 +70,13 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
      */
     @Override
     public int insertBsDeviceData(BsDeviceData bsDeviceData) {
-//        tableManager.createDeviceDataTableIfNotExist(bsDeviceData.getDeviceCode());
-        return bsDeviceDataMapper.insertBsDeviceData(bsDeviceData);
+        return tdengineDeviceDataService.insertBsDeviceData(bsDeviceData);
     }
 
     @Transactional
     @Override
     public int insertBsDeviceDataBatch(List<BsDeviceData> bsDeviceDataList) {
-        return StreamUtil.of(bsDeviceDataList)
-                .mapToInt(this::insertBsDeviceData)
-                .sum();
+        return tdengineDeviceDataService.insertBsDeviceDataBatch(bsDeviceDataList);
     }
 
     /**
@@ -92,15 +87,13 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
      */
     @Override
     public int updateBsDeviceData(BsDeviceData bsDeviceData) {
-        return bsDeviceDataMapper.updateBsDeviceData(bsDeviceData);
+        return tdengineDeviceDataService.updateBsDeviceData(bsDeviceData);
     }
 
     @Transactional
     @Override
     public int updateBsDeviceDataBatch(List<BsDeviceData> bsDeviceDataList) {
-        return StreamUtil.of(bsDeviceDataList)
-                .mapToInt(this::updateBsDeviceData)
-                .sum();
+        return tdengineDeviceDataService.updateBsDeviceDataBatch(bsDeviceDataList);
     }
 
     /**
@@ -111,7 +104,7 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
      */
     @Override
     public int deleteBsDeviceDataByIds(Long[] ids) {
-        return bsDeviceDataMapper.deleteBsDeviceDataByIds(ids);
+        return tdengineDeviceDataService.deleteBsDeviceDataByIds(ids);
     }
 
     /**
@@ -122,52 +115,41 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
      */
     @Override
     public int deleteBsDeviceDataById(Long id) {
-        return bsDeviceDataMapper.deleteBsDeviceDataById(id);
+        return tdengineDeviceDataService.deleteBsDeviceDataById(id);
     }
 
     @Override
     public List<PropertyHistory> getRealTimeData(Long deviceId) {
-        Map<String, BsDeviceData> dataMap = Optional.ofNullable(deviceId)
-                .map(bsDeviceDataMapper::getLastBatchNo)
-                .map(batchNo -> {
-                    BsDeviceData query = new BsDeviceData();
-                    query.setBatchNo(batchNo);
-                    return query;
-                })
-                .map(bsDeviceDataMapper::selectBsDeviceDataList)
-                .orElse(Collections.emptyList())
-                .stream().collect(Collectors.toMap(BsDeviceData::getPropertyCode, v -> v));
-        return Optional.ofNullable(deviceId)
-                .map(deviceService::selectBsDeviceById)
-                .map(BsDevice::getHardwareId)
-                .map(hardwareService::selectBsHardwareById)
-                .map(BsHardware::getBsHardwarePropertyList)
-                .orElse(Collections.emptyList())
-                .stream()
-                .map(PropertyHistory::new)
-                .peek(property -> {
-                    property.setConfig(productPropertyService.selectBsProductPropertyByCode(property.getCode()));
-                    property.setHistory(ImmutableList.of(dataMap.get(property.getCode())));
-                })
-                .collect(Collectors.toList());
+        return tdengineDeviceDataService.getRealTimeData(deviceId);
     }
 
     @Override
     public List<BsDeviceData> getPropertyHistory(Long deviceId, Long propertyId) {
-        return bsDeviceDataMapper.getPropertyHistory(deviceId, propertyId);
+        return tdengineDeviceDataService.getPropertyHistory(deviceId, propertyId);
     }
 
     @Override
     public List<PropertyHistory> getTotalPropertyHistory(Long deviceId) {
-        return Optional.of(deviceId)
-                .map(deviceService::selectBsDeviceById)
-                .map(BsDevice::getHardwareId)
-                .map(hardwareService::selectBsHardwareById)
-                .map(BsHardware::getBsHardwarePropertyList)
-                .orElse(Collections.emptyList())
-                .stream()
-                .map(PropertyHistory::new)
-                .peek(property -> property.setHistory(getPropertyHistory(deviceId, property.getId())))
-                .collect(Collectors.toList());
+        return tdengineDeviceDataService.getTotalPropertyHistory(deviceId);
+    }
+
+    @Override
+    public int deleteDataBefore(Date date) {
+        return tdengineDeviceDataService.deleteDataBefore(date);
+    }
+
+    /**
+     * 获取指定时间范围内的设备属性历史数据，根据时间范围自动聚合
+     *
+     * @param deviceId   设备ID
+     * @param propertyId 属性ID
+     * @param startTime  开始时间
+     * @param endTime    结束时间
+     * @param interval   聚合时间间隔，例如"1h"（小时）, "1d"（天）, "1n"（月）
+     * @return 聚合后的设备属性历史数据
+     */
+    @Override
+    public List<BsDeviceData> getPropertyHistoryWithTimeRange(Long deviceId, Long propertyId, Date startTime, Date endTime, String interval) {
+        return tdengineDeviceDataService.getPropertyHistoryWithTimeRange(deviceId, propertyId, startTime, endTime, interval);
     }
 }

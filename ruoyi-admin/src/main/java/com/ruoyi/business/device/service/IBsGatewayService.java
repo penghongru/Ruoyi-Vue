@@ -80,4 +80,6 @@ public interface IBsGatewayService {
     BsGateway selectBsGatewayByCode(String gatewayCode);
 
     BsGateway selectBsGatewayByDeviceId(Long deviceId);
+
+    int updateBsGatewayOrigin(BsGateway gateway);
 }

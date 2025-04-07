@@ -1,7 +1,10 @@
 package com.ruoyi.framework.config;
 
 import java.io.IOException;
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
@@ -23,6 +26,8 @@ import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.framework.config.properties.DruidProperties;
 import com.ruoyi.framework.datasource.DynamicDataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * druid 配置多数据源
@@ -32,6 +37,8 @@ import com.ruoyi.framework.datasource.DynamicDataSource;
 @Configuration
 public class DruidConfig
 {
+    private static final Logger log = LoggerFactory.getLogger(DruidConfig.class);
+
     @Bean
     @ConfigurationProperties("spring.datasource.druid.master")
     public DataSource masterDataSource(DruidProperties druidProperties)
@@ -49,6 +56,37 @@ public class DruidConfig
         return druidProperties.dataSource(dataSource);
     }
 
+    @Bean
+    @ConfigurationProperties("spring.datasource.druid.tdengine")
+    @ConditionalOnProperty(prefix = "spring.datasource.druid.tdengine", name = "enabled", havingValue = "true")
+    public DataSource tdengineDataSource(DruidProperties druidProperties)
+    {
+        DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
+        dataSource.setName("TDengineDataSource");
+        // 手动设置TDengine的验证查询
+        dataSource.setValidationQuery("SELECT SERVER_STATUS()");
+        dataSource.setTestOnBorrow(true);
+        
+        // 确保maxActive至少为10
+        if (dataSource.getMaxActive() < 10) {
+            log.info("TDengine数据源的maxActive值过小，设置为默认值20");
+            dataSource.setMaxActive(20);
+        }
+        
+        // 为TDengine禁用所有过滤器
+        try {
+            // 设置为空字符串，表示不使用任何过滤器
+            dataSource.setFilters("");
+            dataSource.setProxyFilters(null);
+        } catch (SQLException e) {
+            // 记录异常但继续执行，不影响数据源创建
+            log.error("为TDengine数据源禁用过滤器时发生错误: {}", e.getMessage(), e);
+        }
+        
+        // 应用DruidProperties的处理，确保保留特定TDengine配置
+        return druidProperties.dataSource(dataSource);
+    }
+
     @Bean(name = "dynamicDataSource")
     @Primary
     public DynamicDataSource dataSource(DataSource masterDataSource)
@@ -56,6 +94,7 @@ public class DruidConfig
         Map<Object, Object> targetDataSources = new HashMap<>();
         targetDataSources.put(DataSourceType.MASTER.name(), masterDataSource);
         setDataSource(targetDataSources, DataSourceType.SLAVE.name(), "slaveDataSource");
+        setDataSource(targetDataSources, DataSourceType.TDENGINE.name(), "tdengineDataSource");
         return new DynamicDataSource(masterDataSource, targetDataSources);
     }
     

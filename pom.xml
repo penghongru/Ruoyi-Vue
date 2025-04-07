@@ -216,6 +216,13 @@
                 <version>${ruoyi.version}</version>
             </dependency>
 
+            <!-- TDengine 依赖 -->
+            <dependency>
+                <groupId>com.taosdata.jdbc</groupId>
+                <artifactId>taos-jdbcdriver</artifactId>
+                <version>3.2.5</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 
