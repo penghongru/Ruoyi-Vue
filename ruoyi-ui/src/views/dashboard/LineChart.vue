@@ -59,7 +59,8 @@ export default {
   methods: {
     initChart() {
       this.chart = echarts.init(this.$el, 'macarons')
-      this.setOptions(this.chartData)
+      // this.setOptions(this.chartData)
+      this.chart.setOption(this.chartData)
     },
     setOptions({ expectedData, actualData } = {}) {
       this.chart.setOption({
