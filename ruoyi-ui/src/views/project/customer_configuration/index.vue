@@ -1,46 +1,46 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="组态编号" prop="code">
-                    <el-input
-                        v-model="queryParams.code"
-                        placeholder="请输入组态编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="组态名称" prop="name">
-                    <el-input
-                        v-model="queryParams.name"
-                        placeholder="请输入组态名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="设备客户名称" prop="deviceCustomerName">
-                    <el-input
-                        v-model="queryParams.deviceCustomerName"
-                        placeholder="请输入设备客户名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="代理商名称" prop="agentName">
-                    <el-input
-                        v-model="queryParams.agentName"
-                        placeholder="请输入代理商名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="状态" prop="status">
-                    <el-input
-                        v-model="queryParams.status"
-                        placeholder="请输入状态"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="组态编号" prop="code">
+        <el-input
+            v-model="queryParams.code"
+            placeholder="请输入组态编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="组态名称" prop="name">
+        <el-input
+            v-model="queryParams.name"
+            placeholder="请输入组态名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="设备客户名称" prop="deviceCustomerName">
+        <el-input
+            v-model="queryParams.deviceCustomerName"
+            placeholder="请输入设备客户名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="代理商名称" prop="agentName">
+        <el-input
+            v-model="queryParams.agentName"
+            placeholder="请输入代理商名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-input
+            v-model="queryParams.status"
+            placeholder="请输入状态"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
