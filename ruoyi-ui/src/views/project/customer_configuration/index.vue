@@ -95,34 +95,47 @@
 
     <el-table v-loading="loading" :data="customer_configurationList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="组态编号" align="center" prop="code" />
-              <el-table-column label="组态名称" align="center" prop="name" />
-              <el-table-column label="设备客户名称" align="center" prop="deviceCustomerName" />
-              <el-table-column label="代理商名称" align="center" prop="agentName" />
-              <el-table-column label="背景图" align="center" prop="backgroundImg" width="100">
-                <template slot-scope="scope">
-                  <image-preview :src="scope.row.backgroundImg" :width="50" :height="50"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="组态配置数据" align="center" prop="metadata" />
-              <el-table-column label="状态" align="center" prop="status" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="编号" align="center" prop="id" />
+      <el-table-column label="组态编号" align="center" prop="code" />
+      <el-table-column label="组态名称" align="center" prop="name" />
+      <el-table-column label="设备客户名称" align="center" prop="deviceCustomerName" />
+      <el-table-column label="代理商名称" align="center" prop="agentName" />
+      <el-table-column label="背景图" align="center" prop="backgroundImg" width="100">
         <template slot-scope="scope">
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleUpdate(scope.row)"
-              v-hasPermi="['project:customer_configuration:edit']"
-          >修改</el-button>
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
-              v-hasPermi="['project:customer_configuration:remove']"
-          >删除</el-button>
+          <image-preview :src="scope.row.backgroundImg" :width="50" :height="50"/>
+        </template>
+      </el-table-column>
+      <!-- <el-table-column label="组态配置数据" align="center" prop="metadata" />
+      <el-table-column label="状态" align="center" prop="status" /> -->
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110">
+        <template slot-scope="scope">
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['project:customer_configuration:edit']"
+            >修改组态</el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleDesign(scope.row)"
+                v-hasPermi="['project:customer_configuration:design']"
+            >设计组态</el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['project:customer_configuration:remove']"
+            >删除组态</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -146,46 +159,46 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-                          <el-col :span="6">
-                            <el-form-item label="组态编号" prop="code">
-                              <el-input v-model="form.code" placeholder="请输入组态编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="组态名称" prop="name">
-                              <el-input v-model="form.name" placeholder="请输入组态名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="设备客户名称" prop="deviceCustomerName">
-                              <el-input v-model="form.deviceCustomerName" placeholder="请输入设备客户名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="代理商名称" prop="agentName">
-                              <el-input v-model="form.agentName" placeholder="请输入代理商名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="24">
-                            <el-form-item label="背景图" prop="backgroundImg">
-                              <image-upload v-model="form.backgroundImg"/>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="24">
-                            <el-form-item label="组态配置数据" prop="metadata">
-                              <el-input v-model="form.metadata" type="textarea" placeholder="请输入内容" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="状态" prop="status">
-                              <el-input v-model="form.status" placeholder="请输入状态" />
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="12">
+            <el-form-item label="组态编号" prop="code">
+              <el-input v-model="form.code" placeholder="请输入组态编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="组态名称" prop="name">
+              <el-input v-model="form.name" placeholder="请输入组态名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="设备客户名称" prop="deviceCustomerName">
+              <el-input v-model="form.deviceCustomerName" placeholder="请输入设备客户名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="代理商名称" prop="agentName">
+              <el-input v-model="form.agentName" placeholder="请输入代理商名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="背景图" prop="backgroundImg">
+              <image-upload v-model="form.backgroundImg" txt="组态背景图大小：1920*1080"/>
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="24">
+            <el-form-item label="组态配置数据" prop="metadata">
+              <el-input v-model="form.metadata" type="textarea" placeholder="请输入内容" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="状态" prop="status">
+              <el-input v-model="form.status" placeholder="请输入状态" />
+            </el-form-item>
+          </el-col> -->
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -268,21 +281,21 @@
       // 表单重置
       reset() {
         this.form = {
-                        id: null,
-                        code: null,
-                        name: null,
-                        deviceCustomerId: null,
-                        deviceCustomerName: null,
-                        agentId: null,
-                        agentName: null,
-                        backgroundImg: null,
-                        metadata: null,
-                        status: null,
-                        delFlag: null,
-                        createBy: null,
-                        createTime: null,
-                        updateBy: null,
-                        updateTime: null
+          id: null,
+          code: null,
+          name: null,
+          deviceCustomerId: null,
+          deviceCustomerName: null,
+          agentId: null,
+          agentName: null,
+          backgroundImg: null,
+          metadata: null,
+          status: null,
+          delFlag: null,
+          createBy: null,
+          createTime: null,
+          updateBy: null,
+          updateTime: null
         };
         this.resetForm("form");
       },
@@ -330,6 +343,9 @@
           this.open = true;
           this.title = "修改组态管理";
         });
+      },
+      handleDesign(row) {
+        this.$router.push({ path: '/project_monitor/customer_configuration/design/' + row.id })
       },
       /** 提交按钮 */
       submitForm() {

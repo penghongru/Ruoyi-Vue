@@ -438,6 +438,9 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   display: flex;
   overflow: hidden;
 }
+.device-monitor-body .title {
+  padding: 10px 15px;
+}
 .device-monitor-body .left {
   width: 360px;
   height: 100%;
@@ -452,9 +455,52 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
     font-size: 13px;
   }
 }
-.device-monitor-body .right {
+.project-monitor-body .right {
   background-color: #fff;
   width: calc(100% - 365px);
+  height: 100%;
+  margin-left: 5px;
+}
+
+
+.project-monitor-body {
+	height: calc(100vh - 75px) !important;
+  border-radius: 16px;
+  display: flex;
+  overflow: hidden;
+}
+.project-monitor-body .title {
+  padding: 10px 15px;
+}
+.project-monitor-body .left {
+  width: 300px;
+  height: 100%;
+  background-color: #fff;
+
+  .el-checkbox {
+    margin-right: 10px !important;
+    
+  }
+  .el-checkbox__label {
+    padding-left: 5px !important;
+    font-size: 13px;
+  }
+
+  .project-monitor-box {
+    height: calc((100vh - 75px) / 2 - 55px) !important;
+    overflow: auto;
+  }
+}
+.project-monitor-body .body {
+  background-color: #fff;
+  width: calc(100% - 550px);
+  height: 100%;
+  margin-left: 5px;
+  position: relative;
+}
+.project-monitor-body .right {
+  background-color: #fff;
+  width: 240px;
   height: 100%;
   margin-left: 5px;
 }
