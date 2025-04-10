@@ -9,6 +9,15 @@ export function listDevice(query) {
   })
 }
 
+// 查询设备监控列表
+export function listMonitorDevice(query) {
+  return request({
+    url: '/business/device/monitor/list',
+    method: 'get',
+    params: query
+  })
+}
+
 // 查询设备管理详细
 export function getDevice(id) {
   return request({
