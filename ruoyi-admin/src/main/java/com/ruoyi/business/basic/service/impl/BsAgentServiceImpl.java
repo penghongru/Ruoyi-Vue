@@ -8,6 +8,7 @@ import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.uuid.Seq;
 import com.ruoyi.system.service.ISysDeptService;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +27,8 @@ public class BsAgentServiceImpl implements IBsAgentService {
     private BsAgentMapper bsAgentMapper;
     @Resource
     private ISysDeptService sysDeptService;
+    @Resource
+    private ISysUserService sysUserService;
 
     /**
      * 查询代理商
@@ -86,6 +89,10 @@ public class BsAgentServiceImpl implements IBsAgentService {
         sysDeptService.deleteDeptById(dept.getDeptId());
     }
 
+    public void deleteUser(BsAgent agent) {
+        sysUserService.deleteUserById(agent.getUserId());
+    }
+
 
     @Transactional
     @Override
@@ -124,7 +131,9 @@ public class BsAgentServiceImpl implements IBsAgentService {
     @Override
     public int deleteBsAgentByIds(Long[] ids) {
         for (Long id : ids) {
-            deleteDept(selectBsAgentById(id));
+            BsAgent bsAgent = selectBsAgentById(id);
+            deleteDept(bsAgent);
+            deleteUser(bsAgent);
         }
         return bsAgentMapper.deleteBsAgentByIds(ids);
     }
@@ -137,7 +146,9 @@ public class BsAgentServiceImpl implements IBsAgentService {
      */
     @Override
     public int deleteBsAgentById(Long id) {
-        deleteDept(selectBsAgentById(id));
+        BsAgent bsAgent = selectBsAgentById(id);
+        deleteDept(bsAgent);
+        deleteUser(bsAgent);
         return bsAgentMapper.deleteBsAgentById(id);
     }
 }

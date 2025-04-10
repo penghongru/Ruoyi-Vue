@@ -471,11 +471,15 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.$refs.userForm.handleAdd();
+      this.$refs.userForm.handleAdd(() => {},res => {
+        this.getList();
+      });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
-      this.$refs.userForm.handleUpdate(row.userId)
+      this.$refs.userForm.handleUpdate(row.userId,res => {
+        this.getList();
+      })
     },
     /** 重置密码按钮操作 */
     handleResetPwd(row) {

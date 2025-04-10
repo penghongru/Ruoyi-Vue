@@ -157,6 +157,8 @@ export default {
       postOptions: [],
       // 角色选项
       roleOptions: [],
+      // 回调函数
+      callback:() => {}
     }
   },
   created() {
@@ -176,7 +178,8 @@ export default {
       this.open = false;
     },
     /** 修改按钮操作 */
-    handleUpdate(userId) {
+    handleUpdate(userId,callback) {
+      this.callback = callback;
       this.reset();
       getUser(userId).then(response => {
         this.form = response.data;
@@ -190,7 +193,8 @@ export default {
       });
     },
     /** 新增按钮操作 */
-    handleAdd() {
+    handleAdd(formInit,callback) {
+      this.callback = callback;
       this.reset();
       getUser().then(response => {
         this.postOptions = response.posts;
@@ -198,6 +202,7 @@ export default {
         this.open = true;
         this.title = "添加用户";
         this.form.password = this.initPassword;
+        formInit(this.form)
       });
     },
     /** 提交按钮 */
@@ -208,13 +213,13 @@ export default {
             updateUser(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
-              this.getList();
+              this.callback(response)
             });
           } else {
             addUser(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
-              this.getList();
+              this.callback(response)
             });
           }
         }

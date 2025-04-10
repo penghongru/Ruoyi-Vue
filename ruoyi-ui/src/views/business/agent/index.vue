@@ -99,21 +99,30 @@
 
     <el-table v-loading="loading" :data="agentList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="编号" align="center" prop="id"/>
       <el-table-column label="代理商编码" align="center" prop="code"/>
       <el-table-column label="代理商名称" align="center" prop="name"/>
       <el-table-column label="用户名称" align="center" prop="userName"/>
       <el-table-column label="负责人名称" align="center" prop="chargerName"/>
-      <el-table-column label="客户数量" align="center" prop="customerCount"/>
-      <el-table-column label="压缩空气数量" align="center" prop="airCompressCount"/>
-      <el-table-column label="干燥机数量" align="center" prop="dryCompressCount"/>
-      <el-table-column label="其他件数量" align="center" prop="extCount"/>
+      <el-table-column label="数据统计" align="center">
+        <el-table-column label="客户数量" align="center" prop="customerCount"/>
+        <el-table-column label="压缩空气数量" align="center" prop="airCompressCount"/>
+        <el-table-column label="干燥机数量" align="center" prop="dryCompressCount"/>
+        <el-table-column label="其他件数量" align="center" prop="extCount"/>
+      </el-table-column>
       <el-table-column label="销售人员名称" align="center" prop="salesName"/>
       <el-table-column label="联系电话" align="center" prop="phone"/>
       <el-table-column label="联系地址" align="center" prop="address"/>
       <el-table-column label="描述" align="center" prop="description"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
+          <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-edit"
+              @click="handleEmployee(scope.row)"
+              v-hasPermi="['business:agent:edit']"
+          >账户管理
+          </el-button>
           <el-button
               size="mini"
               type="text"
@@ -158,9 +167,13 @@
               <el-input v-model="form.name" placeholder="请输入代理商名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="6" v-if="form.id !== null">
             <el-form-item label="系统用户" prop="userName">
-              <el-input v-model="form.userName" placeholder="请输入用户名称"/>
+              <el-tag v-if="form.userName !== null && form.userName !== undefined && form.userName !== ''">{{form.userName}}</el-tag>
+              <el-button
+                @click="createSysUser(form)"
+                type="info"
+                v-if="form.userName === null || form.userName === undefined || form.userName === ''">创建系统用户</el-button>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -215,16 +228,18 @@
       </div>
     </el-dialog>
     <user-single-select ref="userSingleSelect"/>
+    <user-form ref="userForm"/>
   </div>
 </template>
 
 <script>
 import {addAgent, delAgent, getAgent, listAgent, updateAgent} from "@/api/business/agent";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
+import UserForm from "@/views/system/user/user-form.vue";
 
 export default {
   name: "Agent",
-  components: {UserSingleSelect},
+  components: {UserForm, UserSingleSelect},
   props: {
     // 数量限制
     singleSelect: {
@@ -277,8 +292,18 @@ export default {
     this.getList();
   },
   methods: {
-    selectAccount(from) {
+    handleEmployee(row) {
 
+    },
+    createSysUser(form) {
+      this.$refs.userForm.handleAdd(defForm => {
+        defForm.deptId = this.form.deptId;
+        defForm.deptName = this.form.deptName;
+      },res => {
+        console.log(res.data)
+        form.userId = res.data.userId;
+        form.userName = res.data.userName;
+      })
     },
     selectCharger(from) {
       this.$refs.userSingleSelect.startSelectUser(res => {
