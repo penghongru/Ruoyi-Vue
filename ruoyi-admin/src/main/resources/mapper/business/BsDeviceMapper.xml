@@ -246,16 +246,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                bs_device.update_by as update_by,
                bs_device.update_time as update_time,
                bs_gateway.gateway_status as status,
-               bs_product.flag as flag
+               bs_product.flag as flag,
+               bs_product.product_img as img
         from bs_device
         left join bs_hardware on bs_device.hardware_id = bs_hardware.id
         left join bs_product on bs_hardware.product_id = bs_product.id
         left join bs_gateway on bs_device.gateway_id = bs_gateway.id
         <where>
-            <if test="name != null  and name != ''"> and bs_device.name like concat('%', #{name}, '%')</if>
+            <if test="name != null  and name != ''"> and concat(ifnull(bs_device.name,''),ifnull(bs_device.code,''), ifnull(bs_device.customer_name,''))  like concat('%', #{name}, '%')</if>
             <if test="displayName != null  and displayName != ''"> and bs_device.display_name like concat('%', #{displayName}, '%')</if>
             <if test="flag != null  and flag != ''"> and bs_product.flag = #{flag}</if>
             <if test="status != null and status != ''">and bs_gateway.gateway_status = #{status}</if>
+            <if test="productId != null and productId != ''">and bs_product.id = #{productId}</if>
         </where>
         order by bs_device.create_time desc
     </select>
