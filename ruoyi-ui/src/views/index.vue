@@ -6,14 +6,27 @@
           <div slot="header" class="clearfix" style="margin-bottom: 10px">
             <span style="font-weight: bold;font-size: 28px">店铺订单统计</span>
           </div>
-          <el-table :data="statistics.store">
-            <el-table-column label="名称" align="center" prop="name"/>
-            <el-table-column label="待出库数量" align="center" prop="preCount">
-              <template slot-scope="scope">
-                <span>{{ scope.row.preCount || 0 }}</span>
-              </template>
-            </el-table-column>
-          </el-table>
+          <!-- 店铺订单统计卡片布局 -->
+          <el-row :gutter="16">
+            <el-col :xs="24" :sm="12" v-for="store in statistics.store" :key="store.name" class="store-card-container">
+              <el-card shadow="hover" class="stat-card">
+                <div class="stat-card-content">
+                  <div class="stat-card-header">
+                    <i class="el-icon-shopping-cart-full store-icon"></i>
+                    <div class="stat-title" :title="store.name">{{ store.name }}</div>
+                  </div>
+                  <div class="stat-card-body">
+                    <div class="stat-info">
+                      <div class="stat-label">待出库数量</div>
+                      <div class="stat-value">
+                        <el-tag :type="getCountTagType(store.preCount)" size="medium">{{ store.preCount || 0 }}</el-tag>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </el-card>
+            </el-col>
+          </el-row>
         </el-card>
       </el-col>
       <el-col :span="6">
@@ -21,14 +34,31 @@
           <div slot="header" class="clearfix" style="margin-bottom: 10px">
             <span style="font-weight: bold;font-size: 28px">供应商统计</span>
           </div>
-          <el-table :data="statistics.supplier">
-            <el-table-column label="名称" align="center" prop="name"/>
-            <el-table-column label="待入库数量" align="center" prop="preInCount">
-              <template slot-scope="scope">
-                <span>{{ scope.row.preInCount || 0 }}</span>
-              </template>
-            </el-table-column>
-          </el-table>
+          <!-- 供应商统计卡片布局 -->
+          <el-row :gutter="16">
+            <el-col :xs="24" :sm="12" v-for="supplier in statistics.supplier" :key="supplier.name"
+                    class="supplier-card-container">
+              <el-card shadow="hover" class="stat-card">
+                <div class="stat-card-content">
+                  <div class="stat-card-header">
+                    <i class="el-icon-box supplier-icon"></i>
+                    <div class="stat-title" :title="supplier.name">{{ supplier.name }}</div>
+                  </div>
+                  <div class="stat-card-body">
+                    <div class="stat-info">
+                      <div class="stat-label">待入库数量</div>
+                      <div class="stat-value">
+                        <el-tag :type="getCountTagType(supplier.preInCount)" size="medium">{{
+                            supplier.preInCount || 0
+                          }}
+                        </el-tag>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </el-card>
+            </el-col>
+          </el-row>
         </el-card>
       </el-col>
       <el-col :span="12">
@@ -133,6 +163,11 @@ export default {
       stockThreshold: {
         low: 10,
         high: 100
+      },
+      // 数量阈值设置
+      countThreshold: {
+        low: 5,
+        high: 20
       }
     };
   },
@@ -194,6 +229,15 @@ export default {
         return 'success';
       }
       return 'warning';
+    },
+    /** 获取数量标签类型 */
+    getCountTagType(count) {
+      if (count <= this.countThreshold.low) {
+        return 'info';
+      } else if (count >= this.countThreshold.high) {
+        return 'warning';
+      }
+      return 'success';
     }
   }
 };
@@ -263,6 +307,81 @@ export default {
     }
   }
 
+  /* 店铺和供应商统计卡片样式 */
+  .store-card-container, .supplier-card-container {
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    transition: all 0.3s;
+    padding: 0;
+    height: auto;
+    min-height: 120px;
+
+    &:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+  }
+
+  .stat-card-content {
+    padding: 15px 15px 25px 15px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stat-card-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .store-icon, .supplier-icon {
+    font-size: 22px;
+    margin-right: 12px;
+    padding: 10px;
+    border-radius: 50%;
+    background-color: #ecf5ff;
+    color: #409EFF;
+  }
+
+  .supplier-icon {
+    background-color: #f0f9eb;
+    color: #67C23A;
+  }
+
+  .stat-title {
+    font-weight: bold;
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+  }
+
+  .stat-card-body {
+    padding-top: 5px;
+    flex-grow: 1;
+  }
+
+  .stat-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .stat-label {
+    color: #909399;
+    font-size: 14px;
+  }
+
+  .stat-value {
+    font-weight: bold;
+    font-size: 16px;
+  }
+
+  /* 库存统计卡片样式 */
   .stock-card-container {
     margin-bottom: 20px;
   }

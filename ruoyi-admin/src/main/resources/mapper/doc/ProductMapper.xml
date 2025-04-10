@@ -101,37 +101,46 @@
         where id = #{id}
     </select>
     <select id="sumProductStock" resultMap="stockSum">
-        select ym_product.*,
-               (
-                   (select sum(ym_storage_detail.count) from ym_storage_detail where ym_storage_detail.product_no = ym_product.product_no)
-                       -
-                   (select sum(ym_outbound_detail.count) from ym_outbound_detail where ym_outbound_detail.product_no = ym_product.product_no)
-                       -
-                   (select sum(ym_returned_detail.count) from ym_returned_detail where ym_returned_detail.product_no = ym_product.product_no)
-                   ) as stock
-        from ym_product
-        GROUP BY ym_product.product_no
+        SELECT p.*,
+               COALESCE(s.total_in, 0) - COALESCE(o.total_out, 0) - COALESCE(r.total_ret, 0) AS stock
+        FROM ym_product p
+                 LEFT JOIN (SELECT product_no, SUM(count) AS total_in
+                            FROM ym_storage_detail
+                            GROUP BY product_no) s ON p.product_no = s.product_no
+                 LEFT JOIN (SELECT product_no, SUM(count) AS total_out
+                            FROM ym_outbound_detail
+                            GROUP BY product_no) o ON p.product_no = o.product_no
+                 LEFT JOIN (SELECT product_no, SUM(count) AS total_ret
+                            FROM ym_returned_detail
+                            GROUP BY product_no) r ON p.product_no = r.product_no
+        GROUP BY p.product_no
     </select>
 
     <select id="pageProductStock" parameterType="com.ruoyi.business.domain.StockQuery" resultMap="stockSum">
-        select ym_product.*,
-        (
-        (select IFNULL(sum(ym_storage_detail.count), 0) from ym_storage_detail where ym_storage_detail.product_no =
-        ym_product.product_no)
-        -
-        (select IFNULL(sum(ym_outbound_detail.count), 0) from ym_outbound_detail where ym_outbound_detail.product_no =
-        ym_product.product_no)
-        -
-        (select IFNULL(sum(ym_returned_detail.count), 0) from ym_returned_detail where ym_returned_detail.product_no =
-        ym_product.product_no)
-        ) as stock
-        from ym_product
+        SELECT p.*,
+        COALESCE(s.total_in, 0) - COALESCE(o.total_out, 0) - COALESCE(r.total_ret, 0) AS stock
+        FROM ym_product p
+        LEFT JOIN (
+        SELECT product_no, SUM(count) AS total_in
+        FROM ym_storage_detail
+        GROUP BY product_no
+        ) s ON p.product_no = s.product_no
+        LEFT JOIN (
+        SELECT product_no, SUM(count) AS total_out
+        FROM ym_outbound_detail
+        GROUP BY product_no
+        ) o ON p.product_no = o.product_no
+        LEFT JOIN (
+        SELECT product_no, SUM(count) AS total_ret
+        FROM ym_returned_detail
+        GROUP BY product_no
+        ) r ON p.product_no = r.product_no
         <where>
             <if test="productNo != null and productNo != ''">
-                and ym_product.product_no like concat('%', #{productNo}, '%')
+                AND p.product_no LIKE concat('%', #{productNo}, '%')
             </if>
         </where>
-        GROUP BY ym_product.product_no
+        GROUP BY p.product_no
     </select>
 
     <select id="countProductStock" parameterType="com.ruoyi.business.domain.StockQuery" resultType="java.lang.Long">
@@ -187,32 +196,47 @@
             and ym_purchase_detail.create_time &lt; #{endDate,jdbcType=TIMESTAMP}
         </if>
         ) as pre_in_count,
-        (
-        (select sum(ym_storage_detail.count) from ym_storage_detail where ym_storage_detail.product_no = ym_product.product_no
-        <if test="startDate != null">
-            and ym_storage_detail.create_time &gt; #{startDate,jdbcType=TIMESTAMP}
-        </if>
-        <if test="endDate != null">
-            and ym_storage_detail.create_time &lt; #{endDate,jdbcType=TIMESTAMP}
-        </if>)
-        -
-        (select sum(ym_outbound_detail.count) from ym_outbound_detail where ym_outbound_detail.product_no = ym_product.product_no
-        <if test="startDate != null">
-            and ym_outbound_detail.create_time &gt; #{startDate,jdbcType=TIMESTAMP}
-        </if>
-        <if test="endDate != null">
-            and ym_outbound_detail.create_time &lt; #{endDate,jdbcType=TIMESTAMP}
-        </if>)
-        -
-        (select sum(ym_returned_detail.count) from ym_returned_detail where ym_returned_detail.product_no = ym_product.product_no
-        <if test="startDate != null">
-            and ym_returned_detail.create_time &gt; #{startDate,jdbcType=TIMESTAMP}
-        </if>
-        <if test="endDate != null">
-            and ym_returned_detail.create_time &lt; #{endDate,jdbcType=TIMESTAMP}
-        </if>)
-        ) as stock_count
+        COALESCE(s.total_in, 0) - COALESCE(o.total_out, 0) - COALESCE(r.total_ret, 0) as stock_count
         from ym_product
+        LEFT JOIN (
+        SELECT product_no, SUM(count) AS total_in
+        FROM ym_storage_detail
+        <where>
+            <if test="startDate != null">
+                create_time &gt; #{startDate,jdbcType=TIMESTAMP}
+            </if>
+            <if test="endDate != null">
+                AND create_time &lt; #{endDate,jdbcType=TIMESTAMP}
+            </if>
+        </where>
+        GROUP BY product_no
+        ) s ON ym_product.product_no = s.product_no
+        LEFT JOIN (
+        SELECT product_no, SUM(count) AS total_out
+        FROM ym_outbound_detail
+        <where>
+            <if test="startDate != null">
+                create_time &gt; #{startDate,jdbcType=TIMESTAMP}
+            </if>
+            <if test="endDate != null">
+                AND create_time &lt; #{endDate,jdbcType=TIMESTAMP}
+            </if>
+        </where>
+        GROUP BY product_no
+        ) o ON ym_product.product_no = o.product_no
+        LEFT JOIN (
+        SELECT product_no, SUM(count) AS total_ret
+        FROM ym_returned_detail
+        <where>
+            <if test="startDate != null">
+                create_time &gt; #{startDate,jdbcType=TIMESTAMP}
+            </if>
+            <if test="endDate != null">
+                AND create_time &lt; #{endDate,jdbcType=TIMESTAMP}
+            </if>
+        </where>
+        GROUP BY product_no
+        ) r ON ym_product.product_no = r.product_no
         <where>
             <if test="productId != null">and ym_product.id = #{productId}</if>
         </where>
