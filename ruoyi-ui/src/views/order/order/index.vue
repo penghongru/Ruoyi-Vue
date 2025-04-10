@@ -145,6 +145,16 @@
         >导入订单数据
         </el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="onScanCodeClick"
+        >条形码录入
+        </el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -390,8 +400,8 @@
         :limit="importDialog.limit"
       />
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="importData">确 定</el-button>
-        <el-button @click="cancelImport">取 消</el-button>
+        <el-button type="primary" @click="importData" :loading="importLoading">确 定</el-button>
+        <el-button @click="cancelImport" :disabled="importLoading">取 消</el-button>
       </div>
     </el-dialog>
     <!-- 选择订单导入对话框 -->
@@ -402,8 +412,8 @@
         :limit="importProductDialog.limit"
       />
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="importProductData">确 定</el-button>
-        <el-button @click="cancelProductImport">取 消</el-button>
+        <el-button type="primary" @click="importProductData" :loading="importProductLoading">确 定</el-button>
+        <el-button @click="cancelProductImport" :disabled="importProductLoading">取 消</el-button>
       </div>
     </el-dialog>
     <scan-code-dialog ref="scanCodeDialog" :store-id="form.storeId"/>
@@ -448,6 +458,10 @@ export default {
         fileType: ['xlsx'],
         open: false,
       },
+      // 导入按钮加载状态
+      importLoading: false,
+      // 导入产品按钮加载状态
+      importProductLoading: false,
       storeSelect: {
         open: false,
         current: {},
@@ -535,12 +549,30 @@ export default {
       this.$refs.scanCodeDialog.startScanProduct(this.orderDetailList)
     },
     importProductData() {
+      // 如果没有选择文件，直接返回
+      if (!this.importProductDialog.fileUrl) {
+        this.$modal.msgError("请选择要导入的文件");
+        return;
+      }
+
+      // 设置加载状态为true
+      this.importProductLoading = true;
+
       importOrderProduct(this.importProductDialog.fileUrl).then(res => {
         if (res.code === 200) {
           this.orderDetailList.push.apply(this.orderDetailList, res.data);
           this.importProductDialog.open = false;
+          this.$modal.msgSuccess("导入成功");
+        } else {
+          this.$modal.msgError(res.msg || "导入失败");
         }
-      })
+      }).catch(err => {
+        console.error(err);
+        this.$modal.msgError("导入失败，请重试");
+      }).finally(() => {
+        // 无论成功还是失败，最后都要关闭加载状态
+        this.importProductLoading = false;
+      });
     },
     cancelProductImport() {
       this.importProductDialog.open = false;
@@ -549,12 +581,28 @@ export default {
       this.importProductDialog.open = true;
     },
     importData() {
+      // 如果没有选择文件，直接返回
+      if (!this.importDialog.fileUrl) {
+        this.$modal.msgError("请选择要导入的文件");
+        return;
+      }
+
+      // 设置加载状态为true
+      this.importLoading = true;
+
       console.log(this.importDialog.fileUrl)
       importOrder(this.importDialog.fileUrl).then(res => {
         this.importDialog.open = false;
         this.importDialog.fileUrl = '';
         this.getList();
-      })
+        this.$modal.msgSuccess("导入成功");
+      }).catch(err => {
+        console.error(err);
+        this.$modal.msgError("导入失败，请重试");
+      }).finally(() => {
+        // 无论成功还是失败，最后都要关闭加载状态
+        this.importLoading = false;
+      });
     },
     cancelImport() {
       this.importDialog.open = false;
