@@ -316,32 +316,81 @@
     </el-dialog>
 
     <el-dialog :title="stock.title" :visible.sync="stock.open" width="60vw" append-to-body>
-      <div class="app-container">
-        <el-row :gutter="20">
-          <el-col :span="6">
-            <el-input placeholder="请输入sku" v-model="stock.search">
-              <template slot="prepend">sku</template>
+      <div class="stock-container">
+        <!-- 搜索区域 -->
+        <div class="stock-header">
+          <div class="search-area">
+            <el-input
+              placeholder="请输入sku进行搜索"
+              v-model="stock.search"
+              prefix-icon="el-icon-search"
+              clearable
+              @clear="searchStockSku"
+              @keyup.enter.native="searchStockSku">
             </el-input>
-          </el-col>
-          <el-col :span="3">
-            <el-button type="primary" style="margin-bottom: 20px" @click="searchStockSku">搜索</el-button>
-          </el-col>
-          <el-col :span="4" :offset="13">
-            <el-button type="primary" style="margin-bottom: 20px" @click="exportStoreHouseStock(stock.storehouseId)">导出库存数据</el-button>
-          </el-col>
-          <el-col :span="8" v-for="stock in storehouseStockList" style="margin-bottom: 20px">
-            <el-card shadow="hover">
-              <el-descriptions :title="stock.sku" column="1" border>
-                <el-descriptions-item label="商品编号">{{ stock.productNo }}</el-descriptions-item>
-                <el-descriptions-item label="库存">
-                  <el-tag size="small" type="danger" v-if="stock.count < 0">{{ stock.count }}</el-tag>
-                  <el-tag size="small" type="info" v-if="stock.count === 0">{{ stock.count }}</el-tag>
-                  <el-tag size="small" type="success" v-if="stock.count > 0">{{ stock.count }}</el-tag>
-                </el-descriptions-item>
-              </el-descriptions>
-            </el-card>
-          </el-col>
-        </el-row>
+            <el-button type="primary" icon="el-icon-search" @click="searchStockSku">搜索</el-button>
+          </div>
+          <el-button type="success" icon="el-icon-download" @click="exportStoreHouseStock(stock.storehouseId)">
+            导出库存数据
+          </el-button>
+        </div>
+
+        <!-- 统计信息 -->
+        <div class="stock-summary" v-if="storehouseStockList.length > 0">
+          <div class="summary-item">
+            <div class="summary-title">总库存项</div>
+            <div class="summary-value">{{ storehouseStockList.length }}</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-title">库存为零</div>
+            <div class="summary-value">{{ getZeroStockCount() }}</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-title">库存不足</div>
+            <div class="summary-value negative">{{ getNegativeStockCount() }}</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-title">库存较低</div>
+            <div class="summary-value warning">{{ getLowStockCount() }}</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-title">库存充足</div>
+            <div class="summary-value positive">{{ getHighStockCount() }}</div>
+          </div>
+        </div>
+
+        <!-- 库存信息展示 -->
+        <div class="stock-content">
+          <el-empty v-if="storehouseStockList.length === 0" description="暂无库存数据"></el-empty>
+          <el-row :gutter="16" v-else>
+            <el-col :xs="24" :sm="12" :md="8" :lg="6" v-for="(stock, index) in storehouseStockList" :key="index"
+                    class="stock-card-wrapper">
+              <el-card shadow="hover" :class="['stock-card', getStockCardClass(stock.count)]">
+                <div class="stock-card-header">
+                  <div class="stock-sku">{{ stock.sku || '无SKU' }}</div>
+                  <el-tag size="mini" :type="getStockTagType(stock.count)">{{
+                      getStockStatusText(stock.count)
+                    }}
+                  </el-tag>
+                </div>
+                <div class="stock-card-body">
+                  <div class="stock-info-item">
+                    <span class="label">商品编号:</span>
+                    <span class="value">{{ stock.productNo || '无编号' }}</span>
+                  </div>
+                  <div class="stock-info-item">
+                    <span class="label">库存数量:</span>
+                    <span class="value" :class="getStockValueClass(stock.count)">{{ stock.count || 0 }}</span>
+                  </div>
+                  <div class="stock-info-item" v-if="stock.unitPrice">
+                    <span class="label">单价:</span>
+                    <span class="value price">¥{{ stock.unitPrice }}</span>
+                  </div>
+                </div>
+              </el-card>
+            </el-col>
+          </el-row>
+        </div>
       </div>
     </el-dialog>
   </div>
@@ -744,7 +793,213 @@ export default {
       this.download('storage/storehouse/export', {
         ...this.queryParams
       }, `storehouse_${new Date().getTime()}.xlsx`)
+    },
+    getZeroStockCount() {
+      return this.storehouseStockList.filter(item => Number(item.count) === 0).length;
+    },
+    getNegativeStockCount() {
+      return this.storehouseStockList.filter(item => Number(item.count) < 0).length;
+    },
+    getLowStockCount() {
+      return this.storehouseStockList.filter(item => Number(item.count) > 0 && Number(item.count) < 10).length;
+    },
+    getHighStockCount() {
+      return this.storehouseStockList.filter(item => Number(item.count) >= 10).length;
+    },
+    getStockCardClass(count) {
+      // 确保count是数字类型
+      const stockCount = Number(count);
+      if (stockCount < 0) {
+        return 'stock-negative';
+      } else if (stockCount === 0 || stockCount === null || stockCount === undefined) {
+        return 'stock-empty';
+      } else if (stockCount > 0 && stockCount < 10) {
+        return 'stock-low';
+      } else {
+        return 'stock-high';
+      }
+    },
+    getStockTagType(count) {
+      // 确保count是数字类型
+      const stockCount = Number(count);
+      if (stockCount < 0) {
+        return 'danger';
+      } else if (stockCount === 0 || stockCount === null || stockCount === undefined) {
+        return 'info';
+      } else if (stockCount > 0 && stockCount < 10) {
+        return 'warning';
+      } else {
+        return 'success';
+      }
+    },
+    getStockStatusText(count) {
+      // 确保count是数字类型
+      const stockCount = Number(count);
+      if (stockCount < 0) {
+        return '库存不足';
+      } else if (stockCount === 0 || stockCount === null || stockCount === undefined) {
+        return '库存为零';
+      } else if (stockCount > 0 && stockCount < 10) {
+        return '库存较低';
+      } else {
+        return '库存充足';
+      }
+    },
+    getStockValueClass(count) {
+      // 确保count是数字类型
+      const stockCount = Number(count);
+      if (stockCount < 0) {
+        return 'negative';
+      } else if (stockCount === 0 || stockCount === null || stockCount === undefined) {
+        return 'zero';
+      } else if (stockCount > 0 && stockCount < 10) {
+        return 'warning';
+      } else {
+        return 'positive';
+      }
     }
   }
 };
 </script>
+
+<style lang="scss" scoped>
+// 库存管理相关样式
+.stock-container {
+  padding: 0;
+
+  .stock-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+
+    .search-area {
+      display: flex;
+      gap: 10px;
+      width: 350px;
+    }
+  }
+
+  .stock-summary {
+    display: flex;
+    justify-content: space-between;
+    background: #f6f8fa;
+    border-radius: 4px;
+    padding: 15px;
+    margin-bottom: 20px;
+
+    .summary-item {
+      text-align: center;
+
+      .summary-title {
+        font-size: 13px;
+        color: #909399;
+        margin-bottom: 5px;
+      }
+
+      .summary-value {
+        font-size: 18px;
+        font-weight: bold;
+        color: #303133;
+
+        &.positive {
+          color: #67C23A;
+        }
+
+        &.warning {
+          color: #E6A23C;
+        }
+
+        &.negative {
+          color: #F56C6C;
+        }
+      }
+    }
+  }
+
+  .stock-content {
+    .stock-card-wrapper {
+      margin-bottom: 16px;
+    }
+
+    .stock-card {
+      transition: all 0.3s;
+      height: 140px;
+
+      &:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      &.stock-high {
+        border-top: 3px solid #67C23A;
+      }
+
+      &.stock-low {
+        border-top: 3px solid #E6A23C;
+      }
+
+      &.stock-empty {
+        border-top: 3px solid #909399;
+      }
+
+      &.stock-negative {
+        border-top: 3px solid #F56C6C;
+      }
+
+      .stock-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+
+        .stock-sku {
+          font-weight: bold;
+          font-size: 14px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          max-width: 150px;
+        }
+      }
+
+      .stock-card-body {
+        .stock-info-item {
+          display: flex;
+          justify-content: space-between;
+          margin-bottom: 8px;
+
+          .label {
+            color: #909399;
+            font-size: 13px;
+          }
+
+          .value {
+            font-weight: 500;
+
+            &.positive {
+              color: #67C23A;
+            }
+
+            &.warning {
+              color: #E6A23C;
+            }
+
+            &.negative {
+              color: #F56C6C;
+            }
+
+            &.zero {
+              color: #909399;
+            }
+
+            &.price {
+              color: #F56C6C;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+</style>
