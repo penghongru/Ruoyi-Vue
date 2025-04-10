@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
+    <el-form class="search-box" v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
       <el-form-item label="客户编号" prop="customerId">
         <el-input
           v-model="queryParams.customerId"
@@ -9,14 +9,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="客户名称" prop="customerName">
+      <!-- <el-form-item label="客户名称" prop="customerName">
         <el-input
           v-model="queryParams.customerName"
           clearable
           placeholder="请输入客户名称"
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="生产日期">
         <el-date-picker
           v-model="dateRangeProductionDate"
@@ -28,7 +28,7 @@
           value-format="yyyy-MM-dd"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="产品编号" prop="productId">
+      <!-- <el-form-item label="产品编号" prop="productId">
         <el-input
           v-model="queryParams.productId"
           clearable
@@ -43,7 +43,7 @@
           placeholder="请输入产品名称"
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="产品单位" prop="productUnit">
         <el-input
           v-model="queryParams.productUnit"
@@ -52,7 +52,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="合格数量" prop="qualifiedCount">
+      <!-- <el-form-item label="合格数量" prop="qualifiedCount">
         <el-input
           v-model="queryParams.qualifiedCount"
           clearable
@@ -67,7 +67,7 @@
           placeholder="请输入不合格数量"
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -127,37 +127,45 @@
     <el-table v-loading="loading" :data="product_monitorList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="编号" prop="id"/>
-      <el-table-column align="center" label="客户编号" prop="customerId"/>
+      <el-table-column align="center" label="编号" prop="id" width="75"/>
+      <!-- <el-table-column align="center" label="客户编号" prop="customerId"/> -->
       <el-table-column align="center" label="客户名称" prop="customerName"/>
       <el-table-column align="center" label="生产日期" prop="productionDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.productionDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="产品编号" prop="productId"/>
-      <el-table-column align="center" label="产品名称" prop="productName"/>
-      <el-table-column align="center" label="产品单位" prop="productUnit"/>
-      <el-table-column align="center" label="合格数量" prop="qualifiedCount"/>
-      <el-table-column align="center" label="不合格数量" prop="unqualifiedCount"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" label="产品名称">
         <template slot-scope="scope">
-          <el-button
-            v-hasPermi="['business:product_monitor:edit']"
-            icon="el-icon-edit"
-            size="mini"
-            type="text"
-            @click="handleUpdate(scope.row)"
-          >修改
-          </el-button>
-          <el-button
-            v-hasPermi="['business:product_monitor:remove']"
-            icon="el-icon-delete"
-            size="mini"
-            type="text"
-            @click="handleDelete(scope.row)"
-          >删除
-          </el-button>
+          <ProductInfo :product-id="scope.row.productId" />
+        </template>
+        
+      </el-table-column>
+      <el-table-column align="center" label="产品单位" prop="productUnit" width="75"/>
+      <el-table-column align="center" label="合格数量" prop="qualifiedCount" width="115"/>
+      <el-table-column align="center" label="不合格数量" prop="unqualifiedCount" width="115"/>
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="110">
+        <template slot-scope="scope">
+          <div>
+            <el-button
+              v-hasPermi="['business:product_monitor:edit']"
+              icon="el-icon-edit"
+              size="mini"
+              type="text"
+              @click="handleUpdate(scope.row)"
+            >修改生产
+            </el-button>
+          </div>
+          <div>
+            <el-button
+              v-hasPermi="['business:product_monitor:remove']"
+              icon="el-icon-delete"
+              size="mini"
+              type="text"
+              @click="handleDelete(scope.row)"
+            >删除生产
+            </el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -181,17 +189,17 @@
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="客户编号" prop="customerId">
-              <el-input v-model="form.customerId" placeholder="请输入客户编号"/>
+          <el-col :span="12">
+            <el-form-item label="客户" prop="customerId">
+              <el-input v-model="form.customerId" placeholder="请输入客户"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="12">
             <el-form-item label="客户名称" prop="customerName">
               <el-input v-model="form.customerName" placeholder="请输入客户名称"/>
             </el-form-item>
-          </el-col>
-          <el-col :span="6">
+          </el-col> -->
+          <el-col :span="12">
             <el-form-item label="生产日期" prop="productionDate">
               <el-date-picker v-model="form.productionDate"
                               clearable
@@ -201,41 +209,41 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="产品编号" prop="productId">
-              <el-input v-model="form.productId" placeholder="请输入产品编号"/>
+              <ChoiceProduct v-model="form.productId" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="12">
             <el-form-item label="产品名称" prop="productName">
               <el-input v-model="form.productName" placeholder="请输入产品名称"/>
             </el-form-item>
-          </el-col>
-          <el-col :span="6">
+          </el-col> -->
+          <el-col :span="12">
             <el-form-item label="产品单位" prop="productUnit">
               <el-input v-model="form.productUnit" placeholder="请输入产品单位"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="合格数量" prop="qualifiedCount">
               <el-input v-model="form.qualifiedCount" placeholder="请输入合格数量"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="不合格数量" prop="unqualifiedCount">
               <el-input v-model="form.unqualifiedCount" placeholder="请输入不合格数量"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="12">
             <el-form-item label="删除标志" prop="delFlag">
               <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -249,9 +257,14 @@ import {
   listProduct_monitor,
   updateProduct_monitor
 } from "@/api/business/product_monitor";
+import { ProductInfo, ChoiceProduct } from "@/components/ProductManage";
 
 export default {
   name: "Product_monitor",
+  components: {
+    ProductInfo,
+    ChoiceProduct
+  },
   props: {
     // 数量限制
     singleSelect: {

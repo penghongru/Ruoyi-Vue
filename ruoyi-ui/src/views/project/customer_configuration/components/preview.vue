@@ -1,0 +1,125 @@
+<template>
+  <div>
+    <div class="f12 t-c m-b">
+      <el-select v-model="nowPc" style="width: 220px;" size="small" @change="getPcSize" class="t-l">
+        <el-option v-for="(pc, idx) in pcModel" :value="idx" :label="pc.name + '(' + pc.width + ' x ' + pc.height + ')'" :key="idx">{{ pc.name }} ({{ pc.width }} x {{ pc.height }})</el-option>
+      </el-select>
+    </div>
+
+    <div class="pos-r b-white" :style="' margin: 0 auto; border-radius: 0 0 5px 5px; overflow: hidden;' + pageStyle">
+      <div class="p-t-xs p-b-xs kk-simulator-top">
+        <div class="kk-title16">
+          <i class="el-icon-close pull-left m-t-xs m-l"></i>
+          <i class="el-icon-more pull-right m-t-xs m-r"></i>
+          {{ title }}
+        </div>
+      </div>
+      <div class="kk-simulator-body">
+        <div class="pos-r wh-100">
+          <div style="width: 200%; height: 200%; transform: scale(0.5); position: absolute; left: -50%; bottom: -50%;">
+            <div :style="'position: relative; width: 100%; height: 100%; background-image: url(\'' + backgroundImg + '\'); background-repeat: no-repeat; background-size: 100%;'">
+              <Material :obj="item" :idx="idx" v-for="(item, idx) in metadata.list" :key="idx" @setActive="setActive" :class="active === idx ? 'b-all' : 'material-item'" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+import { pcModel } from '@/utils/enumeration.js'
+import Material from './material.vue'
+
+export default {
+  components: {
+    Material
+  },
+  props: {
+    title: {
+      type: String,
+      required: true,
+    },
+    backgroundImg: {
+      type: String,
+      required: true,
+    },
+    metadata: {
+      type: Object,
+      required: true,
+    },
+    active: {
+      type: Number
+    }
+  },
+  data() {
+    return {
+      nowPc: 0,
+      pcModel: pcModel(),
+      pageStyle: ''
+    };
+  },
+  created() {
+    this.getPcSize()
+  },
+  methods: {
+    setActive (idx) {
+      this.$emit('setActive', idx)
+    },
+    getPcSize () {
+      console.log(11);
+      
+      this.$nextTick(() => {
+        if (!this.pcModel[this.nowPc]) {
+          this.pageStyle = 'width: 1366px; height: 768px;'
+        }
+        var nowPc = this.pcModel[this.nowPc]
+        var pcWidth = document.getElementById('pc-container').clientWidth
+        if (pcWidth > nowPc.width + 20) {
+          this.pageStyle = 'width: ' + nowPc.width + 'px; height: ' + nowPc.height + 'px;'
+        } else {
+          var width = pcWidth - 20
+          var height = nowPc.height / (nowPc.width / width)
+          this.pageStyle = 'width: ' + width + 'px; height: ' + height + 'px;'
+        }
+      })
+    },
+    getItemStyle () {
+      var style = {}
+      style.position = 'absolute'
+      style.top = this.obj.top + 'px'
+      style.left = this.obj.left + 'px'
+      style.width = this.obj.width + 'px'
+      style.height = this.obj.height + 'px'
+      style.transform = 'rotate(' + this.obj.rotate + 'deg)'
+      if (this.isDragging) {
+        style.zIndex = 9999
+      } else {
+        style.zIndex = this.obj.zIndex
+      }
+      return style
+    },
+    onMouseDown(event) {
+      this.isDragging = true;
+      this.offsetX = event.clientX - this.obj.left;
+      this.offsetY = event.clientY - this.obj.top;
+      this.$emit('setActive', this.idx)
+    },
+    onMouseMove(event) {
+      if (this.isDragging) {
+        this.obj.left = event.clientX - this.offsetX;
+        this.obj.top = event.clientY - this.offsetY;
+      }
+    },
+    onMouseUp() {
+      this.isDragging = false;
+    },
+  },
+};
+</script>
+
+<style scoped>
+.draggable {
+  position: absolute;
+  cursor: move;
+}
+</style>

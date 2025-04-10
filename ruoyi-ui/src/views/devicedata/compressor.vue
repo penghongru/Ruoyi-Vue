@@ -38,7 +38,6 @@
           </el-col>
         </el-row>
       </div>
-
     </div>
     <div class="right" v-if="deviceList[active]">
       <div class="title p-10 b-b">

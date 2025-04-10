@@ -363,14 +363,14 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
 .w70{width:70%}
 .w80{width:80%}
 .w90{width:90%}
-.w100{width:100%}
-.w-30{width:30px}
-.w-40{width:40px}
-.w-50{width:50px}
-.w-60{width:60px}
-.w-70{width:70px}
-.w-80{width:80px}
-.w-100{width:100px}
+.w100{width:100% !important;}
+.w-30{width:30px !important;}
+.w-40{width:40px !important;}
+.w-50{width:50px !important;}
+.w-60{width:60px !important;}
+.w-70{width:70px !important;}
+.w-80{width:80px !important;}
+.w-100{width:100px !important;}
 .h-100{height:100px}
 .w-110{width:110px}
 .w-120{width:120px}
@@ -455,7 +455,7 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
     font-size: 13px;
   }
 }
-.project-monitor-body .right {
+.device-monitor-body .right {
   background-color: #fff;
   width: calc(100% - 365px);
   height: 100%;
@@ -497,12 +497,23 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   height: 100%;
   margin-left: 5px;
   position: relative;
+  overflow: hidden;
+
+  .material-item:hover {
+    border: 1px dashed #f0f0f0;
+  }
 }
 .project-monitor-body .right {
   background-color: #fff;
   width: 240px;
   height: 100%;
   margin-left: 5px;
+
+  .el-input-group__append {
+    background-color: #fff!important;
+    border-left: 0 !important;
+    padding: 0 8px !important;
+  }
 }
 
 .storage-big-settle-body {
@@ -1174,3 +1185,9 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   background-image: linear-gradient(309.65deg, #76b8e7 0%, rgba(208, 229, 244, 0.8) 100%) !important;
   border-radius: 12px;
 }
+
+.kk-simulator-top { position: absolute; top: 0; left: 0; width: 100%; text-align: center; border-bottom: 1px solid #e3e8ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 28px; }
+.kk-simulator-body { position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding-top: 40px; }
+.kk-simulator-popup { position: absolute; top: 100px; left: 10%; width: 80%; height: 150px; line-height: 100px;  text-align: center; border: 1px solid #e3e8ee; }
+.kk-simulator-popup-title { border-bottom: 1px solid #e3e8ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 32px; }
+.kk-simulator-body-item { border: 1px dashed #ebecec; min-height: 50px; width: 95%; margin-left: 2.5%; margin-top: 10px; display: inline-block; }
