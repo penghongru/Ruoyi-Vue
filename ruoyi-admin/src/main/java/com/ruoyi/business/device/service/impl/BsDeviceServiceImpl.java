@@ -1,5 +1,6 @@
 package com.ruoyi.business.device.service.impl;
 
+import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
@@ -7,6 +8,7 @@ import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.handler.NettyServerHandler;
@@ -14,8 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -37,6 +38,22 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         return bsDeviceMapper.selectBsDeviceByCode(code) != null;
     }
 
+    public boolean checkAuthorization(BsDevice device) {
+        Long userId;
+        try {
+            userId = SecurityUtils.getUserId();
+        } catch (Exception e) {
+            userId = null;
+        }
+        if (userId == null) {
+            return false;
+        }
+        return Optional.ofNullable(device)
+                .map(BsDevice::getAuthorizeUser)
+                .map(author -> Arrays.stream(Optional.of(author).orElse("").split(",")).collect(Collectors.toSet()))
+                .orElse(Collections.emptySet()).contains(String.valueOf(userId));
+    }
+
     /**
      * 查询设备管理
      *
@@ -45,6 +62,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
      */
     @Override
     public BsDevice selectBsDeviceById(Long id) {
+        BsDevice device = bsDeviceMapper.selectBsDeviceById(id);
+        Optional.ofNullable(device).ifPresent(obj -> obj.setParams(ImmutableMap.of("authorization",checkAuthorization(obj))));
         return bsDeviceMapper.selectBsDeviceById(id);
     }
 
@@ -56,7 +75,10 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
      */
     @Override
     public List<BsDevice> selectBsDeviceList(BsDevice bsDevice) {
-        return bsDeviceMapper.selectBsDeviceList(bsDevice);
+        List<BsDevice> deviceList = Optional.ofNullable(bsDeviceMapper.selectBsDeviceList(bsDevice))
+                .orElse(Collections.emptyList());
+        deviceList.forEach(obj -> obj.setParams(ImmutableMap.of("authorization",checkAuthorization(obj))));
+        return deviceList;
     }
 
     /**
