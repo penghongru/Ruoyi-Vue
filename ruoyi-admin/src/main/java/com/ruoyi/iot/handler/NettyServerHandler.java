@@ -149,7 +149,7 @@ public class NettyServerHandler extends BaseHandler<Object> {
         channel.writeAndFlush(Unpooled.wrappedBuffer(commandBytes));
         
         try {
-            return future.get(5, TimeUnit.SECONDS);
+            return future.get(1, TimeUnit.SECONDS);
         } catch (TimeoutException e) {
             throw new ServiceException("终端响应超时");
         } catch (ExecutionException e) {

@@ -139,20 +139,32 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="nameplate != null  and nameplate != ''"> and nameplate like concat('%', #{nameplate}, '%')</if>
             <if test="rootCompanyName != null  and rootCompanyName != ''"> and root_company_name like concat('%', #{rootCompanyName}, '%')</if>
             <if test="model != null  and model != ''"> and model like concat('%', #{model}, '%')</if>
+            <if test="hardwareId != null "> and hardware_id = #{hardwareId}</if>
             <if test="hardwareName != null  and hardwareName != ''"> and hardware_name like concat('%', #{hardwareName}, '%')</if>
+            <if test="gatewayId != null "> and gateway_id = #{gatewayId}</if>
             <if test="gatewayName != null  and gatewayName != ''"> and gateway_name like concat('%', #{gatewayName}, '%')</if>
-            <if test="subGatewayCode != null  and subGatewayCode != ''"> and sub_gateway_code = #{subGatewayCode}</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
             <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="industry != null  and industry != ''"> and industry = #{industry}</if>
             <if test="agentId != null "> and agent_id = #{agentId}</if>
             <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="projectId != null "> and project_id = #{projectId}</if>
             <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
             <if test="chargerName != null  and chargerName != ''"> and charger_name like concat('%', #{chargerName}, '%')</if>
             <if test="chargerPhone != null  and chargerPhone != ''"> and charger_phone like concat('%', #{chargerPhone}, '%')</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="cmdCode != null  and cmdCode != ''"> and cmd_code = #{cmdCode}</if>
             <if test="params.beginReplaceDate != null"> and replace_date &gt; #{params.beginReplaceDate}</if>
             <if test="params.endReplaceDate != null"> and replace_date &lt; #{params.endReplaceDate}</if>
             <if test="replaceCompany != null  and replaceCompany != ''"> and replace_company like concat('%', #{replaceCompany}, '%')</if>
             <if test="replacerName != null  and replacerName != ''"> and replacer_name like concat('%', #{replacerName}, '%')</if>
             <if test="replacerPhone != null  and replacerPhone != ''"> and replacer_phone like concat('%', #{replacerPhone}, '%')</if>
+            <if test="deviceImg != null  and deviceImg != ''"> and device_img = #{deviceImg}</if>
+            <if test="rateFlow != null  and rateFlow != ''"> and rate_flow = #{rateFlow}</if>
+            <if test="areaData != null  and areaData != ''"> and area_data = #{areaData}</if>
+            <if test="coordinate != null  and coordinate != ''"> and coordinate = #{coordinate}</if>
+            <if test="detailAddress != null  and detailAddress != ''"> and detail_address = #{detailAddress}</if>
+            <if test="salesId != null "> and sales_id = #{salesId}</if>
             <if test="salesName != null  and salesName != ''"> and sales_name like concat('%', #{salesName}, '%')</if>
             <if test="salesPhone != null  and salesPhone != ''"> and sales_phone like concat('%', #{salesPhone}, '%')</if>
             <if test="salesOrderCode != null  and salesOrderCode != ''"> and sales_order_code like concat('%', #{salesOrderCode}, '%')</if>
