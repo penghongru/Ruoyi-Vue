@@ -18,6 +18,7 @@ import com.ruoyi.iot.handler.NettyServerHandler;
 import com.ruoyi.iot.util.ModbusRtuUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 
@@ -68,6 +69,7 @@ public class IotMonitor {
     /**
      * 执行终端数据查询, 通过定时任务框架 quartz 调用
      */
+    @Scheduled(cron = "* * * * * ?")
     public void monitor() {
         if (gatewayCache.isEmpty()) {
             BsGateway query = new BsGateway();
