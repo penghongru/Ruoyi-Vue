@@ -7,7 +7,7 @@ import com.ruoyi.business.basic.domain.BsEndCustomer;
  * 终端客户Mapper接口
  * 
  * @author hongru
- * @date 2025-02-14
+ * @date 2025-04-11
  */
 public interface BsEndCustomerMapper {
     /**

@@ -7,7 +7,7 @@ import com.ruoyi.business.basic.domain.BsSales;
  * 销售人员Mapper接口
  * 
  * @author hongru
- * @date 2025-02-14
+ * @date 2025-04-11
  */
 public interface BsSalesMapper {
     /**
