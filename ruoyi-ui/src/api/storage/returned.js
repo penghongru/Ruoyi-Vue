@@ -65,7 +65,8 @@ export function delReturned(id) {
 export function importReturned(filePath) {
   return request({
     url: '/storage/returned/import?filePath=' + filePath,
-    method: 'post'
+    method: 'post',
+    timeout: 30000
   })
 }
 
@@ -73,6 +74,7 @@ export function importReturned(filePath) {
 export function importProductReturned(filePath) {
   return request({
     url: '/storage/returned/product/import?filePath=' + filePath,
-    method: 'post'
+    method: 'post',
+    timeout: 30000
   })
 }

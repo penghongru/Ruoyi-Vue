@@ -65,7 +65,8 @@ export function delPacking(id) {
 export function importPacking(filePath) {
   return request({
     url: '/storage/packing/import?filePath=' + filePath,
-    method: 'post'
+    method: 'post',
+    timeout: 30000
   })
 }
 
@@ -73,7 +74,8 @@ export function importPacking(filePath) {
 export function importProductPacking(filePath) {
   return request({
     url: '/storage/packing/product/import?filePath=' + filePath,
-    method: 'post'
+    method: 'post',
+    timeout: 30000
   })
 }
 

@@ -65,7 +65,8 @@ export function delOutbound(id) {
 export function importOutbound(filePath) {
   return request({
     url: '/storage/outbound/import?filePath=' + filePath,
-    method: 'post'
+    method: 'post',
+    timeout: 30000
   })
 }
 
@@ -73,6 +74,7 @@ export function importOutbound(filePath) {
 export function importProductOutbound(filePath) {
   return request({
     url: '/storage/outbound/product/import?filePath=' + filePath,
-    method: 'post'
+    method: 'post',
+    timeout: 30000
   })
 }

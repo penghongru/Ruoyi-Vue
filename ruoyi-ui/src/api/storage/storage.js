@@ -65,7 +65,8 @@ export function delStorage(id) {
 export function importStorage(filePath) {
   return request({
     url: '/storage/storage/import?filePath=' + filePath,
-    method: 'post'
+    method: 'post',
+    timeout: 30000
   })
 }
 
@@ -73,6 +74,7 @@ export function importStorage(filePath) {
 export function importProductStorage(filePath) {
   return request({
     url: '/storage/storage/product/import?filePath=' + filePath,
-    method: 'post'
+    method: 'post',
+    timeout: 30000
   })
 }

@@ -39,7 +39,8 @@ export function importTable(data) {
   return request({
     url: '/tool/gen/importTable',
     method: 'post',
-    params: data
+    params: data,
+    timeout: 30000
   })
 }
 

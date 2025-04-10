@@ -65,6 +65,7 @@ export function delProduct(id) {
 export function importProduct(filePath) {
   return request({
     url: '/doc/product/import?filePath=' + filePath,
-    method: 'post'
+    method: 'post',
+    timeout: 30000 // 设置导入接口超时时间为30秒
   })
 }

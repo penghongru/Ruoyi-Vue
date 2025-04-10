@@ -65,7 +65,8 @@ export function delPurchase(id) {
 export function importPurchase(filePath) {
   return request({
     url: '/order/purchase/import?filePath=' + filePath,
-    method: 'post'
+    method: 'post',
+    timeout: 30000
   })
 }
 
@@ -73,7 +74,8 @@ export function importPurchase(filePath) {
 export function importProductPurchase(filePath) {
   return request({
     url: '/order/purchase/product/import?filePath=' + filePath,
-    method: 'post'
+    method: 'post',
+    timeout: 30000
   })
 }
 
