@@ -1,3 +1,20 @@
+drop table if exists bs_material;
+create table bs_material
+(
+    id          bigint(20) auto_increment comment '编号',
+    code        varchar(64) comment '素材编号-自动生成',
+    name        varchar(64) comment '素材名称',
+    img         varchar(64) comment '素材路径',
+    status      varchar(64) comment '状态',
+    del_flag    char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by   varchar(64) default '' comment '创建者',
+    create_time datetime    default current_timestamp comment '创建时间',
+    update_by   varchar(64) default '' comment '更新者',
+    update_time datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '组态素材表';
+
 drop table if exists bs_customer_configuration;
 create table bs_customer_configuration
 (
@@ -558,7 +575,7 @@ create table bs_approval_order
     status                       varchar(64) comment '审批状态',
     applier_id                   bigint(20) comment '申请人编号',
     applier_name                 varchar(64) comment '申请人名称',
-    apply_time                   datetime     comment '申请时间',
+    apply_time                   datetime comment '申请时间',
     current_process_id           bigint(20) comment '当前审批流程编号',
     current_process_name         varchar(64) comment '当前审批流程名称',
     current_approval_people_id   bigint(20) comment '当前审批人员编号',
