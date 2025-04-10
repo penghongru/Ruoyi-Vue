@@ -229,6 +229,63 @@
     </el-dialog>
     <user-single-select ref="userSingleSelect"/>
     <user-form ref="userForm"/>
+    <el-dialog title="员工管理" :visible.sync="employeeDialog.open" width="80vw" append-to-body>
+      <el-row :gutter="10" class="mb8">
+        <el-col :span="1.5">
+          <el-button
+            type="primary"
+            plain
+            icon="el-icon-plus"
+            size="mini"
+            @click="createEmployee(form)"
+            v-hasPermi="['system:user:add']"
+          >新增员工</el-button>
+        </el-col>
+      </el-row>
+      <el-table v-loading="loading" :data="employeeDialog.userList">
+        <el-table-column label="用户名称" align="center" key="userName" prop="userName"  :show-overflow-tooltip="true" />
+        <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName"  :show-overflow-tooltip="true" />
+        <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber"  width="120" />
+        <el-table-column label="状态" align="center" key="status" >
+          <template slot-scope="scope">
+            <el-switch
+              v-model="scope.row.status"
+              active-value="0"
+              inactive-value="1"
+              @change="handleStatusChange(scope.row)"
+            ></el-switch>
+          </template>
+        </el-table-column>
+        <el-table-column label="创建时间" align="center" prop="createTime"  width="160">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.createTime) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="操作"
+          align="center"
+          width="160"
+          class-name="small-padding fixed-width"
+        >
+          <template slot-scope="scope" v-if="scope.row.userId !== 1">
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-edit"
+              @click="handleEmployeeUpdate(scope.row)"
+              v-hasPermi="['system:user:edit']"
+            >修改</el-button>
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-delete"
+              @click="handleEmployeeDelete(scope.row)"
+              v-hasPermi="['system:user:remove']"
+            >删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-dialog>
   </div>
 </template>
 
@@ -236,6 +293,7 @@
 import {addAgent, delAgent, getAgent, listAgent, updateAgent} from "@/api/business/agent";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import UserForm from "@/views/system/user/user-form.vue";
+import {changeUserStatus, delUser, listUser} from "@/api/system/user";
 
 export default {
   name: "Agent",
@@ -285,22 +343,65 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {},
+      employeeDialog: {
+        userList: [],
+        open:false,
+      }
     };
   },
   created() {
     this.getList();
   },
   methods: {
-    handleEmployee(row) {
+    handleEmployeeDelete(row) {
+      const userIds = row.userId || this.ids;
+      this.$modal.confirm('是否确认删除用户编号为"' + userIds + '"的数据项？').then(function() {
+        return delUser(userIds);
+      }).then(() => {
+        this.getList();
+        this.$modal.msgSuccess("删除成功");
+      }).catch(() => {});
 
+    },
+    handleEmployeeUpdate(row){
+      this.$refs.userForm.handleUpdate(row.userId,res => {
+        this.getList();
+      })
+    },
+    createEmployee(form) {
+      this.$refs.userForm.handleAdd(defForm => {
+        defForm.deptId = form.deptId;
+        defForm.deptName = form.deptName;
+      },res => {
+        console.log(res.data)
+      })
+    },
+    // 用户状态修改
+    handleStatusChange(row) {
+      let text = row.status === "0" ? "启用" : "停用";
+      this.$modal.confirm('确认要"' + text + '""' + row.userName + '"用户吗？').then(function() {
+        return changeUserStatus(row.userId, row.status);
+      }).then(() => {
+        this.$modal.msgSuccess(text + "成功");
+      }).catch(function() {
+        row.status = row.status === "0" ? "1" : "0";
+      });
+    },
+    handleEmployee(row) {
+      listUser({
+        deptId: row.deptId
+      }).then(res => {
+        this.employeeDialog.userList = res.rows;
+        this.total = res.total;
+        this.employeeDialog.open = true;
+      })
     },
     createSysUser(form) {
       this.$refs.userForm.handleAdd(defForm => {
-        defForm.deptId = this.form.deptId;
-        defForm.deptName = this.form.deptName;
+        defForm.deptId = form.deptId;
+        defForm.deptName = form.deptName;
       },res => {
-        console.log(res.data)
         form.userId = res.data.userId;
         form.userName = res.data.userName;
       })
