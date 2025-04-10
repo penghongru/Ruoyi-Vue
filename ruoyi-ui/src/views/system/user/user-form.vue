@@ -11,7 +11,14 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="归属部门" prop="deptId">
-            <treeselect v-model="form.deptId" :options="deptOptions" :show-count="true" placeholder="请选择归属部门"/>
+            <treeselect
+              ref="deptTreeSelect"
+              v-model="form.deptId" 
+              :options="deptOptions" 
+              :normalizer="normalizer"
+              :show-count="true" 
+              placeholder="请选择归属部门"/>
+            <div v-if="deptLoadFailed" style="color: #f56c6c; font-size: 12px;">部门加载异常，请重试</div>
           </el-form-item>
         </el-col>
       </el-row>
@@ -158,7 +165,8 @@ export default {
       // 角色选项
       roleOptions: [],
       // 回调函数
-      callback:() => {}
+      callback:() => {},
+      deptLoadFailed: false
     }
   },
   created() {
@@ -193,17 +201,100 @@ export default {
       });
     },
     /** 新增按钮操作 */
-    handleAdd(formInit,callback) {
+    handleAdd(formInit, callback) {
       this.callback = callback;
       this.reset();
-      getUser().then(response => {
-        this.postOptions = response.posts;
-        this.roleOptions = response.roles;
+      this.deptLoadFailed = false;
+      
+      // 先获取部门树数据
+      const loadDeptTree = new Promise((resolve) => {
+        deptTreeSelect().then(response => {
+          this.deptOptions = response.data;
+          resolve(true);
+        }).catch(() => {
+          this.deptLoadFailed = true;
+          resolve(false);
+        });
+      });
+      
+      // 获取用户基础数据
+      const loadUserData = new Promise((resolve) => {
+        getUser().then(response => {
+          this.postOptions = response.posts;
+          this.roleOptions = response.roles;
+          resolve(true);
+        }).catch(() => {
+          resolve(false);
+        });
+      });
+      
+      // 同时加载部门树和用户数据
+      Promise.all([loadDeptTree, loadUserData]).then(([deptLoaded]) => {
         this.open = true;
         this.title = "添加用户";
         this.form.password = this.initPassword;
-        formInit(this.form)
+        
+        // 初始化表单
+        if (formInit) {
+          formInit(this.form);
+          
+          // 确保部门数据已加载且有效
+          if (deptLoaded && this.form.deptId) {
+            // 验证部门ID是否存在于部门树中
+            const deptValid = this.validateDeptId(this.form.deptId);
+            if (!deptValid && this.form.deptName) {
+              // 如果部门ID无效但有部门名称，可以尝试手动查找对应部门
+              this.findDeptByName(this.form.deptName);
+            }
+            
+            // 延迟更新组件，确保值正确设置
+            this.$nextTick(() => {
+              if (this.$refs.deptTreeSelect) {
+                this.$refs.deptTreeSelect.$forceUpdate();
+              }
+            });
+          }
+        }
       });
+    },
+    
+    // 验证部门ID是否有效
+    validateDeptId(deptId) {
+      const validateDept = (tree) => {
+        for (let i = 0; i < tree.length; i++) {
+          if (tree[i].id === deptId) {
+            return true;
+          }
+          if (tree[i].children && tree[i].children.length > 0) {
+            if (validateDept(tree[i].children)) {
+              return true;
+            }
+          }
+        }
+        return false;
+      };
+      
+      return validateDept(this.deptOptions || []);
+    },
+    
+    // 根据部门名称查找部门
+    findDeptByName(deptName) {
+      const findByName = (tree) => {
+        for (let i = 0; i < tree.length; i++) {
+          if (tree[i].label === deptName) {
+            this.form.deptId = tree[i].id;
+            return true;
+          }
+          if (tree[i].children && tree[i].children.length > 0) {
+            if (findByName(tree[i].children)) {
+              return true;
+            }
+          }
+        }
+        return false;
+      };
+      
+      return findByName(this.deptOptions || []);
     },
     /** 提交按钮 */
     submitForm: function() {
@@ -247,9 +338,23 @@ export default {
     getDeptTree() {
       deptTreeSelect().then(response => {
         this.deptOptions = response.data;
+      }).catch(() => {
+        this.deptLoadFailed = true;
       });
     },
-
+    normalizer(node) {
+      if (node.level === 0) {
+        return {
+          id: node.id,
+          label: node.label,
+          children: node.children
+        };
+      }
+      return {
+        id: node.id,
+        label: node.label
+      };
+    }
   }
 }
 </script>

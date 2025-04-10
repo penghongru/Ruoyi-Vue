@@ -294,6 +294,8 @@ import {addAgent, delAgent, getAgent, listAgent, updateAgent} from "@/api/busine
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import UserForm from "@/views/system/user/user-form.vue";
 import {changeUserStatus, delUser, listUser} from "@/api/system/user";
+import {getDept, addDept} from "@/api/system/dept";
+import request from '@/utils/request';
 
 export default {
   name: "Agent",
@@ -370,12 +372,28 @@ export default {
       })
     },
     createEmployee(form) {
-      this.$refs.userForm.handleAdd(defForm => {
-        defForm.deptId = form.deptId;
-        defForm.deptName = form.deptName;
-      },res => {
-        console.log(res.data)
-      })
+      // 先保存代理商信息，确保有deptId
+      if (!form.id) {
+        this.$modal.msgError("请先保存代理商信息，再添加员工");
+        return;
+      }
+      
+      // 查询部门信息
+      this.getDeptInfo(form.deptId).then(dept => {
+        if (dept) {
+          // 调用用户表单
+          this.$refs.userForm.handleAdd(defForm => {
+            defForm.deptId = dept.deptId;
+            defForm.deptName = dept.deptName;
+          }, res => {
+            console.log(res.data);
+            // 刷新员工列表
+            this.handleEmployee(form);
+          });
+        } else {
+          this.$modal.msgError("获取部门信息失败，请检查代理商关联的部门是否存在");
+        }
+      });
     },
     // 用户状态修改
     handleStatusChange(row) {
@@ -398,13 +416,31 @@ export default {
       })
     },
     createSysUser(form) {
-      this.$refs.userForm.handleAdd(defForm => {
-        defForm.deptId = form.deptId;
-        defForm.deptName = form.deptName;
-      },res => {
-        form.userId = res.data.userId;
-        form.userName = res.data.userName;
-      })
+      // 先保存代理商信息，确保有deptId
+      if (!form.id) {
+        this.$modal.msgError("请先保存代理商信息，再创建系统用户");
+        return;
+      }
+      
+      // 查询部门信息
+      this.getDeptInfo(form.deptId).then(dept => {
+        if (dept) {
+          // 确保部门信息完整
+          form.deptId = dept.deptId;
+          form.deptName = dept.deptName;
+          
+          // 调用用户表单
+          this.$refs.userForm.handleAdd(defForm => {
+            defForm.deptId = dept.deptId;
+            defForm.deptName = dept.deptName;
+          }, res => {
+            form.userId = res.data.userId;
+            form.userName = res.data.userName;
+          });
+        } else {
+          this.$modal.msgError("获取部门信息失败，请检查代理商关联的部门是否存在");
+        }
+      });
     },
     selectCharger(from) {
       this.$refs.userSingleSelect.startSelectUser(res => {
@@ -458,7 +494,9 @@ export default {
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
+        deptId: null,   // 确保清除部门ID
+        deptName: null  // 确保清除部门名称
       };
       this.resetForm("form");
     },
@@ -516,12 +554,23 @@ export default {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
+              
+              // 如果部门ID不存在，创建对应的部门
+              if (!this.form.deptId) {
+                this.createDeptForAgent(this.form);
+              }
             });
           } else {
             addAgent(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
+              
+              // 创建对应的部门
+              if (response.data && response.data.id) {
+                this.form.id = response.data.id;
+                this.createDeptForAgent(this.form);
+              }
             });
           }
         }
@@ -543,7 +592,65 @@ export default {
       this.download('business/agent/export', {
         ...this.queryParams
       }, `agent_${new Date().getTime()}.xlsx`)
-    }
+    },
+    // 获取部门详细信息
+    getDeptInfo(deptId) {
+      return new Promise((resolve, reject) => {
+        if (!deptId) {
+          this.$modal.msgError("部门ID不能为空");
+          resolve(null);
+          return;
+        }
+        
+        // 使用部门API获取部门详情
+        getDept(deptId).then(res => {
+          if (res.data) {
+            resolve(res.data);
+          } else {
+            this.$modal.msgError("获取部门信息失败: " + res.msg);
+            resolve(null);
+          }
+        }).catch(err => {
+          console.error("获取部门信息异常:", err);
+          this.$modal.msgError("获取部门信息异常");
+          resolve(null);
+        });
+      });
+    },
+    // 为代理商创建对应的部门
+    createDeptForAgent(agentData) {
+      const dept = {
+        parentId: 100, // 默认父部门ID，可以根据实际情况修改
+        deptName: agentData.name + '部门', // 部门名称
+        orderNum: 1, // 显示顺序
+        leader: agentData.chargerName || '', // 负责人
+        phone: agentData.phone || '', // 联系电话
+        email: '', // 邮箱
+        status: "0" // 状态：0正常 1停用
+      };
+      
+      // 使用部门API创建部门
+      addDept(dept).then(res => {
+        if (res.code === 200) {
+          // 更新代理商关联的部门ID
+          const updateData = {
+            id: agentData.id,
+            deptId: res.data.deptId,
+            deptName: res.data.deptName
+          };
+          
+          updateAgent(updateData).then(() => {
+            // 刷新代理商数据
+            this.getList();
+          });
+        } else {
+          this.$modal.msgError("创建部门失败: " + res.msg);
+        }
+      }).catch(err => {
+        console.error("创建部门异常:", err);
+        this.$modal.msgError("创建部门异常");
+      });
+    },
   }
 };
 </script>
