@@ -9,7 +9,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 代理商对象 bs_agent
- * 
+ *
  * @author hongru
  * @date 2025-04-11
  */
@@ -28,6 +28,15 @@ public class BsAgent extends BaseEntity {
     @ApiModelProperty(value = "代理商名称")
     private String name;
 
+    @Excel(name = "部门编号")
+    @ApiModelProperty(value = "部门编号")
+    private Long deptId;
+
+    @Excel(name = "部门名称")
+    @ApiModelProperty(value = "部门名称")
+    private String deptName;
+
+    @Excel(name = "用户编号")
     @ApiModelProperty(value = "用户编号")
     private Long userId;
 
@@ -35,6 +44,7 @@ public class BsAgent extends BaseEntity {
     @ApiModelProperty(value = "用户名称")
     private String userName;
 
+    @Excel(name = "负责人编号")
     @ApiModelProperty(value = "负责人编号")
     private Long chargerId;
 
@@ -58,6 +68,7 @@ public class BsAgent extends BaseEntity {
     @ApiModelProperty(value = "其他件数量")
     private Long extCount;
 
+    @Excel(name = "销售人员编号")
     @ApiModelProperty(value = "销售人员编号")
     private Long salesId;
 
@@ -77,12 +88,15 @@ public class BsAgent extends BaseEntity {
     @ApiModelProperty(value = "描述")
     private String description;
 
+    @Excel(name = "运行数据省市区")
     @ApiModelProperty(value = "运行数据省市区")
     private String areaType;
 
+    @Excel(name = "压缩空气名称")
     @ApiModelProperty(value = "压缩空气名称")
     private String airCompressRatio;
 
+    @Excel(name = "坐标")
     @ApiModelProperty(value = "坐标")
     private String coordinate;
 
@@ -109,6 +123,20 @@ public class BsAgent extends BaseEntity {
 
     public String getName() {
         return name;
+    }
+    public void setDeptId(Long deptId) {
+        this.deptId = deptId;
+    }
+
+    public Long getDeptId() {
+        return deptId;
+    }
+    public void setDeptName(String deptName) {
+        this.deptName = deptName;
+    }
+
+    public String getDeptName() {
+        return deptName;
     }
     public void setUserId(Long userId) {
         this.userId = userId;
@@ -233,30 +261,32 @@ public class BsAgent extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("code", getCode())
-            .append("name", getName())
-            .append("userId", getUserId())
-            .append("userName", getUserName())
-            .append("chargerId", getChargerId())
-            .append("chargerName", getChargerName())
-            .append("customerCount", getCustomerCount())
-            .append("airCompressCount", getAirCompressCount())
-            .append("dryCompressCount", getDryCompressCount())
-            .append("extCount", getExtCount())
-            .append("salesId", getSalesId())
-            .append("salesName", getSalesName())
-            .append("phone", getPhone())
-            .append("address", getAddress())
-            .append("description", getDescription())
-            .append("areaType", getAreaType())
-            .append("airCompressRatio", getAirCompressRatio())
-            .append("coordinate", getCoordinate())
-            .append("delFlag", getDelFlag())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("code", getCode())
+                .append("name", getName())
+                .append("deptId", getDeptId())
+                .append("deptName", getDeptName())
+                .append("userId", getUserId())
+                .append("userName", getUserName())
+                .append("chargerId", getChargerId())
+                .append("chargerName", getChargerName())
+                .append("customerCount", getCustomerCount())
+                .append("airCompressCount", getAirCompressCount())
+                .append("dryCompressCount", getDryCompressCount())
+                .append("extCount", getExtCount())
+                .append("salesId", getSalesId())
+                .append("salesName", getSalesName())
+                .append("phone", getPhone())
+                .append("address", getAddress())
+                .append("description", getDescription())
+                .append("areaType", getAreaType())
+                .append("airCompressRatio", getAirCompressRatio())
+                .append("coordinate", getCoordinate())
+                .append("delFlag", getDelFlag())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

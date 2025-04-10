@@ -1,14 +1,18 @@
 package com.ruoyi.business.basic.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.basic.mapper.BsAgentMapper;
+import com.ruoyi.business.basic.constant.SysDeptConstant;
 import com.ruoyi.business.basic.domain.BsAgent;
+import com.ruoyi.business.basic.mapper.BsAgentMapper;
 import com.ruoyi.business.basic.service.IBsAgentService;
+import com.ruoyi.common.core.domain.entity.SysDept;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.system.service.ISysDeptService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 代理商Service业务层处理
@@ -20,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsAgentServiceImpl implements IBsAgentService {
     @Resource
     private BsAgentMapper bsAgentMapper;
+    @Resource
+    private ISysDeptService sysDeptService;
 
     /**
      * 查询代理商
@@ -51,8 +57,35 @@ public class BsAgentServiceImpl implements IBsAgentService {
      */
     @Override
     public int insertBsAgent(BsAgent bsAgent) {
+        bsAgent.setCode(Seq.getId());
+        createDept(bsAgent);
         return bsAgentMapper.insertBsAgent(bsAgent);
     }
+
+    public void createDept(BsAgent agent) {
+        SysDept dept = new SysDept();
+        dept.setParentId(SysDeptConstant.ROOT_DEPT_ID);
+        dept.setDeptName(agent.getName());
+        dept.setStatus("0");
+        dept.setOrderNum(1);
+        sysDeptService.insertDept(dept);
+        agent.setDeptId(dept.getDeptId());
+        agent.setDeptName(dept.getDeptName());
+    }
+
+    public void updateDept(BsAgent agent) {
+        SysDept dept = new SysDept();
+        dept.setDeptId(agent.getDeptId());
+        dept.setDeptName(agent.getName());
+        sysDeptService.updateDept(dept);
+    }
+
+    public void deleteDept(BsAgent agent) {
+        SysDept dept = new SysDept();
+        dept.setDeptId(agent.getDeptId());
+        sysDeptService.deleteDeptById(dept.getDeptId());
+    }
+
 
     @Transactional
     @Override
@@ -70,6 +103,7 @@ public class BsAgentServiceImpl implements IBsAgentService {
      */
     @Override
     public int updateBsAgent(BsAgent bsAgent) {
+        updateDept(bsAgent);
         return bsAgentMapper.updateBsAgent(bsAgent);
     }
 
@@ -89,6 +123,9 @@ public class BsAgentServiceImpl implements IBsAgentService {
      */
     @Override
     public int deleteBsAgentByIds(Long[] ids) {
+        for (Long id : ids) {
+            deleteDept(selectBsAgentById(id));
+        }
         return bsAgentMapper.deleteBsAgentByIds(ids);
     }
 
@@ -100,6 +137,7 @@ public class BsAgentServiceImpl implements IBsAgentService {
      */
     @Override
     public int deleteBsAgentById(Long id) {
+        deleteDept(selectBsAgentById(id));
         return bsAgentMapper.deleteBsAgentById(id);
     }
 }

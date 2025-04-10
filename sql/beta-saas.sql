@@ -745,6 +745,8 @@ create table bs_agent
     id                 bigint(20) auto_increment comment '编号',
     code               varchar(64) default '' comment '代理商编码',
     name               varchar(64) default '' comment '代理商名称',
+    dept_id            bigint(20) comment '部门编号',
+    dept_name          varchar(64) default '' comment '部门名称',
     user_id            bigint(20) comment '用户编号',
     user_name          varchar(64) default '' comment '用户名称',
     charger_id         bigint(20) comment '负责人编号',
