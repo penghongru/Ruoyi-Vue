@@ -2,12 +2,30 @@
   <div class="app-container home">
     <el-row :gutter="20">
       <el-col :span="6">
-        <el-card>
+        <el-card v-loading="storeLoading">
           <div slot="header" class="clearfix" style="margin-bottom: 10px">
             <span style="font-weight: bold;font-size: 28px">店铺订单统计</span>
           </div>
           <!-- 店铺订单统计卡片布局 -->
-          <el-row :gutter="16">
+          <el-skeleton :loading="storeLoading" animated :count="3" v-if="storeLoading">
+            <template slot="template">
+              <el-card shadow="hover" class="stat-card">
+                <div class="stat-card-content">
+                  <div class="stat-card-header">
+                    <el-skeleton-item variant="circle" style="width: 40px; height: 40px; margin-right: 12px;"/>
+                    <el-skeleton-item variant="h3" style="width: 120px;"/>
+                  </div>
+                  <div class="stat-card-body">
+                    <div class="stat-info">
+                      <el-skeleton-item variant="text" style="margin-right: 16px;"/>
+                      <el-skeleton-item variant="text" style="width: 50px;"/>
+                    </div>
+                  </div>
+                </div>
+              </el-card>
+            </template>
+          </el-skeleton>
+          <el-row :gutter="16" v-else>
             <el-col :xs="24" :sm="12" v-for="store in statistics.store" :key="store.name" class="store-card-container">
               <el-card shadow="hover" class="stat-card">
                 <div class="stat-card-content">
@@ -30,12 +48,30 @@
         </el-card>
       </el-col>
       <el-col :span="6">
-        <el-card>
+        <el-card v-loading="supplierLoading">
           <div slot="header" class="clearfix" style="margin-bottom: 10px">
             <span style="font-weight: bold;font-size: 28px">供应商统计</span>
           </div>
           <!-- 供应商统计卡片布局 -->
-          <el-row :gutter="16">
+          <el-skeleton :loading="supplierLoading" animated :count="3" v-if="supplierLoading">
+            <template slot="template">
+              <el-card shadow="hover" class="stat-card">
+                <div class="stat-card-content">
+                  <div class="stat-card-header">
+                    <el-skeleton-item variant="circle" style="width: 40px; height: 40px; margin-right: 12px;"/>
+                    <el-skeleton-item variant="h3" style="width: 120px;"/>
+                  </div>
+                  <div class="stat-card-body">
+                    <div class="stat-info">
+                      <el-skeleton-item variant="text" style="margin-right: 16px;"/>
+                      <el-skeleton-item variant="text" style="width: 50px;"/>
+                    </div>
+                  </div>
+                </div>
+              </el-card>
+            </template>
+          </el-skeleton>
+          <el-row :gutter="16" v-else>
             <el-col :xs="24" :sm="12" v-for="supplier in statistics.supplier" :key="supplier.name"
                     class="supplier-card-container">
               <el-card shadow="hover" class="stat-card">
@@ -62,7 +98,7 @@
         </el-card>
       </el-col>
       <el-col :span="12">
-        <el-card>
+        <el-card v-loading="stockLoading">
           <div slot="header" class="clearfix" style="margin-bottom: 10px">
             <span style="font-weight: bold;font-size: 28px">库存统计</span>
             <el-button type="primary" style="margin-left: 20px" @click="handleExport">库存导出</el-button>
@@ -80,41 +116,68 @@
             </el-form-item>
           </el-form>
 
-          <el-row :gutter="12">
-            <el-col :xs="12" :sm="8" :md="6" :lg="4" v-for="stock in stockStatistics.rows" :key="stock.productNo"
-                    class="stock-card-container">
-              <el-card shadow="hover" class="stock-card">
-                <div class="stock-img-container">
-                  <image-preview :src="stock.img" :width="160" :height="200" class="stock-img"/>
-                  <div v-if="stock.stock <= stockThreshold.low" class="stock-label low-stock">库存偏低</div>
-                  <div v-else-if="stock.stock >= stockThreshold.high" class="stock-label high-stock">库存充足</div>
-                </div>
-                <div class="stock-info">
-                  <div class="product-no">{{ stock.productNo }}</div>
-                  <div class="product-details" v-if="stock.categoryName">
-                    <span class="product-category">{{ stock.categoryName }}</span>
-                  </div>
-                  <div class="stock-bottom">
-                    <span class="price" v-if="stock.unitPrice">¥{{ stock.unitPrice }}</span>
-                    <el-tag :type="getStockTagType(stock.stock)" class="stock-tag">库存: {{ stock.stock || 0 }}</el-tag>
-                  </div>
-                </div>
-              </el-card>
-            </el-col>
-          </el-row>
+          <el-skeleton :loading="stockLoading" animated :count="6" v-if="stockLoading">
+            <template slot="template">
+              <el-row :gutter="12">
+                <el-col :xs="12" :sm="8" :md="6" :lg="4" v-for="index in 6" :key="index" class="stock-card-container">
+                  <el-card shadow="hover" class="stock-card">
+                    <div class="stock-img-container">
+                      <el-skeleton-item variant="image" style="width: 160px; height: 200px;"/>
+                    </div>
+                    <div class="stock-info">
+                      <el-skeleton-item variant="p" style="width: 60%; margin-bottom: 10px;"/>
+                      <el-skeleton-item variant="text" style="width: 100%; margin-bottom: 10px;"/>
+                      <div class="stock-bottom">
+                        <el-skeleton-item variant="text" style="width: 30%;"/>
+                        <el-skeleton-item variant="text" style="width: 30%;"/>
+                      </div>
+                    </div>
+                  </el-card>
+                </el-col>
+              </el-row>
+            </template>
+          </el-skeleton>
 
-          <!-- 分页控件 -->
-          <div class="pagination-container">
-            <el-pagination
-              @size-change="handleSizeChange"
-              @current-change="handleCurrentChange"
-              :current-page="stockQueryParams.pageNum"
-              :page-sizes="[12, 24, 36, 48]"
-              :page-size="stockQueryParams.pageSize"
-              layout="total, sizes, prev, pager, next, jumper"
-              :total="stockStatistics.total">
-            </el-pagination>
-          </div>
+          <template v-else>
+            <el-row :gutter="12">
+              <el-col :xs="12" :sm="8" :md="6" :lg="4" v-for="stock in stockStatistics.rows" :key="stock.productNo"
+                      class="stock-card-container">
+                <el-card shadow="hover" class="stock-card">
+                  <div class="stock-img-container">
+                    <image-preview :src="stock.img" :width="160" :height="200" class="stock-img"/>
+                    <div v-if="stock.stock <= stockThreshold.low" class="stock-label low-stock">库存偏低</div>
+                    <div v-else-if="stock.stock >= stockThreshold.high" class="stock-label high-stock">库存充足</div>
+                  </div>
+                  <div class="stock-info">
+                    <div class="product-no">{{ stock.productNo }}</div>
+                    <div class="product-details" v-if="stock.categoryName">
+                      <span class="product-category">{{ stock.categoryName }}</span>
+                    </div>
+                    <div class="stock-bottom">
+                      <span class="price" v-if="stock.unitPrice">¥{{ stock.unitPrice }}</span>
+                      <el-tag :type="getStockTagType(stock.stock)" class="stock-tag">库存: {{
+                          stock.stock || 0
+                        }}
+                      </el-tag>
+                    </div>
+                  </div>
+                </el-card>
+              </el-col>
+            </el-row>
+
+            <!-- 分页控件 -->
+            <div class="pagination-container">
+              <el-pagination
+                @size-change="handleSizeChange"
+                @current-change="handleCurrentChange"
+                :current-page="stockQueryParams.pageNum"
+                :page-sizes="[12, 24, 36, 48]"
+                :page-size="stockQueryParams.pageSize"
+                layout="total, sizes, prev, pager, next, jumper"
+                :total="stockStatistics.total">
+              </el-pagination>
+            </div>
+          </template>
         </el-card>
       </el-col>
     </el-row>
@@ -168,7 +231,10 @@ export default {
       countThreshold: {
         low: 5,
         high: 20
-      }
+      },
+      storeLoading: false,
+      supplierLoading: false,
+      stockLoading: false
     };
   },
   created() {
@@ -178,17 +244,25 @@ export default {
   methods: {
     // 获取基础统计信息
     getInfo() {
+      this.storeLoading = true;
+      this.supplierLoading = true;
       indexStatistics().then(response => {
         console.log(response)
         this.statistics = response.data;
         // 不再包含库存数据
         this.statistics.stock = [];
+      }).finally(() => {
+        this.storeLoading = false;
+        this.supplierLoading = false;
       })
     },
     // 获取库存列表
     getStockList() {
+      this.stockLoading = true;
       stockStatistics(this.stockQueryParams).then(response => {
         this.stockStatistics = response.data;
+      }).finally(() => {
+        this.stockLoading = false;
       })
     },
     /** 搜索按钮操作 */
