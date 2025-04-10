@@ -383,7 +383,7 @@ export default {
 
   /* 店铺和供应商统计卡片样式 */
   .store-card-container, .supplier-card-container {
-    margin-bottom: 16px;
+    margin-bottom: 10px;
   }
 
   .stat-card {
@@ -399,7 +399,7 @@ export default {
   }
 
   .stat-card-content {
-    padding: 15px 15px 25px 15px;
+    padding: 10px 10px 10px 10px;
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -462,7 +462,7 @@ export default {
 
   .stock-card {
     transition: all 0.3s;
-    height: 320px;
+    height: 300px;
     display: flex;
     flex-direction: column;
 
