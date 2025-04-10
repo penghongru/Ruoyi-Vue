@@ -147,16 +147,58 @@
         where id = #{id}
     </update>
     <update id="updateStock">
-        update ym_storehouse_stock
-        set ym_storehouse_stock.count = (
-            (select sum(ym_storage_detail.count) from ym_storage_detail where ym_storage_detail.storage_id in (select distinct ym_storage.id from ym_storage where ym_storage.storehouse_id = #{storeHouseId}) and ym_storage_detail.product_id = #{productId})
-                -
-            (select sum(ym_outbound_detail.count) from ym_outbound_detail where ym_outbound_detail.outbound_id in (select distinct ym_outbound.id from ym_outbound where ym_outbound.storehouse_id = #{storeHouseId}) and ym_outbound_detail.product_id = #{productId})
-                -
-            (select sum(ym_returned_detail.count) from ym_returned_detail where ym_returned_detail.returned_id in (select distinct ym_returned.id from ym_returned where ym_returned.storehouse_id = #{storeHouseId}) and ym_returned_detail.product_id = #{productId})
-            )
-        where ym_storehouse_stock.storehouse_id = #{storeHouseId}
-          and ym_storehouse_stock.product_id = #{productId}
+        INSERT INTO ym_storehouse_stock(storehouse_id, product_id, store_sku, sku, product_no, jan, unit_price,
+                                        year, type_id, type_name, category_id, category_name, img, count,
+                                        create_by, create_time, update_by, update_time)
+        SELECT #{storeHouseId}                                                               as storehouse_id,
+               p.id                                                                          as product_id,
+               p.store_sku,
+               p.sku,
+               p.product_no,
+               p.jan,
+               p.unit_price,
+               p.year,
+               p.type_id,
+               p.type_name,
+               p.category_id,
+               p.category_name,
+               p.img,
+               COALESCE(s.total_in, 0) - COALESCE(o.total_out, 0) - COALESCE(r.total_ret, 0) as count,
+               'system'                                                                      as create_by,
+               NOW()                                                                         as create_time,
+               'system'                                                                      as update_by,
+               NOW()                                                                         as update_time
+        FROM ym_product p
+                 LEFT JOIN (SELECT sd.product_id, SUM(sd.count) AS total_in
+                            FROM ym_storage_detail sd
+                                     JOIN ym_storage s ON sd.storage_id = s.id
+                            WHERE s.storehouse_id = #{storeHouseId}
+                            GROUP BY sd.product_id) s ON p.id = s.product_id
+                 LEFT JOIN (SELECT od.product_id, SUM(od.count) AS total_out
+                            FROM ym_outbound_detail od
+                                     JOIN ym_outbound o ON od.outbound_id = o.id
+                            WHERE o.storehouse_id = #{storeHouseId}
+                            GROUP BY od.product_id) o ON p.id = o.product_id
+                 LEFT JOIN (SELECT rd.product_id, SUM(rd.count) AS total_ret
+                            FROM ym_returned_detail rd
+                                     JOIN ym_returned r ON rd.returned_id = r.id
+                            WHERE r.storehouse_id = #{storeHouseId}
+                            GROUP BY rd.product_id) r ON p.id = r.product_id
+        WHERE p.id = #{productId}
+        ON DUPLICATE KEY UPDATE store_sku     = VALUES(store_sku),
+                                sku           = VALUES(sku),
+                                product_no    = VALUES(product_no),
+                                jan           = VALUES(jan),
+                                unit_price    = VALUES(unit_price),
+                                year          = VALUES(year),
+                                type_id       = VALUES(type_id),
+                                type_name     = VALUES(type_name),
+                                category_id   = VALUES(category_id),
+                                category_name = VALUES(category_name),
+                                img           = VALUES(img),
+                                count         = VALUES(count),
+                                update_by     = VALUES(update_by),
+                                update_time   = VALUES(update_time)
     </update>
 
     <delete id="deleteStorehouseById" parameterType="Long">
@@ -192,4 +234,73 @@
             #{item.createTime}, #{item.updateBy}, #{item.updateTime})
         </foreach>
     </insert>
+
+    <!-- 批量更新库存 -->
+    <update id="batchUpdateStock">
+        INSERT INTO ym_storehouse_stock(
+        storehouse_id, product_id, store_sku, sku, product_no, jan, unit_price,
+        year, type_id, type_name, category_id, category_name, img, count,
+        create_by, create_time, update_by, update_time
+        )
+        SELECT
+        #{storeHouseId} as storehouse_id,
+        p.id as product_id,
+        p.store_sku,
+        p.sku,
+        p.product_no,
+        p.jan,
+        p.unit_price,
+        p.year,
+        p.type_id,
+        p.type_name,
+        p.category_id,
+        p.category_name,
+        p.img,
+        COALESCE(s.total_in, 0) - COALESCE(o.total_out, 0) - COALESCE(r.total_ret, 0) as count,
+        'system' as create_by,
+        NOW() as create_time,
+        'system' as update_by,
+        NOW() as update_time
+        FROM ym_product p
+        LEFT JOIN (
+        SELECT sd.product_id, SUM(sd.count) AS total_in
+        FROM ym_storage_detail sd
+        JOIN ym_storage s ON sd.storage_id = s.id
+        WHERE s.storehouse_id = #{storeHouseId}
+        GROUP BY sd.product_id
+        ) s ON p.id = s.product_id
+        LEFT JOIN (
+        SELECT od.product_id, SUM(od.count) AS total_out
+        FROM ym_outbound_detail od
+        JOIN ym_outbound o ON od.outbound_id = o.id
+        WHERE o.storehouse_id = #{storeHouseId}
+        GROUP BY od.product_id
+        ) o ON p.id = o.product_id
+        LEFT JOIN (
+        SELECT rd.product_id, SUM(rd.count) AS total_ret
+        FROM ym_returned_detail rd
+        JOIN ym_returned r ON rd.returned_id = r.id
+        WHERE r.storehouse_id = #{storeHouseId}
+        GROUP BY rd.product_id
+        ) r ON p.id = r.product_id
+        WHERE p.id IN
+        <foreach item="productId" collection="productIds" open="(" separator="," close=")">
+            #{productId}
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        store_sku = VALUES(store_sku),
+        sku = VALUES(sku),
+        product_no = VALUES(product_no),
+        jan = VALUES(jan),
+        unit_price = VALUES(unit_price),
+        year = VALUES(year),
+        type_id = VALUES(type_id),
+        type_name = VALUES(type_name),
+        category_id = VALUES(category_id),
+        category_name = VALUES(category_name),
+        img = VALUES(img),
+        count = VALUES(count),
+        update_by = VALUES(update_by),
+        update_time = VALUES(update_time)
+    </update>
 </mapper>

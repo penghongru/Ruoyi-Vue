@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 仓库Service业务层处理
@@ -25,11 +26,29 @@ public class StorehouseServiceImpl implements IStorehouseService {
     private StorehouseMapper storehouseMapper;
 
     @Override
+    @Transactional
     public void updateStock(Long storeHouseId, List<Long> productIds) {
-        StreamUtil.of(productIds)
-                .forEach(productId -> {
-                    storehouseMapper.updateStock(storeHouseId, productId);
-                });
+        if (productIds == null || productIds.isEmpty()) {
+            return;
+        }
+
+        // 去重，避免重复更新
+        List<Long> distinctProductIds = productIds.stream()
+                .distinct()
+                .collect(Collectors.toList());
+
+        // 分批处理，每批最多100个产品
+        int batchSize = 100;
+        for (int i = 0; i < distinctProductIds.size(); i += batchSize) {
+            List<Long> batch = distinctProductIds.subList(
+                    i, Math.min(i + batchSize, distinctProductIds.size())
+            );
+
+            // 使用批量更新方法
+            if (!batch.isEmpty()) {
+                storehouseMapper.batchUpdateStock(storeHouseId, batch);
+            }
+        }
     }
 
     /**

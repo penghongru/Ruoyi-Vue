@@ -87,4 +87,13 @@ public interface StorehouseMapper {
     int deleteStorehouseStockByStorehouseId(Long id);
 
     int updateStock(@Param("storeHouseId") Long storeHouseId, @Param("productId") Long productId);
+
+    /**
+     * 批量更新库存
+     *
+     * @param storeHouseId 仓库ID
+     * @param productIds   产品ID列表
+     * @return 结果
+     */
+    int batchUpdateStock(@Param("storeHouseId") Long storeHouseId, @Param("productIds") List<Long> productIds);
 }
