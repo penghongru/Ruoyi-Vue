@@ -20,13 +20,50 @@ public class BsAgent extends BaseEntity {
     @ApiModelProperty(value = "编号")
     private Long id;
 
-    @Excel(name = "用户编号")
-    @ApiModelProperty(value = "用户编号")
-    private Long userId;
-
     @Excel(name = "代理商编码")
     @ApiModelProperty(value = "代理商编码")
     private String code;
+
+    @Excel(name = "代理商名称")
+    @ApiModelProperty(value = "代理商名称")
+    private String name;
+
+    @ApiModelProperty(value = "用户编号")
+    private Long userId;
+
+    @Excel(name = "用户名称")
+    @ApiModelProperty(value = "用户名称")
+    private String userName;
+
+    @ApiModelProperty(value = "负责人编号")
+    private Long chargerId;
+
+    @Excel(name = "负责人名称")
+    @ApiModelProperty(value = "负责人名称")
+    private String chargerName;
+
+    @Excel(name = "客户数量")
+    @ApiModelProperty(value = "客户数量")
+    private Long customerCount;
+
+    @Excel(name = "压缩空气数量")
+    @ApiModelProperty(value = "压缩空气数量")
+    private Long airCompressCount;
+
+    @Excel(name = "干燥机数量")
+    @ApiModelProperty(value = "干燥机数量")
+    private Long dryCompressCount;
+
+    @Excel(name = "其他件数量")
+    @ApiModelProperty(value = "其他件数量")
+    private Long extCount;
+
+    @ApiModelProperty(value = "销售人员编号")
+    private Long salesId;
+
+    @Excel(name = "销售人员名称")
+    @ApiModelProperty(value = "销售人员名称")
+    private String salesName;
 
     @Excel(name = "联系电话")
     @ApiModelProperty(value = "联系电话")
@@ -40,23 +77,12 @@ public class BsAgent extends BaseEntity {
     @ApiModelProperty(value = "描述")
     private String description;
 
-    @Excel(name = "销售人员编号")
-    @ApiModelProperty(value = "销售人员编号")
-    private Long salesId;
-
-    @Excel(name = "销售人员名称")
-    @ApiModelProperty(value = "销售人员名称")
-    private String salesName;
-
-    @Excel(name = "运行数据省市区")
     @ApiModelProperty(value = "运行数据省市区")
     private String areaType;
 
-    @Excel(name = "压缩空气名称")
     @ApiModelProperty(value = "压缩空气名称")
     private String airCompressRatio;
 
-    @Excel(name = "坐标")
     @ApiModelProperty(value = "坐标")
     private String coordinate;
 
@@ -70,6 +96,20 @@ public class BsAgent extends BaseEntity {
     public Long getId() {
         return id;
     }
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public String getCode() {
+        return code;
+    }
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
     public void setUserId(Long userId) {
         this.userId = userId;
     }
@@ -77,12 +117,68 @@ public class BsAgent extends BaseEntity {
     public Long getUserId() {
         return userId;
     }
-    public void setCode(String code) {
-        this.code = code;
+    public void setUserName(String userName) {
+        this.userName = userName;
     }
 
-    public String getCode() {
-        return code;
+    public String getUserName() {
+        return userName;
+    }
+    public void setChargerId(Long chargerId) {
+        this.chargerId = chargerId;
+    }
+
+    public Long getChargerId() {
+        return chargerId;
+    }
+    public void setChargerName(String chargerName) {
+        this.chargerName = chargerName;
+    }
+
+    public String getChargerName() {
+        return chargerName;
+    }
+    public void setCustomerCount(Long customerCount) {
+        this.customerCount = customerCount;
+    }
+
+    public Long getCustomerCount() {
+        return customerCount;
+    }
+    public void setAirCompressCount(Long airCompressCount) {
+        this.airCompressCount = airCompressCount;
+    }
+
+    public Long getAirCompressCount() {
+        return airCompressCount;
+    }
+    public void setDryCompressCount(Long dryCompressCount) {
+        this.dryCompressCount = dryCompressCount;
+    }
+
+    public Long getDryCompressCount() {
+        return dryCompressCount;
+    }
+    public void setExtCount(Long extCount) {
+        this.extCount = extCount;
+    }
+
+    public Long getExtCount() {
+        return extCount;
+    }
+    public void setSalesId(Long salesId) {
+        this.salesId = salesId;
+    }
+
+    public Long getSalesId() {
+        return salesId;
+    }
+    public void setSalesName(String salesName) {
+        this.salesName = salesName;
+    }
+
+    public String getSalesName() {
+        return salesName;
     }
     public void setPhone(String phone) {
         this.phone = phone;
@@ -104,20 +200,6 @@ public class BsAgent extends BaseEntity {
 
     public String getDescription() {
         return description;
-    }
-    public void setSalesId(Long salesId) {
-        this.salesId = salesId;
-    }
-
-    public Long getSalesId() {
-        return salesId;
-    }
-    public void setSalesName(String salesName) {
-        this.salesName = salesName;
-    }
-
-    public String getSalesName() {
-        return salesName;
     }
     public void setAreaType(String areaType) {
         this.areaType = areaType;
@@ -152,13 +234,21 @@ public class BsAgent extends BaseEntity {
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
-            .append("userId", getUserId())
             .append("code", getCode())
+            .append("name", getName())
+            .append("userId", getUserId())
+            .append("userName", getUserName())
+            .append("chargerId", getChargerId())
+            .append("chargerName", getChargerName())
+            .append("customerCount", getCustomerCount())
+            .append("airCompressCount", getAirCompressCount())
+            .append("dryCompressCount", getDryCompressCount())
+            .append("extCount", getExtCount())
+            .append("salesId", getSalesId())
+            .append("salesName", getSalesName())
             .append("phone", getPhone())
             .append("address", getAddress())
             .append("description", getDescription())
-            .append("salesId", getSalesId())
-            .append("salesName", getSalesName())
             .append("areaType", getAreaType())
             .append("airCompressRatio", getAirCompressRatio())
             .append("coordinate", getCoordinate())

@@ -6,13 +6,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <resultMap type="BsAgent" id="BsAgentResult">
         <result property="id"    column="id"    />
-        <result property="userId"    column="user_id"    />
         <result property="code"    column="code"    />
+        <result property="name"    column="name"    />
+        <result property="userId"    column="user_id"    />
+        <result property="userName"    column="user_name"    />
+        <result property="chargerId"    column="charger_id"    />
+        <result property="chargerName"    column="charger_name"    />
+        <result property="customerCount"    column="customer_count"    />
+        <result property="airCompressCount"    column="air_compress_count"    />
+        <result property="dryCompressCount"    column="dry_compress_count"    />
+        <result property="extCount"    column="ext_count"    />
+        <result property="salesId"    column="sales_id"    />
+        <result property="salesName"    column="sales_name"    />
         <result property="phone"    column="phone"    />
         <result property="address"    column="address"    />
         <result property="description"    column="description"    />
-        <result property="salesId"    column="sales_id"    />
-        <result property="salesName"    column="sales_name"    />
         <result property="areaType"    column="area_type"    />
         <result property="airCompressRatio"    column="air_compress_ratio"    />
         <result property="coordinate"    column="coordinate"    />
@@ -24,22 +32,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsAgentVo">
-        select id, user_id, code, phone, address, description, sales_id, sales_name, area_type, air_compress_ratio, coordinate, del_flag, create_by, create_time, update_by, update_time from bs_agent
+        select id, code, name, user_id, user_name, charger_id, charger_name, customer_count, air_compress_count, dry_compress_count, ext_count, sales_id, sales_name, phone, address, description, area_type, air_compress_ratio, coordinate, del_flag, create_by, create_time, update_by, update_time from bs_agent
     </sql>
 
     <select id="selectBsAgentList" parameterType="BsAgent" resultMap="BsAgentResult">
         <include refid="selectBsAgentVo"/>
         <where>
-            <if test="userId != null "> and user_id = #{userId}</if>
             <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
-            <if test="phone != null  and phone != ''"> and phone like concat('%', #{phone}, '%')</if>
-            <if test="address != null  and address != ''"> and address = #{address}</if>
-            <if test="description != null  and description != ''"> and description = #{description}</if>
-            <if test="salesId != null "> and sales_id = #{salesId}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="userName != null  and userName != ''"> and user_name like concat('%', #{userName}, '%')</if>
+            <if test="chargerName != null  and chargerName != ''"> and charger_name like concat('%', #{chargerName}, '%')</if>
             <if test="salesName != null  and salesName != ''"> and sales_name like concat('%', #{salesName}, '%')</if>
-            <if test="areaType != null  and areaType != ''"> and area_type = #{areaType}</if>
-            <if test="airCompressRatio != null  and airCompressRatio != ''"> and air_compress_ratio = #{airCompressRatio}</if>
-            <if test="coordinate != null  and coordinate != ''"> and coordinate = #{coordinate}</if>
         </where>
         order by create_time desc
     </select>
@@ -52,13 +55,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertBsAgent" parameterType="BsAgent" useGeneratedKeys="true" keyProperty="id">
         insert into bs_agent
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="userId != null">user_id,</if>
             <if test="code != null">code,</if>
+            <if test="name != null">name,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="userName != null">user_name,</if>
+            <if test="chargerId != null">charger_id,</if>
+            <if test="chargerName != null">charger_name,</if>
+            <if test="customerCount != null">customer_count,</if>
+            <if test="airCompressCount != null">air_compress_count,</if>
+            <if test="dryCompressCount != null">dry_compress_count,</if>
+            <if test="extCount != null">ext_count,</if>
+            <if test="salesId != null">sales_id,</if>
+            <if test="salesName != null">sales_name,</if>
             <if test="phone != null">phone,</if>
             <if test="address != null">address,</if>
             <if test="description != null">description,</if>
-            <if test="salesId != null">sales_id,</if>
-            <if test="salesName != null">sales_name,</if>
             <if test="areaType != null">area_type,</if>
             <if test="airCompressRatio != null">air_compress_ratio,</if>
             <if test="coordinate != null">coordinate,</if>
@@ -69,13 +80,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateTime != null">update_time,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="userId != null">#{userId},</if>
             <if test="code != null">#{code},</if>
+            <if test="name != null">#{name},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="userName != null">#{userName},</if>
+            <if test="chargerId != null">#{chargerId},</if>
+            <if test="chargerName != null">#{chargerName},</if>
+            <if test="customerCount != null">#{customerCount},</if>
+            <if test="airCompressCount != null">#{airCompressCount},</if>
+            <if test="dryCompressCount != null">#{dryCompressCount},</if>
+            <if test="extCount != null">#{extCount},</if>
+            <if test="salesId != null">#{salesId},</if>
+            <if test="salesName != null">#{salesName},</if>
             <if test="phone != null">#{phone},</if>
             <if test="address != null">#{address},</if>
             <if test="description != null">#{description},</if>
-            <if test="salesId != null">#{salesId},</if>
-            <if test="salesName != null">#{salesName},</if>
             <if test="areaType != null">#{areaType},</if>
             <if test="airCompressRatio != null">#{airCompressRatio},</if>
             <if test="coordinate != null">#{coordinate},</if>
@@ -90,13 +109,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updateBsAgent" parameterType="BsAgent">
         update bs_agent
         <trim prefix="SET" suffixOverrides=",">
-            <if test="userId != null">user_id = #{userId},</if>
             <if test="code != null">code = #{code},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="userName != null">user_name = #{userName},</if>
+            <if test="chargerId != null">charger_id = #{chargerId},</if>
+            <if test="chargerName != null">charger_name = #{chargerName},</if>
+            <if test="customerCount != null">customer_count = #{customerCount},</if>
+            <if test="airCompressCount != null">air_compress_count = #{airCompressCount},</if>
+            <if test="dryCompressCount != null">dry_compress_count = #{dryCompressCount},</if>
+            <if test="extCount != null">ext_count = #{extCount},</if>
+            <if test="salesId != null">sales_id = #{salesId},</if>
+            <if test="salesName != null">sales_name = #{salesName},</if>
             <if test="phone != null">phone = #{phone},</if>
             <if test="address != null">address = #{address},</if>
             <if test="description != null">description = #{description},</if>
-            <if test="salesId != null">sales_id = #{salesId},</if>
-            <if test="salesName != null">sales_name = #{salesName},</if>
             <if test="areaType != null">area_type = #{areaType},</if>
             <if test="airCompressRatio != null">air_compress_ratio = #{airCompressRatio},</if>
             <if test="coordinate != null">coordinate = #{coordinate},</if>
