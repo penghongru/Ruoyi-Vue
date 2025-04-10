@@ -49,14 +49,14 @@ export default {
     },
     onMouseDown(event) {
       this.isDragging = true;
-      this.offsetX = event.clientX - this.obj.left;
-      this.offsetY = event.clientY - this.obj.top;
+      this.offsetX = event.clientX * 2 - this.obj.left;
+      this.offsetY = event.clientY * 2 - this.obj.top;
       this.$emit('setActive', this.idx)
     },
     onMouseMove(event) {
       if (this.isDragging) {
-        this.obj.left = event.clientX - this.offsetX;
-        this.obj.top = event.clientY - this.offsetY;
+        this.obj.left = event.clientX * 2 - this.offsetX;
+        this.obj.top = event.clientY * 2 - this.offsetY;
       }
     },
     onMouseUp() {

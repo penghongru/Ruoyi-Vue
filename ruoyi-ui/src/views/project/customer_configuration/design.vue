@@ -32,9 +32,9 @@
         </el-row>
       </div>
     </div>
-    <div class="body xh-ya" :style="'padding: 20px 0; background: #e8edf0; border-radius: 5px;'">
+    <div class="body xh-ya" id="pc-container" :style="'padding: 20px 0; background: #e8edf0; border-radius: 5px;'">
       <!-- :style="'background-image: url(\'' + this.backgroundImg + '\'); background-repeat: no-repeat;'" -->
-      <Material :obj="item" :idx="idx" v-for="(item, idx) in metadata.list" :key="idx" @setActive="setActive" :class="active === idx ? 'b-all' : 'material-item'" />
+      <Preview :title="title" :background-img="backgroundImg" :metadata="metadata" :active="active" @setActive="setActive" />
     </div>
     <div class="right">
       <div class="title b-b">
@@ -52,19 +52,20 @@
 </template>
 <script>
 import { getCustomer_configuration, updateCustomer_configuration } from "@/api/project/customer_configuration";
-import Material from './components/material.vue'
+import Preview from './components/preview.vue'
 import Setting from './components/setting.vue'
 
 export default {
   name: 'Design',
   components: {
-    Material,
+    Preview,
     Setting
   },
   data() {
     return {
       id: null,
       active: null,
+      title: '',
       backgroundImg: '',
       metadata: {
         list: []
@@ -156,6 +157,7 @@ export default {
     getCustomer_configuration (id) {
       getCustomer_configuration(id).then(response => {
         try {
+          this.title = response.data.name
           this.backgroundImg = process.env.VUE_APP_BASE_API + response.data.backgroundImg
           if (response.data.metadata) {
             this.metadata = JSON.parse(response.data.metadata)

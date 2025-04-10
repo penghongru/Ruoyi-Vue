@@ -1185,3 +1185,9 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   background-image: linear-gradient(309.65deg, #76b8e7 0%, rgba(208, 229, 244, 0.8) 100%) !important;
   border-radius: 12px;
 }
+
+.kk-simulator-top { position: absolute; top: 0; left: 0; width: 100%; text-align: center; border-bottom: 1px solid #e3e8ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 28px; }
+.kk-simulator-body { position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding-top: 40px; }
+.kk-simulator-popup { position: absolute; top: 100px; left: 10%; width: 80%; height: 150px; line-height: 100px;  text-align: center; border: 1px solid #e3e8ee; }
+.kk-simulator-popup-title { border-bottom: 1px solid #e3e8ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 32px; }
+.kk-simulator-body-item { border: 1px dashed #ebecec; min-height: 50px; width: 95%; margin-left: 2.5%; margin-top: 10px; display: inline-block; }
