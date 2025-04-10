@@ -39,6 +39,18 @@ public class BsDeviceController extends BaseController {
     @Resource
     private IBsProductService productService;
 
+    @ApiOperation("取消设备授权")
+    @PostMapping("/cancel/authorization/{userId}/{deviceId}")
+    public AjaxResult cancelAuthorization(@PathVariable("userId") Long userId, @PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceService.cancelAuthorization(userId, deviceId));
+    }
+
+    @ApiOperation("设备授权")
+    @PostMapping("/grant/authorization/{userId}/{deviceId}")
+    public AjaxResult toGrantAuthorization(@PathVariable("userId") Long userId, @PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceService.toGrantAuthorization(userId, deviceId));
+    }
+
     @ApiOperation("检查设备编码是否存在")
     @GetMapping("/code/check/{code}")
     public AjaxResult checkCodeExist(@PathVariable("code") String code) {

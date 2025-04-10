@@ -275,6 +275,7 @@ create table bs_device
     read_date           datetime comment '读取日期',
     active_date         datetime comment '激活日期',
     sales_date          datetime comment '销售日期',
+    authorize_user      varchar(512) comment '授权用户',
     status              varchar(64) comment '状态',
     is_test             char(1)     default '0' comment '是否测试',
     is_alarm            char(1)     default '0' comment '是否报警',

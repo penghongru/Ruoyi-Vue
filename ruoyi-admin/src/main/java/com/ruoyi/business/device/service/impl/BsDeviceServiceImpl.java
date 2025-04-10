@@ -8,12 +8,16 @@ import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.handler.NettyServerHandler;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 设备管理Service业务层处理
@@ -133,6 +137,34 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Override
     public int releaseGateway(BsDevice device) {
         return bsDeviceMapper.releaseGateway(device.getId());
+    }
+
+    @Override
+    public String toGrantAuthorization(Long userId, Long deviceId) {
+        BsDevice device = selectBsDeviceById(deviceId);
+        String authorizeUser = device.getAuthorizeUser();
+        if (StringUtils.isEmpty(authorizeUser)) {
+            authorizeUser = "";
+        }
+        Set<String> autorUserIds = Stream.of(authorizeUser.split(",")).collect(Collectors.toSet());
+        autorUserIds.add(String.valueOf(userId));
+        device.setAuthorizeUser(String.join(",", autorUserIds));
+        bsDeviceMapper.updateBsDevice(device);
+        return "success";
+    }
+
+    @Override
+    public String cancelAuthorization(Long userId, Long deviceId) {
+        BsDevice device = selectBsDeviceById(deviceId);
+        String authorizeUser = device.getAuthorizeUser();
+        if (StringUtils.isEmpty(authorizeUser)) {
+            authorizeUser = "";
+        }
+        Set<String> autorUserIds = Stream.of(authorizeUser.split(",")).collect(Collectors.toSet());
+        autorUserIds.remove(String.valueOf(userId));
+        device.setAuthorizeUser(String.join(",", autorUserIds));
+        bsDeviceMapper.updateBsDevice(device);
+        return "success";
     }
 
 }
