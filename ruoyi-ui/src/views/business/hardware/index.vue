@@ -473,7 +473,10 @@ export default {
   },
   methods: {
     refBbsHardwarePropertyList () {
-      // this.bsHardwarePropertyList = [];
+      var bsHardwarePropertyObj = {}
+      for (var idx in this.bsHardwarePropertyList) {
+        bsHardwarePropertyObj[this.bsHardwarePropertyList[idx].code] = this.bsHardwarePropertyList[idx]
+      }
       getProduct(this.form.productId).then((response) => {
         var bsHardwarePropertyList = []
         console.log(response.data.properties)
@@ -482,13 +485,23 @@ export default {
           obj.code = response.data.properties[idx].code;
           obj.name = response.data.properties[idx].name;
           obj.unit = response.data.properties[idx].unit;
-          obj.instructNum = "";
-          obj.readLocation = "";
-          obj.readLength = "";
-          obj.expandFactor = "";
-          obj.isLittleEnd = 0;
-          obj.type = response.data.properties[idx].type;
-          obj.serialNumber = "";
+          if (bsHardwarePropertyObj[obj.code]) {
+            obj.instructNum = bsHardwarePropertyObj[obj.code].instructNum;
+            obj.readLocation = bsHardwarePropertyObj[obj.code].readLocation;
+            obj.readLength = bsHardwarePropertyObj[obj.code].readLength
+            obj.expandFactor = bsHardwarePropertyObj[obj.code].expandFactor
+            obj.isLittleEnd = bsHardwarePropertyObj[obj.code].isLittleEnd
+            obj.type = bsHardwarePropertyObj[obj.code].type;
+            obj.serialNumber = bsHardwarePropertyObj[obj.code].serialNumber;
+          } else {
+            obj.instructNum = "";
+            obj.readLocation = "";
+            obj.readLength = "";
+            obj.expandFactor = "";
+            obj.isLittleEnd = 0;
+            obj.type = response.data.properties[idx].type;
+            obj.serialNumber = "";
+          }
           bsHardwarePropertyList.push(obj);
         }
         this.$set(this, 'bsHardwarePropertyList', bsHardwarePropertyList)
@@ -575,9 +588,9 @@ export default {
       this.reset();
       const id = row.id || this.ids
       getHardware(id).then(response => {
+        this.open = true;
         this.form = response.data;
         this.bsHardwarePropertyList = response.data.bsHardwarePropertyList;
-        this.open = true;
         this.title = "修改硬件管理";
       });
     },

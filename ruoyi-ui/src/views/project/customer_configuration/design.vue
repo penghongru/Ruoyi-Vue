@@ -22,7 +22,7 @@
           <el-col :span="8" v-for="(monitor, idx) in monitorList" :key="'monitor-' + idx">
             <div class="t-c p-10" @click="addMaterial('monitor', monitor)">
               <div class="b-all p-10 def-br pointer">
-                <img :src="monitor.img" class="w100" />
+                <img :src="monitor.img" class="w100" draggable="false" />
                 <div class="f12">
                   {{ monitor.name }}
                 </div>
@@ -32,11 +32,9 @@
         </el-row>
       </div>
     </div>
-    <div class="body" :style="'background-image: url(\'' + this.backgroundImg + '\'); background-repeat: no-repeat;'">
-      <div v-for="(item, idx) in metadata.list" :key="idx" :style="getItemStyle(item)">
-        <img :src="item.img" class="w100" />
-      </div>
-
+    <div class="body xh-ya" :style="'padding: 20px 0; background: #e8edf0; border-radius: 5px;'">
+      <!-- :style="'background-image: url(\'' + this.backgroundImg + '\'); background-repeat: no-repeat;'" -->
+      <Material :obj="item" :idx="idx" v-for="(item, idx) in metadata.list" :key="idx" @setActive="setActive" :class="active === idx ? 'b-all' : 'material-item'" />
     </div>
     <div class="right">
       <div class="title b-b">
@@ -46,20 +44,27 @@
         </label>
       </div>
 
-      <div class="m-t">
-
+      <div class="title" v-if="metadata.list && metadata.list[active]">
+        <Setting :obj="metadata.list[active]" :idx="active" @copy="copyMaterial" @remove="removeMaterial" />
       </div>
     </div>
   </div>
 </template>
 <script>
 import { getCustomer_configuration, updateCustomer_configuration } from "@/api/project/customer_configuration";
+import Material from './components/material.vue'
+import Setting from './components/setting.vue'
 
 export default {
   name: 'Design',
+  components: {
+    Material,
+    Setting
+  },
   data() {
     return {
       id: null,
+      active: null,
       backgroundImg: '',
       metadata: {
         list: []
@@ -84,9 +89,26 @@ export default {
     }
   },
   methods: {
+    setActive (idx) {
+      this.active = idx
+    },
+    startDrag(event) {
+      this.dragging = true;
+      this.startX = event.clientX - this.x;
+      this.startY = event.clientY - this.y;
+    },
+    stopDrag() {
+      this.dragging = false;
+    },
+    drag(event) {
+      if (this.dragging) {
+        this.x = event.clientX - this.startX;
+        this.y = event.clientY - this.startY;
+      }
+    },
     getItemStyle (item) {
       var style = {}
-      style.position = 'absolute'
+      // style.position = 'absolute'
       style.top = item.top + 'px'
       style.left = item.left + 'px'
       style.width = item.width + 'px'
@@ -94,6 +116,17 @@ export default {
       style.transform = 'rotate(' + item.rotate + 'deg)'
       style.zIndex = item.zIndex
       return style
+    },
+    copyMaterial (obj) {
+      var item = JSON.parse(JSON.stringify(obj))
+      item.top = item.top + 10
+      item.left = item.left + 10
+      this.metadata.list.push(item)
+      this.active = this.metadata.list.length - 1
+    },
+    removeMaterial (idx) {
+      console.log(idx)
+      this.metadata.list.splice(idx, 1)
     },
     addMaterial (type, material) {
       if (!this.metadata.list) {
