@@ -1,7 +1,6 @@
 package com.ruoyi.business.device.domain.wrapper;
 
 import com.ruoyi.business.device.domain.BsDevice;
-import com.ruoyi.common.annotation.Excel;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 
