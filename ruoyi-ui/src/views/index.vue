@@ -37,19 +37,37 @@
             <span style="font-weight: bold;font-size: 28px">库存统计</span>
             <el-button type="primary" style="margin-left: 20px" @click="handleExport">库存导出</el-button>
           </div>
-          <el-table :data="statistics.stock">
-            <el-table-column label="图片" align="center" prop="img" width="100">
-              <template slot-scope="scope">
-                <image-preview :src="scope.row.img" :width="50" :height="50"/>
-              </template>
-            </el-table-column>
-            <el-table-column label="产品编号" align="center" prop="productNo"/>
-            <el-table-column label="库存数量" align="center" prop="stock">
-              <template slot-scope="scope">
-                <span>{{ scope.row.stock || 0 }}</span>
-              </template>
-            </el-table-column>
-          </el-table>
+          <el-row :gutter="12">
+            <el-col :xs="12" :sm="8" :md="6" :lg="4" v-for="stock in displayedStock" :key="stock.productNo"
+                    class="stock-card-container">
+              <el-card shadow="hover" class="stock-card">
+                <div class="stock-img-container">
+                  <image-preview :src="stock.img" :width="160" :height="200" class="stock-img"/>
+                  <div v-if="stock.stock <= stockThreshold.low" class="stock-label low-stock">库存偏低</div>
+                  <div v-else-if="stock.stock >= stockThreshold.high" class="stock-label high-stock">库存充足</div>
+                </div>
+                <div class="stock-info">
+                  <div class="product-no">{{ stock.productNo }}</div>
+                  <div class="product-details" v-if="stock.categoryName">
+                    <span class="product-category">{{ stock.categoryName }}</span>
+                  </div>
+                  <div class="stock-bottom">
+                    <span class="price" v-if="stock.unitPrice">¥{{ stock.unitPrice }}</span>
+                    <el-tag :type="getStockTagType(stock.stock)" class="stock-tag">库存: {{ stock.stock || 0 }}</el-tag>
+                  </div>
+                </div>
+              </el-card>
+            </el-col>
+          </el-row>
+          <div class="pagination-container" v-if="statistics.stock.length > 12">
+            <el-pagination
+              @current-change="handleCurrentChange"
+              :current-page.sync="currentPage"
+              :page-size="pageSize"
+              layout="prev, pager, next, jumper"
+              :total="statistics.stock.length">
+            </el-pagination>
+          </div>
         </el-card>
       </el-col>
     </el-row>
@@ -100,9 +118,21 @@ export default {
             "stock": 0
           }
         ]
+      },
+      currentPage: 1,
+      pageSize: 12,
+      stockThreshold: {
+        low: 10,
+        high: 100
       }
-
     };
+  },
+  computed: {
+    displayedStock() {
+      const start = (this.currentPage - 1) * this.pageSize;
+      const end = start + this.pageSize;
+      return this.statistics.stock.slice(start, end);
+    }
   },
   created() {
     this.getInfo();
@@ -119,6 +149,17 @@ export default {
       this.download('index/stock/statistics/export', {
         ...this.queryParams
       }, `stock_${new Date().getTime()}.xlsx`)
+    },
+    handleCurrentChange(val) {
+      this.currentPage = val;
+    },
+    getStockTagType(stock) {
+      if (stock <= this.stockThreshold.low) {
+        return 'danger';
+      } else if (stock >= this.stockThreshold.high) {
+        return 'success';
+      }
+      return 'warning';
     }
   }
 };
@@ -186,6 +227,97 @@ export default {
       margin-inline-end: 0;
       padding-inline-start: 40px;
     }
+  }
+
+  .stock-card-container {
+    margin-bottom: 20px;
+  }
+
+  .stock-card {
+    transition: all 0.3s;
+    height: 320px;
+    display: flex;
+    flex-direction: column;
+
+    &:hover {
+      transform: translateY(-5px);
+    }
+  }
+
+  .stock-img-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+
+  .stock-img {
+    border-radius: 4px;
+    object-fit: contain;
+  }
+
+  .stock-label {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 2px 8px;
+    color: white;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+
+  .low-stock {
+    background-color: #F56C6C;
+  }
+
+  .high-stock {
+    background-color: #67C23A;
+  }
+
+  .stock-info {
+    padding: 0 10px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .product-no {
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .product-category {
+    font-size: 12px;
+    color: #909399;
+  }
+
+  .product-details {
+    margin-bottom: 5px;
+  }
+
+  .stock-bottom {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .price {
+    color: #F56C6C;
+    font-weight: bold;
+  }
+
+  .stock-tag {
+    margin-left: auto;
+  }
+
+  .pagination-container {
+    text-align: center;
+    margin-top: 20px;
   }
 }
 </style>
