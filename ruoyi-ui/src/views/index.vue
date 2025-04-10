@@ -37,8 +37,21 @@
             <span style="font-weight: bold;font-size: 28px">库存统计</span>
             <el-button type="primary" style="margin-left: 20px" @click="handleExport">库存导出</el-button>
           </div>
+
+          <!-- 搜索区域 -->
+          <el-form :model="stockQueryParams" inline class="stock-search-form">
+            <el-form-item label="产品编号">
+              <el-input v-model="stockQueryParams.productNo" placeholder="请输入产品编号" clearable
+                        @keyup.enter.native="handleStockQuery"/>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" icon="el-icon-search" @click="handleStockQuery">搜索</el-button>
+              <el-button icon="el-icon-refresh" @click="resetStockQuery">重置</el-button>
+            </el-form-item>
+          </el-form>
+
           <el-row :gutter="12">
-            <el-col :xs="12" :sm="8" :md="6" :lg="4" v-for="stock in displayedStock" :key="stock.productNo"
+            <el-col :xs="12" :sm="8" :md="6" :lg="4" v-for="stock in stockStatistics.rows" :key="stock.productNo"
                     class="stock-card-container">
               <el-card shadow="hover" class="stock-card">
                 <div class="stock-img-container">
@@ -59,13 +72,17 @@
               </el-card>
             </el-col>
           </el-row>
-          <div class="pagination-container" v-if="statistics.stock.length > 12">
+
+          <!-- 分页控件 -->
+          <div class="pagination-container">
             <el-pagination
+              @size-change="handleSizeChange"
               @current-change="handleCurrentChange"
-              :current-page.sync="currentPage"
-              :page-size="pageSize"
-              layout="prev, pager, next, jumper"
-              :total="statistics.stock.length">
+              :current-page="stockQueryParams.pageNum"
+              :page-sizes="[12, 24, 36, 48]"
+              :page-size="stockQueryParams.pageSize"
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="stockStatistics.total">
             </el-pagination>
           </div>
         </el-card>
@@ -75,12 +92,13 @@
 </template>
 
 <script>
-import {indexStatistics} from "@/api/business";
+import {indexStatistics, stockStatistics} from "@/api/business";
 
 export default {
   name: "Index",
   data() {
     return {
+      // 其他统计数据
       statistics: {
         "store": [
           {
@@ -96,63 +114,79 @@ export default {
             "storageCount": 0
           }
         ],
-        "stock": [
-          {
-            "createBy": "0",
-            "createTime": "0",
-            "updateBy": "0",
-            "updateTime": "0",
-            "remark": "",
-            "id": 0,
-            "storeSku": "0",
-            "sku": "0",
-            "productNo": "0",
-            "jan": "0",
-            "unitPrice": 0,
-            "year": "0",
-            "typeId": 0,
-            "typeName": "0",
-            "categoryId": 0,
-            "categoryName": "0",
-            "img": "",
-            "stock": 0
-          }
-        ]
+        "stock": []
       },
-      currentPage: 1,
-      pageSize: 12,
+      // 库存统计数据
+      stockStatistics: {
+        total: 0,
+        rows: [],
+        pageNum: 1,
+        pageSize: 12
+      },
+      // 库存查询参数
+      stockQueryParams: {
+        productNo: "",
+        pageNum: 1,
+        pageSize: 12
+      },
+      // 库存阈值设置
       stockThreshold: {
         low: 10,
         high: 100
       }
     };
   },
-  computed: {
-    displayedStock() {
-      const start = (this.currentPage - 1) * this.pageSize;
-      const end = start + this.pageSize;
-      return this.statistics.stock.slice(start, end);
-    }
-  },
   created() {
     this.getInfo();
+    this.getStockList();
   },
   methods: {
+    // 获取基础统计信息
     getInfo() {
       indexStatistics().then(response => {
         console.log(response)
         this.statistics = response.data;
+        // 不再包含库存数据
+        this.statistics.stock = [];
       })
+    },
+    // 获取库存列表
+    getStockList() {
+      stockStatistics(this.stockQueryParams).then(response => {
+        this.stockStatistics = response.data;
+      })
+    },
+    /** 搜索按钮操作 */
+    handleStockQuery() {
+      this.stockQueryParams.pageNum = 1;
+      this.getStockList();
+    },
+    /** 重置按钮操作 */
+    resetStockQuery() {
+      this.stockQueryParams = {
+        productNo: "",
+        pageNum: 1,
+        pageSize: 12
+      };
+      this.getStockList();
     },
     /** 导出按钮操作 */
     handleExport() {
       this.download('index/stock/statistics/export', {
-        ...this.queryParams
+        ...this.stockQueryParams
       }, `stock_${new Date().getTime()}.xlsx`)
     },
-    handleCurrentChange(val) {
-      this.currentPage = val;
+    /** 每页数量改变 */
+    handleSizeChange(val) {
+      this.stockQueryParams.pageSize = val;
+      this.getStockList();
     },
+    /** 页码改变 */
+    handleCurrentChange(val) {
+      this.stockQueryParams.pageNum = val;
+      this.getStockList();
+    },
+    /** 获取库存标签类型 */
     getStockTagType(stock) {
       if (stock <= this.stockThreshold.low) {
         return 'danger';
@@ -313,6 +347,10 @@ export default {
 
   .stock-tag {
     margin-left: auto;
+  }
+
+  .stock-search-form {
+    margin-bottom: 15px;
   }
 
   .pagination-container {

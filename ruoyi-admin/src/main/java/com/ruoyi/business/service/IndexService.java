@@ -55,6 +55,28 @@ public class IndexService {
         return productMapper.sumProductStock();
     }
 
+    /**
+     * 分页查询库存
+     *
+     * @param query 查询条件
+     * @return 查询结果
+     */
+    public StockResult pageProductStock(StockQuery query) {
+        // 使用PageHelper进行分页
+        com.github.pagehelper.Page<StockSum> page = com.github.pagehelper.PageHelper.startPage(query.getPageNum(), query.getPageSize());
+
+        // 执行查询
+        List<StockSum> list = productMapper.pageProductStock(query);
+
+        // 组装结果
+        StockResult result = new StockResult();
+        result.setPageNum(query.getPageNum());
+        result.setPageSize(query.getPageSize());
+        result.setTotal(page.getTotal());
+        result.setRows(list);
+        return result;
+    }
+
     public List<ProductBusinessStatistic> businessStatistics(ProductBusinessQuery query) {
         List<ProductBusinessStatistic> list = productMapper.statisticBusiness(query);
         if (StringUtils.isBlank(query.getSort())) {

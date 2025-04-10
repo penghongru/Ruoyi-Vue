@@ -8,6 +8,15 @@ export function indexStatistics() {
   })
 }
 
+// 分页查询库存统计
+export function stockStatistics(query) {
+  return request({
+    url: '/index/stock/statistics',
+    method: 'post',
+    data: query
+  })
+}
+
 // 查询配货列表
 export function businessStatistics(query) {
   return request({

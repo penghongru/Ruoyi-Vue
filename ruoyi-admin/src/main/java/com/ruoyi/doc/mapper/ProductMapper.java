@@ -2,6 +2,7 @@ package com.ruoyi.doc.mapper;
 
 import com.ruoyi.business.domain.ProductBusinessQuery;
 import com.ruoyi.business.domain.ProductBusinessStatistic;
+import com.ruoyi.business.domain.StockQuery;
 import com.ruoyi.business.domain.StockSum;
 import com.ruoyi.doc.domain.Product;
 import com.ruoyi.doc.domain.ProductQuery;
@@ -64,6 +65,22 @@ public interface ProductMapper {
     int deleteProductByIds(Long[] ids);
 
     List<StockSum> sumProductStock();
+
+    /**
+     * 分页查询库存
+     *
+     * @param query 查询条件
+     * @return 库存列表
+     */
+    List<StockSum> pageProductStock(StockQuery query);
+
+    /**
+     * 查询库存总数
+     *
+     * @param query 查询条件
+     * @return 总数
+     */
+    Long countProductStock(StockQuery query);
 
     List<ProductBusinessStatistic> statisticBusiness(ProductBusinessQuery query);
 }

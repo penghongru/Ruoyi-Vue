@@ -27,6 +27,15 @@ public class IndexController {
         return AjaxResult.success(indexService.statistics());
     }
 
+    /**
+     * 分页查询库存
+     */
+    @ApiOperation("分页查询库存")
+    @PostMapping("/stock/statistics")
+    public AjaxResult getStockStatistics(@RequestBody StockQuery query) {
+        return AjaxResult.success(indexService.pageProductStock(query));
+    }
+
     @ApiOperation("导出库存统计列表")
     @PostMapping("/stock/statistics/export")
     public void exportStockInfo(HttpServletResponse response) {
