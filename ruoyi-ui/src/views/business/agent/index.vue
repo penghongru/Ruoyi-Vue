@@ -295,7 +295,6 @@ import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import UserForm from "@/views/system/user/user-form.vue";
 import {changeUserStatus, delUser, listUser} from "@/api/system/user";
 import {getDept, addDept} from "@/api/system/dept";
-import request from '@/utils/request';
 
 export default {
   name: "Agent",
@@ -361,14 +360,26 @@ export default {
       this.$modal.confirm('是否确认删除用户编号为"' + userIds + '"的数据项？').then(function() {
         return delUser(userIds);
       }).then(() => {
-        this.getList();
+        listUser({
+          deptId: row.deptId
+        }).then(res => {
+          this.employeeDialog.userList = res.rows;
+          this.total = res.total;
+          this.employeeDialog.open = true;
+        })
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
 
     },
     handleEmployeeUpdate(row){
       this.$refs.userForm.handleUpdate(row.userId,res => {
-        this.getList();
+        listUser({
+          deptId: row.deptId
+        }).then(res => {
+          this.employeeDialog.userList = res.rows;
+          this.total = res.total;
+          this.employeeDialog.open = true;
+        })
       })
     },
     createEmployee(form) {
@@ -377,7 +388,7 @@ export default {
         this.$modal.msgError("请先保存代理商信息，再添加员工");
         return;
       }
-      
+
       // 查询部门信息
       this.getDeptInfo(form.deptId).then(dept => {
         if (dept) {
@@ -421,14 +432,14 @@ export default {
         this.$modal.msgError("请先保存代理商信息，再创建系统用户");
         return;
       }
-      
+
       // 查询部门信息
       this.getDeptInfo(form.deptId).then(dept => {
         if (dept) {
           // 确保部门信息完整
           form.deptId = dept.deptId;
           form.deptName = dept.deptName;
-          
+
           // 调用用户表单
           this.$refs.userForm.handleAdd(defForm => {
             defForm.deptId = dept.deptId;
@@ -554,7 +565,7 @@ export default {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
-              
+
               // 如果部门ID不存在，创建对应的部门
               if (!this.form.deptId) {
                 this.createDeptForAgent(this.form);
@@ -565,7 +576,7 @@ export default {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
-              
+
               // 创建对应的部门
               if (response.data && response.data.id) {
                 this.form.id = response.data.id;
@@ -601,7 +612,7 @@ export default {
           resolve(null);
           return;
         }
-        
+
         // 使用部门API获取部门详情
         getDept(deptId).then(res => {
           if (res.data) {
@@ -628,7 +639,7 @@ export default {
         email: '', // 邮箱
         status: "0" // 状态：0正常 1停用
       };
-      
+
       // 使用部门API创建部门
       addDept(dept).then(res => {
         if (res.code === 200) {
@@ -638,7 +649,7 @@ export default {
             deptId: res.data.deptId,
             deptName: res.data.deptName
           };
-          
+
           updateAgent(updateData).then(() => {
             // 刷新代理商数据
             this.getList();
