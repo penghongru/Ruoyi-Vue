@@ -1,7 +1,7 @@
 <template>
   <div class="l-h-22 f12">
     <div>
-      <label v-if="obj.type === 'monitor'">
+      <label v-if="obj.type === 'material'">
           素材
       </label>
       <div>

@@ -6,7 +6,7 @@
     @mouseup="onMouseUp"
     :style="getItemStyle()"
   >
-    <img :src="obj.img" class="w100" draggable="false" />
+    <img :src="baseUrl + obj.img" class="w100" draggable="false" />
   </div>
 </template>
 
@@ -29,6 +29,7 @@ export default {
       offsetY: 0,
       left: 0,
       top: 0,
+      baseUrl: process.env.VUE_APP_BASE_API,
     };
   },
   methods: {
