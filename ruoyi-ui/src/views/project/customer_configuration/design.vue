@@ -32,7 +32,7 @@
         </el-row>
       </div>
     </div>
-    <div class="body xh-ya" id="pc-container" :style="'padding: 20px 0; background: #e8edf0; border-radius: 5px;'">
+    <div class="body xh-ya" id="pc-container" :style="'padding: 20px 0; background: #e8edf0;'">
       <!-- :style="'background-image: url(\'' + this.backgroundImg + '\'); background-repeat: no-repeat;'" -->
       <Preview :title="title" :background-img="backgroundImg" :metadata="metadata" :active="active" @setActive="setActive" />
     </div>
