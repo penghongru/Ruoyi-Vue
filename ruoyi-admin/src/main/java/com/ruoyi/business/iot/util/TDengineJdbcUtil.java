@@ -44,17 +44,8 @@ public class TDengineJdbcUtil {
 
         try {
             // 1. 获取原始JDBC连接，并尝试关闭过滤功能
+            log.info("使用原始JDBC连接TDengine: {}", tdengineDataSource);
             conn = tdengineDataSource.getConnection();
-
-            // 2. 尝试绕过Druid过滤器，直接获取原始连接
-            try {
-                if (conn.isWrapperFor(Connection.class)) {
-                    conn = conn.unwrap(Connection.class);
-                    log.debug("成功获取原始数据库连接，绕过Druid过滤器");
-                }
-            } catch (Exception e) {
-                log.warn("尝试获取原始连接失败，继续使用代理连接: {}", e.getMessage());
-            }
 
             // 3. 创建Statement对象（不是PreparedStatement）
             stmt = conn.createStatement();

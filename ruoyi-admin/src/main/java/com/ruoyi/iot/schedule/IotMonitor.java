@@ -70,9 +70,9 @@ public class IotMonitor {
     /**
      * 执行终端数据查询, 通过定时任务框架 quartz 调用
      */
-    @Scheduled(cron = "* * * * * ?")
     public void monitor() {
         if (gatewayCache.isEmpty()) {
+            // 初始化网关缓存
             BsGateway query = new BsGateway();
             // query.setGatewayStatus("正常");
             gatewayCache.addAll(Optional.ofNullable(gatewayService.selectBsGatewayList(query))
@@ -81,11 +81,7 @@ public class IotMonitor {
                     .map(gateway -> gatewayService.selectBsGatewayById(gateway.getId()))
                     .collect(Collectors.toList()));
         }
-        List<BsGateway> gateways;
-        synchronized(gatewayCache) {
-            gateways = new ArrayList<>(gatewayCache); // 创建副本进行操作
-        }
-        List<BsDeviceData> dataList = gateways.stream()
+        List<BsDeviceData> dataList = gatewayCache.stream()
                 .filter(gateway -> {
                     Integer readCount = Optional.ofNullable(readCountMap.get(gateway.getCode())).orElse(0);
                     if (readCount % gateway.getReadInterval() == 0) {
@@ -118,14 +114,7 @@ public class IotMonitor {
                 .orElse(Collections.emptyList())
                 .stream()
                 .parallel()
-                .flatMap(device -> {
-                    try {
-                        return readData(gateway, device).stream();
-                    } catch (Exception e) {
-                        LOGGER.error("执行网关: {} 设备: {} 读取数据失败, 原因: {}", gateway.getName(), device.getName(), e.getMessage());
-                        return Stream.empty();
-                    }
-                })
+                .flatMap(device -> readData(gateway, device).stream())
                 .collect(Collectors.toList());
     }
 
@@ -157,6 +146,9 @@ public class IotMonitor {
      */
     public String formatCmdCode(BsDevice device, String command) {
         String cmdCode = device.getCmdCode();
+        if (StringUtils.isEmpty(cmdCode)) {
+            cmdCode = "01";
+        }
         if (cmdCode.length() == 1) {
             cmdCode = "0" + cmdCode;
         }

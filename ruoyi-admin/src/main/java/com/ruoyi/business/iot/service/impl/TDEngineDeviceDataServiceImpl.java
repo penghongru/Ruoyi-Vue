@@ -154,14 +154,13 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
             }
             
             // 确保子表存在（使用第一条数据来确认）
-            if (!deviceDataList.isEmpty()) {
-                ensureSubTableExists(deviceDataList.get(0));
-            }
-            
+            ensureSubTableExists(deviceDataList.get(0));
+            log.info("开始批量插入设备数据：设备编码={}", deviceCode);
             // 构建批量插入SQL
             StringBuilder sqlBuilder = new StringBuilder();
             
             // TDEngine支持多条INSERT语句批量执行
+            sqlBuilder.append(String.format("INSERT INTO iot_data.device_data_%s (load_date, data_value, origin_value, batch_no) VALUES",deviceCode));
             for (BsDeviceData data : deviceDataList) {
                 if (data.getDeviceCode() == null) {
                     log.warn("跳过无效设备数据：设备编码为空");
@@ -174,25 +173,25 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 
                 // 构建INSERT语句
                 sqlBuilder.append(String.format(
-                        "INSERT INTO device_data_%s (load_date, data_value, origin_value, batch_no) VALUES ('%s', '%s', '%s', '%s');",
-                        TDengineJdbcUtil.escapeString(deviceCode),
+                        " ('%s', '%s', '%s', '%s'),",
                         formattedDate,
                         TDengineJdbcUtil.escapeString(data.getValue() != null ? data.getValue() : ""),
                         TDengineJdbcUtil.escapeString(data.getOriginValue() != null ? data.getOriginValue() : ""),
                         TDengineJdbcUtil.escapeString(data.getBatchNo() != null ? data.getBatchNo() : "")
                 ));
             }
-            
+            sqlBuilder.deleteCharAt(sqlBuilder.length() - 1);
+            sqlBuilder.append(";");
             // 执行批量插入
             String sql = sqlBuilder.toString();
             if (!sql.isEmpty()) {
+                log.info("批量插入设备数据SQL：{}", sql);
                 boolean result = tdengineJdbcUtil.executeDirectSql(sql);
                 if (result) {
                     totalInserted += deviceDataList.size();
                 }
             }
         }
-        
         return totalInserted;
     }
 

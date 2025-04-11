@@ -14,6 +14,7 @@ password: 64cdf82e
 
 云服务器9000 端口转发至本地
 ssh -N -R *:9000:localhost:9000 root@47.107.230.14
+
 原数据库:
 jdbc:mysql//124.71.213.7:3306
 username: root

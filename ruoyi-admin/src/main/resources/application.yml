@@ -36,6 +36,7 @@ server:
 # 日志配置
 logging:
   level:
+    org.quartz: debug
     com.ruoyi: debug
     org.springframework: warn
 
@@ -49,6 +50,10 @@ user:
 
 # Spring配置
 spring:
+  quartz:
+    properties:
+      org.quartz.threadPoolSize: 20
+      org.quartz.jobStore.misfireThreshold: 1000
   # 数据源配置
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
