@@ -1,16 +1,6 @@
 package com.ruoyi.business.basic.service.impl;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
-import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.common.utils.SecurityUtils;
-import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.common.utils.bean.BeanUtils;
-import com.ruoyi.system.mapper.SysUserMapper;
-import com.ruoyi.system.service.ISysConfigService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.basic.mapper.BsEndCustomerMapper;
@@ -24,16 +14,12 @@ import org.springframework.transaction.annotation.Transactional;
  * 终端客户Service业务层处理
  *
  * @author hongru
- * @date 2025-02-14
+ * @date 2025-04-11
  */
 @Service
 public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
     @Resource
     private BsEndCustomerMapper bsEndCustomerMapper;
-    @Resource
-    private SysUserMapper sysUserMapper;
-    @Resource
-    private ISysConfigService configService;
 
     /**
      * 查询终端客户
@@ -41,14 +27,9 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
      * @param id 终端客户主键
      * @return 终端客户
      */
-    @Transactional
     @Override
     public BsEndCustomer selectBsEndCustomerById(Long id) {
-        BsEndCustomer bsEndCustomer = bsEndCustomerMapper.selectBsEndCustomerById(id);
-        SysUser sysUser = sysUserMapper.selectUserById(bsEndCustomer.getUserId());
-        BeanUtils.copyBeanProp(bsEndCustomer, sysUser);
-        bsEndCustomer.setPassword(null);
-        return bsEndCustomer;
+        return bsEndCustomerMapper.selectBsEndCustomerById(id);
     }
 
     /**
@@ -59,11 +40,7 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
      */
     @Override
     public List<BsEndCustomer> selectBsEndCustomerList(BsEndCustomer bsEndCustomer) {
-        return Optional.ofNullable(bsEndCustomerMapper.selectBsEndCustomerList(bsEndCustomer))
-                .orElse(Collections.emptyList())
-                .stream()
-                .peek(obj -> obj.setPassword(null))
-                .collect(Collectors.toList());
+        return bsEndCustomerMapper.selectBsEndCustomerList(bsEndCustomer);
     }
 
     /**
@@ -72,14 +49,8 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
      * @param bsEndCustomer 终端客户
      * @return 结果
      */
-    @Transactional
     @Override
     public int insertBsEndCustomer(BsEndCustomer bsEndCustomer) {
-        if (StringUtils.isNotEmpty(bsEndCustomer.getPassword())) {
-            bsEndCustomer.setPassword(configService.selectConfigByKey("sys.user.initPassword"));
-        }
-        bsEndCustomer.setPassword(SecurityUtils.encryptPassword(bsEndCustomer.getPassword()));
-        sysUserMapper.insertUser(bsEndCustomer);
         return bsEndCustomerMapper.insertBsEndCustomer(bsEndCustomer);
     }
 
@@ -97,13 +68,8 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
      * @param bsEndCustomer 终端客户
      * @return 结果
      */
-    @Transactional
     @Override
     public int updateBsEndCustomer(BsEndCustomer bsEndCustomer) {
-        if (StringUtils.isNotEmpty(bsEndCustomer.getPassword())) {
-            bsEndCustomer.setPassword(SecurityUtils.encryptPassword(bsEndCustomer.getPassword()));
-        }
-        sysUserMapper.updateUser(bsEndCustomer);
         return bsEndCustomerMapper.updateBsEndCustomer(bsEndCustomer);
     }
 
@@ -121,10 +87,8 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
      * @param ids 需要删除的终端客户主键
      * @return 结果
      */
-    @Transactional
     @Override
     public int deleteBsEndCustomerByIds(Long[] ids) {
-        sysUserMapper.deleteUserByIds(ids);
         return bsEndCustomerMapper.deleteBsEndCustomerByIds(ids);
     }
 
@@ -134,10 +98,8 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
      * @param id 终端客户主键
      * @return 结果
      */
-    @Transactional
     @Override
     public int deleteBsEndCustomerById(Long id) {
-        sysUserMapper.deleteUserById(id);
         return bsEndCustomerMapper.deleteBsEndCustomerById(id);
     }
 }

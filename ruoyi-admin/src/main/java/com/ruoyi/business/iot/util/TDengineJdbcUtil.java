@@ -469,4 +469,32 @@ public class TDengineJdbcUtil {
 
         return dataList;
     }
+
+    /**
+     * 执行SQL查询单条设备数据
+     * 
+     * @param sql 完整的SQL查询语句
+     * @return 设备数据对象，如果不存在则返回null
+     */
+    public BsDeviceData querySingleDeviceData(String sql) {
+        Connection conn = null;
+        Statement stmt = null;
+        ResultSet rs = null;
+        
+        try {
+            conn = tdengineDataSource.getConnection();
+            stmt = conn.createStatement();
+            rs = stmt.executeQuery(sql);
+            
+            if (rs.next()) {
+                return extractDeviceData(rs);
+            }
+            return null;
+        } catch (SQLException e) {
+            log.error("执行SQL查询单条数据失败: {}, 错误: {}", sql, e.getMessage(), e);
+            return null;
+        } finally {
+            closeResources(rs, stmt, conn);
+        }
+    }
 } 

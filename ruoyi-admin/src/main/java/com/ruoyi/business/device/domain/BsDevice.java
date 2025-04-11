@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 设备管理对象 bs_device
  *
  * @author hongru
- * @date 2025-04-04
+ * @date 2025-04-11
  */
 @ApiModel(value = "设备管理")
 public class BsDevice extends BaseEntity {
@@ -62,8 +62,8 @@ public class BsDevice extends BaseEntity {
     @ApiModelProperty(value = "网关名称")
     private String gatewayName;
 
-    @Excel(name = "子网关编码")
-    @ApiModelProperty(value = "子网关编码")
+    @Excel(name = "子网关编号")
+    @ApiModelProperty(value = "子网关编号")
     private String subGatewayCode;
 
     @Excel(name = "客户编号")
@@ -181,6 +181,10 @@ public class BsDevice extends BaseEntity {
     @Excel(name = "销售日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "销售日期")
     private Date salesDate;
+
+    @Excel(name = "授权用户")
+    @ApiModelProperty(value = "授权用户")
+    private String authorizeUser;
 
     @Excel(name = "状态")
     @ApiModelProperty(value = "状态")
@@ -513,6 +517,13 @@ public class BsDevice extends BaseEntity {
     public Date getSalesDate() {
         return salesDate;
     }
+    public void setAuthorizeUser(String authorizeUser) {
+        this.authorizeUser = authorizeUser;
+    }
+
+    public String getAuthorizeUser() {
+        return authorizeUser;
+    }
     public void setStatus(String status) {
         this.status = status;
     }
@@ -648,6 +659,7 @@ public class BsDevice extends BaseEntity {
                 .append("readDate", getReadDate())
                 .append("activeDate", getActiveDate())
                 .append("salesDate", getSalesDate())
+                .append("authorizeUser", getAuthorizeUser())
                 .append("status", getStatus())
                 .append("isTest", getIsTest())
                 .append("isAlarm", getIsAlarm())

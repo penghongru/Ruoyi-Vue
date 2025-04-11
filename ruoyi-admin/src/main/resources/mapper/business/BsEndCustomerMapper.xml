@@ -32,15 +32,22 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </sql>
 
     <select id="selectBsEndCustomerList" parameterType="BsEndCustomer" resultMap="BsEndCustomerResult">
-        select id, bs_end_customer.user_id, code, address, description, sales_id, sales_name, agent_id, agent_name, level, flag, config_img, config_link, industry_type, coordinate, bs_end_customer.del_flag, bs_end_customer.create_by, bs_end_customer.create_time, bs_end_customer.update_by, bs_end_customer.update_time
-        from bs_end_customer left join sys_user on bs_end_customer.user_id = sys_user.user_id
+        <include refid="selectBsEndCustomerVo"/>
         <where>
-            <if test="nickName != null  and nickName != ''"> and nick_name like concat('%', #{nickName}, '%')</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
             <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="address != null  and address != ''"> and address = #{address}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="salesId != null "> and sales_id = #{salesId}</if>
             <if test="salesName != null  and salesName != ''"> and sales_name like concat('%', #{salesName}, '%')</if>
+            <if test="agentId != null "> and agent_id = #{agentId}</if>
             <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
             <if test="level != null  and level != ''"> and level = #{level}</if>
             <if test="flag != null  and flag != ''"> and flag = #{flag}</if>
+            <if test="configImg != null  and configImg != ''"> and config_img = #{configImg}</if>
+            <if test="configLink != null  and configLink != ''"> and config_link = #{configLink}</if>
+            <if test="industryType != null  and industryType != ''"> and industry_type = #{industryType}</if>
+            <if test="coordinate != null  and coordinate != ''"> and coordinate = #{coordinate}</if>
         </where>
         order by create_time desc
     </select>

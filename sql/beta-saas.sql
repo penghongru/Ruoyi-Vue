@@ -1,3 +1,20 @@
+drop table if exists bs_material;
+create table bs_material
+(
+    id          bigint(20) auto_increment comment '编号',
+    code        varchar(64) comment '素材编号-自动生成',
+    name        varchar(64) comment '素材名称',
+    img         varchar(64) comment '素材路径',
+    status      varchar(64) comment '状态',
+    del_flag    char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by   varchar(64) default '' comment '创建者',
+    create_time datetime    default current_timestamp comment '创建时间',
+    update_by   varchar(64) default '' comment '更新者',
+    update_time datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '组态素材表';
+
 drop table if exists bs_customer_configuration;
 create table bs_customer_configuration
 (
@@ -258,6 +275,7 @@ create table bs_device
     read_date           datetime comment '读取日期',
     active_date         datetime comment '激活日期',
     sales_date          datetime comment '销售日期',
+    authorize_user      varchar(512) comment '授权用户',
     status              varchar(64) comment '状态',
     is_test             char(1)     default '0' comment '是否测试',
     is_alarm            char(1)     default '0' comment '是否报警',
@@ -558,7 +576,7 @@ create table bs_approval_order
     status                       varchar(64) comment '审批状态',
     applier_id                   bigint(20) comment '申请人编号',
     applier_name                 varchar(64) comment '申请人名称',
-    apply_time                   datetime     comment '申请时间',
+    apply_time                   datetime comment '申请时间',
     current_process_id           bigint(20) comment '当前审批流程编号',
     current_process_name         varchar(64) comment '当前审批流程名称',
     current_approval_people_id   bigint(20) comment '当前审批人员编号',
@@ -647,22 +665,6 @@ create table bs_knowledge
 ) engine = innodb
   auto_increment = 200 comment = '知识库表';
 
-drop table if exists bs_employee;
-create table bs_employee
-(
-    id          bigint(20) auto_increment comment '编号',
-    user_id     bigint(20) comment '用户编号',
-    parent_id   bigint(20) comment '上级编号',
-    description varchar(64) default '' comment '描述',
-    del_flag    char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
-    create_by   varchar(64) default '' comment '创建者',
-    create_time datetime    default current_timestamp comment '创建时间',
-    update_by   varchar(64) default '' comment '更新者',
-    update_time datetime    default current_timestamp on update current_timestamp comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 200 comment = '员工表';
-
 drop table if exists bs_engineer_after_sale;
 create table bs_engineer_after_sale
 (
@@ -742,13 +744,23 @@ drop table if exists bs_agent;
 create table bs_agent
 (
     id                 bigint(20) auto_increment comment '编号',
-    user_id            bigint(20) comment '用户编号',
     code               varchar(64) default '' comment '代理商编码',
+    name               varchar(64) default '' comment '代理商名称',
+    dept_id            bigint(20) comment '部门编号',
+    dept_name          varchar(64) default '' comment '部门名称',
+    user_id            bigint(20) comment '用户编号',
+    user_name          varchar(64) default '' comment '用户名称',
+    charger_id         bigint(20) comment '负责人编号',
+    charger_name       varchar(64) default '' comment '负责人名称',
+    customer_count     int(11)     default 0 comment '客户数量',
+    air_compress_count int(11)     default 0 comment '压缩空气数量',
+    dry_compress_count int(11)     default 0 comment '干燥机数量',
+    ext_count          int(11)     default 0 comment '其他件数量',
+    sales_id           bigint(20) comment '销售人员编号',
+    sales_name         varchar(64) default '' comment '销售人员名称',
     phone              varchar(64) default '' comment '联系电话',
     address            varchar(64) default '' comment '联系地址',
     description        varchar(64) default '' comment '描述',
-    sales_id           bigint(20) comment '销售人员编号',
-    sales_name         varchar(64) default '' comment '销售人员名称',
     area_type          varchar(64) default '' comment '运行数据省市区',
     air_compress_ratio varchar(64) default '' comment '压缩空气名称',
     coordinate         varchar(64) default '' comment '坐标',

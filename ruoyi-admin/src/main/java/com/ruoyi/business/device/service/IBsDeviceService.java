@@ -82,4 +82,8 @@ public interface IBsDeviceService {
     List<DeviceMonitor> selectMonitorDeviceList(DeviceMonitor deviceMonitor);
 
     int releaseGateway(BsDevice device);
+
+    String toGrantAuthorization(Long userId, Long deviceId);
+
+    String cancelAuthorization(Long userId, Long deviceId);
 }

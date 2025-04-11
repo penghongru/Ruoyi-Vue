@@ -1,15 +1,10 @@
 package com.ruoyi.business.iot.service.impl;
 
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
-import com.ruoyi.business.device.service.IBsDeviceService;
-import com.ruoyi.business.device.service.IBsHardwareService;
-import com.ruoyi.business.device.service.IBsProductPropertyService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
-import com.ruoyi.business.iot.mapper.BsDeviceDataMapper;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
-import com.ruoyi.config.TableManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +14,7 @@ import java.util.List;
 
 /**
  * 设备上报数据Service业务层处理
+ * 注：已完全迁移到TDengine，所有方法都委托给tdengineDeviceDataService实现
  *
  * @author hongru
  * @date 2025-03-12
@@ -26,17 +22,6 @@ import java.util.List;
 @Service
 @DataSource(DataSourceType.TDENGINE)
 public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
-
-    @Resource
-    private BsDeviceDataMapper bsDeviceDataMapper;
-    @Resource
-    private TableManager tableManager;
-    @Resource
-    private IBsHardwareService hardwareService;
-    @Resource
-    private IBsDeviceService deviceService;
-    @Resource
-    private IBsProductPropertyService productPropertyService;
     @Resource(name = "tdengineDeviceDataService")
     private IBsDeviceDataService tdengineDeviceDataService;
 
@@ -121,11 +106,6 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
     @Override
     public List<PropertyHistory> getRealTimeData(Long deviceId) {
         return tdengineDeviceDataService.getRealTimeData(deviceId);
-    }
-
-    @Override
-    public List<BsDeviceData> getPropertyHistory(Long deviceId, Long propertyId) {
-        return tdengineDeviceDataService.getPropertyHistory(deviceId, propertyId);
     }
 
     @Override

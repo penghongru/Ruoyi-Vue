@@ -18,6 +18,7 @@ import com.ruoyi.iot.handler.NettyServerHandler;
 import com.ruoyi.iot.util.ModbusRtuUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 
@@ -28,6 +29,10 @@ import java.util.stream.Collectors;
 @Component("iotMonitor")
 public class IotMonitor {
     private static final Logger LOGGER = LoggerFactory.getLogger(IotMonitor.class);
+    // 读取计数
+    private static Map<String, Integer> readCountMap = new HashMap<>();
+    // 网关缓存
+    private static List<BsGateway> gatewayCache = new ArrayList<>();
     @Resource
     private IBsGatewayService gatewayService;
     @Resource
@@ -38,6 +43,13 @@ public class IotMonitor {
     private ThreadPoolTaskExecutor executor;
     @Resource
     private IBsDeviceService deviceService;
+
+    /**
+     * 清楚网关缓存
+     */
+    public void cleanGatewayCache() {
+        gatewayCache.clear();
+    }
 
     /**
      * 清理过期数据
@@ -57,14 +69,30 @@ public class IotMonitor {
     /**
      * 执行终端数据查询, 通过定时任务框架 quartz 调用
      */
+    @Scheduled(cron = "* * * * * ?")
     public void monitor() {
-        BsGateway query = new BsGateway();
-        // query.setGatewayStatus("正常");
-        Optional.ofNullable(gatewayService.selectBsGatewayList(query))
-                .orElse(Collections.emptyList())
-                .stream()
-                .map(gateway -> gatewayService.selectBsGatewayById(gateway.getId()))
-                .filter(gateway -> Integer.parseInt(gateway.getSignStrength()) > 0)
+        if (gatewayCache.isEmpty()) {
+            BsGateway query = new BsGateway();
+            // query.setGatewayStatus("正常");
+            gatewayCache.addAll(Optional.ofNullable(gatewayService.selectBsGatewayList(query))
+                    .orElse(Collections.emptyList())
+                    .stream()
+                    .map(gateway -> gatewayService.selectBsGatewayById(gateway.getId()))
+                    .collect(Collectors.toList()));
+        }
+        gatewayCache.stream()
+                .filter(gateway -> {
+                    Integer readCount = Optional.ofNullable(readCountMap.get(gateway.getCode())).orElse(0);
+                    if (readCount % gateway.getReadInterval() == 0) {
+                        LOGGER.info("网关: {} 开始读取数据", gateway.getName());
+                        readCountMap.put(gateway.getCode(), 1);
+                        return true;
+                    } else {
+                        readCountMap.put(gateway.getCode(), readCount + 1);
+                        return false;
+                    }
+                })
+//                .filter(gateway -> Integer.parseInt(Optional.of(gateway).map(BsGateway::getSignStrength).orElse("0")) > 0)
                 .forEach(this::trans2Device);
     }
 
@@ -99,11 +127,25 @@ public class IotMonitor {
                 .orElse(Collections.emptyList());
         for (int index = 0; index < commands.size(); index++) {
             try {
-                parseData(gateway, device, hardware, batchNo, commands.get(index), index + 1);
+                parseData(gateway, device, hardware, batchNo, formatCmdCode(device, commands.get(index)), index + 1);
             } catch (Exception e) {
-                LOGGER.error("向 网关: {}  设备: {} 发送命令: {} 执行失败, 原因: {}", gateway.getName(), device.getName(), commands.get(index), e.getMessage());
+                LOGGER.error("向 网关: {}  设备: {} 发送命令: {} 执行失败, 原因: {}", gateway.getName(), device.getName(), formatCmdCode(device, commands.get(index)), e.getMessage());
             }
         }
+    }
+
+    /**
+     * 处理指令子网关编码问题
+     * @param device
+     * @param command
+     * @return
+     */
+    private String formatCmdCode(BsDevice device, String command) {
+        String cmdCode = device.getCmdCode();
+        if (cmdCode.length() == 1) {
+            cmdCode = "0" + cmdCode;
+        }
+        return cmdCode + command.substring(2);
     }
 
     public void parseData(BsGateway gateway, BsDevice device, BsHardware hardware, String batchNo, String command, int index) {

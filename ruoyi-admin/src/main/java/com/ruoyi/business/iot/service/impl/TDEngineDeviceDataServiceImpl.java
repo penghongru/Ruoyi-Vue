@@ -1,8 +1,14 @@
 package com.ruoyi.business.iot.service.impl;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
+import com.ruoyi.business.device.service.IBsDeviceService;
+import com.ruoyi.business.device.service.IBsHardwareService;
+import com.ruoyi.business.device.service.IBsProductPropertyService;
+import com.ruoyi.business.device.service.IBsProductService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.mapper.TDengineDeviceDataMapper;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
@@ -10,7 +16,6 @@ import com.ruoyi.business.iot.util.TDengineJdbcUtil;
 import com.ruoyi.business.iot.util.TDengineRawJdbcUtil;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
-import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,10 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -32,8 +34,8 @@ import java.util.stream.Collectors;
  */
 @Service("tdengineDeviceDataService")
 @DataSource(DataSourceType.TDENGINE)
-public class TDengineDeviceDataServiceImpl implements IBsDeviceDataService {
-    private static final Logger log = LoggerFactory.getLogger(TDengineDeviceDataServiceImpl.class);
+public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
+    private static final Logger log = LoggerFactory.getLogger(TDEngineDeviceDataServiceImpl.class);
 
     @Resource
     private TDengineDeviceDataMapper tdengineDeviceDataMapper;
@@ -43,6 +45,14 @@ public class TDengineDeviceDataServiceImpl implements IBsDeviceDataService {
 
     @Resource
     private TDengineRawJdbcUtil tdengineRawJdbcUtil;
+    @Resource
+    private IBsHardwareService hardwareService;
+    @Resource
+    private IBsProductService productService;
+    @Resource
+    private IBsDeviceService deviceService;
+    @Resource
+    private IBsProductPropertyService productPropertyService;
 
     /**
      * 查询设备上报数据
@@ -194,18 +204,6 @@ public class TDengineDeviceDataServiceImpl implements IBsDeviceDataService {
     }
 
     /**
-     * 获取设备属性历史数据
-     *
-     * @param deviceId   设备ID
-     * @param propertyId 属性ID
-     * @return 设备属性历史数据
-     */
-    @Override
-    public List<BsDeviceData> getPropertyHistory(Long deviceId, Long propertyId) {
-        return tdengineDeviceDataMapper.getPropertyHistory(deviceId, propertyId);
-    }
-
-    /**
      * 获取设备所有属性的历史数据
      *
      * @param deviceId 设备ID
@@ -213,70 +211,42 @@ public class TDengineDeviceDataServiceImpl implements IBsDeviceDataService {
      */
     @Override
     public List<PropertyHistory> getTotalPropertyHistory(Long deviceId) {
-        BsDeviceData queryParams = new BsDeviceData();
-        queryParams.setDeviceId(deviceId);
-        List<BsDeviceData> dataList = selectBsDeviceDataList(queryParams);
-
-        // 按属性ID分组，为每个属性创建PropertyHistory对象
-        return dataList.stream()
-                .collect(Collectors.groupingBy(BsDeviceData::getPropertyId))
-                .entrySet()
-                .stream()
-                .map(entry -> {
-                    Long propertyId = entry.getKey();
-                    List<BsDeviceData> propertyData = entry.getValue();
-
-                    if (propertyData.isEmpty()) {
-                        return null;
-                    }
-
-                    // 使用第一条数据创建一个虚拟的硬件属性对象
-                    BsDeviceData firstData = propertyData.get(0);
-                    BsHardwareProperty hardwareProperty = new BsHardwareProperty();
-                    hardwareProperty.setId(firstData.getPropertyId());
-                    hardwareProperty.setName(firstData.getPropertyName());
-                    hardwareProperty.setUnit(firstData.getPropertyUnit());
-
-                    PropertyHistory history = new PropertyHistory(hardwareProperty);
-                    history.setHistory(propertyData);
-                    return history;
-                })
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+        return Optional.ofNullable(deviceId)
+                .map(deviceService::selectBsDeviceById)
+                .map(BsDevice::getHardwareId)
+                .map(hardwareService::selectBsHardwareById)
+                .map(hardware -> StreamUtil.of(hardware.getBsHardwarePropertyList())
+                        .map(hardwareProperty -> {
+                            PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
+                            propertyHistory.setConfig(productPropertyService.selectBsProductPropertyByCode(hardwareProperty.getCode()));
+                            Date endTime = new Date();
+                            Calendar calendar = Calendar.getInstance();
+                            calendar.setTime(endTime);
+                            calendar.add(Calendar.DAY_OF_MONTH, -30);
+                            Date startTime = calendar.getTime();
+                            propertyHistory.setHistory(tdengineJdbcUtil.getPropertyHistoryWithTimeRange(deviceId, hardwareProperty.getId(), startTime, endTime, "1d"));
+                            return propertyHistory;
+                        }).collect(Collectors.toList())).orElse(Collections.emptyList());
     }
 
     @Override
     public List<PropertyHistory> getRealTimeData(Long deviceId) {
-        BsDeviceData queryParams = new BsDeviceData();
-        queryParams.setDeviceId(deviceId);
-        List<BsDeviceData> dataList = selectBsDeviceDataList(queryParams);
+        return Optional.ofNullable(deviceId)
+                .map(deviceService::selectBsDeviceById)
+                .map(BsDevice::getHardwareId)
+                .map(hardwareService::selectBsHardwareById)
+                .map(hardware -> StreamUtil.of(hardware.getBsHardwarePropertyList())
+                        .map(hardwareProperty -> {
+                            PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
+                            propertyHistory.setConfig(productPropertyService.selectBsProductPropertyByCode(hardwareProperty.getCode()));
+                            propertyHistory.setHistory(ImmutableList.of(selectLastPropertyData(deviceId, hardwareProperty)));
+                            return propertyHistory;
+                        }).collect(Collectors.toList())).orElse(Collections.emptyList());
+    }
 
-        // 按属性ID分组，获取每个属性的最新数据
-        return dataList.stream()
-                .collect(Collectors.groupingBy(BsDeviceData::getPropertyId))
-                .values()
-                .stream()
-                .map(bsDeviceData -> {
-                    BsDeviceData latestData = bsDeviceData.stream().min((d1, d2) -> d2.getLoadDate().compareTo(d1.getLoadDate()))
-                            .orElse(null);
-
-                    if (latestData == null) {
-                        return null;
-                    }
-
-                    // 创建硬件属性对象
-                    BsHardwareProperty hardwareProperty = new BsHardwareProperty();
-                    hardwareProperty.setId(latestData.getPropertyId());
-                    hardwareProperty.setName(latestData.getPropertyName());
-                    hardwareProperty.setUnit(latestData.getPropertyUnit());
-
-                    PropertyHistory history = new PropertyHistory(hardwareProperty);
-                    // 添加最新数据到历史记录列表中
-                    history.setHistory(ImmutableList.of(latestData));
-                    return history;
-                })
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+    private BsDeviceData selectLastPropertyData(Long deviceId, BsHardwareProperty hardwareProperty) {
+        String sql = String.format("SELECT * FROM device_data WHERE device_id = %d and property_id = %d ORDER BY load_date DESC LIMIT 1", deviceId, hardwareProperty.getId());
+        return tdengineJdbcUtil.querySingleDeviceData(sql);
     }
 
     /**
@@ -329,10 +299,7 @@ public class TDengineDeviceDataServiceImpl implements IBsDeviceDataService {
                 interval = "1n";
             }
         }
-
-        log.info("查询设备{}属性{}的历史数据，时间范围：{} 至 {}，聚合粒度：{}",
-                deviceId, propertyId, startTime, endTime, interval);
-
+        log.info("查询设备{}属性{}的历史数据，时间范围：{} 至 {}，聚合粒度：{}", deviceId, propertyId, startTime, endTime, interval);
         return tdengineJdbcUtil.getPropertyHistoryWithTimeRange(deviceId, propertyId, startTime, endTime, interval);
     }
 
@@ -374,13 +341,5 @@ public class TDengineDeviceDataServiceImpl implements IBsDeviceDataService {
         }
 
         log.info("创建TDengine子表成功: {}", tableName);
-    }
-
-    /**
-     * 转义SQL字符串，防止SQL注入 - 已移至TDengineJdbcUtil
-     */
-    @Deprecated
-    private String escapeString(String str) {
-        return TDengineJdbcUtil.escapeString(str);
     }
 } 

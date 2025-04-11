@@ -1,8 +1,10 @@
 package com.ruoyi.business.device.controller;
 
 import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.domain.BsProduct;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
 import com.ruoyi.business.device.service.IBsDeviceService;
+import com.ruoyi.business.device.service.IBsProductService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -13,6 +15,7 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,6 +36,20 @@ import java.util.List;
 public class BsDeviceController extends BaseController {
     @Resource
     private IBsDeviceService bsDeviceService;
+    @Resource
+    private IBsProductService productService;
+
+    @ApiOperation("取消设备授权")
+    @PostMapping("/cancel/authorization/{userId}/{deviceId}")
+    public AjaxResult cancelAuthorization(@PathVariable("userId") Long userId, @PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceService.cancelAuthorization(userId, deviceId));
+    }
+
+    @ApiOperation("设备授权")
+    @PostMapping("/grant/authorization/{userId}/{deviceId}")
+    public AjaxResult toGrantAuthorization(@PathVariable("userId") Long userId, @PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceService.toGrantAuthorization(userId, deviceId));
+    }
 
     @ApiOperation("检查设备编码是否存在")
     @GetMapping("/code/check/{code}")
@@ -62,6 +79,16 @@ public class BsDeviceController extends BaseController {
         startPage();
         List<DeviceMonitor> list = bsDeviceService.selectMonitorDeviceList(deviceMonitor);
         return getDataTable(list);
+    }
+
+    @ApiOperation("查询设备产品列表")
+    @GetMapping("/monitor/product/list/{flag}")
+    public AjaxResult productList(
+            @ApiParam(value = "产品标识",example = "空压机/干燥机/传感器", required = true)
+            @PathVariable("flag") String flag) {
+        BsProduct query = new BsProduct();
+        query.setFlag(flag);
+        return AjaxResult.success(productService.selectBsProductList(query));
     }
 
     @ApiOperation("导出设备管理列表")

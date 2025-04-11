@@ -1,80 +1,48 @@
 <template>
   <div class="app-container">
-    <el-form class="search-box" v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
-      <el-form-item label="用户编号" prop="userId">
-        <el-input
-          v-model="queryParams.userId"
-          clearable
-          placeholder="请输入用户编号"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px">
       <el-form-item label="代理商编码" prop="code">
         <el-input
-          v-model="queryParams.code"
-          clearable
-          placeholder="请输入代理商编码"
-          @keyup.enter.native="handleQuery"
+            v-model="queryParams.code"
+            placeholder="请输入代理商编码"
+            clearable
+            @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="联系电话" prop="phone">
+      <el-form-item label="代理商名称" prop="name">
         <el-input
-          v-model="queryParams.phone"
-          clearable
-          placeholder="请输入联系电话"
-          @keyup.enter.native="handleQuery"
+            v-model="queryParams.name"
+            placeholder="请输入代理商名称"
+            clearable
+            @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="联系地址" prop="address">
+      <el-form-item label="用户名称" prop="userName">
         <el-input
-          v-model="queryParams.address"
-          clearable
-          placeholder="请输入联系地址"
-          @keyup.enter.native="handleQuery"
+            v-model="queryParams.userName"
+            placeholder="请输入用户名称"
+            clearable
+            @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="描述" prop="description">
+      <el-form-item label="负责人名称" prop="chargerName">
         <el-input
-          v-model="queryParams.description"
-          clearable
-          placeholder="请输入描述"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="销售人员编号" prop="salesId">
-        <el-input
-          v-model="queryParams.salesId"
-          clearable
-          placeholder="请输入销售人员编号"
-          @keyup.enter.native="handleQuery"
+            v-model="queryParams.chargerName"
+            placeholder="请输入负责人名称"
+            clearable
+            @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="销售人员名称" prop="salesName">
         <el-input
-          v-model="queryParams.salesName"
-          clearable
-          placeholder="请输入销售人员名称"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="压缩空气名称" prop="airCompressRatio">
-        <el-input
-          v-model="queryParams.airCompressRatio"
-          clearable
-          placeholder="请输入压缩空气名称"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="坐标" prop="coordinate">
-        <el-input
-          v-model="queryParams.coordinate"
-          clearable
-          placeholder="请输入坐标"
-          @keyup.enter.native="handleQuery"
+            v-model="queryParams.salesName"
+            placeholder="请输入销售人员名称"
+            clearable
+            @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item>
-        <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
@@ -82,47 +50,47 @@
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
-          v-hasPermi="['business:agent:add']"
-          icon="el-icon-plus"
-          plain
-          size="mini"
-          type="primary"
-          @click="handleAdd"
+            type="primary"
+            plain
+            icon="el-icon-plus"
+            size="mini"
+            @click="handleAdd"
+            v-hasPermi="['business:agent:add']"
         >新增
         </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
-          v-hasPermi="['business:agent:edit']"
-          :disabled="single"
-          icon="el-icon-edit"
-          plain
-          size="mini"
-          type="success"
-          @click="handleUpdate"
+            type="success"
+            plain
+            icon="el-icon-edit"
+            size="mini"
+            :disabled="single"
+            @click="handleUpdate"
+            v-hasPermi="['business:agent:edit']"
         >修改
         </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
-          v-hasPermi="['business:agent:remove']"
-          :disabled="multiple"
-          icon="el-icon-delete"
-          plain
-          size="mini"
-          type="danger"
-          @click="handleDelete"
+            type="danger"
+            plain
+            icon="el-icon-delete"
+            size="mini"
+            :disabled="multiple"
+            @click="handleDelete"
+            v-hasPermi="['business:agent:remove']"
         >删除
         </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
-          v-hasPermi="['business:agent:export']"
-          icon="el-icon-download"
-          plain
-          size="mini"
-          type="warning"
-          @click="handleExport"
+            type="warning"
+            plain
+            icon="el-icon-download"
+            size="mini"
+            @click="handleExport"
+            v-hasPermi="['business:agent:export']"
         >导出
         </el-button>
       </el-col>
@@ -130,128 +98,207 @@
     </el-row>
 
     <el-table v-loading="loading" :data="agentList" @selection-change="handleSelectionChange" @row-click="onRowClick">
-      <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="编号" prop="id"/>
-      <el-table-column align="center" label="用户编号" prop="userId"/>
-      <el-table-column align="center" label="代理商编码" prop="code"/>
-      <el-table-column align="center" label="联系电话" prop="phone"/>
-      <el-table-column align="center" label="联系地址" prop="address"/>
-      <el-table-column align="center" label="描述" prop="description"/>
-      <el-table-column align="center" label="销售人员编号" prop="salesId"/>
-      <el-table-column align="center" label="销售人员名称" prop="salesName"/>
-      <el-table-column align="center" label="运行数据省市区" prop="areaType"/>
-      <el-table-column align="center" label="压缩空气名称" prop="airCompressRatio"/>
-      <el-table-column align="center" label="坐标" prop="coordinate"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="代理商编码" align="center" prop="code"/>
+      <el-table-column label="代理商名称" align="center" prop="name"/>
+      <el-table-column label="用户名称" align="center" prop="userName"/>
+      <el-table-column label="负责人名称" align="center" prop="chargerName"/>
+      <el-table-column label="数据统计" align="center">
+        <el-table-column label="客户数量" align="center" prop="customerCount"/>
+        <el-table-column label="压缩空气数量" align="center" prop="airCompressCount"/>
+        <el-table-column label="干燥机数量" align="center" prop="dryCompressCount"/>
+        <el-table-column label="其他件数量" align="center" prop="extCount"/>
+      </el-table-column>
+      <el-table-column label="销售人员名称" align="center" prop="salesName"/>
+      <el-table-column label="联系电话" align="center" prop="phone"/>
+      <el-table-column label="联系地址" align="center" prop="address"/>
+      <el-table-column label="描述" align="center" prop="description"/>
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
-            v-hasPermi="['business:agent:edit']"
-            icon="el-icon-edit"
-            size="mini"
-            type="text"
-            @click="handleUpdate(scope.row)"
+              size="mini"
+              type="text"
+              icon="el-icon-edit"
+              @click="handleEmployee(scope.row)"
+              v-hasPermi="['business:agent:edit']"
+          >账户管理
+          </el-button>
+          <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-edit"
+              @click="handleUpdate(scope.row)"
+              v-hasPermi="['business:agent:edit']"
           >修改
           </el-button>
           <el-button
-            v-hasPermi="['business:agent:remove']"
-            icon="el-icon-delete"
-            size="mini"
-            type="text"
-            @click="handleDelete(scope.row)"
+              size="mini"
+              type="text"
+              icon="el-icon-delete"
+              @click="handleDelete(scope.row)"
+              v-hasPermi="['business:agent:remove']"
           >删除
           </el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <el-row v-if="multipleSelect" :gutter="20">
-      <el-col :offset="22" :span="1.5" style="margin-top: 20px">
+    <el-row :gutter="20" v-if="multipleSelect">
+      <el-col :span="1.5" :offset="22" style="margin-top: 20px">
         <el-button type="primary" @click="onMultipleSelectSure">确定</el-button>
       </el-col>
     </el-row>
 
     <pagination
-      v-if="!multipleSelect"
-      v-show="total>0"
-      :limit.sync="queryParams.pageSize"
-      :page.sync="queryParams.pageNum"
-      :total="total"
-      @pagination="getList"
+        v-if="!multipleSelect"
+        v-show="total>0"
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getList"
     />
 
     <!-- 添加或修改代理商对话框 -->
-    <el-drawer :title="title" :visible.sync="open" append-to-body size="860px">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="p-r-lg">
+    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-          <el-col :span="24">
-            <el-form-item label="代理商编码" prop="code">
-              <el-input v-model="form.code" placeholder="请输入代理商编码"/>
+          <el-col :span="6">
+            <el-form-item label="名称" prop="name">
+              <el-input v-model="form.name" placeholder="请输入代理商名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="6" v-if="form.id !== null">
+            <el-form-item label="系统用户" prop="userName">
+              <el-tag v-if="form.userName !== null && form.userName !== undefined && form.userName !== ''">{{form.userName}}</el-tag>
+              <el-button
+                @click="createSysUser(form)"
+                type="info"
+                v-if="form.userName === null || form.userName === undefined || form.userName === ''">创建系统用户</el-button>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="负责人" prop="chargerName">
+              <div @click="selectCharger(form)">
+                <el-input v-model="form.chargerName" placeholder="请选择负责人" readonly/>
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="销售人员" prop="salesId">
+              <div @click="selectSales(form)">
+                <el-input v-model="form.salesName" placeholder="请选择销售人员" readonly/>
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="联系电话" prop="phone">
               <el-input v-model="form.phone" placeholder="请输入联系电话"/>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="6">
             <el-form-item label="联系地址" prop="address">
               <el-input v-model="form.address" placeholder="请输入联系地址"/>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item label="用户编号" prop="userId">
-              <ChoiceUser v-model="form.userId" />
+          <el-col :span="6">
+            <el-form-item label="运行省市区" prop="areaType">
+              <el-input v-model="form.areaType" placeholder="请输入运行数据省市区"/>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item label="描述" prop="description">
-              <el-input v-model="form.description" placeholder="请输入描述"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="销售人员编号" prop="salesId">
-              <el-input v-model="form.salesId" placeholder="请输入销售人员编号"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="销售人员名称" prop="salesName">
-              <el-input v-model="form.salesName" placeholder="请输入销售人员名称"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
+          <el-col :span="6">
             <el-form-item label="压缩空气名称" prop="airCompressRatio">
               <el-input v-model="form.airCompressRatio" placeholder="请输入压缩空气名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="6">
             <el-form-item label="坐标" prop="coordinate">
               <el-input v-model="form.coordinate" placeholder="请输入坐标"/>
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="删除标志" prop="delFlag">
-              <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
+          <el-col :span="24">
+            <el-form-item label="描述" prop="description">
+              <el-input v-model="form.description" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
-          </el-col> -->
+          </el-col>
         </el-row>
       </el-form>
-      <div class="drawer-footer m-t">
+      <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel" class="m-r">取 消</el-button>
+        <el-button @click="cancel">取 消</el-button>
       </div>
-    </el-drawer>
+    </el-dialog>
+    <user-single-select ref="userSingleSelect"/>
+    <user-form ref="userForm"/>
+    <el-dialog title="员工管理" :visible.sync="employeeDialog.open" width="80vw" append-to-body>
+      <el-row :gutter="10" class="mb8">
+        <el-col :span="1.5">
+          <el-button
+            type="primary"
+            plain
+            icon="el-icon-plus"
+            size="mini"
+            @click="createEmployee(form)"
+            v-hasPermi="['system:user:add']"
+          >新增员工</el-button>
+        </el-col>
+      </el-row>
+      <el-table v-loading="loading" :data="employeeDialog.userList">
+        <el-table-column label="用户名称" align="center" key="userName" prop="userName"  :show-overflow-tooltip="true" />
+        <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName"  :show-overflow-tooltip="true" />
+        <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber"  width="120" />
+        <el-table-column label="状态" align="center" key="status" >
+          <template slot-scope="scope">
+            <el-switch
+              v-model="scope.row.status"
+              active-value="0"
+              inactive-value="1"
+              @change="handleStatusChange(scope.row)"
+            ></el-switch>
+          </template>
+        </el-table-column>
+        <el-table-column label="创建时间" align="center" prop="createTime"  width="160">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.createTime) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="操作"
+          align="center"
+          width="160"
+          class-name="small-padding fixed-width"
+        >
+          <template slot-scope="scope" v-if="scope.row.userId !== 1">
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-edit"
+              @click="handleEmployeeUpdate(scope.row)"
+              v-hasPermi="['system:user:edit']"
+            >修改</el-button>
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-delete"
+              @click="handleEmployeeDelete(scope.row)"
+              v-hasPermi="['system:user:remove']"
+            >删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {addAgent, delAgent, getAgent, listAgent, updateAgent} from "@/api/business/agent";
-import { ChoiceUser } from "@/components/UserManage";
+import UserSingleSelect from "@/views/system/user/user-single-select.vue";
+import UserForm from "@/views/system/user/user-form.vue";
+import {changeUserStatus, delUser, listUser} from "@/api/system/user";
+import {getDept, addDept} from "@/api/system/dept";
 
 export default {
   name: "Agent",
-  components: {
-    ChoiceUser
-  },
+  components: {UserForm, UserSingleSelect},
   props: {
     // 数量限制
     singleSelect: {
@@ -288,27 +335,136 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        userId: null,
         code: null,
-        phone: null,
-        address: null,
-        description: null,
-        salesId: null,
+        name: null,
+        userName: null,
+        chargerName: null,
         salesName: null,
-        areaType: null,
-        airCompressRatio: null,
-        coordinate: null,
       },
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {},
+      employeeDialog: {
+        userList: [],
+        open:false,
+      }
     };
   },
   created() {
     this.getList();
   },
   methods: {
+    handleEmployeeDelete(row) {
+      const userIds = row.userId || this.ids;
+      this.$modal.confirm('是否确认删除用户编号为"' + userIds + '"的数据项？').then(function() {
+        return delUser(userIds);
+      }).then(() => {
+        listUser({
+          deptId: row.deptId
+        }).then(res => {
+          this.employeeDialog.userList = res.rows;
+          this.total = res.total;
+          this.employeeDialog.open = true;
+        })
+        this.$modal.msgSuccess("删除成功");
+      }).catch(() => {});
+
+    },
+    handleEmployeeUpdate(row){
+      this.$refs.userForm.handleUpdate(row.userId,res => {
+        listUser({
+          deptId: row.deptId
+        }).then(res => {
+          this.employeeDialog.userList = res.rows;
+          this.total = res.total;
+          this.employeeDialog.open = true;
+        })
+      })
+    },
+    createEmployee(form) {
+      // 先保存代理商信息，确保有deptId
+      if (!form.id) {
+        this.$modal.msgError("请先保存代理商信息，再添加员工");
+        return;
+      }
+
+      // 查询部门信息
+      this.getDeptInfo(form.deptId).then(dept => {
+        if (dept) {
+          // 调用用户表单
+          this.$refs.userForm.handleAdd(defForm => {
+            defForm.deptId = dept.deptId;
+            defForm.deptName = dept.deptName;
+          }, res => {
+            console.log(res.data);
+            // 刷新员工列表
+            this.handleEmployee(form);
+          });
+        } else {
+          this.$modal.msgError("获取部门信息失败，请检查代理商关联的部门是否存在");
+        }
+      });
+    },
+    // 用户状态修改
+    handleStatusChange(row) {
+      let text = row.status === "0" ? "启用" : "停用";
+      this.$modal.confirm('确认要"' + text + '""' + row.userName + '"用户吗？').then(function() {
+        return changeUserStatus(row.userId, row.status);
+      }).then(() => {
+        this.$modal.msgSuccess(text + "成功");
+      }).catch(function() {
+        row.status = row.status === "0" ? "1" : "0";
+      });
+    },
+    handleEmployee(row) {
+      listUser({
+        deptId: row.deptId
+      }).then(res => {
+        this.employeeDialog.userList = res.rows;
+        this.total = res.total;
+        this.employeeDialog.open = true;
+      })
+    },
+    createSysUser(form) {
+      // 先保存代理商信息，确保有deptId
+      if (!form.id) {
+        this.$modal.msgError("请先保存代理商信息，再创建系统用户");
+        return;
+      }
+
+      // 查询部门信息
+      this.getDeptInfo(form.deptId).then(dept => {
+        if (dept) {
+          // 确保部门信息完整
+          form.deptId = dept.deptId;
+          form.deptName = dept.deptName;
+
+          // 调用用户表单
+          this.$refs.userForm.handleAdd(defForm => {
+            defForm.deptId = dept.deptId;
+            defForm.deptName = dept.deptName;
+          }, res => {
+            form.userId = res.data.userId;
+            form.userName = res.data.userName;
+          });
+        } else {
+          this.$modal.msgError("获取部门信息失败，请检查代理商关联的部门是否存在");
+        }
+      });
+    },
+    selectCharger(from) {
+      this.$refs.userSingleSelect.startSelectUser(res => {
+        from.chargerId = res.userId;
+        from.chargerName = res.nickName;
+      })
+    },
+    selectSales(from) {
+      this.$refs.userSingleSelect.startSelectUser(res => {
+        from.salesId = res.userId;
+        from.salesName = res.nickName;
+      })
+    },
     /** 查询代理商列表 */
     getList() {
       this.loading = true;
@@ -327,13 +483,21 @@ export default {
     reset() {
       this.form = {
         id: null,
-        userId: null,
         code: null,
+        name: null,
+        userId: null,
+        userName: null,
+        chargerId: null,
+        chargerName: null,
+        customerCount: null,
+        airCompressCount: null,
+        dryCompressCount: null,
+        extCount: null,
+        salesId: null,
+        salesName: null,
         phone: null,
         address: null,
         description: null,
-        salesId: null,
-        salesName: null,
         areaType: null,
         airCompressRatio: null,
         coordinate: null,
@@ -341,7 +505,9 @@ export default {
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
+        deptId: null,   // 确保清除部门ID
+        deptName: null  // 确保清除部门名称
       };
       this.resetForm("form");
     },
@@ -399,12 +565,23 @@ export default {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
+
+              // 如果部门ID不存在，创建对应的部门
+              if (!this.form.deptId) {
+                this.createDeptForAgent(this.form);
+              }
             });
           } else {
             addAgent(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
+
+              // 创建对应的部门
+              if (response.data && response.data.id) {
+                this.form.id = response.data.id;
+                this.createDeptForAgent(this.form);
+              }
             });
           }
         }
@@ -426,7 +603,65 @@ export default {
       this.download('business/agent/export', {
         ...this.queryParams
       }, `agent_${new Date().getTime()}.xlsx`)
-    }
+    },
+    // 获取部门详细信息
+    getDeptInfo(deptId) {
+      return new Promise((resolve, reject) => {
+        if (!deptId) {
+          this.$modal.msgError("部门ID不能为空");
+          resolve(null);
+          return;
+        }
+
+        // 使用部门API获取部门详情
+        getDept(deptId).then(res => {
+          if (res.data) {
+            resolve(res.data);
+          } else {
+            this.$modal.msgError("获取部门信息失败: " + res.msg);
+            resolve(null);
+          }
+        }).catch(err => {
+          console.error("获取部门信息异常:", err);
+          this.$modal.msgError("获取部门信息异常");
+          resolve(null);
+        });
+      });
+    },
+    // 为代理商创建对应的部门
+    createDeptForAgent(agentData) {
+      const dept = {
+        parentId: 100, // 默认父部门ID，可以根据实际情况修改
+        deptName: agentData.name + '部门', // 部门名称
+        orderNum: 1, // 显示顺序
+        leader: agentData.chargerName || '', // 负责人
+        phone: agentData.phone || '', // 联系电话
+        email: '', // 邮箱
+        status: "0" // 状态：0正常 1停用
+      };
+
+      // 使用部门API创建部门
+      addDept(dept).then(res => {
+        if (res.code === 200) {
+          // 更新代理商关联的部门ID
+          const updateData = {
+            id: agentData.id,
+            deptId: res.data.deptId,
+            deptName: res.data.deptName
+          };
+
+          updateAgent(updateData).then(() => {
+            // 刷新代理商数据
+            this.getList();
+          });
+        } else {
+          this.$modal.msgError("创建部门失败: " + res.msg);
+        }
+      }).catch(err => {
+        console.error("创建部门异常:", err);
+        this.$modal.msgError("创建部门异常");
+      });
+    },
   }
 };
 </script>

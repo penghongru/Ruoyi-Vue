@@ -54,6 +54,97 @@ public class BsDeviceDataController extends BaseController {
     @Resource
     private TDengineJdbcUtil tdengineJdbcUtil;
 
+    @ApiOperation("获取参数的聚合历史数据，支持指定聚合粒度")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "deviceId", value = "设备ID", required = true, dataType = "Long", paramType = "path"),
+            @ApiImplicitParam(name = "propertyId", value = "属性ID", required = true, dataType = "Long", paramType = "path"),
+            @ApiImplicitParam(name = "startTime", value = "开始时间(yyyy-MM-dd HH:mm:ss)", required = false, dataType = "String", paramType = "query"),
+            @ApiImplicitParam(name = "endTime", value = "结束时间(yyyy-MM-dd HH:mm:ss)", required = false, dataType = "String", paramType = "query"),
+            @ApiImplicitParam(name = "interval", value = "聚合间隔(hourly, daily, monthly, custom)", required = false, dataType = "String", paramType = "query", defaultValue = "auto"),
+            @ApiImplicitParam(name = "customInterval", value = "自定义间隔，例如'1h'(小时),'15m'(分钟),'1d'(天),'1n'(月)", required = false, dataType = "String", paramType = "query")
+    })
+    @GetMapping("/history/{deviceId}/{propertyId}/aggregated")
+    public AjaxResult getAggregatedPropertyHistory(
+            @PathVariable("deviceId") Long deviceId,
+            @PathVariable("propertyId") Long propertyId,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date startTime,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date endTime,
+            @RequestParam(defaultValue = "auto") String interval,
+            @RequestParam(required = false) String customInterval) {
+
+        // 默认结束时间为当前时间
+        if (endTime == null) {
+            endTime = new Date();
+        }
+
+        // 默认开始时间为结束时间前30天
+        if (startTime == null) {
+            Calendar calendar = Calendar.getInstance();
+            calendar.setTime(endTime);
+            calendar.add(Calendar.DAY_OF_MONTH, -30);
+            startTime = calendar.getTime();
+        }
+
+        // 确保开始时间在结束时间之前
+        if (startTime.after(endTime)) {
+            Date temp = startTime;
+            startTime = endTime;
+            endTime = temp;
+        }
+
+        // 计算时间范围天数
+        long diffInMillies = endTime.getTime() - startTime.getTime();
+        long diffInDays = TimeUnit.DAYS.convert(diffInMillies, TimeUnit.MILLISECONDS);
+
+        // 确定聚合间隔
+        String tdengineInterval;
+
+        if ("auto".equals(interval)) {
+            // 自动确定聚合粒度
+            if (diffInDays <= 7) {
+                interval = "hourly";
+                tdengineInterval = "1h";
+            } else if (diffInDays <= 90) {
+                interval = "daily";
+                tdengineInterval = "1d";
+            } else {
+                interval = "monthly";
+                tdengineInterval = "1n";
+            }
+        } else if ("hourly".equals(interval)) {
+            tdengineInterval = "1h";
+        } else if ("daily".equals(interval)) {
+            tdengineInterval = "1d";
+        } else if ("monthly".equals(interval)) {
+            tdengineInterval = "1n";
+        } else if ("custom".equals(interval) && customInterval != null && !customInterval.trim().isEmpty()) {
+            tdengineInterval = customInterval.trim();
+        } else {
+            // 默认按小时聚合
+            interval = "hourly";
+            tdengineInterval = "1h";
+        }
+
+        // 记录日志
+        log.info("查询设备{}属性{}的聚合历史数据，时间范围：{} 至 {}，聚合粒度：{}",
+                deviceId, propertyId, startTime, endTime, tdengineInterval);
+
+        // 执行聚合查询，直接调用TDengineJdbcUtil
+        List<BsDeviceData> data = tdengineJdbcUtil.getPropertyHistoryWithTimeRange(
+                deviceId, propertyId, startTime, endTime, tdengineInterval);
+
+        // 构建结果
+        AjaxResult result = AjaxResult.success();
+        result.put("data", data);
+        result.put("aggregationType", interval);
+        result.put("tdengineInterval", tdengineInterval);
+        result.put("startTime", startTime);
+        result.put("endTime", endTime);
+        result.put("timeSpanDays", diffInDays);
+
+        return result;
+    }
+
     @ApiOperation("查询设备实时数据")
     @GetMapping("/realtime/{deviceId}")
     public AjaxResult getRealTimeData(@PathVariable("deviceId") Long deviceId) {
@@ -71,20 +162,11 @@ public class BsDeviceDataController extends BaseController {
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date startTime,
             @ApiParam(value = "结束时间", example = "2025-01-31 23:59:59") 
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date endTime) {
-        
-        // 如果没有提供时间范围，则保持原有逻辑，取最新30条
-        if (startTime == null && endTime == null) {
-            return AjaxResult.success(bsDeviceDataService.getPropertyHistory(deviceId, propertyId));
-        }
-        
         // 如果提供了时间范围，则根据范围获取聚合数据
         AjaxResult result = AjaxResult.success();
-        
         // 计算时间范围天数
-        long diffInMillies = (endTime != null ? endTime.getTime() : System.currentTimeMillis()) - 
-                             (startTime != null ? startTime.getTime() : 0);
+        long diffInMillies = (endTime != null ? endTime.getTime() : System.currentTimeMillis()) - (startTime != null ? startTime.getTime() : 0);
         long diffInDays = TimeUnit.DAYS.convert(diffInMillies, TimeUnit.MILLISECONDS);
-        
         // 添加聚合类型信息
         String aggregationType;
         String interval;
@@ -98,17 +180,15 @@ public class BsDeviceDataController extends BaseController {
             aggregationType = "monthly"; // 按月聚合
             interval = "1n";
         }
-        
         result.put("data", bsDeviceDataService.getPropertyHistoryWithTimeRange(deviceId, propertyId, startTime, endTime, interval));
         result.put("aggregationType", aggregationType);
         result.put("startTime", startTime);
         result.put("endTime", endTime);
         result.put("timeSpanDays", diffInDays);
-        
         return result;
     }
 
-    @ApiOperation("获取设备所有参数历史数据, 取最新30条")
+    @ApiOperation("获取设备所有参数历史数据, 取当月数据每日聚合")
     @GetMapping("/total/history/{deviceId}")
     public AjaxResult getDeviceTotalHistory(@PathVariable("deviceId") Long deviceId) {
         return AjaxResult.success(bsDeviceDataService.getTotalPropertyHistory(deviceId));
@@ -202,96 +282,5 @@ public class BsDeviceDataController extends BaseController {
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsDeviceDataService.deleteBsDeviceDataByIds(ids));
-    }
-
-    @ApiOperation("获取参数的聚合历史数据，支持指定聚合粒度")
-    @ApiImplicitParams({
-        @ApiImplicitParam(name = "deviceId", value = "设备ID", required = true, dataType = "Long", paramType = "path"),
-        @ApiImplicitParam(name = "propertyId", value = "属性ID", required = true, dataType = "Long", paramType = "path"),
-        @ApiImplicitParam(name = "startTime", value = "开始时间(yyyy-MM-dd HH:mm:ss)", required = false, dataType = "String", paramType = "query"),
-        @ApiImplicitParam(name = "endTime", value = "结束时间(yyyy-MM-dd HH:mm:ss)", required = false, dataType = "String", paramType = "query"),
-        @ApiImplicitParam(name = "interval", value = "聚合间隔(hourly, daily, monthly, custom)", required = false, dataType = "String", paramType = "query", defaultValue = "auto"),
-        @ApiImplicitParam(name = "customInterval", value = "自定义间隔，例如'1h'(小时),'15m'(分钟),'1d'(天),'1n'(月)", required = false, dataType = "String", paramType = "query")
-    })
-    @GetMapping("/history/{deviceId}/{propertyId}/aggregated")
-    public AjaxResult getAggregatedPropertyHistory(
-            @PathVariable("deviceId") Long deviceId, 
-            @PathVariable("propertyId") Long propertyId,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date startTime,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date endTime,
-            @RequestParam(defaultValue = "auto") String interval,
-            @RequestParam(required = false) String customInterval) {
-        
-        // 默认结束时间为当前时间
-        if (endTime == null) {
-            endTime = new Date();
-        }
-        
-        // 默认开始时间为结束时间前30天
-        if (startTime == null) {
-            Calendar calendar = Calendar.getInstance();
-            calendar.setTime(endTime);
-            calendar.add(Calendar.DAY_OF_MONTH, -30);
-            startTime = calendar.getTime();
-        }
-        
-        // 确保开始时间在结束时间之前
-        if (startTime.after(endTime)) {
-            Date temp = startTime;
-            startTime = endTime;
-            endTime = temp;
-        }
-        
-        // 计算时间范围天数
-        long diffInMillies = endTime.getTime() - startTime.getTime();
-        long diffInDays = TimeUnit.DAYS.convert(diffInMillies, TimeUnit.MILLISECONDS);
-        
-        // 确定聚合间隔
-        String tdengineInterval;
-        
-        if ("auto".equals(interval)) {
-            // 自动确定聚合粒度
-            if (diffInDays <= 7) {
-                interval = "hourly";
-                tdengineInterval = "1h";
-            } else if (diffInDays <= 90) {
-                interval = "daily";
-                tdengineInterval = "1d";
-            } else {
-                interval = "monthly";
-                tdengineInterval = "1n";
-            }
-        } else if ("hourly".equals(interval)) {
-            tdengineInterval = "1h";
-        } else if ("daily".equals(interval)) {
-            tdengineInterval = "1d";
-        } else if ("monthly".equals(interval)) {
-            tdengineInterval = "1n";
-        } else if ("custom".equals(interval) && customInterval != null && !customInterval.trim().isEmpty()) {
-            tdengineInterval = customInterval.trim();
-        } else {
-            // 默认按小时聚合
-            interval = "hourly";
-            tdengineInterval = "1h";
-        }
-        
-        // 记录日志
-        log.info("查询设备{}属性{}的聚合历史数据，时间范围：{} 至 {}，聚合粒度：{}", 
-                deviceId, propertyId, startTime, endTime, tdengineInterval);
-        
-        // 执行聚合查询，直接调用TDengineJdbcUtil
-        List<BsDeviceData> data = tdengineJdbcUtil.getPropertyHistoryWithTimeRange(
-                deviceId, propertyId, startTime, endTime, tdengineInterval);
-        
-        // 构建结果
-        AjaxResult result = AjaxResult.success();
-        result.put("data", data);
-        result.put("aggregationType", interval);
-        result.put("tdengineInterval", tdengineInterval);
-        result.put("startTime", startTime);
-        result.put("endTime", endTime);
-        result.put("timeSpanDays", diffInDays);
-        
-        return result;
     }
 }

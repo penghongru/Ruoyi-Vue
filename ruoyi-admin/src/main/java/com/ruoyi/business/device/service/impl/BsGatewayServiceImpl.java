@@ -8,6 +8,7 @@ import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.iot.handler.NettyServerHandler;
+import com.ruoyi.iot.schedule.IotMonitor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +29,8 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     private BsGatewayMapper bsGatewayMapper;
     @Resource
     private IBsDeviceService deviceService;
+    @Resource
+    private IotMonitor iotMonitor;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -82,6 +85,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                     device.setGatewayName(bsGateway.getName());
                 })
                 .forEach(deviceService::insertBsDevice);
+        iotMonitor.cleanGatewayCache();
         return affect;
     }
 
@@ -144,6 +148,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                     device.setGatewayName(null);
                 })
                 .forEach(deviceService::releaseGateway);
+        iotMonitor.cleanGatewayCache();
         return affect;
     }
 
@@ -164,7 +169,9 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     @Override
     public int deleteBsGatewayByIds(Long[] ids) {
         deleteDevice(ids);
-        return bsGatewayMapper.deleteBsGatewayByIds(ids);
+        int affect =  bsGatewayMapper.deleteBsGatewayByIds(ids);
+        iotMonitor.cleanGatewayCache();
+        return affect;
     }
 
     /**
@@ -176,7 +183,9 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     @Override
     public int deleteBsGatewayById(Long id) {
         deleteDevice(id);
-        return bsGatewayMapper.deleteBsGatewayById(id);
+        int affect =  bsGatewayMapper.deleteBsGatewayById(id);
+        iotMonitor.cleanGatewayCache();
+        return affect;
     }
 
     public void deleteDevice(Long... ids) {
@@ -216,6 +225,8 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
 
     @Override
     public int updateBsGatewayOrigin(BsGateway gateway) {
-        return bsGatewayMapper.updateBsGateway(gateway);
+        int affect =  bsGatewayMapper.updateBsGateway(gateway);
+        iotMonitor.cleanGatewayCache();
+        return affect;
     }
 }
