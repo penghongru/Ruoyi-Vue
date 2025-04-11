@@ -20,13 +20,15 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Component("iotMonitor")
 public class IotMonitor {
     private static final Logger LOGGER = LoggerFactory.getLogger(IotMonitor.class);
     // 读取计数
-    private static Map<String, Integer> readCountMap = new HashMap<>();
+    private static Map<String, Integer> readCountMap = new ConcurrentHashMap<>();
     // 网关缓存
     private static List<BsGateway> gatewayCache = new ArrayList<>();
     @Resource
@@ -78,7 +80,7 @@ public class IotMonitor {
                     .map(gateway -> gatewayService.selectBsGatewayById(gateway.getId()))
                     .collect(Collectors.toList()));
         }
-        gatewayCache.stream()
+        deviceDataService.insertBsDeviceDataBatch(gatewayCache.stream()
                 .filter(gateway -> {
                     Integer readCount = Optional.ofNullable(readCountMap.get(gateway.getCode())).orElse(0);
                     if (readCount % gateway.getReadInterval() == 0) {
@@ -91,11 +93,13 @@ public class IotMonitor {
                     }
                 })
 //                .filter(gateway -> Integer.parseInt(Optional.of(gateway).map(BsGateway::getSignStrength).orElse("0")) > 0)
-                .forEach(this::trans2Device);
+                .flatMap(gateway -> trans2Device(gateway).stream())
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList()));
     }
 
-    public void trans2Device(BsGateway gateway) {
-        Optional.ofNullable(gateway)
+    public List<BsDeviceData> trans2Device(BsGateway gateway) {
+        return Optional.ofNullable(gateway)
                 .map(BsGateway::getId)
                 .map(gatewayId -> {
                     BsDevice query = new BsDevice();
@@ -104,16 +108,20 @@ public class IotMonitor {
                 })
                 .map(deviceService::selectBsDeviceList)
                 .orElse(Collections.emptyList())
-                .forEach(device -> ThreadPoolUtil.execute(() -> {
+                .stream()
+                .parallel()
+                .flatMap(device -> {
                     try {
-                        readData(gateway, device);
+                        return readData(gateway, device).stream();
                     } catch (Exception e) {
                         LOGGER.error("执行网关: {} 设备: {} 读取数据失败, 原因: {}", gateway.getName(), device.getName(), e.getMessage());
+                        return Stream.empty();
                     }
-                }));
+                })
+                .collect(Collectors.toList());
     }
 
-    public void readData(BsGateway gateway, BsDevice device) {
+    public List<BsDeviceData> readData(BsGateway gateway, BsDevice device) {
         BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
         String batchNo = DateUtils.parseDateToStr("yyyyMMddHHmmssSSS", new Date());
         List<String> commands = Optional.ofNullable(hardware)
@@ -121,13 +129,15 @@ public class IotMonitor {
                 .filter(StringUtils::isNotEmpty)
                 .map(readCommand -> JSONArray.parseArray(readCommand, String.class))
                 .orElse(Collections.emptyList());
+        List<BsDeviceData> deviceData = new ArrayList<>();
         for (int index = 0; index < commands.size(); index++) {
             try {
-                parseData(gateway, device, hardware, batchNo, formatCmdCode(device, commands.get(index)), index + 1);
+                deviceData.addAll(parseData(gateway, device, hardware, batchNo, formatCmdCode(device, commands.get(index)), index + 1));
             } catch (Exception e) {
                 LOGGER.error("向 网关: {}  设备: {} 发送命令: {} 执行失败, 原因: {}", gateway.getName(), device.getName(), formatCmdCode(device, commands.get(index)), e.getMessage());
             }
         }
+        return deviceData;
     }
 
     /**
@@ -145,9 +155,9 @@ public class IotMonitor {
         return cmdCode + command.substring(2);
     }
 
-    public void parseData(BsGateway gateway, BsDevice device, BsHardware hardware, String batchNo, String command, int index) {
+    public List<BsDeviceData> parseData(BsGateway gateway, BsDevice device, BsHardware hardware, String batchNo, String command, int index) {
         String response = NettyServerHandler.sendCommandAndWait(gateway, command);
-        Optional.ofNullable(hardware)
+        return Optional.ofNullable(hardware)
                 .map(BsHardware::getBsHardwarePropertyList)
                 .orElse(Collections.emptyList())
                 .stream()
@@ -157,20 +167,20 @@ public class IotMonitor {
                 })
                 .filter(property -> property.getReadLength() > 0)
                 .filter(property -> Integer.parseInt(property.getInstructNum()) == index)
-                .forEach(property -> {
+                .map(property -> {
                     Long readLocation = property.getReadLocation();
                     Long readLength = property.getReadLength();
                     if (readLocation == null || readLength == null) {
-                        return;
+                        return null;
                     }
                     int start = readLocation.intValue();
                     int end = start + readLength.intValue();
                     if (StringUtils.isEmpty(response)) {
-                        return;
+                        return null;
                     }
                     if (start < 0 || start >= response.length() || end < 0 || end > response.length()) {
                         LOGGER.error("数据长度不足以支持解析,发送指令:{},返回数据:{},设备:{}, 提取参数:{}, 提取索引起点:{},提取索引终点:{}", command, response, device.getName(), property.getName(), start, end);
-                        return;
+                        return null;
                     }
                     String originValue = response.substring(readLocation.intValue(), readLocation.intValue() + readLength.intValue());
                     // 拷贝原始数据, 进行大小端处理判断, 原始数据不做变动
@@ -178,11 +188,13 @@ public class IotMonitor {
                     if ("1".equals(property.getIsLittleEnd())) {
                         dataStr = ModbusRtuUtils.reactLittleEnd(originValue);
                     }
-                    storageData(gateway, device, hardware, property, batchNo, dataStr, originValue);
-                });
+                    return storageData(gateway, device, hardware, property, batchNo, dataStr, originValue);
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
     }
 
-    public void storageData(BsGateway gateway, BsDevice device, BsHardware hardware, PropertyHistory property, String batchNo, String data, String originValue) {
+    public BsDeviceData storageData(BsGateway gateway, BsDevice device, BsHardware hardware, PropertyHistory property, String batchNo, String data, String originValue) {
         BsDeviceData deviceData = new BsDeviceData();
         deviceData.setValue(analysisData(property.getType(), Optional.of(property).map(BsHardwareProperty::getExpandFactor).orElse(1.0), property.getSerialNumber().intValue(), data));
         deviceData.setGatewayId(gateway.getId());
@@ -200,8 +212,8 @@ public class IotMonitor {
         deviceData.setPropertyUnit(property.getUnit());
         deviceData.setOriginValue(originValue);
         deviceData.setBatchNo(batchNo);
-        deviceDataService.insertBsDeviceData(deviceData);
         ThreadPoolUtil.execute(() -> alertCheck(device, property.getConfig(), deviceData.getValue()));
+        return deviceData;
     }
 
     public void alertCheck(BsDevice device, BsProductProperty productProperty, String value) {
