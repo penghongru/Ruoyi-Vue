@@ -16,6 +16,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.handler.NettyServerHandler;
 import com.ruoyi.iot.util.ModbusRtuUtils;
+import com.ruoyi.iot.util.ThreadPoolUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -39,8 +40,6 @@ public class IotMonitor {
     private IBsHardwareService hardwareService;
     @Resource(name = "bsDeviceDataServiceImpl")
     private IBsDeviceDataService deviceDataService;
-    @Resource
-    private ThreadPoolTaskExecutor executor;
     @Resource
     private IBsDeviceService deviceService;
 
@@ -106,15 +105,13 @@ public class IotMonitor {
                 })
                 .map(deviceService::selectBsDeviceList)
                 .orElse(Collections.emptyList())
-                .forEach(device -> {
-                    executor.execute(() -> {
-                        try {
-                            readData(gateway, device);
-                        } catch (Exception e) {
-                            LOGGER.error("执行网关: {} 设备: {} 读取数据失败, 原因: {}", gateway.getName(), device.getName(), e.getMessage());
-                        }
-                    });
-                });
+                .forEach(device -> ThreadPoolUtil.execute(() -> {
+                    try {
+                        readData(gateway, device);
+                    } catch (Exception e) {
+                        LOGGER.error("执行网关: {} 设备: {} 读取数据失败, 原因: {}", gateway.getName(), device.getName(), e.getMessage());
+                    }
+                }));
     }
 
     public void readData(BsGateway gateway, BsDevice device) {
@@ -136,6 +133,7 @@ public class IotMonitor {
 
     /**
      * 处理指令子网关编码问题
+     *
      * @param device
      * @param command
      * @return
