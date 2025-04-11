@@ -23,6 +23,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -130,9 +134,66 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
     @Transactional
     @Override
     public int insertBsDeviceDataBatch(List<BsDeviceData> bsDeviceDataList) {
-        return StreamUtil.of(bsDeviceDataList)
-                .mapToInt(this::insertBsDeviceData)
-                .sum();
+        if (bsDeviceDataList == null || bsDeviceDataList.isEmpty()) {
+            return 0;
+        }
+        
+        // 按设备编码分组
+        Map<String, List<BsDeviceData>> deviceGroupMap = bsDeviceDataList.stream()
+                .collect(Collectors.groupingBy(BsDeviceData::getDeviceCode));
+        
+        int totalInserted = 0;
+        
+        // 对每一组设备数据执行批量插入
+        for (Map.Entry<String, List<BsDeviceData>> entry : deviceGroupMap.entrySet()) {
+            String deviceCode = entry.getKey();
+            List<BsDeviceData> deviceDataList = entry.getValue();
+            
+            if (deviceCode == null || deviceCode.isEmpty() || deviceDataList.isEmpty()) {
+                continue;
+            }
+            
+            // 确保子表存在（使用第一条数据来确认）
+            if (!deviceDataList.isEmpty()) {
+                ensureSubTableExists(deviceDataList.get(0));
+            }
+            
+            // 构建批量插入SQL
+            StringBuilder sqlBuilder = new StringBuilder();
+            
+            // TDEngine支持多条INSERT语句批量执行
+            for (BsDeviceData data : deviceDataList) {
+                if (data.getDeviceCode() == null) {
+                    log.warn("跳过无效设备数据：设备编码为空");
+                    continue;
+                }
+                
+                // 格式化日期为TDengine支持的格式：'2023-04-04 12:00:00.000'
+                DateTimeFormatter df = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS").withZone(ZoneOffset.UTC);
+                String formattedDate = df.format(Instant.now());
+                
+                // 构建INSERT语句
+                sqlBuilder.append(String.format(
+                        "INSERT INTO device_data_%s (load_date, data_value, origin_value, batch_no) VALUES ('%s', '%s', '%s', '%s');",
+                        TDengineJdbcUtil.escapeString(deviceCode),
+                        formattedDate,
+                        TDengineJdbcUtil.escapeString(data.getValue() != null ? data.getValue() : ""),
+                        TDengineJdbcUtil.escapeString(data.getOriginValue() != null ? data.getOriginValue() : ""),
+                        TDengineJdbcUtil.escapeString(data.getBatchNo() != null ? data.getBatchNo() : "")
+                ));
+            }
+            
+            // 执行批量插入
+            String sql = sqlBuilder.toString();
+            if (!sql.isEmpty()) {
+                boolean result = tdengineJdbcUtil.executeDirectSql(sql);
+                if (result) {
+                    totalInserted += deviceDataList.size();
+                }
+            }
+        }
+        
+        return totalInserted;
     }
 
     /**
@@ -165,9 +226,85 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
     @Transactional
     @Override
     public int updateBsDeviceDataBatch(List<BsDeviceData> bsDeviceDataList) {
-        return StreamUtil.of(bsDeviceDataList)
-                .mapToInt(this::updateBsDeviceData)
-                .sum();
+        if (bsDeviceDataList == null || bsDeviceDataList.isEmpty()) {
+            return 0;
+        }
+        
+        // 按设备编码分组
+        Map<String, List<BsDeviceData>> deviceGroupMap = bsDeviceDataList.stream()
+                .collect(Collectors.groupingBy(BsDeviceData::getDeviceCode));
+        
+        int totalUpdated = 0;
+        
+        // 对每一组设备数据执行批量更新
+        for (Map.Entry<String, List<BsDeviceData>> entry : deviceGroupMap.entrySet()) {
+            String deviceCode = entry.getKey();
+            List<BsDeviceData> deviceDataList = entry.getValue();
+            
+            if (deviceCode == null || deviceCode.isEmpty() || deviceDataList.isEmpty()) {
+                continue;
+            }
+            
+            // 构建批量更新SQL
+            StringBuilder sqlBuilder = new StringBuilder();
+            
+            // TDEngine支持使用多个UPDATE语句进行批量操作
+            for (BsDeviceData data : deviceDataList) {
+                if (data.getId() == null || data.getDeviceCode() == null) {
+                    log.warn("跳过无效设备数据：ID或设备编码为空");
+                    continue;
+                }
+                
+                sqlBuilder.append(String.format("UPDATE device_data_%s SET ", 
+                        TDengineJdbcUtil.escapeString(deviceCode)));
+                
+                // 构建SET子句
+                List<String> setClauses = new ArrayList<>();
+                
+                if (data.getValue() != null) {
+                    setClauses.add(String.format("data_value = '%s'", 
+                            TDengineJdbcUtil.escapeString(data.getValue())));
+                }
+                
+                if (data.getOriginValue() != null) {
+                    setClauses.add(String.format("origin_value = '%s'", 
+                            TDengineJdbcUtil.escapeString(data.getOriginValue())));
+                }
+                
+                if (data.getBatchNo() != null) {
+                    setClauses.add(String.format("batch_no = '%s'", 
+                            TDengineJdbcUtil.escapeString(data.getBatchNo())));
+                }
+                
+                if (data.getLoadDate() != null) {
+                    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+                    String formattedDate = sdf.format(data.getLoadDate());
+                    setClauses.add(String.format("load_date = '%s'", formattedDate));
+                }
+                
+                // 如果没有需要更新的字段，则跳过
+                if (setClauses.isEmpty()) {
+                    continue;
+                }
+                
+                // 拼接SET子句
+                sqlBuilder.append(String.join(", ", setClauses));
+                
+                // 添加WHERE条件
+                sqlBuilder.append(" WHERE _id = ").append(data.getId()).append(";");
+            }
+            
+            // 执行批量更新
+            String sql = sqlBuilder.toString();
+            if (!sql.isEmpty()) {
+                boolean result = tdengineJdbcUtil.executeDirectSql(sql);
+                if (result) {
+                    totalUpdated += deviceDataList.size();
+                }
+            }
+        }
+        
+        return totalUpdated;
     }
 
     /**

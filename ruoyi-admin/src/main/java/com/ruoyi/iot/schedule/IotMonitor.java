@@ -21,6 +21,7 @@ import org.springframework.stereotype.Component;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -30,7 +31,7 @@ public class IotMonitor {
     // 读取计数
     private static Map<String, Integer> readCountMap = new ConcurrentHashMap<>();
     // 网关缓存
-    private static List<BsGateway> gatewayCache = new ArrayList<>();
+    private static final List<BsGateway> gatewayCache = new CopyOnWriteArrayList<>();
     @Resource
     private IBsGatewayService gatewayService;
     @Resource
@@ -80,7 +81,11 @@ public class IotMonitor {
                     .map(gateway -> gatewayService.selectBsGatewayById(gateway.getId()))
                     .collect(Collectors.toList()));
         }
-        deviceDataService.insertBsDeviceDataBatch(gatewayCache.stream()
+        List<BsGateway> gateways;
+        synchronized(gatewayCache) {
+            gateways = new ArrayList<>(gatewayCache); // 创建副本进行操作
+        }
+        List<BsDeviceData> dataList = gateways.stream()
                 .filter(gateway -> {
                     Integer readCount = Optional.ofNullable(readCountMap.get(gateway.getCode())).orElse(0);
                     if (readCount % gateway.getReadInterval() == 0) {
@@ -95,7 +100,10 @@ public class IotMonitor {
 //                .filter(gateway -> Integer.parseInt(Optional.of(gateway).map(BsGateway::getSignStrength).orElse("0")) > 0)
                 .flatMap(gateway -> trans2Device(gateway).stream())
                 .filter(Objects::nonNull)
-                .collect(Collectors.toList()));
+                .collect(Collectors.toList());
+        if (!dataList.isEmpty()) {
+            deviceDataService.insertBsDeviceDataBatch(dataList);
+        }
     }
 
     public List<BsDeviceData> trans2Device(BsGateway gateway) {
