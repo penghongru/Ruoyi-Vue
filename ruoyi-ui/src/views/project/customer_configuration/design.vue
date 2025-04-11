@@ -13,17 +13,17 @@
         <el-empty description="暂无设备" :image-size="160"></el-empty>
       </div>
       <div class="title p-10 b-b l-h-32">
-        <el-button icon="el-icon-plus" circle type="primary" size="small" @click="addMaterial" class="pull-right"></el-button>
+        <el-button icon="el-icon-plus" circle type="primary" size="small" @click="handleAdd" class="pull-right"></el-button>
 
         素材管理
       </div>
       <div class="project-monitor-box">
         <el-row class="p-10">
-          <el-col :span="8" v-for="(monitor, idx) in monitorList" :key="'monitor-' + idx">
-            <div class="t-c p-10" @click="addMaterial('monitor', monitor)">
+          <el-col :span="8" v-for="(monitor, idx) in materialList" :key="'monitor-' + idx">
+            <div class="t-c p-5" @click="addMaterial('material', monitor)">
               <div class="b-all p-10 def-br pointer">
-                <img :src="monitor.img" class="w100" draggable="false" />
-                <div class="f12">
+                <img :src="baseUrl + monitor.img" class="w100" draggable="false" />
+                <div class="f11 ws-n">
                   {{ monitor.name }}
                 </div>
               </div>
@@ -48,10 +48,33 @@
         <Setting :obj="metadata.list[active]" :idx="active" @copy="copyMaterial" @remove="removeMaterial" />
       </div>
     </div>
+
+
+    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+        <el-row :gutter="20">
+          <el-col :span="23">
+            <el-form-item label="素材名称" prop="name">
+              <el-input v-model="form.name" placeholder="请输入素材名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="素材图片" prop="img">
+              <image-upload v-model="form.img"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitMaterialForm">确 定</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 <script>
 import { getCustomer_configuration, updateCustomer_configuration } from "@/api/project/customer_configuration";
+import { listMaterial, addMaterial } from "@/api/business/material";
 import Preview from './components/preview.vue'
 import Setting from './components/setting.vue'
 
@@ -70,16 +93,16 @@ export default {
       metadata: {
         list: []
       },
-      monitorList: [
-        {
-          name: '直角弯管',
-          img: 'https://bitemaniot.obs.cn-south-1.myhuaweicloud.com/1693813839147_44172.png'
-        },
-        {
-          name: '直管道',
-          img: 'https://bitemaniot.obs.cn-south-1.myhuaweicloud.com/1693813818879_44679.png'
-        }
-      ],
+      // 弹出层标题
+      title: "",
+      // 是否显示弹出层
+      open: false,
+      form: {},
+      // 表单校验
+      rules: {
+      },
+      baseUrl: process.env.VUE_APP_BASE_API,
+      materialList: [],
     };
   },
   created() {
@@ -88,8 +111,63 @@ export default {
       this.id = id
       this.getCustomer_configuration(id)
     }
+    this.getMaterialList()
   },
   methods: {
+    getMaterialList() {
+      this.monitorLoading = true;
+      listMaterial({ pageSize: 500 }).then(response => {
+        this.materialList = response.rows;
+        this.monitorLoading = false;
+      });
+    },
+    
+    // 取消按钮
+    cancel() {
+      this.open = false;
+      this.reset();
+    },
+    // 表单重置
+    reset() {
+      this.form = {
+        id: null,
+        code: null,
+        name: null,
+        img: null,
+        status: null,
+        delFlag: null,
+        createBy: null,
+        createTime: null,
+        updateBy: null,
+        updateTime: null
+      };
+      this.resetForm("form");
+    },
+    handleAdd() {
+      this.reset();
+      this.open = true;
+      this.title = "添加组态素材管理";
+    },
+    submitMaterialForm() {
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          if (this.form.id != null) {
+            updateMaterial(this.form).then(response => {
+              this.$modal.msgSuccess("修改成功");
+              this.open = false;
+              this.getMaterialList();
+            });
+          } else {
+            addMaterial(this.form).then(response => {
+              this.$modal.msgSuccess("新增成功");
+              this.open = false;
+              this.getMaterialList();
+            });
+          }
+        }
+      });
+    },
+    
     setActive (idx) {
       this.active = idx
     },

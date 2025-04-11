@@ -338,6 +338,7 @@ aside {
 .c-white { color: #fff !important; }
 .f12-all * { font-size: 12px; }
 .f10 { font-size: 10px; }
+.f11 { font-size: 11px; }
 .f12 { font-size: 12px; }
 .f14 { font-size: 14px; }
 .f16 { font-size: 16px; }
@@ -493,9 +494,8 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
 }
 .project-monitor-body .body {
   background-color: #fff;
-  width: calc(100% - 550px);
+  width: calc(100% - 540px);
   height: 100%;
-  margin-left: 5px;
   position: relative;
   overflow: hidden;
 
@@ -507,7 +507,6 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   background-color: #fff;
   width: 240px;
   height: 100%;
-  margin-left: 5px;
 
   .el-input-group__append {
     background-color: #fff!important;
