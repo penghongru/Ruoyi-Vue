@@ -86,4 +86,6 @@ public interface IBsDeviceService {
     String toGrantAuthorization(Long userId, Long deviceId);
 
     String cancelAuthorization(Long userId, Long deviceId);
+
+    String sendDeviceCommand(Long deviceId, String command);
 }

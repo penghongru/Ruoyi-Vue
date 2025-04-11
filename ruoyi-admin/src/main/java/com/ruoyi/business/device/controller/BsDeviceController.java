@@ -1,5 +1,6 @@
 package com.ruoyi.business.device.controller;
 
+import com.ruoyi.business.constants.CommandConstant;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsProduct;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
@@ -38,6 +39,42 @@ public class BsDeviceController extends BaseController {
     private IBsDeviceService bsDeviceService;
     @Resource
     private IBsProductService productService;
+
+    @ApiOperation("485开")
+    @GetMapping("/485/close/{deviceId}")
+    public AjaxResult set485Close(@PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceService.sendDeviceCommand(deviceId, CommandConstant.SET_485_OFF));
+    }
+
+    @ApiOperation("485开")
+    @GetMapping("/485/open/{deviceId}")
+    public AjaxResult set485Open(@PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceService.sendDeviceCommand(deviceId, CommandConstant.SET_485_ON));
+    }
+
+    @ApiOperation("读取485开关")
+    @GetMapping("/485/status/{deviceId}")
+    public AjaxResult read485Status(@PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceService.sendDeviceCommand(deviceId, CommandConstant.READ_485_STATUS));
+    }
+
+    @ApiOperation("设备启停止")
+    @GetMapping("/run/stop/{deviceId}")
+    public AjaxResult runStop(@PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceService.sendDeviceCommand(deviceId, CommandConstant.SET_DEVICE_STOP));
+    }
+
+    @ApiOperation("设备启启动")
+    @GetMapping("/run/start/{deviceId}")
+    public AjaxResult runStart(@PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceService.sendDeviceCommand(deviceId, CommandConstant.SET_DEVICE_RUN));
+    }
+
+    @ApiOperation("读取设备启停状态")
+    @GetMapping("/run/status/{deviceId}")
+    public AjaxResult readRunStatus(@PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceService.sendDeviceCommand(deviceId,CommandConstant.READ_DEVICE_RUN_STATUS));
+    }
 
     @ApiOperation("取消设备授权")
     @PostMapping("/cancel/authorization/{userId}/{deviceId}")

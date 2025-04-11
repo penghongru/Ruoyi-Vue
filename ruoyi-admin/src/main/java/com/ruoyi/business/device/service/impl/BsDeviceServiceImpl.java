@@ -1,6 +1,7 @@
 package com.ruoyi.business.device.service.impl;
 
 import com.google.common.collect.ImmutableMap;
+import com.ruoyi.business.constants.CommandConstant;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
@@ -12,6 +13,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.handler.NettyServerHandler;
+import com.ruoyi.iot.schedule.IotMonitor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +34,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     private BsDeviceMapper bsDeviceMapper;
     @Resource
     private IBsGatewayService gatewayService;
+    @Resource
+    private IotMonitor iotMonitor;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -63,7 +67,7 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Override
     public BsDevice selectBsDeviceById(Long id) {
         BsDevice device = bsDeviceMapper.selectBsDeviceById(id);
-        Optional.ofNullable(device).ifPresent(obj -> obj.setParams(ImmutableMap.of("authorization",checkAuthorization(obj))));
+        Optional.ofNullable(device).ifPresent(obj -> obj.setParams(ImmutableMap.of("authorization", checkAuthorization(obj))));
         return bsDeviceMapper.selectBsDeviceById(id);
     }
 
@@ -77,7 +81,7 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     public List<BsDevice> selectBsDeviceList(BsDevice bsDevice) {
         List<BsDevice> deviceList = Optional.ofNullable(bsDeviceMapper.selectBsDeviceList(bsDevice))
                 .orElse(Collections.emptyList());
-        deviceList.forEach(obj -> obj.setParams(ImmutableMap.of("authorization",checkAuthorization(obj))));
+        deviceList.forEach(obj -> obj.setParams(ImmutableMap.of("authorization", checkAuthorization(obj))));
         return deviceList;
     }
 
@@ -187,6 +191,14 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         device.setAuthorizeUser(String.join(",", autorUserIds));
         bsDeviceMapper.updateBsDevice(device);
         return "success";
+    }
+
+    @Override
+    public String sendDeviceCommand(Long deviceId, String command) {
+        BsDevice device = selectBsDeviceById(deviceId);
+        String formatCommand = iotMonitor.formatCmdCode(device, command);
+        BsGateway gateway = gatewayService.selectBsGatewayById(device.getGatewayId());
+        return NettyServerHandler.sendCommandAndWait(gateway, formatCommand);
     }
 
 }

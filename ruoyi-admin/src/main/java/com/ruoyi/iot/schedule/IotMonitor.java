@@ -155,7 +155,7 @@ public class IotMonitor {
      * @param command
      * @return
      */
-    private String formatCmdCode(BsDevice device, String command) {
+    public String formatCmdCode(BsDevice device, String command) {
         String cmdCode = device.getCmdCode();
         if (cmdCode.length() == 1) {
             cmdCode = "0" + cmdCode;
