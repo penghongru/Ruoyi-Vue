@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 终端客户对象 bs_end_customer
  * 
  * @author hongru
- * @date 2025-04-11
+ * @date 2025-04-12
  */
 @ApiModel(value = "终端客户")
 public class BsEndCustomer extends BaseEntity {
@@ -20,21 +20,56 @@ public class BsEndCustomer extends BaseEntity {
     @ApiModelProperty(value = "编号")
     private Long id;
 
-    @Excel(name = "用户编号")
+    @Excel(name = "终端客户编码")
+    @ApiModelProperty(value = "终端客户编码")
+    private String code;
+
+    @Excel(name = "终端客户名称")
+    @ApiModelProperty(value = "终端客户名称")
+    private String name;
+
+    @ApiModelProperty(value = "部门编号")
+    private Long deptId;
+
+    @ApiModelProperty(value = "部门名称")
+    private String deptName;
+
     @ApiModelProperty(value = "用户编号")
     private Long userId;
 
-    @Excel(name = "客户编码")
-    @ApiModelProperty(value = "客户编码")
-    private String code;
+    @Excel(name = "用户名称")
+    @ApiModelProperty(value = "用户名称")
+    private String userName;
 
-    @Excel(name = "联系地址")
-    @ApiModelProperty(value = "联系地址")
-    private String address;
+    @ApiModelProperty(value = "负责人编号")
+    private Long chargerId;
 
-    @Excel(name = "描述")
-    @ApiModelProperty(value = "描述")
-    private String description;
+    @Excel(name = "负责人名称")
+    @ApiModelProperty(value = "负责人名称")
+    private String chargerName;
+
+    @Excel(name = "联系电话")
+    @ApiModelProperty(value = "联系电话")
+    private String phone;
+
+    @Excel(name = "空压机数量")
+    @ApiModelProperty(value = "空压机数量")
+    private Long airCompressCount;
+
+    @Excel(name = "干燥机数量")
+    @ApiModelProperty(value = "干燥机数量")
+    private Long dryCompressCount;
+
+    @Excel(name = "其他件数量")
+    @ApiModelProperty(value = "其他件数量")
+    private Long extCount;
+
+    @ApiModelProperty(value = "代理商编号")
+    private Long agentId;
+
+    @Excel(name = "代理商名称")
+    @ApiModelProperty(value = "代理商名称")
+    private String agentName;
 
     @Excel(name = "销售人员编号")
     @ApiModelProperty(value = "销售人员编号")
@@ -44,16 +79,20 @@ public class BsEndCustomer extends BaseEntity {
     @ApiModelProperty(value = "销售人员名称")
     private String salesName;
 
-    @Excel(name = "代理商编号")
-    @ApiModelProperty(value = "代理商编号")
-    private Long agentId;
+    @Excel(name = "行业")
+    @ApiModelProperty(value = "行业")
+    private String industry;
 
-    @Excel(name = "代理商名称")
-    @ApiModelProperty(value = "代理商名称")
-    private String agentName;
+    @Excel(name = "联系地址")
+    @ApiModelProperty(value = "联系地址")
+    private String address;
 
-    @Excel(name = "客户级别")
-    @ApiModelProperty(value = "客户级别")
+    @Excel(name = "描述")
+    @ApiModelProperty(value = "描述")
+    private String description;
+
+    @Excel(name = "级别")
+    @ApiModelProperty(value = "级别")
     private String level;
 
     @Excel(name = "客户标识")
@@ -62,15 +101,11 @@ public class BsEndCustomer extends BaseEntity {
 
     @Excel(name = "组态图片")
     @ApiModelProperty(value = "组态图片")
-    private String configImg;
+    private String materialImg;
 
     @Excel(name = "组态链接")
     @ApiModelProperty(value = "组态链接")
-    private String configLink;
-
-    @Excel(name = "行业类型")
-    @ApiModelProperty(value = "行业类型")
-    private String industryType;
+    private String materialLink;
 
     @Excel(name = "坐标")
     @ApiModelProperty(value = "坐标")
@@ -86,13 +121,6 @@ public class BsEndCustomer extends BaseEntity {
     public Long getId() {
         return id;
     }
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
-
-    public Long getUserId() {
-        return userId;
-    }
     public void setCode(String code) {
         this.code = code;
     }
@@ -100,33 +128,82 @@ public class BsEndCustomer extends BaseEntity {
     public String getCode() {
         return code;
     }
-    public void setAddress(String address) {
-        this.address = address;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public String getAddress() {
-        return address;
+    public String getName() {
+        return name;
     }
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-    public void setSalesId(Long salesId) {
-        this.salesId = salesId;
+    public void setDeptId(Long deptId) {
+        this.deptId = deptId;
     }
 
-    public Long getSalesId() {
-        return salesId;
+    public Long getDeptId() {
+        return deptId;
     }
-    public void setSalesName(String salesName) {
-        this.salesName = salesName;
+    public void setDeptName(String deptName) {
+        this.deptName = deptName;
     }
 
-    public String getSalesName() {
-        return salesName;
+    public String getDeptName() {
+        return deptName;
+    }
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+    public void setChargerId(Long chargerId) {
+        this.chargerId = chargerId;
+    }
+
+    public Long getChargerId() {
+        return chargerId;
+    }
+    public void setChargerName(String chargerName) {
+        this.chargerName = chargerName;
+    }
+
+    public String getChargerName() {
+        return chargerName;
+    }
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+    public void setAirCompressCount(Long airCompressCount) {
+        this.airCompressCount = airCompressCount;
+    }
+
+    public Long getAirCompressCount() {
+        return airCompressCount;
+    }
+    public void setDryCompressCount(Long dryCompressCount) {
+        this.dryCompressCount = dryCompressCount;
+    }
+
+    public Long getDryCompressCount() {
+        return dryCompressCount;
+    }
+    public void setExtCount(Long extCount) {
+        this.extCount = extCount;
+    }
+
+    public Long getExtCount() {
+        return extCount;
     }
     public void setAgentId(Long agentId) {
         this.agentId = agentId;
@@ -142,6 +219,41 @@ public class BsEndCustomer extends BaseEntity {
     public String getAgentName() {
         return agentName;
     }
+    public void setSalesId(Long salesId) {
+        this.salesId = salesId;
+    }
+
+    public Long getSalesId() {
+        return salesId;
+    }
+    public void setSalesName(String salesName) {
+        this.salesName = salesName;
+    }
+
+    public String getSalesName() {
+        return salesName;
+    }
+    public void setIndustry(String industry) {
+        this.industry = industry;
+    }
+
+    public String getIndustry() {
+        return industry;
+    }
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getDescription() {
+        return description;
+    }
     public void setLevel(String level) {
         this.level = level;
     }
@@ -156,26 +268,19 @@ public class BsEndCustomer extends BaseEntity {
     public String getFlag() {
         return flag;
     }
-    public void setConfigImg(String configImg) {
-        this.configImg = configImg;
+    public void setMaterialImg(String materialImg) {
+        this.materialImg = materialImg;
     }
 
-    public String getConfigImg() {
-        return configImg;
+    public String getMaterialImg() {
+        return materialImg;
     }
-    public void setConfigLink(String configLink) {
-        this.configLink = configLink;
-    }
-
-    public String getConfigLink() {
-        return configLink;
-    }
-    public void setIndustryType(String industryType) {
-        this.industryType = industryType;
+    public void setMaterialLink(String materialLink) {
+        this.materialLink = materialLink;
     }
 
-    public String getIndustryType() {
-        return industryType;
+    public String getMaterialLink() {
+        return materialLink;
     }
     public void setCoordinate(String coordinate) {
         this.coordinate = coordinate;
@@ -196,19 +301,29 @@ public class BsEndCustomer extends BaseEntity {
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
-            .append("userId", getUserId())
             .append("code", getCode())
-            .append("address", getAddress())
-            .append("description", getDescription())
-            .append("salesId", getSalesId())
-            .append("salesName", getSalesName())
+            .append("name", getName())
+            .append("deptId", getDeptId())
+            .append("deptName", getDeptName())
+            .append("userId", getUserId())
+            .append("userName", getUserName())
+            .append("chargerId", getChargerId())
+            .append("chargerName", getChargerName())
+            .append("phone", getPhone())
+            .append("airCompressCount", getAirCompressCount())
+            .append("dryCompressCount", getDryCompressCount())
+            .append("extCount", getExtCount())
             .append("agentId", getAgentId())
             .append("agentName", getAgentName())
+            .append("salesId", getSalesId())
+            .append("salesName", getSalesName())
+            .append("industry", getIndustry())
+            .append("address", getAddress())
+            .append("description", getDescription())
             .append("level", getLevel())
             .append("flag", getFlag())
-            .append("configImg", getConfigImg())
-            .append("configLink", getConfigLink())
-            .append("industryType", getIndustryType())
+            .append("materialImg", getMaterialImg())
+            .append("materialLink", getMaterialLink())
             .append("coordinate", getCoordinate())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
