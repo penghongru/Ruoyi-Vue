@@ -3,13 +3,9 @@ package com.ruoyi.iot.schedule;
 import com.alibaba.fastjson2.JSONArray;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
-import com.ruoyi.business.device.domain.BsDevice;
-import com.ruoyi.business.device.domain.BsGateway;
-import com.ruoyi.business.device.domain.BsHardware;
-import com.ruoyi.business.device.domain.BsHardwareProperty;
-import com.ruoyi.business.device.service.IBsDeviceService;
-import com.ruoyi.business.device.service.IBsGatewayService;
-import com.ruoyi.business.device.service.IBsHardwareService;
+import com.ruoyi.business.device.domain.*;
+import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
+import com.ruoyi.business.device.service.*;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.common.utils.DateUtils;
@@ -20,7 +16,6 @@ import com.ruoyi.iot.util.ThreadPoolUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
@@ -42,6 +37,10 @@ public class IotMonitor {
     private IBsDeviceDataService deviceDataService;
     @Resource
     private IBsDeviceService deviceService;
+    @Resource
+    private IBsProductPropertyService productPropertyService;
+    @Resource
+    private IBsDeviceAlertService deviceAlertService;
 
     /**
      * 清楚网关缓存
@@ -152,6 +151,10 @@ public class IotMonitor {
                 .map(BsHardware::getBsHardwarePropertyList)
                 .orElse(Collections.emptyList())
                 .stream()
+                .map(PropertyHistory::new)
+                .peek(property -> {
+                    property.setConfig(productPropertyService.selectBsProductPropertyByCode(property.getCode()));
+                })
                 .filter(property -> property.getReadLength() > 0)
                 .filter(property -> Integer.parseInt(property.getInstructNum()) == index)
                 .forEach(property -> {
@@ -179,7 +182,7 @@ public class IotMonitor {
                 });
     }
 
-    public void storageData(BsGateway gateway, BsDevice device, BsHardware hardware, BsHardwareProperty property, String batchNo, String data, String originValue) {
+    public void storageData(BsGateway gateway, BsDevice device, BsHardware hardware, PropertyHistory property, String batchNo, String data, String originValue) {
         BsDeviceData deviceData = new BsDeviceData();
         deviceData.setValue(analysisData(property.getType(), Optional.of(property).map(BsHardwareProperty::getExpandFactor).orElse(1.0), property.getSerialNumber().intValue(), data));
         deviceData.setGatewayId(gateway.getId());
@@ -198,6 +201,66 @@ public class IotMonitor {
         deviceData.setOriginValue(originValue);
         deviceData.setBatchNo(batchNo);
         deviceDataService.insertBsDeviceData(deviceData);
+        ThreadPoolUtil.execute(() -> alertCheck(device, property.getConfig(), deviceData.getValue()));
+    }
+
+    public void alertCheck(BsDevice device, BsProductProperty productProperty, String value) {
+        if ("0".equals(productProperty.getIsAlarm())) {
+            return;
+        }
+        String alarm3 = productProperty.getAlarm3();
+        if (StringUtils.isNotEmpty(alarm3)) {
+            if (checkAlarm(alarm3, value, device)) {
+                return;
+            }
+        }
+        String alarm2 = productProperty.getAlarm2();
+        if (StringUtils.isNotEmpty(alarm2)) {
+            if (checkAlarm(alarm2, value, device)) {
+                return;
+            }
+        }
+        String alarm1 = productProperty.getAlarm1();
+        if (StringUtils.isNotEmpty(alarm1)) {
+            checkAlarm(alarm1, value, device);
+        }
+    }
+
+    public boolean checkAlarm(String alarm, String value, BsDevice device) {
+        String[] split = alarm.split("\\|");
+        String alarmMsg = split[1];
+        String[] alarmCondition = split[0].split(",");
+        List<BsDeviceAlert> alertList = new ArrayList<>();
+        for (int i = 0; i < alarmCondition.length; i++) {
+            String condition = alarmCondition[i];
+            boolean result = false;
+            if (condition.startsWith(">=")) {
+                result = Double.parseDouble(value) >= Double.parseDouble(condition.substring(2));
+            } else if (condition.startsWith("<=")) {
+                result = Double.parseDouble(value) >= Double.parseDouble(condition.substring(2));
+            } else if (condition.startsWith("==")) {
+                result = Double.parseDouble(value) >= Double.parseDouble(condition.substring(2));
+            } else if (condition.startsWith(">")) {
+                result = Double.parseDouble(value) >= Double.parseDouble(condition.substring(1));
+            } else if (condition.startsWith("<")) {
+                result = Double.parseDouble(value) >= Double.parseDouble(condition.substring(1));
+            }
+            if (result) {
+                BsDeviceAlert alert = new BsDeviceAlert();
+                alert.setAlertTime(DateUtils.getNowDate());
+                alert.setAlertLevel(String.valueOf(i));
+                alert.setAlertDesc(alarmMsg);
+                alert.setDeviceId(device.getId());
+                alert.setDeviceName(device.getName());
+                deviceAlertService.insertBsDeviceAlert(alert);
+                alertList.add(alert);
+            }
+        }
+        if (!alertList.isEmpty()) {
+            deviceAlertService.insertBsDeviceAlertBatch(alertList);
+            return true;
+        }
+        return false;
     }
 
     public String analysisData(String type, Double expandFactor, int serialNumber, String data) {

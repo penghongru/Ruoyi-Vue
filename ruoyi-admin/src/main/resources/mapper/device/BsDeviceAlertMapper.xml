@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.device.mapper.BsDeviceAlertMapper">
+
+    <resultMap type="BsDeviceAlert" id="BsDeviceAlertResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="name"    column="name"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="deviceName"    column="device_name"    />
+        <result property="alertNo"    column="alert_no"    />
+        <result property="alertType"    column="alert_type"    />
+        <result property="alertDesc"    column="alert_desc"    />
+        <result property="alertLevel"    column="alert_level"    />
+        <result property="alertTime"    column="alert_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsDeviceAlertVo">
+        select id, code, name, device_id, device_name, alert_no, alert_type, alert_desc, alert_level, alert_time, del_flag, create_by, create_time, update_by, update_time from bs_device_alert
+    </sql>
+
+    <select id="selectBsDeviceAlertList" parameterType="BsDeviceAlert" resultMap="BsDeviceAlertResult">
+        <include refid="selectBsDeviceAlertVo"/>
+        <where>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="deviceId != null "> and device_id = #{deviceId}</if>
+            <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
+            <if test="alertNo != null  and alertNo != ''"> and alert_no = #{alertNo}</if>
+            <if test="alertType != null  and alertType != ''"> and alert_type = #{alertType}</if>
+            <if test="alertDesc != null  and alertDesc != ''"> and alert_desc = #{alertDesc}</if>
+            <if test="alertLevel != null  and alertLevel != ''"> and alert_level = #{alertLevel}</if>
+            <if test="alertTime != null "> and alert_time = #{alertTime}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsDeviceAlertById" parameterType="Long" resultMap="BsDeviceAlertResult">
+        <include refid="selectBsDeviceAlertVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBsDeviceAlert" parameterType="BsDeviceAlert" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_device_alert
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">code,</if>
+            <if test="name != null">name,</if>
+            <if test="deviceId != null">device_id,</if>
+            <if test="deviceName != null">device_name,</if>
+            <if test="alertNo != null">alert_no,</if>
+            <if test="alertType != null">alert_type,</if>
+            <if test="alertDesc != null">alert_desc,</if>
+            <if test="alertLevel != null">alert_level,</if>
+            <if test="alertTime != null">alert_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">#{code},</if>
+            <if test="name != null">#{name},</if>
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="deviceName != null">#{deviceName},</if>
+            <if test="alertNo != null">#{alertNo},</if>
+            <if test="alertType != null">#{alertType},</if>
+            <if test="alertDesc != null">#{alertDesc},</if>
+            <if test="alertLevel != null">#{alertLevel},</if>
+            <if test="alertTime != null">#{alertTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsDeviceAlert" parameterType="BsDeviceAlert">
+        update bs_device_alert
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null">code = #{code},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="deviceName != null">device_name = #{deviceName},</if>
+            <if test="alertNo != null">alert_no = #{alertNo},</if>
+            <if test="alertType != null">alert_type = #{alertType},</if>
+            <if test="alertDesc != null">alert_desc = #{alertDesc},</if>
+            <if test="alertLevel != null">alert_level = #{alertLevel},</if>
+            <if test="alertTime != null">alert_time = #{alertTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsDeviceAlertById" parameterType="Long">
+        delete from bs_device_alert where id = #{id}
+    </delete>
+
+    <delete id="deleteBsDeviceAlertByIds" parameterType="String">
+        delete from bs_device_alert where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

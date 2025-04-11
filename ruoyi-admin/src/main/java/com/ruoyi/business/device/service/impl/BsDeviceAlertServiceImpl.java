@@ -1,0 +1,105 @@
+package com.ruoyi.business.device.service.impl;
+
+import java.util.List;
+import org.springframework.stereotype.Service;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.business.device.mapper.BsDeviceAlertMapper;
+import com.ruoyi.business.device.domain.BsDeviceAlert;
+import com.ruoyi.business.device.service.IBsDeviceAlertService;
+
+import javax.annotation.Resource;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 设备报警记录Service业务层处理
+ *
+ * @author hongru
+ * @date 2025-04-11
+ */
+@Service
+public class BsDeviceAlertServiceImpl implements IBsDeviceAlertService {
+    @Resource
+    private BsDeviceAlertMapper bsDeviceAlertMapper;
+
+    /**
+     * 查询设备报警记录
+     *
+     * @param id 设备报警记录主键
+     * @return 设备报警记录
+     */
+    @Override
+    public BsDeviceAlert selectBsDeviceAlertById(Long id) {
+        return bsDeviceAlertMapper.selectBsDeviceAlertById(id);
+    }
+
+    /**
+     * 查询设备报警记录列表
+     *
+     * @param bsDeviceAlert 设备报警记录
+     * @return 设备报警记录
+     */
+    @Override
+    public List<BsDeviceAlert> selectBsDeviceAlertList(BsDeviceAlert bsDeviceAlert) {
+        return bsDeviceAlertMapper.selectBsDeviceAlertList(bsDeviceAlert);
+    }
+
+    /**
+     * 新增设备报警记录
+     *
+     * @param bsDeviceAlert 设备报警记录
+     * @return 结果
+     */
+    @Override
+    public int insertBsDeviceAlert(BsDeviceAlert bsDeviceAlert) {
+        return bsDeviceAlertMapper.insertBsDeviceAlert(bsDeviceAlert);
+    }
+
+    @Transactional
+    @Override
+    public int insertBsDeviceAlertBatch(List<BsDeviceAlert> bsDeviceAlertList) {
+        return StreamUtil.of(bsDeviceAlertList)
+                .mapToInt(this::insertBsDeviceAlert)
+                .sum();
+    }
+
+    /**
+     * 修改设备报警记录
+     *
+     * @param bsDeviceAlert 设备报警记录
+     * @return 结果
+     */
+    @Override
+    public int updateBsDeviceAlert(BsDeviceAlert bsDeviceAlert) {
+        return bsDeviceAlertMapper.updateBsDeviceAlert(bsDeviceAlert);
+    }
+
+    @Transactional
+    @Override
+    public int updateBsDeviceAlertBatch(List<BsDeviceAlert> bsDeviceAlertList) {
+        return StreamUtil.of(bsDeviceAlertList)
+                .mapToInt(this::updateBsDeviceAlert)
+                .sum();
+    }
+
+    /**
+     * 批量删除设备报警记录
+     *
+     * @param ids 需要删除的设备报警记录主键
+     * @return 结果
+     */
+    @Override
+    public int deleteBsDeviceAlertByIds(Long[] ids) {
+        return bsDeviceAlertMapper.deleteBsDeviceAlertByIds(ids);
+    }
+
+    /**
+     * 删除设备报警记录信息
+     *
+     * @param id 设备报警记录主键
+     * @return 结果
+     */
+    @Override
+    public int deleteBsDeviceAlertById(Long id) {
+        return bsDeviceAlertMapper.deleteBsDeviceAlertById(id);
+    }
+}

@@ -1,3 +1,25 @@
+drop table if exists bs_device_alert;
+create table bs_device_alert
+(
+    id          bigint(20) auto_increment comment '编号',
+    code        varchar(64) unique comment '报警编号',
+    name        varchar(64) comment '报警名称',
+    device_id   bigint(20) comment '设备编号',
+    device_name varchar(64) comment '设备名称',
+    alert_no    varchar(64) comment '报警编号',
+    alert_type  varchar(64) comment '报警类型',
+    alert_desc  varchar(64) comment '报警描述',
+    alert_level varchar(64) comment '报警等级',
+    alert_time  datetime comment '报警时间',
+    del_flag    char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by   varchar(64) default '' comment '创建者',
+    create_time datetime    default current_timestamp comment '创建时间',
+    update_by   varchar(64) default '' comment '更新者',
+    update_time datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '设备报警记录表';
+
 drop table if exists bs_material;
 create table bs_material
 (
