@@ -7,6 +7,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <resultMap type="BsSales" id="BsSalesResult">
         <result property="id"    column="id"    />
         <result property="userId"    column="user_id"    />
+        <result property="userName"    column="user_name"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="roleId"    column="role_id"    />
+        <result property="roleName"    column="role_name"    />
+        <result property="deptId"    column="dept_id"    />
+        <result property="deptName"    column="dept_name"    />
+        <result property="agentCount"    column="agent_count"    />
+        <result property="customerCount"    column="customer_count"    />
+        <result property="airCompressCount"    column="air_compress_count"    />
+        <result property="dryCompressCount"    column="dry_compress_count"    />
+        <result property="extCount"    column="ext_count"    />
         <result property="wxPublicId"    column="wx_public_id"    />
         <result property="address"    column="address"    />
         <result property="delFlag"    column="del_flag"    />
@@ -17,15 +28,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsSalesVo">
-        select id, user_id, wx_public_id, address, del_flag, create_by, create_time, update_by, update_time from bs_sales
+        select id, user_id, user_name, nick_name, role_id, role_name, dept_id, dept_name, agent_count, customer_count, air_compress_count, dry_compress_count, ext_count, wx_public_id, address, del_flag, create_by, create_time, update_by, update_time from bs_sales
     </sql>
 
     <select id="selectBsSalesList" parameterType="BsSales" resultMap="BsSalesResult">
         <include refid="selectBsSalesVo"/>
         <where>
             <if test="userId != null "> and user_id = #{userId}</if>
-            <if test="wxPublicId != null  and wxPublicId != ''"> and wx_public_id = #{wxPublicId}</if>
-            <if test="address != null  and address != ''"> and address = #{address}</if>
+            <if test="userName != null  and userName != ''"> and user_name like concat('%', #{userName}, '%')</if>
+            <if test="nickName != null  and nickName != ''"> and nick_name like concat('%', #{nickName}, '%')</if>
+            <if test="roleId != null "> and role_id = #{roleId}</if>
+            <if test="roleName != null  and roleName != ''"> and role_name like concat('%', #{roleName}, '%')</if>
+            <if test="deptId != null "> and dept_id = #{deptId}</if>
+            <if test="deptName != null  and deptName != ''"> and dept_name like concat('%', #{deptName}, '%')</if>
         </where>
         order by create_time desc
     </select>
@@ -39,6 +54,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         insert into bs_sales
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="userId != null">user_id,</if>
+            <if test="userName != null">user_name,</if>
+            <if test="nickName != null">nick_name,</if>
+            <if test="roleId != null">role_id,</if>
+            <if test="roleName != null">role_name,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="deptName != null">dept_name,</if>
+            <if test="agentCount != null">agent_count,</if>
+            <if test="customerCount != null">customer_count,</if>
+            <if test="airCompressCount != null">air_compress_count,</if>
+            <if test="dryCompressCount != null">dry_compress_count,</if>
+            <if test="extCount != null">ext_count,</if>
             <if test="wxPublicId != null">wx_public_id,</if>
             <if test="address != null">address,</if>
             <if test="delFlag != null">del_flag,</if>
@@ -49,6 +75,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="userId != null">#{userId},</if>
+            <if test="userName != null">#{userName},</if>
+            <if test="nickName != null">#{nickName},</if>
+            <if test="roleId != null">#{roleId},</if>
+            <if test="roleName != null">#{roleName},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="deptName != null">#{deptName},</if>
+            <if test="agentCount != null">#{agentCount},</if>
+            <if test="customerCount != null">#{customerCount},</if>
+            <if test="airCompressCount != null">#{airCompressCount},</if>
+            <if test="dryCompressCount != null">#{dryCompressCount},</if>
+            <if test="extCount != null">#{extCount},</if>
             <if test="wxPublicId != null">#{wxPublicId},</if>
             <if test="address != null">#{address},</if>
             <if test="delFlag != null">#{delFlag},</if>
@@ -63,6 +100,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         update bs_sales
         <trim prefix="SET" suffixOverrides=",">
             <if test="userId != null">user_id = #{userId},</if>
+            <if test="userName != null">user_name = #{userName},</if>
+            <if test="nickName != null">nick_name = #{nickName},</if>
+            <if test="roleId != null">role_id = #{roleId},</if>
+            <if test="roleName != null">role_name = #{roleName},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="deptName != null">dept_name = #{deptName},</if>
+            <if test="agentCount != null">agent_count = #{agentCount},</if>
+            <if test="customerCount != null">customer_count = #{customerCount},</if>
+            <if test="airCompressCount != null">air_compress_count = #{airCompressCount},</if>
+            <if test="dryCompressCount != null">dry_compress_count = #{dryCompressCount},</if>
+            <if test="extCount != null">ext_count = #{extCount},</if>
             <if test="wxPublicId != null">wx_public_id = #{wxPublicId},</if>
             <if test="address != null">address = #{address},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>

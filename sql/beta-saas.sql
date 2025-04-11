@@ -706,15 +706,26 @@ create table bs_engineer_after_sale
 drop table if exists bs_sales;
 create table bs_sales
 (
-    id           bigint(20) auto_increment comment '编号',
-    user_id      bigint(20) comment '用户编号',
-    wx_public_id varchar(64) default '' comment '公众号id',
-    address      varchar(64) default '' comment '居住地址',
-    del_flag     char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
-    create_by    varchar(64) default '' comment '创建者',
-    create_time  datetime    default current_timestamp comment '创建时间',
-    update_by    varchar(64) default '' comment '更新者',
-    update_time  datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    id                 bigint(20) auto_increment comment '编号',
+    user_id            bigint(20) comment '用户编号',
+    user_name          varchar(64) default '' comment '员工账号',
+    nick_name          varchar(64) default '' comment '员工名称',
+    role_id            bigint(20) comment '角色编号',
+    role_name          varchar(64) default '' comment '角色名称',
+    dept_id            bigint(20) comment '部门编号',
+    dept_name          varchar(64) default '' comment '部门名称',
+    agent_count        int         default 0 comment '代理商数量',
+    customer_count     int         default 0 comment '客户数量',
+    air_compress_count int         default 0 comment '空压机数量',
+    dry_compress_count int         default 0 comment '干燥机数量',
+    ext_count          int         default 0 comment '其他设备数量',
+    wx_public_id       varchar(64) default '' comment '公众号id',
+    address            varchar(64) default '' comment '居住地址',
+    del_flag           char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by          varchar(64) default '' comment '创建者',
+    create_time        datetime    default current_timestamp comment '创建时间',
+    update_by          varchar(64) default '' comment '更新者',
+    update_time        datetime    default current_timestamp on update current_timestamp comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 200 comment = '销售人员表';
