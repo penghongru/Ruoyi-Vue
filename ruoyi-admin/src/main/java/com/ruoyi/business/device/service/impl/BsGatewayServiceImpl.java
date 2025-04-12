@@ -37,6 +37,11 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         return bsGatewayMapper.selectBsGatewayByCode(code) != null;
     }
 
+    @Override
+    public BsGateway selectBsGatewayById(String id) {
+        return selectBsGatewayById(Long.parseLong(id));
+    }
+
     /**
      * 查询网关管理
      *
@@ -81,7 +86,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                 .orElse(Collections.emptyList())
                 .stream()
                 .peek(device -> {
-                    device.setGatewayId(bsGateway.getId());
+                    device.setGatewayId(Long.parseLong(bsGateway.getId()));
                     device.setGatewayName(bsGateway.getName());
                 })
                 .forEach(deviceService::insertBsDevice);
@@ -119,7 +124,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                 .stream()
                 .filter(device -> Objects.isNull(device.getId()))
                 .peek(device -> {
-                    device.setGatewayId(bsGateway.getId());
+                    device.setGatewayId(Long.parseLong(bsGateway.getId()));
                     device.setGatewayName(bsGateway.getName());
                 })
                 .forEach(deviceService::insertBsDevice);
@@ -129,7 +134,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                 .stream()
                 .filter(device -> Objects.nonNull(device.getId()))
                 .peek(device -> {
-                    device.setGatewayId(bsGateway.getId());
+                    device.setGatewayId(Long.parseLong(bsGateway.getId()));
                     device.setGatewayName(bsGateway.getName());
                 })
                 .forEach(deviceService::updateBsDevice);

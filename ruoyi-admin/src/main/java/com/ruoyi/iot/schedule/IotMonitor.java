@@ -118,7 +118,7 @@ public class IotMonitor {
                 .map(BsGateway::getId)
                 .map(gatewayId -> {
                     BsDevice query = new BsDevice();
-                    query.setGatewayId(gatewayId);
+                    query.setGatewayId(Long.parseLong(gatewayId));
                     return query;
                 })
                 .map(deviceService::selectBsDeviceList)
@@ -212,7 +212,7 @@ public class IotMonitor {
     public BsDeviceData storageData(BsGateway gateway, BsDevice device, BsHardware hardware, PropertyHistory property, String batchNo, String data, String originValue) {
         BsDeviceData deviceData = new BsDeviceData();
         deviceData.setValue(analysisData(property.getType(), Optional.of(property).map(BsHardwareProperty::getExpandFactor).orElse(1.0), property.getSerialNumber().intValue(), data));
-        deviceData.setGatewayId(gateway.getId());
+        deviceData.setGatewayId(Long.parseLong(gateway.getId()));
         deviceData.setGatewayCode(gateway.getCode());
         deviceData.setGatewayName(gateway.getName());
         deviceData.setDeviceId(device.getId());

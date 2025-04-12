@@ -71,8 +71,8 @@ public class RegisterHandler extends BaseHandler<Object> {
                     gateway = gatewayService.selectBsGatewayByCode(item);
                     if (gateway != null) {
                         channel.attr(GATEWAY_CODE).set(gateway.getCode());
-                        channel.attr(GATEWAY_ID).set(gateway.getId());
-                        gatewayChannelMap.put(gateway.getId(), channel);
+                        channel.attr(GATEWAY_ID).set(Long.parseLong(gateway.getId()));
+                        gatewayChannelMap.put(Long.parseLong(gateway.getId()), channel);
                         gateway.setGatewayStatus("正常");
                     }
                     break;

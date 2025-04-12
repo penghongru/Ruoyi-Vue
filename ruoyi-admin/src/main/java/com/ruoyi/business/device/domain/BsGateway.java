@@ -3,6 +3,8 @@ package com.ruoyi.business.device.domain;
 import java.util.Date;
 import java.util.List;
 
+import com.alibaba.fastjson.annotation.JSONField;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -21,8 +23,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 public class BsGateway extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
+    @JSONField(serialzeFeatures = SerializerFeature.WriteNonStringValueAsString)
     @ApiModelProperty(value = "编号")
-    private Long id;
+    private String id;
 
     @Excel(name = "网关编号")
     @ApiModelProperty(value = "网关编号")
@@ -140,11 +143,11 @@ public class BsGateway extends BaseEntity {
     @ApiModelProperty("网关设备列表")
     private List<BsDevice> deviceList;
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
     public void setCode(String code) {
