@@ -29,6 +29,8 @@ public interface IBsDeviceService {
      */
     List<BsDevice> selectBsDeviceList(BsDevice bsDevice);
 
+    List<BsDevice> selectBsDeviceList(Long gatewayId);
+
     /**
      * 新增设备管理
      * 

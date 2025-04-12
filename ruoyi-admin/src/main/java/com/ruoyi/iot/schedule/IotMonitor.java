@@ -1,6 +1,7 @@
 package com.ruoyi.iot.schedule;
 
 import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import com.ruoyi.business.device.domain.*;
@@ -10,20 +11,18 @@ import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.iot.handler.NettyServerHandler;
 import com.ruoyi.iot.util.ModbusRtuUtils;
 import com.ruoyi.iot.util.ThreadPoolUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Component("iotMonitor")
 public class IotMonitor {
@@ -88,14 +87,15 @@ public class IotMonitor {
                     .orElse(Collections.emptyList())
                     .stream()
                     .map(gateway -> gatewayService.selectBsGatewayById(gateway.getId()))
-                    .collect(Collectors.toMap(BsGateway::getCode,v -> v)));
+                    .collect(Collectors.toMap(BsGateway::getCode, v -> v)));
             isCacheLoading = false;
             LOGGER.info("网关缓存加载完成");
         }
         List<BsDeviceData> dataList = GATEWAY_MAP.values().stream()
                 .filter(gateway -> {
                     Integer readCount = Optional.ofNullable(readCountMap.get(gateway.getCode())).orElse(0);
-                    if (readCount % Optional.of(gateway).map(BsGateway::getReadInterval).orElse(60L) == 0) {
+                    Long interval = Optional.of(gateway).map(BsGateway::getReadInterval).filter(v -> v != 0L).orElse(60L);
+                    if (readCount % interval == 0) {
                         LOGGER.info("网关: {} 开始读取数据", gateway.getName());
                         readCountMap.put(gateway.getCode(), 1);
                         return true;
@@ -135,13 +135,21 @@ public class IotMonitor {
         List<String> commands = Optional.ofNullable(hardware)
                 .map(BsHardware::getReadCommand)
                 .filter(StringUtils::isNotEmpty)
-                .map(readCommand -> JSONArray.parseArray(readCommand, Integer.class))
+                .map(readCommand -> {
+                    LOGGER.info("解析数据读取指令: {}",readCommand);
+                    return Arrays.stream(readCommand.replace("[", "").replace("]", "").split(","))
+                            .map(command -> command.replaceAll("\"",""))
+                            .collect(Collectors.toList());
+                })
                 .orElse(Collections.emptyList())
                 .stream()
                 .map(String::valueOf)
                 .collect(Collectors.toList());
-
         List<BsDeviceData> deviceData = new ArrayList<>();
+        if (commands.isEmpty()) {
+            LOGGER.info("设备: {} 没有配置数据读取指令", device.getName());
+            return deviceData;
+        }
         for (int index = 0; index < commands.size(); index++) {
             try {
                 deviceData.addAll(parseData(gateway, device, hardware, batchNo, formatCmdCode(device, commands.get(index)), index + 1));
@@ -178,7 +186,7 @@ public class IotMonitor {
                 .stream()
                 .map(PropertyHistory::new)
                 .peek(property -> {
-                    property.setConfig(productPropertyService.selectBsProductPropertyByCode(property.getCode()));
+                    property.setConfig(productPropertyService.selectBsProductPropertyByCode(hardware.getProductId(),property.getCode()));
                 })
                 .filter(property -> property.getReadLength() > 0)
                 .filter(property -> Integer.parseInt(property.getInstructNum()) == index)

@@ -1,6 +1,9 @@
 package com.ruoyi.business.device.service.impl;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.device.mapper.BsProductPropertyMapper;
@@ -18,8 +21,12 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
+
+    private static final Map<String, BsProductProperty> PROPERTY_Cache = new ConcurrentHashMap<>();
+
     @Resource
     private BsProductPropertyMapper bsProductPropertyMapper;
+
 
     /**
      * 查询产品属性
@@ -51,6 +58,7 @@ public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
      */
     @Override
     public int insertBsProductProperty(BsProductProperty bsProductProperty) {
+        PROPERTY_Cache.put(getCacheKey(bsProductProperty.getProductId(), bsProductProperty.getCode()), bsProductProperty);
         return bsProductPropertyMapper.insertBsProductProperty(bsProductProperty);
     }
 
@@ -70,6 +78,7 @@ public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
      */
     @Override
     public int updateBsProductProperty(BsProductProperty bsProductProperty) {
+        PROPERTY_Cache.put(getCacheKey(bsProductProperty.getProductId(), bsProductProperty.getCode()), bsProductProperty);
         return bsProductPropertyMapper.updateBsProductProperty(bsProductProperty);
     }
 
@@ -89,6 +98,10 @@ public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
      */
     @Override
     public int deleteBsProductPropertyByIds(Long[] ids) {
+        for (Long id : ids) {
+            BsProductProperty bsProductProperty = selectBsProductPropertyById(id);
+            PROPERTY_Cache.remove(getCacheKey(id, bsProductProperty.getCode()));
+        }
         return bsProductPropertyMapper.deleteBsProductPropertyByIds(ids);
     }
 
@@ -100,11 +113,24 @@ public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
      */
     @Override
     public int deleteBsProductPropertyById(Long id) {
+        BsProductProperty bsProductProperty = selectBsProductPropertyById(id);
+        PROPERTY_Cache.remove(getCacheKey(id, bsProductProperty.getCode()));
         return bsProductPropertyMapper.deleteBsProductPropertyById(id);
     }
 
     @Override
-    public BsProductProperty selectBsProductPropertyByCode(String code) {
-        return bsProductPropertyMapper.selectBsProductPropertyByNo(code);
+    public BsProductProperty selectBsProductPropertyByCode(Long productId,String code) {
+        BsProductProperty bsProductProperty = PROPERTY_Cache.get(getCacheKey(productId, code));
+        if (bsProductProperty == null) {
+            bsProductProperty = bsProductPropertyMapper.selectBsProductPropertyByNo(productId,code);
+            if (bsProductProperty != null) {
+                PROPERTY_Cache.put(getCacheKey(productId, code), bsProductProperty);
+            }
+        }
+        return bsProductProperty;
+    }
+
+    public String getCacheKey(Long productId, String code) {
+        return String.format("%s_%s", productId, code);
     }
 }

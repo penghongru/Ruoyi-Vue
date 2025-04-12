@@ -61,5 +61,5 @@ public interface BsProductPropertyMapper {
 
     int deletePropertyByProductId(@Param("productId") Long productId);
 
-    BsProductProperty selectBsProductPropertyByNo(@Param("code") String code);
+    BsProductProperty selectBsProductPropertyByNo(@Param("productId") Long productId, @Param("code") String code);
 }

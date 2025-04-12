@@ -33,6 +33,8 @@ import java.util.stream.Stream;
 @DataSource(DataSourceType.MASTER)
 @Service
 public class BsDeviceServiceImpl implements IBsDeviceService {
+    private static final Map<Long,List<BsDevice>> GATEWAY_DEVICE_CACHE = new HashMap<>();
+
     @Resource
     private BsDeviceMapper bsDeviceMapper;
     @Resource
@@ -85,6 +87,20 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         List<BsDevice> deviceList = Optional.ofNullable(bsDeviceMapper.selectBsDeviceList(bsDevice))
                 .orElse(Collections.emptyList());
         deviceList.forEach(obj -> obj.setParams(ImmutableMap.of("authorization", checkAuthorization(obj))));
+        return deviceList;
+    }
+
+    @Override
+    public List<BsDevice> selectBsDeviceList(Long gatewayId) {
+        List<BsDevice> deviceList = GATEWAY_DEVICE_CACHE.get(gatewayId);
+        if (deviceList == null || deviceList.isEmpty()) {
+            BsDevice device = new BsDevice();
+            device.setGatewayId(gatewayId);
+            deviceList = selectBsDeviceList(device);
+            if (deviceList != null && !deviceList.isEmpty()) {
+                GATEWAY_DEVICE_CACHE.put(gatewayId, deviceList);
+            }
+        }
         return deviceList;
     }
 

@@ -354,7 +354,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 .map(hardware -> StreamUtil.of(hardware.getBsHardwarePropertyList())
                         .map(hardwareProperty -> {
                             PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
-                            propertyHistory.setConfig(productPropertyService.selectBsProductPropertyByCode(hardwareProperty.getCode()));
+                            propertyHistory.setConfig(productPropertyService.selectBsProductPropertyByCode(hardware.getProductId(),hardwareProperty.getCode()));
                             Date endTime = new Date();
                             Calendar calendar = Calendar.getInstance();
                             calendar.setTime(endTime);
@@ -374,7 +374,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 .map(hardware -> StreamUtil.of(hardware.getBsHardwarePropertyList())
                         .map(hardwareProperty -> {
                             PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
-                            propertyHistory.setConfig(productPropertyService.selectBsProductPropertyByCode(hardwareProperty.getCode()));
+                            propertyHistory.setConfig(productPropertyService.selectBsProductPropertyByCode(hardware.getProductId(),hardwareProperty.getCode()));
                             Optional.ofNullable(selectLastPropertyData(deviceId, hardwareProperty))
                                     .ifPresent(data -> propertyHistory.setHistory(ImmutableList.of(data)));
                             return propertyHistory;

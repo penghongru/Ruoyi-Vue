@@ -66,9 +66,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectBsProductPropertyVo"/>
         where id = #{id}
     </select>
-    <select id="selectBsProductPropertyByNo" parameterType="string" resultMap="BsProductPropertyResult">
+    <select id="selectBsProductPropertyByNo" resultMap="BsProductPropertyResult">
         <include refid="selectBsProductPropertyVo"/>
-        where code = #{code}
+        where code = #{code} and product_id = #{productId} limit 1
     </select>
 
     <insert id="insertBsProductProperty" parameterType="BsProductProperty" useGeneratedKeys="true" keyProperty="id">
