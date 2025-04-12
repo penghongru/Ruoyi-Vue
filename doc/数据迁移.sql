@@ -663,3 +663,87 @@ INSERT INTO bs_product_model (`id`, `product_id`, `code`, `name`, `description`,
 INSERT INTO bs_product_model (`id`, `product_id`, `code`, `name`, `description`, `type`,create_by,create_time,update_by,update_time) VALUES (541910145572933, 363187328479301, 'BTHGJH206-TW', '贝腾干燥净化一体机', '制冷A型2P-流量计 中文', '02','admin',current_timestamp,'admin',current_timestamp);
 INSERT INTO bs_product_model (`id`, `product_id`, `code`, `name`, `description`, `type`,create_by,create_time,update_by,update_time) VALUES (541910145572934, 363187328479301, 'BTHGJH248-TW', '贝腾干燥净化一体机', '制冷A型2P-流量计 中文', '02','admin',current_timestamp,'admin',current_timestamp);
 INSERT INTO bs_product_model (`id`, `product_id`, `code`, `name`, `description`, `type`,create_by,create_time,update_by,update_time) VALUES (569792463028293, 285302382329925, 'BTGMXW010-A', '贝腾模芯干燥机', '无热A型2P-流量计 中文', '09','admin',current_timestamp,'admin',current_timestamp);
+
+
+
+select
+    Id,
+    ProductId,
+    PartCode,
+    PartPrice
+from subei_iot_product_part
+
+
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (291970639265861, 285302382329925, 'PA01', '模芯', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (291970639269957, 285302382329925, 'PA02', '滤芯', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (291970639269958, 285302382329925, 'PA03', '油分', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (291970639269959, 285302382329925, 'PA04', '消音器', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (291970862407749, 283673957417029, 'PB01', '风格', 480.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (291970862407750, 283673957417029, 'PB02', '油格', 850.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (291970862407751, 283673957417029, 'PB03', '油分', 180.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (291970862407752, 283673957417029, 'PB04', '润滑油', 950.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (315026199380037, 285302382329925, 'PA05', '单向阀', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (315026199380038, 285302382329925, 'PA06', '进气阀（气缸）', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (319922808893509, 285302382329925, 'PA07', '排水阀', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (319931569422405, 285302382329925, 'PA08', '再生气流调节阀', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (319931569422406, 285302382329925, 'PA09', '密封圈/垫', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (319931569422407, 285302382329925, 'PA10', '控制器', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (319931569422408, 285302382329925, 'PA11', '触摸屏', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (319931569422409, 285302382329925, 'PA12', '压力传感器', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (319931569422410, 285302382329925, 'PA13', '温度传感器', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (319973484781637, 285302382329925, 'PA14', '露点传感器', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (319973484781638, 285302382329925, 'PA15', '其他', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (363190110560325, 363187328479301, 'PA01', '模芯', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (363190110560326, 363187328479301, 'PA02', '滤芯', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (363190110560327, 363187328479301, 'PA03', '油分', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (363190110560328, 363187328479301, 'PA04', '消音器', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (363190110560329, 363187328479301, 'PA05', '单向阀', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (363190110560330, 363187328479301, 'PA06', '进气阀（气缸）', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (363190110560331, 363187328479301, 'PA07', '排水阀', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (363190110560332, 363187328479301, 'PA08', '再生气流调节阀', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (363190110560333, 363187328479301, 'PA09', '密封圈/垫', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (363190110560334, 363187328479301, 'PA10', '控制器', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (363190110560335, 363187328479301, 'PA11', '触摸屏', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (363190110560336, 363187328479301, 'PA12', '压力传感器', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (363190110560337, 363187328479301, 'PA13', '温度传感器', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (363190110560338, 363187328479301, 'PA14', '露点传感器', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_fit (`id`, `product_id`, `code`, `name`, `price`,create_by,create_time,update_by,update_time) VALUES (363190110560339, 363187328479301, 'PA15', '其他', 10.00,'admin',current_timestamp,'admin',current_timestamp);
+
+
+
+select
+    Id,
+    ProductId,
+    ProductWarnNo,
+    ProductWarnName,
+    ProductWarnFieldValue1,
+    ProductWarnFieldValue2
+from subei_iot_product_warn
+
+
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (293584860323909, 283673957417029, 'W001', '故障维修', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (293584860323910, 283673957417029, 'W001', '空压机故障维修', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (293584860323911, 283673957417029, '', '', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (293584860323912, 283673957417029, '', '', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (293584860323913, 283673957417029, '', '', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (298782285475909, 285302382329925, 'W002', '温度报警/超温报警', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (298782285475910, 285302382329925, 'W003', '超温停止加热', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (298782285475911, 285302382329925, 'W004', '再生压报警A/高压报警', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (298782285475912, 285302382329925, 'W005', '再生压报警A/故障', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (298782285475913, 285302382329925, 'W006', '再生压报警B/高压报警', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (298782285475914, 285302382329925, 'W007', '再生压报警B/故障', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (298782285475915, 285302382329925, 'W008', '压力报警/低压报警', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (298782285475916, 285302382329925, 'W009', '压力报警/低压停机', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (317194606407749, 285302382329925, '', '', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (317196632510533, 285302382329925, 'W001', '低压故障', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (406694909075525, 363187328479301, 'W001', '压力报警/低压故障', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (406694909075526, 363187328479301, 'W002', '压力报警/低压停机', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (406694909075527, 363187328479301, 'W003', '冷媒报警/冷媒高压', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (406694909075528, 363187328479301, 'W004', '冷媒报警/冷媒低压', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (406694909075529, 363187328479301, 'W005', '再生压报警A/故障', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (406694909075530, 363187328479301, 'W006', '再生压报警A/高压报警', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (406694909075531, 363187328479301, 'W007', '再生压报警B/故障', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (406694909075532, 363187328479301, 'W008', '再生压报警B/高压报警', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (406695095812165, 283674144899141, 'W001', '智能电表故障维修', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (406695165722693, 406614291681349, 'W001', '智能电表故障维修', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
+INSERT INTO bs_product_alarm (`id`, `product_id`, `code`, `name`, `alarm_1`, `alarm_2`,create_by,create_time,update_by,update_time) VALUES (406695220240453, 283674201718853, 'W001', '流量计故障维修', 0.000, 0.000,'admin',current_timestamp,'admin',current_timestamp);
