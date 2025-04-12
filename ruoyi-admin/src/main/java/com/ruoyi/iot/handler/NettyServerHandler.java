@@ -128,10 +128,10 @@ public class NettyServerHandler extends BaseHandler<Object> {
     }
 
     public static String sendCommandAndWait(BsGateway gateway, String command) {
-        Channel channel = gatewayChannelMap.get(gateway.getId());
+        Channel channel = gatewayChannelMap.get(Long.parseLong(gateway.getId()));
         if (channel == null||"离线".equals(gateway.getGatewayStatus()) || !channel.isActive()) {
             LOGGER.info("网关信道:{} 无法连接", gateway.getCode());
-//            gateway.setGatewayStatus("离线");
+            gateway.setGatewayStatus("离线");
             SpringUtils.getBean(IBsGatewayService.class).updateBsGatewayOrigin(gateway);
             return "";
         }

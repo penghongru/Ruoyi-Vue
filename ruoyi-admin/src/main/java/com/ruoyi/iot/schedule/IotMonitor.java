@@ -17,6 +17,7 @@ import com.ruoyi.iot.util.ModbusRtuUtils;
 import com.ruoyi.iot.util.ThreadPoolUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
@@ -32,6 +33,8 @@ public class IotMonitor {
     // 网关缓存
     private static final Map<String, BsGateway> GATEWAY_MAP = new ConcurrentHashMap<>();
 
+    @Value("${netty.port}")
+    private int port;
     @Resource
     private IBsGatewayService gatewayService;
     @Resource
@@ -73,6 +76,10 @@ public class IotMonitor {
      * 执行终端数据查询, 通过定时任务框架 quartz 调用
      */
     public void monitor() {
+        if (port != 9000) {
+            LOGGER.info("当前端口非9000端口, 跳过当前采集");
+            return;
+        }
         if (isCacheLoading) {
             LOGGER.info("网关缓存正在加载中, 跳过当前采集");
             return;
@@ -92,6 +99,7 @@ public class IotMonitor {
             LOGGER.info("网关缓存加载完成");
         }
         List<BsDeviceData> dataList = GATEWAY_MAP.values().stream()
+                .filter(gateway -> "正常".equals(gateway.getGatewayStatus()))
                 .filter(gateway -> {
                     Integer readCount = Optional.ofNullable(readCountMap.get(gateway.getCode())).orElse(0);
                     Long interval = Optional.of(gateway).map(BsGateway::getReadInterval).filter(v -> v != 0L).orElse(60L);

@@ -67,7 +67,7 @@ public class StatusHandler extends BaseHandler<Object> {
         Optional.ofNullable(gatewayCode)
                 .map(gatewayService::selectBsGatewayByCode)
                 .map(gateway -> {
-//                    gateway.setGatewayStatus("离线");
+                    gateway.setGatewayStatus("离线");
                     return gateway;
                 })
                 .ifPresent(gatewayService::updateBsGatewayOrigin);
