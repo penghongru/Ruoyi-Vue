@@ -84,7 +84,7 @@ public class IotMonitor {
         List<BsDeviceData> dataList = gatewayCache.stream()
                 .filter(gateway -> {
                     Integer readCount = Optional.ofNullable(readCountMap.get(gateway.getCode())).orElse(0);
-                    if (readCount % gateway.getReadInterval() == 0) {
+                    if (readCount % Optional.of(gateway).map(BsGateway::getReadInterval).orElse(60L) == 0) {
                         LOGGER.info("网关: {} 开始读取数据", gateway.getName());
                         readCountMap.put(gateway.getCode(), 1);
                         return true;

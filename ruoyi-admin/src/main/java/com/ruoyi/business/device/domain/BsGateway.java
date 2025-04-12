@@ -110,7 +110,7 @@ public class BsGateway extends BaseEntity {
 
     @Excel(name = "物联网卡号")
     @ApiModelProperty(value = "物联网卡号")
-    private Long cardNumber;
+    private String cardNumber;
 
     @Excel(name = "物联网卡套餐")
     @ApiModelProperty(value = "物联网卡套餐")
@@ -294,11 +294,11 @@ public class BsGateway extends BaseEntity {
     public String getSignStrength() {
         return signStrength;
     }
-    public void setCardNumber(Long cardNumber) {
+    public void setCardNumber(String cardNumber) {
         this.cardNumber = cardNumber;
     }
 
-    public Long getCardNumber() {
+    public String getCardNumber() {
         return cardNumber;
     }
     public void setCombo(String combo) {

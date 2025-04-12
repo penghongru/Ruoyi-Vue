@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 设备管理对象 bs_device
  *
  * @author hongru
- * @date 2025-04-11
+ * @date 2025-04-12
  */
 @ApiModel(value = "设备管理")
 public class BsDevice extends BaseEntity {
@@ -61,6 +61,14 @@ public class BsDevice extends BaseEntity {
     @Excel(name = "网关名称")
     @ApiModelProperty(value = "网关名称")
     private String gatewayName;
+
+    @Excel(name = "产品编号")
+    @ApiModelProperty(value = "产品编号")
+    private Long productId;
+
+    @Excel(name = "产品名称")
+    @ApiModelProperty(value = "产品名称")
+    private String productName;
 
     @Excel(name = "子网关编号")
     @ApiModelProperty(value = "子网关编号")
@@ -313,6 +321,20 @@ public class BsDevice extends BaseEntity {
 
     public String getGatewayName() {
         return gatewayName;
+    }
+    public void setProductId(Long productId) {
+        this.productId = productId;
+    }
+
+    public Long getProductId() {
+        return productId;
+    }
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
+    public String getProductName() {
+        return productName;
     }
     public void setSubGatewayCode(String subGatewayCode) {
         this.subGatewayCode = subGatewayCode;
@@ -630,6 +652,8 @@ public class BsDevice extends BaseEntity {
                 .append("hardwareName", getHardwareName())
                 .append("gatewayId", getGatewayId())
                 .append("gatewayName", getGatewayName())
+                .append("productId", getProductId())
+                .append("productName", getProductName())
                 .append("subGatewayCode", getSubGatewayCode())
                 .append("customerId", getCustomerId())
                 .append("customerName", getCustomerName())

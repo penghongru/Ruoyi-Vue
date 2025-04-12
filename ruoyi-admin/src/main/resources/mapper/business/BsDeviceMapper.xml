@@ -16,6 +16,8 @@
         <result property="hardwareName"    column="hardware_name"    />
         <result property="gatewayId"    column="gateway_id"    />
         <result property="gatewayName"    column="gateway_name"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
         <result property="subGatewayCode"    column="sub_gateway_code"    />
         <result property="customerId"    column="customer_id"    />
         <result property="customerName"    column="customer_name"    />
@@ -80,6 +82,8 @@
         <result property="hardwareName"    column="hardware_name"    />
         <result property="gatewayId"    column="gateway_id"    />
         <result property="gatewayName"    column="gateway_name"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
         <result property="subGatewayCode"    column="sub_gateway_code"    />
         <result property="customerId"    column="customer_id"    />
         <result property="customerName"    column="customer_name"    />
@@ -100,6 +104,7 @@
         <result property="rateFlow"    column="rate_flow"    />
         <result property="areaData"    column="area_data"    />
         <result property="status"    column="status"    />
+        <result property="modelType"    column="model_type"    />
         <result property="coordinate"    column="coordinate"    />
         <result property="detailAddress"    column="detail_address"    />
         <result property="salesId"    column="sales_id"    />
@@ -131,7 +136,7 @@
     </resultMap>
 
     <sql id="selectBsDeviceVo">
-        select id, code, name, display_name, nameplate, root_company_name, model, hardware_id, hardware_name, gateway_id, gateway_name, sub_gateway_code, customer_id, customer_name, industry, agent_id, agent_name, project_id, project_name, charger_name, charger_phone, description, cmd_code, replace_date, replace_company, replacer_name, replacer_phone, device_img, rate_flow, area_data, coordinate, detail_address, sales_id, sales_name, sales_phone, sales_order_code, sales_type, read_date, active_date, sales_date, authorize_user, status, is_test, is_alarm, is_maintain, is_fix, is_pressure_point, is_pressure_diff, is_gas_regenerate, is_total_power_cost, is_total_flow, is_air_power_cost, is_dryer_flow, del_flag, create_by, create_time, update_by, update_time from bs_device
+        select id, code, name, display_name, nameplate, root_company_name, model, hardware_id, hardware_name, gateway_id, gateway_name, product_id, product_name, sub_gateway_code, customer_id, customer_name, industry, agent_id, agent_name, project_id, project_name, charger_name, charger_phone, description, cmd_code, replace_date, replace_company, replacer_name, replacer_phone, device_img, rate_flow, area_data, coordinate, detail_address, sales_id, sales_name, sales_phone, sales_order_code, sales_type, read_date, active_date, sales_date, authorize_user, status, is_test, is_alarm, is_maintain, is_fix, is_pressure_point, is_pressure_diff, is_gas_regenerate, is_total_power_cost, is_total_flow, is_air_power_cost, is_dryer_flow, del_flag, create_by, create_time, update_by, update_time from bs_device
     </sql>
 
     <select id="selectBsDeviceList" parameterType="BsDevice" resultMap="BsDeviceResult">
@@ -147,6 +152,8 @@
             <if test="hardwareName != null  and hardwareName != ''"> and hardware_name like concat('%', #{hardwareName}, '%')</if>
             <if test="gatewayId != null "> and gateway_id = #{gatewayId}</if>
             <if test="gatewayName != null  and gatewayName != ''"> and gateway_name like concat('%', #{gatewayName}, '%')</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
             <if test="subGatewayCode != null  and subGatewayCode != ''"> and sub_gateway_code = #{subGatewayCode}</if>
             <if test="customerId != null "> and customer_id = #{customerId}</if>
             <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
@@ -215,6 +222,8 @@
             <if test="hardwareName != null and hardwareName != ''">hardware_name,</if>
             <if test="gatewayId != null">gateway_id,</if>
             <if test="gatewayName != null and gatewayName != ''">gateway_name,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="productName != null">product_name,</if>
             <if test="subGatewayCode != null">sub_gateway_code,</if>
             <if test="customerId != null">customer_id,</if>
             <if test="customerName != null and customerName != ''">customer_name,</if>
@@ -274,6 +283,8 @@
             <if test="hardwareName != null and hardwareName != ''">#{hardwareName},</if>
             <if test="gatewayId != null">#{gatewayId},</if>
             <if test="gatewayName != null and gatewayName != ''">#{gatewayName},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="productName != null">#{productName},</if>
             <if test="subGatewayCode != null">#{subGatewayCode},</if>
             <if test="customerId != null">#{customerId},</if>
             <if test="customerName != null and customerName != ''">#{customerName},</if>
@@ -337,6 +348,8 @@
             <if test="hardwareName != null and hardwareName != ''">hardware_name = #{hardwareName},</if>
             <if test="gatewayId != null">gateway_id = #{gatewayId},</if>
             <if test="gatewayName != null and gatewayName != ''">gateway_name = #{gatewayName},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productName != null">product_name = #{productName},</if>
             <if test="subGatewayCode != null">sub_gateway_code = #{subGatewayCode},</if>
             <if test="customerId != null">customer_id = #{customerId},</if>
             <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
@@ -446,6 +459,7 @@
         bs_device.active_date as active_date,
         bs_device.sales_date as sales_date,
         bs_device.status as status,
+        bs_product_model.type as model_type,
         bs_device.is_test as is_test,
         bs_device.is_alarm as is_alarm,
         bs_device.is_maintain as is_maintain,
@@ -469,6 +483,7 @@
         left join bs_hardware on bs_device.hardware_id = bs_hardware.id
         left join bs_product on bs_hardware.product_id = bs_product.id
         left join bs_gateway on bs_device.gateway_id = bs_gateway.id
+        left join bs_product_model on bs_device.model = bs_product_model.code
         <where>
             <if test="name != null  and name != ''"> and concat(ifnull(bs_device.name,''),ifnull(bs_device.code,''), ifnull(bs_device.customer_name,''))  like concat('%', #{name}, '%')</if>
             <if test="displayName != null  and displayName != ''"> and bs_device.display_name like concat('%', #{displayName}, '%')</if>

@@ -15,9 +15,11 @@ public class DeviceMonitor extends BsDevice {
     @ApiModelProperty("设备标识; 示例: 空压机/干燥机/传感器")
     private String flag;
     @ApiModelProperty("产品id, 通过'查询设备产品列表'接口获取到对应的产品列表,选择对应的产品id")
-    private String productId;
+    private Long productId;
     @ApiModelProperty("产品图片路径")
     private String img;
+    @ApiModelProperty("设备类型")
+    private String modelType;
 
 
     @Override
@@ -38,11 +40,11 @@ public class DeviceMonitor extends BsDevice {
         this.flag = flag;
     }
 
-    public String getProductId() {
+    public Long getProductId() {
         return productId;
     }
 
-    public void setProductId(String productId) {
+    public void setProductId(Long productId) {
         this.productId = productId;
     }
 
@@ -62,5 +64,13 @@ public class DeviceMonitor extends BsDevice {
 
     public void setImg(String img) {
         this.img = img;
+    }
+
+    public String getModelType() {
+        return modelType;
+    }
+
+    public void setModelType(String modelType) {
+        this.modelType = modelType;
     }
 }
