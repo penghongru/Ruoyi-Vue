@@ -273,7 +273,6 @@ public class TDengineJdbcUtil {
      */
     private BsDeviceData extractDeviceData(ResultSet rs) throws SQLException {
         BsDeviceData data = new BsDeviceData();
-        data.setId(rs.getLong("_id"));
         data.setGatewayId(rs.getLong("gateway_id"));
         data.setGatewayCode(rs.getString("gateway_code"));
         data.setGatewayName(rs.getString("gateway_name"));
