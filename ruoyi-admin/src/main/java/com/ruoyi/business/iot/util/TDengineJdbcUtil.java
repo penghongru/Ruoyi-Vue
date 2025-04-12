@@ -385,7 +385,6 @@ public class TDengineJdbcUtil {
         // 注意：这里只聚合数值型字段data_value，其他非数值字段使用FIRST函数获取第一个值
         String sql = String.format(
                 "SELECT " +
-                        "  FIRST(_id) AS _id, " +
                         "  FIRST(gateway_id) AS gateway_id, " +
                         "  FIRST(gateway_code) AS gateway_code, " +
                         "  FIRST(gateway_name) AS gateway_name, " +
@@ -424,7 +423,6 @@ public class TDengineJdbcUtil {
 
             while (rs.next()) {
                 BsDeviceData data = new BsDeviceData();
-                data.setId(rs.getLong("_id"));
                 data.setGatewayId(rs.getLong("gateway_id"));
                 data.setGatewayCode(rs.getString("gateway_code"));
                 data.setGatewayName(rs.getString("gateway_name"));
