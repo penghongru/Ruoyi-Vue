@@ -85,7 +85,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                     device.setGatewayName(bsGateway.getName());
                 })
                 .forEach(deviceService::insertBsDevice);
-        iotMonitor.cleanGatewayCache();
+        iotMonitor.getGatewayCache().put(bsGateway.getCode(),bsGateway);
         return affect;
     }
 
@@ -148,7 +148,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                     device.setGatewayName(null);
                 })
                 .forEach(deviceService::releaseGateway);
-        iotMonitor.cleanGatewayCache();
+        iotMonitor.getGatewayCache().put(bsGateway.getCode(),bsGateway);
         return affect;
     }
 
@@ -170,7 +170,9 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     public int deleteBsGatewayByIds(Long[] ids) {
         deleteDevice(ids);
         int affect =  bsGatewayMapper.deleteBsGatewayByIds(ids);
-        iotMonitor.cleanGatewayCache();
+        for (Long id : ids) {
+            iotMonitor.getGatewayCache().remove(selectBsGatewayById(id).getCode());
+        }
         return affect;
     }
 
@@ -184,7 +186,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     public int deleteBsGatewayById(Long id) {
         deleteDevice(id);
         int affect =  bsGatewayMapper.deleteBsGatewayById(id);
-        iotMonitor.cleanGatewayCache();
+        iotMonitor.getGatewayCache().remove(selectBsGatewayById(id).getCode());
         return affect;
     }
 
@@ -226,7 +228,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     @Override
     public int updateBsGatewayOrigin(BsGateway gateway) {
         int affect =  bsGatewayMapper.updateBsGateway(gateway);
-        iotMonitor.cleanGatewayCache();
+        iotMonitor.getGatewayCache().put(gateway.getCode(),gateway);
         return affect;
     }
 }

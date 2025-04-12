@@ -31,7 +31,8 @@ public class IotMonitor {
     // 读取计数
     private static Map<String, Integer> readCountMap = new ConcurrentHashMap<>();
     // 网关缓存
-    private static final List<BsGateway> gatewayCache = new CopyOnWriteArrayList<>();
+    private static final Map<String, BsGateway> GATEWAY_MAP = new ConcurrentHashMap<>();
+
     @Resource
     private IBsGatewayService gatewayService;
     @Resource
@@ -46,10 +47,12 @@ public class IotMonitor {
     private IBsDeviceAlertService deviceAlertService;
 
     /**
-     * 清楚网关缓存
+     * 缓存加载状态
      */
-    public void cleanGatewayCache() {
-        gatewayCache.clear();
+    private boolean isCacheLoading = false;
+
+    public Map<String, BsGateway> getGatewayCache() {
+        return GATEWAY_MAP;
     }
 
     /**
@@ -71,17 +74,25 @@ public class IotMonitor {
      * 执行终端数据查询, 通过定时任务框架 quartz 调用
      */
     public void monitor() {
-        if (gatewayCache.isEmpty()) {
+        if (isCacheLoading) {
+            LOGGER.info("网关缓存正在加载中, 跳过当前采集");
+            return;
+        }
+        if (GATEWAY_MAP.isEmpty()) {
+            isCacheLoading = true;
+            LOGGER.info("开始加载网关缓存");
             // 初始化网关缓存
             BsGateway query = new BsGateway();
             // query.setGatewayStatus("正常");
-            gatewayCache.addAll(Optional.ofNullable(gatewayService.selectBsGatewayList(query))
+            GATEWAY_MAP.putAll(Optional.ofNullable(gatewayService.selectBsGatewayList(query))
                     .orElse(Collections.emptyList())
                     .stream()
                     .map(gateway -> gatewayService.selectBsGatewayById(gateway.getId()))
-                    .collect(Collectors.toList()));
+                    .collect(Collectors.toMap(BsGateway::getCode,v -> v)));
+            isCacheLoading = false;
+            LOGGER.info("网关缓存加载完成");
         }
-        List<BsDeviceData> dataList = gatewayCache.stream()
+        List<BsDeviceData> dataList = GATEWAY_MAP.values().stream()
                 .filter(gateway -> {
                     Integer readCount = Optional.ofNullable(readCountMap.get(gateway.getCode())).orElse(0);
                     if (readCount % Optional.of(gateway).map(BsGateway::getReadInterval).orElse(60L) == 0) {
@@ -124,8 +135,12 @@ public class IotMonitor {
         List<String> commands = Optional.ofNullable(hardware)
                 .map(BsHardware::getReadCommand)
                 .filter(StringUtils::isNotEmpty)
-                .map(readCommand -> JSONArray.parseArray(readCommand, String.class))
-                .orElse(Collections.emptyList());
+                .map(readCommand -> JSONArray.parseArray(readCommand, Integer.class))
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(String::valueOf)
+                .collect(Collectors.toList());
+
         List<BsDeviceData> deviceData = new ArrayList<>();
         for (int index = 0; index < commands.size(); index++) {
             try {
