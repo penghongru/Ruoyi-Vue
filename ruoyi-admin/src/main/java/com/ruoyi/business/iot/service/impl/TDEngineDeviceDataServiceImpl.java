@@ -375,13 +375,14 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                         .map(hardwareProperty -> {
                             PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
                             propertyHistory.setConfig(productPropertyService.selectBsProductPropertyByCode(hardwareProperty.getCode()));
-                            propertyHistory.setHistory(ImmutableList.of(selectLastPropertyData(deviceId, hardwareProperty)));
+                            Optional.ofNullable(selectLastPropertyData(deviceId, hardwareProperty))
+                                    .ifPresent(data -> propertyHistory.setHistory(ImmutableList.of(data)));
                             return propertyHistory;
                         }).collect(Collectors.toList())).orElse(Collections.emptyList());
     }
 
     private BsDeviceData selectLastPropertyData(Long deviceId, BsHardwareProperty hardwareProperty) {
-        String sql = String.format("SELECT * FROM device_data WHERE device_id = %d and property_id = %d ORDER BY load_date DESC LIMIT 1", deviceId, hardwareProperty.getId());
+        String sql = String.format("SELECT * FROM iot_data.device_data WHERE device_id = %d and property_id = %d ORDER BY load_date DESC LIMIT 1;", deviceId, hardwareProperty.getId());
         return tdengineJdbcUtil.querySingleDeviceData(sql);
     }
 

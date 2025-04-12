@@ -404,7 +404,7 @@ public class TDengineJdbcUtil {
                         "  FIRST(origin_value) AS origin_value, " +
                         "  FIRST(batch_no) AS batch_no, " +
                         "  _wstart AS load_date " +  // 使用窗口开始时间作为聚合后的时间点
-                        "FROM device_data " +
+                        "FROM iot_data.device_data " +
                         "WHERE device_id = %d AND property_id = %d AND load_date BETWEEN '%s' AND '%s' " +
                         "INTERVAL(%s) " +
                         "ORDER BY load_date DESC",

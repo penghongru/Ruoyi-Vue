@@ -8,6 +8,8 @@ import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
 import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import com.ruoyi.common.annotation.DataSource;
+import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
@@ -28,6 +30,7 @@ import java.util.stream.Stream;
  * @author hongru
  * @date 2025-02-19
  */
+@DataSource(DataSourceType.MASTER)
 @Service
 public class BsDeviceServiceImpl implements IBsDeviceService {
     @Resource

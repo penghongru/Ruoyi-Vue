@@ -4,6 +4,8 @@ import com.ruoyi.business.device.domain.BsHardware;
 import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.mapper.BsHardwareMapper;
 import com.ruoyi.business.device.service.IBsHardwareService;
+import com.ruoyi.common.annotation.DataSource;
+import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
@@ -20,6 +22,7 @@ import java.util.List;
  * @author hongru
  * @date 2025-02-18
  */
+@DataSource(DataSourceType.MASTER)
 @Service
 public class BsHardwareServiceImpl implements IBsHardwareService {
     @Resource
