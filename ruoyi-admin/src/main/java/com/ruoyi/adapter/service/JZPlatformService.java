@@ -56,6 +56,10 @@ public class JZPlatformService {
     private String bciOpenId;
     private String bciName;
     private String bciId;
+    // 贮存部门经办人ID
+    private String zcjbr;
+    // 运送部分经办人ID
+    private String ysjbr;
     private Map<String, String> urlMap;
     private String deptId;
 
@@ -66,6 +70,8 @@ public class JZPlatformService {
         tpwUserName = jsonObject.getString("tpwUserName");
         bciOpenId = jsonObject.getString("bciOpenId");
         bciName = jsonObject.getString("bciName");
+        zcjbr = jsonObject.getString("zcjbr");
+        ysjbr = jsonObject.getString("ysjbr");
     }
 
 
@@ -81,8 +87,8 @@ public class JZPlatformService {
             throw new ServiceException("废物不存在");
         }
         body.put("bciId", getBciId());
-        body.put("ysDepartmentId", "340122");
-        body.put("zcDepartmentId", "220563");
+        body.put("ysDepartmentId", ysjbr);
+        body.put("zcDepartmentId", zcjbr);
         body.put("wlpgId", getRecordId(waste));
         body.put("wldbEndFrom", "1");
         body.put("wlerComponents", waste.getName());
