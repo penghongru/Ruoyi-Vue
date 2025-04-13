@@ -3,6 +3,7 @@ package com.ruoyi.iot.handler;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import com.ruoyi.iot.util.GatewayStatus;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
@@ -73,7 +74,7 @@ public class RegisterHandler extends BaseHandler<Object> {
                         channel.attr(GATEWAY_CODE).set(gateway.getCode());
                         channel.attr(GATEWAY_ID).set(Long.parseLong(gateway.getId()));
                         gatewayChannelMap.put(Long.parseLong(gateway.getId()), channel);
-                        gateway.setGatewayStatus("运行");
+                        gateway.setGatewayStatus(GatewayStatus.RUNNING);
                     }
                     break;
                 case 2:

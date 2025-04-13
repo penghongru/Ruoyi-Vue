@@ -13,6 +13,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.iot.handler.NettyServerHandler;
+import com.ruoyi.iot.util.GatewayStatus;
 import com.ruoyi.iot.util.ModbusRtuUtils;
 import com.ruoyi.iot.util.ThreadPoolUtil;
 import org.slf4j.Logger;
@@ -89,7 +90,7 @@ public class IotMonitor {
             LOGGER.info("开始加载网关缓存");
             // 初始化网关缓存
             BsGateway query = new BsGateway();
-            // query.setGatewayStatus("正常");
+//             query.setGatewayStatus(GatewayStatus.RUNNING);
             GATEWAY_MAP.putAll(Optional.ofNullable(gatewayService.selectBsGatewayList(query))
                     .orElse(Collections.emptyList())
                     .stream()
@@ -99,7 +100,7 @@ public class IotMonitor {
             LOGGER.info("网关缓存加载完成");
         }
         List<BsDeviceData> dataList = GATEWAY_MAP.values().stream()
-                .filter(gateway -> "正常".equals(gateway.getGatewayStatus()))
+                .filter(gateway -> "运行".equals(gateway.getGatewayStatus()))
                 .filter(gateway -> {
                     Integer readCount = Optional.ofNullable(readCountMap.get(gateway.getCode())).orElse(0);
                     Long interval = Optional.of(gateway).map(BsGateway::getReadInterval).filter(v -> v != 0L).orElse(60L);

@@ -3,6 +3,7 @@ package com.ruoyi.iot.handler;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import com.ruoyi.iot.util.GatewayStatus;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
@@ -81,7 +82,7 @@ public class HeartbeatHandler extends BaseHandler<Object> {
             BsGateway gateway = gatewayService.selectBsGatewayByCode(getGatewayCode(channel));
             gateway.setSignStrength(heartBeatMap.get("信号强度").toString());
             gateway.setCoordinate(heartBeatMap.get("坐标").toString());
-            gateway.setGatewayStatus("运行");
+            gateway.setGatewayStatus(GatewayStatus.RUNNING);
             gatewayService.updateBsGatewayOrigin(gateway);
         }
         LOGGER.info("网关: {} 心跳包数据：{}", getGatewayCode(channel), JSONObject.toJSONString(heartBeatMap));

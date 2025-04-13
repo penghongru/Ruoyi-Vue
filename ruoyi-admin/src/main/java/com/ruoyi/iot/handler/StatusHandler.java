@@ -2,6 +2,7 @@ package com.ruoyi.iot.handler;
 
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import com.ruoyi.iot.util.GatewayStatus;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -67,7 +68,7 @@ public class StatusHandler extends BaseHandler<Object> {
         Optional.ofNullable(gatewayCode)
                 .map(gatewayService::selectBsGatewayByCode)
                 .map(gateway -> {
-                    gateway.setGatewayStatus("离线");
+                    gateway.setGatewayStatus(GatewayStatus.OFFLINE);
                     return gateway;
                 })
                 .ifPresent(gatewayService::updateBsGatewayOrigin);
