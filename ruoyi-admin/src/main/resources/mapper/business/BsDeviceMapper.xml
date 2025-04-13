@@ -104,6 +104,7 @@
         <result property="rateFlow"    column="rate_flow"    />
         <result property="areaData"    column="area_data"    />
         <result property="status"    column="status"    />
+        <result property="gatewayStatus"    column="gateway_status"    />
         <result property="modelType"    column="model_type"    />
         <result property="coordinate"    column="coordinate"    />
         <result property="detailAddress"    column="detail_address"    />
@@ -476,9 +477,10 @@
         bs_device.create_time as create_time,
         bs_device.update_by as update_by,
         bs_device.update_time as update_time,
-        bs_gateway.gateway_status as status,
+        bs_gateway.gateway_status as gateway_status,
         bs_product.flag as flag,
-        bs_product.product_img as img
+        bs_product.product_img as img,
+        bs_product_model.type as model_type
         from bs_device
         left join bs_hardware on bs_device.hardware_id = bs_hardware.id
         left join bs_product on bs_hardware.product_id = bs_product.id

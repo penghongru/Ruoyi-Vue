@@ -11,7 +11,7 @@ public class DeviceMonitor extends BsDevice {
     @ApiModelProperty(value = "名称, 可同时模糊搜索'设备名称','客户名称','设备编号'")
     private String name;
     @ApiModelProperty("设备状态; 示例: 正常/离线/空闲/故障")
-    private String status;
+    private String gatewayStatus;
     @ApiModelProperty("设备标识; 示例: 空压机/干燥机/传感器")
     private String flag;
     @ApiModelProperty("产品id, 通过'查询设备产品列表'接口获取到对应的产品列表,选择对应的产品id")
@@ -22,15 +22,6 @@ public class DeviceMonitor extends BsDevice {
     private String modelType;
 
 
-    @Override
-    public String getStatus() {
-        return status;
-    }
-
-    @Override
-    public void setStatus(String status) {
-        this.status = status;
-    }
 
     public String getFlag() {
         return flag;
@@ -72,5 +63,13 @@ public class DeviceMonitor extends BsDevice {
 
     public void setModelType(String modelType) {
         this.modelType = modelType;
+    }
+
+    public String getGatewayStatus() {
+        return gatewayStatus;
+    }
+
+    public void setGatewayStatus(String gatewayStatus) {
+        this.gatewayStatus = gatewayStatus;
     }
 }
