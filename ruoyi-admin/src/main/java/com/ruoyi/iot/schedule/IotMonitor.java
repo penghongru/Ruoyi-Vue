@@ -121,6 +121,11 @@ public class IotMonitor {
         }
     }
 
+    /**
+     * 将网关转换为设备进行数据采集
+     * @param gateway
+     * @return
+     */
     public List<BsDeviceData> trans2Device(BsGateway gateway) {
         return Optional.ofNullable(gateway)
                 .map(BsGateway::getId)
@@ -137,6 +142,12 @@ public class IotMonitor {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * 采集设备数据
+     * @param gateway
+     * @param device
+     * @return
+     */
     public List<BsDeviceData> readData(BsGateway gateway, BsDevice device) {
         BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
         String batchNo = DateUtils.parseDateToStr("yyyyMMddHHmmssSSS", new Date());
@@ -186,6 +197,16 @@ public class IotMonitor {
         return cmdCode + command.substring(2);
     }
 
+    /**
+     * 解析设备返回数据
+     * @param gateway
+     * @param device
+     * @param hardware
+     * @param batchNo
+     * @param command
+     * @param index
+     * @return
+     */
     public List<BsDeviceData> parseData(BsGateway gateway, BsDevice device, BsHardware hardware, String batchNo, String command, int index) {
         String response = NettyServerHandler.sendCommandAndWait(gateway, command);
         return Optional.ofNullable(hardware)

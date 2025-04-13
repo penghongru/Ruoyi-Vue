@@ -41,14 +41,39 @@ public class TDengineJdbcUtil {
     public boolean executeDirectSql(String sql) {
         Connection conn = null;
         Statement stmt = null;
+        Connection originConn = null;
 
         try {
             // 1. 获取原始JDBC连接，并尝试关闭过滤功能
             log.info("使用原始JDBC连接TDengine: {}", tdengineDataSource);
             conn = tdengineDataSource.getConnection();
 
-            // 3. 创建Statement对象（不是PreparedStatement）
-            stmt = conn.createStatement();
+            // 2. 尝试绕过Druid过滤器，直接获取原始连接
+            try {
+                if (conn.isWrapperFor(Connection.class)) {
+                    originConn = conn.unwrap(Connection.class);
+                    log.debug("成功获取原始数据库连接，绕过Druid过滤器");
+                    stmt = originConn.createStatement();
+                } else {
+                    // 3. 创建Statement对象（不是PreparedStatement）
+                    stmt = conn.createStatement();
+                }
+            } catch (Exception e) {
+                if (conn != null) {
+                    try {
+                        conn.close();
+                    } catch (SQLException err) {
+                        log.warn("关闭Connection失败", err);
+                    }
+                }
+                if (originConn != null) {
+                    try {
+                        originConn.close();
+                    } catch (SQLException err) {
+                        log.warn("关闭Connection失败", err);
+                    }
+                }
+            }
 
             // 4. 直接执行SQL（不使用预处理器）
             log.info("正在执行TDengine特殊SQL: {}", sql);
@@ -59,7 +84,29 @@ public class TDengineJdbcUtil {
             log.error("执行SQL失败: {}, 错误: {}", sql, e.getMessage(), e);
             return false;
         } finally {
-            closeResources(null, stmt, conn);
+            if (stmt != null) {
+                try {
+                    stmt.close();
+                } catch (SQLException e) {
+                    log.warn("关闭Statement失败", e);
+                }
+            }
+
+            if (conn != null) {
+                try {
+                    conn.close();
+                } catch (SQLException e) {
+                    log.warn("关闭Connection失败", e);
+                }
+            }
+
+            if (originConn != null) {
+                try {
+                    originConn.close();
+                } catch (SQLException e) {
+                    log.warn("关闭Connection失败", e);
+                }
+            }
         }
     }
 

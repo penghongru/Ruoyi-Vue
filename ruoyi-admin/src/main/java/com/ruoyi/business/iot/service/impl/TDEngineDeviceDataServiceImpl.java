@@ -152,43 +152,44 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
             if (deviceCode == null || deviceCode.isEmpty() || deviceDataList.isEmpty()) {
                 continue;
             }
-            
             // 确保子表存在（使用第一条数据来确认）
             ensureSubTableExists(deviceDataList.get(0));
             log.info("开始批量插入设备数据：设备编码={}", deviceCode);
-            // 构建批量插入SQL
-            StringBuilder sqlBuilder = new StringBuilder();
-            
-            // TDEngine支持多条INSERT语句批量执行
-            sqlBuilder.append(String.format("INSERT INTO iot_data.device_data_%s (load_date, data_value, origin_value, batch_no) VALUES",deviceCode));
             for (BsDeviceData data : deviceDataList) {
                 if (data.getDeviceCode() == null) {
                     log.warn("跳过无效设备数据：设备编码为空");
                     continue;
                 }
-                
+                // 确保子表存在
+                ensureSubTableExists(data);
+                // 构建批量插入SQL
+                StringBuilder sqlBuilder = new StringBuilder();
                 // 格式化日期为TDengine支持的格式：'2023-04-04 12:00:00.000'
                 DateTimeFormatter df = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS").withZone(ZoneOffset.UTC);
                 String formattedDate = df.format(Instant.now());
-                
-                // 构建INSERT语句
-                sqlBuilder.append(String.format(
-                        " ('%s', '%s', '%s', '%s'),",
+                // TDEngine支持多条INSERT语句批量执行
+                sqlBuilder.append(String.format("INSERT INTO iot_data.device_data_%s_%s_%s_%s_%s " +
+                                "(load_date, data_value, origin_value, batch_no) " +
+                                "VALUES " +
+                                "('%s',%s,'%s','%s')",
+                        deviceCode,
+                        data.getGatewayCode(),
+                        data.getHardwareCode(),
+                        data.getDeviceCode(),
+                        data.getPropertyCode(),
                         formattedDate,
                         TDengineJdbcUtil.escapeString(data.getValue() != null ? data.getValue() : ""),
                         TDengineJdbcUtil.escapeString(data.getOriginValue() != null ? data.getOriginValue() : ""),
-                        TDengineJdbcUtil.escapeString(data.getBatchNo() != null ? data.getBatchNo() : "")
-                ));
-            }
-            sqlBuilder.deleteCharAt(sqlBuilder.length() - 1);
-            sqlBuilder.append(";");
-            // 执行批量插入
-            String sql = sqlBuilder.toString();
-            if (!sql.isEmpty()) {
-                log.info("批量插入设备数据SQL：{}", sql);
-                boolean result = tdengineJdbcUtil.executeDirectSql(sql);
-                if (result) {
-                    totalInserted += deviceDataList.size();
+                        TDengineJdbcUtil.escapeString(data.getBatchNo() != null ? data.getBatchNo() : "")));
+                sqlBuilder.append(";");
+                // 执行批量插入
+                String sql = sqlBuilder.toString();
+                if (!sql.isEmpty()) {
+                    log.info("批量插入设备数据SQL：{}", sql);
+                    boolean result = tdengineJdbcUtil.executeDirectSql(sql);
+                    if (result) {
+                        totalInserted += deviceDataList.size();
+                    }
                 }
             }
         }
@@ -447,7 +448,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
      */
     private void ensureSubTableExists(BsDeviceData bsDeviceData) {
         // 获取表名和超级表名
-        String tableName = "device_data_" + bsDeviceData.getDeviceCode();
+        String tableName = String.format("device_data_%s_%s_%s_%s_%s",bsDeviceData.getDeviceCode(),bsDeviceData.getGatewayCode(),bsDeviceData.getHardwareCode(),bsDeviceData.getDeviceCode(),bsDeviceData.getPropertyCode());
         String superTableName = "device_data";
 
         log.info("正在创建TDengine子表: {}", tableName);
