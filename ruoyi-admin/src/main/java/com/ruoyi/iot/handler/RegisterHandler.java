@@ -73,7 +73,7 @@ public class RegisterHandler extends BaseHandler<Object> {
                         channel.attr(GATEWAY_CODE).set(gateway.getCode());
                         channel.attr(GATEWAY_ID).set(Long.parseLong(gateway.getId()));
                         gatewayChannelMap.put(Long.parseLong(gateway.getId()), channel);
-                        gateway.setGatewayStatus("正常");
+                        gateway.setGatewayStatus("运行");
                     }
                     break;
                 case 2:
