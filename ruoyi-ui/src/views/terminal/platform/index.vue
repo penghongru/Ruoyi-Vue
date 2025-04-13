@@ -172,7 +172,7 @@
 
           <!-- 添加或修改平台配置对话框 -->
           <el-dialog :title="title" :visible.sync="open" width="680px" append-to-body>
-            <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+            <el-form ref="form" :model="form" :rules="rules" label-width="130px">
               <el-form-item label="别名" prop="defFlag">
                 <el-input v-model="form.defFlag" placeholder="请输入别名" style="width: 300px;" />
               </el-form-item>
@@ -205,6 +205,12 @@
                         </el-form-item>
                         <el-form-item label="Bci Name" prop="bciName">
                           <el-input v-model="form.content.bciName" placeholder="请输入Bci Name" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="贮存部门经办人ID" prop="zcjbr">
+                          <el-input v-model="form.content.zcjbr" placeholder="请输入贮存部门经办人ID" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="运送部分经办人ID" prop="ysjbr">
+                          <el-input v-model="form.content.ysjbr" placeholder="请输入运送部分经办人ID" style="width: 300px;" />
                         </el-form-item>
                       </template>
 
