@@ -182,6 +182,12 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
                 deviceMonitor.setStatusList(statusList);
             }
         }
+        if (StringUtils.isNotEmpty(deviceMonitor.getProductIds())) {
+            List<Long> productIds = Arrays.stream(deviceMonitor.getProductIds().split(",")).map(Long::parseLong).collect(Collectors.toList());
+            if (!productIds.isEmpty()) {
+                deviceMonitor.setProductIdList(productIds);
+            }
+        }
         return bsDeviceMapper.selectMonitorDeviceList(deviceMonitor);
     }
 

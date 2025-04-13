@@ -495,7 +495,11 @@
                     #{status}
                 </foreach>
             </if>
-            <if test="productId != null and productId != ''">and bs_product.id = #{productId}</if>
+            <if test="productIdList != null and productIdList.size() > 0">and bs_product.id in
+                <foreach collection="productIdList" item="productId" separator="," open="(" close=")">
+                    #{productId}
+                </foreach>
+            </if>
         </where>
         order by bs_device.create_time desc
     </select>
