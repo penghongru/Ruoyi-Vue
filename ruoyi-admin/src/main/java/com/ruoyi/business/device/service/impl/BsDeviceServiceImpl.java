@@ -176,6 +176,12 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
 
     @Override
     public List<DeviceMonitor> selectMonitorDeviceList(DeviceMonitor deviceMonitor) {
+        if (StringUtils.isNotEmpty(deviceMonitor.getGatewayStatus())) {
+            List<String> statusList = Arrays.stream(deviceMonitor.getGatewayStatus().split(",")).collect(Collectors.toList());
+            if (!statusList.isEmpty()) {
+                deviceMonitor.setStatusList(statusList);
+            }
+        }
         return bsDeviceMapper.selectMonitorDeviceList(deviceMonitor);
     }
 

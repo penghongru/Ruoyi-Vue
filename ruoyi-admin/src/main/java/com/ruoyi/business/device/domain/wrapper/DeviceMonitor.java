@@ -4,6 +4,8 @@ import com.ruoyi.business.device.domain.BsDevice;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 
+import java.util.List;
+
 @ApiModel("设备监控列表条目")
 public class DeviceMonitor extends BsDevice {
 
@@ -20,6 +22,8 @@ public class DeviceMonitor extends BsDevice {
     private String img;
     @ApiModelProperty("设备类型")
     private String modelType;
+
+    private List<String> statusList;
 
 
 
@@ -71,5 +75,13 @@ public class DeviceMonitor extends BsDevice {
 
     public void setGatewayStatus(String gatewayStatus) {
         this.gatewayStatus = gatewayStatus;
+    }
+
+    public List<String> getStatusList() {
+        return statusList;
+    }
+
+    public void setStatusList(List<String> statusList) {
+        this.statusList = statusList;
     }
 }

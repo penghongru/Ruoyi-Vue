@@ -490,7 +490,11 @@
             <if test="name != null  and name != ''"> and concat(ifnull(bs_device.name,''),ifnull(bs_device.code,''), ifnull(bs_device.customer_name,''))  like concat('%', #{name}, '%')</if>
             <if test="displayName != null  and displayName != ''"> and bs_device.display_name like concat('%', #{displayName}, '%')</if>
             <if test="flag != null  and flag != ''"> and bs_product.flag = #{flag}</if>
-            <if test="gatewayStatus != null and gatewayStatus != ''">and bs_gateway.gateway_status = #{gatewayStatus}</if>
+            <if test="statusList != null and statusList.size() > 0">and bs_gateway.gateway_status in
+                <foreach collection="statusList" item="status" separator="," open="(" close=")">
+                    #{status}
+                </foreach>
+            </if>
             <if test="productId != null and productId != ''">and bs_product.id = #{productId}</if>
         </where>
         order by bs_device.create_time desc
