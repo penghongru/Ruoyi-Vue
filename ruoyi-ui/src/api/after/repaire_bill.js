@@ -1,0 +1,62 @@
+import request from '@/utils/request'
+
+// 查询维修单列表
+export function listRepaire_bill(query) {
+  return request({
+    url: '/after/repaire_bill/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询维修单详细
+export function getRepaire_bill(id) {
+  return request({
+    url: '/after/repaire_bill/' + id,
+    method: 'get'
+  })
+}
+
+// 新增维修单
+export function addRepaire_bill(data) {
+  return request({
+    url: '/after/repaire_bill',
+    method: 'post',
+    data: data
+  })
+}
+
+// 批量新增维修单
+export function addRepaire_billBatch(data) {
+  return request({
+    url: '/after/repaire_bill/batch',
+    method: 'post',
+    data: data
+  })
+}
+
+// 修改维修单
+export function updateRepaire_bill(data) {
+  return request({
+    url: '/after/repaire_bill',
+    method: 'put',
+    data: data
+  })
+}
+
+// 批量修改维修单
+export function updateRepaire_billBatch(data) {
+  return request({
+    url: '/after/repaire_bill/batch',
+    method: 'put',
+    data: data
+  })
+}
+
+// 删除维修单
+export function delRepaire_bill(id) {
+  return request({
+    url: '/after/repaire_bill/' + id,
+    method: 'delete'
+  })
+}

@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.after.mapper.BsRepairBillMapper">
+
+    <resultMap type="BsRepairBill" id="BsRepairBillResult">
+        <result property="id"    column="id"    />
+        <result property="faultBillId"    column="fault_bill_id"    />
+        <result property="faultBillCode"    column="fault_bill_code"    />
+        <result property="code"    column="code"    />
+        <result property="billType"    column="bill_type"    />
+        <result property="repairType"    column="repair_type"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="deviceName"    column="device_name"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="customerContract"    column="customer_contract"    />
+        <result property="customerContractPhone"    column="customer_contract_phone"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="projectName"    column="project_name"    />
+        <result property="dispatchApprovalStatus"    column="dispatch_approval_status"    />
+        <result property="partApprovalStatus"    column="part_approval_status"    />
+        <result property="repairStatus"    column="repair_status"    />
+        <result property="repairAmount"    column="repair_amount"    />
+        <result property="repairEngineerId"    column="repair_engineer_id"    />
+        <result property="repairEngineerName"    column="repair_engineer_name"    />
+        <result property="repairEngineerContract"    column="repair_engineer_contract"    />
+        <result property="isShelfLife"    column="is_shelf_life"    />
+        <result property="isCharge"    column="is_charge"    />
+        <result property="isPostponePayment"    column="is_postpone_payment"    />
+        <result property="faultType"    column="fault_type"    />
+        <result property="faultDescription"    column="fault_description"    />
+        <result property="faultImg"    column="fault_img"    />
+        <result property="solveMethod"    column="solve_method"    />
+        <result property="solveImg"    column="solve_img"    />
+        <result property="reportTime"    column="report_time"    />
+        <result property="repairTime"    column="repair_time"    />
+        <result property="requireArriveTime"    column="require_arrive_time"    />
+        <result property="dispatchTime"    column="dispatch_time"    />
+        <result property="receiveTime"    column="receive_time"    />
+        <result property="finishTime"    column="finish_time"    />
+        <result property="checkTime"    column="check_time"    />
+        <result property="checkRate"    column="check_rate"    />
+        <result property="checkDescription"    column="check_description"    />
+        <result property="checkImg"    column="check_img"    />
+        <result property="checkSignImg"    column="check_sign_img"    />
+        <result property="paymentLog"    column="payment_log"    />
+        <result property="operationLog"    column="operation_log"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsRepairBillVo">
+        select id, fault_bill_id, fault_bill_code, code, bill_type, repair_type, device_id, device_name, agent_id, agent_name, customer_id, customer_name, customer_contract, customer_contract_phone, project_id, project_name, dispatch_approval_status, part_approval_status, repair_status, repair_amount, repair_engineer_id, repair_engineer_name, repair_engineer_contract, is_shelf_life, is_charge, is_postpone_payment, fault_type, fault_description, fault_img, solve_method, solve_img, report_time, repair_time, require_arrive_time, dispatch_time, receive_time, finish_time, check_time, check_rate, check_description, check_img, check_sign_img, payment_log, operation_log, del_flag, create_by, create_time, update_by, update_time from bs_repair_bill
+    </sql>
+
+    <select id="selectBsRepairBillList" parameterType="BsRepairBill" resultMap="BsRepairBillResult">
+        <include refid="selectBsRepairBillVo"/>
+        <where>
+            <if test="faultBillId != null "> and fault_bill_id = #{faultBillId}</if>
+            <if test="faultBillCode != null  and faultBillCode != ''"> and fault_bill_code like concat('%', #{faultBillCode}, '%')</if>
+            <if test="code != null  and code != ''"> and code = #{code}</if>
+            <if test="billType != null  and billType != ''"> and bill_type = #{billType}</if>
+            <if test="repairType != null  and repairType != ''"> and repair_type = #{repairType}</if>
+            <if test="deviceId != null "> and device_id like concat('%', #{deviceId}, '%')</if>
+            <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
+            <if test="agentId != null "> and agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="customerContract != null  and customerContract != ''"> and customer_contract like concat('%', #{customerContract}, '%')</if>
+            <if test="customerContractPhone != null  and customerContractPhone != ''"> and customer_contract_phone = #{customerContractPhone}</if>
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+            <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
+            <if test="dispatchApprovalStatus != null  and dispatchApprovalStatus != ''"> and dispatch_approval_status = #{dispatchApprovalStatus}</if>
+            <if test="partApprovalStatus != null  and partApprovalStatus != ''"> and part_approval_status = #{partApprovalStatus}</if>
+            <if test="repairStatus != null  and repairStatus != ''"> and repair_status = #{repairStatus}</if>
+            <if test="repairAmount != null "> and repair_amount = #{repairAmount}</if>
+            <if test="repairEngineerId != null "> and repair_engineer_id = #{repairEngineerId}</if>
+            <if test="repairEngineerName != null  and repairEngineerName != ''"> and repair_engineer_name like concat('%', #{repairEngineerName}, '%')</if>
+            <if test="repairEngineerContract != null  and repairEngineerContract != ''"> and repair_engineer_contract = #{repairEngineerContract}</if>
+            <if test="isShelfLife != null  and isShelfLife != ''"> and is_shelf_life = #{isShelfLife}</if>
+            <if test="isCharge != null  and isCharge != ''"> and is_charge = #{isCharge}</if>
+            <if test="isPostponePayment != null  and isPostponePayment != ''"> and is_postpone_payment = #{isPostponePayment}</if>
+            <if test="faultType != null  and faultType != ''"> and fault_type = #{faultType}</if>
+            <if test="faultDescription != null  and faultDescription != ''"> and fault_description = #{faultDescription}</if>
+            <if test="faultImg != null  and faultImg != ''"> and fault_img = #{faultImg}</if>
+            <if test="solveMethod != null  and solveMethod != ''"> and solve_method = #{solveMethod}</if>
+            <if test="solveImg != null  and solveImg != ''"> and solve_img = #{solveImg}</if>
+            <if test="params.beginReportTime != null"> and report_time &gt; #{params.beginReportTime}</if>
+            <if test="params.endReportTime != null"> and report_time &lt; #{params.endReportTime}</if>
+            <if test="params.beginRepairTime != null"> and repair_time &gt; #{params.beginRepairTime}</if>
+            <if test="params.endRepairTime != null"> and repair_time &lt; #{params.endRepairTime}</if>
+            <if test="params.beginRequireArriveTime != null"> and require_arrive_time &gt; #{params.beginRequireArriveTime}</if>
+            <if test="params.endRequireArriveTime != null"> and require_arrive_time &lt; #{params.endRequireArriveTime}</if>
+            <if test="params.beginDispatchTime != null"> and dispatch_time &gt; #{params.beginDispatchTime}</if>
+            <if test="params.endDispatchTime != null"> and dispatch_time &lt; #{params.endDispatchTime}</if>
+            <if test="params.beginReceiveTime != null"> and receive_time &gt; #{params.beginReceiveTime}</if>
+            <if test="params.endReceiveTime != null"> and receive_time &lt; #{params.endReceiveTime}</if>
+            <if test="params.beginFinishTime != null"> and finish_time &gt; #{params.beginFinishTime}</if>
+            <if test="params.endFinishTime != null"> and finish_time &lt; #{params.endFinishTime}</if>
+            <if test="params.beginCheckTime != null"> and check_time &gt; #{params.beginCheckTime}</if>
+            <if test="params.endCheckTime != null"> and check_time &lt; #{params.endCheckTime}</if>
+            <if test="checkRate != null "> and check_rate = #{checkRate}</if>
+            <if test="checkDescription != null  and checkDescription != ''"> and check_description = #{checkDescription}</if>
+            <if test="checkImg != null  and checkImg != ''"> and check_img = #{checkImg}</if>
+            <if test="checkSignImg != null  and checkSignImg != ''"> and check_sign_img = #{checkSignImg}</if>
+            <if test="paymentLog != null  and paymentLog != ''"> and payment_log = #{paymentLog}</if>
+            <if test="operationLog != null  and operationLog != ''"> and operation_log = #{operationLog}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsRepairBillById" parameterType="Long" resultMap="BsRepairBillResult">
+        <include refid="selectBsRepairBillVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBsRepairBill" parameterType="BsRepairBill" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_repair_bill
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="faultBillId != null">fault_bill_id,</if>
+            <if test="faultBillCode != null">fault_bill_code,</if>
+            <if test="code != null">code,</if>
+            <if test="billType != null">bill_type,</if>
+            <if test="repairType != null">repair_type,</if>
+            <if test="deviceId != null">device_id,</if>
+            <if test="deviceName != null">device_name,</if>
+            <if test="agentId != null">agent_id,</if>
+            <if test="agentName != null">agent_name,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null">customer_name,</if>
+            <if test="customerContract != null">customer_contract,</if>
+            <if test="customerContractPhone != null">customer_contract_phone,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="projectName != null">project_name,</if>
+            <if test="dispatchApprovalStatus != null">dispatch_approval_status,</if>
+            <if test="partApprovalStatus != null">part_approval_status,</if>
+            <if test="repairStatus != null">repair_status,</if>
+            <if test="repairAmount != null">repair_amount,</if>
+            <if test="repairEngineerId != null">repair_engineer_id,</if>
+            <if test="repairEngineerName != null">repair_engineer_name,</if>
+            <if test="repairEngineerContract != null">repair_engineer_contract,</if>
+            <if test="isShelfLife != null">is_shelf_life,</if>
+            <if test="isCharge != null">is_charge,</if>
+            <if test="isPostponePayment != null">is_postpone_payment,</if>
+            <if test="faultType != null">fault_type,</if>
+            <if test="faultDescription != null">fault_description,</if>
+            <if test="faultImg != null">fault_img,</if>
+            <if test="solveMethod != null">solve_method,</if>
+            <if test="solveImg != null">solve_img,</if>
+            <if test="reportTime != null">report_time,</if>
+            <if test="repairTime != null">repair_time,</if>
+            <if test="requireArriveTime != null">require_arrive_time,</if>
+            <if test="dispatchTime != null">dispatch_time,</if>
+            <if test="receiveTime != null">receive_time,</if>
+            <if test="finishTime != null">finish_time,</if>
+            <if test="checkTime != null">check_time,</if>
+            <if test="checkRate != null">check_rate,</if>
+            <if test="checkDescription != null">check_description,</if>
+            <if test="checkImg != null">check_img,</if>
+            <if test="checkSignImg != null">check_sign_img,</if>
+            <if test="paymentLog != null">payment_log,</if>
+            <if test="operationLog != null">operation_log,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="faultBillId != null">#{faultBillId},</if>
+            <if test="faultBillCode != null">#{faultBillCode},</if>
+            <if test="code != null">#{code},</if>
+            <if test="billType != null">#{billType},</if>
+            <if test="repairType != null">#{repairType},</if>
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="deviceName != null">#{deviceName},</if>
+            <if test="agentId != null">#{agentId},</if>
+            <if test="agentName != null">#{agentName},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null">#{customerName},</if>
+            <if test="customerContract != null">#{customerContract},</if>
+            <if test="customerContractPhone != null">#{customerContractPhone},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="projectName != null">#{projectName},</if>
+            <if test="dispatchApprovalStatus != null">#{dispatchApprovalStatus},</if>
+            <if test="partApprovalStatus != null">#{partApprovalStatus},</if>
+            <if test="repairStatus != null">#{repairStatus},</if>
+            <if test="repairAmount != null">#{repairAmount},</if>
+            <if test="repairEngineerId != null">#{repairEngineerId},</if>
+            <if test="repairEngineerName != null">#{repairEngineerName},</if>
+            <if test="repairEngineerContract != null">#{repairEngineerContract},</if>
+            <if test="isShelfLife != null">#{isShelfLife},</if>
+            <if test="isCharge != null">#{isCharge},</if>
+            <if test="isPostponePayment != null">#{isPostponePayment},</if>
+            <if test="faultType != null">#{faultType},</if>
+            <if test="faultDescription != null">#{faultDescription},</if>
+            <if test="faultImg != null">#{faultImg},</if>
+            <if test="solveMethod != null">#{solveMethod},</if>
+            <if test="solveImg != null">#{solveImg},</if>
+            <if test="reportTime != null">#{reportTime},</if>
+            <if test="repairTime != null">#{repairTime},</if>
+            <if test="requireArriveTime != null">#{requireArriveTime},</if>
+            <if test="dispatchTime != null">#{dispatchTime},</if>
+            <if test="receiveTime != null">#{receiveTime},</if>
+            <if test="finishTime != null">#{finishTime},</if>
+            <if test="checkTime != null">#{checkTime},</if>
+            <if test="checkRate != null">#{checkRate},</if>
+            <if test="checkDescription != null">#{checkDescription},</if>
+            <if test="checkImg != null">#{checkImg},</if>
+            <if test="checkSignImg != null">#{checkSignImg},</if>
+            <if test="paymentLog != null">#{paymentLog},</if>
+            <if test="operationLog != null">#{operationLog},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsRepairBill" parameterType="BsRepairBill">
+        update bs_repair_bill
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="faultBillId != null">fault_bill_id = #{faultBillId},</if>
+            <if test="faultBillCode != null">fault_bill_code = #{faultBillCode},</if>
+            <if test="code != null">code = #{code},</if>
+            <if test="billType != null">bill_type = #{billType},</if>
+            <if test="repairType != null">repair_type = #{repairType},</if>
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="deviceName != null">device_name = #{deviceName},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="agentName != null">agent_name = #{agentName},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="customerContract != null">customer_contract = #{customerContract},</if>
+            <if test="customerContractPhone != null">customer_contract_phone = #{customerContractPhone},</if>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="projectName != null">project_name = #{projectName},</if>
+            <if test="dispatchApprovalStatus != null">dispatch_approval_status = #{dispatchApprovalStatus},</if>
+            <if test="partApprovalStatus != null">part_approval_status = #{partApprovalStatus},</if>
+            <if test="repairStatus != null">repair_status = #{repairStatus},</if>
+            <if test="repairAmount != null">repair_amount = #{repairAmount},</if>
+            <if test="repairEngineerId != null">repair_engineer_id = #{repairEngineerId},</if>
+            <if test="repairEngineerName != null">repair_engineer_name = #{repairEngineerName},</if>
+            <if test="repairEngineerContract != null">repair_engineer_contract = #{repairEngineerContract},</if>
+            <if test="isShelfLife != null">is_shelf_life = #{isShelfLife},</if>
+            <if test="isCharge != null">is_charge = #{isCharge},</if>
+            <if test="isPostponePayment != null">is_postpone_payment = #{isPostponePayment},</if>
+            <if test="faultType != null">fault_type = #{faultType},</if>
+            <if test="faultDescription != null">fault_description = #{faultDescription},</if>
+            <if test="faultImg != null">fault_img = #{faultImg},</if>
+            <if test="solveMethod != null">solve_method = #{solveMethod},</if>
+            <if test="solveImg != null">solve_img = #{solveImg},</if>
+            <if test="reportTime != null">report_time = #{reportTime},</if>
+            <if test="repairTime != null">repair_time = #{repairTime},</if>
+            <if test="requireArriveTime != null">require_arrive_time = #{requireArriveTime},</if>
+            <if test="dispatchTime != null">dispatch_time = #{dispatchTime},</if>
+            <if test="receiveTime != null">receive_time = #{receiveTime},</if>
+            <if test="finishTime != null">finish_time = #{finishTime},</if>
+            <if test="checkTime != null">check_time = #{checkTime},</if>
+            <if test="checkRate != null">check_rate = #{checkRate},</if>
+            <if test="checkDescription != null">check_description = #{checkDescription},</if>
+            <if test="checkImg != null">check_img = #{checkImg},</if>
+            <if test="checkSignImg != null">check_sign_img = #{checkSignImg},</if>
+            <if test="paymentLog != null">payment_log = #{paymentLog},</if>
+            <if test="operationLog != null">operation_log = #{operationLog},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsRepairBillById" parameterType="Long">
+        delete from bs_repair_bill where id = #{id}
+    </delete>
+
+    <delete id="deleteBsRepairBillByIds" parameterType="String">
+        delete from bs_repair_bill where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
