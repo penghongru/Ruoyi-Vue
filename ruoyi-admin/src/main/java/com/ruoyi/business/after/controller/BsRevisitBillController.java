@@ -30,17 +30,17 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 回访巡检保养Controller
  * 
  * @author hongru
- * @date 2025-02-18
+ * @date 2025-04-15
  */
 @Api(tags = "回访巡检保养")
 @RestController
-@RequestMapping("/business/revisit")
+@RequestMapping("/after/revisit")
 public class BsRevisitBillController extends BaseController {
     @Resource
     private IBsRevisitBillService bsRevisitBillService;
 
     @ApiOperation("查询回访巡检保养列表")
-    @PreAuthorize("@ss.hasPermi('business:revisit:list')")
+    @PreAuthorize("@ss.hasPermi('after:revisit:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsRevisitBill bsRevisitBill) {
         startPage();
@@ -49,7 +49,7 @@ public class BsRevisitBillController extends BaseController {
     }
 
     @ApiOperation("导出回访巡检保养列表")
-    @PreAuthorize("@ss.hasPermi('business:revisit:export')")
+    @PreAuthorize("@ss.hasPermi('after:revisit:export')")
     @Log(title = "回访巡检保养", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsRevisitBill bsRevisitBill) {
@@ -59,14 +59,14 @@ public class BsRevisitBillController extends BaseController {
     }
 
     @ApiOperation("获取回访巡检保养详细信息")
-    @PreAuthorize("@ss.hasPermi('business:revisit:query')")
+    @PreAuthorize("@ss.hasPermi('after:revisit:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         return success(bsRevisitBillService.selectBsRevisitBillById(id));
     }
 
     @ApiOperation("新增回访巡检保养")
-    @PreAuthorize("@ss.hasPermi('business:revisit:add')")
+    @PreAuthorize("@ss.hasPermi('after:revisit:add')")
     @Log(title = "回访巡检保养", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody BsRevisitBill bsRevisitBill) {
@@ -80,7 +80,7 @@ public class BsRevisitBillController extends BaseController {
     }
 
     @ApiOperation("批量新增回访巡检保养")
-    @PreAuthorize("@ss.hasPermi('business:revisit:add')")
+    @PreAuthorize("@ss.hasPermi('after:revisit:add')")
     @Log(title = "回访巡检保养", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
     public AjaxResult addBatch(@RequestBody List<BsRevisitBill> bsRevisitBillList) {
@@ -96,7 +96,7 @@ public class BsRevisitBillController extends BaseController {
     }
 
     @ApiOperation("修改回访巡检保养")
-    @PreAuthorize("@ss.hasPermi('business:revisit:edit')")
+    @PreAuthorize("@ss.hasPermi('after:revisit:edit')")
     @Log(title = "回访巡检保养", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody BsRevisitBill bsRevisitBill) {
@@ -108,7 +108,7 @@ public class BsRevisitBillController extends BaseController {
     }
 
     @ApiOperation("批量修改回访巡检保养")
-    @PreAuthorize("@ss.hasPermi('business:revisit:edit')")
+    @PreAuthorize("@ss.hasPermi('after:revisit:edit')")
     @Log(title = "回访巡检保养", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
     public AjaxResult editBatch(@RequestBody List<BsRevisitBill> bsRevisitBillList) {
@@ -122,7 +122,7 @@ public class BsRevisitBillController extends BaseController {
     }
 
     @ApiOperation("删除回访巡检保养")
-    @PreAuthorize("@ss.hasPermi('business:revisit:remove')")
+    @PreAuthorize("@ss.hasPermi('after:revisit:remove')")
     @Log(title = "回访巡检保养", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {

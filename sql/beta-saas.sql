@@ -568,14 +568,17 @@ drop table if exists bs_revisit_bill;
 create table bs_revisit_bill
 (
     id            bigint(20) auto_increment comment '编号',
+    code          varchar(64) comment '回访巡检保养编号',
     customer_id   bigint(20) comment '客户编号',
     customer_name varchar(64) comment '客户名称',
     visitor_id    bigint(20) comment '回访人编号',
     visitor_name  varchar(64) comment '回访人名称',
     contact       varchar(64) comment '联系方式',
-    type          varchar(64) comment '回访巡检',
+    type          varchar(64) comment '回访/巡检',
     visit_method  varchar(64) comment '回访方式',
+    visit_date    datetime comment '回访时间',
     description   varchar(256) comment '回访描述',
+    customer_rate double comment '客户评价',
     del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
     create_by     varchar(64) default '' comment '创建者',
     create_time   datetime    default current_timestamp comment '创建时间',

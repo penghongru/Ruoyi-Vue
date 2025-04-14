@@ -6,6 +6,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <resultMap type="BsRevisitBill" id="BsRevisitBillResult">
         <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
         <result property="customerId"    column="customer_id"    />
         <result property="customerName"    column="customer_name"    />
         <result property="visitorId"    column="visitor_id"    />
@@ -13,7 +14,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="contact"    column="contact"    />
         <result property="type"    column="type"    />
         <result property="visitMethod"    column="visit_method"    />
+        <result property="visitDate"    column="visit_date"    />
         <result property="description"    column="description"    />
+        <result property="customerRate"    column="customer_rate"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -22,18 +25,24 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsRevisitBillVo">
-        select id, customer_id, customer_name, visitor_id, visitor_name, contact, type, visit_method, description, del_flag, create_by, create_time, update_by, update_time from bs_revisit_bill
+        select id, code, customer_id, customer_name, visitor_id, visitor_name, contact, type, visit_method, visit_date, description, customer_rate, del_flag, create_by, create_time, update_by, update_time from bs_revisit_bill
     </sql>
 
     <select id="selectBsRevisitBillList" parameterType="BsRevisitBill" resultMap="BsRevisitBillResult">
         <include refid="selectBsRevisitBillVo"/>
         <where>
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
             <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="visitorId != null "> and visitor_id = #{visitorId}</if>
             <if test="visitorName != null  and visitorName != ''"> and visitor_name like concat('%', #{visitorName}, '%')</if>
             <if test="contact != null  and contact != ''"> and contact like concat('%', #{contact}, '%')</if>
             <if test="type != null  and type != ''"> and type = #{type}</if>
             <if test="visitMethod != null  and visitMethod != ''"> and visit_method = #{visitMethod}</if>
+            <if test="params.beginVisitDate != null"> and visit_date &gt; #{params.beginVisitDate}</if>
+            <if test="params.endVisitDate != null"> and visit_date &lt; #{params.endVisitDate}</if>
             <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="customerRate != null "> and customer_rate = #{customerRate}</if>
         </where>
         order by create_time desc
     </select>
@@ -46,6 +55,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertBsRevisitBill" parameterType="BsRevisitBill" useGeneratedKeys="true" keyProperty="id">
         insert into bs_revisit_bill
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">code,</if>
             <if test="customerId != null">customer_id,</if>
             <if test="customerName != null and customerName != ''">customer_name,</if>
             <if test="visitorId != null">visitor_id,</if>
@@ -53,7 +63,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="contact != null and contact != ''">contact,</if>
             <if test="type != null and type != ''">type,</if>
             <if test="visitMethod != null and visitMethod != ''">visit_method,</if>
+            <if test="visitDate != null">visit_date,</if>
             <if test="description != null and description != ''">description,</if>
+            <if test="customerRate != null">customer_rate,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -61,6 +73,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateTime != null">update_time,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">#{code},</if>
             <if test="customerId != null">#{customerId},</if>
             <if test="customerName != null and customerName != ''">#{customerName},</if>
             <if test="visitorId != null">#{visitorId},</if>
@@ -68,7 +81,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="contact != null and contact != ''">#{contact},</if>
             <if test="type != null and type != ''">#{type},</if>
             <if test="visitMethod != null and visitMethod != ''">#{visitMethod},</if>
+            <if test="visitDate != null">#{visitDate},</if>
             <if test="description != null and description != ''">#{description},</if>
+            <if test="customerRate != null">#{customerRate},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -80,6 +95,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updateBsRevisitBill" parameterType="BsRevisitBill">
         update bs_revisit_bill
         <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null">code = #{code},</if>
             <if test="customerId != null">customer_id = #{customerId},</if>
             <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
             <if test="visitorId != null">visitor_id = #{visitorId},</if>
@@ -87,7 +103,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="contact != null and contact != ''">contact = #{contact},</if>
             <if test="type != null and type != ''">type = #{type},</if>
             <if test="visitMethod != null and visitMethod != ''">visit_method = #{visitMethod},</if>
+            <if test="visitDate != null">visit_date = #{visitDate},</if>
             <if test="description != null and description != ''">description = #{description},</if>
+            <if test="customerRate != null">customer_rate = #{customerRate},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>

@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询回访巡检保养列表
 export function listRevisit(query) {
   return request({
-    url: '/business/revisit/list',
+    url: '/after/revisit/list',
     method: 'get',
     params: query
   })
@@ -12,7 +12,7 @@ export function listRevisit(query) {
 // 查询回访巡检保养详细
 export function getRevisit(id) {
   return request({
-    url: '/business/revisit/' + id,
+    url: '/after/revisit/' + id,
     method: 'get'
   })
 }
@@ -20,7 +20,7 @@ export function getRevisit(id) {
 // 新增回访巡检保养
 export function addRevisit(data) {
   return request({
-    url: '/business/revisit',
+    url: '/after/revisit',
     method: 'post',
     data: data
   })
@@ -29,7 +29,7 @@ export function addRevisit(data) {
 // 批量新增回访巡检保养
 export function addRevisitBatch(data) {
   return request({
-    url: '/business/revisit/batch',
+    url: '/after/revisit/batch',
     method: 'post',
     data: data
   })
@@ -38,7 +38,7 @@ export function addRevisitBatch(data) {
 // 修改回访巡检保养
 export function updateRevisit(data) {
   return request({
-    url: '/business/revisit',
+    url: '/after/revisit',
     method: 'put',
     data: data
   })
@@ -47,7 +47,7 @@ export function updateRevisit(data) {
 // 批量修改回访巡检保养
 export function updateRevisitBatch(data) {
   return request({
-    url: '/business/revisit/batch',
+    url: '/after/revisit/batch',
     method: 'put',
     data: data
   })
@@ -56,7 +56,7 @@ export function updateRevisitBatch(data) {
 // 删除回访巡检保养
 export function delRevisit(id) {
   return request({
-    url: '/business/revisit/' + id,
+    url: '/after/revisit/' + id,
     method: 'delete'
   })
 }
