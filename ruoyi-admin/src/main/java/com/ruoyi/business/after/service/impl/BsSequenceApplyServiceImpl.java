@@ -5,6 +5,7 @@ import com.ruoyi.business.after.mapper.BsSequenceApplyMapper;
 import com.ruoyi.business.after.service.IBsSequenceApplyService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.uuid.Seq;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,6 +53,7 @@ public class BsSequenceApplyServiceImpl implements IBsSequenceApplyService {
      */
     @Override
     public int insertBsSequenceApply(BsSequenceApply bsSequenceApply) {
+        bsSequenceApply.setCode(Seq.getId());
         return bsSequenceApplyMapper.insertBsSequenceApply(bsSequenceApply);
     }
 
