@@ -102,4 +102,9 @@ public class BsProductFitServiceImpl implements IBsProductFitService {
     public int deleteBsProductFitById(Long id) {
         return bsProductFitMapper.deleteBsProductFitById(id);
     }
+
+    @Override
+    public List<BsProductFit> selectBsProductFitListByDeviceId(Long deviceId) {
+        return bsProductFitMapper.selectBsProductFitListByDeviceId(deviceId);
+    }
 }

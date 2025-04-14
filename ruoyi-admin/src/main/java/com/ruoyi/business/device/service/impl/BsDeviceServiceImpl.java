@@ -3,10 +3,12 @@ package com.ruoyi.business.device.service.impl;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
+import com.ruoyi.business.device.domain.BsProductFit;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
 import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import com.ruoyi.business.device.service.IBsProductFitService;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.exception.ServiceException;
@@ -40,6 +42,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     private IBsGatewayService gatewayService;
     @Resource
     private IotMonitor iotMonitor;
+    @Resource
+    private IBsProductFitService productFitService;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -229,6 +233,11 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         String formatCommand = iotMonitor.formatCmdCode(device, command);
         BsGateway gateway = gatewayService.selectBsGatewayById(device.getGatewayId());
         return NettyServerHandler.sendCommandAndWait(gateway, formatCommand);
+    }
+
+    @Override
+    public List<BsProductFit> getDeviceParts(Long deviceId) {
+        return productFitService.selectBsProductFitListByDeviceId(deviceId);
     }
 
 }

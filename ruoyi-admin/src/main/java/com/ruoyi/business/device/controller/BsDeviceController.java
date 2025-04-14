@@ -40,6 +40,12 @@ public class BsDeviceController extends BaseController {
     @Resource
     private IBsProductService productService;
 
+    @ApiOperation("获取配件列表")
+    @GetMapping("/parts/{deviceId}")
+    public AjaxResult getDeviceParts(@PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceService.getDeviceParts(deviceId));
+    }
+
     @ApiOperation("485开")
     @GetMapping("/485/close/{deviceId}")
     public AjaxResult set485Close(@PathVariable("deviceId") Long deviceId) {
