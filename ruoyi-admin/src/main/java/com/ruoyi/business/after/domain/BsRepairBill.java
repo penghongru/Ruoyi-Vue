@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 维修单对象 bs_repair_bill
- * 
+ *
  * @author hongru
  * @date 2025-04-15
  */
@@ -121,6 +121,10 @@ public class BsRepairBill extends BaseEntity {
     @Excel(name = "是否延期付款")
     @ApiModelProperty(value = "是否延期付款")
     private String isPostponePayment;
+
+    @Excel(name = "是否更换配件")
+    @ApiModelProperty(value = "是否更换配件")
+    private String isChangePart;
 
     @Excel(name = "故障类型")
     @ApiModelProperty(value = "故障类型")
@@ -386,6 +390,13 @@ public class BsRepairBill extends BaseEntity {
     public String getIsPostponePayment() {
         return isPostponePayment;
     }
+    public void setIsChangePart(String isChangePart) {
+        this.isChangePart = isChangePart;
+    }
+
+    public String getIsChangePart() {
+        return isChangePart;
+    }
     public void setFaultType(String faultType) {
         this.faultType = faultType;
     }
@@ -523,55 +534,56 @@ public class BsRepairBill extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("faultBillId", getFaultBillId())
-            .append("faultBillCode", getFaultBillCode())
-            .append("code", getCode())
-            .append("billType", getBillType())
-            .append("repairType", getRepairType())
-            .append("deviceId", getDeviceId())
-            .append("deviceName", getDeviceName())
-            .append("agentId", getAgentId())
-            .append("agentName", getAgentName())
-            .append("customerId", getCustomerId())
-            .append("customerName", getCustomerName())
-            .append("customerContract", getCustomerContract())
-            .append("customerContractPhone", getCustomerContractPhone())
-            .append("projectId", getProjectId())
-            .append("projectName", getProjectName())
-            .append("dispatchApprovalStatus", getDispatchApprovalStatus())
-            .append("partApprovalStatus", getPartApprovalStatus())
-            .append("repairStatus", getRepairStatus())
-            .append("repairAmount", getRepairAmount())
-            .append("repairEngineerId", getRepairEngineerId())
-            .append("repairEngineerName", getRepairEngineerName())
-            .append("repairEngineerContract", getRepairEngineerContract())
-            .append("isShelfLife", getIsShelfLife())
-            .append("isCharge", getIsCharge())
-            .append("isPostponePayment", getIsPostponePayment())
-            .append("faultType", getFaultType())
-            .append("faultDescription", getFaultDescription())
-            .append("faultImg", getFaultImg())
-            .append("solveMethod", getSolveMethod())
-            .append("solveImg", getSolveImg())
-            .append("reportTime", getReportTime())
-            .append("repairTime", getRepairTime())
-            .append("requireArriveTime", getRequireArriveTime())
-            .append("dispatchTime", getDispatchTime())
-            .append("receiveTime", getReceiveTime())
-            .append("finishTime", getFinishTime())
-            .append("checkTime", getCheckTime())
-            .append("checkRate", getCheckRate())
-            .append("checkDescription", getCheckDescription())
-            .append("checkImg", getCheckImg())
-            .append("checkSignImg", getCheckSignImg())
-            .append("paymentLog", getPaymentLog())
-            .append("operationLog", getOperationLog())
-            .append("delFlag", getDelFlag())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("faultBillId", getFaultBillId())
+                .append("faultBillCode", getFaultBillCode())
+                .append("code", getCode())
+                .append("billType", getBillType())
+                .append("repairType", getRepairType())
+                .append("deviceId", getDeviceId())
+                .append("deviceName", getDeviceName())
+                .append("agentId", getAgentId())
+                .append("agentName", getAgentName())
+                .append("customerId", getCustomerId())
+                .append("customerName", getCustomerName())
+                .append("customerContract", getCustomerContract())
+                .append("customerContractPhone", getCustomerContractPhone())
+                .append("projectId", getProjectId())
+                .append("projectName", getProjectName())
+                .append("dispatchApprovalStatus", getDispatchApprovalStatus())
+                .append("partApprovalStatus", getPartApprovalStatus())
+                .append("repairStatus", getRepairStatus())
+                .append("repairAmount", getRepairAmount())
+                .append("repairEngineerId", getRepairEngineerId())
+                .append("repairEngineerName", getRepairEngineerName())
+                .append("repairEngineerContract", getRepairEngineerContract())
+                .append("isShelfLife", getIsShelfLife())
+                .append("isCharge", getIsCharge())
+                .append("isPostponePayment", getIsPostponePayment())
+                .append("isChangePart", getIsChangePart())
+                .append("faultType", getFaultType())
+                .append("faultDescription", getFaultDescription())
+                .append("faultImg", getFaultImg())
+                .append("solveMethod", getSolveMethod())
+                .append("solveImg", getSolveImg())
+                .append("reportTime", getReportTime())
+                .append("repairTime", getRepairTime())
+                .append("requireArriveTime", getRequireArriveTime())
+                .append("dispatchTime", getDispatchTime())
+                .append("receiveTime", getReceiveTime())
+                .append("finishTime", getFinishTime())
+                .append("checkTime", getCheckTime())
+                .append("checkRate", getCheckRate())
+                .append("checkDescription", getCheckDescription())
+                .append("checkImg", getCheckImg())
+                .append("checkSignImg", getCheckSignImg())
+                .append("paymentLog", getPaymentLog())
+                .append("operationLog", getOperationLog())
+                .append("delFlag", getDelFlag())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

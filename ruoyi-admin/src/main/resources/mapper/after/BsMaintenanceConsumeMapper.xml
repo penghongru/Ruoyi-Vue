@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.after.mapper.BsMaintenanceConsumeMapper">
+
+    <resultMap type="BsMaintenanceConsume" id="BsMaintenanceConsumeResult">
+        <result property="id"    column="id"    />
+        <result property="faultBillId"    column="fault_bill_id"    />
+        <result property="faultBillCode"    column="fault_bill_code"    />
+        <result property="repairBillId"    column="repair_bill_id"    />
+        <result property="repairBillCode"    column="repair_bill_code"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="projectName"    column="project_name"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="deviceName"    column="device_name"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="customerContract"    column="customer_contract"    />
+        <result property="customerPhone"    column="customer_phone"    />
+        <result property="repairDate"    column="repair_date"    />
+        <result property="partCode"    column="part_code"    />
+        <result property="partName"    column="part_name"    />
+        <result property="partNum"    column="part_num"    />
+        <result property="partAmount"    column="part_amount"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsMaintenanceConsumeVo">
+        select id, fault_bill_id, fault_bill_code, repair_bill_id, repair_bill_code, project_id, project_name, device_id, device_name, agent_id, agent_name, customer_id, customer_name, customer_contract, customer_phone, repair_date, part_code, part_name, part_num, part_amount, del_flag, create_by, create_time, update_by, update_time from bs_maintenance_consume
+    </sql>
+
+    <select id="selectBsMaintenanceConsumeList" parameterType="BsMaintenanceConsume" resultMap="BsMaintenanceConsumeResult">
+        <include refid="selectBsMaintenanceConsumeVo"/>
+        <where>
+            <if test="faultBillId != null "> and fault_bill_id = #{faultBillId}</if>
+            <if test="faultBillCode != null  and faultBillCode != ''"> and fault_bill_code = #{faultBillCode}</if>
+            <if test="repairBillId != null "> and repair_bill_id = #{repairBillId}</if>
+            <if test="repairBillCode != null  and repairBillCode != ''"> and repair_bill_code = #{repairBillCode}</if>
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+            <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
+            <if test="deviceId != null "> and device_id = #{deviceId}</if>
+            <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
+            <if test="agentId != null "> and agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="customerContract != null  and customerContract != ''"> and customer_contract = #{customerContract}</if>
+            <if test="customerPhone != null  and customerPhone != ''"> and customer_phone = #{customerPhone}</if>
+            <if test="params.beginRepairDate != null"> and repair_date &gt; #{params.beginRepairDate}</if>
+            <if test="params.endRepairDate != null"> and repair_date &lt; #{params.endRepairDate}</if>
+            <if test="partCode != null  and partCode != ''"> and part_code = #{partCode}</if>
+            <if test="partName != null  and partName != ''"> and part_name like concat('%', #{partName}, '%')</if>
+            <if test="partNum != null  and partNum != ''"> and part_num = #{partNum}</if>
+            <if test="partAmount != null "> and part_amount = #{partAmount}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsMaintenanceConsumeById" parameterType="Long" resultMap="BsMaintenanceConsumeResult">
+        <include refid="selectBsMaintenanceConsumeVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBsMaintenanceConsume" parameterType="BsMaintenanceConsume" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_maintenance_consume
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="faultBillId != null">fault_bill_id,</if>
+            <if test="faultBillCode != null">fault_bill_code,</if>
+            <if test="repairBillId != null">repair_bill_id,</if>
+            <if test="repairBillCode != null">repair_bill_code,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="projectName != null">project_name,</if>
+            <if test="deviceId != null">device_id,</if>
+            <if test="deviceName != null">device_name,</if>
+            <if test="agentId != null">agent_id,</if>
+            <if test="agentName != null">agent_name,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null">customer_name,</if>
+            <if test="customerContract != null">customer_contract,</if>
+            <if test="customerPhone != null">customer_phone,</if>
+            <if test="repairDate != null">repair_date,</if>
+            <if test="partCode != null">part_code,</if>
+            <if test="partName != null">part_name,</if>
+            <if test="partNum != null">part_num,</if>
+            <if test="partAmount != null">part_amount,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="faultBillId != null">#{faultBillId},</if>
+            <if test="faultBillCode != null">#{faultBillCode},</if>
+            <if test="repairBillId != null">#{repairBillId},</if>
+            <if test="repairBillCode != null">#{repairBillCode},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="projectName != null">#{projectName},</if>
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="deviceName != null">#{deviceName},</if>
+            <if test="agentId != null">#{agentId},</if>
+            <if test="agentName != null">#{agentName},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null">#{customerName},</if>
+            <if test="customerContract != null">#{customerContract},</if>
+            <if test="customerPhone != null">#{customerPhone},</if>
+            <if test="repairDate != null">#{repairDate},</if>
+            <if test="partCode != null">#{partCode},</if>
+            <if test="partName != null">#{partName},</if>
+            <if test="partNum != null">#{partNum},</if>
+            <if test="partAmount != null">#{partAmount},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsMaintenanceConsume" parameterType="BsMaintenanceConsume">
+        update bs_maintenance_consume
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="faultBillId != null">fault_bill_id = #{faultBillId},</if>
+            <if test="faultBillCode != null">fault_bill_code = #{faultBillCode},</if>
+            <if test="repairBillId != null">repair_bill_id = #{repairBillId},</if>
+            <if test="repairBillCode != null">repair_bill_code = #{repairBillCode},</if>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="projectName != null">project_name = #{projectName},</if>
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="deviceName != null">device_name = #{deviceName},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="agentName != null">agent_name = #{agentName},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="customerContract != null">customer_contract = #{customerContract},</if>
+            <if test="customerPhone != null">customer_phone = #{customerPhone},</if>
+            <if test="repairDate != null">repair_date = #{repairDate},</if>
+            <if test="partCode != null">part_code = #{partCode},</if>
+            <if test="partName != null">part_name = #{partName},</if>
+            <if test="partNum != null">part_num = #{partNum},</if>
+            <if test="partAmount != null">part_amount = #{partAmount},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsMaintenanceConsumeById" parameterType="Long">
+        delete from bs_maintenance_consume where id = #{id}
+    </delete>
+
+    <delete id="deleteBsMaintenanceConsumeByIds" parameterType="String">
+        delete from bs_maintenance_consume where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

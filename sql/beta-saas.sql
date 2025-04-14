@@ -286,6 +286,39 @@ create table bs_part_request_bill
 ) engine = innodb
   auto_increment = 200 comment = '配件申请表';
 
+
+drop table if exists bs_maintenance_consume;
+create table bs_maintenance_consume
+(
+    id                bigint(20) auto_increment comment '编号',
+    fault_bill_id     bigint(20) comment '故障单编号',
+    fault_bill_code   varchar(64) comment '故障单号',
+    repair_bill_id    bigint(20) comment '维修单编号',
+    repair_bill_code  varchar(64) comment '维修单号',
+    project_id        bigint(20) comment '项目编号',
+    project_name      varchar(64) comment '项目名称',
+    device_id         bigint(20) comment '设备编号',
+    device_name       varchar(64) comment '设备名称',
+    agent_id          bigint(20) comment '代理商编号',
+    agent_name        varchar(64) comment '代理商名称',
+    customer_id       bigint(20) comment '客户编号',
+    customer_name     varchar(64) comment '客户名称',
+    customer_contract varchar(64) comment '客户联系人',
+    customer_phone    varchar(64) comment '客户联系电话',
+    repair_date       datetime comment '报修时间',
+    part_code         varchar(64) comment '配件编号',
+    part_name         varchar(64) comment '配件名称',
+    part_num          varchar(64) comment '配件数量',
+    part_amount       decimal(10, 2) comment '配件金额',
+    del_flag          char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by         varchar(64) default '' comment '创建者',
+    create_time       datetime    default current_timestamp comment '创建时间',
+    update_by         varchar(64) default '' comment '更新者',
+    update_time       datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '维保耗材表';
+
 drop table if exists bs_repair_bill;
 create table bs_repair_bill
 (
@@ -315,6 +348,7 @@ create table bs_repair_bill
     is_shelf_life            char(1)     default '0' comment '是否保质期内',
     is_charge                char(1)     default '0' comment '是否收费',
     is_postpone_payment      char(1)     default '0' comment '是否延期付款',
+    is_change_part           char(1)     default '0' comment '是否更换配件',
     fault_type               varchar(64) comment '故障类型',
     fault_description        varchar(256) comment '故障描述',
     fault_img                varchar(256) comment '故障图片',

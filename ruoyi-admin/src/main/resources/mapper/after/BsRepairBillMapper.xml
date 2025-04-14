@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.after.mapper.BsRepairBillMapper">
 
     <resultMap type="BsRepairBill" id="BsRepairBillResult">
@@ -31,6 +31,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="isShelfLife"    column="is_shelf_life"    />
         <result property="isCharge"    column="is_charge"    />
         <result property="isPostponePayment"    column="is_postpone_payment"    />
+        <result property="isChangePart"    column="is_change_part"    />
         <result property="faultType"    column="fault_type"    />
         <result property="faultDescription"    column="fault_description"    />
         <result property="faultImg"    column="fault_img"    />
@@ -57,7 +58,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsRepairBillVo">
-        select id, fault_bill_id, fault_bill_code, code, bill_type, repair_type, device_id, device_name, agent_id, agent_name, customer_id, customer_name, customer_contract, customer_contract_phone, project_id, project_name, dispatch_approval_status, part_approval_status, repair_status, repair_amount, repair_engineer_id, repair_engineer_name, repair_engineer_contract, is_shelf_life, is_charge, is_postpone_payment, fault_type, fault_description, fault_img, solve_method, solve_img, report_time, repair_time, require_arrive_time, dispatch_time, receive_time, finish_time, check_time, check_rate, check_description, check_img, check_sign_img, payment_log, operation_log, del_flag, create_by, create_time, update_by, update_time from bs_repair_bill
+        select id, fault_bill_id, fault_bill_code, code, bill_type, repair_type, device_id, device_name, agent_id, agent_name, customer_id, customer_name, customer_contract, customer_contract_phone, project_id, project_name, dispatch_approval_status, part_approval_status, repair_status, repair_amount, repair_engineer_id, repair_engineer_name, repair_engineer_contract, is_shelf_life, is_charge, is_postpone_payment, is_change_part, fault_type, fault_description, fault_img, solve_method, solve_img, report_time, repair_time, require_arrive_time, dispatch_time, receive_time, finish_time, check_time, check_rate, check_description, check_img, check_sign_img, payment_log, operation_log, del_flag, create_by, create_time, update_by, update_time from bs_repair_bill
     </sql>
 
     <select id="selectBsRepairBillList" parameterType="BsRepairBill" resultMap="BsRepairBillResult">
@@ -88,6 +89,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="isShelfLife != null  and isShelfLife != ''"> and is_shelf_life = #{isShelfLife}</if>
             <if test="isCharge != null  and isCharge != ''"> and is_charge = #{isCharge}</if>
             <if test="isPostponePayment != null  and isPostponePayment != ''"> and is_postpone_payment = #{isPostponePayment}</if>
+            <if test="isChangePart != null  and isChangePart != ''"> and is_change_part = #{isChangePart}</if>
             <if test="faultType != null  and faultType != ''"> and fault_type = #{faultType}</if>
             <if test="faultDescription != null  and faultDescription != ''"> and fault_description = #{faultDescription}</if>
             <if test="faultImg != null  and faultImg != ''"> and fault_img = #{faultImg}</if>
@@ -150,6 +152,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="isShelfLife != null">is_shelf_life,</if>
             <if test="isCharge != null">is_charge,</if>
             <if test="isPostponePayment != null">is_postpone_payment,</if>
+            <if test="isChangePart != null">is_change_part,</if>
             <if test="faultType != null">fault_type,</if>
             <if test="faultDescription != null">fault_description,</if>
             <if test="faultImg != null">fault_img,</if>
@@ -173,7 +176,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="faultBillId != null">#{faultBillId},</if>
             <if test="faultBillCode != null">#{faultBillCode},</if>
@@ -200,6 +203,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="isShelfLife != null">#{isShelfLife},</if>
             <if test="isCharge != null">#{isCharge},</if>
             <if test="isPostponePayment != null">#{isPostponePayment},</if>
+            <if test="isChangePart != null">#{isChangePart},</if>
             <if test="faultType != null">#{faultType},</if>
             <if test="faultDescription != null">#{faultDescription},</if>
             <if test="faultImg != null">#{faultImg},</if>
@@ -223,7 +227,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateBsRepairBill" parameterType="BsRepairBill">
@@ -254,6 +258,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="isShelfLife != null">is_shelf_life = #{isShelfLife},</if>
             <if test="isCharge != null">is_charge = #{isCharge},</if>
             <if test="isPostponePayment != null">is_postpone_payment = #{isPostponePayment},</if>
+            <if test="isChangePart != null">is_change_part = #{isChangePart},</if>
             <if test="faultType != null">fault_type = #{faultType},</if>
             <if test="faultDescription != null">fault_description = #{faultDescription},</if>
             <if test="faultImg != null">fault_img = #{faultImg},</if>
