@@ -1,14 +1,15 @@
 package com.ruoyi.business.after.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.after.mapper.BsRepairBillMapper;
 import com.ruoyi.business.after.domain.BsRepairBill;
+import com.ruoyi.business.after.mapper.BsRepairBillMapper;
 import com.ruoyi.business.after.service.IBsRepairBillService;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.uuid.Seq;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 维修单Service业务层处理
@@ -51,6 +52,7 @@ public class BsRepairBillServiceImpl implements IBsRepairBillService {
      */
     @Override
     public int insertBsRepairBill(BsRepairBill bsRepairBill) {
+        bsRepairBill.setCode(Seq.getId());
         return bsRepairBillMapper.insertBsRepairBill(bsRepairBill);
     }
 

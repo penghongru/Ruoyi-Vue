@@ -1,7 +1,6 @@
 package com.ruoyi.business.device.service.impl;
 
 import com.google.common.collect.ImmutableMap;
-import com.ruoyi.business.constants.CommandConstant;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;

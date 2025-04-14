@@ -1,4 +1,4 @@
-package com.ruoyi.business.constants;
+package com.ruoyi.business.iot.constants;
 
 /**
  * 固定指令
