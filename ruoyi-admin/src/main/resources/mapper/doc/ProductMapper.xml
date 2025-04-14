@@ -113,6 +113,7 @@
                  LEFT JOIN (SELECT product_no, SUM(count) AS total_ret
                             FROM ym_returned_detail
                             GROUP BY product_no) r ON p.product_no = r.product_no
+        where COALESCE(s.total_in, 0) - COALESCE(o.total_out, 0) - COALESCE(r.total_ret, 0) > 0
         GROUP BY p.product_no
     </select>
 
@@ -135,11 +136,10 @@
         FROM ym_returned_detail
         GROUP BY product_no
         ) r ON p.product_no = r.product_no
-        <where>
-            <if test="productNo != null and productNo != ''">
-                AND p.product_no LIKE concat('%', #{productNo}, '%')
-            </if>
-        </where>
+        where COALESCE(s.total_in, 0) - COALESCE(o.total_out, 0) - COALESCE(r.total_ret, 0) > 0
+        <if test="productNo != null and productNo != ''">
+            AND p.product_no LIKE concat('%', #{productNo}, '%')
+        </if>
         GROUP BY p.product_no
     </select>
 

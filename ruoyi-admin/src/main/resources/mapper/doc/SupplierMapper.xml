@@ -52,9 +52,12 @@
         where id = #{id}
     </select>
     <select id="sumSupplierPurchase" resultMap="supplierSum">
-        select ym_supplier.name                                                                                                                                                                          as name,
-               (select sum(ym_purchase_detail.pre_in_count) from ym_purchase_detail where ym_purchase_detail.purchase_id in (select id from ym_purchase where ym_purchase.supplier_id = ym_supplier.id)) as pre_in_count
-        from ym_supplier
+        SELECT s.name, SUM(d.pre_in_count) AS pre_in_count
+        FROM ym_supplier s
+                 INNER JOIN ym_purchase p ON s.id = p.supplier_id
+                 INNER JOIN ym_purchase_detail d ON p.id = d.purchase_id
+        where d.pre_in_count > 0
+        GROUP BY s.id, s.name
     </select>
 
     <insert id="insertSupplier" parameterType="Supplier" useGeneratedKeys="true" keyProperty="id">

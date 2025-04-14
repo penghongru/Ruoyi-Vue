@@ -43,11 +43,9 @@ public class IndexService {
     public Map<String, Object> statistics() {
         List<StoreSum> storeSums = storeMapper.sumStoreOrder();
         List<SupplierSum> supplierSums = supplierMapper.sumSupplierPurchase();
-        List<StockSum> stockSums = productMapper.sumProductStock();
         return ImmutableMap.of(
                 "store", storeSums,
-                "supplier", supplierSums,
-                "stock", stockSums
+                "supplier", supplierSums
         );
     }
 

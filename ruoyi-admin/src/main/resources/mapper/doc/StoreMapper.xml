@@ -110,9 +110,12 @@
         where a.id = #{id}
     </select>
     <select id="sumStoreOrder" resultMap="storeSum">
-        select ym_store.name                                                                                                                                                      as name,
-               (select sum(ym_order_detail.pre_out_count) from ym_order_detail where ym_order_detail.order_id in (select id from ym_order where ym_order.store_id = ym_store.id)) as pre_count
-        from ym_store
+        SELECT s.name, SUM(d.pre_out_count) AS pre_count
+        FROM ym_store s
+                 LEFT JOIN ym_order o ON s.id = o.store_id
+                 LEFT JOIN ym_order_detail d ON o.id = d.order_id
+        where d.pre_out_count > 0
+        GROUP BY s.id, s.name
     </select>
 
     <insert id="insertStore" parameterType="Store" useGeneratedKeys="true" keyProperty="id">
