@@ -35,7 +35,7 @@ public class IotMonitorScheduler {
     // 读取计数Map，用于控制采集频率
     private static final Map<String, Long> READ_COUNT_MAP = new ConcurrentHashMap<>();
     
-    @Value("${netty.port}")
+    @Value("${iot.port}")
     private int port;
     
     @Resource

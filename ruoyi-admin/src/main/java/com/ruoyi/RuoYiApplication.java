@@ -24,7 +24,7 @@ public class RuoYiApplication implements CommandLineRunner {
     private static final Logger LOGGER = LoggerFactory.getLogger(RuoYiApplication.class);
     @Resource
     private ServerBootstrap serverBootstrap;
-    @Value("${netty.port}")
+    @Value("${iot.port}")
     private int port;
 
     public static void main(String[] args) {

@@ -12,12 +12,13 @@ ruoyi:
   addressEnabled: false
   # 验证码类型 math 数字计算 char 字符验证
   captchaType: math
-# netty 配置
-netty:
-  port: 9001
-  batchSize: 500
-  queueCapacity: 10000
+# 硬件交互 配置
 iot:
+  port: 9000
+  buffer:
+    batchSize: 500
+    capacity: 10000
+    flushInterval: 5
   collector:
     corePoolSize: 10
     maxPoolSize: 20

@@ -48,7 +48,7 @@ public class IotMonitor {
     // 网关缓存
     private static final Map<String, BsGateway> GATEWAY_MAP = new ConcurrentHashMap<>();
 
-    @Value("${netty.port}")
+    @Value("${iot.port}")
     private int port;
     @Resource
     private IBsGatewayService gatewayService;
