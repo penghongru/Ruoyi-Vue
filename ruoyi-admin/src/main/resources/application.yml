@@ -14,7 +14,15 @@ ruoyi:
   captchaType: math
 # netty 配置
 netty:
-  port: 9000
+  port: 9001
+  batchSize: 500
+  queueCapacity: 10000
+iot:
+  collector:
+    corePoolSize: 10
+    maxPoolSize: 20
+    queueCapacity: 3000
+    timeout: 30
 # 开发环境配置
 server:
   # 服务器的HTTP端口，默认为8080
