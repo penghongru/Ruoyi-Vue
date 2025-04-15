@@ -18,9 +18,8 @@ import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.iot.collector.DeviceDataCollector;
 import com.ruoyi.iot.handler.NettyServerHandler;
-import com.ruoyi.iot.schedule.IotMonitor;
-import com.ruoyi.iot.util.ModbusRtuUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,7 +44,7 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Resource
     private IBsGatewayService gatewayService;
     @Resource
-    private IotMonitor iotMonitor;
+    private DeviceDataCollector deviceDataCollector;
     @Resource
     private IBsProductFitService productFitService;
     @Resource
@@ -236,7 +235,7 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Override
     public String sendDeviceCommand(Long deviceId, String command) {
         BsDevice device = selectBsDeviceById(deviceId);
-        String formatCommand = iotMonitor.formatCmdCode(device, command);
+        String formatCommand = deviceDataCollector.formatCmdCode(device, command);
         BsGateway gateway = gatewayService.selectBsGatewayById(device.getGatewayId());
         return NettyServerHandler.sendCommandAndWait(gateway, formatCommand);
     }

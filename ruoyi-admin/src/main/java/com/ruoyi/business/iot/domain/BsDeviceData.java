@@ -91,6 +91,8 @@ public class BsDeviceData extends BaseEntity {
     @ApiModelProperty(value = "上报时间")
     private Date loadDate;
 
+    private String formattedDate;
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -240,5 +242,13 @@ public class BsDeviceData extends BaseEntity {
                 .append("batchNo", getBatchNo())
                 .append("loadDate", getLoadDate())
                 .toString();
+    }
+
+    public String getFormattedDate() {
+        return formattedDate;
+    }
+
+    public void setFormattedDate(String formattedDate) {
+        this.formattedDate = formattedDate;
     }
 }
