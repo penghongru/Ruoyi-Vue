@@ -93,4 +93,6 @@ public interface IBsDeviceService {
     String sendDeviceCommand(Long deviceId, String command);
 
     List<BsProductFit> getDeviceParts(Long deviceId);
+
+    String sendPropertySetCommand(Long deviceId, Long propertyId, String value);
 }

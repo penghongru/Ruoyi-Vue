@@ -3,12 +3,15 @@ package com.ruoyi.business.device.service.impl;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
+import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.domain.BsProductFit;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
 import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductFitService;
+import com.ruoyi.business.iot.constants.CommandConstant;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.exception.ServiceException;
@@ -17,6 +20,7 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.handler.NettyServerHandler;
 import com.ruoyi.iot.schedule.IotMonitor;
+import com.ruoyi.iot.util.ModbusRtuUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,6 +48,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     private IotMonitor iotMonitor;
     @Resource
     private IBsProductFitService productFitService;
+    @Resource
+    private IBsHardwareService hardwareService;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -238,6 +244,30 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Override
     public List<BsProductFit> getDeviceParts(Long deviceId) {
         return productFitService.selectBsProductFitListByDeviceId(deviceId);
+    }
+
+    @Override
+    public String sendPropertySetCommand(Long deviceId, Long propertyId, String value) {
+        BsDevice device = selectBsDeviceById(deviceId);
+        String cmdCode = device.getCmdCode();
+        String commandStand = String.format("%02x", Integer.parseInt(cmdCode));
+        if (StringUtils.isEmpty(commandStand)) {
+            throw new ServiceException("设备站号为空");
+        }
+        String commandAddress = Optional.ofNullable(propertyId)
+                .map(hardwareService::selectPropertyById)
+                .map(BsHardwareProperty::getSettleAddress)
+                .orElse("");
+        if (StringUtils.isEmpty(commandAddress)) {
+            throw new ServiceException("属性设置地址为空");
+        }
+        if (StringUtils.isEmpty(value)) {
+            throw new ServiceException("设置值不能为空");
+        }
+        String commandValue = String.format("%04x",Integer.parseInt(value.trim()));
+        String setCommand = String.format(CommandConstant.PROPERTY_SET_TEMPLATE, commandStand, commandAddress, commandValue);
+        BsGateway gateway = gatewayService.selectBsGatewayById(device.getGatewayId());
+        return NettyServerHandler.sendCommandAndWait(gateway, setCommand);
     }
 
 }

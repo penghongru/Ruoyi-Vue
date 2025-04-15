@@ -2,6 +2,7 @@ package com.ruoyi.business.device.service;
 
 import java.util.List;
 import com.ruoyi.business.device.domain.BsHardware;
+import com.ruoyi.business.device.domain.BsHardwareProperty;
 
 /**
  * 硬件管理Service接口
@@ -75,4 +76,6 @@ public interface IBsHardwareService {
      * @return 结果
      */
     int deleteBsHardwareById(Long id);
+
+    BsHardwareProperty selectPropertyById(Long propertyId);
 }

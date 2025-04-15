@@ -40,6 +40,12 @@ public class BsDeviceController extends BaseController {
     @Resource
     private IBsProductService productService;
 
+    @ApiOperation("设置参数值")
+    @PostMapping("/property/set/{deviceId}/{propertyId}/{value}")
+    public AjaxResult setPropertyValue(@PathVariable("deviceId") Long deviceId,@PathVariable("propertyId")Long propertyId, @PathVariable("value") String value) {
+        return AjaxResult.success(bsDeviceService.sendPropertySetCommand(deviceId,propertyId,value));
+    }
+
     @ApiOperation("获取配件列表")
     @GetMapping("/parts/{deviceId}")
     public AjaxResult getDeviceParts(@PathVariable("deviceId") Long deviceId) {
