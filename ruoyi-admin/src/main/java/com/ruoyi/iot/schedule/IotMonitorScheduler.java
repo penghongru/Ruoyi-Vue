@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 /**
@@ -32,7 +33,7 @@ public class IotMonitorScheduler {
     private static final Logger LOGGER = LoggerFactory.getLogger(IotMonitorScheduler.class);
     
     // 读取计数Map，用于控制采集频率
-    private static final Map<String, Integer> READ_COUNT_MAP = new ConcurrentHashMap<>();
+    private static final Map<String, Long> READ_COUNT_MAP = new ConcurrentHashMap<>();
     
     @Value("${netty.port}")
     private int port;
@@ -123,12 +124,12 @@ public class IotMonitorScheduler {
         return gatewayCacheManager.getGatewayCache().values().stream()
                 .filter(gateway -> "运行".equals(gateway.getGatewayStatus()))
                 .filter(gateway -> {
-                    Integer readCount = getReadCount(gateway);
+                    Long readCount = getReadCount(gateway);
                     Long interval = Optional.of(gateway).map(BsGateway::getReadInterval).filter(v -> v != 0L).orElse(60L);
                     
                     if (readCount % interval == 0) {
                         LOGGER.info("网关: {} 开始读取数据", gateway.getName());
-                        READ_COUNT_MAP.put(gateway.getCode(), 1);
+                        READ_COUNT_MAP.put(gateway.getCode(), 1L);
                         return true;
                     } else {
                         READ_COUNT_MAP.put(gateway.getCode(), readCount + 1);
@@ -139,10 +140,10 @@ public class IotMonitorScheduler {
     }
 
     // 对采集起点进行随机漂移, 避免网关采集操作聚集
-    public Integer getReadCount(BsGateway gateway) {
-        Integer count = READ_COUNT_MAP.get(gateway.getCode());
+    public Long getReadCount(BsGateway gateway) {
+        Long count = READ_COUNT_MAP.get(gateway.getCode());
         if (count == null) {
-            int startCount = (int) (gateway.getReadInterval() * Math.random());
+            Long startCount =  (gateway.getReadInterval() * ThreadLocalRandom.current().nextLong(gateway.getReadInterval() - 1) + 1);
             READ_COUNT_MAP.put(gateway.getCode(), startCount);
             return startCount;
         }
