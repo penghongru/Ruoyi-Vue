@@ -4,10 +4,10 @@ import com.alibaba.fastjson2.JSONObject;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.wechat.config.WechatConfig;
 import com.ruoyi.wechat.domain.WxProgramSessionResponse;
 import com.ruoyi.wechat.domain.WxWebAccessTokenResponse;
 import com.ruoyi.wechat.domain.WxWebUserInfoResponse;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -15,11 +15,8 @@ import javax.annotation.Resource;
 
 @Service
 public class WxService {
-
-    @Value("${wx.appId}")
-    private String wxAppId;
-    @Value("${wx.appSecret}")
-    private String wxAppSecret;
+    @Resource
+    private WechatConfig wechatConfig;
 
     @Resource
     private RestTemplate restTemplate;
@@ -33,8 +30,8 @@ public class WxService {
     public WxWebAccessTokenResponse getAccessTokenByWebCode(String code) {
         String url = "https://api.weixin.qq.com/sns/oauth2/access_token?appid={appId}&secret={appSecret}&code={code}&grant_type=authorization_code";
         String result = restTemplate.getForObject(url, String.class, ImmutableMap.of(
-                "appId", wxAppId,
-                "appSecret", wxAppSecret,
+                "appId", wechatConfig.getMp().getAppId(),
+                "appSecret", wechatConfig.getMp().getSecret(),
                 "code", code
         ));
         return JSONObject.parseObject(result, WxWebAccessTokenResponse.class);
@@ -93,8 +90,8 @@ public class WxService {
     public WxProgramSessionResponse getSessionByProgramCode(String code) {
         String url = "https://api.weixin.qq.com/sns/jscode2session?appid={appId}&secret={appSecret}&js_code={code}&grant_type=authorization_code";
         String result = restTemplate.getForObject(url, String.class, ImmutableMap.of(
-                "appId", wxAppId,
-                "appSecret", wxAppSecret,
+                "appId", wechatConfig.getMa().getAppId(),
+                "appSecret", wechatConfig.getMa().getSecret(),
                 "code", code
         ));
         return JSONObject.parseObject(result, WxProgramSessionResponse.class);
