@@ -167,6 +167,12 @@
                 <artifactId>ruoyi-business</artifactId>
                 <version>${ruoyi.version}</version>
             </dependency>
+            <!-- 微信模块 -->
+            <dependency>
+                <groupId>com.ruoyi</groupId>
+                <artifactId>ruoyi-wechat</artifactId>
+                <version>${ruoyi.version}</version>
+            </dependency>
 
             <!-- 代码生成-->
             <dependency>
@@ -208,6 +214,7 @@
         <module>ruoyi-common</module>
         <module>ruoyi-platform</module>
         <module>ruoyi-business</module>
+        <module>ruoyi-wechat</module>
     </modules>
     <packaging>pom</packaging>
 
