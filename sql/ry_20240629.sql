@@ -5,6 +5,7 @@ drop table if exists wx_user;
 create table wx_user
 (
     user_id        bigint(20)  not null comment '用户ID',
+    code        varchar(64) unique default null comment '编码',
     openid         varchar(64) not null comment '微信openid',
     union_id       varchar(64)  default '' comment '微信unionId',
     nickname       varchar(50)  default '' comment '昵称',
@@ -18,11 +19,17 @@ create table wx_user
     subscribe_time bigint(20)   default 0 comment '关注时间',
     source         tinyint(1)   default 0 comment '来源（0：公众号，1：小程序）',
     bind_status    tinyint(1)   default 0 comment '绑定状态（0：未绑定，1：已绑定）',
-    create_by      varchar(64)  default '' comment '创建者',
-    create_time    datetime comment '创建时间',
-    update_by      varchar(64)  default '' comment '更新者',
-    update_time    datetime comment '更新时间',
-    remark         varchar(500) default null comment '备注',
+    status      varchar(32)        default '' comment '状态',
+    remark      text comment '备注',
+    metadata    json comment '拓展元数据',
+    tenant_id   varchar(64)        default null comment '租户id',
+    version     bigint unsigned    default 0 comment '乐观锁版本号',
+    del_flag    char(1)            default '0' not null comment '删除标记: 0-正常;2-删除',
+    create_by   varchar(64)        default '' comment '创建人',
+    create_time datetime           default current_timestamp comment '创建时间',
+    update_by   varchar(64)        default '' comment '更新人',
+    update_time datetime           default current_timestamp on update current_timestamp comment '更新时间',
+    index idx_code (code),
     primary key (user_id),
     unique (openid)
 ) engine = innodb comment = '微信用户表';
