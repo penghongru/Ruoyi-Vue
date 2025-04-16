@@ -1,78 +1,78 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="陆运单号" prop="code">
-                    <el-input
-                        v-model="queryParams.code"
-                        placeholder="请输入陆运单号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="物流公司编号" prop="logisticsId">
-                    <el-input
-                        v-model="queryParams.logisticsId"
-                        placeholder="请输入物流公司编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="物流公司名称" prop="logisticsName">
-                    <el-input
-                        v-model="queryParams.logisticsName"
-                        placeholder="请输入物流公司名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="装货地" prop="loadAddress">
-                    <el-input
-                        v-model="queryParams.loadAddress"
-                        placeholder="请输入装货地"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="目的地" prop="startAddress">
-                    <el-input
-                        v-model="queryParams.startAddress"
-                        placeholder="请输入目的地"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="是否开票" prop="isBill">
-                    <el-input
-                        v-model="queryParams.isBill"
-                        placeholder="请输入是否开票"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="计价单位" prop="valuateUnit">
-                    <el-input
-                        v-model="queryParams.valuateUnit"
-                        placeholder="请输入计价单位"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="费用单价" prop="unitPrice">
-                    <el-input
-                        v-model="queryParams.unitPrice"
-                        placeholder="请输入费用单价"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="结算磅" prop="closePound">
-                    <el-input
-                        v-model="queryParams.closePound"
-                        placeholder="请输入结算磅"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="陆运单号" prop="code">
+        <el-input
+            v-model="queryParams.code"
+            placeholder="请输入陆运单号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="物流公司编号" prop="logisticsId">
+        <el-input
+            v-model="queryParams.logisticsId"
+            placeholder="请输入物流公司编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
+      <el-form-item label="物流公司名称" prop="logisticsName">
+        <el-input
+            v-model="queryParams.logisticsName"
+            placeholder="请输入物流公司名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="装货地" prop="loadAddress">
+        <el-input
+            v-model="queryParams.loadAddress"
+            placeholder="请输入装货地"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="目的地" prop="startAddress">
+        <el-input
+            v-model="queryParams.startAddress"
+            placeholder="请输入目的地"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="是否开票" prop="isBill">
+        <el-input
+            v-model="queryParams.isBill"
+            placeholder="请输入是否开票"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="计价单位" prop="valuateUnit">
+        <el-input
+            v-model="queryParams.valuateUnit"
+            placeholder="请输入计价单位"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="费用单价" prop="unitPrice">
+        <el-input
+            v-model="queryParams.unitPrice"
+            placeholder="请输入费用单价"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="结算磅" prop="closePound">
+        <el-input
+            v-model="queryParams.closePound"
+            placeholder="请输入结算磅"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -127,34 +127,38 @@
 
     <el-table v-loading="loading" :data="land_transport_orderList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="陆运单号" align="center" prop="code" />
-              <el-table-column label="物流公司编号" align="center" prop="logisticsId" />
-              <el-table-column label="物流公司名称" align="center" prop="logisticsName" />
-              <el-table-column label="装货地" align="center" prop="loadAddress" />
-              <el-table-column label="目的地" align="center" prop="startAddress" />
-              <el-table-column label="是否开票" align="center" prop="isBill" />
-              <el-table-column label="计价单位" align="center" prop="valuateUnit" />
-              <el-table-column label="费用单价" align="center" prop="unitPrice" />
-              <el-table-column label="结算磅类型" align="center" prop="closePoundType" />
-              <el-table-column label="结算磅" align="center" prop="closePound" />
-              <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <!-- <el-table-column label="编号" align="center" prop="id" /> -->
+      <el-table-column label="陆运单号" align="center" prop="code" />
+      <!-- <el-table-column label="物流公司编号" align="center" prop="logisticsId" /> -->
+      <el-table-column label="物流公司名称" align="center" prop="logisticsName" />
+      <el-table-column label="装货地" align="center" prop="loadAddress" />
+      <el-table-column label="目的地" align="center" prop="startAddress" />
+      <!-- <el-table-column label="是否开票" align="center" prop="isBill" />
+      <el-table-column label="计价单位" align="center" prop="valuateUnit" />
+      <el-table-column label="费用单价" align="center" prop="unitPrice" />
+      <el-table-column label="结算磅类型" align="center" prop="closePoundType" />
+      <el-table-column label="结算磅" align="center" prop="closePound" /> -->
+      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110">
         <template slot-scope="scope">
-          <el-button
+          <div>
+            <el-button
               size="mini"
               type="text"
               icon="el-icon-edit"
               @click="handleUpdate(scope.row)"
               v-hasPermi="['transport:land_transport_order:edit']"
-          >修改</el-button>
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
-              v-hasPermi="['transport:land_transport_order:remove']"
-          >删除</el-button>
+            >修改</el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['transport:land_transport_order:remove']"
+            >删除</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -175,71 +179,77 @@
     />
 
     <!-- 添加或修改陆运单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-drawer :title="title" :visible.sync="open" size="860px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="p-r-lg">
         <el-row :gutter="20">
-                          <el-col :span="6">
-                            <el-form-item label="陆运单号" prop="code">
-                              <el-input v-model="form.code" placeholder="请输入陆运单号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="物流公司编号" prop="logisticsId">
-                              <el-input v-model="form.logisticsId" placeholder="请输入物流公司编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="物流公司名称" prop="logisticsName">
-                              <el-input v-model="form.logisticsName" placeholder="请输入物流公司名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="装货地" prop="loadAddress">
-                              <el-input v-model="form.loadAddress" placeholder="请输入装货地" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="目的地" prop="startAddress">
-                              <el-input v-model="form.startAddress" placeholder="请输入目的地" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="是否开票" prop="isBill">
-                              <el-input v-model="form.isBill" placeholder="请输入是否开票" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="计价单位" prop="valuateUnit">
-                              <el-input v-model="form.valuateUnit" placeholder="请输入计价单位" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="费用单价" prop="unitPrice">
-                              <el-input v-model="form.unitPrice" placeholder="请输入费用单价" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="结算磅" prop="closePound">
-                              <el-input v-model="form.closePound" placeholder="请输入结算磅" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="备注" prop="remark">
-                              <el-input v-model="form.remark" placeholder="请输入备注" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="删除标志" prop="delFlag">
-                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="12">
+            <el-form-item label="陆运单号" prop="code">
+              <el-input v-model="form.code" placeholder="请输入陆运单号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="物流公司编号" prop="logisticsId">
+              <el-input v-model="form.logisticsId" placeholder="请输入物流公司编号" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
+            <el-form-item label="物流公司名称" prop="logisticsName">
+              <el-input v-model="form.logisticsName" placeholder="请输入物流公司名称" />
+            </el-form-item>
+          </el-col> -->
+          <el-col :span="12">
+            <el-form-item label="装货地" prop="loadAddress">
+              <el-input v-model="form.loadAddress" placeholder="请输入装货地" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="目的地" prop="startAddress">
+              <el-input v-model="form.startAddress" placeholder="请输入目的地" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="是否开票" prop="isBill">
+              <div class="p-l-xs">
+                <el-switch
+                  v-model="form.isBill"
+                  active-value="1"
+                  inactive-value="0">
+                </el-switch>
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="计价单位" prop="valuateUnit">
+              <el-input v-model="form.valuateUnit" placeholder="请输入计价单位" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="费用单价" prop="unitPrice">
+              <el-input v-model="form.unitPrice" placeholder="请输入费用单价" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="结算磅" prop="closePound">
+              <el-input v-model="form.closePound" placeholder="请输入结算磅" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入备注" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
+            <el-form-item label="删除标志" prop="delFlag">
+              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+            </el-form-item>
+          </el-col> -->
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="drawer-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 
@@ -284,16 +294,16 @@
         queryParams: {
           pageNum: 1,
           pageSize: 10,
-                        code: null,
-                        logisticsId: null,
-                        logisticsName: null,
-                        loadAddress: null,
-                        startAddress: null,
-                        isBill: null,
-                        valuateUnit: null,
-                        unitPrice: null,
-                        closePoundType: null,
-                        closePound: null,
+          code: null,
+          logisticsId: null,
+          logisticsName: null,
+          loadAddress: null,
+          startAddress: null,
+          isBill: 0,
+          valuateUnit: null,
+          unitPrice: null,
+          closePoundType: null,
+          closePound: null,
         },
         // 表单参数
         form: {},
@@ -323,23 +333,23 @@
       // 表单重置
       reset() {
         this.form = {
-                        id: null,
-                        code: null,
-                        logisticsId: null,
-                        logisticsName: null,
-                        loadAddress: null,
-                        startAddress: null,
-                        isBill: null,
-                        valuateUnit: null,
-                        unitPrice: null,
-                        closePoundType: null,
-                        closePound: null,
-                        remark: null,
-                        delFlag: null,
-                        createBy: null,
-                        createTime: null,
-                        updateBy: null,
-                        updateTime: null
+          id: null,
+          code: null,
+          logisticsId: null,
+          logisticsName: null,
+          loadAddress: null,
+          startAddress: null,
+          isBill: 0,
+          valuateUnit: null,
+          unitPrice: null,
+          closePoundType: null,
+          closePound: null,
+          remark: null,
+          delFlag: null,
+          createBy: null,
+          createTime: null,
+          updateBy: null,
+          updateTime: null
         };
         this.resetForm("form");
       },
