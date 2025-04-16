@@ -111,41 +111,4 @@ public class WechatConfig {
          */
         private String notifyUrl;
     }
-
-    @Bean
-    public WxMpService wxMpService() {
-        WxMpService wxMpService = new WxMpServiceImpl();
-        WxMpDefaultConfigImpl config = new WxMpDefaultConfigImpl();
-        config.setAppId(mp.getAppId());
-        config.setSecret(mp.getSecret());
-        config.setToken(mp.getToken());
-        config.setAesKey(mp.getAesKey());
-        wxMpService.setWxMpConfigStorage(config);
-        return wxMpService;
-    }
-
-    @Bean
-    public WxMaService wxMaService() {
-        WxMaService wxMaService = new WxMaServiceImpl();
-        WxMaDefaultConfigImpl config = new WxMaDefaultConfigImpl();
-        config.setAppid(ma.getAppId());
-        config.setSecret(ma.getSecret());
-        wxMaService.setWxMaConfig(config);
-        return wxMaService;
-    }
-
-    @Bean
-    public WxPayService wxPayService() {
-        WxPayService wxPayService = new WxPayServiceImpl();
-        WxPayConfig payConfig = new WxPayConfig();
-        payConfig.setAppId(mp.getAppId());
-        payConfig.setMchId(pay.getMchId());
-        payConfig.setMchKey(pay.getMchKey());
-        payConfig.setSubAppId(pay.getSubAppId());
-        payConfig.setSubMchId(pay.getSubMchId());
-        payConfig.setKeyPath(pay.getKeyPath());
-        payConfig.setNotifyUrl(pay.getNotifyUrl());
-        wxPayService.setConfig(payConfig);
-        return wxPayService;
-    }
 } 
