@@ -124,4 +124,6 @@ public interface SysUserMapper {
      * @return 结果
      */
     SysUser checkEmailUnique(String email);
+
+    SysUser selectUserByWxOpenId(@Param("wxOpenId") String wxOpenId);
 }

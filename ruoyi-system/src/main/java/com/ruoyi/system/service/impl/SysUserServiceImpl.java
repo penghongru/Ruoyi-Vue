@@ -482,4 +482,9 @@ public class SysUserServiceImpl implements ISysUserService {
         }
         return successMsg.toString();
     }
+
+    @Override
+    public SysUser findUserByWxOpenId(String openId) {
+        return userMapper.selectUserByWxOpenId(openId);
+    }
 }

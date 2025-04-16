@@ -1,40 +1,4 @@
 -- ----------------------------
--- 微信用户表
--- ----------------------------
-drop table if exists wx_user;
-create table wx_user
-(
-    user_id        bigint(20)  not null comment '用户ID',
-    code        varchar(64) unique default null comment '编码',
-    openid         varchar(64) not null comment '微信openid',
-    union_id       varchar(64)  default '' comment '微信unionId',
-    nickname       varchar(50)  default '' comment '昵称',
-    sex            tinyint(1)   default 0 comment '性别（0：未知，1：男，2：女）',
-    head_img_url   varchar(256) default '' comment '头像',
-    country        varchar(32)  default '' comment '国家',
-    province       varchar(32)  default '' comment '省份',
-    city           varchar(32)  default '' comment '城市',
-    language       varchar(16)  default '' comment '语言',
-    subscribe      tinyint(1)   default 0 comment '是否关注公众号（0：未关注，1：已关注）',
-    subscribe_time bigint(20)   default 0 comment '关注时间',
-    source         tinyint(1)   default 0 comment '来源（0：公众号，1：小程序）',
-    bind_status    tinyint(1)   default 0 comment '绑定状态（0：未绑定，1：已绑定）',
-    status      varchar(32)        default '' comment '状态',
-    remark      text comment '备注',
-    metadata    json comment '拓展元数据',
-    tenant_id   varchar(64)        default null comment '租户id',
-    version     bigint unsigned    default 0 comment '乐观锁版本号',
-    del_flag    char(1)            default '0' not null comment '删除标记: 0-正常;2-删除',
-    create_by   varchar(64)        default '' comment '创建人',
-    create_time datetime           default current_timestamp comment '创建时间',
-    update_by   varchar(64)        default '' comment '更新人',
-    update_time datetime           default current_timestamp on update current_timestamp comment '更新时间',
-    index idx_code (code),
-    primary key (user_id),
-    unique (openid)
-) engine = innodb comment = '微信用户表';
-
--- ----------------------------
 -- 1、部门表
 -- ----------------------------
 drop table if exists sys_dept;
@@ -100,6 +64,7 @@ drop table if exists sys_user;
 create table sys_user
 (
     user_id     bigint(20)  not null auto_increment comment '用户ID',
+    wx_open_id varchar(32) comment '微信公众平台唯一标识',
     dept_id     bigint(20)   default null comment '部门ID',
     user_name   varchar(30) not null comment '用户账号',
     nick_name   varchar(30) not null comment '用户昵称',

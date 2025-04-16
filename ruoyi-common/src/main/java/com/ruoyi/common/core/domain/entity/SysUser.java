@@ -29,6 +29,8 @@ public class SysUser extends BaseEntity {
     @Excel(name = "用户序号", type = Type.EXPORT, cellType = ColumnType.NUMERIC, prompt = "用户编号")
     private Long userId;
 
+    private String wxOpenId;
+
     /**
      * 部门ID
      */
@@ -331,5 +333,13 @@ public class SysUser extends BaseEntity {
 
     public void setUserType(String userType) {
         this.userType = userType;
+    }
+
+    public String getWxOpenId() {
+        return wxOpenId;
+    }
+
+    public void setWxOpenId(String wxOpenId) {
+        this.wxOpenId = wxOpenId;
     }
 }
