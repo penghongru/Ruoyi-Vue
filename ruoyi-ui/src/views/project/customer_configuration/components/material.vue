@@ -20,6 +20,10 @@ export default {
     idx: {
       type: Number,
       required: true,
+    },
+    isShow: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -49,19 +53,25 @@ export default {
       return style
     },
     onMouseDown(event) {
-      this.isDragging = true;
-      this.offsetX = event.clientX * 2 - this.obj.left;
-      this.offsetY = event.clientY * 2 - this.obj.top;
-      this.$emit('setActive', this.idx)
+      if (!this.isShow) {
+        this.isDragging = true;
+        this.offsetX = event.clientX * 2 - this.obj.left;
+        this.offsetY = event.clientY * 2 - this.obj.top;
+        this.$emit('setActive', this.idx)
+      }
     },
     onMouseMove(event) {
-      if (this.isDragging) {
-        this.obj.left = event.clientX * 2 - this.offsetX;
-        this.obj.top = event.clientY * 2 - this.offsetY;
+      if (!this.isShow) {
+        if (this.isDragging) {
+          this.obj.left = event.clientX * 2 - this.offsetX;
+          this.obj.top = event.clientY * 2 - this.offsetY;
+        }
       }
     },
     onMouseUp() {
-      this.isDragging = false;
+      if (!this.isShow) {
+        this.isDragging = false;
+      }
     },
   },
 };

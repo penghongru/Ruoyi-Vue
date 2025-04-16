@@ -122,10 +122,19 @@
             <el-button
                 size="mini"
                 type="text"
-                icon="el-icon-edit"
+                icon="el-icon-magic-stick"
                 @click="handleDesign(scope.row)"
                 v-hasPermi="['project:customer_configuration:design']"
             >设计组态</el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-view"
+                @click="handleInfo(scope.row)"
+                v-hasPermi="['project:customer_configuration:info']"
+            >查看组态</el-button>
           </div>
           <div>
             <el-button
@@ -346,6 +355,9 @@
       },
       handleDesign(row) {
         this.$router.push({ path: '/project_monitor/customer_configuration/design/' + row.id })
+      },
+      handleInfo(row) {
+        this.$router.push({ path: '/project_monitor/customer_configuration/info/' + row.id })
       },
       /** 提交按钮 */
       submitForm() {

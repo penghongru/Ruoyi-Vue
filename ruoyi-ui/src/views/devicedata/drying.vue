@@ -2,20 +2,20 @@
   <div class="device-monitor-body">
     <div class="left">
       <div class="p-15">
-        <el-link class="pull-right">
+        <el-link @click="getMonitorDeviceList" class="pull-right">
           <i class="el-icon-refresh"></i>
           刷新
         </el-link>
 
-        <el-checkbox-group v-model="queryParams.status" size="mini">
+        <el-checkbox-group v-model="queryParams.gatewayStatus" size="mini">
           <el-checkbox label="离线"></el-checkbox>
           <el-checkbox label="运行"></el-checkbox>
           <el-checkbox label="空闲"></el-checkbox>
           <el-checkbox label="故障"></el-checkbox>
         </el-checkbox-group>
 
-        <el-input placeholder="按编号客户名称进行搜索" v-model="queryParams.searchValue" class="m-t" size="mini">
-          <el-button slot="append" icon="el-icon-search"></el-button>
+        <el-input placeholder="按编号客户名称进行搜索" v-model="queryParams.productlds" class="m-t" size="mini">
+          <el-button @click="getMonitorDeviceList" slot="append" icon="el-icon-search"></el-button>
         </el-input>
 
         <el-row :gutter="10">
@@ -24,6 +24,9 @@
               <el-row :gutter="5">
                 <el-col :span="8">
                   <img src="@/assets/images/drying.png" class="w100" />
+                  <el-tag size="mini" :type="gatewayStatusArr[device.gatewayStatus]" effect="plain">
+                    {{ device.gatewayStatus }}
+                  </el-tag>
                 </el-col>
                 <el-col :span="16">
                   <div class="f10">
@@ -37,10 +40,19 @@
             </div>
           </el-col>
         </el-row>
+            
+        <pagination
+          v-if="total > 0"
+          small
+          layout="prev, pager, next"
+          :limit.sync="queryParams.pageSize"
+          :page.sync="queryParams.pageNum"
+          :total="total"
+          @pagination="getMonitorDeviceList"
+        />
       </div>
-
     </div>
-    <div class="right" v-if="deviceList[active]">
+    <div class="right" v-if="deviceList[active]" v-loading="loading">
       <div class="title p-10 b-b">
         监控点基本信息
       </div>
@@ -71,11 +83,13 @@
               <div>
                 设备当前状态
               </div>
-              <div class="p-15 f25">
-                运行
+              <div class="p-20">
+                <el-tag :type="gatewayStatusArr[deviceList[active].gatewayStatus]" effect="plain" style="border: 0; font-size: 38px;">
+                  {{ deviceList[active].gatewayStatus }}
+                </el-tag>
               </div>
               <div>
-                2025-04-03 17:22:39
+                <!-- 2025-04-03 17:22:39 -->
               </div>
             </div>
           </el-col>
@@ -85,7 +99,7 @@
         </el-row>
 
         <el-tabs class="m-t">
-          <el-tab-pane label="实时检测">
+          <el-tab-pane label="实时数据">
             <DryingInfo />
           </el-tab-pane>
         </el-tabs>
@@ -94,7 +108,7 @@
   </div>
 </template>
 <script>
-import { listMonitorDevice } from '@/api/business/device'
+import { listMonitorDevice, getDeviceRealtime } from '@/api/business/device'
 import DeviceAction from './components/action.vue'
 import DryingInfo from './drying/info.vue'
 
@@ -106,20 +120,52 @@ export default {
   },
   data() {
     return {
-      deviceType: "Compressor",
+      loading: false,
       active: null,
+      deviceObj: [],
       deviceList: [],
+      total: null,
+      gatewayStatusArr: {
+        '离线': 'info',
+        '运行': 'success',
+        '空闲': 'warning',
+        '故障': 'danger',
+      },
       queryParams: {
-        status: [],
-        searchValue: ""
+        flag: "干燥机",
+        gatewayStatus: [],
+        pageSize: 10,
+        pageNum: 1,
+        productlds: ""
       }
+    }
+  },
+  watch: {
+    active: function  ()  {
+      this.getDeviceRealtime(this.deviceList[this.active].id)
+    },
+    'queryParams.gatewayStatus': function () {
+      this.getMonitorDeviceList()
     }
   },
   methods: {
     getMonitorDeviceList () {
-      listMonitorDevice(this.queryParams).then(response => {
-        this.active = 0
+      this.active = null;
+      var queryParams = JSON.parse(JSON.stringify(this.queryParams))
+      queryParams.gatewayStatus = queryParams.gatewayStatus.join(',')
+      listMonitorDevice(queryParams).then(response => {
+        this.total = response.total;
         this.deviceList = response.rows;
+        if (this.total > 0) {
+          this.active = 0
+        }
+      })
+    },
+    getDeviceRealtime (id) {
+      this.loading = true;
+      getDeviceRealtime(id).then(response => {
+        this.loading = false;
+        this.deviceObj = response.data
       })
     }
   },
