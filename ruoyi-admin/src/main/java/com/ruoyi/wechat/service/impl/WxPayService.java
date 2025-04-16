@@ -1,0 +1,135 @@
+package com.ruoyi.wechat.service.impl;
+
+import com.ruoyi.wechat.config.WechatConfig;
+import com.wechat.pay.java.core.RSAAutoCertificateConfig;
+import com.wechat.pay.java.service.payments.jsapi.JsapiServiceExtension;
+import com.wechat.pay.java.service.payments.jsapi.model.*;
+import com.wechat.pay.java.service.payments.model.Transaction;
+import com.wechat.pay.java.service.refund.RefundService;
+import com.wechat.pay.java.service.refund.model.AmountReq;
+import com.wechat.pay.java.service.refund.model.CreateRequest;
+import com.wechat.pay.java.service.refund.model.QueryByOutRefundNoRequest;
+import com.wechat.pay.java.service.refund.model.Refund;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.math.BigDecimal;
+
+@Service
+public class WxPayService {
+
+    public static RSAAutoCertificateConfig config = null;
+    public static JsapiServiceExtension service = null;
+    public static RefundService backService = null;
+    @Resource
+    private WechatConfig wechatConfig;
+    private void initPayConfig() {
+        initConfig();
+        // 构建service
+        if (service == null) {
+            service = new JsapiServiceExtension.Builder().config(config).build();
+        }
+    }
+
+    private void initBackConfig() {
+        initConfig();
+        // 构建service
+        if (backService == null) {
+            backService = new RefundService.Builder().config(config).build();
+        }
+    }
+
+    private void initConfig() {
+        if (config == null) {
+            config = new RSAAutoCertificateConfig.Builder()
+                    .merchantId(wechatConfig.getPay().getMchId())
+                    .privateKeyFromPath(wechatConfig.getPay().getKeyPath())
+                    .merchantSerialNumber(wechatConfig.getPay().getMchKey())
+                    .apiV3Key(wechatConfig.getPay().getApiV3Key())
+                    .build();
+        }
+    }
+
+    public RSAAutoCertificateConfig getConfig() {
+        initConfig();
+        return config;
+    }
+
+    //支付前的准备参数，供前端调用
+    public PrepayWithRequestPaymentResponse getPreparePayInfo(String openid, String orderID, BigDecimal payAmount, String payDes) {
+        initPayConfig();
+        //元转换为分
+        Integer amountInteger = (payAmount.multiply(new BigDecimal(100))).intValue();
+        //组装预约支付的实体
+        // request.setXxx(val)设置所需参数，具体参数可见Request定义
+        PrepayRequest request = new PrepayRequest();
+        //计算金额
+        Amount amount = new Amount();
+        amount.setTotal(amountInteger);
+        amount.setCurrency("CNY");
+        request.setAmount(amount);
+        //公众号appId
+        request.setAppid(wechatConfig.getPay().getAppId());
+        //商户号
+        request.setMchid(wechatConfig.getPay().getMchId());
+        //支付者信息
+        Payer payer = new Payer();
+        payer.setOpenid(openid);
+        request.setPayer(payer);
+        //描述
+        request.setDescription(payDes);
+        //微信回调地址，需要是https://开头的，必须外网可以正常访问
+        //本地测试可以使用内网穿透工具，网上很多的
+        request.setNotifyUrl(wechatConfig.getPay().getNotifyUrl());
+        //订单号
+        request.setOutTradeNo(orderID);
+        // 加密
+        PrepayWithRequestPaymentResponse payment = service.prepayWithRequestPayment(request);
+        //默认加密类型为RSA
+        payment.setSignType("MD5");
+        payment.setAppId(wechatConfig.getPay().getAppId());
+        return payment;
+    }
+
+    //获取订单支付结果信息
+    public Transaction getPayOrderInfo(String orderID) {
+        initPayConfig();
+        QueryOrderByOutTradeNoRequest request = new QueryOrderByOutTradeNoRequest();
+        request.setMchid(wechatConfig.getPay().getMchId());
+        request.setOutTradeNo(orderID);
+        Transaction transaction = service.queryOrderByOutTradeNo(request);
+        return transaction;
+    }
+
+    //申请退款
+    public void applyRefund(String orderID, String backID, BigDecimal backAmount) {
+        initPayConfig();
+        initBackConfig();
+        QueryOrderByOutTradeNoRequest payRequest = new QueryOrderByOutTradeNoRequest();
+        payRequest.setMchid(wechatConfig.getPay().getMchId());
+        payRequest.setOutTradeNo(orderID);
+        Transaction transaction = service.queryOrderByOutTradeNo(payRequest);
+        CreateRequest request = new CreateRequest();
+        request.setTransactionId(transaction.getTransactionId());
+        request.setNotifyUrl(wechatConfig.getPay().getNotifyUrl());
+        request.setOutTradeNo(transaction.getOutTradeNo());
+        request.setOutRefundNo(backID);
+        request.setReason("测试退款");
+        AmountReq amountReq = new AmountReq();
+        amountReq.setCurrency(transaction.getAmount().getCurrency());
+        amountReq.setTotal(Long.parseLong((transaction.getAmount().getTotal().toString())));
+        amountReq.setRefund((backAmount.multiply(new BigDecimal(100))).longValue());
+        request.setAmount(amountReq);
+        backService.create(request);
+    }
+
+    //获取订单退款结果信息
+    public Refund getRefundOrderInfo(String backID) {
+        initBackConfig();
+        QueryByOutRefundNoRequest request = new QueryByOutRefundNoRequest();
+        request.setOutRefundNo(backID);
+        return backService.queryByOutRefundNo(request);
+    }
+
+
+}
