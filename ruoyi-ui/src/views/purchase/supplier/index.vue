@@ -33,7 +33,7 @@
             @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="委托到期时间">
+      <!-- <el-form-item label="委托到期时间">
         <el-date-picker
             v-model="dateRangeEntrustExpireTime"
             style="width: 240px"
@@ -91,16 +91,16 @@
             clearable
             @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="税号,统一社会信用代码" prop="taxId">
+      </el-form-item> -->
+      <el-form-item label="统一社会信用代码" prop="taxId">
         <el-input
             v-model="queryParams.taxId"
-            placeholder="请输入税号,统一社会信用代码"
+            placeholder="请输入统一社会信用代码"
             clearable
             @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="注册地址" prop="registerAddress">
+      <!-- <el-form-item label="注册地址" prop="registerAddress">
         <el-input
             v-model="queryParams.registerAddress"
             placeholder="请输入注册地址"
@@ -166,7 +166,7 @@
             clearable
             @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -221,53 +221,57 @@
 
     <el-table v-loading="loading" :data="supplierList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="供应商编号" align="center" prop="id" />
-              <el-table-column label="供应商编码" align="center" prop="code" />
-              <el-table-column label="供应商名称" align="center" prop="name" />
-              <el-table-column label="业务联系人" align="center" prop="businessCharger" />
-              <el-table-column label="业务联系电话" align="center" prop="businessPhone" />
-              <el-table-column label="委托到期时间" align="center" prop="entrustExpireTime" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.entrustExpireTime, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="单位负责人编号" align="center" prop="unitChargerId" />
-              <el-table-column label="单位负责人姓名" align="center" prop="unitChargerName" />
-              <el-table-column label="附件" align="center" prop="appendix" />
-              <el-table-column label="收款账户名称" align="center" prop="receiveName" />
-              <el-table-column label="收款账户" align="center" prop="receiveAccount" />
-              <el-table-column label="开户银行" align="center" prop="openBank" />
-              <el-table-column label="法人" align="center" prop="ledgePerson" />
-              <el-table-column label="税号,统一社会信用代码" align="center" prop="taxId" />
-              <el-table-column label="注册地址" align="center" prop="registerAddress" />
-              <el-table-column label="注册资金" align="center" prop="registerCapital" />
-              <el-table-column label="实缴资金" align="center" prop="paidRegisterCapital" />
-              <el-table-column label="营业执照过期时间" align="center" prop="licenseExpireTime" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.licenseExpireTime, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="对账联系人" align="center" prop="reconcileConnect" />
-              <el-table-column label="对账联系电话" align="center" prop="reconcilePhone" />
-              <el-table-column label="邮箱" align="center" prop="email" />
-              <el-table-column label="传真" align="center" prop="fax" />
-              <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <!-- <el-table-column label="供应商编号" align="center" prop="id" /> -->
+      <el-table-column label="供应商编码" align="center" prop="code" />
+      <el-table-column label="供应商名称" align="center" prop="name" />
+      <el-table-column label="业务联系人" align="center" prop="businessCharger" />
+      <el-table-column label="业务联系电话" align="center" prop="businessPhone" />
+      <el-table-column label="委托到期时间" align="center" prop="entrustExpireTime" width="180">
         <template slot-scope="scope">
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleUpdate(scope.row)"
-              v-hasPermi="['purchase:supplier:edit']"
-          >修改</el-button>
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
-              v-hasPermi="['purchase:supplier:remove']"
-          >删除</el-button>
+          <span>{{ parseTime(scope.row.entrustExpireTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <!-- <el-table-column label="单位负责人编号" align="center" prop="unitChargerId" />
+      <el-table-column label="单位负责人姓名" align="center" prop="unitChargerName" />
+      <el-table-column label="附件" align="center" prop="appendix" />
+      <el-table-column label="收款账户名称" align="center" prop="receiveName" />
+      <el-table-column label="收款账户" align="center" prop="receiveAccount" />
+      <el-table-column label="开户银行" align="center" prop="openBank" />
+      <el-table-column label="法人" align="center" prop="ledgePerson" />
+      <el-table-column label="税号,统一社会信用代码" align="center" prop="taxId" />
+      <el-table-column label="注册地址" align="center" prop="registerAddress" />
+      <el-table-column label="注册资金" align="center" prop="registerCapital" />
+      <el-table-column label="实缴资金" align="center" prop="paidRegisterCapital" />
+      <el-table-column label="营业执照过期时间" align="center" prop="licenseExpireTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.licenseExpireTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="对账联系人" align="center" prop="reconcileConnect" />
+      <el-table-column label="对账联系电话" align="center" prop="reconcilePhone" />
+      <el-table-column label="邮箱" align="center" prop="email" />
+      <el-table-column label="传真" align="center" prop="fax" /> -->
+      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110">
+        <template slot-scope="scope">
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['purchase:supplier:edit']"
+            >修改</el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['purchase:supplier:remove']"
+            >删除</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -289,7 +293,7 @@
 
     <!-- 添加或修改供应商管理对话框 -->
     <el-drawer :title="title" :visible.sync="open" size="920px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="120px" class="p-r-lg">
+      <el-form ref="form" :model="form" :rules="rules" label-width="130px" class="p-r-lg">
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="供应商编码" prop="code">
@@ -322,15 +326,15 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="单位负责人编号" prop="unitChargerId">
-              <el-input v-model="form.unitChargerId" placeholder="请输入单位负责人编号" />
+            <el-form-item label="单位负责人" prop="unitChargerId">
+              <ChoiceUser v-model="form.unitChargerId" placeholder="请输入单位负责人" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <!-- <el-col :span="12">
             <el-form-item label="单位负责人姓名" prop="unitChargerName">
               <el-input v-model="form.unitChargerName" placeholder="请输入单位负责人姓名" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="24">
             <el-form-item label="附件" prop="appendix">
               <file-upload v-model="form.appendix"/>
@@ -357,8 +361,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="税号,统一社会信用代码" prop="taxId">
-              <el-input v-model="form.taxId" placeholder="请输入税号,统一社会信用代码" />
+            <el-form-item label="统一社会信用代码" prop="taxId">
+              <el-input v-model="form.taxId" placeholder="请输入统一社会信用代码" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -411,11 +415,11 @@
               <el-input v-model="form.remark" placeholder="请输入备注" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <!-- <el-col :span="12">
             <el-form-item label="删除标志" prop="delFlag">
               <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
       </el-form>
       <div class="drawer-footer m-t">
@@ -428,9 +432,13 @@
 
 <script>
   import { listSupplier, getSupplier, delSupplier, addSupplier, updateSupplier } from "@/api/purchase/supplier";
+  import { ChoiceUser } from '@/components/UserManage'
 
   export default {
     name: "Supplier",
+    components: {
+      ChoiceUser
+    },
     props: {
       // 数量限制
       singleSelect: {
@@ -471,38 +479,38 @@
         queryParams: {
           pageNum: 1,
           pageSize: 10,
-                        code: null,
-                        name: null,
-                        businessCharger: null,
-                        businessPhone: null,
-                        entrustExpireTime: null,
-                        unitChargerId: null,
-                        unitChargerName: null,
-                        appendix: null,
-                        receiveName: null,
-                        receiveAccount: null,
-                        openBank: null,
-                        ledgePerson: null,
-                        taxId: null,
-                        registerAddress: null,
-                        registerCapital: null,
-                        paidRegisterCapital: null,
-                        licenseExpireTime: null,
-                        reconcileConnect: null,
-                        reconcilePhone: null,
-                        email: null,
-                        fax: null,
+          code: null,
+          name: null,
+          businessCharger: null,
+          businessPhone: null,
+          entrustExpireTime: null,
+          unitChargerId: null,
+          unitChargerName: null,
+          appendix: null,
+          receiveName: null,
+          receiveAccount: null,
+          openBank: null,
+          ledgePerson: null,
+          taxId: null,
+          registerAddress: null,
+          registerCapital: null,
+          paidRegisterCapital: null,
+          licenseExpireTime: null,
+          reconcileConnect: null,
+          reconcilePhone: null,
+          email: null,
+          fax: null,
         },
         // 表单参数
         form: {},
         // 表单校验
         rules: {
-                        code: [
-                    { required: true, message: "供应商编码不能为空", trigger: "blur" }
-                  ],
-                        name: [
-                    { required: true, message: "供应商名称不能为空", trigger: "blur" }
-                  ],
+          code: [
+            { required: true, message: "供应商编码不能为空", trigger: "blur" }
+          ],
+          name: [
+            { required: true, message: "供应商名称不能为空", trigger: "blur" }
+          ],
         }
       };
     },

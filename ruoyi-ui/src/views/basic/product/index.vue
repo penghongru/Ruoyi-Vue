@@ -84,23 +84,27 @@
       <el-table-column label="商品名称" align="center" prop="name" />
       <el-table-column label="年份" align="center" prop="productionDate" />
       <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110">
         <template slot-scope="scope">
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleUpdate(scope.row)"
-              v-hasPermi="['basic:product:edit']"
-          >修改</el-button>
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
-              v-hasPermi="['basic:product:remove']"
-          >删除</el-button>
-        </template>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['basic:product:edit']"
+            >修改</el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['basic:product:remove']"
+            >删除</el-button>
+          </div>
+      </template>
       </el-table-column>
     </el-table>
 

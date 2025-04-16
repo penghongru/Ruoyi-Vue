@@ -1,41 +1,33 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="采购单编号" prop="purchaseOrderId">
-                    <el-input
-                        v-model="queryParams.purchaseOrderId"
-                        placeholder="请输入采购单编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="采购单编码" prop="purchaseOrderCode">
-                    <el-input
-                        v-model="queryParams.purchaseOrderCode"
-                        placeholder="请输入采购单编码"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="变更日期">
-                    <el-date-picker
-                        v-model="dateRangeChangeDate"
-                        style="width: 240px"
-                        value-format="yyyy-MM-dd"
-                        type="daterange"
-                        range-separator="-"
-                        start-placeholder="开始日期"
-                        end-placeholder="结束日期"
-                    ></el-date-picker>
-                  </el-form-item>
-                  <el-form-item label="变更人" prop="changer">
-                    <el-input
-                        v-model="queryParams.changer"
-                        placeholder="请输入变更人"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="采购单编号" prop="purchaseOrderId">
+        <el-input
+            v-model="queryParams.purchaseOrderId"
+            placeholder="请输入采购单编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="采购单编码" prop="purchaseOrderCode">
+        <el-input
+            v-model="queryParams.purchaseOrderCode"
+            placeholder="请输入采购单编码"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="变更日期">
+        <el-date-picker
+            v-model="dateRangeChangeDate"
+            style="width: 240px"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -90,34 +82,38 @@
 
     <el-table v-loading="loading" :data="purchase_order_changeList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="采购单编号" align="center" prop="purchaseOrderId" />
-              <el-table-column label="采购单编码" align="center" prop="purchaseOrderCode" />
-              <el-table-column label="变更前信息" align="center" prop="beforeInfo" />
-              <el-table-column label="变更后信息" align="center" prop="afterInfo" />
-              <el-table-column label="变更日期" align="center" prop="changeDate" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.changeDate, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="变更人" align="center" prop="changer" />
-              <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <!-- <el-table-column label="编号" align="center" prop="id" /> -->
+      <el-table-column label="采购单编号" align="center" prop="purchaseOrderId" />
+      <el-table-column label="采购单编码" align="center" prop="purchaseOrderCode" />
+      <el-table-column label="变更前信息" align="center" prop="beforeInfo" />
+      <el-table-column label="变更后信息" align="center" prop="afterInfo" />
+      <el-table-column label="变更日期" align="center" prop="changeDate" width="180">
         <template slot-scope="scope">
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleUpdate(scope.row)"
-              v-hasPermi="['purchase:purchase_order_change:edit']"
-          >修改</el-button>
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
-              v-hasPermi="['purchase:purchase_order_change:remove']"
-          >删除</el-button>
+          <span>{{ parseTime(scope.row.changeDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="变更人" align="center" prop="changer" />
+      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110">
+        <template slot-scope="scope">
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['purchase:purchase_order_change:edit']"
+            >修改</el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['purchase:purchase_order_change:remove']"
+            >删除</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -138,64 +134,68 @@
     />
 
     <!-- 添加或修改采购单变更记录对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-drawer :title="title" :visible.sync="open" size="650px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="p-r-lg">
         <el-row :gutter="20">
-                          <el-col :span="6">
-                            <el-form-item label="采购单编号" prop="purchaseOrderId">
-                              <el-input v-model="form.purchaseOrderId" placeholder="请输入采购单编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="采购单编码" prop="purchaseOrderCode">
-                              <el-input v-model="form.purchaseOrderCode" placeholder="请输入采购单编码" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="24">
-                            <el-form-item label="变更前信息" prop="beforeInfo">
-                              <el-input v-model="form.beforeInfo" type="textarea" placeholder="请输入内容" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="24">
-                            <el-form-item label="变更后信息" prop="afterInfo">
-                              <el-input v-model="form.afterInfo" type="textarea" placeholder="请输入内容" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="变更日期" prop="changeDate">
-                              <el-date-picker clearable
-                                              v-model="form.changeDate"
-                                              type="date"
-                                              value-format="yyyy-MM-dd"
-                                              placeholder="请选择变更日期">
-                              </el-date-picker>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="变更人" prop="changer">
-                              <el-input v-model="form.changer" placeholder="请输入变更人" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="备注" prop="remark">
-                              <el-input v-model="form.remark" placeholder="请输入备注" />
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="12">
+            <el-form-item label="采购单编号" prop="purchaseOrderId">
+              <el-input v-model="form.purchaseOrderId" placeholder="请输入采购单编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="采购单编码" prop="purchaseOrderCode">
+              <el-input v-model="form.purchaseOrderCode" placeholder="请输入采购单编码" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="变更前信息" prop="beforeInfo">
+              <el-input v-model="form.beforeInfo" type="textarea" placeholder="请输入内容" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="变更后信息" prop="afterInfo">
+              <el-input v-model="form.afterInfo" type="textarea" placeholder="请输入内容" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="变更日期" prop="changeDate">
+              <el-date-picker clearable
+                              v-model="form.changeDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择变更日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="变更人" prop="changer">
+              <ChoiceUser v-model="form.changer" placeholder="请输入变更人" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入备注" />
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="drawer-footer m-t">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 
 <script>
   import { listPurchase_order_change, getPurchase_order_change, delPurchase_order_change, addPurchase_order_change, updatePurchase_order_change } from "@/api/purchase/purchase_order_change";
+  import { ChoiceUser } from '@/components/UserManage'
 
   export default {
     name: "Purchase_order_change",
+    components: {
+      ChoiceUser
+    },
     props: {
       // 数量限制
       singleSelect: {

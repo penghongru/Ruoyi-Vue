@@ -1,60 +1,60 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="融资公司编号" prop="financeId">
-                    <el-input
-                        v-model="queryParams.financeId"
-                        placeholder="请输入融资公司编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="融资公司名称" prop="financeName">
-                    <el-input
-                        v-model="queryParams.financeName"
-                        placeholder="请输入融资公司名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="协议编码" prop="code">
-                    <el-input
-                        v-model="queryParams.code"
-                        placeholder="请输入协议编码"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="协议有效期开始时间">
-                    <el-date-picker
-                        v-model="dateRangeStartTime"
-                        style="width: 240px"
-                        value-format="yyyy-MM-dd"
-                        type="daterange"
-                        range-separator="-"
-                        start-placeholder="开始日期"
-                        end-placeholder="结束日期"
-                    ></el-date-picker>
-                  </el-form-item>
-                  <el-form-item label="协议有效期结束时间">
-                    <el-date-picker
-                        v-model="dateRangeEndTime"
-                        style="width: 240px"
-                        value-format="yyyy-MM-dd"
-                        type="daterange"
-                        range-separator="-"
-                        start-placeholder="开始日期"
-                        end-placeholder="结束日期"
-                    ></el-date-picker>
-                  </el-form-item>
-                  <el-form-item label="单位计划量" prop="planCount">
-                    <el-input
-                        v-model="queryParams.planCount"
-                        placeholder="请输入单位计划量"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="融资公司编号" prop="financeId">
+        <el-input
+            v-model="queryParams.financeId"
+            placeholder="请输入融资公司编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="融资公司名称" prop="financeName">
+        <el-input
+            v-model="queryParams.financeName"
+            placeholder="请输入融资公司名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="协议编码" prop="code">
+        <el-input
+            v-model="queryParams.code"
+            placeholder="请输入协议编码"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="协议有效期开始时间">
+        <el-date-picker
+            v-model="dateRangeStartTime"
+            style="width: 240px"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
+      <el-form-item label="协议有效期结束时间">
+        <el-date-picker
+            v-model="dateRangeEndTime"
+            style="width: 240px"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
+      <el-form-item label="单位计划量" prop="planCount">
+        <el-input
+            v-model="queryParams.planCount"
+            placeholder="请输入单位计划量"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -109,39 +109,43 @@
 
     <el-table v-loading="loading" :data="finance_contractList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="融资公司编号" align="center" prop="financeId" />
-              <el-table-column label="融资公司名称" align="center" prop="financeName" />
-              <el-table-column label="协议编码" align="center" prop="code" />
-              <el-table-column label="协议有效期开始时间" align="center" prop="startTime" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.startTime, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="协议有效期结束时间" align="center" prop="endTime" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="收费标准" align="center" prop="feeInfo" />
-              <el-table-column label="单位计划量" align="center" prop="planCount" />
-              <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <!-- <el-table-column label="编号" align="center" prop="id" /> -->
+      <el-table-column label="融资公司编号" align="center" prop="financeId" />
+      <el-table-column label="融资公司名称" align="center" prop="financeName" />
+      <el-table-column label="协议编码" align="center" prop="code" />
+      <el-table-column label="协议有效期开始时间" align="center" prop="startTime" width="180">
         <template slot-scope="scope">
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleUpdate(scope.row)"
-              v-hasPermi="['purchase:finance_contract:edit']"
-          >修改</el-button>
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
-              v-hasPermi="['purchase:finance_contract:remove']"
-          >删除</el-button>
+          <span>{{ parseTime(scope.row.startTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="协议有效期结束时间" align="center" prop="endTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="收费标准" align="center" prop="feeInfo" />
+      <el-table-column label="单位计划量" align="center" prop="planCount" />
+      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110">
+        <template slot-scope="scope">
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['purchase:finance_contract:edit']"
+            >修改</el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['purchase:finance_contract:remove']"
+            >删除</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -162,71 +166,71 @@
     />
 
     <!-- 添加或修改融资协议对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-drawer :title="title" :visible.sync="open" size="860px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="150px" class="p-r-lg">
         <el-row :gutter="20">
-                          <el-col :span="6">
-                            <el-form-item label="融资公司编号" prop="financeId">
-                              <el-input v-model="form.financeId" placeholder="请输入融资公司编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="融资公司名称" prop="financeName">
-                              <el-input v-model="form.financeName" placeholder="请输入融资公司名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="协议编码" prop="code">
-                              <el-input v-model="form.code" placeholder="请输入协议编码" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="协议有效期开始时间" prop="startTime">
-                              <el-date-picker clearable
-                                              v-model="form.startTime"
-                                              type="date"
-                                              value-format="yyyy-MM-dd"
-                                              placeholder="请选择协议有效期开始时间">
-                              </el-date-picker>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="协议有效期结束时间" prop="endTime">
-                              <el-date-picker clearable
-                                              v-model="form.endTime"
-                                              type="date"
-                                              value-format="yyyy-MM-dd"
-                                              placeholder="请选择协议有效期结束时间">
-                              </el-date-picker>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="24">
-                            <el-form-item label="收费标准" prop="feeInfo">
-                              <el-input v-model="form.feeInfo" type="textarea" placeholder="请输入内容" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="单位计划量" prop="planCount">
-                              <el-input v-model="form.planCount" placeholder="请输入单位计划量" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="备注" prop="remark">
-                              <el-input v-model="form.remark" placeholder="请输入备注" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="删除标志" prop="delFlag">
-                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="12">
+            <el-form-item label="融资公司编号" prop="financeId">
+              <el-input v-model="form.financeId" placeholder="请输入融资公司编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="融资公司名称" prop="financeName">
+              <el-input v-model="form.financeName" placeholder="请输入融资公司名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="协议编码" prop="code">
+              <el-input v-model="form.code" placeholder="请输入协议编码" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="协议有效期开始时间" prop="startTime">
+              <el-date-picker clearable
+                              v-model="form.startTime"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择协议有效期开始时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="协议有效期结束时间" prop="endTime">
+              <el-date-picker clearable
+                              v-model="form.endTime"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择协议有效期结束时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="收费标准" prop="feeInfo">
+              <el-input v-model="form.feeInfo" type="textarea" placeholder="请输入内容" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="单位计划量" prop="planCount">
+              <el-input v-model="form.planCount" placeholder="请输入单位计划量" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入备注" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
+            <el-form-item label="删除标志" prop="delFlag">
+              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+            </el-form-item>
+          </el-col> -->
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="drawer-footer m-t">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 
