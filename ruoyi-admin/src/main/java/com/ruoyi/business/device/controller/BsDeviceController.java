@@ -1,6 +1,6 @@
 package com.ruoyi.business.device.controller;
 
-import com.ruoyi.business.constants.CommandConstant;
+import com.ruoyi.business.iot.constants.CommandConstant;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsProduct;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
@@ -39,6 +39,18 @@ public class BsDeviceController extends BaseController {
     private IBsDeviceService bsDeviceService;
     @Resource
     private IBsProductService productService;
+
+    @ApiOperation("设置参数值")
+    @PostMapping("/property/set/{deviceId}/{propertyId}/{value}")
+    public AjaxResult setPropertyValue(@PathVariable("deviceId") Long deviceId,@PathVariable("propertyId")Long propertyId, @PathVariable("value") String value) {
+        return AjaxResult.success(bsDeviceService.sendPropertySetCommand(deviceId,propertyId,value));
+    }
+
+    @ApiOperation("获取配件列表")
+    @GetMapping("/parts/{deviceId}")
+    public AjaxResult getDeviceParts(@PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceService.getDeviceParts(deviceId));
+    }
 
     @ApiOperation("485开")
     @GetMapping("/485/close/{deviceId}")

@@ -128,6 +128,11 @@ public class BsHardwareServiceImpl implements IBsHardwareService {
         return bsHardwareMapper.deleteBsHardwareById(id);
     }
 
+    @Override
+    public BsHardwareProperty selectPropertyById(Long propertyId) {
+        return bsHardwareMapper.selectPropertyById(propertyId);
+    }
+
     /**
      * 新增硬件属性信息
      *

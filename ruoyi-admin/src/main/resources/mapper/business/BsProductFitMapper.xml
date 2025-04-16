@@ -36,6 +36,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectBsProductFitVo"/>
         where id = #{id}
     </select>
+    <select id="selectBsProductFitListByDeviceId" parameterType="Long" resultMap="BsProductFitResult">
+        select bs_product_fit.*
+        from bs_product_fit
+                 left join bs_product on bs_product_fit.product_id = bs_product.id
+                 left join bs_hardware on bs_product.id = bs_hardware.product_id
+                 left join bs_device on bs_hardware.id = bs_device.hardware_id
+        where bs_device.id = #{deviceId}
+    </select>
 
     <insert id="insertBsProductFit" parameterType="BsProductFit" useGeneratedKeys="true" keyProperty="id">
         insert into bs_product_fit

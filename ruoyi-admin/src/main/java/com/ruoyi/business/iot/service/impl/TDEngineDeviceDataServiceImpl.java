@@ -164,9 +164,6 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 ensureSubTableExists(data);
                 // 构建批量插入SQL
                 StringBuilder sqlBuilder = new StringBuilder();
-                // 格式化日期为TDengine支持的格式：'2023-04-04 12:00:00.000'
-                DateTimeFormatter df = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS").withZone(ZoneOffset.UTC);
-                String formattedDate = df.format(Instant.now());
                 // TDEngine支持多条INSERT语句批量执行
                 sqlBuilder.append(String.format("INSERT INTO iot_data.device_data_%s_%s_%s_%s_%s " +
                                 "(load_date, data_value, origin_value, batch_no) " +
@@ -177,7 +174,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                         data.getHardwareCode(),
                         data.getDeviceCode(),
                         data.getPropertyCode(),
-                        formattedDate,
+                        data.getFormattedDate(),
                         TDengineJdbcUtil.escapeString(data.getValue() != null ? data.getValue() : ""),
                         TDengineJdbcUtil.escapeString(data.getOriginValue() != null ? data.getOriginValue() : ""),
                         TDengineJdbcUtil.escapeString(data.getBatchNo() != null ? data.getBatchNo() : "")));

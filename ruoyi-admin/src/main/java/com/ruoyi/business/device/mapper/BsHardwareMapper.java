@@ -86,4 +86,6 @@ public interface BsHardwareMapper {
     int deleteBsHardwarePropertyByHardwareId(Long id);
 
     BsHardware selectBsHardwareByCode(@Param("code") String code);
+
+    BsHardwareProperty selectPropertyById(@Param("propertyId") Long propertyId);
 }

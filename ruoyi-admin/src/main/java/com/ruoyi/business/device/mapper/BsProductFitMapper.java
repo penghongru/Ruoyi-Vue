@@ -60,4 +60,6 @@ public interface BsProductFitMapper {
     int deleteBsProductFitByIds(Long[] ids);
 
     int deleteFitByProductId(@Param("productId") Long productId);
+
+    List<BsProductFit> selectBsProductFitListByDeviceId(Long deviceId);
 }

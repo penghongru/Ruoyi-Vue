@@ -254,6 +254,127 @@ create table bs_fault_bill
 ) engine = innodb
   auto_increment = 200 comment = '故障表';
 
+drop table if exists bs_part_request_bill;
+create table bs_part_request_bill
+(
+    id                bigint(20) auto_increment comment '编号',
+    code              varchar(64) comment '配件申请单号',
+    fault_bill_id     bigint(20) comment '故障单编号',
+    fault_bill_code   varchar(64) comment '故障单号',
+    repair_bill_id    bigint(20) comment '维修单编号',
+    repair_bill_code  varchar(64) comment '维修单号',
+    project_id        bigint(20) comment '项目编号',
+    project_name      varchar(64) comment '项目名称',
+    device_id         bigint(20) comment '设备编号',
+    device_name       varchar(64) comment '设备名称',
+    agent_id          bigint(20) comment '代理商编号',
+    agent_name        varchar(64) comment '代理商名称',
+    customer_id       bigint(20) comment '客户编号',
+    customer_name     varchar(64) comment '客户名称',
+    customer_contract varchar(64) comment '客户联系人',
+    customer_phone    varchar(64) comment '客户联系电话',
+    part_status       varchar(64) comment '配件状态',
+    request_date      datetime comment '申请时间',
+    dispatch_date     datetime comment '发货时间',
+    arrive_date       datetime comment '到货时间',
+    del_flag          char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by         varchar(64) default '' comment '创建者',
+    create_time       datetime    default current_timestamp comment '创建时间',
+    update_by         varchar(64) default '' comment '更新者',
+    update_time       datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '配件申请表';
+
+
+drop table if exists bs_maintenance_consume;
+create table bs_maintenance_consume
+(
+    id                bigint(20) auto_increment comment '编号',
+    fault_bill_id     bigint(20) comment '故障单编号',
+    fault_bill_code   varchar(64) comment '故障单号',
+    repair_bill_id    bigint(20) comment '维修单编号',
+    repair_bill_code  varchar(64) comment '维修单号',
+    project_id        bigint(20) comment '项目编号',
+    project_name      varchar(64) comment '项目名称',
+    device_id         bigint(20) comment '设备编号',
+    device_name       varchar(64) comment '设备名称',
+    agent_id          bigint(20) comment '代理商编号',
+    agent_name        varchar(64) comment '代理商名称',
+    customer_id       bigint(20) comment '客户编号',
+    customer_name     varchar(64) comment '客户名称',
+    customer_contract varchar(64) comment '客户联系人',
+    customer_phone    varchar(64) comment '客户联系电话',
+    repair_date       datetime comment '报修时间',
+    part_code         varchar(64) comment '配件编号',
+    part_name         varchar(64) comment '配件名称',
+    part_num          varchar(64) comment '配件数量',
+    part_amount       decimal(10, 2) comment '配件金额',
+    del_flag          char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by         varchar(64) default '' comment '创建者',
+    create_time       datetime    default current_timestamp comment '创建时间',
+    update_by         varchar(64) default '' comment '更新者',
+    update_time       datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '维保耗材表';
+
+drop table if exists bs_repair_bill;
+create table bs_repair_bill
+(
+    id                       bigint(20) auto_increment comment '编号',
+    fault_bill_id            bigint(20) comment '故障单编号',
+    fault_bill_code          varchar(64) comment '故障单号',
+    code                     varchar(64) comment '维修单号',
+    bill_type                varchar(64) comment '维修单类型',
+    repair_type              varchar(64) comment '维修类型',
+    device_id                bigint(20) comment '设备编号',
+    device_name              varchar(64) comment '设备名称',
+    agent_id                 bigint(20) comment '代理商编号',
+    agent_name               varchar(64) comment '代理商名称',
+    customer_id              bigint(20) comment '客户编号',
+    customer_name            varchar(64) comment '客户名称',
+    customer_contract        varchar(64) comment '客户联系人',
+    customer_contract_phone  varchar(64) comment '客户联系人电话',
+    project_id               bigint(20) comment '项目编号',
+    project_name             varchar(64) comment '项目名称',
+    dispatch_approval_status varchar(64) comment '派工审核状态',
+    part_approval_status     varchar(64) comment '配件审核状态',
+    repair_status            varchar(64) comment '维修状态',
+    repair_amount            double      default 0.0 comment '维修金额',
+    repair_engineer_id       bigint(20) comment '维修工程师编号',
+    repair_engineer_name     varchar(64) comment '维修工程师名称',
+    repair_engineer_contract varchar(64) comment '维修工程师联系方式',
+    is_shelf_life            char(1)     default '0' comment '是否保质期内',
+    is_charge                char(1)     default '0' comment '是否收费',
+    is_postpone_payment      char(1)     default '0' comment '是否延期付款',
+    is_change_part           char(1)     default '0' comment '是否更换配件',
+    fault_type               varchar(64) comment '故障类型',
+    fault_description        varchar(256) comment '故障描述',
+    fault_img                varchar(256) comment '故障图片',
+    solve_method             varchar(64) comment '解决方案',
+    solve_img                varchar(256) comment '解决图片',
+    report_time              datetime comment '报修时间',
+    repair_time              datetime comment '维修时间',
+    require_arrive_time      datetime comment '要求到达时间',
+    dispatch_time            datetime comment '派工时间',
+    receive_time             datetime comment '接单时间',
+    finish_time              datetime comment '完成时间',
+    check_time               datetime comment '验收时间',
+    check_rate               double      default 0.0 comment '验收评分',
+    check_description        varchar(256) comment '验收描述',
+    check_img                varchar(256) comment '验收书',
+    check_sign_img           varchar(256) comment '验收签名',
+    payment_log              json comment '付款信息',
+    operation_log            json comment '操作日志',
+    del_flag                 char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by                varchar(64) default '' comment '创建者',
+    create_time              datetime    default current_timestamp comment '创建时间',
+    update_by                varchar(64) default '' comment '更新者',
+    update_time              datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '维修单表';
 
 drop table if exists bs_device;
 create table bs_device
@@ -568,14 +689,17 @@ drop table if exists bs_revisit_bill;
 create table bs_revisit_bill
 (
     id            bigint(20) auto_increment comment '编号',
+    code          varchar(64) comment '回访巡检保养编号',
     customer_id   bigint(20) comment '客户编号',
     customer_name varchar(64) comment '客户名称',
     visitor_id    bigint(20) comment '回访人编号',
     visitor_name  varchar(64) comment '回访人名称',
     contact       varchar(64) comment '联系方式',
-    type          varchar(64) comment '回访巡检',
+    type          varchar(64) comment '回访/巡检',
     visit_method  varchar(64) comment '回访方式',
+    visit_date    datetime comment '回访时间',
     description   varchar(256) comment '回访描述',
+    customer_rate double comment '客户评价',
     del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
     create_by     varchar(64) default '' comment '创建者',
     create_time   datetime    default current_timestamp comment '创建时间',

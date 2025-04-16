@@ -1,4 +1,4 @@
-package com.ruoyi.business.constants;
+package com.ruoyi.business.iot.constants;
 
 /**
  * 固定指令
@@ -34,5 +34,10 @@ public interface CommandConstant {
      * 设置485关
      */
     String SET_485_OFF = "010501000000";
+
+    /**
+     * 参数设置指令模版
+     */
+    String PROPERTY_SET_TEMPLATE = "%s06%s%s";
 
 }

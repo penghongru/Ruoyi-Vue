@@ -1,4 +1,4 @@
-package com.ruoyi.business.approval.controller;
+package com.ruoyi.business.after.controller;
 
 import java.util.Date;
 import java.util.List;
@@ -21,8 +21,8 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import com.ruoyi.business.approval.domain.BsSequenceApply;
-import com.ruoyi.business.approval.service.IBsSequenceApplyService;
+import com.ruoyi.business.after.domain.BsSequenceApply;
+import com.ruoyi.business.after.service.IBsSequenceApplyService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 
@@ -38,6 +38,12 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsSequenceApplyController extends BaseController {
     @Resource
     private IBsSequenceApplyService bsSequenceApplyService;
+
+    @ApiOperation(("回复序列号"))
+    @PostMapping("/reply/{id}/{sequenceCode}")
+    public AjaxResult reply(@PathVariable("id") Long id,@PathVariable("sequenceCode") String sequenceCode) {
+        return AjaxResult.success(bsSequenceApplyService.reply(id,sequenceCode));
+    }
 
     @ApiOperation("查询序列号申请列表")
     @PreAuthorize("@ss.hasPermi('business:sequence_apply:list')")

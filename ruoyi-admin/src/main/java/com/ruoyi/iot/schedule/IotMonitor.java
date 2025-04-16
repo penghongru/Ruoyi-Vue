@@ -26,7 +26,21 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
-@Component("iotMonitor")
+/**
+ * IOT监控类
+ * 
+ * @deprecated 此类已废弃，请使用新的拆分类代替：
+ * - {@link com.ruoyi.iot.schedule.IotMonitorScheduler} 调度器
+ * - {@link com.ruoyi.iot.gateway.GatewayCacheManager} 网关缓存管理
+ * - {@link com.ruoyi.iot.collector.DeviceDataCollector} 设备数据采集
+ * - {@link com.ruoyi.iot.collector.DeviceDataBuffer} 设备数据缓冲
+ * - {@link com.ruoyi.iot.parser.ResponseParser} 响应解析器
+ * - {@link com.ruoyi.iot.parser.DataTypeConverter} 数据类型转换器
+ * - {@link com.ruoyi.iot.alert.AlertService} 告警服务
+ * - {@link com.ruoyi.iot.collector.CommandExecutor} 命令执行器
+ */
+@Deprecated
+@Component("iotMonitorOld")
 public class IotMonitor {
     private static final Logger LOGGER = LoggerFactory.getLogger(IotMonitor.class);
     // 读取计数
@@ -34,7 +48,7 @@ public class IotMonitor {
     // 网关缓存
     private static final Map<String, BsGateway> GATEWAY_MAP = new ConcurrentHashMap<>();
 
-    @Value("${netty.port}")
+    @Value("${iot.port}")
     private int port;
     @Resource
     private IBsGatewayService gatewayService;
@@ -75,7 +89,10 @@ public class IotMonitor {
 
     /**
      * 执行终端数据查询, 通过定时任务框架 quartz 调用
+     * 
+     * @deprecated 请使用 {@link IotMonitorScheduler#monitor()} 代替
      */
+    @Deprecated
     public void monitor() {
         if (port != 9000) {
             LOGGER.info("当前端口非9000端口, 跳过当前采集");
@@ -126,7 +143,10 @@ public class IotMonitor {
      * 将网关转换为设备进行数据采集
      * @param gateway
      * @return
+     * 
+     * @deprecated 请使用 {@link com.ruoyi.iot.collector.DeviceDataCollector#collectDataFromGateway(BsGateway)} 代替
      */
+    @Deprecated
     public List<BsDeviceData> trans2Device(BsGateway gateway) {
         return Optional.ofNullable(gateway)
                 .map(BsGateway::getId)
@@ -148,7 +168,10 @@ public class IotMonitor {
      * @param gateway
      * @param device
      * @return
+     * 
+     * @deprecated 请使用 {@link com.ruoyi.iot.collector.DeviceDataCollector#collectDataFromDevice(BsGateway, BsDevice)} 代替
      */
+    @Deprecated
     public List<BsDeviceData> readData(BsGateway gateway, BsDevice device) {
         BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
         String batchNo = DateUtils.parseDateToStr("yyyyMMddHHmmssSSS", new Date());
@@ -186,7 +209,10 @@ public class IotMonitor {
      * @param device
      * @param command
      * @return
+     * 
+     * @deprecated 请使用 {@link com.ruoyi.iot.collector.DeviceDataCollector#formatCmdCode(BsDevice, String)} 代替
      */
+    @Deprecated
     public String formatCmdCode(BsDevice device, String command) {
         String cmdCode = device.getCmdCode();
         if (StringUtils.isEmpty(cmdCode)) {
@@ -207,7 +233,10 @@ public class IotMonitor {
      * @param command
      * @param index
      * @return
+     * 
+     * @deprecated 请使用 {@link com.ruoyi.iot.parser.ResponseParser#parseResponse(BsGateway, BsDevice, BsHardware, String, String, String, int)} 代替
      */
+    @Deprecated
     public List<BsDeviceData> parseData(BsGateway gateway, BsDevice device, BsHardware hardware, String batchNo, String command, int index) {
         String response = NettyServerHandler.sendCommandAndWait(gateway, command);
         return Optional.ofNullable(hardware)
@@ -247,6 +276,10 @@ public class IotMonitor {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * @deprecated 请使用 {@link com.ruoyi.iot.parser.ResponseParser#createDeviceData(BsGateway, BsDevice, BsHardware, PropertyHistory, String, String, String)} 代替
+     */
+    @Deprecated
     public BsDeviceData storageData(BsGateway gateway, BsDevice device, BsHardware hardware, PropertyHistory property, String batchNo, String data, String originValue) {
         BsDeviceData deviceData = new BsDeviceData();
         deviceData.setValue(analysisData(property.getType(), Optional.of(property).map(BsHardwareProperty::getExpandFactor).orElse(1.0), property.getSerialNumber().intValue(), data));
@@ -269,6 +302,10 @@ public class IotMonitor {
         return deviceData;
     }
 
+    /**
+     * @deprecated 请使用 {@link com.ruoyi.iot.alert.AlertService#addAlertTask(BsDevice, BsProductProperty, String)} 代替
+     */
+    @Deprecated
     public void alertCheck(BsDevice device, BsProductProperty productProperty, String value) {
         if ("0".equals(productProperty.getIsAlarm())) {
             return;
@@ -291,6 +328,10 @@ public class IotMonitor {
         }
     }
 
+    /**
+     * @deprecated 请使用 {@link com.ruoyi.iot.alert.AlertService#checkAlarm(String, String, BsDevice)} 代替
+     */
+    @Deprecated
     public boolean checkAlarm(String alarm, String value, BsDevice device) {
         String[] split = alarm.split("\\|");
         String alarmMsg = split[1];
@@ -302,13 +343,13 @@ public class IotMonitor {
             if (condition.startsWith(">=")) {
                 result = Double.parseDouble(value) >= Double.parseDouble(condition.substring(2));
             } else if (condition.startsWith("<=")) {
-                result = Double.parseDouble(value) >= Double.parseDouble(condition.substring(2));
+                result = Double.parseDouble(value) <= Double.parseDouble(condition.substring(2));
             } else if (condition.startsWith("==")) {
-                result = Double.parseDouble(value) >= Double.parseDouble(condition.substring(2));
+                result = Double.parseDouble(value) == Double.parseDouble(condition.substring(2));
             } else if (condition.startsWith(">")) {
-                result = Double.parseDouble(value) >= Double.parseDouble(condition.substring(1));
+                result = Double.parseDouble(value) > Double.parseDouble(condition.substring(1));
             } else if (condition.startsWith("<")) {
-                result = Double.parseDouble(value) >= Double.parseDouble(condition.substring(1));
+                result = Double.parseDouble(value) < Double.parseDouble(condition.substring(1));
             }
             if (result) {
                 BsDeviceAlert alert = new BsDeviceAlert();
@@ -328,6 +369,10 @@ public class IotMonitor {
         return false;
     }
 
+    /**
+     * @deprecated 请使用 {@link com.ruoyi.iot.parser.DataTypeConverter#convertData(String, Double, int, String)} 代替
+     */
+    @Deprecated
     public String analysisData(String type, Double expandFactor, int serialNumber, String data) {
         switch (type) {
             case "BCD码":
@@ -363,6 +408,10 @@ public class IotMonitor {
         }
     }
 
+    /**
+     * @deprecated 请使用 {@link com.ruoyi.iot.parser.DataTypeConverter#hexToBinary(String)} 代替
+     */
+    @Deprecated
     public String hexToBinary(String hex) {
         hex = hex.toUpperCase();
         StringBuilder binary = new StringBuilder();
@@ -389,11 +438,19 @@ public class IotMonitor {
         return binary.toString();
     }
 
+    /**
+     * @deprecated 请使用 {@link com.ruoyi.iot.parser.DataTypeConverter#binaryToHex(String)} 代替
+     */
+    @Deprecated
     private static final String[] BIN_TO_HEX = {
             "0", "1", "2", "3", "4", "5", "6", "7",
             "8", "9", "A", "B", "C", "D", "E", "F"
     };
 
+    /**
+     * @deprecated 请使用 {@link com.ruoyi.iot.parser.DataTypeConverter#binaryToHex(String)} 代替
+     */
+    @Deprecated
     public static String binaryToHexByTable(String binaryStr) {
         int paddedLength = (binaryStr.length() + 3) / 4 * 4; // 计算补零后长度
         binaryStr = String.format("%" + paddedLength + "s", binaryStr)

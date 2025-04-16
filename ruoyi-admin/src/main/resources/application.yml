@@ -12,9 +12,28 @@ ruoyi:
   addressEnabled: false
   # 验证码类型 math 数字计算 char 字符验证
   captchaType: math
-# netty 配置
-netty:
+# 硬件交互 配置
+iot:
+  # netty 端口
   port: 9000
+  # 设备数据缓冲区
+  buffer:
+    # 批量存储数据量
+    batchSize: 500
+    # 缓冲队列长度
+    capacity: 10000
+    # 队列刷新时间（秒）
+    flushInterval: 5
+  # 设备数据采集器
+  collector:
+    # 核心线程数量
+    corePoolSize: 10
+    # 最大线程数量
+    maxPoolSize: 20
+    # 任务队列长度
+    queueCapacity: 3000
+    # 超时时间（秒）
+    timeout: 30
 # 开发环境配置
 server:
   # 服务器的HTTP端口，默认为8080

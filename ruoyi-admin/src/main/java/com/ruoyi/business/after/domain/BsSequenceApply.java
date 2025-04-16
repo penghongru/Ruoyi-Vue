@@ -1,4 +1,4 @@
-package com.ruoyi.business.approval.domain;
+package com.ruoyi.business.after.domain;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;

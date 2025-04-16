@@ -73,4 +73,6 @@ public interface IBsProductFitService {
      * @return 结果
      */
     int deleteBsProductFitById(Long id);
+
+    List<BsProductFit> selectBsProductFitListByDeviceId(Long deviceId);
 }

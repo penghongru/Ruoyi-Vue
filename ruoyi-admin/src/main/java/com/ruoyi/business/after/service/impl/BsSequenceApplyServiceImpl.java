@@ -1,14 +1,16 @@
-package com.ruoyi.business.approval.service.impl;
+package com.ruoyi.business.after.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
+import com.ruoyi.business.after.domain.BsSequenceApply;
+import com.ruoyi.business.after.mapper.BsSequenceApplyMapper;
+import com.ruoyi.business.after.service.IBsSequenceApplyService;
+import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.approval.mapper.BsSequenceApplyMapper;
-import com.ruoyi.business.approval.domain.BsSequenceApply;
-import com.ruoyi.business.approval.service.IBsSequenceApplyService;
+import com.ruoyi.common.utils.uuid.Seq;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 序列号申请Service业务层处理
@@ -51,6 +53,7 @@ public class BsSequenceApplyServiceImpl implements IBsSequenceApplyService {
      */
     @Override
     public int insertBsSequenceApply(BsSequenceApply bsSequenceApply) {
+        bsSequenceApply.setCode(Seq.getId());
         return bsSequenceApplyMapper.insertBsSequenceApply(bsSequenceApply);
     }
 
@@ -101,5 +104,16 @@ public class BsSequenceApplyServiceImpl implements IBsSequenceApplyService {
     @Override
     public int deleteBsSequenceApplyById(Long id) {
         return bsSequenceApplyMapper.deleteBsSequenceApplyById(id);
+    }
+
+    @Override
+    public String reply(Long id, String sequenceCode) {
+        BsSequenceApply sequenceApply = selectBsSequenceApplyById(id);
+        sequenceApply.setSequenceCode(sequenceCode);
+        sequenceApply.setReplyDate(DateUtils.getNowDate());
+        if (updateBsSequenceApply(sequenceApply) > 0) {
+            return "success";
+        }
+        return "fail";
     }
 }

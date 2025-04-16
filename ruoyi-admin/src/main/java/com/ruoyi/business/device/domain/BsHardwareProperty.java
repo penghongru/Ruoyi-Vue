@@ -9,7 +9,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 硬件属性对象 bs_hardware_property
  *
  * @author hongru
- * @date 2025-02-18
+ * @date 2025-04-15
  */
 public class BsHardwareProperty extends BaseEntity {
     private static final long serialVersionUID = 1L;
@@ -32,6 +32,10 @@ public class BsHardwareProperty extends BaseEntity {
     /** 属性单位 */
     @Excel(name = "属性单位")
     private String unit;
+
+    /** 参数设置地址 */
+    @Excel(name = "参数设置地址")
+    private String settleAddress;
 
     /** 指令序号 */
     @Excel(name = "指令序号")
@@ -99,6 +103,13 @@ public class BsHardwareProperty extends BaseEntity {
     public String getUnit() {
         return unit;
     }
+    public void setSettleAddress(String settleAddress) {
+        this.settleAddress = settleAddress;
+    }
+
+    public String getSettleAddress() {
+        return settleAddress;
+    }
     public void setInstructNum(String instructNum) {
         this.instructNum = instructNum;
     }
@@ -159,23 +170,24 @@ public class BsHardwareProperty extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("hardwareId", getHardwareId())
-            .append("code", getCode())
-            .append("name", getName())
-            .append("unit", getUnit())
-            .append("instructNum", getInstructNum())
-            .append("readLocation", getReadLocation())
-            .append("readLength", getReadLength())
-            .append("expandFactor", getExpandFactor())
-            .append("isLittleEnd", getIsLittleEnd())
-            .append("type", getType())
-            .append("serialNumber", getSerialNumber())
-            .append("delFlag", getDelFlag())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("hardwareId", getHardwareId())
+                .append("code", getCode())
+                .append("name", getName())
+                .append("unit", getUnit())
+                .append("settleAddress", getSettleAddress())
+                .append("instructNum", getInstructNum())
+                .append("readLocation", getReadLocation())
+                .append("readLength", getReadLength())
+                .append("expandFactor", getExpandFactor())
+                .append("isLittleEnd", getIsLittleEnd())
+                .append("type", getType())
+                .append("serialNumber", getSerialNumber())
+                .append("delFlag", getDelFlag())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

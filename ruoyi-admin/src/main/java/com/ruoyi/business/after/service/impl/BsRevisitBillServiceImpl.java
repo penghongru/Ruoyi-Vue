@@ -1,6 +1,8 @@
 package com.ruoyi.business.after.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.common.utils.uuid.Seq;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.after.mapper.BsRevisitBillMapper;
@@ -14,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 回访巡检保养Service业务层处理
  *
  * @author hongru
- * @date 2025-02-18
+ * @date 2025-04-15
  */
 @Service
 public class BsRevisitBillServiceImpl implements IBsRevisitBillService {
@@ -51,6 +53,7 @@ public class BsRevisitBillServiceImpl implements IBsRevisitBillService {
      */
     @Override
     public int insertBsRevisitBill(BsRevisitBill bsRevisitBill) {
+        bsRevisitBill.setCode(Seq.getId());
         return bsRevisitBillMapper.insertBsRevisitBill(bsRevisitBill);
     }
 
