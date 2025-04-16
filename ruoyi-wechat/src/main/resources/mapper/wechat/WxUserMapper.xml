@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.wechat.mapper.WxUserMapper">
+    
+    <resultMap type="com.ruoyi.wechat.domain.WxUser" id="WxUserResult">
+        <id     property="userId"        column="user_id"        />
+        <result property="openid"        column="openid"         />
+        <result property="unionid"       column="unionid"        />
+        <result property="nickname"      column="nickname"       />
+        <result property="sex"           column="sex"            />
+        <result property="headimgurl"    column="headimgurl"     />
+        <result property="country"       column="country"        />
+        <result property="province"      column="province"       />
+        <result property="city"          column="city"           />
+        <result property="language"      column="language"       />
+        <result property="subscribe"     column="subscribe"      />
+        <result property="subscribeTime" column="subscribe_time" />
+        <result property="source"        column="source"         />
+        <result property="bindStatus"    column="bind_status"    />
+        <result property="createBy"      column="create_by"      />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"      column="update_by"      />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"        column="remark"         />
+    </resultMap>
+    
+    <sql id="selectWxUserVo">
+        select user_id, openid, unionid, nickname, sex, headimgurl, country, province, city, language, 
+               subscribe, subscribe_time, source, bind_status, create_by, create_time, update_by, update_time, remark
+        from wx_user
+    </sql>
+    
+    <select id="selectWxUserByOpenid" parameterType="String" resultMap="WxUserResult">
+        <include refid="selectWxUserVo"/>
+        where openid = #{openid}
+    </select>
+    
+    <select id="selectWxUserByUnionid" parameterType="String" resultMap="WxUserResult">
+        <include refid="selectWxUserVo"/>
+        where unionid = #{unionid}
+    </select>
+    
+    <select id="selectWxUserByUserId" parameterType="Long" resultMap="WxUserResult">
+        <include refid="selectWxUserVo"/>
+        where user_id = #{userId}
+    </select>
+    
+    <insert id="insertWxUser" parameterType="com.ruoyi.wechat.domain.WxUser">
+        insert into wx_user (
+            user_id,
+            openid,
+            unionid,
+            nickname,
+            sex,
+            headimgurl,
+            country,
+            province,
+            city,
+            language,
+            subscribe,
+            subscribe_time,
+            source,
+            bind_status,
+            create_by,
+            create_time,
+            update_by,
+            update_time,
+            remark
+        ) values (
+            #{userId},
+            #{openid},
+            #{unionid},
+            #{nickname},
+            #{sex},
+            #{headimgurl},
+            #{country},
+            #{province},
+            #{city},
+            #{language},
+            #{subscribe},
+            #{subscribeTime},
+            #{source},
+            #{bindStatus},
+            #{createBy},
+            sysdate(),
+            #{updateBy},
+            sysdate(),
+            #{remark}
+        )
+    </insert>
+    
+    <update id="updateWxUser" parameterType="com.ruoyi.wechat.domain.WxUser">
+        update wx_user
+        <set>
+            <if test="unionid != null">unionid = #{unionid},</if>
+            <if test="nickname != null">nickname = #{nickname},</if>
+            <if test="sex != null">sex = #{sex},</if>
+            <if test="headimgurl != null">headimgurl = #{headimgurl},</if>
+            <if test="country != null">country = #{country},</if>
+            <if test="province != null">province = #{province},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="language != null">language = #{language},</if>
+            <if test="subscribe != null">subscribe = #{subscribe},</if>
+            <if test="subscribeTime != null">subscribe_time = #{subscribeTime},</if>
+            <if test="source != null">source = #{source},</if>
+            <if test="bindStatus != null">bind_status = #{bindStatus},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate(),
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        where openid = #{openid}
+    </update>
+    
+    <update id="bindWxUser">
+        update wx_user
+        set user_id = #{userId},
+            bind_status = 1,
+            update_time = sysdate()
+        where openid = #{openid}
+    </update>
+    
+</mapper> 
