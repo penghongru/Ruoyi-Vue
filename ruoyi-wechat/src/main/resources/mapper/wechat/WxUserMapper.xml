@@ -7,10 +7,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <resultMap type="com.ruoyi.wechat.domain.WxUser" id="WxUserResult">
         <id     property="userId"        column="user_id"        />
         <result property="openid"        column="openid"         />
-        <result property="unionid"       column="unionid"        />
+        <result property="unionId"       column="union_id"        />
         <result property="nickname"      column="nickname"       />
         <result property="sex"           column="sex"            />
-        <result property="headimgurl"    column="headimgurl"     />
+        <result property="headImgUrl"    column="head_img_url"     />
         <result property="country"       column="country"        />
         <result property="province"      column="province"       />
         <result property="city"          column="city"           />
@@ -27,7 +27,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
     
     <sql id="selectWxUserVo">
-        select user_id, openid, unionid, nickname, sex, headimgurl, country, province, city, language, 
+        select user_id, openid, union_id, nickname, sex, head_img_url, country, province, city, language,
                subscribe, subscribe_time, source, bind_status, create_by, create_time, update_by, update_time, remark
         from wx_user
     </sql>
@@ -51,10 +51,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         insert into wx_user (
             user_id,
             openid,
-            unionid,
+            union_id,
             nickname,
             sex,
-            headimgurl,
+            head_img_url,
             country,
             province,
             city,
@@ -71,10 +71,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         ) values (
             #{userId},
             #{openid},
-            #{unionid},
+            #{unionId},
             #{nickname},
             #{sex},
-            #{headimgurl},
+            #{headImgUrl},
             #{country},
             #{province},
             #{city},
@@ -94,10 +94,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updateWxUser" parameterType="com.ruoyi.wechat.domain.WxUser">
         update wx_user
         <set>
-            <if test="unionid != null">unionid = #{unionid},</if>
+            <if test="unionId != null">union_id = #{unionId},</if>
             <if test="nickname != null">nickname = #{nickname},</if>
             <if test="sex != null">sex = #{sex},</if>
-            <if test="headimgurl != null">headimgurl = #{headimgurl},</if>
+            <if test="head_img_url != null">head_img_url = #{headImgUrl},</if>
             <if test="country != null">country = #{country},</if>
             <if test="province != null">province = #{province},</if>
             <if test="city != null">city = #{city},</if>

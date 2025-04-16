@@ -1,14 +1,15 @@
 -- ----------------------------
 -- 微信用户表
 -- ----------------------------
+drop table if exists wx_user;
 create table wx_user
 (
   user_id         bigint(20)      not null                   comment '用户ID',
   openid          varchar(64)     not null                   comment '微信openid',
-  unionid         varchar(64)     default ''                 comment '微信unionid',
+  union_id         varchar(64)     default ''                 comment '微信unionid',
   nickname        varchar(50)     default ''                 comment '昵称',
   sex             tinyint(1)      default 0                  comment '性别（0：未知，1：男，2：女）',
-  headimgurl      varchar(256)    default ''                 comment '头像',
+  head_img_url      varchar(256)    default ''                 comment '头像',
   country         varchar(32)     default ''                 comment '国家',
   province        varchar(32)     default ''                 comment '省份',
   city            varchar(32)     default ''                 comment '城市',

@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.model.LoginUser;
-import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.wechat.domain.WxUser;
 import com.ruoyi.wechat.service.IWxUserService;
 import com.ruoyi.system.service.ISysUserService;
@@ -69,14 +68,13 @@ public class WxMpAuthController {
                 // 不存在则保存微信用户信息
                 wxUser = new WxUser();
                 wxUser.setOpenid(userInfo.getOpenid());
-                wxUser.setUnionid(userInfo.getUnionid());
+                wxUser.setUnionId(userInfo.getUnionId());
                 wxUser.setNickname(userInfo.getNickname());
                 wxUser.setSex(userInfo.getSex());
-                wxUser.setHeadimgurl(userInfo.getHeadimgUrl());
+                wxUser.setHeadImgUrl(userInfo.getHeadImgUrl());
                 wxUser.setCountry(userInfo.getCountry());
                 wxUser.setProvince(userInfo.getProvince());
                 wxUser.setCity(userInfo.getCity());
-                wxUser.setLanguage(userInfo.getLanguage());
                 wxUser.setSource(0); // 来源：公众号
                 wxUser.setSubscribe(1); // 已关注
                 wxUser.setSubscribeTime(System.currentTimeMillis() / 1000);
@@ -86,18 +84,17 @@ public class WxMpAuthController {
                 // 更新微信用户信息
                 wxUser.setNickname(userInfo.getNickname());
                 wxUser.setSex(userInfo.getSex());
-                wxUser.setHeadimgurl(userInfo.getHeadimgUrl());
+                wxUser.setHeadImgUrl(userInfo.getHeadImgUrl());
                 wxUser.setCountry(userInfo.getCountry());
                 wxUser.setProvince(userInfo.getProvince());
                 wxUser.setCity(userInfo.getCity());
-                wxUser.setLanguage(userInfo.getLanguage());
                 wxUserService.updateWxUser(wxUser);
             }
             
             Map<String, Object> data = new HashMap<>();
             data.put("openid", userInfo.getOpenid());
             data.put("nickname", userInfo.getNickname());
-            data.put("headimgurl", userInfo.getHeadimgUrl());
+            data.put("headimgurl", userInfo.getHeadImgUrl());
             data.put("bindStatus", wxUser.getBindStatus());
             
             if (wxUser.getBindStatus() == 1 && wxUser.getUserId() != null) {

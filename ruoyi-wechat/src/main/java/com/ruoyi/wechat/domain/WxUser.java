@@ -1,12 +1,10 @@
 package com.ruoyi.wechat.domain;
 
-import lombok.Data;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 微信用户信息
  */
-@Data
 public class WxUser extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
@@ -17,7 +15,7 @@ public class WxUser extends BaseEntity {
     private String openid;
     
     /** 微信unionid */
-    private String unionid;
+    private String unionId;
     
     /** 昵称 */
     private String nickname;
@@ -26,7 +24,7 @@ public class WxUser extends BaseEntity {
     private Integer sex;
     
     /** 头像 */
-    private String headimgurl;
+    private String headImgUrl;
     
     /** 国家 */
     private String country;
@@ -51,4 +49,116 @@ public class WxUser extends BaseEntity {
     
     /** 绑定状态（0：未绑定，1：已绑定） */
     private Integer bindStatus;
-} 
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+
+    public String getOpenid() {
+        return openid;
+    }
+
+    public void setOpenid(String openid) {
+        this.openid = openid;
+    }
+
+    public String getUnionId() {
+        return unionId;
+    }
+
+    public void setUnionId(String unionId) {
+        this.unionId = unionId;
+    }
+
+    public String getNickname() {
+        return nickname;
+    }
+
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
+    public Integer getSex() {
+        return sex;
+    }
+
+    public void setSex(Integer sex) {
+        this.sex = sex;
+    }
+
+    public String getHeadImgUrl() {
+        return headImgUrl;
+    }
+
+    public void setHeadImgUrl(String headImgUrl) {
+        this.headImgUrl = headImgUrl;
+    }
+
+    public String getCountry() {
+        return country;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
+    }
+
+    public String getProvince() {
+        return province;
+    }
+
+    public void setProvince(String province) {
+        this.province = province;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getLanguage() {
+        return language;
+    }
+
+    public void setLanguage(String language) {
+        this.language = language;
+    }
+
+    public Integer getSubscribe() {
+        return subscribe;
+    }
+
+    public void setSubscribe(Integer subscribe) {
+        this.subscribe = subscribe;
+    }
+
+    public Long getSubscribeTime() {
+        return subscribeTime;
+    }
+
+    public void setSubscribeTime(Long subscribeTime) {
+        this.subscribeTime = subscribeTime;
+    }
+
+    public Integer getSource() {
+        return source;
+    }
+
+    public void setSource(Integer source) {
+        this.source = source;
+    }
+
+    public Integer getBindStatus() {
+        return bindStatus;
+    }
+
+    public void setBindStatus(Integer bindStatus) {
+        this.bindStatus = bindStatus;
+    }
+}
