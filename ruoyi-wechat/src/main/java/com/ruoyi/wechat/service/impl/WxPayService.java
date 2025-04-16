@@ -27,54 +27,6 @@ public class WxPayService {
     public static RefundService backService = null;
     @Resource
     private WechatConfig wechatConfig;
-
-    public static String getFilePath(String classFilePath) {
-        String filePath = "";
-        try {
-            String templateFilePath = "tempfiles/classpathfile/";
-            File tempDir = new File(templateFilePath);
-            if (!tempDir.exists()) {
-                tempDir.mkdirs();
-            }
-            String[] filePathList = classFilePath.split("/");
-            String checkFilePath = "tempfiles/classpathfile";
-            for (String item : filePathList) {
-                checkFilePath += "/" + item;
-            }
-            File tempFile = new File(checkFilePath);
-            if (tempFile.exists()) {
-                filePath = checkFilePath;
-            } else {
-                //解析
-                ClassPathResource classPathResource = new ClassPathResource(classFilePath);
-                InputStream inputStream = classPathResource.getInputStream();
-                checkFilePath = "tempfiles/classpathfile";
-                for (int i = 0; i < filePathList.length; i++) {
-                    checkFilePath += "/" + filePathList[i];
-                    if (i == filePathList.length - 1) {
-                        //文件
-                        File file = new File(checkFilePath);
-                        if (!file.exists()) {
-                            FileUtils.copyInputStreamToFile(inputStream, file);
-                        }
-                    } else {
-                        //目录
-                        tempDir = new File(checkFilePath);
-                        if (!tempDir.exists()) {
-                            tempDir.mkdirs();
-                        }
-                    }
-                }
-                inputStream.close();
-                filePath = checkFilePath;
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return filePath;
-    }
-
     private void initPayConfig() {
         initConfig();
         // 构建service
@@ -92,11 +44,10 @@ public class WxPayService {
     }
 
     private void initConfig() {
-        String filePath = getFilePath("apiclient_key.pem");
         if (config == null) {
             config = new RSAAutoCertificateConfig.Builder()
                     .merchantId(wechatConfig.getPay().getMchId())
-                    .privateKeyFromPath(filePath)
+                    .privateKeyFromPath(wechatConfig.getPay().getKeyPath())
                     .merchantSerialNumber(wechatConfig.getPay().getMchKey())
                     .apiV3Key(wechatConfig.getPay().getApiV3Key())
                     .build();
