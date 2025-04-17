@@ -1,86 +1,86 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="海运公司编号" prop="shipCompanyId">
-                    <el-input
-                        v-model="queryParams.shipCompanyId"
-                        placeholder="请输入海运公司编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="海运公司名称" prop="shipCompanyName">
-                    <el-input
-                        v-model="queryParams.shipCompanyName"
-                        placeholder="请输入海运公司名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="港口编号" prop="portId">
-                    <el-input
-                        v-model="queryParams.portId"
-                        placeholder="请输入港口编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="港口名称" prop="portName">
-                    <el-input
-                        v-model="queryParams.portName"
-                        placeholder="请输入港口名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="港杂费" prop="chargeFee">
-                    <el-input
-                        v-model="queryParams.chargeFee"
-                        placeholder="请输入港杂费"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="打单费" prop="billFee">
-                    <el-input
-                        v-model="queryParams.billFee"
-                        placeholder="请输入打单费"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="附加费1" prop="extra1Fee">
-                    <el-input
-                        v-model="queryParams.extra1Fee"
-                        placeholder="请输入附加费1"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="附加费2" prop="extra2Fee">
-                    <el-input
-                        v-model="queryParams.extra2Fee"
-                        placeholder="请输入附加费2"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="附加费3" prop="extra3Fee">
-                    <el-input
-                        v-model="queryParams.extra3Fee"
-                        placeholder="请输入附加费3"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="附加费4" prop="extra4Fee">
-                    <el-input
-                        v-model="queryParams.extra4Fee"
-                        placeholder="请输入附加费4"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <!-- <el-form-item label="海运公司编号" prop="shipCompanyId">
+        <el-input
+            v-model="queryParams.shipCompanyId"
+            placeholder="请输入海运公司编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
+      <el-form-item label="海运公司名称" prop="shipCompanyName">
+        <el-input
+            v-model="queryParams.shipCompanyName"
+            placeholder="请输入海运公司名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="港口编号" prop="portId">
+        <el-input
+            v-model="queryParams.portId"
+            placeholder="请输入港口编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
+      <el-form-item label="港口名称" prop="portName">
+        <el-input
+            v-model="queryParams.portName"
+            placeholder="请输入港口名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="港杂费" prop="chargeFee">
+        <el-input
+            v-model="queryParams.chargeFee"
+            placeholder="请输入港杂费"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="打单费" prop="billFee">
+        <el-input
+            v-model="queryParams.billFee"
+            placeholder="请输入打单费"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="附加费1" prop="extra1Fee">
+        <el-input
+            v-model="queryParams.extra1Fee"
+            placeholder="请输入附加费1"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="附加费2" prop="extra2Fee">
+        <el-input
+            v-model="queryParams.extra2Fee"
+            placeholder="请输入附加费2"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="附加费3" prop="extra3Fee">
+        <el-input
+            v-model="queryParams.extra3Fee"
+            placeholder="请输入附加费3"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="附加费4" prop="extra4Fee">
+        <el-input
+            v-model="queryParams.extra4Fee"
+            placeholder="请输入附加费4"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -183,76 +183,76 @@
     />
 
     <!-- 添加或修改海运公司启运港固定费用对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-drawer :title="title" :visible.sync="open" size="860px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="110px" class="p-r-lg">
         <el-row :gutter="20">
-                          <el-col :span="6">
-                            <el-form-item label="海运公司编号" prop="shipCompanyId">
-                              <el-input v-model="form.shipCompanyId" placeholder="请输入海运公司编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="海运公司名称" prop="shipCompanyName">
-                              <el-input v-model="form.shipCompanyName" placeholder="请输入海运公司名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="港口编号" prop="portId">
-                              <el-input v-model="form.portId" placeholder="请输入港口编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="港口名称" prop="portName">
-                              <el-input v-model="form.portName" placeholder="请输入港口名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="港杂费" prop="chargeFee">
-                              <el-input v-model="form.chargeFee" placeholder="请输入港杂费" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="打单费" prop="billFee">
-                              <el-input v-model="form.billFee" placeholder="请输入打单费" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="附加费1" prop="extra1Fee">
-                              <el-input v-model="form.extra1Fee" placeholder="请输入附加费1" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="附加费2" prop="extra2Fee">
-                              <el-input v-model="form.extra2Fee" placeholder="请输入附加费2" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="附加费3" prop="extra3Fee">
-                              <el-input v-model="form.extra3Fee" placeholder="请输入附加费3" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="附加费4" prop="extra4Fee">
-                              <el-input v-model="form.extra4Fee" placeholder="请输入附加费4" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="备注" prop="remark">
-                              <el-input v-model="form.remark" placeholder="请输入备注" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="删除标志" prop="delFlag">
-                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="12">
+            <el-form-item label="海运公司编号" prop="shipCompanyId">
+              <el-input v-model="form.shipCompanyId" placeholder="请输入海运公司编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="海运公司名称" prop="shipCompanyName">
+              <el-input v-model="form.shipCompanyName" placeholder="请输入海运公司名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="港口编号" prop="portId">
+              <el-input v-model="form.portId" placeholder="请输入港口编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="港口名称" prop="portName">
+              <el-input v-model="form.portName" placeholder="请输入港口名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="港杂费" prop="chargeFee">
+              <el-input v-model="form.chargeFee" placeholder="请输入港杂费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="打单费" prop="billFee">
+              <el-input v-model="form.billFee" placeholder="请输入打单费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="附加费1" prop="extra1Fee">
+              <el-input v-model="form.extra1Fee" placeholder="请输入附加费1" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="附加费2" prop="extra2Fee">
+              <el-input v-model="form.extra2Fee" placeholder="请输入附加费2" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="附加费3" prop="extra3Fee">
+              <el-input v-model="form.extra3Fee" placeholder="请输入附加费3" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="附加费4" prop="extra4Fee">
+              <el-input v-model="form.extra4Fee" placeholder="请输入附加费4" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入备注" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
+            <el-form-item label="删除标志" prop="delFlag">
+              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+            </el-form-item>
+          </el-col> -->
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="drawer-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 
@@ -297,16 +297,16 @@
         queryParams: {
           pageNum: 1,
           pageSize: 10,
-                        shipCompanyId: null,
-                        shipCompanyName: null,
-                        portId: null,
-                        portName: null,
-                        chargeFee: null,
-                        billFee: null,
-                        extra1Fee: null,
-                        extra2Fee: null,
-                        extra3Fee: null,
-                        extra4Fee: null,
+          shipCompanyId: null,
+          shipCompanyName: null,
+          portId: null,
+          portName: null,
+          chargeFee: null,
+          billFee: null,
+          extra1Fee: null,
+          extra2Fee: null,
+          extra3Fee: null,
+          extra4Fee: null,
         },
         // 表单参数
         form: {},

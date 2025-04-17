@@ -1,62 +1,62 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="海运单编号" prop="seaTransportOrderId">
-                    <el-input
-                        v-model="queryParams.seaTransportOrderId"
-                        placeholder="请输入海运单编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="海运单号" prop="seaTransportOrderCode">
-                    <el-input
-                        v-model="queryParams.seaTransportOrderCode"
-                        placeholder="请输入海运单号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="目的港" prop="targetPort">
-                    <el-input
-                        v-model="queryParams.targetPort"
-                        placeholder="请输入目的港"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="费用" prop="fee">
-                    <el-input
-                        v-model="queryParams.fee"
-                        placeholder="请输入费用"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="计算单位编号" prop="dealCompanyId">
-                    <el-input
-                        v-model="queryParams.dealCompanyId"
-                        placeholder="请输入计算单位编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="计算单位名称" prop="dealCompanyName">
-                    <el-input
-                        v-model="queryParams.dealCompanyName"
-                        placeholder="请输入计算单位名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="费用名称" prop="feeName">
-                    <el-input
-                        v-model="queryParams.feeName"
-                        placeholder="请输入费用名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="海运单编号" prop="seaTransportOrderId">
+        <el-input
+            v-model="queryParams.seaTransportOrderId"
+            placeholder="请输入海运单编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="海运单号" prop="seaTransportOrderCode">
+        <el-input
+            v-model="queryParams.seaTransportOrderCode"
+            placeholder="请输入海运单号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="目的港" prop="targetPort">
+        <el-input
+            v-model="queryParams.targetPort"
+            placeholder="请输入目的港"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="费用" prop="fee">
+        <el-input
+            v-model="queryParams.fee"
+            placeholder="请输入费用"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="计算单位编号" prop="dealCompanyId">
+        <el-input
+            v-model="queryParams.dealCompanyId"
+            placeholder="请输入计算单位编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="计算单位名称" prop="dealCompanyName">
+        <el-input
+            v-model="queryParams.dealCompanyName"
+            placeholder="请输入计算单位名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="费用名称" prop="feeName">
+        <el-input
+            v-model="queryParams.feeName"
+            placeholder="请输入费用名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -111,16 +111,16 @@
 
     <el-table v-loading="loading" :data="sea_transport_feeList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="海运单编号" align="center" prop="seaTransportOrderId" />
-              <el-table-column label="海运单号" align="center" prop="seaTransportOrderCode" />
-              <el-table-column label="目的港" align="center" prop="targetPort" />
-              <el-table-column label="费用" align="center" prop="fee" />
-              <el-table-column label="计算单位编号" align="center" prop="dealCompanyId" />
-              <el-table-column label="计算单位名称" align="center" prop="dealCompanyName" />
-              <el-table-column label="费用名称" align="center" prop="feeName" />
-              <el-table-column label="费用类型,每单位/每箱" align="center" prop="feeType" />
-              <el-table-column label="备注" align="center" prop="remark" />
+      <!-- <el-table-column label="编号" align="center" prop="id" /> -->
+      <el-table-column label="海运单编号" align="center" prop="seaTransportOrderId" />
+      <el-table-column label="海运单号" align="center" prop="seaTransportOrderCode" />
+      <el-table-column label="目的港" align="center" prop="targetPort" />
+      <!-- <el-table-column label="费用" align="center" prop="fee" />
+      <el-table-column label="计算单位编号" align="center" prop="dealCompanyId" />
+      <el-table-column label="计算单位名称" align="center" prop="dealCompanyName" />
+      <el-table-column label="费用名称" align="center" prop="feeName" />
+      <el-table-column label="费用类型,每单位/每箱" align="center" prop="feeType" /> -->
+      <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -157,61 +157,61 @@
     />
 
     <!-- 添加或修改海运单费用对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-drawer :title="title" :visible.sync="open" size="860px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px" class="p-r-lg">
         <el-row :gutter="20">
-                          <el-col :span="6">
-                            <el-form-item label="海运单编号" prop="seaTransportOrderId">
-                              <el-input v-model="form.seaTransportOrderId" placeholder="请输入海运单编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="海运单号" prop="seaTransportOrderCode">
-                              <el-input v-model="form.seaTransportOrderCode" placeholder="请输入海运单号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="目的港" prop="targetPort">
-                              <el-input v-model="form.targetPort" placeholder="请输入目的港" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="费用" prop="fee">
-                              <el-input v-model="form.fee" placeholder="请输入费用" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="计算单位编号" prop="dealCompanyId">
-                              <el-input v-model="form.dealCompanyId" placeholder="请输入计算单位编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="计算单位名称" prop="dealCompanyName">
-                              <el-input v-model="form.dealCompanyName" placeholder="请输入计算单位名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="费用名称" prop="feeName">
-                              <el-input v-model="form.feeName" placeholder="请输入费用名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="备注" prop="remark">
-                              <el-input v-model="form.remark" placeholder="请输入备注" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="删除标志" prop="delFlag">
-                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="12">
+            <el-form-item label="海运单编号" prop="seaTransportOrderId">
+              <el-input v-model="form.seaTransportOrderId" placeholder="请输入海运单编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="海运单号" prop="seaTransportOrderCode">
+              <el-input v-model="form.seaTransportOrderCode" placeholder="请输入海运单号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="目的港" prop="targetPort">
+              <el-input v-model="form.targetPort" placeholder="请输入目的港" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="费用" prop="fee">
+              <el-input v-model="form.fee" placeholder="请输入费用" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="计算单位编号" prop="dealCompanyId">
+              <el-input v-model="form.dealCompanyId" placeholder="请输入计算单位编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="计算单位名称" prop="dealCompanyName">
+              <el-input v-model="form.dealCompanyName" placeholder="请输入计算单位名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="费用名称" prop="feeName">
+              <el-input v-model="form.feeName" placeholder="请输入费用名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入备注" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
+            <el-form-item label="删除标志" prop="delFlag">
+              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+            </el-form-item>
+          </el-col> -->
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="drawer-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 

@@ -1,73 +1,73 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="水分检测结果" prop="moistureResult">
-                    <el-input
-                        v-model="queryParams.moistureResult"
-                        placeholder="请输入水分检测结果"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="呕吐毒素检测结果" prop="vomitResult">
-                    <el-input
-                        v-model="queryParams.vomitResult"
-                        placeholder="请输入呕吐毒素检测结果"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="霉变检测结果" prop="mildewResult">
-                    <el-input
-                        v-model="queryParams.mildewResult"
-                        placeholder="请输入霉变检测结果"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="赤霉素毒素检测结果" prop="gibberellinsResult">
-                    <el-input
-                        v-model="queryParams.gibberellinsResult"
-                        placeholder="请输入赤霉素毒素检测结果"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="质量检测人" prop="checkPerson">
-                    <el-input
-                        v-model="queryParams.checkPerson"
-                        placeholder="请输入质量检测人"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="质量检测单位编号" prop="checkCompanyId">
-                    <el-input
-                        v-model="queryParams.checkCompanyId"
-                        placeholder="请输入质量检测单位编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="质量检测单位名称" prop="checkCompanyName">
-                    <el-input
-                        v-model="queryParams.checkCompanyName"
-                        placeholder="请输入质量检测单位名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="质量检测日期">
-                    <el-date-picker
-                        v-model="dateRangeCheckDate"
-                        style="width: 240px"
-                        value-format="yyyy-MM-dd"
-                        type="daterange"
-                        range-separator="-"
-                        start-placeholder="开始日期"
-                        end-placeholder="结束日期"
-                    ></el-date-picker>
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="水分检测结果" prop="moistureResult">
+        <el-input
+            v-model="queryParams.moistureResult"
+            placeholder="请输入水分检测结果"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="呕吐毒素检测结果" prop="vomitResult">
+        <el-input
+            v-model="queryParams.vomitResult"
+            placeholder="请输入呕吐毒素检测结果"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="霉变检测结果" prop="mildewResult">
+        <el-input
+            v-model="queryParams.mildewResult"
+            placeholder="请输入霉变检测结果"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="赤霉素毒素检测结果" prop="gibberellinsResult">
+        <el-input
+            v-model="queryParams.gibberellinsResult"
+            placeholder="请输入赤霉素毒素检测结果"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="质量检测人" prop="checkPerson">
+        <el-input
+            v-model="queryParams.checkPerson"
+            placeholder="请输入质量检测人"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="质量检测单位编号" prop="checkCompanyId">
+        <el-input
+            v-model="queryParams.checkCompanyId"
+            placeholder="请输入质量检测单位编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="质量检测单位名称" prop="checkCompanyName">
+        <el-input
+            v-model="queryParams.checkCompanyName"
+            placeholder="请输入质量检测单位名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="质量检测日期">
+        <el-date-picker
+            v-model="dateRangeCheckDate"
+            style="width: 240px"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -122,39 +122,43 @@
 
     <el-table v-loading="loading" :data="container_qualityList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="集装箱号,逗号分隔" align="center" prop="containerCodes" />
-              <el-table-column label="水分检测结果" align="center" prop="moistureResult" />
-              <el-table-column label="呕吐毒素检测结果" align="center" prop="vomitResult" />
-              <el-table-column label="霉变检测结果" align="center" prop="mildewResult" />
-              <el-table-column label="赤霉素毒素检测结果" align="center" prop="gibberellinsResult" />
-              <el-table-column label="其他质量检测结果信息" align="center" prop="extResultInfo" />
-              <el-table-column label="质量检测人" align="center" prop="checkPerson" />
-              <el-table-column label="质量检测类型" align="center" prop="checkType" />
-              <el-table-column label="质量检测单位编号" align="center" prop="checkCompanyId" />
-              <el-table-column label="质量检测单位名称" align="center" prop="checkCompanyName" />
-              <el-table-column label="质量检测日期" align="center" prop="checkDate" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.checkDate, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <!-- <el-table-column label="编号" align="center" prop="id" /> -->
+      <el-table-column label="集装箱号" align="center" prop="containerCodes" />
+      <el-table-column label="水分检测结果" align="center" prop="moistureResult" />
+      <el-table-column label="呕吐毒素检测结果" align="center" prop="vomitResult" />
+      <el-table-column label="霉变检测结果" align="center" prop="mildewResult" />
+      <el-table-column label="赤霉素毒素检测结果" align="center" prop="gibberellinsResult" />
+      <!-- <el-table-column label="其他质量检测结果信息" align="center" prop="extResultInfo" />
+      <el-table-column label="质量检测人" align="center" prop="checkPerson" />
+      <el-table-column label="质量检测类型" align="center" prop="checkType" />
+      <el-table-column label="质量检测单位编号" align="center" prop="checkCompanyId" />
+      <el-table-column label="质量检测单位名称" align="center" prop="checkCompanyName" />
+      <el-table-column label="质量检测日期" align="center" prop="checkDate" width="180">
         <template slot-scope="scope">
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleUpdate(scope.row)"
-              v-hasPermi="['transport:container_quality:edit']"
-          >修改</el-button>
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
-              v-hasPermi="['transport:container_quality:remove']"
-          >删除</el-button>
+          <span>{{ parseTime(scope.row.checkDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column> -->
+      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110">
+        <template slot-scope="scope">
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['transport:container_quality:edit']"
+            >修改</el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['transport:container_quality:remove']"
+            >删除</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -175,89 +179,93 @@
     />
 
     <!-- 添加或修改集装箱质检对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-drawer :title="title" :visible.sync="open" size="860px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="165px" class="p-r-lg">
         <el-row :gutter="20">
-                          <el-col :span="24">
-                            <el-form-item label="集装箱号,逗号分隔" prop="containerCodes">
-                              <el-input v-model="form.containerCodes" type="textarea" placeholder="请输入内容" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="水分检测结果" prop="moistureResult">
-                              <el-input v-model="form.moistureResult" placeholder="请输入水分检测结果" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="呕吐毒素检测结果" prop="vomitResult">
-                              <el-input v-model="form.vomitResult" placeholder="请输入呕吐毒素检测结果" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="霉变检测结果" prop="mildewResult">
-                              <el-input v-model="form.mildewResult" placeholder="请输入霉变检测结果" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="赤霉素毒素检测结果" prop="gibberellinsResult">
-                              <el-input v-model="form.gibberellinsResult" placeholder="请输入赤霉素毒素检测结果" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="24">
-                            <el-form-item label="其他质量检测结果信息" prop="extResultInfo">
-                              <el-input v-model="form.extResultInfo" type="textarea" placeholder="请输入内容" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="质量检测人" prop="checkPerson">
-                              <el-input v-model="form.checkPerson" placeholder="请输入质量检测人" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="质量检测单位编号" prop="checkCompanyId">
-                              <el-input v-model="form.checkCompanyId" placeholder="请输入质量检测单位编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="质量检测单位名称" prop="checkCompanyName">
-                              <el-input v-model="form.checkCompanyName" placeholder="请输入质量检测单位名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="质量检测日期" prop="checkDate">
-                              <el-date-picker clearable
-                                              v-model="form.checkDate"
-                                              type="date"
-                                              value-format="yyyy-MM-dd"
-                                              placeholder="请选择质量检测日期">
-                              </el-date-picker>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="备注" prop="remark">
-                              <el-input v-model="form.remark" placeholder="请输入备注" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="删除标志" prop="delFlag">
-                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="24">
+            <el-form-item label="集装箱号" prop="containerCodes">
+              <el-input v-model="form.containerCodes" type="textarea" placeholder="请输入内容" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="水分检测结果" prop="moistureResult">
+              <el-input v-model="form.moistureResult" placeholder="请输入水分检测结果" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="呕吐毒素检测结果" prop="vomitResult">
+              <el-input v-model="form.vomitResult" placeholder="请输入呕吐毒素检测结果" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="霉变检测结果" prop="mildewResult">
+              <el-input v-model="form.mildewResult" placeholder="请输入霉变检测结果" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="赤霉素毒素检测结果" prop="gibberellinsResult">
+              <el-input v-model="form.gibberellinsResult" placeholder="请输入赤霉素毒素检测结果" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="其他质量检测结果信息" prop="extResultInfo">
+              <el-input v-model="form.extResultInfo" type="textarea" placeholder="请输入内容" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="质量检测人" prop="checkPerson">
+              <ChoiceUser v-model="form.checkPerson" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="质量检测单位编号" prop="checkCompanyId">
+              <el-input v-model="form.checkCompanyId" placeholder="请输入质量检测单位编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="质量检测单位名称" prop="checkCompanyName">
+              <el-input v-model="form.checkCompanyName" placeholder="请输入质量检测单位名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="质量检测日期" prop="checkDate">
+              <el-date-picker clearable
+                              v-model="form.checkDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择质量检测日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入备注" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
+            <el-form-item label="删除标志" prop="delFlag">
+              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+            </el-form-item>
+          </el-col> -->
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="drawer-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 
 <script>
   import { listContainer_quality, getContainer_quality, delContainer_quality, addContainer_quality, updateContainer_quality } from "@/api/transport/container_quality";
+  import { ChoiceUser } from '@/components/UserManage'
 
   export default {
     name: "Container_quality",
+    components: {
+      ChoiceUser
+    },
     props: {
       // 数量限制
       singleSelect: {
@@ -341,24 +349,24 @@
       // 表单重置
       reset() {
         this.form = {
-                        id: null,
-                        containerCodes: null,
-                        moistureResult: null,
-                        vomitResult: null,
-                        mildewResult: null,
-                        gibberellinsResult: null,
-                        extResultInfo: null,
-                        checkPerson: null,
-                        checkType: null,
-                        checkCompanyId: null,
-                        checkCompanyName: null,
-                        checkDate: null,
-                        remark: null,
-                        delFlag: null,
-                        createBy: null,
-                        createTime: null,
-                        updateBy: null,
-                        updateTime: null
+          id: null,
+          containerCodes: null,
+          moistureResult: null,
+          vomitResult: null,
+          mildewResult: null,
+          gibberellinsResult: null,
+          extResultInfo: null,
+          checkPerson: null,
+          checkType: null,
+          checkCompanyId: null,
+          checkCompanyName: null,
+          checkDate: null,
+          remark: null,
+          delFlag: null,
+          createBy: null,
+          createTime: null,
+          updateBy: null,
+          updateTime: null
         };
         this.resetForm("form");
       },

@@ -1,49 +1,49 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="称重日期">
-                    <el-date-picker
-                        v-model="dateRangePoundDate"
-                        style="width: 240px"
-                        value-format="yyyy-MM-dd"
-                        type="daterange"
-                        range-separator="-"
-                        start-placeholder="开始日期"
-                        end-placeholder="结束日期"
-                    ></el-date-picker>
-                  </el-form-item>
-                  <el-form-item label="称重重量" prop="poundWeight">
-                    <el-input
-                        v-model="queryParams.poundWeight"
-                        placeholder="请输入称重重量"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="称重人" prop="poundPerson">
-                    <el-input
-                        v-model="queryParams.poundPerson"
-                        placeholder="请输入称重人"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="称重单位编号" prop="poundCompanyId">
-                    <el-input
-                        v-model="queryParams.poundCompanyId"
-                        placeholder="请输入称重单位编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="称重单位名称" prop="poundCompanyName">
-                    <el-input
-                        v-model="queryParams.poundCompanyName"
-                        placeholder="请输入称重单位名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <!-- <el-form-item label="称重日期">
+        <el-date-picker
+            v-model="dateRangePoundDate"
+            style="width: 240px"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
+      <el-form-item label="称重重量" prop="poundWeight">
+        <el-input
+            v-model="queryParams.poundWeight"
+            placeholder="请输入称重重量"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="称重人" prop="poundPerson">
+        <el-input
+            v-model="queryParams.poundPerson"
+            placeholder="请输入称重人"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
+      <el-form-item label="称重单位编号" prop="poundCompanyId">
+        <el-input
+            v-model="queryParams.poundCompanyId"
+            placeholder="请输入称重单位编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="称重单位名称" prop="poundCompanyName">
+        <el-input
+            v-model="queryParams.poundCompanyName"
+            placeholder="请输入称重单位名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -98,35 +98,39 @@
 
     <el-table v-loading="loading" :data="container_poundList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="集装箱号,逗号分隔" align="center" prop="containerCodes" />
-              <el-table-column label="称重日期" align="center" prop="poundDate" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.poundDate, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="称重类型" align="center" prop="poundType" />
-              <el-table-column label="称重重量" align="center" prop="poundWeight" />
-              <el-table-column label="称重人" align="center" prop="poundPerson" />
-              <el-table-column label="称重单位编号" align="center" prop="poundCompanyId" />
-              <el-table-column label="称重单位名称" align="center" prop="poundCompanyName" />
-              <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <!-- <el-table-column label="编号" align="center" prop="id" /> -->
+      <el-table-column label="集装箱号,逗号分隔" align="center" prop="containerCodes" />
+      <el-table-column label="称重日期" align="center" prop="poundDate" width="180">
         <template slot-scope="scope">
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleUpdate(scope.row)"
-              v-hasPermi="['transport:container_pound:edit']"
-          >修改</el-button>
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
-              v-hasPermi="['transport:container_pound:remove']"
-          >删除</el-button>
+          <span>{{ parseTime(scope.row.poundDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <!-- <el-table-column label="称重类型" align="center" prop="poundType" />
+      <el-table-column label="称重重量" align="center" prop="poundWeight" />
+      <el-table-column label="称重人" align="center" prop="poundPerson" />
+      <el-table-column label="称重单位编号" align="center" prop="poundCompanyId" />
+      <el-table-column label="称重单位名称" align="center" prop="poundCompanyName" /> -->
+      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110">
+        <template slot-scope="scope">
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['transport:container_pound:edit']"
+            >修改</el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['transport:container_pound:remove']"
+            >删除</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -147,69 +151,73 @@
     />
 
     <!-- 添加或修改集装箱称重对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-drawer :title="title" :visible.sync="open" size="860px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="110px" class="p-r-lg">
         <el-row :gutter="20">
-                          <el-col :span="24">
-                            <el-form-item label="集装箱号,逗号分隔" prop="containerCodes">
-                              <el-input v-model="form.containerCodes" type="textarea" placeholder="请输入内容" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="称重日期" prop="poundDate">
-                              <el-date-picker clearable
-                                              v-model="form.poundDate"
-                                              type="date"
-                                              value-format="yyyy-MM-dd"
-                                              placeholder="请选择称重日期">
-                              </el-date-picker>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="称重重量" prop="poundWeight">
-                              <el-input v-model="form.poundWeight" placeholder="请输入称重重量" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="称重人" prop="poundPerson">
-                              <el-input v-model="form.poundPerson" placeholder="请输入称重人" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="称重单位编号" prop="poundCompanyId">
-                              <el-input v-model="form.poundCompanyId" placeholder="请输入称重单位编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="称重单位名称" prop="poundCompanyName">
-                              <el-input v-model="form.poundCompanyName" placeholder="请输入称重单位名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="备注" prop="remark">
-                              <el-input v-model="form.remark" placeholder="请输入备注" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="删除标志" prop="delFlag">
-                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-                            </el-form-item>
-                          </el-col>
+            <el-col :span="24">
+              <el-form-item label="集装箱号" prop="containerCodes">
+                <el-input v-model="form.containerCodes" type="textarea" placeholder="请输入内容" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="称重日期" prop="poundDate">
+                <el-date-picker clearable
+                                v-model="form.poundDate"
+                                type="date"
+                                value-format="yyyy-MM-dd"
+                                placeholder="请选择称重日期">
+                </el-date-picker>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="称重重量" prop="poundWeight">
+                <el-input v-model="form.poundWeight" placeholder="请输入称重重量" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="称重人" prop="poundPerson">
+                <ChoiceUser v-model="form.poundPerson" placeholder="请输入称重人" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="称重单位编号" prop="poundCompanyId">
+                <el-input v-model="form.poundCompanyId" placeholder="请输入称重单位编号" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="称重单位名称" prop="poundCompanyName">
+                <el-input v-model="form.poundCompanyName" placeholder="请输入称重单位名称" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="备注" prop="remark">
+                <el-input v-model="form.remark" placeholder="请输入备注" />
+              </el-form-item>
+            </el-col>
+            <!-- <el-col :span="12">
+              <el-form-item label="删除标志" prop="delFlag">
+                <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+              </el-form-item>
+            </el-col> -->
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div slot="footer" class="drawer-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 
 <script>
   import { listContainer_pound, getContainer_pound, delContainer_pound, addContainer_pound, updateContainer_pound } from "@/api/transport/container_pound";
+  import { ChoiceUser } from '@/components/UserManage'
 
   export default {
     name: "Container_pound",
+    components: {
+      ChoiceUser
+    },
     props: {
       // 数量限制
       singleSelect: {

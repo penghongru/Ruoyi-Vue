@@ -1,81 +1,81 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="海运单号" prop="code">
-                    <el-input
-                        v-model="queryParams.code"
-                        placeholder="请输入海运单号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="船公司编号" prop="shipCompanyId">
-                    <el-input
-                        v-model="queryParams.shipCompanyId"
-                        placeholder="请输入船公司编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="船公司名称" prop="shipCompanyName">
-                    <el-input
-                        v-model="queryParams.shipCompanyName"
-                        placeholder="请输入船公司名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="起始港" prop="startPort">
-                    <el-input
-                        v-model="queryParams.startPort"
-                        placeholder="请输入起始港"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="订舱日期">
-                    <el-date-picker
-                        v-model="dateRangeOrderCabinDate"
-                        style="width: 240px"
-                        value-format="yyyy-MM-dd"
-                        type="daterange"
-                        range-separator="-"
-                        start-placeholder="开始日期"
-                        end-placeholder="结束日期"
-                    ></el-date-picker>
-                  </el-form-item>
-                  <el-form-item label="订舱数量" prop="orderCabinCount">
-                    <el-input
-                        v-model="queryParams.orderCabinCount"
-                        placeholder="请输入订舱数量"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="实际装舱数量" prop="loadCabinCount">
-                    <el-input
-                        v-model="queryParams.loadCabinCount"
-                        placeholder="请输入实际装舱数量"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="是否价格保护" prop="isPriceProtect">
-                    <el-input
-                        v-model="queryParams.isPriceProtect"
-                        placeholder="请输入是否价格保护"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="驳点基础价格" prop="moorPrice">
-                    <el-input
-                        v-model="queryParams.moorPrice"
-                        placeholder="请输入驳点基础价格"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="海运单号" prop="code">
+        <el-input
+            v-model="queryParams.code"
+            placeholder="请输入海运单号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="船公司编号" prop="shipCompanyId">
+        <el-input
+            v-model="queryParams.shipCompanyId"
+            placeholder="请输入船公司编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
+      <el-form-item label="船公司名称" prop="shipCompanyName">
+        <el-input
+            v-model="queryParams.shipCompanyName"
+            placeholder="请输入船公司名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="起始港" prop="startPort">
+        <el-input
+            v-model="queryParams.startPort"
+            placeholder="请输入起始港"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="订舱日期">
+        <el-date-picker
+            v-model="dateRangeOrderCabinDate"
+            style="width: 240px"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
+      <!-- <el-form-item label="订舱数量" prop="orderCabinCount">
+        <el-input
+            v-model="queryParams.orderCabinCount"
+            placeholder="请输入订舱数量"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="实际装舱数量" prop="loadCabinCount">
+        <el-input
+            v-model="queryParams.loadCabinCount"
+            placeholder="请输入实际装舱数量"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="是否价格保护" prop="isPriceProtect">
+        <el-input
+            v-model="queryParams.isPriceProtect"
+            placeholder="请输入是否价格保护"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="驳点基础价格" prop="moorPrice">
+        <el-input
+            v-model="queryParams.moorPrice"
+            placeholder="请输入驳点基础价格"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -130,37 +130,41 @@
 
     <el-table v-loading="loading" :data="sea_transport_orderList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="海运单号" align="center" prop="code" />
-              <el-table-column label="船公司编号" align="center" prop="shipCompanyId" />
-              <el-table-column label="船公司名称" align="center" prop="shipCompanyName" />
-              <el-table-column label="起始港" align="center" prop="startPort" />
-              <el-table-column label="订舱日期" align="center" prop="orderCabinDate" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.orderCabinDate, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="订舱数量" align="center" prop="orderCabinCount" />
-              <el-table-column label="实际装舱数量" align="center" prop="loadCabinCount" />
-              <el-table-column label="是否价格保护" align="center" prop="isPriceProtect" />
-              <el-table-column label="驳点基础价格" align="center" prop="moorPrice" />
-              <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <!-- <el-table-column label="编号" align="center" prop="id" /> -->
+      <el-table-column label="海运单号" align="center" prop="code" />
+      <el-table-column label="船公司编号" align="center" prop="shipCompanyId" />
+      <el-table-column label="船公司名称" align="center" prop="shipCompanyName" />
+      <el-table-column label="起始港" align="center" prop="startPort" />
+      <!-- <el-table-column label="订舱日期" align="center" prop="orderCabinDate" width="180">
         <template slot-scope="scope">
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleUpdate(scope.row)"
-              v-hasPermi="['transport:sea_transport_order:edit']"
-          >修改</el-button>
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
-              v-hasPermi="['transport:sea_transport_order:remove']"
-          >删除</el-button>
+          <span>{{ parseTime(scope.row.orderCabinDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="订舱数量" align="center" prop="orderCabinCount" />
+      <el-table-column label="实际装舱数量" align="center" prop="loadCabinCount" />
+      <el-table-column label="是否价格保护" align="center" prop="isPriceProtect" />
+      <el-table-column label="驳点基础价格" align="center" prop="moorPrice" /> -->
+      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110">
+        <template slot-scope="scope">
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['transport:sea_transport_order:edit']"
+            >修改</el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['transport:sea_transport_order:remove']"
+            >删除</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -181,76 +185,82 @@
     />
 
     <!-- 添加或修改海运单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-drawer :title="title" :visible.sync="open" size="860px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px" class="p-r-lg">
         <el-row :gutter="20">
-                          <el-col :span="6">
-                            <el-form-item label="海运单号" prop="code">
-                              <el-input v-model="form.code" placeholder="请输入海运单号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="船公司编号" prop="shipCompanyId">
-                              <el-input v-model="form.shipCompanyId" placeholder="请输入船公司编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="船公司名称" prop="shipCompanyName">
-                              <el-input v-model="form.shipCompanyName" placeholder="请输入船公司名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="起始港" prop="startPort">
-                              <el-input v-model="form.startPort" placeholder="请输入起始港" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="订舱日期" prop="orderCabinDate">
-                              <el-date-picker clearable
-                                              v-model="form.orderCabinDate"
-                                              type="date"
-                                              value-format="yyyy-MM-dd"
-                                              placeholder="请选择订舱日期">
-                              </el-date-picker>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="订舱数量" prop="orderCabinCount">
-                              <el-input v-model="form.orderCabinCount" placeholder="请输入订舱数量" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="实际装舱数量" prop="loadCabinCount">
-                              <el-input v-model="form.loadCabinCount" placeholder="请输入实际装舱数量" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="是否价格保护" prop="isPriceProtect">
-                              <el-input v-model="form.isPriceProtect" placeholder="请输入是否价格保护" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="驳点基础价格" prop="moorPrice">
-                              <el-input v-model="form.moorPrice" placeholder="请输入驳点基础价格" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="备注" prop="remark">
-                              <el-input v-model="form.remark" placeholder="请输入备注" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="删除标志" prop="delFlag">
-                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="12">
+            <el-form-item label="海运单号" prop="code">
+              <el-input v-model="form.code" placeholder="请输入海运单号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="船公司编号" prop="shipCompanyId">
+              <el-input v-model="form.shipCompanyId" placeholder="请输入船公司编号" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
+            <el-form-item label="船公司名称" prop="shipCompanyName">
+              <el-input v-model="form.shipCompanyName" placeholder="请输入船公司名称" />
+            </el-form-item>
+          </el-col> -->
+          <el-col :span="12">
+            <el-form-item label="起始港" prop="startPort">
+              <el-input v-model="form.startPort" placeholder="请输入起始港" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="订舱日期" prop="orderCabinDate">
+              <el-date-picker clearable
+                              v-model="form.orderCabinDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择订舱日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="订舱数量" prop="orderCabinCount">
+              <el-input v-model="form.orderCabinCount" placeholder="请输入订舱数量" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="实际装舱数量" prop="loadCabinCount">
+              <el-input v-model="form.loadCabinCount" placeholder="请输入实际装舱数量" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="是否价格保护" prop="isPriceProtect">
+              <div class="p-l-xs">
+                <el-switch
+                  v-model="form.isPriceProtect"
+                  active-value="1"
+                  inactive-value="0">
+                </el-switch>
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="驳点基础价格" prop="moorPrice">
+              <el-input v-model="form.moorPrice" placeholder="请输入驳点基础价格" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入备注" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
+            <el-form-item label="删除标志" prop="delFlag">
+              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+            </el-form-item>
+          </el-col> -->
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="drawer-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 
@@ -297,15 +307,15 @@
         queryParams: {
           pageNum: 1,
           pageSize: 10,
-                        code: null,
-                        shipCompanyId: null,
-                        shipCompanyName: null,
-                        startPort: null,
-                        orderCabinDate: null,
-                        orderCabinCount: null,
-                        loadCabinCount: null,
-                        isPriceProtect: null,
-                        moorPrice: null,
+          code: null,
+          shipCompanyId: null,
+          shipCompanyName: null,
+          startPort: null,
+          orderCabinDate: null,
+          orderCabinCount: null,
+          loadCabinCount: null,
+          isPriceProtect: 0,
+          moorPrice: null,
         },
         // 表单参数
         form: {},
@@ -340,22 +350,22 @@
       // 表单重置
       reset() {
         this.form = {
-                        id: null,
-                        code: null,
-                        shipCompanyId: null,
-                        shipCompanyName: null,
-                        startPort: null,
-                        orderCabinDate: null,
-                        orderCabinCount: null,
-                        loadCabinCount: null,
-                        isPriceProtect: null,
-                        moorPrice: null,
-                        remark: null,
-                        delFlag: null,
-                        createBy: null,
-                        createTime: null,
-                        updateBy: null,
-                        updateTime: null
+          id: null,
+          code: null,
+          shipCompanyId: null,
+          shipCompanyName: null,
+          startPort: null,
+          orderCabinDate: null,
+          orderCabinCount: null,
+          loadCabinCount: null,
+          isPriceProtect: 0,
+          moorPrice: null,
+          remark: null,
+          delFlag: null,
+          createBy: null,
+          createTime: null,
+          updateBy: null,
+          updateTime: null
         };
         this.resetForm("form");
       },
