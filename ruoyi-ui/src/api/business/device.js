@@ -19,6 +19,14 @@ export function listMonitorDevice(query) {
 }
 
 // 查询设备管理详细
+export function getDeviceRealtime(id) {
+  return request({
+    url: '/business/device_data/realtime/' + id,
+    method: 'get'
+  })
+}
+
+// 查询设备管理详细
 export function getDevice(id) {
   return request({
     url: '/business/device/' + id,
