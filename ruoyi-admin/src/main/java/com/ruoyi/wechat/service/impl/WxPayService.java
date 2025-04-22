@@ -1,6 +1,6 @@
 package com.ruoyi.wechat.service.impl;
 
-import com.ruoyi.wechat.config.WechatConfig;
+import com.ruoyi.framework.config.WechatConfig;
 import com.wechat.pay.java.core.RSAAutoCertificateConfig;
 import com.wechat.pay.java.service.payments.jsapi.JsapiServiceExtension;
 import com.wechat.pay.java.service.payments.jsapi.model.*;

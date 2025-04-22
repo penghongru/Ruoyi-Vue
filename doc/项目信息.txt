@@ -20,6 +20,9 @@ jdbc:mysql//124.71.213.7:3306
 username: root
 password: Biteman2022!@#
 
+原服务器:
+root/
+
 swagger 接口
 http://47.107.230.14:8081/doc.html#/home
 

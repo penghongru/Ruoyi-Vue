@@ -1,4 +1,4 @@
-package com.ruoyi.wechat.config;
+package com.ruoyi.framework.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
