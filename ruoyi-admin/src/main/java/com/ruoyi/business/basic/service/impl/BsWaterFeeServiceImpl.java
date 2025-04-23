@@ -1,6 +1,8 @@
 package com.ruoyi.business.basic.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.common.utils.uuid.Seq;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.basic.mapper.BsWaterFeeMapper;
@@ -51,6 +53,7 @@ public class BsWaterFeeServiceImpl implements IBsWaterFeeService {
      */
     @Override
     public int insertBsWaterFee(BsWaterFee bsWaterFee) {
+        bsWaterFee.setCode(Seq.getId());
         return bsWaterFeeMapper.insertBsWaterFee(bsWaterFee);
     }
 
