@@ -1,7 +1,6 @@
 package com.ruoyi.business.iot.service.impl;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
@@ -23,10 +22,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.text.SimpleDateFormat;
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -477,4 +475,34 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
 
         log.info("创建TDengine子表成功: {}", tableName);
     }
-} 
+
+    public Double getPropertyDiff(String propertyName,List<Long> deviceIds, String timeStart, String timeEnd) {
+        deviceIds.add(400953994547269L);
+        deviceIds.add(401317988597829L);
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            return 0.0;
+        }
+        String waterUseSql = "SELECT SUM(max_min_diff) AS total_diff_sum \n" +
+                "FROM (\n" +
+                "  SELECT \n" +
+                "    device_id,\n" +
+                "    MAX(CAST(data_value AS DOUBLE)) - MIN(CAST(data_value AS DOUBLE)) AS max_min_diff\n" +
+                "  FROM device_data\n" +
+                "  WHERE \n" +
+                "    device_id IN (%s)  \n" +
+                "    AND property_name = '%s'" +
+                "    AND load_date BETWEEN '%s' AND '%s'  \n" +
+                "  GROUP BY device_id  \n" +
+                ") ";
+        String sql = String.format(waterUseSql, deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")),propertyName, timeStart, timeEnd);
+        ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
+        try {
+            if (resultSet.next()) {
+                return resultSet.getDouble("total_diff_sum");
+            }
+            return 0.0;
+        } catch (SQLException e) {
+            return 0.0;
+        }
+    }
+}

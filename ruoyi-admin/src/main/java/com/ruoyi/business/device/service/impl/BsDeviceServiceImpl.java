@@ -11,7 +11,7 @@ import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductFitService;
-import com.ruoyi.business.iot.constants.CommandConstant;
+import com.ruoyi.constants.CommandConstant;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.exception.ServiceException;

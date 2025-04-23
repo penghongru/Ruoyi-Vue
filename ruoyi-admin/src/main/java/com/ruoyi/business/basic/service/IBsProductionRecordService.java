@@ -73,4 +73,7 @@ public interface IBsProductionRecordService {
      * @return 结果
      */
     int deleteBsProductionRecordById(Long id);
+
+    Double getSumProductionByTime(Long agentId, Long customerId, String day);
+
 }

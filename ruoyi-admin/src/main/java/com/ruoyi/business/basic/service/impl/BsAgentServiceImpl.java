@@ -1,6 +1,6 @@
 package com.ruoyi.business.basic.service.impl;
 
-import com.ruoyi.business.basic.constant.SysDeptConstant;
+import com.ruoyi.constants.SysDeptConstant;
 import com.ruoyi.business.basic.domain.BsAgent;
 import com.ruoyi.business.basic.mapper.BsAgentMapper;
 import com.ruoyi.business.basic.service.IBsAgentService;

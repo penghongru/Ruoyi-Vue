@@ -1,0 +1,77 @@
+package com.ruoyi.statistic.controller;
+
+import com.google.common.collect.ImmutableMap;
+import com.ruoyi.business.basic.domain.BsProductionRecord;
+import com.ruoyi.business.basic.service.IBsProductionRecordService;
+import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@Api(tags = "首页统计")
+@RequestMapping("/index")
+@RestController
+public class IndexController {
+    @Resource
+    private BelongUtil belongUtil;
+    @Resource
+    private TDEngineDeviceDataServiceImpl deviceDataService;
+    @Resource
+    private IBsProductionRecordService productionRecordService;
+
+
+    @ApiOperation("获取能耗看板数据")
+    @GetMapping("/energy/consumption")
+    public AjaxResult energyConsumption() {
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        Date nowDate = DateUtils.getNowDate();
+        String todayStart = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate) + " 00:00:00";
+        String todayEnd = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate) + " 23:59:59";
+        Date yesterdayDate = new Date(DateUtils.getNowDate().getTime() - 24 * 60 * 60 * 1000);
+        String yesterdayStart = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate) + " 00:00:00";
+        String yesterdayEnd = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate) + " 23:59:59";
+        ImmutableMap<String, ImmutableMap<String, Double>> result = ImmutableMap.of(
+                "today", ImmutableMap.of(
+                        "production", Optional.ofNullable(productionRecordService.getSumProductionByTime(agentId, customerId, DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate))).orElse(0.0),
+                        "electricityUser", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd),
+                        "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, todayStart, todayEnd),
+                        "gasUse", 0.0
+                ),
+                "yesterday", ImmutableMap.of(
+                        "production", Optional.ofNullable(productionRecordService.getSumProductionByTime(agentId, customerId, DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate))).orElse(0.0),
+                        "electricityUser", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, yesterdayStart, yesterdayEnd),
+                        "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, yesterdayStart, yesterdayEnd),
+                        "gasUse", 0.0
+                )
+        );
+        return AjaxResult.success(result);
+    }
+
+}

@@ -107,4 +107,9 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
     public int deleteBsProductionRecordById(Long id) {
         return bsProductionRecordMapper.deleteBsProductionRecordById(id);
     }
+
+    @Override
+    public Double getSumProductionByTime(Long agentId, Long customerId, String day) {
+        return bsProductionRecordMapper.getSumProductionByTime(agentId, customerId, day);
+    }
 }

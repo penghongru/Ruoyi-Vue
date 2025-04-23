@@ -53,6 +53,14 @@
           and agent_id = #{record.agentId}
           and record_day = #{record.recordDay}
     </select>
+    <select id="getSumProductionByTime" resultType="java.lang.Double">
+        select sum(production_value)
+        from bs_production_record
+        where del_flag = '0'
+          <if test="agentId != null">and agent_id = #{agentId}</if>
+          <if test="customerId != null">and customer_id = #{customer_id}</if>
+          and record_day = #{day}
+    </select>
 
     <insert id="insertBsProductionRecord" parameterType="BsProductionRecord" useGeneratedKeys="true" keyProperty="id">
         insert into bs_production_record

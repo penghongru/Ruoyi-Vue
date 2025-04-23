@@ -1,4 +1,4 @@
-package com.ruoyi.business.basic.constant;
+package com.ruoyi.constants;
 
 public interface CommonApprovalStatus {
     String APPROVAL_PASS = "审批通过";
