@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.basic.mapper.BsProductionRecordMapper">
 
     <resultMap type="BsProductionRecord" id="BsProductionRecordResult">
@@ -12,7 +12,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="agentId"    column="agent_id"    />
         <result property="agentName"    column="agent_name"    />
         <result property="productionValue"    column="production_value"    />
-        <result property="recordTime"    column="record_time"    />
+        <result property="recordDay"    column="record_day"    />
         <result property="approvalStatus"    column="approval_status"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
@@ -22,7 +22,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsProductionRecordVo">
-        select id, code, customer_id, customer_name, agent_id, agent_name, production_value, record_time, approval_status, del_flag, create_by, create_time, update_by, update_time from bs_production_record
+        select id, code, customer_id, customer_name, agent_id, agent_name, production_value, record_day, approval_status, del_flag, create_by, create_time, update_by, update_time from bs_production_record
     </sql>
 
     <select id="selectBsProductionRecordList" parameterType="BsProductionRecord" resultMap="BsProductionRecordResult">
@@ -34,8 +34,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null "> and agent_id = #{agentId}</if>
             <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
             <if test="productionValue != null "> and production_value = #{productionValue}</if>
-            <if test="params.beginRecordTime != null"> and record_time &gt; #{params.beginRecordTime}</if>
-            <if test="params.endRecordTime != null"> and record_time &lt; #{params.endRecordTime}</if>
+            <if test="recordDay != null  and recordDay != ''"> and record_day = #{recordDay}</if>
             <if test="approvalStatus != null  and approvalStatus != ''"> and approval_status = #{approvalStatus}</if>
         </where>
         order by create_time desc
@@ -52,7 +51,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
           and del_flag = '0'
           and customer_id = #{record.customerId}
           and agent_id = #{record.agentId}
-          and date_format(record_time, '%Y-%m-%d') = date_format(#{record.recordTime}, '%Y-%m-%d')
+          and record_day = #{record.recordDay}
     </select>
 
     <insert id="insertBsProductionRecord" parameterType="BsProductionRecord" useGeneratedKeys="true" keyProperty="id">
@@ -64,14 +63,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null">agent_id,</if>
             <if test="agentName != null">agent_name,</if>
             <if test="productionValue != null">production_value,</if>
-            <if test="recordTime != null">record_time,</if>
+            <if test="recordDay != null">record_day,</if>
             <if test="approvalStatus != null">approval_status,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="code != null">#{code},</if>
             <if test="customerId != null">#{customerId},</if>
@@ -79,14 +78,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null">#{agentId},</if>
             <if test="agentName != null">#{agentName},</if>
             <if test="productionValue != null">#{productionValue},</if>
-            <if test="recordTime != null">#{recordTime},</if>
+            <if test="recordDay != null">#{recordDay},</if>
             <if test="approvalStatus != null">#{approvalStatus},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateBsProductionRecord" parameterType="BsProductionRecord">
@@ -98,7 +97,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null">agent_id = #{agentId},</if>
             <if test="agentName != null">agent_name = #{agentName},</if>
             <if test="productionValue != null">production_value = #{productionValue},</if>
-            <if test="recordTime != null">record_time = #{recordTime},</if>
+            <if test="recordDay != null">record_day = #{recordDay},</if>
             <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>

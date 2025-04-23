@@ -1,8 +1,6 @@
 package com.ruoyi.business.basic.domain;
 
 import java.math.BigDecimal;
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
@@ -12,7 +10,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 产值记录对象 bs_production_record
- * 
+ *
  * @author hongru
  * @date 2025-04-23
  */
@@ -47,10 +45,9 @@ public class BsProductionRecord extends BaseEntity {
     @ApiModelProperty(value = "产值")
     private BigDecimal productionValue;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "记录时间", width = 30, dateFormat = "yyyy-MM-dd")
-    @ApiModelProperty(value = "记录时间")
-    private Date recordTime;
+    @Excel(name = "日期")
+    @ApiModelProperty(value = "日期")
+    private String recordDay;
 
     @Excel(name = "审批状态")
     @ApiModelProperty(value = "审批状态")
@@ -108,12 +105,12 @@ public class BsProductionRecord extends BaseEntity {
     public BigDecimal getProductionValue() {
         return productionValue;
     }
-    public void setRecordTime(Date recordTime) {
-        this.recordTime = recordTime;
+    public void setRecordDay(String recordDay) {
+        this.recordDay = recordDay;
     }
 
-    public Date getRecordTime() {
-        return recordTime;
+    public String getRecordDay() {
+        return recordDay;
     }
     public void setApprovalStatus(String approvalStatus) {
         this.approvalStatus = approvalStatus;
@@ -133,20 +130,20 @@ public class BsProductionRecord extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("code", getCode())
-            .append("customerId", getCustomerId())
-            .append("customerName", getCustomerName())
-            .append("agentId", getAgentId())
-            .append("agentName", getAgentName())
-            .append("productionValue", getProductionValue())
-            .append("recordTime", getRecordTime())
-            .append("approvalStatus", getApprovalStatus())
-            .append("delFlag", getDelFlag())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("code", getCode())
+                .append("customerId", getCustomerId())
+                .append("customerName", getCustomerName())
+                .append("agentId", getAgentId())
+                .append("agentName", getAgentName())
+                .append("productionValue", getProductionValue())
+                .append("recordDay", getRecordDay())
+                .append("approvalStatus", getApprovalStatus())
+                .append("delFlag", getDelFlag())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }
