@@ -1,7 +1,9 @@
 package com.ruoyi.business.basic.mapper;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.business.basic.domain.BsProductionRecord;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 产值记录Mapper接口
@@ -57,4 +59,7 @@ public interface BsProductionRecordMapper {
      * @return 结果
      */
     int deleteBsProductionRecordByIds(Long[] ids);
+
+    Integer checkRecordExists(@Param("record") BsProductionRecord record);
+
 }

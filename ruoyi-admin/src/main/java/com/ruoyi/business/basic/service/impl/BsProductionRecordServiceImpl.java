@@ -52,6 +52,9 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
      */
     @Override
     public int insertBsProductionRecord(BsProductionRecord bsProductionRecord) {
+        if (bsProductionRecordMapper.checkRecordExists(bsProductionRecord) > 0) {
+            throw new RuntimeException("当天记录已存在,不可重复录入");
+        }
         bsProductionRecord.setCode(Seq.getId());
         return bsProductionRecordMapper.insertBsProductionRecord(bsProductionRecord);
     }
