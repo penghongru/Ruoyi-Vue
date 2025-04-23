@@ -37,6 +37,19 @@ public class IndexController {
     @Resource
     private IBsCarbonEmissionService carbonEmissionService;
 
+    @ApiOperation("获取能耗趋势")
+    @GetMapping("/energy/cost/trend")
+    public AjaxResult energyCostTrend() {
+        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        Map<String,Map<String,Double>> trend = deviceDataService.getEnergyCostTrend(deviceIds);
+        return AjaxResult.success(trend);
+    }
+
+    @ApiOperation("获取能耗分析")
     @GetMapping("/energy/total/analysis/{range}")
     public AjaxResult totalEnergyAnalysis(
             @ApiParam(name = "时间范围", example = "day:日,week:周,month:月,season:季,year:年")
@@ -86,21 +99,21 @@ public class IndexController {
                 "current", ImmutableMap.of(
                         "production", Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(agentId, customerId, currentStart, currentEnd)).orElse(0.0),
                         "dewPoint", deviceDataService.getPropertyAvg("压力露点", deviceIds, currentStart, currentEnd),
-                        "electricityUser", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, currentStart, currentEnd),
+                        "electricityUse", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, currentStart, currentEnd),
                         "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, currentStart, currentEnd),
                         "gasUse", 0.0
                 ),
                 "m2m", ImmutableMap.of(
                         "production", Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(agentId, customerId, m2mStart, m2mEnd)).orElse(0.0),
                         "dewPoint", deviceDataService.getPropertyAvg("压力露点", deviceIds, m2mStart, m2mEnd),
-                        "electricityUser", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, m2mStart, m2mEnd),
+                        "electricityUse", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, m2mStart, m2mEnd),
                         "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, m2mStart, m2mEnd),
                         "gasUse", 0.0
                 ),
                 "y2y", ImmutableMap.of(
                         "production", Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(agentId, customerId, y2yStart, y2yEnd)).orElse(0.0),
                         "dewPoint", deviceDataService.getPropertyAvg("压力露点", deviceIds, y2yStart, y2yEnd),
-                        "electricityUser", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, y2yStart, y2yEnd),
+                        "electricityUse", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, y2yStart, y2yEnd),
                         "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, y2yStart, y2yEnd),
                         "gasUse", 0.0
                 ),
@@ -142,14 +155,14 @@ public class IndexController {
         ImmutableMap<String, ImmutableMap<String, Double>> result = ImmutableMap.of(
                 "today", ImmutableMap.of(
                         "production", todayProduction,
-                        "electricityUser", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd),
+                        "electricityUse", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd),
                         "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, todayStart, todayEnd),
                         "gasUse", 0.0,
                         "carbonEmission", carbonEmission * todayProduction
                 ),
                 "yesterday", ImmutableMap.of(
                         "production", yesterdayProduction,
-                        "electricityUser", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, yesterdayStart, yesterdayEnd),
+                        "electricityUse", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, yesterdayStart, yesterdayEnd),
                         "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, yesterdayStart, yesterdayEnd),
                         "gasUse", 0.0,
                         "carbonEmission", carbonEmission * yesterdayProduction
