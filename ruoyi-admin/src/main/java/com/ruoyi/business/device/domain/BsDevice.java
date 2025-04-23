@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 设备管理对象 bs_device
  *
  * @author hongru
- * @date 2025-04-12
+ * @date 2025-04-23
  */
 @ApiModel(value = "设备管理")
 public class BsDevice extends BaseEntity {
@@ -193,6 +193,10 @@ public class BsDevice extends BaseEntity {
     @Excel(name = "授权用户")
     @ApiModelProperty(value = "授权用户")
     private String authorizeUser;
+
+    @Excel(name = "用电类型")
+    @ApiModelProperty(value = "用电类型")
+    private String electricityType;
 
     @Excel(name = "状态")
     @ApiModelProperty(value = "状态")
@@ -546,6 +550,13 @@ public class BsDevice extends BaseEntity {
     public String getAuthorizeUser() {
         return authorizeUser;
     }
+    public void setElectricityType(String electricityType) {
+        this.electricityType = electricityType;
+    }
+
+    public String getElectricityType() {
+        return electricityType;
+    }
     public void setStatus(String status) {
         this.status = status;
     }
@@ -684,6 +695,7 @@ public class BsDevice extends BaseEntity {
                 .append("activeDate", getActiveDate())
                 .append("salesDate", getSalesDate())
                 .append("authorizeUser", getAuthorizeUser())
+                .append("electricityType", getElectricityType())
                 .append("status", getStatus())
                 .append("isTest", getIsTest())
                 .append("isAlarm", getIsAlarm())

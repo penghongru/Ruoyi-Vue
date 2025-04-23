@@ -533,6 +533,7 @@ create table bs_device
     is_total_flow       char(1)     default '0' comment '是否总流量统计',
     is_air_power_cost   char(1)     default '0' comment '是否空压机电耗统计',
     is_dryer_flow       char(1)     default '0' comment '是否干燥机电耗统计',
+    electricity_type    varchar(64) comment '用电类型',
     del_flag            char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
     create_by           varchar(64) default '' comment '创建者',
     create_time         datetime    default current_timestamp comment '创建时间',
