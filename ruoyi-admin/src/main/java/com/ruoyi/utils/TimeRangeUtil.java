@@ -31,20 +31,23 @@ public class TimeRangeUtil {
             cal.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
             Date weekStartDate = cal.getTime();
             result.put("currentStart", DateUtils.parseDateToStr("yyyy-MM-dd", weekStartDate) + " 00:00:00");
+            cal.add(Calendar.WEEK_OF_YEAR, 1);
             cal.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
             result.put("currentEnd", DateUtils.parseDateToStr("yyyy-MM-dd", cal.getTime()) + " 23:59:59");
             cal.setTime(DateUtils.getNowDate());
-            cal.add(Calendar.WEEK_OF_YEAR, -7);
+            cal.add(Calendar.WEEK_OF_YEAR, -1);
             cal.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
             result.put("m2mStart", DateUtils.parseDateToStr("yyyy-MM-dd", cal.getTime()) + " 00:00:00");
+            cal.add(Calendar.WEEK_OF_YEAR, 1);
             cal.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
             result.put("m2mEnd", DateUtils.parseDateToStr("yyyy-MM-dd", cal.getTime()) + " 23:59:59");
             cal.setTime(DateUtils.getNowDate());
             cal.add(Calendar.YEAR, -1);
-            cal.set(Calendar.DAY_OF_YEAR, 1);
+            cal.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
             result.put("y2yStart", DateUtils.parseDateToStr("yyyy-MM-dd", cal.getTime()) + " 00:00:00");
-            int year = cal.get(Calendar.YEAR);
-            result.put("y2yEnd", year + "-12-31 23:59:59");
+            cal.add(Calendar.WEEK_OF_YEAR, 1);
+            cal.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+            result.put("y2yEnd", DateUtils.parseDateToStr("yyyy-MM-dd", cal.getTime()) + " 23:59:59");
         } else if (TimeRange.MONTH.equals(range)) {
             Calendar cal = Calendar.getInstance();
             cal.setTime(DateUtils.getNowDate());

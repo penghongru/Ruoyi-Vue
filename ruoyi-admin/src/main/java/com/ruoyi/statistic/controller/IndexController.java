@@ -8,6 +8,7 @@ import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.constants.BelongType;
+import com.ruoyi.constants.ElectricityType;
 import com.ruoyi.utils.Belong;
 import com.ruoyi.utils.BelongUtil;
 import com.ruoyi.utils.TimeRangeUtil;
@@ -63,30 +64,53 @@ public class IndexController {
                 .stream()
                 .map(BsDevice::getId)
                 .collect(Collectors.toList());
-        ImmutableMap.of(
-                "current",ImmutableMap.of(
-                        "production", productionRecordService.getSumProductionByTimeRange(agentId, customerId, currentStart,currentEnd),
-                        "dewPoint",deviceDataService.getPropertyAvg("压力露点", deviceIds, currentStart, currentEnd),
+        List<Long> lifeDeviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> ElectricityType.LIFE.equals(device.getElectricityType()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        List<Long> officeDeviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> ElectricityType.OFFICE.equals(device.getElectricityType()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        List<Long> productionDeviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> ElectricityType.PRODUCTION.equals(device.getElectricityType()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        ImmutableMap<String, ImmutableMap<String, Double>> result = ImmutableMap.of(
+                "current", ImmutableMap.of(
+                        "production", Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(agentId, customerId, currentStart, currentEnd)).orElse(0.0),
+                        "dewPoint", deviceDataService.getPropertyAvg("压力露点", deviceIds, currentStart, currentEnd),
                         "electricityUser", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, currentStart, currentEnd),
                         "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, currentStart, currentEnd),
                         "gasUse", 0.0
                 ),
-                "m2m",ImmutableMap.of(
-                        "production", productionRecordService.getSumProductionByTimeRange(agentId, customerId, m2mStart,m2mEnd),
-                        "dewPoint",deviceDataService.getPropertyAvg("压力露点", deviceIds, m2mStart, m2mEnd),
+                "m2m", ImmutableMap.of(
+                        "production", Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(agentId, customerId, m2mStart, m2mEnd)).orElse(0.0),
+                        "dewPoint", deviceDataService.getPropertyAvg("压力露点", deviceIds, m2mStart, m2mEnd),
                         "electricityUser", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, m2mStart, m2mEnd),
                         "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, m2mStart, m2mEnd),
                         "gasUse", 0.0
                 ),
-                "y2y",ImmutableMap.of(
-                        "production", productionRecordService.getSumProductionByTimeRange(agentId, customerId, y2yStart,y2yEnd),
-                        "dewPoint",deviceDataService.getPropertyAvg("压力露点", deviceIds, y2yStart, y2yEnd),
+                "y2y", ImmutableMap.of(
+                        "production", Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(agentId, customerId, y2yStart, y2yEnd)).orElse(0.0),
+                        "dewPoint", deviceDataService.getPropertyAvg("压力露点", deviceIds, y2yStart, y2yEnd),
                         "electricityUser", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, y2yStart, y2yEnd),
                         "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, y2yStart, y2yEnd),
                         "gasUse", 0.0
+                ),
+                "electricityAnalysis", ImmutableMap.of(
+                        "lifeUse", deviceDataService.getPropertyDiff("当前总有功电能", lifeDeviceIds, currentStart, currentEnd),
+                        "officeUse", deviceDataService.getPropertyDiff("当前总有功电能", officeDeviceIds, currentStart, currentEnd),
+                        "productionUse", deviceDataService.getPropertyDiff("当前总有功电能", productionDeviceIds, currentStart, currentEnd)
                 )
         );
-        return AjaxResult.success();
+        return AjaxResult.success(result);
     }
 
 
