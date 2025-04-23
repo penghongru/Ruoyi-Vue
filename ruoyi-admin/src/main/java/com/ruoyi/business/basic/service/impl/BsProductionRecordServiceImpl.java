@@ -120,4 +120,9 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
     public Double getSumProductionByTime(Long agentId, Long customerId, String day) {
         return bsProductionRecordMapper.getSumProductionByTime(agentId, customerId, day);
     }
+
+    @Override
+    public Double getSumProductionByTimeRange(Long agentId, Long customerId, String currentStart, String currentEnd) {
+        return bsProductionRecordMapper.getSumProductionByTimeRange(agentId, customerId, currentStart, currentEnd);
+    }
 }

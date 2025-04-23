@@ -76,4 +76,5 @@ public interface IBsProductionRecordService {
 
     Double getSumProductionByTime(Long agentId, Long customerId, String day);
 
+    Double getSumProductionByTimeRange(Long agentId, Long customerId, String currentStart, String currentEnd);
 }

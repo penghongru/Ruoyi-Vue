@@ -505,4 +505,30 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
             return 0.0;
         }
     }
+
+    public Double getPropertyAvg(String propertyName, List<Long> deviceIds, String timeStart, String timeEnd) {
+        deviceIds.add(400953994547269L);
+        deviceIds.add(401317988597829L);
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            return 0.0;
+        }
+        String waterUseSql =
+                "  SELECT \n" +
+                "    AVG(CAST(data_value AS DOUBLE)) AS property_avg\n" +
+                "  FROM device_data\n" +
+                "  WHERE \n" +
+                "    device_id IN (%s)  \n" +
+                "    AND property_name = '%s'" +
+                "    AND load_date BETWEEN '%s' AND '%s'  \n";
+        String sql = String.format(waterUseSql, deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")),propertyName, timeStart, timeEnd);
+        ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
+        try {
+            if (resultSet.next()) {
+                return resultSet.getDouble("property_avg");
+            }
+            return 0.0;
+        } catch (SQLException e) {
+            return 0.0;
+        }
+    }
 }

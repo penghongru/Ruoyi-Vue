@@ -63,4 +63,6 @@ public interface BsProductionRecordMapper {
     Integer checkRecordExists(@Param("record") BsProductionRecord record);
 
     Double getSumProductionByTime(@Param("agentId") Long agentId, @Param("customerId") Long customerId,@Param("day") String day);
+
+    Double getSumProductionByTimeRange(@Param("agentId") Long agentId, @Param("customerId") Long customerId,@Param("timeStart") String timeStart,@Param("timeEnd") String timeEnd);
 }

@@ -50,11 +50,41 @@ public class IndexController {
         // 同比时间范围
         String y2yStart = timeRange.get("y2yStart");
         String y2yEnd = timeRange.get("y2yEnd");
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
         ImmutableMap.of(
                 "current",ImmutableMap.of(
+                        "production", productionRecordService.getSumProductionByTimeRange(agentId, customerId, currentStart,currentEnd),
+                        "dewPoint",deviceDataService.getPropertyAvg("压力露点", deviceIds, currentStart, currentEnd),
+                        "electricityUser", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, currentStart, currentEnd),
+                        "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, currentStart, currentEnd),
+                        "gasUse", 0.0
                 ),
-                "m2m",ImmutableMap.of(),
-                "y2y",ImmutableMap.of()
+                "m2m",ImmutableMap.of(
+                        "production", productionRecordService.getSumProductionByTimeRange(agentId, customerId, m2mStart,m2mEnd),
+                        "dewPoint",deviceDataService.getPropertyAvg("压力露点", deviceIds, m2mStart, m2mEnd),
+                        "electricityUser", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, m2mStart, m2mEnd),
+                        "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, m2mStart, m2mEnd),
+                        "gasUse", 0.0
+                ),
+                "y2y",ImmutableMap.of(
+                        "production", productionRecordService.getSumProductionByTimeRange(agentId, customerId, y2yStart,y2yEnd),
+                        "dewPoint",deviceDataService.getPropertyAvg("压力露点", deviceIds, y2yStart, y2yEnd),
+                        "electricityUser", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, y2yStart, y2yEnd),
+                        "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, y2yStart, y2yEnd),
+                        "gasUse", 0.0
+                )
         );
         return AjaxResult.success();
     }
