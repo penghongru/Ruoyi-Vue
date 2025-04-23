@@ -263,7 +263,7 @@
 </template>
 
 <script>
-import { listMaterial_cost_record, getMaterial_cost_record, delMaterial_cost_record, addMaterial_cost_record, updateMaterial_cost_record } from "@/api/basic/material_cost_record";
+import { listMaterial_cost_record, getMaterial_cost_record, delMaterial_cost_record, addMaterial_cost_record, updateMaterial_cost_record } from "@/api/basic/meterial_cost_record";
 
 export default {
   name: "Material_cost_record",
