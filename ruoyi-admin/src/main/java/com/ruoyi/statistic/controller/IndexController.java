@@ -45,7 +45,19 @@ public class IndexController {
                 .stream()
                 .map(BsDevice::getId)
                 .collect(Collectors.toList());
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
         Map<String,Map<String,Double>> trend = deviceDataService.getEnergyCostTrend(deviceIds);
+        for (Map.Entry<String, Map<String, Double>> entry : trend.entrySet()) {
+            entry.getValue().put("production", Optional.ofNullable(productionRecordService.getSumProductionByTime(agentId, customerId, entry.getKey())).orElse(0.0));
+            // todo 添加损耗率,能源利用率,设备利用率数据
+        }
         return AjaxResult.success(trend);
     }
 
