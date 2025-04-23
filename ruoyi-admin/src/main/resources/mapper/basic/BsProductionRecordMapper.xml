@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.basic.mapper.BsProductionRecordMapper">
+
+    <resultMap type="BsProductionRecord" id="BsProductionRecordResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
+        <result property="productionValue"    column="production_value"    />
+        <result property="recordTime"    column="record_time"    />
+        <result property="approvalStatus"    column="approval_status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsProductionRecordVo">
+        select id, code, customer_id, customer_name, agent_id, agent_name, production_value, record_time, approval_status, del_flag, create_by, create_time, update_by, update_time from bs_production_record
+    </sql>
+
+    <select id="selectBsProductionRecordList" parameterType="BsProductionRecord" resultMap="BsProductionRecordResult">
+        <include refid="selectBsProductionRecordVo"/>
+        <where>
+            <if test="code != null  and code != ''"> and code = #{code}</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="agentId != null "> and agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="productionValue != null "> and production_value = #{productionValue}</if>
+            <if test="params.beginRecordTime != null"> and record_time &gt; #{params.beginRecordTime}</if>
+            <if test="params.endRecordTime != null"> and record_time &lt; #{params.endRecordTime}</if>
+            <if test="approvalStatus != null  and approvalStatus != ''"> and approval_status = #{approvalStatus}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsProductionRecordById" parameterType="Long" resultMap="BsProductionRecordResult">
+        <include refid="selectBsProductionRecordVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBsProductionRecord" parameterType="BsProductionRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_production_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">code,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null">customer_name,</if>
+            <if test="agentId != null">agent_id,</if>
+            <if test="agentName != null">agent_name,</if>
+            <if test="productionValue != null">production_value,</if>
+            <if test="recordTime != null">record_time,</if>
+            <if test="approvalStatus != null">approval_status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">#{code},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null">#{customerName},</if>
+            <if test="agentId != null">#{agentId},</if>
+            <if test="agentName != null">#{agentName},</if>
+            <if test="productionValue != null">#{productionValue},</if>
+            <if test="recordTime != null">#{recordTime},</if>
+            <if test="approvalStatus != null">#{approvalStatus},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsProductionRecord" parameterType="BsProductionRecord">
+        update bs_production_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null">code = #{code},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="agentName != null">agent_name = #{agentName},</if>
+            <if test="productionValue != null">production_value = #{productionValue},</if>
+            <if test="recordTime != null">record_time = #{recordTime},</if>
+            <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsProductionRecordById" parameterType="Long">
+        delete from bs_production_record where id = #{id}
+    </delete>
+
+    <delete id="deleteBsProductionRecordByIds" parameterType="String">
+        delete from bs_production_record where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

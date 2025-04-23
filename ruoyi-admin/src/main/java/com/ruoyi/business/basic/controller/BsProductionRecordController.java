@@ -1,0 +1,152 @@
+package com.ruoyi.business.basic.controller;
+
+import com.ruoyi.business.basic.constant.CommonApprovalStatus;
+import com.ruoyi.business.basic.domain.BsProductionRecord;
+import com.ruoyi.business.basic.service.IBsProductionRecordService;
+import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.aspectj.apache.bcel.generic.RET;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * 产值记录Controller
+ *
+ * @author hongru
+ * @date 2025-04-23
+ */
+@Api(tags = "产值记录")
+@RestController
+@RequestMapping("/basic/production_record")
+public class BsProductionRecordController extends BaseController {
+    @Resource
+    private IBsProductionRecordService bsProductionRecordService;
+
+    @ApiOperation("审批拒绝")
+    @PostMapping("/approval/reject/{recordId}")
+    public AjaxResult approvalReject(@PathVariable("recordId") Long recordId) {
+        Optional.ofNullable(bsProductionRecordService.selectBsProductionRecordById(recordId))
+                .map(record -> {
+                    record.setApprovalStatus(CommonApprovalStatus.APPROVAL_REJECT);
+                    return record;
+                })
+                .ifPresent(bsProductionRecordService::updateBsProductionRecord);
+        return AjaxResult.success();
+    }
+
+    @ApiOperation("审批通过")
+    @PostMapping("/approval/pass/{recordId}")
+    public AjaxResult approvalPass(@PathVariable("recordId") Long recordId) {
+        Optional.ofNullable(bsProductionRecordService.selectBsProductionRecordById(recordId))
+                .map(record -> {
+                    record.setApprovalStatus(CommonApprovalStatus.APPROVAL_PASS);
+                    return record;
+                })
+                .ifPresent(bsProductionRecordService::updateBsProductionRecord);
+        return AjaxResult.success();
+    }
+
+    @ApiOperation("查询产值记录列表")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:list')")
+    @GetMapping("/list")
+    public TableDataInfo list(BsProductionRecord bsProductionRecord) {
+        startPage();
+        List<BsProductionRecord> list = bsProductionRecordService.selectBsProductionRecordList(bsProductionRecord);
+        return getDataTable(list);
+    }
+
+    @ApiOperation("导出产值记录列表")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:export')")
+    @Log(title = "产值记录", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(HttpServletResponse response, BsProductionRecord bsProductionRecord) {
+        List<BsProductionRecord> list = bsProductionRecordService.selectBsProductionRecordList(bsProductionRecord);
+        ExcelUtil<BsProductionRecord> util = new ExcelUtil<BsProductionRecord>(BsProductionRecord.class);
+        util.exportExcel(response, list, "产值记录数据");
+    }
+
+    @ApiOperation("获取产值记录详细信息")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:query')")
+    @GetMapping(value = "/{id}")
+    public AjaxResult getInfo(@PathVariable("id") Long id) {
+        return success(bsProductionRecordService.selectBsProductionRecordById(id));
+    }
+
+    @ApiOperation("新增产值记录")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:add')")
+    @Log(title = "产值记录", businessType = BusinessType.INSERT)
+    @PostMapping
+    public AjaxResult add(@RequestBody BsProductionRecord bsProductionRecord) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        bsProductionRecord.setCreateBy(username);
+        bsProductionRecord.setCreateTime(nowDate);
+        bsProductionRecord.setUpdateBy(username);
+        bsProductionRecord.setUpdateTime(nowDate);
+        return toAjax(bsProductionRecordService.insertBsProductionRecord(bsProductionRecord));
+    }
+
+    @ApiOperation("批量新增产值记录")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:add')")
+    @Log(title = "产值记录", businessType = BusinessType.INSERT)
+    @PostMapping("/batch")
+    public AjaxResult addBatch(@RequestBody List<BsProductionRecord> bsProductionRecordList) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        StreamUtil.of(bsProductionRecordList).forEach(bsProductionRecord -> {
+            bsProductionRecord.setCreateBy(username);
+            bsProductionRecord.setCreateTime(nowDate);
+            bsProductionRecord.setUpdateBy(username);
+            bsProductionRecord.setUpdateTime(nowDate);
+        });
+        return toAjax(bsProductionRecordService.insertBsProductionRecordBatch(bsProductionRecordList));
+    }
+
+    @ApiOperation("修改产值记录")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:edit')")
+    @Log(title = "产值记录", businessType = BusinessType.UPDATE)
+    @PutMapping
+    public AjaxResult edit(@RequestBody BsProductionRecord bsProductionRecord) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        bsProductionRecord.setUpdateBy(username);
+        bsProductionRecord.setUpdateTime(nowDate);
+        return toAjax(bsProductionRecordService.updateBsProductionRecord(bsProductionRecord));
+    }
+
+    @ApiOperation("批量修改产值记录")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:edit')")
+    @Log(title = "产值记录", businessType = BusinessType.UPDATE)
+    @PutMapping("/batch")
+    public AjaxResult editBatch(@RequestBody List<BsProductionRecord> bsProductionRecordList) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        StreamUtil.of(bsProductionRecordList).forEach(bsProductionRecord -> {
+            bsProductionRecord.setUpdateBy(username);
+            bsProductionRecord.setUpdateTime(nowDate);
+        });
+        return toAjax(bsProductionRecordService.updateBsProductionRecordBatch(bsProductionRecordList));
+    }
+
+    @ApiOperation("删除产值记录")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:remove')")
+    @Log(title = "产值记录", businessType = BusinessType.DELETE)
+    @DeleteMapping("/{ids}")
+    public AjaxResult remove(@PathVariable Long[] ids) {
+        return toAjax(bsProductionRecordService.deleteBsProductionRecordByIds(ids));
+    }
+}

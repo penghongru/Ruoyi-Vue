@@ -1,0 +1,62 @@
+import request from '@/utils/request'
+
+// 查询产值记录列表
+export function listProduction_record(query) {
+  return request({
+    url: '/basic/production_record/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询产值记录详细
+export function getProduction_record(id) {
+  return request({
+    url: '/basic/production_record/' + id,
+    method: 'get'
+  })
+}
+
+// 新增产值记录
+export function addProduction_record(data) {
+  return request({
+    url: '/basic/production_record',
+    method: 'post',
+    data: data
+  })
+}
+
+// 批量新增产值记录
+export function addProduction_recordBatch(data) {
+  return request({
+    url: '/basic/production_record/batch',
+    method: 'post',
+    data: data
+  })
+}
+
+// 修改产值记录
+export function updateProduction_record(data) {
+  return request({
+    url: '/basic/production_record',
+    method: 'put',
+    data: data
+  })
+}
+
+// 批量修改产值记录
+export function updateProduction_recordBatch(data) {
+  return request({
+    url: '/basic/production_record/batch',
+    method: 'put',
+    data: data
+  })
+}
+
+// 删除产值记录
+export function delProduction_record(id) {
+  return request({
+    url: '/basic/production_record/' + id,
+    method: 'delete'
+  })
+}
