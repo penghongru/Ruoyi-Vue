@@ -1,0 +1,108 @@
+package com.ruoyi.business.basic.service.impl;
+
+import java.util.List;
+
+import com.ruoyi.common.utils.uuid.Seq;
+import org.springframework.stereotype.Service;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.business.basic.mapper.BsMaterialConfigMapper;
+import com.ruoyi.business.basic.domain.BsMaterialConfig;
+import com.ruoyi.business.basic.service.IBsMaterialConfigService;
+
+import javax.annotation.Resource;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 物料配置Service业务层处理
+ *
+ * @author hongru
+ * @date 2025-04-23
+ */
+@Service
+public class BsMaterialConfigServiceImpl implements IBsMaterialConfigService {
+    @Resource
+    private BsMaterialConfigMapper bsMaterialConfigMapper;
+
+    /**
+     * 查询物料配置
+     *
+     * @param id 物料配置主键
+     * @return 物料配置
+     */
+    @Override
+    public BsMaterialConfig selectBsMaterialConfigById(Long id) {
+        return bsMaterialConfigMapper.selectBsMaterialConfigById(id);
+    }
+
+    /**
+     * 查询物料配置列表
+     *
+     * @param bsMaterialConfig 物料配置
+     * @return 物料配置
+     */
+    @Override
+    public List<BsMaterialConfig> selectBsMaterialConfigList(BsMaterialConfig bsMaterialConfig) {
+        return bsMaterialConfigMapper.selectBsMaterialConfigList(bsMaterialConfig);
+    }
+
+    /**
+     * 新增物料配置
+     *
+     * @param bsMaterialConfig 物料配置
+     * @return 结果
+     */
+    @Override
+    public int insertBsMaterialConfig(BsMaterialConfig bsMaterialConfig) {
+        bsMaterialConfig.setCode(Seq.getId());
+        return bsMaterialConfigMapper.insertBsMaterialConfig(bsMaterialConfig);
+    }
+
+    @Transactional
+    @Override
+    public int insertBsMaterialConfigBatch(List<BsMaterialConfig> bsMaterialConfigList) {
+        return StreamUtil.of(bsMaterialConfigList)
+                .mapToInt(this::insertBsMaterialConfig)
+                .sum();
+    }
+
+    /**
+     * 修改物料配置
+     *
+     * @param bsMaterialConfig 物料配置
+     * @return 结果
+     */
+    @Override
+    public int updateBsMaterialConfig(BsMaterialConfig bsMaterialConfig) {
+        return bsMaterialConfigMapper.updateBsMaterialConfig(bsMaterialConfig);
+    }
+
+    @Transactional
+    @Override
+    public int updateBsMaterialConfigBatch(List<BsMaterialConfig> bsMaterialConfigList) {
+        return StreamUtil.of(bsMaterialConfigList)
+                .mapToInt(this::updateBsMaterialConfig)
+                .sum();
+    }
+
+    /**
+     * 批量删除物料配置
+     *
+     * @param ids 需要删除的物料配置主键
+     * @return 结果
+     */
+    @Override
+    public int deleteBsMaterialConfigByIds(Long[] ids) {
+        return bsMaterialConfigMapper.deleteBsMaterialConfigByIds(ids);
+    }
+
+    /**
+     * 删除物料配置信息
+     *
+     * @param id 物料配置主键
+     * @return 结果
+     */
+    @Override
+    public int deleteBsMaterialConfigById(Long id) {
+        return bsMaterialConfigMapper.deleteBsMaterialConfigById(id);
+    }
+}

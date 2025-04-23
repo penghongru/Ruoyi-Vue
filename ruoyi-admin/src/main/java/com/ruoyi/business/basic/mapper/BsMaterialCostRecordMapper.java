@@ -1,0 +1,60 @@
+package com.ruoyi.business.basic.mapper;
+
+import java.util.List;
+import com.ruoyi.business.basic.domain.BsMaterialCostRecord;
+
+/**
+ * 物料损耗Mapper接口
+ * 
+ * @author hongru
+ * @date 2025-04-23
+ */
+public interface BsMaterialCostRecordMapper {
+    /**
+     * 查询物料损耗
+     * 
+     * @param id 物料损耗主键
+     * @return 物料损耗
+     */
+    BsMaterialCostRecord selectBsMaterialCostRecordById(Long id);
+
+    /**
+     * 查询物料损耗列表
+     * 
+     * @param bsMaterialCostRecord 物料损耗
+     * @return 物料损耗集合
+     */
+    List<BsMaterialCostRecord> selectBsMaterialCostRecordList(BsMaterialCostRecord bsMaterialCostRecord);
+
+    /**
+     * 新增物料损耗
+     * 
+     * @param bsMaterialCostRecord 物料损耗
+     * @return 结果
+     */
+    int insertBsMaterialCostRecord(BsMaterialCostRecord bsMaterialCostRecord);
+
+    /**
+     * 修改物料损耗
+     * 
+     * @param bsMaterialCostRecord 物料损耗
+     * @return 结果
+     */
+    int updateBsMaterialCostRecord(BsMaterialCostRecord bsMaterialCostRecord);
+
+    /**
+     * 删除物料损耗
+     * 
+     * @param id 物料损耗主键
+     * @return 结果
+     */
+    int deleteBsMaterialCostRecordById(Long id);
+
+    /**
+     * 批量删除物料损耗
+     * 
+     * @param ids 需要删除的数据主键集合
+     * @return 结果
+     */
+    int deleteBsMaterialCostRecordByIds(Long[] ids);
+}
