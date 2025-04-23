@@ -1,3 +1,22 @@
+drop table if exists bs_carbon_emission;
+create table bs_carbon_emission
+(
+    id            bigint(20) auto_increment comment '编号',
+    code          varchar(64) unique comment '碳排放配置编号',
+    customer_id   bigint(20) comment '客户编号',
+    customer_name varchar(64) comment '客户名称',
+    agent_id      bigint(20) comment '代理商编号',
+    agent_name    varchar(64) comment '代理商名称',
+    cal_value     decimal(10, 2) default 0.374 comment '碳排放计算比例',
+    del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64) default '' comment '创建者',
+    create_time   datetime    default current_timestamp comment '创建时间',
+    update_by     varchar(64) default '' comment '更新者',
+    update_time   datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '碳排放配置表';
+
 drop table if exists bs_material_config;
 create table bs_material_config
 (

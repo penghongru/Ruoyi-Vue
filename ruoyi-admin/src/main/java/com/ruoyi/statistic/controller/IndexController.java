@@ -2,6 +2,7 @@ package com.ruoyi.statistic.controller;
 
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.basic.domain.BsProductionRecord;
+import com.ruoyi.business.basic.service.IBsCarbonEmissionService;
 import com.ruoyi.business.basic.service.IBsProductionRecordService;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
@@ -33,6 +34,8 @@ public class IndexController {
     private TDEngineDeviceDataServiceImpl deviceDataService;
     @Resource
     private IBsProductionRecordService productionRecordService;
+    @Resource
+    private IBsCarbonEmissionService carbonEmissionService;
 
 
     @ApiOperation("获取能耗看板数据")
@@ -57,18 +60,23 @@ public class IndexController {
         Date yesterdayDate = new Date(DateUtils.getNowDate().getTime() - 24 * 60 * 60 * 1000);
         String yesterdayStart = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate) + " 00:00:00";
         String yesterdayEnd = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate) + " 23:59:59";
+        Double todayProduction = Optional.ofNullable(productionRecordService.getSumProductionByTime(agentId, customerId, DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate))).orElse(0.0);
+        Double yesterdayProduction = Optional.ofNullable(productionRecordService.getSumProductionByTime(agentId, customerId, DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate))).orElse(0.0);
+        Double carbonEmission = Optional.ofNullable(carbonEmissionService.getCarbonEmissionConfig(customerId, agentId)).orElse(0.374);
         ImmutableMap<String, ImmutableMap<String, Double>> result = ImmutableMap.of(
                 "today", ImmutableMap.of(
-                        "production", Optional.ofNullable(productionRecordService.getSumProductionByTime(agentId, customerId, DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate))).orElse(0.0),
+                        "production", todayProduction,
                         "electricityUser", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd),
                         "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, todayStart, todayEnd),
-                        "gasUse", 0.0
+                        "gasUse", 0.0,
+                        "carbonEmission", carbonEmission * todayProduction
                 ),
                 "yesterday", ImmutableMap.of(
-                        "production", Optional.ofNullable(productionRecordService.getSumProductionByTime(agentId, customerId, DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate))).orElse(0.0),
+                        "production", yesterdayProduction,
                         "electricityUser", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, yesterdayStart, yesterdayEnd),
                         "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, yesterdayStart, yesterdayEnd),
-                        "gasUse", 0.0
+                        "gasUse", 0.0,
+                        "carbonEmission", carbonEmission * yesterdayProduction
                 )
         );
         return AjaxResult.success(result);
