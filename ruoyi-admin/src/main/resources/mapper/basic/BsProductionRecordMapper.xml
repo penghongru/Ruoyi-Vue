@@ -34,7 +34,8 @@
             <if test="agentId != null "> and agent_id = #{agentId}</if>
             <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
             <if test="productionValue != null "> and production_value = #{productionValue}</if>
-            <if test="recordDay != null  and recordDay != ''"> and record_day = #{recordDay}</if>
+            <if test="params.beginRecordDay != null"> and record_day &gt; #{params.beginRecordDay}</if>
+            <if test="params.endRecordDay != null"> and record_day &lt; #{params.endRecordDay}</if>
             <if test="approvalStatus != null  and approvalStatus != ''"> and approval_status = #{approvalStatus}</if>
         </where>
         order by create_time desc
@@ -51,7 +52,8 @@
           and del_flag = '0'
           and customer_id = #{record.customerId}
           and agent_id = #{record.agentId}
-          and record_day = #{record.recordDay}
+          and record_day &gt;= #{record.params.beginRecordDay}
+          and record_day &lt;= #{record.params.endRecordDay}
     </select>
     <select id="getSumProductionByTime" resultType="java.lang.Double">
         select sum(production_value)
@@ -59,7 +61,8 @@
         where del_flag = '0'
           <if test="agentId != null">and agent_id = #{agentId}</if>
           <if test="customerId != null">and customer_id = #{customer_id}</if>
-          and record_day = #{day}
+          and record_day &gt;= concat(#{day},' 00:00:00')
+          and record_day &lt;= concat(#{day},' 23:59:59')
     </select>
 
     <insert id="insertBsProductionRecord" parameterType="BsProductionRecord" useGeneratedKeys="true" keyProperty="id">

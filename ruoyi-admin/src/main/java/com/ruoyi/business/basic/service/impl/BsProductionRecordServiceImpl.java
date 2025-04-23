@@ -3,12 +3,16 @@ package com.ruoyi.business.basic.service.impl;
 import com.ruoyi.business.basic.domain.BsProductionRecord;
 import com.ruoyi.business.basic.mapper.BsProductionRecordMapper;
 import com.ruoyi.business.basic.service.IBsProductionRecordService;
+import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.uuid.Seq;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -52,6 +56,10 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
      */
     @Override
     public int insertBsProductionRecord(BsProductionRecord bsProductionRecord) {
+        bsProductionRecord.setParams(new HashMap<>());
+        Date nowDate = DateUtils.getNowDate();
+        bsProductionRecord.getParams().put("beginRecordDay", DateUtils.parseDateToStr("yyyy-MM-dd", nowDate) + " 00:00:00");
+        bsProductionRecord.getParams().put("endRecordDay", DateUtils.parseDateToStr("yyyy-MM-dd", nowDate) + " 23:59:59");
         if (bsProductionRecordMapper.checkRecordExists(bsProductionRecord) > 0) {
             throw new RuntimeException("当天记录已存在,不可重复录入");
         }

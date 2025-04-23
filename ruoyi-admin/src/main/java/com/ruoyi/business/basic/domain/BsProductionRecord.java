@@ -1,6 +1,8 @@
 package com.ruoyi.business.basic.domain;
 
 import java.math.BigDecimal;
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
@@ -45,9 +47,10 @@ public class BsProductionRecord extends BaseEntity {
     @ApiModelProperty(value = "产值")
     private BigDecimal productionValue;
 
-    @Excel(name = "日期")
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "日期")
-    private String recordDay;
+    private Date recordDay;
 
     @Excel(name = "审批状态")
     @ApiModelProperty(value = "审批状态")
@@ -105,11 +108,11 @@ public class BsProductionRecord extends BaseEntity {
     public BigDecimal getProductionValue() {
         return productionValue;
     }
-    public void setRecordDay(String recordDay) {
+    public void setRecordDay(Date recordDay) {
         this.recordDay = recordDay;
     }
 
-    public String getRecordDay() {
+    public Date getRecordDay() {
         return recordDay;
     }
     public void setApprovalStatus(String approvalStatus) {

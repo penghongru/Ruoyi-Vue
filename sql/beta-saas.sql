@@ -108,7 +108,7 @@ create table bs_production_record
     agent_id         bigint(20) comment '代理商编号',
     agent_name       varchar(64) comment '代理商名称',
     production_value decimal(10, 2) comment '产值',
-    record_day       varchar(64) comment '日期',
+    record_day       datetime comment '日期',
     approval_status  varchar(64) comment '审批状态',
     del_flag         char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
     create_by        varchar(64) default '' comment '创建者',
