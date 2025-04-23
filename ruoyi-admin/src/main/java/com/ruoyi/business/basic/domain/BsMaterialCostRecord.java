@@ -10,7 +10,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 物料损耗对象 bs_material_cost_record
- * 
+ *
  * @author hongru
  * @date 2025-04-23
  */
@@ -52,6 +52,10 @@ public class BsMaterialCostRecord extends BaseEntity {
     @Excel(name = "损耗数量")
     @ApiModelProperty(value = "损耗数量")
     private Long count;
+
+    @Excel(name = "损耗原因")
+    @ApiModelProperty(value = "损耗原因")
+    private String reason;
 
     @Excel(name = "日期")
     @ApiModelProperty(value = "日期")
@@ -123,6 +127,13 @@ public class BsMaterialCostRecord extends BaseEntity {
     public Long getCount() {
         return count;
     }
+    public void setReason(String reason) {
+        this.reason = reason;
+    }
+
+    public String getReason() {
+        return reason;
+    }
     public void setDay(String day) {
         this.day = day;
     }
@@ -141,21 +152,22 @@ public class BsMaterialCostRecord extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("code", getCode())
-            .append("customerId", getCustomerId())
-            .append("customerName", getCustomerName())
-            .append("agentId", getAgentId())
-            .append("agentName", getAgentName())
-            .append("name", getName())
-            .append("price", getPrice())
-            .append("count", getCount())
-            .append("day", getDay())
-            .append("delFlag", getDelFlag())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("code", getCode())
+                .append("customerId", getCustomerId())
+                .append("customerName", getCustomerName())
+                .append("agentId", getAgentId())
+                .append("agentName", getAgentName())
+                .append("name", getName())
+                .append("price", getPrice())
+                .append("count", getCount())
+                .append("reason", getReason())
+                .append("day", getDay())
+                .append("delFlag", getDelFlag())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }
