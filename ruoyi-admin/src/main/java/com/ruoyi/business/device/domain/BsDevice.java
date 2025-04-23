@@ -198,6 +198,10 @@ public class BsDevice extends BaseEntity {
     @ApiModelProperty(value = "用电类型")
     private String electricityType;
 
+    @Excel(name = "直接影响设备数量")
+    @ApiModelProperty(value = "直接影响设备数量")
+    private Long directRelateCount;
+
     @Excel(name = "状态")
     @ApiModelProperty(value = "状态")
     private String status;
@@ -557,6 +561,13 @@ public class BsDevice extends BaseEntity {
     public String getElectricityType() {
         return electricityType;
     }
+    public void setDirectRelateCount(Long directRelateCount) {
+        this.directRelateCount = directRelateCount;
+    }
+
+    public Long getDirectRelateCount() {
+        return directRelateCount;
+    }
     public void setStatus(String status) {
         this.status = status;
     }
@@ -696,6 +707,7 @@ public class BsDevice extends BaseEntity {
                 .append("salesDate", getSalesDate())
                 .append("authorizeUser", getAuthorizeUser())
                 .append("electricityType", getElectricityType())
+                .append("directRelateCount", getDirectRelateCount())
                 .append("status", getStatus())
                 .append("isTest", getIsTest())
                 .append("isAlarm", getIsAlarm())
