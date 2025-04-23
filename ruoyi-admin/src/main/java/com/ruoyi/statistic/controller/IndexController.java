@@ -1,7 +1,6 @@
 package com.ruoyi.statistic.controller;
 
 import com.google.common.collect.ImmutableMap;
-import com.ruoyi.business.basic.domain.BsProductionRecord;
 import com.ruoyi.business.basic.service.IBsCarbonEmissionService;
 import com.ruoyi.business.basic.service.IBsProductionRecordService;
 import com.ruoyi.business.device.domain.BsDevice;
@@ -11,17 +10,17 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.utils.Belong;
 import com.ruoyi.utils.BelongUtil;
+import com.ruoyi.utils.TimeRangeUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Api(tags = "首页统计")
@@ -36,6 +35,29 @@ public class IndexController {
     private IBsProductionRecordService productionRecordService;
     @Resource
     private IBsCarbonEmissionService carbonEmissionService;
+
+    @GetMapping("/energy/total/analysis/{range}")
+    public AjaxResult totalEnergyAnalysis(
+            @ApiParam(name = "时间范围", example = "day:日,week:周,month:月,season:季,year:年")
+            @PathVariable("range") String range) {
+        Map<String, String> timeRange = TimeRangeUtil.getTimeRange(range);
+        // 当前时间范围
+        String currentStart = timeRange.get("currentStart");
+        String currentEnd = timeRange.get("currentEnd");
+        // 环比时间范围
+        String m2mStart = timeRange.get("m2mStart");
+        String m2mEnd = timeRange.get("m2mEnd");
+        // 同比时间范围
+        String y2yStart = timeRange.get("y2yStart");
+        String y2yEnd = timeRange.get("y2yEnd");
+        ImmutableMap.of(
+                "current",ImmutableMap.of(
+                ),
+                "m2m",ImmutableMap.of(),
+                "y2y",ImmutableMap.of()
+        );
+        return AjaxResult.success();
+    }
 
 
     @ApiOperation("获取能耗看板数据")
