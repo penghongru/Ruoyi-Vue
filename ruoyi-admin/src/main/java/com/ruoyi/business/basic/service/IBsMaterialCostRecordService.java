@@ -73,4 +73,6 @@ public interface IBsMaterialCostRecordService {
      * @return 结果
      */
     int deleteBsMaterialCostRecordById(Long id);
+
+    Double getSumCostByTime(Long agentId, Long customerId, String timeStart, String timeEnd);
 }

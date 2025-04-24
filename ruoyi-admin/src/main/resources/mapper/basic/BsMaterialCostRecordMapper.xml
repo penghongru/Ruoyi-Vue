@@ -48,6 +48,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectBsMaterialCostRecordVo"/>
         where id = #{id}
     </select>
+    <select id="getSumCostByTime" resultType="java.lang.Double">
+        select sum(price * count)
+        from bs_material_cost_record
+        where
+        day &gt;= #{timeStart}
+        and day &lt;= #{timeEnd}
+        <if test="agentId != null">and agent_id = #{agentId}</if>
+        <if test="customerId != null">and customer_id = #{customerId}</if>
+    </select>
 
     <insert id="insertBsMaterialCostRecord" parameterType="BsMaterialCostRecord" useGeneratedKeys="true" keyProperty="id">
         insert into bs_material_cost_record

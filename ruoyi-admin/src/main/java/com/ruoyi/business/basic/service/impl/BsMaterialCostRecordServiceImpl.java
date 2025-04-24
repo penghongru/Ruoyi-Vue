@@ -1,6 +1,7 @@
 package com.ruoyi.business.basic.service.impl;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.ruoyi.common.utils.uuid.Seq;
 import org.springframework.stereotype.Service;
@@ -104,5 +105,10 @@ public class BsMaterialCostRecordServiceImpl implements IBsMaterialCostRecordSer
     @Override
     public int deleteBsMaterialCostRecordById(Long id) {
         return bsMaterialCostRecordMapper.deleteBsMaterialCostRecordById(id);
+    }
+
+    @Override
+    public Double getSumCostByTime(Long agentId, Long customerId, String timeStart, String timeEnd) {
+        return Optional.ofNullable(bsMaterialCostRecordMapper.getSumCostByTime(agentId, customerId, timeStart, timeEnd)).orElse(0.0);
     }
 }

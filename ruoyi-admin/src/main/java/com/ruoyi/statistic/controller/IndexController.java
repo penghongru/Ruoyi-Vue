@@ -1,10 +1,7 @@
 package com.ruoyi.statistic.controller;
 
 import com.google.common.collect.ImmutableMap;
-import com.ruoyi.business.basic.service.IBsCarbonEmissionService;
-import com.ruoyi.business.basic.service.IBsElectricityTariffService;
-import com.ruoyi.business.basic.service.IBsProductionRecordService;
-import com.ruoyi.business.basic.service.IBsWaterFeeService;
+import com.ruoyi.business.basic.service.*;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -42,6 +39,8 @@ public class IndexController {
     private IBsElectricityTariffService electricityTariffService;
     @Resource
     private IBsWaterFeeService waterFeeService;
+    @Resource
+    private IBsMaterialCostRecordService materialCostRecordService;
 
     @ApiOperation("获取能耗趋势")
     @GetMapping("/energy/cost/trend")
@@ -59,10 +58,18 @@ public class IndexController {
         } else if (BelongType.AGENT.equals(belong.getBelongType())) {
             agentId = belong.getAgent().getId();
         }
+        Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
+        Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
         Map<String, Map<String, Double>> trend = deviceDataService.getEnergyCostTrend(deviceIds);
         for (Map.Entry<String, Map<String, Double>> entry : trend.entrySet()) {
-            entry.getValue().put("production", Optional.ofNullable(productionRecordService.getSumProductionByTime(agentId, customerId, entry.getKey())).orElse(0.0));
+            String timeStart = entry.getKey() + " 00:00:00";
+            String timeEnd = entry.getKey() + " 23:59:59";
+            entry.getValue().put("production", Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(agentId, customerId, timeStart,timeEnd)).orElse(0.0));
             // todo 添加损耗率,能源利用率,设备利用率数据
+            // 能源损耗
+            entry.getValue().put("energyCost", Optional.ofNullable(entry.getValue().get("power_energy_diff")).orElse(0.0) * electricityTariff + Optional.ofNullable(entry.getValue().get("water_usage_diff")).orElse(0.0) * waterFee);
+            // 损耗率
+            entry.getValue().put("materialCost", materialCostRecordService.getSumCostByTime(agentId, customerId, timeStart, timeEnd));
         }
         return AjaxResult.success(trend);
     }

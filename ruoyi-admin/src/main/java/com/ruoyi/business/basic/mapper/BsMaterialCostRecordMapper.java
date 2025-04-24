@@ -2,6 +2,7 @@ package com.ruoyi.business.basic.mapper;
 
 import java.util.List;
 import com.ruoyi.business.basic.domain.BsMaterialCostRecord;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 物料损耗Mapper接口
@@ -57,4 +58,6 @@ public interface BsMaterialCostRecordMapper {
      * @return 结果
      */
     int deleteBsMaterialCostRecordByIds(Long[] ids);
+
+    Double getSumCostByTime(@Param("agentId") Long agentId,@Param("customerId") Long customerId,@Param("timeStart") String timeStart, @Param("timeEnd") String timeEnd);
 }

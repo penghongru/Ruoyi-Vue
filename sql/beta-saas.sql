@@ -50,7 +50,7 @@ create table bs_material_cost_record
     price         decimal(10, 2) comment '物料价格',
     count         int comment '损耗数量',
     reason        varchar(128) comment '损耗原因',
-    day           varchar(64) comment '日期',
+    day           datetime comment '日期',
     del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
     create_by     varchar(64) default '' comment '创建者',
     create_time   datetime    default current_timestamp comment '创建时间',
