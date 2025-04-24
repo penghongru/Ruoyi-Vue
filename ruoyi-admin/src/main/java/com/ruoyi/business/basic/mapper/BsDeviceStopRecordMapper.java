@@ -2,6 +2,7 @@ package com.ruoyi.business.basic.mapper;
 
 import java.util.List;
 import com.ruoyi.business.basic.domain.BsDeviceStopRecord;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 设备停机记录Mapper接口
@@ -57,4 +58,6 @@ public interface BsDeviceStopRecordMapper {
      * @return 结果
      */
     int deleteBsDeviceStopRecordByIds(Long[] ids);
+
+    Long getDeviceStopTime(@Param("deviceIds") List<Long> deviceIds,@Param("timeStart") String timeStart,@Param("timeEnd") String timeEnd);
 }

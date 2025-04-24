@@ -1,6 +1,8 @@
 package com.ruoyi.business.basic.service.impl;
 
 import java.util.List;
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.basic.mapper.BsDeviceStopRecordMapper;
@@ -101,5 +103,10 @@ public class BsDeviceStopRecordServiceImpl implements IBsDeviceStopRecordService
     @Override
     public int deleteBsDeviceStopRecordById(Long id) {
         return bsDeviceStopRecordMapper.deleteBsDeviceStopRecordById(id);
+    }
+
+    @Override
+    public Long getDeviceStopTime(List<Long> deviceIds, String timeStart, String timeEnd) {
+        return Optional.ofNullable(bsDeviceStopRecordMapper.getDeviceStopTime(deviceIds, timeStart, timeEnd)).orElse(0L);
     }
 }

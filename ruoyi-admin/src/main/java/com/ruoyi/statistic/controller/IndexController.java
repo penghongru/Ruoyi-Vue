@@ -41,6 +41,8 @@ public class IndexController {
     private IBsWaterFeeService waterFeeService;
     @Resource
     private IBsMaterialCostRecordService materialCostRecordService;
+    @Resource
+    private IBsDeviceStopRecordService deviceStopRecordService;
 
     @ApiOperation("获取能耗趋势")
     @GetMapping("/energy/cost/trend")
@@ -60,16 +62,17 @@ public class IndexController {
         }
         Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
         Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
-        Map<String, Map<String, Double>> trend = deviceDataService.getEnergyCostTrend(deviceIds);
+        Map<String, Map<String, Double>> trend = new TreeMap<>(deviceDataService.getEnergyCostTrend(deviceIds));
         for (Map.Entry<String, Map<String, Double>> entry : trend.entrySet()) {
             String timeStart = entry.getKey() + " 00:00:00";
             String timeEnd = entry.getKey() + " 23:59:59";
-            entry.getValue().put("production", Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(agentId, customerId, timeStart,timeEnd)).orElse(0.0));
-            // todo 添加损耗率,能源利用率,设备利用率数据
+            entry.getValue().put("production", Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(agentId, customerId, timeStart, timeEnd)).orElse(0.0));
             // 能耗
             entry.getValue().put("energyCost", Optional.ofNullable(entry.getValue().get("power_energy_diff")).orElse(0.0) * electricityTariff + Optional.ofNullable(entry.getValue().get("water_usage_diff")).orElse(0.0) * waterFee);
             // 损耗
             entry.getValue().put("materialCost", materialCostRecordService.getSumCostByTime(agentId, customerId, timeStart, timeEnd));
+            // 设备停机时间
+            entry.getValue().put("deviceStopTime", Optional.ofNullable(deviceStopRecordService.getDeviceStopTime(deviceIds, timeStart, timeEnd)).map(Long::doubleValue).orElse(0.0));
         }
         return AjaxResult.success(trend);
     }

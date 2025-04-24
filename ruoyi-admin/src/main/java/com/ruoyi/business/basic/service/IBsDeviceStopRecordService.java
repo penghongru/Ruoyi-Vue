@@ -73,4 +73,6 @@ public interface IBsDeviceStopRecordService {
      * @return 结果
      */
     int deleteBsDeviceStopRecordById(Long id);
+
+    Long getDeviceStopTime(List<Long> deviceIds, String timeStart, String timeEnd);
 }

@@ -48,6 +48,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectBsDeviceStopRecordVo"/>
         where id = #{id}
     </select>
+    <select id="getDeviceStopTime" resultType="java.lang.Long">
+        select
+            timestampdiff(second ,  start_time, end_time) * link_count as stop_time
+        from bs_device_stop_record
+        where device_id in
+        <foreach collection="deviceIds" item="deviceId" open="(" separator="," close=")">
+            #{deviceId}
+        </foreach>
+        and record_time between #{timeStart} and #{timeEnd}
+    </select>
 
     <insert id="insertBsDeviceStopRecord" parameterType="BsDeviceStopRecord" useGeneratedKeys="true" keyProperty="id">
         insert into bs_device_stop_record
