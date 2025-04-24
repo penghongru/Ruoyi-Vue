@@ -1,8 +1,12 @@
 package com.ruoyi.statistic.controller;
 
 import com.google.common.collect.ImmutableMap;
+import com.ruoyi.business.basic.domain.BsElectricityTariff;
+import com.ruoyi.business.basic.domain.BsWaterFee;
 import com.ruoyi.business.basic.service.IBsCarbonEmissionService;
+import com.ruoyi.business.basic.service.IBsElectricityTariffService;
 import com.ruoyi.business.basic.service.IBsProductionRecordService;
+import com.ruoyi.business.basic.service.IBsWaterFeeService;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -21,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -36,6 +41,10 @@ public class IndexController {
     private IBsProductionRecordService productionRecordService;
     @Resource
     private IBsCarbonEmissionService carbonEmissionService;
+    @Resource
+    private IBsElectricityTariffService electricityTariffService;
+    @Resource
+    private IBsWaterFeeService waterFeeService;
 
     @ApiOperation("获取能耗趋势")
     @GetMapping("/energy/cost/trend")
@@ -161,26 +170,44 @@ public class IndexController {
         Date yesterdayDate = new Date(DateUtils.getNowDate().getTime() - 24 * 60 * 60 * 1000);
         String yesterdayStart = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate) + " 00:00:00";
         String yesterdayEnd = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate) + " 23:59:59";
-        Double todayProduction = Optional.ofNullable(productionRecordService.getSumProductionByTime(agentId, customerId, DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate))).orElse(0.0);
-        Double yesterdayProduction = Optional.ofNullable(productionRecordService.getSumProductionByTime(agentId, customerId, DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate))).orElse(0.0);
+        // 查询水电费配置
+        BsElectricityTariff tariffQuery = new BsElectricityTariff();
+        tariffQuery.setCustomerId(customerId);
+        tariffQuery.setAgentId(agentId);
+        BigDecimal electricityTariff = Optional.ofNullable(electricityTariffService.selectBsElectricityTariffList(tariffQuery))
+                .orElse(Collections.emptyList())
+                .stream().findFirst().map(BsElectricityTariff::getValue).orElse(BigDecimal.ONE);
+        BsWaterFee waterFeeQuery = new BsWaterFee();
+        waterFeeQuery.setCustomerId(customerId);
+        waterFeeQuery.setAgentId(agentId);
+        BigDecimal waterFee = Optional.ofNullable(waterFeeService.selectBsWaterFeeList(waterFeeQuery))
+                .orElse(Collections.emptyList())
+                .stream().findFirst().map(BsWaterFee::getValue).orElse(BigDecimal.ONE);
+        // 获取能耗看板数据
+        Double todayElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd);
+        Double todayWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, todayStart, todayEnd);
+        Double todayProduction = todayElectricityUse * electricityTariff.doubleValue() + todayWaterUse * waterFee.doubleValue();
+        Double yesterdayElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, yesterdayStart, yesterdayEnd);
+        Double yesterdayWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, yesterdayStart, yesterdayEnd);
+        Double yesterdayProduction = yesterdayWaterUse * waterFee.doubleValue() + yesterdayElectricityUse * electricityTariff.doubleValue();
+        // 获取碳排放比例
         Double carbonEmission = Optional.ofNullable(carbonEmissionService.getCarbonEmissionConfig(customerId, agentId)).orElse(0.374);
-        ImmutableMap<String, ImmutableMap<String, Double>> result = ImmutableMap.of(
+        return AjaxResult.success(ImmutableMap.of(
                 "today", ImmutableMap.of(
                         "production", todayProduction,
-                        "electricityUse", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd),
-                        "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, todayStart, todayEnd),
+                        "electricityUse", todayElectricityUse,
+                        "waterUse", todayWaterUse,
                         "gasUse", 0.0,
                         "carbonEmission", carbonEmission * todayProduction
                 ),
                 "yesterday", ImmutableMap.of(
                         "production", yesterdayProduction,
-                        "electricityUse", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, yesterdayStart, yesterdayEnd),
-                        "waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, yesterdayStart, yesterdayEnd),
+                        "electricityUse", yesterdayElectricityUse,
+                        "waterUse", yesterdayWaterUse,
                         "gasUse", 0.0,
                         "carbonEmission", carbonEmission * yesterdayProduction
                 )
-        );
-        return AjaxResult.success(result);
+        ));
     }
 
 }
