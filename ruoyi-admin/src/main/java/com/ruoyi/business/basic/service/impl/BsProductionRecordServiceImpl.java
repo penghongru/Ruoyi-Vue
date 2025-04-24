@@ -10,10 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 /**
  * 产值记录Service业务层处理
@@ -123,6 +120,6 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
 
     @Override
     public Double getSumProductionByTimeRange(Long agentId, Long customerId, String currentStart, String currentEnd) {
-        return bsProductionRecordMapper.getSumProductionByTimeRange(agentId, customerId, currentStart, currentEnd);
+        return Optional.ofNullable(bsProductionRecordMapper.getSumProductionByTimeRange(agentId, customerId, currentStart, currentEnd)).orElse(1.0);
     }
 }
