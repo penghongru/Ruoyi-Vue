@@ -6,6 +6,9 @@ import com.ruoyi.business.basic.service.IBsProductionRecordService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +25,8 @@ import java.util.*;
 public class BsProductionRecordServiceImpl implements IBsProductionRecordService {
     @Resource
     private BsProductionRecordMapper bsProductionRecordMapper;
+    @Resource
+    private BelongUtil belongUtil;
 
     /**
      * 查询产值记录
@@ -60,6 +65,16 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
         if (bsProductionRecordMapper.checkRecordExists(bsProductionRecord) > 0) {
             throw new RuntimeException("当天记录已存在,不可重复录入");
         }
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        bsProductionRecord.setCustomerId(customerId);
+        bsProductionRecord.setAgentId(agentId);
         bsProductionRecord.setCode(Seq.getId());
         return bsProductionRecordMapper.insertBsProductionRecord(bsProductionRecord);
     }

@@ -4,6 +4,9 @@ import java.util.List;
 import java.util.Optional;
 
 import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.basic.mapper.BsElectricityTariffMapper;
@@ -23,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsElectricityTariffServiceImpl implements IBsElectricityTariffService {
     @Resource
     private BsElectricityTariffMapper bsElectricityTariffMapper;
+    @Resource
+    private BelongUtil belongUtil;
 
     /**
      * 查询电费配置
@@ -54,6 +59,16 @@ public class BsElectricityTariffServiceImpl implements IBsElectricityTariffServi
      */
     @Override
     public int insertBsElectricityTariff(BsElectricityTariff bsElectricityTariff) {
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        bsElectricityTariff.setCustomerId(customerId);
+        bsElectricityTariff.setAgentId(agentId);
         bsElectricityTariff.setCode(Seq.getId());
         return bsElectricityTariffMapper.insertBsElectricityTariff(bsElectricityTariff);
     }

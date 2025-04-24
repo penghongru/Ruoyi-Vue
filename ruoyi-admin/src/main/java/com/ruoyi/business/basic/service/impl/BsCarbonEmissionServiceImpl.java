@@ -1,14 +1,18 @@
 package com.ruoyi.business.basic.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.basic.mapper.BsCarbonEmissionMapper;
 import com.ruoyi.business.basic.domain.BsCarbonEmission;
+import com.ruoyi.business.basic.mapper.BsCarbonEmissionMapper;
 import com.ruoyi.business.basic.service.IBsCarbonEmissionService;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 碳排放配置Service业务层处理
@@ -20,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsCarbonEmissionServiceImpl implements IBsCarbonEmissionService {
     @Resource
     private BsCarbonEmissionMapper bsCarbonEmissionMapper;
+    @Resource
+    private BelongUtil belongUtil;
 
     /**
      * 查询碳排放配置
@@ -51,6 +57,17 @@ public class BsCarbonEmissionServiceImpl implements IBsCarbonEmissionService {
      */
     @Override
     public int insertBsCarbonEmission(BsCarbonEmission bsCarbonEmission) {
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        bsCarbonEmission.setCustomerId(customerId);
+        bsCarbonEmission.setAgentId(agentId);
+        bsCarbonEmission.setCode(Seq.getId());
         return bsCarbonEmissionMapper.insertBsCarbonEmission(bsCarbonEmission);
     }
 

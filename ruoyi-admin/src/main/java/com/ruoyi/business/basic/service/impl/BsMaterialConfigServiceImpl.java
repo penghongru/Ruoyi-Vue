@@ -3,6 +3,9 @@ package com.ruoyi.business.basic.service.impl;
 import java.util.List;
 
 import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.basic.mapper.BsMaterialConfigMapper;
@@ -22,6 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsMaterialConfigServiceImpl implements IBsMaterialConfigService {
     @Resource
     private BsMaterialConfigMapper bsMaterialConfigMapper;
+    @Resource
+    private BelongUtil belongUtil;
 
     /**
      * 查询物料配置
@@ -53,6 +58,16 @@ public class BsMaterialConfigServiceImpl implements IBsMaterialConfigService {
      */
     @Override
     public int insertBsMaterialConfig(BsMaterialConfig bsMaterialConfig) {
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        bsMaterialConfig.setCustomerId(customerId);
+        bsMaterialConfig.setAgentId(agentId);
         bsMaterialConfig.setCode(Seq.getId());
         return bsMaterialConfigMapper.insertBsMaterialConfig(bsMaterialConfig);
     }
