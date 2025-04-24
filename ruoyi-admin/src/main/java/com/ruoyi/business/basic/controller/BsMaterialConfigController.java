@@ -30,17 +30,17 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 物料配置Controller
  * 
  * @author hongru
- * @date 2025-04-23
+ * @date 2025-04-24
  */
 @Api(tags = "物料配置")
 @RestController
-@RequestMapping("/basic/meterial_config")
+@RequestMapping("/basic/material_config")
 public class BsMaterialConfigController extends BaseController {
     @Resource
     private IBsMaterialConfigService bsMaterialConfigService;
 
     @ApiOperation("查询物料配置列表")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_config:list')")
+    @PreAuthorize("@ss.hasPermi('basic:material_config:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsMaterialConfig bsMaterialConfig) {
         startPage();
@@ -49,7 +49,7 @@ public class BsMaterialConfigController extends BaseController {
     }
 
     @ApiOperation("导出物料配置列表")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_config:export')")
+    @PreAuthorize("@ss.hasPermi('basic:material_config:export')")
     @Log(title = "物料配置", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsMaterialConfig bsMaterialConfig) {
@@ -59,14 +59,14 @@ public class BsMaterialConfigController extends BaseController {
     }
 
     @ApiOperation("获取物料配置详细信息")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_config:query')")
+    @PreAuthorize("@ss.hasPermi('basic:material_config:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         return success(bsMaterialConfigService.selectBsMaterialConfigById(id));
     }
 
     @ApiOperation("新增物料配置")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_config:add')")
+    @PreAuthorize("@ss.hasPermi('basic:material_config:add')")
     @Log(title = "物料配置", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody BsMaterialConfig bsMaterialConfig) {
@@ -80,7 +80,7 @@ public class BsMaterialConfigController extends BaseController {
     }
 
     @ApiOperation("批量新增物料配置")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_config:add')")
+    @PreAuthorize("@ss.hasPermi('basic:material_config:add')")
     @Log(title = "物料配置", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
     public AjaxResult addBatch(@RequestBody List<BsMaterialConfig> bsMaterialConfigList) {
@@ -96,7 +96,7 @@ public class BsMaterialConfigController extends BaseController {
     }
 
     @ApiOperation("修改物料配置")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_config:edit')")
+    @PreAuthorize("@ss.hasPermi('basic:material_config:edit')")
     @Log(title = "物料配置", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody BsMaterialConfig bsMaterialConfig) {
@@ -108,7 +108,7 @@ public class BsMaterialConfigController extends BaseController {
     }
 
     @ApiOperation("批量修改物料配置")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_config:edit')")
+    @PreAuthorize("@ss.hasPermi('basic:material_config:edit')")
     @Log(title = "物料配置", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
     public AjaxResult editBatch(@RequestBody List<BsMaterialConfig> bsMaterialConfigList) {
@@ -122,7 +122,7 @@ public class BsMaterialConfigController extends BaseController {
     }
 
     @ApiOperation("删除物料配置")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_config:remove')")
+    @PreAuthorize("@ss.hasPermi('basic:material_config:remove')")
     @Log(title = "物料配置", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {

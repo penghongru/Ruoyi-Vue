@@ -30,7 +30,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 电费配置Controller
  * 
  * @author hongru
- * @date 2025-04-23
+ * @date 2025-04-24
  */
 @Api(tags = "电费配置")
 @RestController

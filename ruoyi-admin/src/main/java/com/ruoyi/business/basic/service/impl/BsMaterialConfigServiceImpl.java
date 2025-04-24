@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 物料配置Service业务层处理
  *
  * @author hongru
- * @date 2025-04-23
+ * @date 2025-04-24
  */
 @Service
 public class BsMaterialConfigServiceImpl implements IBsMaterialConfigService {

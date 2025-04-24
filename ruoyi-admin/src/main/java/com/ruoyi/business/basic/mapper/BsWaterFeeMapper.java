@@ -7,7 +7,7 @@ import com.ruoyi.business.basic.domain.BsWaterFee;
  * 水费配置Mapper接口
  * 
  * @author hongru
- * @date 2025-04-23
+ * @date 2025-04-24
  */
 public interface BsWaterFeeMapper {
     /**

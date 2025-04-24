@@ -7,7 +7,7 @@ import com.ruoyi.business.basic.domain.BsMaterialConfig;
  * 物料配置Service接口
  * 
  * @author hongru
- * @date 2025-04-23
+ * @date 2025-04-24
  */
 public interface IBsMaterialConfigService {
     /**

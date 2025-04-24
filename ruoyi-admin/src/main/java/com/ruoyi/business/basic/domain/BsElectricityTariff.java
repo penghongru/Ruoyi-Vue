@@ -12,7 +12,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 电费配置对象 bs_electricity_tariff
  * 
  * @author hongru
- * @date 2025-04-23
+ * @date 2025-04-24
  */
 @ApiModel(value = "电费配置")
 public class BsElectricityTariff extends BaseEntity {

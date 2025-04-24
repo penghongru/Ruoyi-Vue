@@ -12,7 +12,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 物料配置对象 bs_material_config
  * 
  * @author hongru
- * @date 2025-04-23
+ * @date 2025-04-24
  */
 @ApiModel(value = "物料配置")
 public class BsMaterialConfig extends BaseEntity {

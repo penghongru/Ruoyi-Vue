@@ -12,7 +12,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 水费配置对象 bs_water_fee
  * 
  * @author hongru
- * @date 2025-04-23
+ * @date 2025-04-24
  */
 @ApiModel(value = "水费配置")
 public class BsWaterFee extends BaseEntity {

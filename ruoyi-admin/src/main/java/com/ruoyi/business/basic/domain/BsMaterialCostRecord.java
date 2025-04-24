@@ -10,9 +10,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 物料损耗对象 bs_material_cost_record
- *
+ * 
  * @author hongru
- * @date 2025-04-23
+ * @date 2025-04-24
  */
 @ApiModel(value = "物料损耗")
 public class BsMaterialCostRecord extends BaseEntity {
@@ -152,22 +152,22 @@ public class BsMaterialCostRecord extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-                .append("id", getId())
-                .append("code", getCode())
-                .append("customerId", getCustomerId())
-                .append("customerName", getCustomerName())
-                .append("agentId", getAgentId())
-                .append("agentName", getAgentName())
-                .append("name", getName())
-                .append("price", getPrice())
-                .append("count", getCount())
-                .append("reason", getReason())
-                .append("day", getDay())
-                .append("delFlag", getDelFlag())
-                .append("createBy", getCreateBy())
-                .append("createTime", getCreateTime())
-                .append("updateBy", getUpdateBy())
-                .append("updateTime", getUpdateTime())
-                .toString();
+            .append("id", getId())
+            .append("code", getCode())
+            .append("customerId", getCustomerId())
+            .append("customerName", getCustomerName())
+            .append("agentId", getAgentId())
+            .append("agentName", getAgentName())
+            .append("name", getName())
+            .append("price", getPrice())
+            .append("count", getCount())
+            .append("reason", getReason())
+            .append("day", getDay())
+            .append("delFlag", getDelFlag())
+            .append("createBy", getCreateBy())
+            .append("createTime", getCreateTime())
+            .append("updateBy", getUpdateBy())
+            .append("updateTime", getUpdateTime())
+            .toString();
     }
 }

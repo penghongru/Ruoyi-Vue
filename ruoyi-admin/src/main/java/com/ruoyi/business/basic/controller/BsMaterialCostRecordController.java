@@ -30,17 +30,17 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 物料损耗Controller
  * 
  * @author hongru
- * @date 2025-04-23
+ * @date 2025-04-24
  */
 @Api(tags = "物料损耗")
 @RestController
-@RequestMapping("/basic/meterial_cost_record")
+@RequestMapping("/basic/material_cost_record")
 public class BsMaterialCostRecordController extends BaseController {
     @Resource
     private IBsMaterialCostRecordService bsMaterialCostRecordService;
 
     @ApiOperation("查询物料损耗列表")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_cost_record:list')")
+    @PreAuthorize("@ss.hasPermi('basic:material_cost_record:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsMaterialCostRecord bsMaterialCostRecord) {
         startPage();
@@ -49,7 +49,7 @@ public class BsMaterialCostRecordController extends BaseController {
     }
 
     @ApiOperation("导出物料损耗列表")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_cost_record:export')")
+    @PreAuthorize("@ss.hasPermi('basic:material_cost_record:export')")
     @Log(title = "物料损耗", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsMaterialCostRecord bsMaterialCostRecord) {
@@ -59,14 +59,14 @@ public class BsMaterialCostRecordController extends BaseController {
     }
 
     @ApiOperation("获取物料损耗详细信息")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_cost_record:query')")
+    @PreAuthorize("@ss.hasPermi('basic:material_cost_record:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         return success(bsMaterialCostRecordService.selectBsMaterialCostRecordById(id));
     }
 
     @ApiOperation("新增物料损耗")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_cost_record:add')")
+    @PreAuthorize("@ss.hasPermi('basic:material_cost_record:add')")
     @Log(title = "物料损耗", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody BsMaterialCostRecord bsMaterialCostRecord) {
@@ -80,7 +80,7 @@ public class BsMaterialCostRecordController extends BaseController {
     }
 
     @ApiOperation("批量新增物料损耗")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_cost_record:add')")
+    @PreAuthorize("@ss.hasPermi('basic:material_cost_record:add')")
     @Log(title = "物料损耗", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
     public AjaxResult addBatch(@RequestBody List<BsMaterialCostRecord> bsMaterialCostRecordList) {
@@ -96,7 +96,7 @@ public class BsMaterialCostRecordController extends BaseController {
     }
 
     @ApiOperation("修改物料损耗")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_cost_record:edit')")
+    @PreAuthorize("@ss.hasPermi('basic:material_cost_record:edit')")
     @Log(title = "物料损耗", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody BsMaterialCostRecord bsMaterialCostRecord) {
@@ -108,7 +108,7 @@ public class BsMaterialCostRecordController extends BaseController {
     }
 
     @ApiOperation("批量修改物料损耗")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_cost_record:edit')")
+    @PreAuthorize("@ss.hasPermi('basic:material_cost_record:edit')")
     @Log(title = "物料损耗", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
     public AjaxResult editBatch(@RequestBody List<BsMaterialCostRecord> bsMaterialCostRecordList) {
@@ -122,7 +122,7 @@ public class BsMaterialCostRecordController extends BaseController {
     }
 
     @ApiOperation("删除物料损耗")
-    @PreAuthorize("@ss.hasPermi('basic:meterial_cost_record:remove')")
+    @PreAuthorize("@ss.hasPermi('basic:material_cost_record:remove')")
     @Log(title = "物料损耗", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
