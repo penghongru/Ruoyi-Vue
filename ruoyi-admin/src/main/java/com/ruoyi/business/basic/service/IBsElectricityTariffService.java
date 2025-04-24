@@ -73,4 +73,6 @@ public interface IBsElectricityTariffService {
      * @return 结果
      */
     int deleteBsElectricityTariffById(Long id);
+
+    Double getElectricityTariff(Long agentId, Long customerId);
 }

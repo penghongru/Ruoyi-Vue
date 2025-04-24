@@ -40,6 +40,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectBsElectricityTariffVo"/>
         where id = #{id}
     </select>
+    <select id="getElectricityTariff" resultType="java.lang.Double">
+        select value from bs_electricity_tariff
+        <where>
+            <if test="agentId != null "> and agent_id = #{agentId}</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+        </where>
+        limit 1
+    </select>
 
     <insert id="insertBsElectricityTariff" parameterType="BsElectricityTariff" useGeneratedKeys="true" keyProperty="id">
         insert into bs_electricity_tariff

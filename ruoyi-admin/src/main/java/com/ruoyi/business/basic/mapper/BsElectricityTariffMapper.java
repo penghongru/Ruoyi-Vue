@@ -2,6 +2,7 @@ package com.ruoyi.business.basic.mapper;
 
 import java.util.List;
 import com.ruoyi.business.basic.domain.BsElectricityTariff;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 电费配置Mapper接口
@@ -57,4 +58,6 @@ public interface BsElectricityTariffMapper {
      * @return 结果
      */
     int deleteBsElectricityTariffByIds(Long[] ids);
+
+    Double getElectricityTariff(@Param("agentId") Long agentId,@Param("customerId") Long customerId);
 }

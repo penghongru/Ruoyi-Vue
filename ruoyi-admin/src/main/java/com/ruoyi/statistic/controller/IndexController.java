@@ -171,25 +171,15 @@ public class IndexController {
         String yesterdayStart = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate) + " 00:00:00";
         String yesterdayEnd = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate) + " 23:59:59";
         // 查询水电费配置
-        BsElectricityTariff tariffQuery = new BsElectricityTariff();
-        tariffQuery.setCustomerId(customerId);
-        tariffQuery.setAgentId(agentId);
-        BigDecimal electricityTariff = Optional.ofNullable(electricityTariffService.selectBsElectricityTariffList(tariffQuery))
-                .orElse(Collections.emptyList())
-                .stream().findFirst().map(BsElectricityTariff::getValue).orElse(BigDecimal.ONE);
-        BsWaterFee waterFeeQuery = new BsWaterFee();
-        waterFeeQuery.setCustomerId(customerId);
-        waterFeeQuery.setAgentId(agentId);
-        BigDecimal waterFee = Optional.ofNullable(waterFeeService.selectBsWaterFeeList(waterFeeQuery))
-                .orElse(Collections.emptyList())
-                .stream().findFirst().map(BsWaterFee::getValue).orElse(BigDecimal.ONE);
+        Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
+        Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
         // 获取能耗看板数据
         Double todayElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd);
         Double todayWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, todayStart, todayEnd);
-        Double todayProduction = todayElectricityUse * electricityTariff.doubleValue() + todayWaterUse * waterFee.doubleValue();
+        Double todayProduction = todayElectricityUse * electricityTariff + todayWaterUse * waterFee;
         Double yesterdayElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, yesterdayStart, yesterdayEnd);
         Double yesterdayWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, yesterdayStart, yesterdayEnd);
-        Double yesterdayProduction = yesterdayWaterUse * waterFee.doubleValue() + yesterdayElectricityUse * electricityTariff.doubleValue();
+        Double yesterdayProduction = yesterdayWaterUse * waterFee + yesterdayElectricityUse * electricityTariff;
         // 获取碳排放比例
         Double carbonEmission = Optional.ofNullable(carbonEmissionService.getCarbonEmissionConfig(customerId, agentId)).orElse(0.374);
         return AjaxResult.success(ImmutableMap.of(

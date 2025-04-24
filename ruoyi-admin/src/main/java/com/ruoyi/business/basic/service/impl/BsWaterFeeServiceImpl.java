@@ -1,6 +1,7 @@
 package com.ruoyi.business.basic.service.impl;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.ruoyi.common.utils.uuid.Seq;
 import org.springframework.stereotype.Service;
@@ -104,5 +105,10 @@ public class BsWaterFeeServiceImpl implements IBsWaterFeeService {
     @Override
     public int deleteBsWaterFeeById(Long id) {
         return bsWaterFeeMapper.deleteBsWaterFeeById(id);
+    }
+
+    @Override
+    public Double getWaterFee(Long agentId, Long customerId) {
+        return Optional.ofNullable(bsWaterFeeMapper.getWaterFee(agentId, customerId)).orElse(1.0);
     }
 }

@@ -40,6 +40,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectBsWaterFeeVo"/>
         where id = #{id}
     </select>
+    <select id="getWaterFee" resultType="java.lang.Double">
+        select value  from bs_water_fee
+        <where>
+            <if test="agentId != null">agent_id = #{agentId}</if>
+            <if test="customerId != null">and customer_id = #{customerId}</if>
+        </where>
+        limit 1
+    </select>
 
     <insert id="insertBsWaterFee" parameterType="BsWaterFee" useGeneratedKeys="true" keyProperty="id">
         insert into bs_water_fee

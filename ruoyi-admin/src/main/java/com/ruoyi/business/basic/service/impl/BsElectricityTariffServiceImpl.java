@@ -1,6 +1,7 @@
 package com.ruoyi.business.basic.service.impl;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.ruoyi.common.utils.uuid.Seq;
 import org.springframework.stereotype.Service;
@@ -104,5 +105,10 @@ public class BsElectricityTariffServiceImpl implements IBsElectricityTariffServi
     @Override
     public int deleteBsElectricityTariffById(Long id) {
         return bsElectricityTariffMapper.deleteBsElectricityTariffById(id);
+    }
+
+    @Override
+    public Double getElectricityTariff(Long agentId, Long customerId) {
+        return Optional.ofNullable(bsElectricityTariffMapper.getElectricityTariff(agentId, customerId)).orElse(1.0);
     }
 }

@@ -73,4 +73,6 @@ public interface IBsWaterFeeService {
      * @return 结果
      */
     int deleteBsWaterFeeById(Long id);
+
+    Double getWaterFee(Long agentId, Long customerId);
 }

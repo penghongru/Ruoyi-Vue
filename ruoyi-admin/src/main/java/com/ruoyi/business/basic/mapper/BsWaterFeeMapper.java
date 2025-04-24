@@ -2,6 +2,7 @@ package com.ruoyi.business.basic.mapper;
 
 import java.util.List;
 import com.ruoyi.business.basic.domain.BsWaterFee;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 水费配置Mapper接口
@@ -57,4 +58,6 @@ public interface BsWaterFeeMapper {
      * @return 结果
      */
     int deleteBsWaterFeeByIds(Long[] ids);
+
+    Double getWaterFee(@Param("agentId") Long agentId,@Param("customerId") Long customerId);
 }
