@@ -3,6 +3,10 @@ package com.ruoyi.business.basic.service.impl;
 import java.util.List;
 import java.util.Optional;
 
+import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.basic.mapper.BsDeviceStopRecordMapper;
@@ -22,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsDeviceStopRecordServiceImpl implements IBsDeviceStopRecordService {
     @Resource
     private BsDeviceStopRecordMapper bsDeviceStopRecordMapper;
+    @Resource
+    private BelongUtil belongUtil;
 
     /**
      * 查询设备停机记录
@@ -53,6 +59,17 @@ public class BsDeviceStopRecordServiceImpl implements IBsDeviceStopRecordService
      */
     @Override
     public int insertBsDeviceStopRecord(BsDeviceStopRecord bsDeviceStopRecord) {
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        bsDeviceStopRecord.setCustomerId(customerId);
+        bsDeviceStopRecord.setAgentId(agentId);
+        bsDeviceStopRecord.setCode(Seq.getId());
         return bsDeviceStopRecordMapper.insertBsDeviceStopRecord(bsDeviceStopRecord);
     }
 

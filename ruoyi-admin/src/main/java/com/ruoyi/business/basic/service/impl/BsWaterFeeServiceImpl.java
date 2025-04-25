@@ -4,6 +4,9 @@ import java.util.List;
 import java.util.Optional;
 
 import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.basic.mapper.BsWaterFeeMapper;
@@ -23,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsWaterFeeServiceImpl implements IBsWaterFeeService {
     @Resource
     private BsWaterFeeMapper bsWaterFeeMapper;
+    @Resource
+    private BelongUtil belongUtil;
 
     /**
      * 查询水费配置
@@ -54,6 +59,16 @@ public class BsWaterFeeServiceImpl implements IBsWaterFeeService {
      */
     @Override
     public int insertBsWaterFee(BsWaterFee bsWaterFee) {
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        bsWaterFee.setCustomerId(customerId);
+        bsWaterFee.setAgentId(agentId);
         bsWaterFee.setCode(Seq.getId());
         return bsWaterFeeMapper.insertBsWaterFee(bsWaterFee);
     }

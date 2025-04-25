@@ -1,6 +1,11 @@
 package com.ruoyi.business.basic.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.basic.mapper.BsIndexConfigurationMapper;
@@ -20,6 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsIndexConfigurationServiceImpl implements IBsIndexConfigurationService {
     @Resource
     private BsIndexConfigurationMapper bsIndexConfigurationMapper;
+    @Resource
+    private BelongUtil belongUtil;
 
     /**
      * 查询首页组态配置
@@ -51,6 +58,17 @@ public class BsIndexConfigurationServiceImpl implements IBsIndexConfigurationSer
      */
     @Override
     public int insertBsIndexConfiguration(BsIndexConfiguration bsIndexConfiguration) {
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        bsIndexConfiguration.setCustomerId(customerId);
+        bsIndexConfiguration.setAgentId(agentId);
+        bsIndexConfiguration.setCode(Seq.getId());
         return bsIndexConfigurationMapper.insertBsIndexConfiguration(bsIndexConfiguration);
     }
 
