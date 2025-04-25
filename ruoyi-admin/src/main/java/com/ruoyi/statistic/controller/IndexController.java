@@ -1,0 +1,228 @@
+package com.ruoyi.statistic.controller;
+
+import com.google.common.collect.ImmutableMap;
+import com.ruoyi.business.basic.service.*;
+import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.constants.ElectricityType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
+import com.ruoyi.utils.TimeRangeUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Api(tags = "首页统计")
+@RequestMapping("/index")
+@RestController
+public class IndexController {
+    @Resource
+    private BelongUtil belongUtil;
+    @Resource
+    private TDEngineDeviceDataServiceImpl deviceDataService;
+    @Resource
+    private IBsProductionRecordService productionRecordService;
+    @Resource
+    private IBsCarbonEmissionService carbonEmissionService;
+    @Resource
+    private IBsElectricityTariffService electricityTariffService;
+    @Resource
+    private IBsWaterFeeService waterFeeService;
+    @Resource
+    private IBsMaterialCostRecordService materialCostRecordService;
+    @Resource
+    private IBsDeviceStopRecordService deviceStopRecordService;
+
+    @ApiOperation("获取能耗趋势")
+    @GetMapping("/energy/cost/trend")
+    public AjaxResult energyCostTrend() {
+        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
+        Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
+        Map<String, Map<String, Double>> trend = new TreeMap<>(deviceDataService.getEnergyCostTrend(deviceIds));
+        for (Map.Entry<String, Map<String, Double>> entry : trend.entrySet()) {
+            String timeStart = entry.getKey() + " 00:00:00";
+            String timeEnd = entry.getKey() + " 23:59:59";
+            entry.getValue().put("production", Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(agentId, customerId, timeStart, timeEnd)).orElse(0.0));
+            // 能耗
+            entry.getValue().put("energyCost", Optional.ofNullable(entry.getValue().get("power_energy_diff")).orElse(0.0) * electricityTariff + Optional.ofNullable(entry.getValue().get("water_usage_diff")).orElse(0.0) * waterFee);
+            // 损耗
+            entry.getValue().put("materialCost", materialCostRecordService.getSumCostByTime(agentId, customerId, timeStart, timeEnd));
+            // 设备停机时间
+            entry.getValue().put("deviceStopTime", Optional.ofNullable(deviceStopRecordService.getDeviceStopTime(deviceIds, timeStart, timeEnd)).map(Long::doubleValue).orElse(0.0));
+        }
+        return AjaxResult.success(trend);
+    }
+
+    @ApiOperation("获取能耗分析")
+    @GetMapping("/energy/total/analysis/{range}")
+    public AjaxResult totalEnergyAnalysis(
+            @ApiParam(name = "时间范围", example = "day:日,week:周,month:月,season:季,year:年")
+            @PathVariable("range") String range) {
+        Map<String, String> timeRange = TimeRangeUtil.getTimeRange(range);
+        // 当前时间范围
+        String currentStart = timeRange.get("currentStart");
+        String currentEnd = timeRange.get("currentEnd");
+        // 环比时间范围
+        String m2mStart = timeRange.get("m2mStart");
+        String m2mEnd = timeRange.get("m2mEnd");
+        // 同比时间范围
+        String y2yStart = timeRange.get("y2yStart");
+        String y2yEnd = timeRange.get("y2yEnd");
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        List<Long> lifeDeviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> ElectricityType.LIFE.equals(device.getElectricityType()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        List<Long> officeDeviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> ElectricityType.OFFICE.equals(device.getElectricityType()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        List<Long> productionDeviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> ElectricityType.PRODUCTION.equals(device.getElectricityType()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        // 查询水电费配置
+        Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
+        Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
+        // 当前数据
+        Double currentElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, currentStart, currentEnd);
+        Double currentWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, currentStart, currentEnd);
+        Double currentProduction = productionRecordService.getSumProductionByTimeRange(agentId, customerId, currentStart, currentEnd);
+        // 环比数据
+        Double m2mElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, m2mStart, m2mEnd);
+        Double m2mWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, m2mStart, m2mEnd);
+        Double m2mProduction = productionRecordService.getSumProductionByTimeRange(agentId, customerId, m2mStart, m2mEnd);
+        // 同比数据
+        Double y2yElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, y2yStart, y2yEnd);
+        Double y2yWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, y2yStart, y2yEnd);
+        Double y2yProduction = productionRecordService.getSumProductionByTimeRange(agentId, customerId, y2yStart, y2yEnd);
+        ImmutableMap<String, ImmutableMap<String, Double>> result = ImmutableMap.of(
+                "current", ImmutableMap.<String, Double>builder()
+                        .put("production", currentProduction)
+                        .put("dewPoint", deviceDataService.getPropertyAvg("压力露点", deviceIds, currentStart, currentEnd))
+                        .put("electricityUse", currentElectricityUse)
+                        .put("waterUse", currentWaterUse)
+                        .put("gasUse", 0.0)
+                        .put("unitEnergyCost", (currentElectricityUse * electricityTariff + currentWaterUse * waterFee) / currentProduction)
+                        .build(),
+                "m2m", ImmutableMap.<String, Double>builder()
+                        .put("production", productionRecordService.getSumProductionByTimeRange(agentId, customerId, m2mStart, m2mEnd))
+                        .put("dewPoint", deviceDataService.getPropertyAvg("压力露点", deviceIds, m2mStart, m2mEnd))
+                        .put("electricityUse", m2mElectricityUse)
+                        .put("waterUse", m2mWaterUse)
+                        .put("gasUse", 0.0)
+                        .put("unitEnergyCost", (m2mElectricityUse * electricityTariff + m2mWaterUse * waterFee) / m2mProduction)
+                        .build(),
+                "y2y", ImmutableMap.<String, Double>builder()
+                        .put("production", Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(agentId, customerId, y2yStart, y2yEnd)).orElse(0.0))
+                        .put("dewPoint", deviceDataService.getPropertyAvg("压力露点", deviceIds, y2yStart, y2yEnd))
+                        .put("electricityUse", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, y2yStart, y2yEnd))
+                        .put("waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, y2yStart, y2yEnd))
+                        .put("gasUse", 0.0)
+                        .put("unitEnergyCost", (y2yElectricityUse * electricityTariff + y2yWaterUse * waterFee) / y2yProduction)
+                        .build(),
+                "electricityAnalysis", ImmutableMap.of(
+                        "lifeUse", deviceDataService.getPropertyDiff("当前总有功电能", lifeDeviceIds, currentStart, currentEnd),
+                        "officeUse", deviceDataService.getPropertyDiff("当前总有功电能", officeDeviceIds, currentStart, currentEnd),
+                        "productionUse", deviceDataService.getPropertyDiff("当前总有功电能", productionDeviceIds, currentStart, currentEnd)
+                )
+        );
+        return AjaxResult.success(result);
+    }
+
+
+    @ApiOperation("获取能耗看板数据")
+    @GetMapping("/energy/consumption")
+    public AjaxResult energyConsumption() {
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        Date nowDate = DateUtils.getNowDate();
+        String todayStart = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate) + " 00:00:00";
+        String todayEnd = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate) + " 23:59:59";
+        Date yesterdayDate = new Date(DateUtils.getNowDate().getTime() - 24 * 60 * 60 * 1000);
+        String yesterdayStart = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate) + " 00:00:00";
+        String yesterdayEnd = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate) + " 23:59:59";
+        // 查询水电费配置
+        Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
+        Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
+        // 获取能耗看板数据
+        Double todayElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd);
+        Double todayWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, todayStart, todayEnd);
+        Double todayProduction = todayElectricityUse * electricityTariff + todayWaterUse * waterFee;
+        Double yesterdayElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, yesterdayStart, yesterdayEnd);
+        Double yesterdayWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, yesterdayStart, yesterdayEnd);
+        Double yesterdayProduction = yesterdayWaterUse * waterFee + yesterdayElectricityUse * electricityTariff;
+        // 获取碳排放比例
+        Double carbonEmission = Optional.ofNullable(carbonEmissionService.getCarbonEmissionConfig(customerId, agentId)).orElse(0.374);
+        return AjaxResult.success(ImmutableMap.of(
+                "today", ImmutableMap.of(
+                        "energyCost", todayProduction,
+                        "electricityUse", todayElectricityUse,
+                        "waterUse", todayWaterUse,
+                        "gasUse", 0.0,
+                        "carbonEmission", carbonEmission * todayProduction
+                ),
+                "yesterday", ImmutableMap.of(
+                        "energyCost", yesterdayProduction,
+                        "electricityUse", yesterdayElectricityUse,
+                        "waterUse", yesterdayWaterUse,
+                        "gasUse", 0.0,
+                        "carbonEmission", carbonEmission * yesterdayProduction
+                )
+        ));
+    }
+
+}

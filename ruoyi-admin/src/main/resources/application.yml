@@ -15,7 +15,7 @@ ruoyi:
 # 硬件交互 配置
 iot:
   # netty 端口
-  port: 9000
+  port: 9001
   # 设备数据缓冲区
   buffer:
     # 批量存储数据量
@@ -252,19 +252,26 @@ xss:
   excludes: /system/notice
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
-# 微信配置
-wx:
-  # 微信公众平台 appId
-  appId: ''
-  # 微信公众平台 appSecret
-  appSecret: ''
-  # 公众号中微信支付绑定的商户的商户号
-  mchId: xxxx
-  # 商户apiV3Keyz密钥
-  apiV3Key: xxxx
-  #商户证书序列号
-  merchantSerialNumber: xxxx
-  # 支付回调地址
-  v3PayNotifyUrl: http://xxxxxx/wechatpay/pay_notify
-  # 退款回调地址
-  v3BackNotifyUrl: http://xxxxx/wechatpay/back_notify
+# 微信相关配置
+wechat:
+  # 微信公众号配置
+  mp:
+    app-id: wx123456789
+    secret: 1234567890abcdef1234567890abcdef
+    token: 自定义令牌
+    aes-key: 自定义加密密钥
+  # 微信小程序配置
+  ma:
+    app-id: wx987654321
+    secret: abcdef1234567890abcdef1234567890
+  # 微信支付配置
+  pay:
+    app-id: wx987654321
+    secret: abcdef1234567890abcdef1234567890
+    mch-id: 1234567890
+    mch-key: 1234567890abcdef1234567890abcdef
+    sub-app-id:
+    sub-mch-id:
+    api_V3_Key: xxxx
+    key-path: /path/to/apiclient_cert.p12
+    notify-url: http://您的域名/wechat/pay/notify

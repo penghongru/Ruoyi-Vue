@@ -1,0 +1,64 @@
+package com.ruoyi.utils;
+
+import com.ruoyi.business.basic.domain.BsAgent;
+import com.ruoyi.business.basic.domain.BsEndCustomer;
+import com.ruoyi.business.basic.service.IBsAgentService;
+import com.ruoyi.business.basic.service.IBsEndCustomerService;
+import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.service.IBsDeviceService;
+import com.ruoyi.common.core.domain.entity.SysDept;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.constants.BelongType;
+import org.springframework.stereotype.Component;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+@Component
+public class BelongUtil {
+    @Resource
+    private IBsEndCustomerService endCustomerService;
+    @Resource
+    private IBsAgentService agentService;
+    @Resource
+    private IBsDeviceService deviceService;
+
+    public Belong getBelong() {
+        Belong result = new Belong();
+        SysUser user = SecurityUtils.getLoginUser().getUser();
+        SysDept dept = user.getDept();
+        BsEndCustomer endCustomerQuery = new BsEndCustomer();
+        endCustomerQuery.setDeptId(dept.getDeptId());
+        List<BsEndCustomer> endCustomerList = endCustomerService.selectBsEndCustomerList(endCustomerQuery);
+        if (endCustomerList != null && !endCustomerList.isEmpty()) {
+            result.setBelongType(BelongType.END_CUSTOMER);
+            result.setEndCustomer(endCustomerList.get(0));
+            return result;
+        }
+        BsAgent agentQuery = new BsAgent();
+        List<BsAgent> agentList = agentService.selectBsAgentList(agentQuery);
+        if (agentList != null && !agentList.isEmpty()) {
+            result.setBelongType(BelongType.AGENT);
+            result.setAgent(agentList.get(0));
+            return result;
+        }
+        return null;
+    }
+
+
+    public List<BsDevice> getBelongDeviceList() {
+        Belong belong = getBelong();
+        if (belong == null) {
+            return null;
+        }
+        BsDevice deviceQuery = new BsDevice();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            deviceQuery.setCustomerId(belong.getEndCustomer().getId());
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            deviceQuery.setAgentId(belong.getAgent().getId());
+        }
+        return deviceService.selectBsDeviceList(deviceQuery);
+    }
+
+}

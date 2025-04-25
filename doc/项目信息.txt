@@ -20,6 +20,9 @@ jdbc:mysql//124.71.213.7:3306
 username: root
 password: Biteman2022!@#
 
+原服务器:
+root/
+
 swagger 接口
 http://47.107.230.14:8081/doc.html#/home
 
@@ -46,6 +49,12 @@ docker run -d `
 linux
 docker run -d --name tdengine -v ~/tdengine/data:/var/lib/taos -v ~/tdengine/log:/var/log/taos -p 9030:6030 -p 9041:6041 -p 9043-9060:6043-6060 tdengine/tdengine:3.3.3.0
 密码: DXhqfY6RPUaDQRM32frTjZppHM8Vjstb
+
+docker exec -it tdengine /bin/bash  # 进入容器
+taos  # 启动TDengine CLI
+# 在CLI中执行以下SQL
+ALTER USER root PASS 'Your_Strong_Password123!';  # 密码需符合复杂度要求
+
 
 TDengine 建库
 create database iot_data

@@ -1,3 +1,166 @@
+drop table if exists bs_index_configuration;
+create table bs_index_configuration
+(
+    id            bigint(20) auto_increment comment '编号',
+    code          varchar(64) unique comment '首页组态配置编号',
+    customer_id   bigint(20) comment '客户编号',
+    customer_name varchar(64) comment '客户名称',
+    agent_id      bigint(20) comment '代理商编号',
+    agent_name    varchar(64) comment '代理商名称',
+    metadata      json comment '组态配置内容',
+    del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64) default '' comment '创建者',
+    create_time   datetime    default current_timestamp comment '创建时间',
+    update_by     varchar(64) default '' comment '更新者',
+    update_time   datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '首页组态配置表';
+
+drop table if exists bs_device_stop_record;
+create table bs_device_stop_record
+(
+    id            bigint(20) auto_increment comment '编号',
+    code          varchar(64) unique comment '设备停机记录编号',
+    customer_id   bigint(20) comment '客户编号',
+    customer_name varchar(64) comment '客户名称',
+    agent_id      bigint(20) comment '代理商编号',
+    agent_name    varchar(64) comment '代理商名称',
+    device_id     bigint(20) comment '设备编号',
+    link_count    int         default 1 comment '关联影响设备数',
+    start_time    datetime comment '停机开始时间',
+    end_time      datetime comment '停机结束时间',
+    record_time   datetime comment '记录时间',
+    del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64) default '' comment '创建者',
+    create_time   datetime    default current_timestamp comment '创建时间',
+    update_by     varchar(64) default '' comment '更新者',
+    update_time   datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '设备停机记录表';
+
+drop table if exists bs_carbon_emission;
+create table bs_carbon_emission
+(
+    id            bigint(20) auto_increment comment '编号',
+    code          varchar(64) unique comment '碳排放配置编号',
+    customer_id   bigint(20) comment '客户编号',
+    customer_name varchar(64) comment '客户名称',
+    agent_id      bigint(20) comment '代理商编号',
+    agent_name    varchar(64) comment '代理商名称',
+    cal_value     decimal(10, 2) default 0.374 comment '碳排放计算比例',
+    del_flag      char(1)        default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64)    default '' comment '创建者',
+    create_time   datetime       default current_timestamp comment '创建时间',
+    update_by     varchar(64)    default '' comment '更新者',
+    update_time   datetime       default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '碳排放配置表';
+
+drop table if exists bs_material_config;
+create table bs_material_config
+(
+    id            bigint(20) auto_increment comment '编号',
+    code          varchar(64) unique comment '物料配置编号',
+    customer_id   bigint(20) comment '客户编号',
+    customer_name varchar(64) comment '客户名称',
+    agent_id      bigint(20) comment '代理商编号',
+    agent_name    varchar(64) comment '代理商名称',
+    name          varchar(64) comment '物料名称',
+    price         decimal(10, 2) comment '物料价格',
+    del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64) default '' comment '创建者',
+    create_time   datetime    default current_timestamp comment '创建时间',
+    update_by     varchar(64) default '' comment '更新者',
+    update_time   datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '物料配置表';
+
+drop table if exists bs_material_cost_record;
+create table bs_material_cost_record
+(
+    id            bigint(20) auto_increment comment '编号',
+    code          varchar(64) unique comment '电费配置编号',
+    customer_id   bigint(20) comment '客户编号',
+    customer_name varchar(64) comment '客户名称',
+    agent_id      bigint(20) comment '代理商编号',
+    agent_name    varchar(64) comment '代理商名称',
+    name          varchar(64) comment '物料名称',
+    price         decimal(10, 2) comment '物料价格',
+    count         int comment '损耗数量',
+    reason        varchar(128) comment '损耗原因',
+    day           datetime comment '日期',
+    del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64) default '' comment '创建者',
+    create_time   datetime    default current_timestamp comment '创建时间',
+    update_by     varchar(64) default '' comment '更新者',
+    update_time   datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '物料损耗表';
+
+drop table if exists bs_water_fee;
+create table bs_water_fee
+(
+    id            bigint(20) auto_increment comment '编号',
+    code          varchar(64) unique comment '电费配置编号',
+    customer_id   bigint(20) comment '客户编号',
+    customer_name varchar(64) comment '客户名称',
+    agent_id      bigint(20) comment '代理商编号',
+    agent_name    varchar(64) comment '代理商名称',
+    value         decimal(10, 2) comment '水费价格',
+    del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64) default '' comment '创建者',
+    create_time   datetime    default current_timestamp comment '创建时间',
+    update_by     varchar(64) default '' comment '更新者',
+    update_time   datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '水费配置表';
+
+drop table if exists bs_electricity_tariff;
+create table bs_electricity_tariff
+(
+    id            bigint(20) auto_increment comment '编号',
+    code          varchar(64) unique comment '电费配置编号',
+    customer_id   bigint(20) comment '客户编号',
+    customer_name varchar(64) comment '客户名称',
+    agent_id      bigint(20) comment '代理商编号',
+    agent_name    varchar(64) comment '代理商名称',
+    value         decimal(10, 2) comment '电费价格',
+    del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64) default '' comment '创建者',
+    create_time   datetime    default current_timestamp comment '创建时间',
+    update_by     varchar(64) default '' comment '更新者',
+    update_time   datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '电费配置表';
+
+drop table if exists bs_production_record;
+create table bs_production_record
+(
+    id               bigint(20) auto_increment comment '编号',
+    code             varchar(64) unique comment '产值记录编号',
+    customer_id      bigint(20) comment '客户编号',
+    customer_name    varchar(64) comment '客户名称',
+    agent_id         bigint(20) comment '代理商编号',
+    agent_name       varchar(64) comment '代理商名称',
+    production_value decimal(10, 2) comment '产值',
+    record_day       datetime comment '日期',
+    approval_status  varchar(64) comment '审批状态',
+    del_flag         char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by        varchar(64) default '' comment '创建者',
+    create_time      datetime    default current_timestamp comment '创建时间',
+    update_by        varchar(64) default '' comment '更新者',
+    update_time      datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '产值记录表';
+
 drop table if exists bs_device_alert;
 create table bs_device_alert
 (
@@ -431,6 +594,7 @@ create table bs_device
     is_total_flow       char(1)     default '0' comment '是否总流量统计',
     is_air_power_cost   char(1)     default '0' comment '是否空压机电耗统计',
     is_dryer_flow       char(1)     default '0' comment '是否干燥机电耗统计',
+    electricity_type    varchar(64) comment '用电类型',
     del_flag            char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
     create_by           varchar(64) default '' comment '创建者',
     create_time         datetime    default current_timestamp comment '创建时间',

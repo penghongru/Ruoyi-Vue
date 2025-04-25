@@ -1,7 +1,6 @@
 package com.ruoyi.business.iot.service.impl;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
@@ -23,10 +22,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.text.SimpleDateFormat;
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -137,18 +135,18 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         if (bsDeviceDataList == null || bsDeviceDataList.isEmpty()) {
             return 0;
         }
-        
+
         // 按设备编码分组
         Map<String, List<BsDeviceData>> deviceGroupMap = bsDeviceDataList.stream()
                 .collect(Collectors.groupingBy(BsDeviceData::getDeviceCode));
-        
+
         int totalInserted = 0;
-        
+
         // 对每一组设备数据执行批量插入
         for (Map.Entry<String, List<BsDeviceData>> entry : deviceGroupMap.entrySet()) {
             String deviceCode = entry.getKey();
             List<BsDeviceData> deviceDataList = entry.getValue();
-            
+
             if (deviceCode == null || deviceCode.isEmpty() || deviceDataList.isEmpty()) {
                 continue;
             }
@@ -226,71 +224,71 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         if (bsDeviceDataList == null || bsDeviceDataList.isEmpty()) {
             return 0;
         }
-        
+
         // 按设备编码分组
         Map<String, List<BsDeviceData>> deviceGroupMap = bsDeviceDataList.stream()
                 .collect(Collectors.groupingBy(BsDeviceData::getDeviceCode));
-        
+
         int totalUpdated = 0;
-        
+
         // 对每一组设备数据执行批量更新
         for (Map.Entry<String, List<BsDeviceData>> entry : deviceGroupMap.entrySet()) {
             String deviceCode = entry.getKey();
             List<BsDeviceData> deviceDataList = entry.getValue();
-            
+
             if (deviceCode == null || deviceCode.isEmpty() || deviceDataList.isEmpty()) {
                 continue;
             }
-            
+
             // 构建批量更新SQL
             StringBuilder sqlBuilder = new StringBuilder();
-            
+
             // TDEngine支持使用多个UPDATE语句进行批量操作
             for (BsDeviceData data : deviceDataList) {
                 if (data.getId() == null || data.getDeviceCode() == null) {
                     log.warn("跳过无效设备数据：ID或设备编码为空");
                     continue;
                 }
-                
-                sqlBuilder.append(String.format("UPDATE device_data_%s SET ", 
+
+                sqlBuilder.append(String.format("UPDATE device_data_%s SET ",
                         TDengineJdbcUtil.escapeString(deviceCode)));
-                
+
                 // 构建SET子句
                 List<String> setClauses = new ArrayList<>();
-                
+
                 if (data.getValue() != null) {
-                    setClauses.add(String.format("data_value = '%s'", 
+                    setClauses.add(String.format("data_value = '%s'",
                             TDengineJdbcUtil.escapeString(data.getValue())));
                 }
-                
+
                 if (data.getOriginValue() != null) {
-                    setClauses.add(String.format("origin_value = '%s'", 
+                    setClauses.add(String.format("origin_value = '%s'",
                             TDengineJdbcUtil.escapeString(data.getOriginValue())));
                 }
-                
+
                 if (data.getBatchNo() != null) {
-                    setClauses.add(String.format("batch_no = '%s'", 
+                    setClauses.add(String.format("batch_no = '%s'",
                             TDengineJdbcUtil.escapeString(data.getBatchNo())));
                 }
-                
+
                 if (data.getLoadDate() != null) {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
                     String formattedDate = sdf.format(data.getLoadDate());
                     setClauses.add(String.format("load_date = '%s'", formattedDate));
                 }
-                
+
                 // 如果没有需要更新的字段，则跳过
                 if (setClauses.isEmpty()) {
                     continue;
                 }
-                
+
                 // 拼接SET子句
                 sqlBuilder.append(String.join(", ", setClauses));
-                
+
                 // 添加WHERE条件
                 sqlBuilder.append(" WHERE _id = ").append(data.getId()).append(";");
             }
-            
+
             // 执行批量更新
             String sql = sqlBuilder.toString();
             if (!sql.isEmpty()) {
@@ -300,7 +298,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 }
             }
         }
-        
+
         return totalUpdated;
     }
 
@@ -352,7 +350,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 .map(hardware -> StreamUtil.of(hardware.getBsHardwarePropertyList())
                         .map(hardwareProperty -> {
                             PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
-                            propertyHistory.setConfig(productPropertyService.selectBsProductPropertyByCode(hardware.getProductId(),hardwareProperty.getCode()));
+                            propertyHistory.setConfig(productPropertyService.selectBsProductPropertyByCode(hardware.getProductId(), hardwareProperty.getCode()));
                             Date endTime = new Date();
                             Calendar calendar = Calendar.getInstance();
                             calendar.setTime(endTime);
@@ -372,7 +370,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 .map(hardware -> StreamUtil.of(hardware.getBsHardwarePropertyList())
                         .map(hardwareProperty -> {
                             PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
-                            propertyHistory.setConfig(productPropertyService.selectBsProductPropertyByCode(hardware.getProductId(),hardwareProperty.getCode()));
+                            propertyHistory.setConfig(productPropertyService.selectBsProductPropertyByCode(hardware.getProductId(), hardwareProperty.getCode()));
                             Optional.ofNullable(selectLastPropertyData(deviceId, hardwareProperty))
                                     .ifPresent(data -> propertyHistory.setHistory(ImmutableList.of(data)));
                             return propertyHistory;
@@ -445,7 +443,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
      */
     private void ensureSubTableExists(BsDeviceData bsDeviceData) {
         // 获取表名和超级表名
-        String tableName = String.format("device_data_%s_%s_%s_%s_%s",bsDeviceData.getDeviceCode(),bsDeviceData.getGatewayCode(),bsDeviceData.getHardwareCode(),bsDeviceData.getDeviceCode(),bsDeviceData.getPropertyCode());
+        String tableName = String.format("device_data_%s_%s_%s_%s_%s", bsDeviceData.getDeviceCode(), bsDeviceData.getGatewayCode(), bsDeviceData.getHardwareCode(), bsDeviceData.getDeviceCode(), bsDeviceData.getPropertyCode());
         String superTableName = "device_data";
 
         log.info("正在创建TDengine子表: {}", tableName);
@@ -477,4 +475,98 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
 
         log.info("创建TDengine子表成功: {}", tableName);
     }
-} 
+
+    public Double getPropertyDiff(String propertyName, List<Long> deviceIds, String timeStart, String timeEnd) {
+        deviceIds.add(400953994547269L);
+        deviceIds.add(401317988597829L);
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            return 0.0;
+        }
+        String waterUseSql = "SELECT SUM(max_min_diff) AS total_diff_sum \n" +
+                "FROM (\n" +
+                "  SELECT \n" +
+                "    device_id,\n" +
+                "    MAX(CAST(data_value AS DOUBLE)) - MIN(CAST(data_value AS DOUBLE)) AS max_min_diff\n" +
+                "  FROM device_data\n" +
+                "  WHERE \n" +
+                "    device_id IN (%s)  \n" +
+                "    AND property_name = '%s'" +
+                "    AND load_date BETWEEN '%s' AND '%s'  \n" +
+                "  GROUP BY device_id  \n" +
+                ") ";
+        String sql = String.format(waterUseSql, deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")), propertyName, timeStart, timeEnd);
+        ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
+        try {
+            if (resultSet.next()) {
+                return resultSet.getDouble("total_diff_sum");
+            }
+            return 0.0;
+        } catch (SQLException e) {
+            return 0.0;
+        }
+    }
+
+    public Double getPropertyAvg(String propertyName, List<Long> deviceIds, String timeStart, String timeEnd) {
+        deviceIds.add(400953994547269L);
+        deviceIds.add(401317988597829L);
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            return 0.0;
+        }
+        String waterUseSql =
+                "  SELECT \n" +
+                        "    AVG(CAST(data_value AS DOUBLE)) AS property_avg\n" +
+                        "  FROM device_data\n" +
+                        "  WHERE \n" +
+                        "    device_id IN (%s)  \n" +
+                        "    AND property_name = '%s'" +
+                        "    AND load_date BETWEEN '%s' AND '%s'  \n";
+        String sql = String.format(waterUseSql, deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")), propertyName, timeStart, timeEnd);
+        ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
+        try {
+            if (resultSet.next()) {
+                return resultSet.getDouble("property_avg");
+            }
+            return 0.0;
+        } catch (SQLException e) {
+            return 0.0;
+        }
+    }
+
+    public Map<String, Map<String, Double>> getEnergyCostTrend(List<Long> deviceIds) {
+        deviceIds.add(400953994547269L);
+        deviceIds.add(401317988597829L);
+        deviceIds.add(361382407041093L);
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            return new HashMap<>();
+        }
+        String waterUseSql = "SELECT \n" +
+                "    _wstart AS day_time,\n" +
+                "    AVG(CASE WHEN property_name = '压力露点' THEN CAST(data_value AS DOUBLE) END) AS pressure_dew_point_avg,\n" +
+                "    MAX(CASE WHEN property_name = '总用水量' THEN CAST(data_value AS DOUBLE) END) - \n" +
+                "    MIN(CASE WHEN property_name = '总用水量' THEN CAST(data_value AS DOUBLE) END) AS water_usage_diff,\n" +
+                "    MAX(CASE WHEN property_name = '当前总有功电能' THEN CAST(data_value AS DOUBLE) END) - \n" +
+                "    MIN(CASE WHEN property_name = '当前总有功电能' THEN CAST(data_value AS DOUBLE) END) AS power_energy_diff\n" +
+                "FROM device_data\n" +
+                "WHERE \n" +
+                "    load_date BETWEEN NOW - 7d AND NOW\n" +
+                "    AND device_id in (%s)\n" +
+                "    AND property_name IN ('压力露点', '总用水量', '当前总有功电能')\n" +
+                "INTERVAL(1d) ";
+        String sql = String.format(waterUseSql, deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")));
+        ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
+        try {
+            Map<String, Map<String, Double>> result = new HashMap<>();
+            while (resultSet.next()) {
+                Map<String, Double> data = new HashMap<>();
+                data.put("dewPoint", Optional.ofNullable(resultSet.getString("pressure_dew_point_avg")).map(Double::parseDouble).orElse(0.0));
+                data.put("waterUse", Optional.ofNullable(resultSet.getString("water_usage_diff")).map(Double::parseDouble).orElse(0.0));
+                data.put("electricityUse", Optional.ofNullable(resultSet.getString("power_energy_diff")).map(Double::parseDouble).orElse(0.0));
+                String dayTime = resultSet.getString("day_time");
+                result.put(dayTime.split(" ")[0], data);
+            }
+            return result;
+        } catch (SQLException e) {
+            return new HashMap<>();
+        }
+    }
+}

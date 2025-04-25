@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.basic.mapper.BsMaterialCostRecordMapper">
+
+    <resultMap type="BsMaterialCostRecord" id="BsMaterialCostRecordResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
+        <result property="name"    column="name"    />
+        <result property="price"    column="price"    />
+        <result property="count"    column="count"    />
+        <result property="reason"    column="reason"    />
+        <result property="day"    column="day"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsMaterialCostRecordVo">
+        select id, code, customer_id, customer_name, agent_id, agent_name, name, price, count, reason, day, del_flag, create_by, create_time, update_by, update_time from bs_material_cost_record
+    </sql>
+
+    <select id="selectBsMaterialCostRecordList" parameterType="BsMaterialCostRecord" resultMap="BsMaterialCostRecordResult">
+        <include refid="selectBsMaterialCostRecordVo"/>
+        <where>
+            <if test="code != null  and code != ''"> and code = #{code}</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="agentId != null "> and agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="price != null "> and price = #{price}</if>
+            <if test="count != null "> and count = #{count}</if>
+            <if test="reason != null  and reason != ''"> and reason = #{reason}</if>
+            <if test="day != null  and day != ''"> and day = #{day}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsMaterialCostRecordById" parameterType="Long" resultMap="BsMaterialCostRecordResult">
+        <include refid="selectBsMaterialCostRecordVo"/>
+        where id = #{id}
+    </select>
+    <select id="getSumCostByTime" resultType="java.lang.Double">
+        select sum(price * count)
+        from bs_material_cost_record
+        where
+        day &gt;= #{timeStart}
+        and day &lt;= #{timeEnd}
+        <if test="agentId != null">and agent_id = #{agentId}</if>
+        <if test="customerId != null">and customer_id = #{customerId}</if>
+    </select>
+
+    <insert id="insertBsMaterialCostRecord" parameterType="BsMaterialCostRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_material_cost_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">code,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null">customer_name,</if>
+            <if test="agentId != null">agent_id,</if>
+            <if test="agentName != null">agent_name,</if>
+            <if test="name != null">name,</if>
+            <if test="price != null">price,</if>
+            <if test="count != null">count,</if>
+            <if test="reason != null">reason,</if>
+            <if test="day != null">day,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">#{code},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null">#{customerName},</if>
+            <if test="agentId != null">#{agentId},</if>
+            <if test="agentName != null">#{agentName},</if>
+            <if test="name != null">#{name},</if>
+            <if test="price != null">#{price},</if>
+            <if test="count != null">#{count},</if>
+            <if test="reason != null">#{reason},</if>
+            <if test="day != null">#{day},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsMaterialCostRecord" parameterType="BsMaterialCostRecord">
+        update bs_material_cost_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null">code = #{code},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="agentName != null">agent_name = #{agentName},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="count != null">count = #{count},</if>
+            <if test="reason != null">reason = #{reason},</if>
+            <if test="day != null">day = #{day},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsMaterialCostRecordById" parameterType="Long">
+        delete from bs_material_cost_record where id = #{id}
+    </delete>
+
+    <delete id="deleteBsMaterialCostRecordByIds" parameterType="String">
+        delete from bs_material_cost_record where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

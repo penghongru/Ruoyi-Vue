@@ -1,10 +1,10 @@
-package com.ruoyi.web.controller.system;
+package com.ruoyi.wechat.controller;
 
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.RequestUtil;
-import com.ruoyi.web.service.WxPayService;
+import com.ruoyi.wechat.service.impl.WxPayService;
 import com.wechat.pay.java.core.notification.NotificationParser;
-import com.wechat.pay.java.service.partnerpayments.jsapi.model.Transaction;
+import com.wechat.pay.java.service.partnerpayments.app.model.Transaction;
 import com.wechat.pay.java.service.refund.model.Refund;
 import com.wechat.pay.java.service.refund.model.Status;
 import io.swagger.annotations.Api;
@@ -79,7 +79,7 @@ public class WxPayController {
                 //通知微信回调成功
                 response.getWriter().write("<xml><return_code><![CDATA[SUCCESS]]></return_code></xml>");
             } else {
-                System.out.println("微信回调失败,JsapiPayController.payNotify.transaction：" + transaction);
+                System.out.println("微信回调失败,JsapiPayController.payNotify.transaction：" + transaction.toString());
                 //通知微信回调失败
                 response.getWriter().write("<xml><return_code><![CDATA[FAIL]]></return_code></xml>");
             }

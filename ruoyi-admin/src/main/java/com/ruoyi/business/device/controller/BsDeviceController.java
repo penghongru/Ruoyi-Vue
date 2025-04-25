@@ -1,6 +1,6 @@
 package com.ruoyi.business.device.controller;
 
-import com.ruoyi.business.iot.constants.CommandConstant;
+import com.ruoyi.constants.CommandConstant;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsProduct;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;

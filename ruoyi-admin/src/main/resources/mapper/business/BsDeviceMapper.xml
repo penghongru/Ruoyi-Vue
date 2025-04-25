@@ -48,6 +48,8 @@
         <result property="activeDate"    column="active_date"    />
         <result property="salesDate"    column="sales_date"    />
         <result property="authorizeUser"    column="authorize_user"    />
+        <result property="electricityType"    column="electricity_type"    />
+        <result property="directRelateCount"    column="direct_relate_count"    />
         <result property="status"    column="status"    />
         <result property="isTest"    column="is_test"    />
         <result property="isAlarm"    column="is_alarm"    />
@@ -117,6 +119,8 @@
         <result property="activeDate"    column="active_date"    />
         <result property="salesDate"    column="sales_date"    />
         <result property="authorizeUser"    column="authorize_user"    />
+        <result property="electricityType"    column="electricity_type"    />
+        <result property="directRelateCount"    column="direct_relate_count"    />
         <result property="status"    column="status"    />
         <result property="isTest"    column="is_test"    />
         <result property="isAlarm"    column="is_alarm"    />
@@ -137,7 +141,7 @@
     </resultMap>
 
     <sql id="selectBsDeviceVo">
-        select id, code, name, display_name, nameplate, root_company_name, model, hardware_id, hardware_name, gateway_id, gateway_name, product_id, product_name, sub_gateway_code, customer_id, customer_name, industry, agent_id, agent_name, project_id, project_name, charger_name, charger_phone, description, cmd_code, replace_date, replace_company, replacer_name, replacer_phone, device_img, rate_flow, area_data, coordinate, detail_address, sales_id, sales_name, sales_phone, sales_order_code, sales_type, read_date, active_date, sales_date, authorize_user, status, is_test, is_alarm, is_maintain, is_fix, is_pressure_point, is_pressure_diff, is_gas_regenerate, is_total_power_cost, is_total_flow, is_air_power_cost, is_dryer_flow, del_flag, create_by, create_time, update_by, update_time from bs_device
+        select id, code, name, display_name, nameplate, root_company_name, model, hardware_id, hardware_name, gateway_id, gateway_name, product_id, product_name, sub_gateway_code, customer_id, customer_name, industry, agent_id, agent_name, project_id, project_name, charger_name, charger_phone, description, cmd_code, replace_date, replace_company, replacer_name, replacer_phone, device_img, rate_flow, area_data, coordinate, detail_address, sales_id, sales_name, sales_phone, sales_order_code, sales_type, read_date, active_date, sales_date, authorize_user, electricity_type, direct_relate_count, status, is_test, is_alarm, is_maintain, is_fix, is_pressure_point, is_pressure_diff, is_gas_regenerate, is_total_power_cost, is_total_flow, is_air_power_cost, is_dryer_flow, del_flag, create_by, create_time, update_by, update_time from bs_device
     </sql>
 
     <select id="selectBsDeviceList" parameterType="BsDevice" resultMap="BsDeviceResult">
@@ -189,6 +193,8 @@
             <if test="params.beginSalesDate != null"> and sales_date &gt; #{params.beginSalesDate}</if>
             <if test="params.endSalesDate != null"> and sales_date &lt; #{params.endSalesDate}</if>
             <if test="authorizeUser != null  and authorizeUser != ''"> and authorize_user = #{authorizeUser}</if>
+            <if test="electricityType != null  and electricityType != ''"> and electricity_type = #{electricityType}</if>
+            <if test="directRelateCount != null "> and direct_relate_count = #{directRelateCount}</if>
             <if test="status != null  and status != ''"> and status = #{status}</if>
             <if test="isTest != null  and isTest != ''"> and is_test = #{isTest}</if>
             <if test="isAlarm != null  and isAlarm != ''"> and is_alarm = #{isAlarm}</if>
@@ -255,6 +261,8 @@
             <if test="activeDate != null">active_date,</if>
             <if test="salesDate != null">sales_date,</if>
             <if test="authorizeUser != null">authorize_user,</if>
+            <if test="electricityType != null">electricity_type,</if>
+            <if test="directRelateCount != null">direct_relate_count,</if>
             <if test="status != null and status != ''">status,</if>
             <if test="isTest != null">is_test,</if>
             <if test="isAlarm != null">is_alarm,</if>
@@ -316,6 +324,8 @@
             <if test="activeDate != null">#{activeDate},</if>
             <if test="salesDate != null">#{salesDate},</if>
             <if test="authorizeUser != null">#{authorizeUser},</if>
+            <if test="electricityType != null">#{electricityType},</if>
+            <if test="directRelateCount != null">#{directRelateCount},</if>
             <if test="status != null and status != ''">#{status},</if>
             <if test="isTest != null">#{isTest},</if>
             <if test="isAlarm != null">#{isAlarm},</if>
@@ -381,6 +391,8 @@
             <if test="activeDate != null">active_date = #{activeDate},</if>
             <if test="salesDate != null">sales_date = #{salesDate},</if>
             <if test="authorizeUser != null">authorize_user = #{authorizeUser},</if>
+            <if test="electricityType != null">electricity_type = #{electricityType},</if>
+            <if test="directRelateCount != null">direct_relate_count = #{directRelateCount},</if>
             <if test="status != null and status != ''">status = #{status},</if>
             <if test="isTest != null">is_test = #{isTest},</if>
             <if test="isAlarm != null">is_alarm = #{isAlarm},</if>
@@ -459,6 +471,8 @@
         bs_device.read_date as read_date,
         bs_device.active_date as active_date,
         bs_device.sales_date as sales_date,
+        bs_device.electricity_type as electricity_type,
+        bs_device.direct_relate_count as direct_relate_count,
         bs_device.status as status,
         bs_product_model.type as model_type,
         bs_device.is_test as is_test,
