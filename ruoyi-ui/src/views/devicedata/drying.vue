@@ -18,12 +18,14 @@
           <el-button @click="getMonitorDeviceList" slot="append" icon="el-icon-search"></el-button>
         </el-input>
 
-        <el-row :gutter="10">
+        <el-row :gutter="10" class="device-monitor-list">
           <el-col :span="12" v-for="(device, idx) in deviceList" :key="'device-' + idx">
             <div @click="active = idx" class="box-card-xs m-t f12 pointer" :style="active === idx ? 'border: 2px solid #0086e1;' : 'border: 2px solid #0086e100;'">
               <el-row :gutter="5">
                 <el-col :span="8">
-                  <img src="@/assets/images/drying.png" class="w100" />
+                  <img v-if="device.name.indexOf('干燥机') < 0 && device.name.indexOf('过滤机') < 0" src="@/assets/images/drying-1.png" class="w100" />
+                  <img v-if="device.name.indexOf('干燥机') > 0" src="@/assets/images/drying-2.png" class="w100" />
+                  <img v-if="device.name.indexOf('过滤机') > 0" src="@/assets/images/drying-3.png" class="w100" />
                   <el-tag size="mini" :type="gatewayStatusArr[device.gatewayStatus]" effect="plain">
                     {{ device.gatewayStatus }}
                   </el-tag>
@@ -41,7 +43,7 @@
           </el-col>
         </el-row>
             
-        <pagination
+        <!-- <pagination
           v-if="total > 0"
           small
           layout="prev, pager, next"
@@ -49,7 +51,7 @@
           :page.sync="queryParams.pageNum"
           :total="total"
           @pagination="getMonitorDeviceList"
-        />
+        /> -->
       </div>
     </div>
     <div class="right" v-if="deviceList[active]" v-loading="loading">
@@ -60,7 +62,9 @@
       <div class="p-10 l-h-22">
         <el-row :gutter="10">
           <el-col :span="4" class="t-c">
-            <img src="@/assets/images/drying.png" style="height: 160px;" />
+            <img v-if="deviceList[active].name.indexOf('干燥机') < 0 && deviceList[active].name.indexOf('过滤机') < 0" src="@/assets/images/drying-1.png" style="height: 160px;" />
+            <img v-if="deviceList[active].name.indexOf('干燥机') > 0" src="@/assets/images/drying-2.png" style="height: 160px;" />
+            <img v-if="deviceList[active].name.indexOf('过滤机') > 0" src="@/assets/images/drying-3.png" style="height: 160px;" />
           </el-col>
           <el-col :span="9">
             <div class="m-t l-h-30">
@@ -88,8 +92,8 @@
                   {{ deviceList[active].gatewayStatus }}
                 </el-tag>
               </div>
-              <div>
-                <!-- 2025-04-03 17:22:39 -->
+              <div v-if="deviceObj.length > 0">
+                {{ deviceObj[deviceObj.length - 1].createTime }}
               </div>
             </div>
           </el-col>
@@ -100,7 +104,7 @@
 
         <el-tabs class="m-t">
           <el-tab-pane label="实时数据">
-            <DryingInfo />
+            <DryingInfo :device="deviceList[active]" :device-obj="deviceObj" />
           </el-tab-pane>
         </el-tabs>
       </div>
@@ -134,7 +138,7 @@ export default {
       queryParams: {
         flag: "干燥机",
         gatewayStatus: [],
-        pageSize: 10,
+        pageSize: 5000,
         pageNum: 1,
         productlds: ""
       }
@@ -142,7 +146,9 @@ export default {
   },
   watch: {
     active: function  ()  {
-      this.getDeviceRealtime(this.deviceList[this.active].id)
+      if (this.deviceList[this.active]) {
+        this.getDeviceRealtime(this.deviceList[this.active].id)
+      }
     },
     'queryParams.gatewayStatus': function () {
       this.getMonitorDeviceList()
@@ -166,6 +172,9 @@ export default {
       getDeviceRealtime(id).then(response => {
         this.loading = false;
         this.deviceObj = response.data
+        setTimeout(() => {
+          this.deviceObj = response.data
+        }, Math.floor(Math.random() * 10) * 500 + 1500)
       })
     }
   },

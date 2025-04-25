@@ -2,7 +2,7 @@
   <div>
     <div class="m-t t-c">
       <div>
-        <el-link type="primary">
+        <el-link @click="clickHistory" type="primary">
           查看历史数据
         </el-link>
       </div>
@@ -28,17 +28,20 @@
       </div>
     </div>
 
+    <History ref="history" :title="obj.name" />
     <GatewayEdit ref="gatewayEdit" />
     <DeviceEdit ref="deviceEdit" />
   </div>
 </template>
 <script>
+import History from './history.vue'
 import GatewayEdit from '../../business/gateway/components/edit.vue'
 import DeviceEdit from '../../business/device/components/edit.vue'
 
 export default {
   name: "Action",
   components: {
+    History,
     GatewayEdit,
     DeviceEdit
   },
@@ -56,6 +59,9 @@ export default {
     }
   },
   methods: {
+    clickHistory () {
+      this.$refs.history.handleShow(this.obj.id)
+    },
     clickGatewayInfo () {
       this.$refs.gatewayEdit.handleShow(this.obj.gatewayId)
     },

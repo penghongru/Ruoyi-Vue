@@ -475,9 +475,7 @@ export default {
   },
   methods: {
     getList () {
-      console.log(1)
       this.$emit("getList");
-      console.log(2)
     },
     // 取消按钮
     cancel() {

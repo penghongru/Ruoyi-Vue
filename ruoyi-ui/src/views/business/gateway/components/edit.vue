@@ -266,9 +266,7 @@ export default {
   methods: {
     /** 查询网关管理列表 */
     getList() {
-      console.log(1)
       this.$emit("getList");
-      console.log(2)
     },
     // 取消按钮
     cancel() {

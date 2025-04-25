@@ -326,8 +326,10 @@ aside {
 .b-blue { background-color: #1195FE; }
 .b-success { background-color: #19be6b; }
 .b-error { background-color: red; }
+.b-orange { background-color: #f3862d; }
 .b-black-1 { background-color: #f6f7f9; }
 .b-black-2 { background-color: #e6e6e6; }
+.b-black-3 { background-color: #909399; }
 .c-grey { color: #8d84ad !important; }
 .c-default { color: #515a6e !important; }
 .c-blue { color: #1195FE !important; }
@@ -461,6 +463,13 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   width: calc(100% - 365px);
   height: 100%;
   margin-left: 5px;
+}
+
+.device-monitor-list {
+  margin-top: 10px;
+	height: calc(100vh - 170px) !important;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 

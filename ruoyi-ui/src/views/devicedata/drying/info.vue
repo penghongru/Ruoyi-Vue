@@ -48,188 +48,10 @@
                 </el-row>
               </el-col>
               <el-col :span="16" class="f12">
-                <el-row :gutter="10" class="t-c">
-                  <el-col :span="6">
-                    <div>A组</div>
-                    <div class="b-black-1">
-                      0.78
-                    </div>
-                  </el-col>
-                  <el-col :span="6">
-                    <div>A1组</div>
-                    <div class="b-black-1">
-                      0
-                    </div>
-                  </el-col>
-                  <el-col :span="6">
-                    <div>工作压力</div>
-                    <div class="b-black-1">
-                      0
-                    </div>
-                  </el-col>
-                  <el-col :span="6">
-                    <div>B组</div>
-                    <div class="b-black-1">
-                      0
-                    </div>
-                  </el-col>
-                </el-row>
-
-                <div class="m-t b-all-das def-br p-15">
-                  <el-row>
-                    <el-col :span="5">
-                      进气温度
-                    </el-col>
-                    <el-col :span="4">
-                      <div class="t-c b-black-1" style="width: 90%;">
-                        33
-                      </div>
-                    </el-col>
-                    <el-col :span="3">
-                      °C
-                    </el-col>
-                    <el-col :span="5">
-                      压力露点
-                    </el-col>
-                    <el-col :span="4">
-                      <div class="t-c b-black-1" style="width: 90%;">
-                        -12.4
-                      </div>
-                    </el-col>
-                    <el-col :span="3">
-                      °Ctd
-                    </el-col>
-                  </el-row>
-
-                  <el-row class="m-t">
-                    <el-col :span="5">
-                      冷媒高压
-                    </el-col>
-                    <el-col :span="4">
-                      <div class="t-c b-black-1" style="width: 90%;">
-                        8
-                      </div>
-                    </el-col>
-                    <el-col :span="3">
-                      bar
-                    </el-col>
-                    <el-col :span="5">
-                      瞬时流量
-                    </el-col>
-                    <el-col :span="4">
-                      <div class="t-c b-black-1" style="width: 90%;">
-                        --
-                      </div>
-                    </el-col>
-                    <el-col :span="3">
-                      m³/min
-                    </el-col>
-                  </el-row>
-
-                  <el-row class="m-t">
-                    <el-col :span="5">
-                      冷媒低压
-                    </el-col>
-                    <el-col :span="4">
-                      <div class="t-c b-black-1" style="width: 90%;">
-                        8
-                      </div>
-                    </el-col>
-                    <el-col :span="3">
-                      bar
-                    </el-col>
-                    <el-col :span="5">
-                      累计流量
-                    </el-col>
-                    <el-col :span="4">
-                      <div class="t-c b-black-1" style="width: 90%;">
-                        --
-                      </div>
-                    </el-col>
-                    <el-col :span="3">
-                      m³/min
-                    </el-col>
-                  </el-row>
-                </div>
-
-                <el-row :gutter="10" class="m-t">
-                  <el-col :span="13">
-                    <div>
-                      <div class="pull-right t-c b-black-1" style="width: 50px;">
-                        5493
-                      </div>
-                      模芯更换时间
-                      <div class="m-t-xs">
-                        <el-progress :percentage="90" status="exception" :show-text="false"></el-progress>
-                      </div>
-                    </div>
-
-                    <div class="m-t">
-                      <div class="pull-right t-c b-black-1" style="width: 50px;">
-                        4253
-                      </div>
-                      滤芯、油分更换时间
-                      <div class="m-t-xs">
-                        <el-progress :percentage="50" status="exception" :show-text="false"></el-progress>
-                      </div>
-                    </div>
-
-                    <div class="m-t">
-                      <div class="pull-right t-c b-black-1" style="width: 50px;">
-                        4253
-                      </div>
-                      消音器更换时间
-                      <div class="m-t-xs">
-                        <el-progress :percentage="50" status="exception" :show-text="false"></el-progress>
-                      </div>
-                    </div>
-                  </el-col>
-                  <el-col :span="11">
-                    <el-row :gutter="0">
-                      <el-col :span="11">
-                        <div class="p-r-xs">
-                          压差 bar
-                          <div class="m-t-xs t-c small-br b-black-1">
-                            --
-                          </div>
-                        </div>
-                      </el-col>
-                      <el-col :span="11">
-                        <div class="p-l-xs">
-                          再生气耗
-                          <div class="m-t-xs t-c small-br b-black-1">
-                            --
-                          </div>
-                        </div>
-                      </el-col>
-                      <el-col :span="2">
-                        <div style="margin-top: 27px; margin-left: 3px;">
-                          %
-                        </div>
-                      </el-col>
-                    </el-row>
-
-                    <div class="m-t small-br" style="overflow: hidden;">
-                      <el-row>
-                        <el-col :span="11">
-                          <div class="t-c b-success p-10 c-white l-h-16 f14">
-                            自动<br />运行
-                          </div>
-                        </el-col>
-                        <el-col :span="13">
-                          <div class="t-c b-black-1 p-10 f18" style="height: 52px; line-height: 32px;">
-                            351
-                          </div>
-                        </el-col>
-                      </el-row>
-                    </div>
-                  </el-col>
-                </el-row>
-
-                <div class="m-t">
-                  <el-button size="mini" type="info">设置</el-button>
-                  <el-button size="mini" type="primary" class="pull-right">启/停</el-button>
-                </div>
+                <Mia v-if="modelKey === 'A'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Mib v-if="modelKey === 'B'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Mitw v-if="modelKey === 'TW'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Minfgc v-if="modelKey === 'NFGC'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
               </el-col>
             </el-row>
           </div>
@@ -245,18 +67,52 @@
 </template>
 <script>
 import LineChart from '../../dashboard/LineChart.vue'
+import Mia from './mi/a.vue'
+import Mib from './mi/b.vue'
+import Mitw from './mi/tw.vue'
+import Minfgc from './mi/nfgc.vue'
 
 export default {
   name: "DryingInfo",
   components: {
-    LineChart
+    LineChart,
+    Mia,
+    Mib,
+    Mitw,
+    Minfgc
+  },
+  props: {
+    device: {
+      type: Object
+    },
+    deviceObj: {
+      type: Array
+    }
   },
   data() {
     return {
+      modelKey: '',
       chartData: {}
     }
   },
+  watch: {
+    device: function () {
+      var modelArr = this.device.model.split('-')
+      this.modelKey = modelArr[1]
+    }
+  },
   methods: {
+    confirmOpenClose() {
+      if (this.device.gatewayStatus === '离线') {
+        this.$confirm('确定要关闭设备开关吗').then(_ => {
+          
+        }).catch(_ => {});
+      } else {
+        this.$confirm('确定要启动设备开关吗').then(_ => {
+          
+        }).catch(_ => {});
+      }
+    },
     refChartData () {
       this.chartData = {
         grid: {
@@ -346,6 +202,8 @@ export default {
   },
   created() {
     this.refChartData()
+    var modelArr = this.device.model.split('-')
+    this.modelKey = modelArr[1]
   }
 }
 </script>

@@ -18,22 +18,22 @@
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  0.78
+                  {{ getHistoryValue(0) }}
                 </div>
               </el-col>
               <el-col :span="3">
-                MPa
+                {{ getHistoryUnit(0) }}
               </el-col>
               <el-col :span="5">
                 排气温度
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  78.12
+                  {{ getHistoryValue(1) }}
                 </div>
               </el-col>
               <el-col :span="3">
-                ℃
+                {{ getHistoryUnit(1) }}
               </el-col>
             </el-row>
 
@@ -43,22 +43,22 @@
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  18375
+                  {{ getHistoryValue(2) }}
                 </div>
               </el-col>
               <el-col :span="3">
-                h
+                {{ getHistoryUnit(2) }}
               </el-col>
               <el-col :span="5">
                 加载时间
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  16628
+                  {{ getHistoryValue(3) }}
                 </div>
               </el-col>
               <el-col :span="3">
-                h
+                {{ getHistoryUnit(3) }}
               </el-col>
             </el-row>
 
@@ -68,22 +68,22 @@
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  --
+                  {{ getHistoryValue(4) }}
                 </div>
               </el-col>
               <el-col :span="3">
-                A
+                {{ getHistoryUnit(4) }}
               </el-col>
               <el-col :span="5">
                 主机电压
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  --
+                  {{ getHistoryValue(5) }}
                 </div>
               </el-col>
               <el-col :span="3">
-                V
+                {{ getHistoryUnit(5) }}
               </el-col>
             </el-row>
 
@@ -93,19 +93,22 @@
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  2475
+                  {{ getHistoryValue(6) }}
                 </div>
               </el-col>
               <el-col :span="3">
-                h
+                {{ getHistoryUnit(6) }}
               </el-col>
               <el-col :span="5">
                 运行状态
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  --
+                  {{ getHistoryValue(7) }}
                 </div>
+              </el-col>
+              <el-col :span="3">
+                {{ getHistoryUnit(7) }}
               </el-col>
             </el-row>
 
@@ -115,16 +118,22 @@
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  --
+                  {{ getHistoryValue(8) }}
                 </div>
               </el-col>
-              <el-col :span="5" :offset="3">
+              <el-col :span="3">
+                {{ getHistoryUnit(8) }}
+              </el-col>
+              <el-col :span="5">
                 加/卸载
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  --
+                  {{ getHistoryValue(9) }}
                 </div>
+              </el-col>
+              <el-col :span="3">
+                {{ getHistoryUnit(9) }}
               </el-col>
             </el-row>
           </div>
@@ -140,16 +149,22 @@
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  232.5
+                  {{ getHistoryValue(10) }}
                 </div>
               </el-col>
-              <el-col :span="5" :offset="3">
+              <el-col :span="3">
+                {{ getHistoryUnit(10) }}
+              </el-col>
+              <el-col :span="5">
                 A相电流
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  0.2
+                  {{ getHistoryValue(11) }}
                 </div>
+              </el-col>
+              <el-col :span="3">
+                {{ getHistoryUnit(11) }}
               </el-col>
             </el-row>
             <el-row class="m-t m-b">
@@ -158,16 +173,22 @@
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  52
+                  {{ getHistoryValue(12) }}
                 </div>
               </el-col>
-              <el-col :span="5" :offset="3">
+              <el-col :span="3">
+                {{ getHistoryUnit(12) }}
+              </el-col>
+              <el-col :span="5">
                 总有功电能
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  143166.4
+                  {{ getHistoryValue(13) }}
                 </div>
+              </el-col>
+              <el-col :span="3">
+                {{ getHistoryUnit(13) }}
               </el-col>
             </el-row>
           </div>
@@ -179,11 +200,28 @@
 <script>
 export default {
   name: "CompressorInfo",
+  props: {
+    deviceObj: {
+      type: Array
+    }
+  },
   data() {
     return {
     }
   },
   methods: {
+    getHistoryValue (idx) {
+      if (this.deviceObj.length > 0 && this.deviceObj[this.deviceObj.length - 1].history) {
+        return this.deviceObj[this.deviceObj.length - 1].history[idx]
+      }
+      return '--'
+    },
+    getHistoryUnit (idx) {
+      if (this.deviceObj.length > 0 && this.deviceObj[this.deviceObj.length - 1].history) {
+        return this.deviceObj[this.deviceObj.length - 1].history[idx]
+      }
+      return 'ㅤ'
+    }
   },
   created() {
   }

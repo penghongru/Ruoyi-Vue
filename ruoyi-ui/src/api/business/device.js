@@ -26,6 +26,13 @@ export function getDeviceRealtime(id) {
   })
 }
 
+export function getDeviceHistory(id) {
+  return request({
+    url: '/business/device_data/realtime/' + id,
+    method: 'get'
+  })
+}
+
 // 查询设备管理详细
 export function getDevice(id) {
   return request({
