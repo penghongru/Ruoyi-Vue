@@ -14,8 +14,10 @@ ruoyi:
   captchaType: math
 # 硬件交互 配置
 iot:
+  purchase:
+    enable: true
   # netty 端口
-  port: 9001
+  port: 9000
   # 设备数据缓冲区
   buffer:
     # 批量存储数据量

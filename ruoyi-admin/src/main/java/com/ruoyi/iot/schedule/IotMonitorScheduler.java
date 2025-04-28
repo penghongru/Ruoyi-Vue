@@ -37,6 +37,8 @@ public class IotMonitorScheduler {
     
     @Value("${iot.port}")
     private int port;
+    @Value("${iot.purchase.enable:true}")
+    private boolean purchaseEnable;
     
     @Resource
     private GatewayCacheManager gatewayCacheManager;
@@ -78,11 +80,10 @@ public class IotMonitorScheduler {
      */
     public void monitor() {
         // 检查端口，非9000端口跳过采集
-        if (port != 9000) {
-            LOGGER.info("当前端口非9000端口, 跳过当前采集");
+        if (!purchaseEnable) {
+            LOGGER.info("采集开关关闭, 跳过当前采集");
             return;
         }
-        
         // 检查网关缓存是否正在加载
         if (gatewayCacheManager.isLoading()) {
             LOGGER.info("网关缓存正在加载中, 跳过当前采集");

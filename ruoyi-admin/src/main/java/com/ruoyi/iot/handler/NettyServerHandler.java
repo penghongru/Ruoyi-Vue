@@ -28,6 +28,8 @@ import java.util.concurrent.TimeoutException;
 @Component
 public class NettyServerHandler extends BaseHandler<Object> {
     private static final Logger LOGGER = LoggerFactory.getLogger(NettyServerHandler.class);
+    // 信道指令锁超时时间（毫秒）
+    private static final long CHANNEL_LOCK_TIMEOUT = 3000;
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) {
@@ -71,7 +73,7 @@ public class NettyServerHandler extends BaseHandler<Object> {
                         }
                         LOGGER.debug("消息前8个字节: {}", bytesToDebugHex(rawBytes, 8));
                         // CRC校验
-                        if (!ModbusRtuUtils.validateCrc(rawBytes)) {
+                        if (!ModbusRtuUtils.validateCrcEither(rawBytes)) {
                             LOGGER.warn("来自网关 {} 的CRC校验失败", getGatewayCode(ctx.channel()));
                             return;
                         }
@@ -122,11 +124,34 @@ public class NettyServerHandler extends BaseHandler<Object> {
             }
             return "";
         }
+        
+        // 检查信道是否有等待返回的数据，如果有则需要等待
+        CompletableFuture<String> existingFuture = channel.attr(RESPONSE_FUTURE).get();
+        if (existingFuture != null) {
+            LOGGER.info("网关: {} 检测到上一条指令尚未返回，等待响应后再发送新指令", gateway.getName());
+            try {
+                // 等待上一条指令返回，设置超时避免永久阻塞
+                existingFuture.get(CHANNEL_LOCK_TIMEOUT, TimeUnit.MILLISECONDS);
+                LOGGER.info("网关: {} 上一条指令已返回，继续发送新指令", gateway.getName());
+            } catch (TimeoutException e) {
+                // 超时，清除旧的future，确保不会永久阻塞
+                LOGGER.warn("网关: {} 等待上一条指令响应超时，强制发送新指令", gateway.getName());
+                channel.attr(RESPONSE_FUTURE).set(null);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new ServiceException("等待网关响应被中断");
+            } catch (ExecutionException e) {
+                LOGGER.warn("网关: {} 上一条指令执行异常: {}", gateway.getName(), e.getMessage());
+                channel.attr(RESPONSE_FUTURE).set(null);
+            }
+        }
+        
+        // 创建新的future并设置到信道属性
         CompletableFuture<String> future = new CompletableFuture<>();
         channel.attr(RESPONSE_FUTURE).set(future);
         
         // 转换命令并添加CRC校验
-        String sendCommand = ModbusRtuUtils.transform(command).replaceAll(" ", "");
+        String sendCommand = ModbusRtuUtils.transform(command.replaceAll(" ",""));
         LOGGER.info("向网关: {} 发送指令:{}", gateway.getName(), sendCommand);
         
         // 转换为字节数组并发送
@@ -136,12 +161,19 @@ public class NettyServerHandler extends BaseHandler<Object> {
         channel.writeAndFlush(Unpooled.wrappedBuffer(commandBytes));
         
         try {
-            return future.get(1, TimeUnit.SECONDS);
+            return future.get(3, TimeUnit.SECONDS);
         } catch (TimeoutException e) {
+            // 超时情况下，清除future避免阻塞后续指令
+            channel.attr(RESPONSE_FUTURE).set(null);
             throw new ServiceException("终端响应超时");
         } catch (ExecutionException e) {
+            // 执行异常情况下，清除future
+            channel.attr(RESPONSE_FUTURE).set(null);
             throw new ServiceException("指令发送执行异常");
         } catch (InterruptedException e) {
+            // 中断情况下，清除future
+            channel.attr(RESPONSE_FUTURE).set(null);
+            Thread.currentThread().interrupt();
             throw new ServiceException("指令发送线程异常中断");
         }
     }
