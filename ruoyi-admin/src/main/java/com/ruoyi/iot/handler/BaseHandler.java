@@ -18,6 +18,7 @@ public abstract class BaseHandler<T> extends SimpleChannelInboundHandler<T> {
     public static final AttributeKey<Long> GATEWAY_ID = AttributeKey.valueOf("GATEWAY_ID");
     public static final AttributeKey<String> GATEWAY_CODE = AttributeKey.valueOf("GATEWAY_CODE");
     public static final AttributeKey<CompletableFuture<String>> RESPONSE_FUTURE = AttributeKey.valueOf("RESPONSE_FUTURE");
+    public static final AttributeKey<Object> COMMAND_QUEUE = AttributeKey.valueOf("COMMAND_QUEUE");
 
     protected static final BiMap<Long, Channel> gatewayChannelMap = HashBiMap.create();
 

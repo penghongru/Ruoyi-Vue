@@ -18,11 +18,16 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 @ChannelHandler.Sharable
 @Component
@@ -30,6 +35,9 @@ public class NettyServerHandler extends BaseHandler<Object> {
     private static final Logger LOGGER = LoggerFactory.getLogger(NettyServerHandler.class);
     // 信道指令锁超时时间（毫秒）
     private static final long CHANNEL_LOCK_TIMEOUT = 3000;
+    
+    // 每个信道的互斥锁，确保同一时间只有一个线程在操作同一个信道
+    private static final Map<Channel, Lock> CHANNEL_LOCKS = new ConcurrentHashMap<>();
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) {
@@ -56,6 +64,9 @@ public class NettyServerHandler extends BaseHandler<Object> {
                                 LOGGER.debug("检测到心跳或注册消息，无需CRC校验");
                                 future.complete(strMsg);
                                 ctx.channel().attr(RESPONSE_FUTURE).set(null);
+                                
+                                // 信道完成了一个响应，检查是否有下一个待处理的指令
+                                processNextCommandInQueue(ctx.channel());
                                 return;
                             }
                             // 否则将字符串转为字节数组
@@ -85,10 +96,113 @@ public class NettyServerHandler extends BaseHandler<Object> {
                                 hexData);
                         future.complete(hexData);
                         ctx.channel().attr(RESPONSE_FUTURE).set(null);
+                        
+                        // 信道完成了一个响应，检查是否有下一个待处理的指令
+                        processNextCommandInQueue(ctx.channel());
                     } catch (Exception e) {
                         LOGGER.error("处理消息时发生错误", e);
                     }
                 });
+    }
+    
+    /**
+     * 处理信道队列中的下一个命令
+     * @param channel 信道
+     */
+    private static void processNextCommandInQueue(Channel channel) {
+        // 获取锁以确保线程安全
+        Lock lock = getOrCreateLock(channel);
+        boolean lockAcquired = false;
+        
+        try {
+            // 尝试获取锁，避免长时间阻塞
+            lockAcquired = lock.tryLock(CHANNEL_LOCK_TIMEOUT, TimeUnit.MILLISECONDS);
+            if (!lockAcquired) {
+                LOGGER.warn("获取信道锁超时，无法处理队列中的下一个命令");
+                return;
+            }
+            
+            // 获取命令队列
+            LinkedBlockingQueue<CommandTask> queue = getOrCreateCommandQueue(channel);
+            
+            // 如果队列为空，直接返回
+            if (queue.isEmpty()) {
+                return;
+            }
+            
+            // 获取但不移除队列头部元素
+            CommandTask nextTask = queue.peek();
+            if (nextTask != null && channel.attr(RESPONSE_FUTURE).get() == null) {
+                // 确保当前没有活跃的请求，然后处理下一个任务
+                try {
+                    // 标记为处理中并从队列移除
+                    if (queue.remove(nextTask)) {
+                        // 设置新的Future
+                        channel.attr(RESPONSE_FUTURE).set(nextTask.getFuture());
+                        
+                        // 转换命令并添加CRC校验
+                        String sendCommand = ModbusRtuUtils.transform(nextTask.getCommand().replaceAll(" ",""));
+                        LOGGER.info("从队列处理下一条指令，向网关发送指令:{}", sendCommand);
+                        
+                        // 转换为字节数组并发送
+                        byte[] commandBytes = hexStringToByteArray(sendCommand);
+                        channel.writeAndFlush(Unpooled.wrappedBuffer(commandBytes));
+                    }
+                } catch (Exception e) {
+                    LOGGER.error("处理队列中的下一条指令失败", e);
+                    nextTask.getFuture().completeExceptionally(
+                            new ServiceException("处理队列中的指令失败: " + e.getMessage()));
+                    // 出错后继续处理下一条
+                    processNextCommandInQueue(channel);
+                }
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            LOGGER.error("获取信道锁时被中断", e);
+        } finally {
+            if (lockAcquired) {
+                lock.unlock();
+            }
+        }
+    }
+    
+    /**
+     * 获取或创建信道的互斥锁
+     * @param channel 信道
+     * @return 信道的互斥锁
+     */
+    private static Lock getOrCreateLock(Channel channel) {
+        return CHANNEL_LOCKS.computeIfAbsent(channel, k -> new ReentrantLock());
+    }
+    
+    /**
+     * 获取或创建信道的命令队列
+     * @param channel 信道
+     * @return 信道的命令队列
+     */
+    @SuppressWarnings("unchecked")
+    private static LinkedBlockingQueue<CommandTask> getOrCreateCommandQueue(Channel channel) {
+        LinkedBlockingQueue<CommandTask> queue = null;
+        Attribute<Object> attr = channel.attr(COMMAND_QUEUE);
+        Object existingQueue = attr.get();
+        
+        if (existingQueue != null) {
+            if (existingQueue instanceof LinkedBlockingQueue) {
+                // 尝试类型转换，如果成功则返回现有队列
+                try {
+                    queue = (LinkedBlockingQueue<CommandTask>) existingQueue;
+                } catch (ClassCastException e) {
+                    LOGGER.warn("命令队列类型不匹配，将创建新队列", e);
+                }
+            }
+        }
+        
+        if (queue == null) {
+            queue = new LinkedBlockingQueue<>();
+            attr.set(queue);
+        }
+        
+        return queue;
     }
     
     /**
@@ -97,7 +211,6 @@ public class NettyServerHandler extends BaseHandler<Object> {
     private boolean isHeartbeatOrRegister(String msg) {
         return msg.startsWith("4000041000") || msg.startsWith("8000041000");
     }
-
 
     /**
      * 将字节数组的前N个字节转换为调试用的十六进制字符串
@@ -115,8 +228,9 @@ public class NettyServerHandler extends BaseHandler<Object> {
     }
 
     public static String sendCommandAndWait(BsGateway gateway, String command) {
-        Channel channel = gatewayChannelMap.get(Long.parseLong(gateway.getId()));
-        if (channel == null|| GatewayStatus.OFFLINE.equals(gateway.getGatewayStatus()) || !channel.isActive()) {
+        Long gatewayId = Long.parseLong(gateway.getId());
+        Channel channel = gatewayChannelMap.get(gatewayId);
+        if (channel == null || GatewayStatus.OFFLINE.equals(gateway.getGatewayStatus()) || !channel.isActive()) {
             LOGGER.info("网关信道:{} 无法连接", gateway.getCode());
             if (!GatewayStatus.OFFLINE.equals(gateway.getGatewayStatus())) {
                 gateway.setGatewayStatus(GatewayStatus.OFFLINE);
@@ -125,56 +239,119 @@ public class NettyServerHandler extends BaseHandler<Object> {
             return "";
         }
         
-        // 检查信道是否有等待返回的数据，如果有则需要等待
-        CompletableFuture<String> existingFuture = channel.attr(RESPONSE_FUTURE).get();
-        if (existingFuture != null) {
-            LOGGER.info("网关: {} 检测到上一条指令尚未返回，等待响应后再发送新指令", gateway.getName());
-            try {
-                // 等待上一条指令返回，设置超时避免永久阻塞
-                existingFuture.get(CHANNEL_LOCK_TIMEOUT, TimeUnit.MILLISECONDS);
-                LOGGER.info("网关: {} 上一条指令已返回，继续发送新指令", gateway.getName());
-            } catch (TimeoutException e) {
-                // 超时，清除旧的future，确保不会永久阻塞
-                LOGGER.warn("网关: {} 等待上一条指令响应超时，强制发送新指令", gateway.getName());
-                channel.attr(RESPONSE_FUTURE).set(null);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new ServiceException("等待网关响应被中断");
-            } catch (ExecutionException e) {
-                LOGGER.warn("网关: {} 上一条指令执行异常: {}", gateway.getName(), e.getMessage());
-                channel.attr(RESPONSE_FUTURE).set(null);
-            }
-        }
-        
-        // 创建新的future并设置到信道属性
-        CompletableFuture<String> future = new CompletableFuture<>();
-        channel.attr(RESPONSE_FUTURE).set(future);
-        
-        // 转换命令并添加CRC校验
-        String sendCommand = ModbusRtuUtils.transform(command.replaceAll(" ",""));
-        LOGGER.info("向网关: {} 发送指令:{}", gateway.getName(), sendCommand);
-        
-        // 转换为字节数组并发送
-        byte[] commandBytes = hexStringToByteArray(sendCommand);
-        LOGGER.debug("发送字节: {}", Arrays.toString(commandBytes));
-        
-        channel.writeAndFlush(Unpooled.wrappedBuffer(commandBytes));
+        // 获取该信道的互斥锁
+        Lock lock = getOrCreateLock(channel);
+        boolean lockAcquired = false;
         
         try {
-            return future.get(3, TimeUnit.SECONDS);
-        } catch (TimeoutException e) {
-            // 超时情况下，清除future避免阻塞后续指令
-            channel.attr(RESPONSE_FUTURE).set(null);
-            throw new ServiceException("终端响应超时");
-        } catch (ExecutionException e) {
-            // 执行异常情况下，清除future
-            channel.attr(RESPONSE_FUTURE).set(null);
-            throw new ServiceException("指令发送执行异常");
+            // 尝试获取锁，避免长时间阻塞
+            lockAcquired = lock.tryLock(CHANNEL_LOCK_TIMEOUT, TimeUnit.MILLISECONDS);
+            if (!lockAcquired) {
+                throw new ServiceException("获取信道锁超时，请稍后重试");
+            }
+            
+            // 获取命令队列
+            LinkedBlockingQueue<CommandTask> commandQueue = getOrCreateCommandQueue(channel);
+            
+            // 创建命令任务
+            CompletableFuture<String> future = new CompletableFuture<>();
+            CommandTask task = new CommandTask(command, future);
+            
+            // 获取当前活跃的Future
+            CompletableFuture<String> activeFuture = channel.attr(RESPONSE_FUTURE).get();
+            
+            if (activeFuture == null) {
+                // 没有活跃请求，直接处理
+                channel.attr(RESPONSE_FUTURE).set(future);
+                
+                // 转换命令并添加CRC校验
+                String sendCommand = ModbusRtuUtils.transform(command.replaceAll(" ",""));
+                LOGGER.info("向网关: {} 发送指令:{}", gateway.getName(), sendCommand);
+                
+                // 转换为字节数组并发送
+                byte[] commandBytes = hexStringToByteArray(sendCommand);
+                LOGGER.debug("发送字节: {}", Arrays.toString(commandBytes));
+                
+                channel.writeAndFlush(Unpooled.wrappedBuffer(commandBytes));
+            } else {
+                // 已有活跃请求，加入队列等待
+                commandQueue.offer(task);
+                LOGGER.info("网关: {} 当前有活跃请求，指令已加入队列，等待处理，队列长度: {}", 
+                        gateway.getName(), commandQueue.size());
+            }
+            
+            // 等待响应或超时
+            try {
+                return future.get(3, TimeUnit.SECONDS);
+            } catch (TimeoutException e) {
+                // 从队列中移除任务
+                commandQueue.remove(task);
+                
+                // 如果是当前活跃的任务超时，需要清除并处理下一个任务
+                if (channel.attr(RESPONSE_FUTURE).get() == future) {
+                    channel.attr(RESPONSE_FUTURE).set(null);
+                    processNextCommandInQueue(channel);
+                }
+                
+                throw new ServiceException("终端响应超时");
+            } catch (ExecutionException e) {
+                // 检查是否是当前活跃的任务
+                if (channel.attr(RESPONSE_FUTURE).get() == future) {
+                    channel.attr(RESPONSE_FUTURE).set(null);
+                    processNextCommandInQueue(channel);
+                }
+                
+                throw new ServiceException("指令发送执行异常");
+            } catch (InterruptedException e) {
+                // 检查是否是当前活跃的任务
+                if (channel.attr(RESPONSE_FUTURE).get() == future) {
+                    channel.attr(RESPONSE_FUTURE).set(null);
+                    processNextCommandInQueue(channel);
+                }
+                
+                Thread.currentThread().interrupt();
+                throw new ServiceException("指令发送线程异常中断");
+            }
         } catch (InterruptedException e) {
-            // 中断情况下，清除future
-            channel.attr(RESPONSE_FUTURE).set(null);
             Thread.currentThread().interrupt();
-            throw new ServiceException("指令发送线程异常中断");
+            throw new ServiceException("获取信道锁时线程被中断");
+        } finally {
+            if (lockAcquired) {
+                lock.unlock();
+            }
         }
+    }
+    
+    /**
+     * 命令任务内部类，用于队列管理
+     */
+    public static class CommandTask {
+        private final String command;
+        private final CompletableFuture<String> future;
+        
+        public CommandTask(String command, CompletableFuture<String> future) {
+            this.command = command;
+            this.future = future;
+        }
+        
+        public String getCommand() {
+            return command;
+        }
+        
+        public CompletableFuture<String> getFuture() {
+            return future;
+        }
+    }
+    
+    @Override
+    public void channelInactive(ChannelHandlerContext ctx) throws Exception {
+        Channel channel = ctx.channel();
+        LOGGER.info("客户端与服务端连接断开: {}", channel.remoteAddress());
+        
+        // 移除通道锁和相关资源
+        CHANNEL_LOCKS.remove(channel);
+        
+        // 调用父类方法
+        super.channelInactive(ctx);
     }
 }
