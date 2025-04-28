@@ -479,6 +479,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
     public Double getPropertyDiff(String propertyName, List<Long> deviceIds, String timeStart, String timeEnd) {
         deviceIds.add(400953994547269L);
         deviceIds.add(401317988597829L);
+        deviceIds.add(599856131276869L);
         if (deviceIds == null || deviceIds.isEmpty()) {
             return 0.0;
         }

@@ -129,14 +129,17 @@ public class IndexController {
         // 当前数据
         Double currentElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, currentStart, currentEnd);
         Double currentWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, currentStart, currentEnd);
+        Double currentGasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, currentStart, currentEnd);
         Double currentProduction = productionRecordService.getSumProductionByTimeRange(agentId, customerId, currentStart, currentEnd);
         // 环比数据
         Double m2mElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, m2mStart, m2mEnd);
         Double m2mWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, m2mStart, m2mEnd);
+        Double m2mGasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, m2mStart, m2mEnd);
         Double m2mProduction = productionRecordService.getSumProductionByTimeRange(agentId, customerId, m2mStart, m2mEnd);
         // 同比数据
         Double y2yElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, y2yStart, y2yEnd);
         Double y2yWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, y2yStart, y2yEnd);
+        Double y2yGasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, y2yStart, y2yEnd);
         Double y2yProduction = productionRecordService.getSumProductionByTimeRange(agentId, customerId, y2yStart, y2yEnd);
         ImmutableMap<String, ImmutableMap<String, Double>> result = ImmutableMap.of(
                 "current", ImmutableMap.<String, Double>builder()
@@ -144,7 +147,7 @@ public class IndexController {
                         .put("dewPoint", deviceDataService.getPropertyAvg("压力露点", deviceIds, currentStart, currentEnd))
                         .put("electricityUse", currentElectricityUse)
                         .put("waterUse", currentWaterUse)
-                        .put("gasUse", 0.0)
+                        .put("gasUse", currentGasUse)
                         .put("unitEnergyCost", (currentElectricityUse * electricityTariff + currentWaterUse * waterFee) / currentProduction)
                         .build(),
                 "m2m", ImmutableMap.<String, Double>builder()
@@ -152,15 +155,15 @@ public class IndexController {
                         .put("dewPoint", deviceDataService.getPropertyAvg("压力露点", deviceIds, m2mStart, m2mEnd))
                         .put("electricityUse", m2mElectricityUse)
                         .put("waterUse", m2mWaterUse)
-                        .put("gasUse", 0.0)
+                        .put("gasUse", m2mGasUse)
                         .put("unitEnergyCost", (m2mElectricityUse * electricityTariff + m2mWaterUse * waterFee) / m2mProduction)
                         .build(),
                 "y2y", ImmutableMap.<String, Double>builder()
                         .put("production", Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(agentId, customerId, y2yStart, y2yEnd)).orElse(0.0))
                         .put("dewPoint", deviceDataService.getPropertyAvg("压力露点", deviceIds, y2yStart, y2yEnd))
-                        .put("electricityUse", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, y2yStart, y2yEnd))
-                        .put("waterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, y2yStart, y2yEnd))
-                        .put("gasUse", 0.0)
+                        .put("electricityUse", y2yElectricityUse)
+                        .put("waterUse", y2yWaterUse)
+                        .put("gasUse", y2yGasUse)
                         .put("unitEnergyCost", (y2yElectricityUse * electricityTariff + y2yWaterUse * waterFee) / y2yProduction)
                         .build(),
                 "electricityAnalysis", ImmutableMap.of(
@@ -201,9 +204,11 @@ public class IndexController {
         // 获取能耗看板数据
         Double todayElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd);
         Double todayWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, todayStart, todayEnd);
+        Double todayGasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, todayStart, todayEnd);
         Double todayProduction = todayElectricityUse * electricityTariff + todayWaterUse * waterFee;
         Double yesterdayElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, yesterdayStart, yesterdayEnd);
         Double yesterdayWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, yesterdayStart, yesterdayEnd);
+        Double yesterdayGasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, yesterdayStart, yesterdayEnd);
         Double yesterdayProduction = yesterdayWaterUse * waterFee + yesterdayElectricityUse * electricityTariff;
         // 获取碳排放比例
         Double carbonEmission = Optional.ofNullable(carbonEmissionService.getCarbonEmissionConfig(customerId, agentId)).orElse(0.374);
@@ -212,14 +217,14 @@ public class IndexController {
                         "energyCost", todayProduction,
                         "electricityUse", todayElectricityUse,
                         "waterUse", todayWaterUse,
-                        "gasUse", 0.0,
+                        "gasUse", todayGasUse,
                         "carbonEmission", carbonEmission * todayProduction
                 ),
                 "yesterday", ImmutableMap.of(
                         "energyCost", yesterdayProduction,
                         "electricityUse", yesterdayElectricityUse,
                         "waterUse", yesterdayWaterUse,
-                        "gasUse", 0.0,
+                        "gasUse", yesterdayGasUse,
                         "carbonEmission", carbonEmission * yesterdayProduction
                 )
         ));
