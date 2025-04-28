@@ -1,6 +1,9 @@
 package com.ruoyi.business.device.service.impl;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import com.ruoyi.business.device.domain.*;
@@ -48,6 +51,7 @@ public class BsProductServiceImpl implements IBsProductService {
         BsProductAlarm alarmQuery = new BsProductAlarm();
         alarmQuery.setProductId(product.getId());
         wrapper.setAlarms(bsProductAlarmMapper.selectBsProductAlarmList(alarmQuery));
+        Optional.ofNullable(wrapper.getProperties()).orElse(new ArrayList<>()).sort(Comparator.comparing(BsProductProperty::getCode));
         return wrapper;
     }
 

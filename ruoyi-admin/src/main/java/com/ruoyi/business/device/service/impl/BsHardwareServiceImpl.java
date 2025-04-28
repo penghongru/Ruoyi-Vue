@@ -13,8 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 /**
  * 硬件管理Service业务层处理
@@ -41,7 +40,9 @@ public class BsHardwareServiceImpl implements IBsHardwareService {
      */
     @Override
     public BsHardware selectBsHardwareById(Long id) {
-        return bsHardwareMapper.selectBsHardwareById(id);
+        BsHardware hardware = bsHardwareMapper.selectBsHardwareById(id);
+        Optional.ofNullable(hardware.getBsHardwarePropertyList()).orElse(new ArrayList<>()).sort(Comparator.comparing(BsHardwareProperty::getCode));
+        return hardware;
     }
 
     /**
