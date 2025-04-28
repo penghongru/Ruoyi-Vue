@@ -1,9 +1,14 @@
 package com.ruoyi.iot.util;
 
+import org.slf4j.Logger;
+
 import java.nio.ByteBuffer;
+import java.util.Arrays;
+
 
 
 public class ModbusRtuUtils {
+    private static final Logger LOGGER = org.slf4j.LoggerFactory.getLogger(ModbusRtuUtils.class);
     private static final int[] CRC_TABLE = new int[256];
     private static final char[] HEX_ARRAY = "0123456789ABCDEF".toCharArray();
 
@@ -84,5 +89,23 @@ public class ModbusRtuUtils {
         String little = dataStr.substring(0, 4);
         String big = dataStr.substring(4);
         return big + little;
+    }
+
+
+    public static boolean validateCrc(byte[] data) {
+        if (data.length < 2) return false;
+        byte[] payload = Arrays.copyOfRange(data, 0, data.length - 2);
+        int receivedCrc = ((data[data.length - 1] & 0xFF) << 8) | (data[data.length - 2] & 0xFF);
+        int computedCrc = ModbusRtuUtils.computeCrc(payload);
+
+        boolean result = (computedCrc & 0xFFFF) == receivedCrc;
+
+        // 打印CRC校验信息用于调试
+        LOGGER.debug("CRC检验: 接收={}, 计算={}, 结果={}",
+                Integer.toHexString(receivedCrc),
+                Integer.toHexString(computedCrc & 0xFFFF),
+                result);
+
+        return result;
     }
 }

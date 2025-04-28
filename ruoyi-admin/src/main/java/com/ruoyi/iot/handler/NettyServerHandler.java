@@ -71,7 +71,7 @@ public class NettyServerHandler extends BaseHandler<Object> {
                         }
                         LOGGER.debug("消息前8个字节: {}", bytesToDebugHex(rawBytes, 8));
                         // CRC校验
-                        if (!validateCrc(rawBytes)) {
+                        if (!ModbusRtuUtils.validateCrc(rawBytes)) {
                             LOGGER.warn("来自网关 {} 的CRC校验失败", getGatewayCode(ctx.channel()));
                             return;
                         }
@@ -96,22 +96,6 @@ public class NettyServerHandler extends BaseHandler<Object> {
         return msg.startsWith("4000041000") || msg.startsWith("8000041000");
     }
 
-    private boolean validateCrc(byte[] data) {
-        if (data.length < 2) return false;
-        byte[] payload = Arrays.copyOfRange(data, 0, data.length - 2);
-        int receivedCrc = ((data[data.length - 1] & 0xFF) << 8) | (data[data.length - 2] & 0xFF);
-        int computedCrc = ModbusRtuUtils.computeCrc(payload);
-
-        boolean result = (computedCrc & 0xFFFF) == receivedCrc;
-        
-        // 打印CRC校验信息用于调试
-        LOGGER.debug("CRC检验: 接收={}, 计算={}, 结果={}", 
-                Integer.toHexString(receivedCrc), 
-                Integer.toHexString(computedCrc & 0xFFFF),
-                result);
-                
-        return result;
-    }
 
     /**
      * 将字节数组的前N个字节转换为调试用的十六进制字符串
