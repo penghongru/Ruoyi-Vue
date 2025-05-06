@@ -546,12 +546,14 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 "    MAX(CASE WHEN property_name = '总用水量' THEN CAST(data_value AS DOUBLE) END) - \n" +
                 "    MIN(CASE WHEN property_name = '总用水量' THEN CAST(data_value AS DOUBLE) END) AS water_usage_diff,\n" +
                 "    MAX(CASE WHEN property_name = '当前总有功电能' THEN CAST(data_value AS DOUBLE) END) - \n" +
-                "    MIN(CASE WHEN property_name = '当前总有功电能' THEN CAST(data_value AS DOUBLE) END) AS power_energy_diff\n" +
+                "    MIN(CASE WHEN property_name = '当前总有功电能' THEN CAST(data_value AS DOUBLE) END) AS power_energy_diff,\n" +
+                "    MAX(CASE WHEN property_name = '累积流量' THEN CAST(data_value AS DOUBLE) END) - \n" +
+                "    MIN(CASE WHEN property_name = '累积流量' THEN CAST(data_value AS DOUBLE) END) AS gas_energy_diff\n" +
                 "FROM device_data\n" +
                 "WHERE \n" +
                 "    load_date BETWEEN NOW - 7d AND NOW\n" +
                 "    AND device_id in (%s)\n" +
-                "    AND property_name IN ('压力露点', '总用水量', '当前总有功电能')\n" +
+                "    AND property_name IN ('压力露点', '总用水量', '当前总有功电能','累积流量')\n" +
                 "INTERVAL(1d) ";
         String sql = String.format(waterUseSql, deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")));
         ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
@@ -562,6 +564,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 data.put("dewPoint", Optional.ofNullable(resultSet.getString("pressure_dew_point_avg")).map(Double::parseDouble).orElse(0.0));
                 data.put("waterUse", Optional.ofNullable(resultSet.getString("water_usage_diff")).map(Double::parseDouble).orElse(0.0));
                 data.put("electricityUse", Optional.ofNullable(resultSet.getString("power_energy_diff")).map(Double::parseDouble).orElse(0.0));
+                data.put("gasUse", Optional.ofNullable(resultSet.getString("gas_energy_diff")).map(Double::parseDouble).orElse(0.0));
                 String dayTime = resultSet.getString("day_time");
                 result.put(dayTime.split(" ")[0], data);
             }
