@@ -1,107 +1,107 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="审批配置编号" prop="approvalId">
-                    <el-input
-                        v-model="queryParams.approvalId"
-                        placeholder="请输入审批配置编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="审批配置名称" prop="approvalName">
-                    <el-input
-                        v-model="queryParams.approvalName"
-                        placeholder="请输入审批配置名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="审核单编号" prop="code">
-                    <el-input
-                        v-model="queryParams.code"
-                        placeholder="请输入审核单编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="审批状态" prop="status">
-                    <el-select v-model="queryParams.status" placeholder="请选择审批状态" clearable>
-                      <el-option
-                          v-for="dict in dict.type.beta_approval_status"
-                          :key="dict.value"
-                          :label="dict.label"
-                          :value="dict.value"
-                      />
-                    </el-select>
-                  </el-form-item>
-                  <el-form-item label="申请人编号" prop="applierId">
-                    <el-input
-                        v-model="queryParams.applierId"
-                        placeholder="请输入申请人编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="申请人名称" prop="applierName">
-                    <el-input
-                        v-model="queryParams.applierName"
-                        placeholder="请输入申请人名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="申请时间">
-                    <el-date-picker
-                        v-model="dateRangeApplyTime"
-                        style="width: 240px"
-                        value-format="yyyy-MM-dd"
-                        type="daterange"
-                        range-separator="-"
-                        start-placeholder="开始日期"
-                        end-placeholder="结束日期"
-                    ></el-date-picker>
-                  </el-form-item>
-                  <el-form-item label="当前审批流程编号" prop="currentProcessId">
-                    <el-input
-                        v-model="queryParams.currentProcessId"
-                        placeholder="请输入当前审批流程编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="当前审批流程名称" prop="currentProcessName">
-                    <el-input
-                        v-model="queryParams.currentProcessName"
-                        placeholder="请输入当前审批流程名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="当前审批人员编号" prop="currentApprovalPeopleId">
-                    <el-input
-                        v-model="queryParams.currentApprovalPeopleId"
-                        placeholder="请输入当前审批人员编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="当前审批人员名称" prop="currentApprovalPeopleName">
-                    <el-input
-                        v-model="queryParams.currentApprovalPeopleName"
-                        placeholder="请输入当前审批人员名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="待审批人数" prop="preApprovalCount">
-                    <el-input
-                        v-model="queryParams.preApprovalCount"
-                        placeholder="请输入待审批人数"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="审批配置编号" prop="approvalId">
+        <el-input
+            v-model="queryParams.approvalId"
+            placeholder="请输入审批配置编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="审批配置名称" prop="approvalName">
+        <el-input
+            v-model="queryParams.approvalName"
+            placeholder="请输入审批配置名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="审核单编号" prop="code">
+        <el-input
+            v-model="queryParams.code"
+            placeholder="请输入审核单编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="审批状态" prop="status">
+        <el-select v-model="queryParams.status" placeholder="请选择审批状态" clearable>
+          <el-option
+              v-for="dict in dict.type.beta_approval_status"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <!-- <el-form-item label="申请人编号" prop="applierId">
+        <el-input
+            v-model="queryParams.applierId"
+            placeholder="请输入申请人编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="申请人名称" prop="applierName">
+        <el-input
+            v-model="queryParams.applierName"
+            placeholder="请输入申请人名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
+      <el-form-item label="申请时间">
+        <el-date-picker
+            v-model="dateRangeApplyTime"
+            style="width: 240px"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
+      <!-- <el-form-item label="当前审批流程编号" prop="currentProcessId">
+        <el-input
+            v-model="queryParams.currentProcessId"
+            placeholder="请输入当前审批流程编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="当前审批流程名称" prop="currentProcessName">
+        <el-input
+            v-model="queryParams.currentProcessName"
+            placeholder="请输入当前审批流程名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
+      <!-- <el-form-item label="当前审批人员编号" prop="currentApprovalPeopleId">
+        <el-input
+            v-model="queryParams.currentApprovalPeopleId"
+            placeholder="请输入当前审批人员编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="当前审批人员名称" prop="currentApprovalPeopleName">
+        <el-input
+            v-model="queryParams.currentApprovalPeopleName"
+            placeholder="请输入当前审批人员名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="待审批人数" prop="preApprovalCount">
+        <el-input
+            v-model="queryParams.preApprovalCount"
+            placeholder="请输入待审批人数"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -156,26 +156,26 @@
 
     <el-table v-loading="loading" :data="approval_orderList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="审批配置名称" align="center" prop="approvalName" />
-              <el-table-column label="审核单编号" align="center" prop="code" />
-              <el-table-column label="审批内容" align="center" prop="content" />
-              <el-table-column label="审批数据" align="center" prop="data" />
-              <el-table-column label="审批状态" align="center" prop="status">
-                <template slot-scope="scope">
-                      <dict-tag :options="dict.type.beta_approval_status" :value="scope.row.status"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="申请人名称" align="center" prop="applierName" />
-              <el-table-column label="申请时间" align="center" prop="applyTime" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.applyTime, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="当前审批流程名称" align="center" prop="currentProcessName" />
-              <el-table-column label="当前审批人员名称" align="center" prop="currentApprovalPeopleName" />
-              <el-table-column label="待审批人数" align="center" prop="preApprovalCount" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="编号" align="center" prop="id" />
+      <el-table-column label="审批配置名称" align="center" prop="approvalName" />
+      <el-table-column label="审核单编号" align="center" prop="code" />
+      <el-table-column label="审批内容" align="center" prop="content" />
+      <el-table-column label="审批数据" align="center" prop="data" />
+      <el-table-column label="审批状态" align="center" prop="status">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.beta_approval_status" :value="scope.row.status"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="申请人名称" align="center" prop="applierName" />
+      <el-table-column label="申请时间" align="center" prop="applyTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.applyTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <!-- <el-table-column label="当前审批流程名称" align="center" prop="currentProcessName" />
+      <el-table-column label="当前审批人员名称" align="center" prop="currentApprovalPeopleName" />
+      <el-table-column label="待审批人数" align="center" prop="preApprovalCount" /> -->
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="120">
         <template slot-scope="scope">
           <el-button
               size="mini"
@@ -212,78 +212,78 @@
 
     <!-- 添加或修改审批单对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="140px">
         <el-row :gutter="20">
-                          <el-col :span="6">
-                            <el-form-item label="审批配置编号" prop="approvalId">
-                              <el-input v-model="form.approvalId" placeholder="请输入审批配置编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="审批配置名称" prop="approvalName">
-                              <el-input v-model="form.approvalName" placeholder="请输入审批配置名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="审核单编号" prop="code">
-                              <el-input v-model="form.code" placeholder="请输入审核单编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="24">
-                            <el-form-item label="审批内容" prop="content">
-                              <el-input v-model="form.content" type="textarea" placeholder="请输入内容" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="24">
-                            <el-form-item label="审批数据" prop="data">
-                              <el-input v-model="form.data" type="textarea" placeholder="请输入内容" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="申请人编号" prop="applierId">
-                              <el-input v-model="form.applierId" placeholder="请输入申请人编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="申请人名称" prop="applierName">
-                              <el-input v-model="form.applierName" placeholder="请输入申请人名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="申请时间" prop="applyTime">
-                              <el-date-picker clearable
-                                              v-model="form.applyTime"
-                                              type="date"
-                                              value-format="yyyy-MM-dd"
-                                              placeholder="请选择申请时间">
-                              </el-date-picker>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="当前审批流程编号" prop="currentProcessId">
-                              <el-input v-model="form.currentProcessId" placeholder="请输入当前审批流程编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="当前审批流程名称" prop="currentProcessName">
-                              <el-input v-model="form.currentProcessName" placeholder="请输入当前审批流程名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="当前审批人员编号" prop="currentApprovalPeopleId">
-                              <el-input v-model="form.currentApprovalPeopleId" placeholder="请输入当前审批人员编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="当前审批人员名称" prop="currentApprovalPeopleName">
-                              <el-input v-model="form.currentApprovalPeopleName" placeholder="请输入当前审批人员名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="待审批人数" prop="preApprovalCount">
-                              <el-input v-model="form.preApprovalCount" placeholder="请输入待审批人数" />
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="8">
+            <el-form-item label="审批配置编号" prop="approvalId">
+              <el-input v-model="form.approvalId" placeholder="请输入审批配置编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="审批配置名称" prop="approvalName">
+              <el-input v-model="form.approvalName" placeholder="请输入审批配置名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="审核单编号" prop="code">
+              <el-input v-model="form.code" placeholder="请输入审核单编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="审批内容" prop="content">
+              <el-input v-model="form.content" type="textarea" placeholder="请输入内容" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="审批数据" prop="data">
+              <el-input v-model="form.data" type="textarea" placeholder="请输入内容" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="申请人编号" prop="applierId">
+              <el-input v-model="form.applierId" placeholder="请输入申请人编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="申请人名称" prop="applierName">
+              <el-input v-model="form.applierName" placeholder="请输入申请人名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="申请时间" prop="applyTime">
+              <el-date-picker clearable
+                              v-model="form.applyTime"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择申请时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="当前审批流程编号" prop="currentProcessId">
+              <el-input v-model="form.currentProcessId" placeholder="请输入当前审批流程编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="当前审批流程名称" prop="currentProcessName">
+              <el-input v-model="form.currentProcessName" placeholder="请输入当前审批流程名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="当前审批人员编号" prop="currentApprovalPeopleId">
+              <el-input v-model="form.currentApprovalPeopleId" placeholder="请输入当前审批人员编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="当前审批人员名称" prop="currentApprovalPeopleName">
+              <el-input v-model="form.currentApprovalPeopleName" placeholder="请输入当前审批人员名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="待审批人数" prop="preApprovalCount">
+              <el-input v-model="form.preApprovalCount" placeholder="请输入待审批人数" />
+            </el-form-item>
+          </el-col>
         </el-row>
             <el-divider content-position="center">审批单流程信息</el-divider>
             <el-row :gutter="10" class="mb8">
@@ -297,43 +297,43 @@
             <el-table :data="bsApprovalOrderProcessList" :row-class-name="rowBsApprovalOrderProcessIndex" @selection-change="handleBsApprovalOrderProcessSelectionChange" ref="bsApprovalOrderProcess">
               <el-table-column type="selection" width="50" align="center" />
               <el-table-column label="序号" align="center" prop="index" width="50"/>
-                      <el-table-column label="审批步骤编号" prop="stepId" width="150">
-                        <template slot-scope="scope">
-                          <el-input v-model="scope.row.stepId" placeholder="请输入审批步骤编号" />
-                        </template>
-                      </el-table-column>
-                      <el-table-column label="步骤名称" prop="name" width="150">
-                        <template slot-scope="scope">
-                          <el-input v-model="scope.row.name" placeholder="请输入步骤名称" />
-                        </template>
-                      </el-table-column>
-                      <el-table-column label="审批金额" prop="amount" width="150">
-                        <template slot-scope="scope">
-                          <el-input v-model="scope.row.amount" placeholder="请输入审批金额" />
-                        </template>
-                      </el-table-column>
-                      <el-table-column label="审批人员编号" prop="approvalPeopleId" width="150">
-                        <template slot-scope="scope">
-                          <el-input v-model="scope.row.approvalPeopleId" placeholder="请输入审批人员编号" />
-                        </template>
-                      </el-table-column>
-                      <el-table-column label="审批人员名称" prop="approvalPeopleName" width="150">
-                        <template slot-scope="scope">
-                          <el-input v-model="scope.row.approvalPeopleName" placeholder="请输入审批人员名称" />
-                        </template>
-                      </el-table-column>
-                      <el-table-column label="审批状态" prop="status" width="150">
-                        <template slot-scope="scope">
-                          <el-select v-model="scope.row.status" placeholder="请选择审批状态">
-                            <el-option label="请选择字典生成" value="" />
-                          </el-select>
-                        </template>
-                      </el-table-column>
-                      <el-table-column label="审批时间" prop="approvalDate" width="240">
-                        <template slot-scope="scope">
-                          <el-date-picker clearable v-model="scope.row.approvalDate" type="date" value-format="yyyy-MM-dd" placeholder="请选择审批时间" />
-                        </template>
-                      </el-table-column>
+              <el-table-column label="审批步骤编号" prop="stepId" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.stepId" placeholder="请输入审批步骤编号" />
+                </template>
+              </el-table-column>
+              <el-table-column label="步骤名称" prop="name" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.name" placeholder="请输入步骤名称" />
+                </template>
+              </el-table-column>
+              <el-table-column label="审批金额" prop="amount" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.amount" placeholder="请输入审批金额" />
+                </template>
+              </el-table-column>
+              <el-table-column label="审批人员编号" prop="approvalPeopleId" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.approvalPeopleId" placeholder="请输入审批人员编号" />
+                </template>
+              </el-table-column>
+              <el-table-column label="审批人员名称" prop="approvalPeopleName" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.approvalPeopleName" placeholder="请输入审批人员名称" />
+                </template>
+              </el-table-column>
+              <el-table-column label="审批状态" prop="status" width="150">
+                <template slot-scope="scope">
+                  <el-select v-model="scope.row.status" placeholder="请选择审批状态">
+                    <el-option label="请选择字典生成" value="" />
+                  </el-select>
+                </template>
+              </el-table-column>
+              <el-table-column label="审批时间" prop="approvalDate" width="240">
+                <template slot-scope="scope">
+                  <el-date-picker clearable v-model="scope.row.approvalDate" type="date" value-format="yyyy-MM-dd" placeholder="请选择审批时间" />
+                </template>
+              </el-table-column>
             </el-table>
       </el-form>
       <div slot="footer" class="dialog-footer">

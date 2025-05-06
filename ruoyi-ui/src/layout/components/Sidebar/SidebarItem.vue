@@ -12,7 +12,6 @@
       <li v-if="item.meta" style="font-size: 16px; padding: 10px 5px; margin-top: 10px;">
         {{ item.meta.title }}
       </li>
-      22
       <!-- <sidebar-item
         v-for="child in item.children"
         :key="child.path"

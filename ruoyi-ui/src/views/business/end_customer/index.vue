@@ -1,138 +1,138 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="终端客户编码" prop="code">
-                    <el-input
-                        v-model="queryParams.code"
-                        placeholder="请输入终端客户编码"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="终端客户名称" prop="name">
-                    <el-input
-                        v-model="queryParams.name"
-                        placeholder="请输入终端客户名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="部门编号" prop="deptId">
-                    <el-input
-                        v-model="queryParams.deptId"
-                        placeholder="请输入部门编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="部门名称" prop="deptName">
-                    <el-input
-                        v-model="queryParams.deptName"
-                        placeholder="请输入部门名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="用户编号" prop="userId">
-                    <el-input
-                        v-model="queryParams.userId"
-                        placeholder="请输入用户编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="用户名称" prop="userName">
-                    <el-input
-                        v-model="queryParams.userName"
-                        placeholder="请输入用户名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="负责人编号" prop="chargerId">
-                    <el-input
-                        v-model="queryParams.chargerId"
-                        placeholder="请输入负责人编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="负责人名称" prop="chargerName">
-                    <el-input
-                        v-model="queryParams.chargerName"
-                        placeholder="请输入负责人名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="联系电话" prop="phone">
-                    <el-input
-                        v-model="queryParams.phone"
-                        placeholder="请输入联系电话"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="代理商编号" prop="agentId">
-                    <el-input
-                        v-model="queryParams.agentId"
-                        placeholder="请输入代理商编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="代理商名称" prop="agentName">
-                    <el-input
-                        v-model="queryParams.agentName"
-                        placeholder="请输入代理商名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="销售人员编号" prop="salesId">
-                    <el-input
-                        v-model="queryParams.salesId"
-                        placeholder="请输入销售人员编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="销售人员名称" prop="salesName">
-                    <el-input
-                        v-model="queryParams.salesName"
-                        placeholder="请输入销售人员名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="行业" prop="industry">
-                    <el-select v-model="queryParams.industry" placeholder="请选择行业" clearable>
-                      <el-option
-                          v-for="dict in dict.type.beta_custoemr_industry"
-                          :key="dict.value"
-                          :label="dict.label"
-                          :value="dict.value"
-                      />
-                    </el-select>
-                  </el-form-item>
-                  <el-form-item label="级别" prop="level">
-                    <el-select v-model="queryParams.level" placeholder="请选择级别" clearable>
-                      <el-option
-                          v-for="dict in dict.type.beta_end_customer_leve"
-                          :key="dict.value"
-                          :label="dict.label"
-                          :value="dict.value"
-                      />
-                    </el-select>
-                  </el-form-item>
-                  <el-form-item label="客户标识" prop="flag">
-                    <el-input
-                        v-model="queryParams.flag"
-                        placeholder="请输入客户标识"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="终端客户编码" prop="code">
+        <el-input
+            v-model="queryParams.code"
+            placeholder="请输入终端客户编码"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="终端客户名称" prop="name">
+        <el-input
+            v-model="queryParams.name"
+            placeholder="请输入终端客户名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="部门编号" prop="deptId">
+        <el-input
+            v-model="queryParams.deptId"
+            placeholder="请输入部门编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="部门名称" prop="deptName">
+        <el-input
+            v-model="queryParams.deptName"
+            placeholder="请输入部门名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="用户编号" prop="userId">
+        <el-input
+            v-model="queryParams.userId"
+            placeholder="请输入用户编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
+      <el-form-item label="用户名称" prop="userName">
+        <el-input
+            v-model="queryParams.userName"
+            placeholder="请输入用户名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="负责人编号" prop="chargerId">
+        <el-input
+            v-model="queryParams.chargerId"
+            placeholder="请输入负责人编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="负责人名称" prop="chargerName">
+        <el-input
+            v-model="queryParams.chargerName"
+            placeholder="请输入负责人名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="联系电话" prop="phone">
+        <el-input
+            v-model="queryParams.phone"
+            placeholder="请输入联系电话"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="代理商编号" prop="agentId">
+        <el-input
+            v-model="queryParams.agentId"
+            placeholder="请输入代理商编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="代理商名称" prop="agentName">
+        <el-input
+            v-model="queryParams.agentName"
+            placeholder="请输入代理商名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="销售人员编号" prop="salesId">
+        <el-input
+            v-model="queryParams.salesId"
+            placeholder="请输入销售人员编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="销售人员名称" prop="salesName">
+        <el-input
+            v-model="queryParams.salesName"
+            placeholder="请输入销售人员名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
+      <el-form-item label="行业" prop="industry">
+        <el-select v-model="queryParams.industry" placeholder="请选择行业" clearable>
+          <el-option
+              v-for="dict in dict.type.beta_custoemr_industry"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="级别" prop="level">
+        <el-select v-model="queryParams.level" placeholder="请选择级别" clearable>
+          <el-option
+              v-for="dict in dict.type.beta_end_customer_leve"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <!-- <el-form-item label="客户标识" prop="flag">
+        <el-input
+            v-model="queryParams.flag"
+            placeholder="请输入客户标识"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>

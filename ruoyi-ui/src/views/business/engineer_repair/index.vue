@@ -1,102 +1,102 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="用户编号" prop="userId">
-                    <el-input
-                        v-model="queryParams.userId"
-                        placeholder="请输入用户编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="登陆账号" prop="userName">
-                    <el-input
-                        v-model="queryParams.userName"
-                        placeholder="请输入登陆账号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="用户名称" prop="nickName">
-                    <el-input
-                        v-model="queryParams.nickName"
-                        placeholder="请输入用户名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="角色编号" prop="roleId">
-                    <el-input
-                        v-model="queryParams.roleId"
-                        placeholder="请输入角色编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="角色名称" prop="roleName">
-                    <el-input
-                        v-model="queryParams.roleName"
-                        placeholder="请输入角色名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="部门编号" prop="deptId">
-                    <el-input
-                        v-model="queryParams.deptId"
-                        placeholder="请输入部门编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="部门名称" prop="deptName">
-                    <el-input
-                        v-model="queryParams.deptName"
-                        placeholder="请输入部门名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="公众号id" prop="wxPublicId">
-                    <el-input
-                        v-model="queryParams.wxPublicId"
-                        placeholder="请输入公众号id"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="年龄" prop="age">
-                    <el-input
-                        v-model="queryParams.age"
-                        placeholder="请输入年龄"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="性别" prop="gender">
-                    <el-input
-                        v-model="queryParams.gender"
-                        placeholder="请输入性别"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="联系方式" prop="contract">
-                    <el-input
-                        v-model="queryParams.contract"
-                        placeholder="请输入联系方式"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="居住地址" prop="address">
-                    <el-input
-                        v-model="queryParams.address"
-                        placeholder="请输入居住地址"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+        <el-form-item label="用户编号" prop="userId">
+          <el-input
+              v-model="queryParams.userId"
+              placeholder="请输入用户编号"
+              clearable
+              @keyup.enter.native="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="登陆账号" prop="userName">
+          <el-input
+              v-model="queryParams.userName"
+              placeholder="请输入登陆账号"
+              clearable
+              @keyup.enter.native="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="用户名称" prop="nickName">
+          <el-input
+              v-model="queryParams.nickName"
+              placeholder="请输入用户名称"
+              clearable
+              @keyup.enter.native="handleQuery"
+          />
+        </el-form-item>
+        <!-- <el-form-item label="角色编号" prop="roleId">
+          <el-input
+              v-model="queryParams.roleId"
+              placeholder="请输入角色编号"
+              clearable
+              @keyup.enter.native="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="角色名称" prop="roleName">
+          <el-input
+              v-model="queryParams.roleName"
+              placeholder="请输入角色名称"
+              clearable
+              @keyup.enter.native="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="部门编号" prop="deptId">
+          <el-input
+              v-model="queryParams.deptId"
+              placeholder="请输入部门编号"
+              clearable
+              @keyup.enter.native="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="部门名称" prop="deptName">
+          <el-input
+              v-model="queryParams.deptName"
+              placeholder="请输入部门名称"
+              clearable
+              @keyup.enter.native="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="公众号id" prop="wxPublicId">
+          <el-input
+              v-model="queryParams.wxPublicId"
+              placeholder="请输入公众号id"
+              clearable
+              @keyup.enter.native="handleQuery"
+          />
+        </el-form-item> -->
+        <el-form-item label="年龄" prop="age">
+          <el-input
+              v-model="queryParams.age"
+              placeholder="请输入年龄"
+              clearable
+              @keyup.enter.native="handleQuery"
+          />
+        </el-form-item>
+        <!-- <el-form-item label="性别" prop="gender">
+          <el-input
+              v-model="queryParams.gender"
+              placeholder="请输入性别"
+              clearable
+              @keyup.enter.native="handleQuery"
+          />
+        </el-form-item> -->
+        <el-form-item label="联系方式" prop="contract">
+          <el-input
+              v-model="queryParams.contract"
+              placeholder="请输入联系方式"
+              clearable
+              @keyup.enter.native="handleQuery"
+          />
+        </el-form-item>
+        <!-- <el-form-item label="居住地址" prop="address">
+          <el-input
+              v-model="queryParams.address"
+              placeholder="请输入居住地址"
+              clearable
+              @keyup.enter.native="handleQuery"
+          />
+        </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -151,20 +151,20 @@
 
     <el-table v-loading="loading" :data="engineer_repairList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="用户编号" align="center" prop="userId" />
-              <el-table-column label="登陆账号" align="center" prop="userName" />
-              <el-table-column label="用户名称" align="center" prop="nickName" />
-              <el-table-column label="角色编号" align="center" prop="roleId" />
-              <el-table-column label="角色名称" align="center" prop="roleName" />
-              <el-table-column label="部门编号" align="center" prop="deptId" />
-              <el-table-column label="部门名称" align="center" prop="deptName" />
-              <el-table-column label="公众号id" align="center" prop="wxPublicId" />
-              <el-table-column label="年龄" align="center" prop="age" />
-              <el-table-column label="性别" align="center" prop="gender" />
-              <el-table-column label="联系方式" align="center" prop="contract" />
-              <el-table-column label="居住地址" align="center" prop="address" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="编号" align="center" prop="id" />
+      <el-table-column label="用户编号" align="center" prop="userId" />
+      <el-table-column label="登陆账号" align="center" prop="userName" />
+      <el-table-column label="用户名称" align="center" prop="nickName" />
+      <!-- <el-table-column label="角色编号" align="center" prop="roleId" />
+      <el-table-column label="角色名称" align="center" prop="roleName" /> -->
+      <!-- <el-table-column label="部门编号" align="center" prop="deptId" />
+      <el-table-column label="部门名称" align="center" prop="deptName" /> -->
+      <el-table-column label="公众号id" align="center" prop="wxPublicId" />
+      <el-table-column label="年龄" align="center" prop="age" />
+      <!-- <el-table-column label="性别" align="center" prop="gender" /> -->
+      <el-table-column label="联系方式" align="center" prop="contract" />
+      <el-table-column label="居住地址" align="center" prop="address" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="120">
         <template slot-scope="scope">
           <el-button
               size="mini"
@@ -203,71 +203,66 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-                          <el-col :span="6">
-                            <el-form-item label="用户编号" prop="userId">
-                              <el-input v-model="form.userId" placeholder="请输入用户编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="登陆账号" prop="userName">
-                              <el-input v-model="form.userName" placeholder="请输入登陆账号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="用户名称" prop="nickName">
-                              <el-input v-model="form.nickName" placeholder="请输入用户名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="角色编号" prop="roleId">
-                              <el-input v-model="form.roleId" placeholder="请输入角色编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="角色名称" prop="roleName">
-                              <el-input v-model="form.roleName" placeholder="请输入角色名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="部门编号" prop="deptId">
-                              <el-input v-model="form.deptId" placeholder="请输入部门编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="部门名称" prop="deptName">
-                              <el-input v-model="form.deptName" placeholder="请输入部门名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="公众号id" prop="wxPublicId">
-                              <el-input v-model="form.wxPublicId" placeholder="请输入公众号id" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="年龄" prop="age">
-                              <el-input v-model="form.age" placeholder="请输入年龄" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="性别" prop="gender">
-                              <el-input v-model="form.gender" placeholder="请输入性别" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="联系方式" prop="contract">
-                              <el-input v-model="form.contract" placeholder="请输入联系方式" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="居住地址" prop="address">
-                              <el-input v-model="form.address" placeholder="请输入居住地址" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="删除标志" prop="delFlag">
-                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="12">
+            <el-form-item label="用户编号" prop="userId">
+              <el-input v-model="form.userId" placeholder="请输入用户编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="登陆账号" prop="userName">
+              <el-input v-model="form.userName" placeholder="请输入登陆账号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="用户名称" prop="nickName">
+              <el-input v-model="form.nickName" placeholder="请输入用户名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="角色编号" prop="roleId">
+              <el-input v-model="form.roleId" placeholder="请输入角色编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="角色名称" prop="roleName">
+              <el-input v-model="form.roleName" placeholder="请输入角色名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="部门编号" prop="deptId">
+              <el-input v-model="form.deptId" placeholder="请输入部门编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="部门名称" prop="deptName">
+              <el-input v-model="form.deptName" placeholder="请输入部门名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="公众号id" prop="wxPublicId">
+              <el-input v-model="form.wxPublicId" placeholder="请输入公众号id" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="年龄" prop="age">
+              <el-input v-model="form.age" placeholder="请输入年龄" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="性别" prop="gender">
+              <el-input v-model="form.gender" placeholder="请输入性别" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="联系方式" prop="contract">
+              <el-input v-model="form.contract" placeholder="请输入联系方式" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="居住地址" prop="address">
+              <el-input v-model="form.address" placeholder="请输入居住地址" />
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
