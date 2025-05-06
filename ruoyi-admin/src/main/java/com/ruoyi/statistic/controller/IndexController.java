@@ -44,6 +44,44 @@ public class IndexController {
     @Resource
     private IBsDeviceStopRecordService deviceStopRecordService;
 
+    @ApiOperation("获取能耗表格数据")
+    @GetMapping("/energy/cost/table")
+    public AjaxResult energyCostDateRange() {
+        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        Map<String, Object> result = new HashMap<>();
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(DateUtils.getNowDate());
+        Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
+        Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
+        for (int i = 0; i < 7; i++) {
+            cal.add(Calendar.DAY_OF_YEAR, -i);
+            String day = DateUtils.parseDateToStr("yyyy-MM-dd", cal.getTime());
+            String dayStart = day + " 00:00:00";
+            String dayEnd = day + " 23:59:59";
+            Double electricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, dayStart, dayEnd);
+            Double waterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, dayStart, dayEnd);
+            Double production = productionRecordService.getSumProductionByTimeRange(agentId, customerId, dayStart, dayEnd);
+            result.put(day, ImmutableMap.of(
+                    "gasUse", deviceDataService.getPropertyDiff("累积流量", deviceIds, dayStart, dayEnd),
+                    "electricityUse",deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, dayStart, dayEnd),
+                    "unitEnergyCost", (electricityUse * electricityTariff + waterUse * waterFee) / production
+            ));
+        }
+        return AjaxResult.success(result);
+    }
+
     @ApiOperation("获取能耗趋势")
     @GetMapping("/energy/cost/trend")
     public AjaxResult energyCostTrend() {

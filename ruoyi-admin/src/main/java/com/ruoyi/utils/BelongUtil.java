@@ -37,6 +37,7 @@ public class BelongUtil {
             return result;
         }
         BsAgent agentQuery = new BsAgent();
+        agentQuery.setDeptId(dept.getDeptId());
         List<BsAgent> agentList = agentService.selectBsAgentList(agentQuery);
         if (agentList != null && !agentList.isEmpty()) {
             result.setBelongType(BelongType.AGENT);
