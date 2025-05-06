@@ -1,86 +1,86 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="设备停机记录编号" prop="code">
-                    <el-input
-                        v-model="queryParams.code"
-                        placeholder="请输入设备停机记录编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="客户编号" prop="customerId">
-                    <el-input
-                        v-model="queryParams.customerId"
-                        placeholder="请输入客户编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="客户名称" prop="customerName">
-                    <el-input
-                        v-model="queryParams.customerName"
-                        placeholder="请输入客户名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="代理商编号" prop="agentId">
-                    <el-input
-                        v-model="queryParams.agentId"
-                        placeholder="请输入代理商编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="代理商名称" prop="agentName">
-                    <el-input
-                        v-model="queryParams.agentName"
-                        placeholder="请输入代理商名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="设备编号" prop="deviceId">
-                    <el-input
-                        v-model="queryParams.deviceId"
-                        placeholder="请输入设备编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="关联影响设备数" prop="linkCount">
-                    <el-input
-                        v-model="queryParams.linkCount"
-                        placeholder="请输入关联影响设备数"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="停机开始时间" prop="startTime">
-                    <el-date-picker clearable
-                                    v-model="queryParams.startTime"
-                                    type="date"
-                                    value-format="yyyy-MM-dd"
-                                    placeholder="请选择停机开始时间">
-                    </el-date-picker>
-                  </el-form-item>
-                  <el-form-item label="停机结束时间" prop="endTime">
-                    <el-date-picker clearable
-                                    v-model="queryParams.endTime"
-                                    type="date"
-                                    value-format="yyyy-MM-dd"
-                                    placeholder="请选择停机结束时间">
-                    </el-date-picker>
-                  </el-form-item>
-                  <el-form-item label="记录时间" prop="recordTime">
-                    <el-date-picker clearable
-                                    v-model="queryParams.recordTime"
-                                    type="date"
-                                    value-format="yyyy-MM-dd"
-                                    placeholder="请选择记录时间">
-                    </el-date-picker>
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="设备停机记录编号" prop="code">
+        <el-input
+            v-model="queryParams.code"
+            placeholder="请输入设备停机记录编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="客户编号" prop="customerId">
+        <el-input
+            v-model="queryParams.customerId"
+            placeholder="请输入客户编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="客户名称" prop="customerName">
+        <el-input
+            v-model="queryParams.customerName"
+            placeholder="请输入客户名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="代理商编号" prop="agentId">
+        <el-input
+            v-model="queryParams.agentId"
+            placeholder="请输入代理商编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="代理商名称" prop="agentName">
+        <el-input
+            v-model="queryParams.agentName"
+            placeholder="请输入代理商名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
+      <el-form-item label="设备编号" prop="deviceId">
+        <el-input
+            v-model="queryParams.deviceId"
+            placeholder="请输入设备编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="关联影响设备数" prop="linkCount">
+        <el-input
+            v-model="queryParams.linkCount"
+            placeholder="请输入关联影响设备数"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="停机开始时间" prop="startTime">
+        <el-date-picker clearable
+                        v-model="queryParams.startTime"
+                        type="date"
+                        value-format="yyyy-MM-dd"
+                        placeholder="请选择停机开始时间">
+        </el-date-picker>
+      </el-form-item>
+      <el-form-item label="停机结束时间" prop="endTime">
+        <el-date-picker clearable
+                        v-model="queryParams.endTime"
+                        type="date"
+                        value-format="yyyy-MM-dd"
+                        placeholder="请选择停机结束时间">
+        </el-date-picker>
+      </el-form-item>
+      <el-form-item label="记录时间" prop="recordTime">
+        <el-date-picker clearable
+                        v-model="queryParams.recordTime"
+                        type="date"
+                        value-format="yyyy-MM-dd"
+                        placeholder="请选择记录时间">
+        </el-date-picker>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -135,30 +135,30 @@
 
     <el-table v-loading="loading" :data="device_stop_recordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="设备停机记录编号" align="center" prop="code" />
-              <el-table-column label="客户编号" align="center" prop="customerId" />
-              <el-table-column label="客户名称" align="center" prop="customerName" />
-              <el-table-column label="代理商编号" align="center" prop="agentId" />
-              <el-table-column label="代理商名称" align="center" prop="agentName" />
-              <el-table-column label="设备编号" align="center" prop="deviceId" />
-              <el-table-column label="关联影响设备数" align="center" prop="linkCount" />
-              <el-table-column label="停机开始时间" align="center" prop="startTime" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.startTime, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="停机结束时间" align="center" prop="endTime" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="记录时间" align="center" prop="recordTime" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.recordTime, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <!-- <el-table-column label="编号" align="center" prop="id" width="120" /> -->
+      <el-table-column label="设备停机记录编号" align="center" prop="code" width="150" />
+      <!-- <el-table-column label="客户编号" align="center" prop="customerId" /> -->
+      <el-table-column label="客户名称" align="center" prop="customerName" />
+      <!-- <el-table-column label="代理商编号" align="center" prop="agentId" /> -->
+      <el-table-column label="代理商名称" align="center" prop="agentName" />
+      <el-table-column label="设备编号" align="center" prop="deviceId" />
+      <el-table-column label="关联影响设备数" align="center" prop="linkCount" />
+      <!-- <el-table-column label="停机开始时间" align="center" prop="startTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.startTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="停机结束时间" align="center" prop="endTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column> -->
+      <el-table-column label="记录时间" align="center" prop="recordTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.recordTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="120">
         <template slot-scope="scope">
           <el-button
               size="mini"
@@ -195,78 +195,73 @@
 
     <!-- 添加或修改设备停机记录对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="140px">
         <el-row :gutter="20">
-                          <el-col :span="6">
-                            <el-form-item label="设备停机记录编号" prop="code">
-                              <el-input v-model="form.code" placeholder="请输入设备停机记录编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="客户编号" prop="customerId">
-                              <el-input v-model="form.customerId" placeholder="请输入客户编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="客户名称" prop="customerName">
-                              <el-input v-model="form.customerName" placeholder="请输入客户名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="代理商编号" prop="agentId">
-                              <el-input v-model="form.agentId" placeholder="请输入代理商编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="代理商名称" prop="agentName">
-                              <el-input v-model="form.agentName" placeholder="请输入代理商名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="设备编号" prop="deviceId">
-                              <el-input v-model="form.deviceId" placeholder="请输入设备编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="关联影响设备数" prop="linkCount">
-                              <el-input v-model="form.linkCount" placeholder="请输入关联影响设备数" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="停机开始时间" prop="startTime">
-                              <el-date-picker clearable
-                                              v-model="form.startTime"
-                                              type="date"
-                                              value-format="yyyy-MM-dd"
-                                              placeholder="请选择停机开始时间">
-                              </el-date-picker>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="停机结束时间" prop="endTime">
-                              <el-date-picker clearable
-                                              v-model="form.endTime"
-                                              type="date"
-                                              value-format="yyyy-MM-dd"
-                                              placeholder="请选择停机结束时间">
-                              </el-date-picker>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="记录时间" prop="recordTime">
-                              <el-date-picker clearable
-                                              v-model="form.recordTime"
-                                              type="date"
-                                              value-format="yyyy-MM-dd"
-                                              placeholder="请选择记录时间">
-                              </el-date-picker>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="删除标志" prop="delFlag">
-                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="12">
+            <el-form-item label="设备停机记录编号" prop="code">
+              <el-input v-model="form.code" placeholder="请输入设备停机记录编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="客户编号" prop="customerId">
+              <el-input v-model="form.customerId" placeholder="请输入客户编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="客户名称" prop="customerName">
+              <el-input v-model="form.customerName" placeholder="请输入客户名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="代理商编号" prop="agentId">
+              <el-input v-model="form.agentId" placeholder="请输入代理商编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="代理商名称" prop="agentName">
+              <el-input v-model="form.agentName" placeholder="请输入代理商名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="设备编号" prop="deviceId">
+              <el-input v-model="form.deviceId" placeholder="请输入设备编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="关联影响设备数" prop="linkCount">
+              <el-input v-model="form.linkCount" placeholder="请输入关联影响设备数" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="停机开始时间" prop="startTime">
+              <el-date-picker clearable
+                              v-model="form.startTime"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择停机开始时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="停机结束时间" prop="endTime">
+              <el-date-picker clearable
+                              v-model="form.endTime"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择停机结束时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="记录时间" prop="recordTime">
+              <el-date-picker clearable
+                              v-model="form.recordTime"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择记录时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">

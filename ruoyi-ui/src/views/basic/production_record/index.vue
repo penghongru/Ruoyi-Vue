@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="产值记录编号" prop="code">
         <el-input
           v-model="queryParams.code"
@@ -9,7 +9,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="客户编号" prop="customerId">
+      <!-- <el-form-item label="客户编号" prop="customerId">
         <el-input
           v-model="queryParams.customerId"
           placeholder="请输入客户编号"
@@ -40,7 +40,7 @@
           clearable
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="产值" prop="productionValue">
         <el-input
           v-model="queryParams.productionValue"
@@ -49,7 +49,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="日期" prop="recordDay">
+      <!-- <el-form-item label="日期" prop="recordDay">
         <el-input
           v-model="queryParams.recordDay"
           placeholder="请输入日期"
@@ -66,7 +66,7 @@
             :value="dict.value"
           />
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -173,42 +173,42 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="产值记录编号" prop="code">
               <el-input v-model="form.code" placeholder="请输入产值记录编号" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="客户编号" prop="customerId">
               <el-input v-model="form.customerId" placeholder="请输入客户编号" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="客户名称" prop="customerName">
               <el-input v-model="form.customerName" placeholder="请输入客户名称" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="代理商编号" prop="agentId">
               <el-input v-model="form.agentId" placeholder="请输入代理商编号" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="代理商名称" prop="agentName">
               <el-input v-model="form.agentName" placeholder="请输入代理商名称" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="产值" prop="productionValue">
               <el-input v-model="form.productionValue" placeholder="请输入产值" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="日期" prop="recordDay">
               <el-input v-model="form.recordDay" placeholder="请输入日期" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="审批状态" prop="approvalStatus">
               <el-radio-group v-model="form.approvalStatus">
                 <el-radio
@@ -219,11 +219,11 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="12">
             <el-form-item label="删除标志" prop="delFlag">
               <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">

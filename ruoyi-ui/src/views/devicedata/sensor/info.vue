@@ -4,9 +4,9 @@
       <el-col :span="6" v-for="(item, idx) in list" :key="'s-' + idx">
         <div class="box-card-xs m-b p-0 pos-r">
           <div class="f16 b-blue c-white p-l p-t-xs p-b-xs l-h-34">{{ item.name }}</div>
-          <div class="df-c h-80">
+          <div class="df-c h-90 p-b-xs">
             <div class="f25">
-              {{ item.serialNumber }}
+              {{ item.history ? parseFloat(item.history[0].value).toFixed(3) : '-' }}
             </div>
             <div class="f14 m-l-xs p-t-xs" v-if="item.unit">
               {{ item.unit }}

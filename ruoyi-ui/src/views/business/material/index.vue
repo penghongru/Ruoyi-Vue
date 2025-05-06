@@ -1,22 +1,22 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="素材编号" prop="code">
-                    <el-input
-                        v-model="queryParams.code"
-                        placeholder="请输入素材编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="素材名称" prop="name">
-                    <el-input
-                        v-model="queryParams.name"
-                        placeholder="请输入素材名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="素材编号" prop="code">
+        <el-input
+            v-model="queryParams.code"
+            placeholder="请输入素材编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="素材名称" prop="name">
+        <el-input
+            v-model="queryParams.name"
+            placeholder="请输入素材名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -71,14 +71,14 @@
 
     <el-table v-loading="loading" :data="materialList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="素材名称" align="center" prop="name" />
-              <el-table-column label="素材路径" align="center" prop="img" width="100">
-                <template slot-scope="scope">
-                  <image-preview :src="scope.row.img" :width="50" :height="50"/>
-                </template>
-              </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="编号" align="center" prop="id" width="130" />
+      <el-table-column label="素材名称" align="center" prop="name" />
+      <el-table-column label="素材路径" align="center" prop="img">
+        <template slot-scope="scope">
+          <image-preview :src="scope.row.img" :width="50" :height="50"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="130">
         <template slot-scope="scope">
           <el-button
               size="mini"
@@ -117,16 +117,16 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-                          <el-col :span="6">
-                            <el-form-item label="素材名称" prop="name">
-                              <el-input v-model="form.name" placeholder="请输入素材名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="24">
-                            <el-form-item label="素材路径" prop="img">
-                              <image-upload v-model="form.img"/>
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="6">
+            <el-form-item label="素材名称" prop="name">
+              <el-input v-model="form.name" placeholder="请输入素材名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="素材路径" prop="img">
+              <image-upload v-model="form.img"/>
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">

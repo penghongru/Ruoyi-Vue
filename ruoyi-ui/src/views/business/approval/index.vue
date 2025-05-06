@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
+    <el-form class="search-box" v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
       <el-form-item label="审批编号" prop="code">
         <el-input
           v-model="queryParams.code"
@@ -76,10 +76,10 @@
     <el-table v-loading="loading" :data="approvalList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="编号" prop="id"/>
+      <el-table-column align="center" label="编号" prop="id" width="155"/>
       <el-table-column align="center" label="审批编号" prop="code"/>
       <el-table-column align="center" label="审批名称" prop="name"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="160">
         <template slot-scope="scope">
           <el-button
             v-hasPermi="['business:approval:edit']"
