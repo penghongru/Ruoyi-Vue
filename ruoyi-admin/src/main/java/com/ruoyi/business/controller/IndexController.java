@@ -144,6 +144,7 @@ public class IndexController {
         StreamUtil.of(list)
                 .forEach(res -> {
                     res.setUnFinishCount(res.getOrderCount() - res.getPreOutCount());
+                    res.setDeliveryDate(res.getDeliveryDate().split(" ")[0]);
                 });
         ExcelUtil<OrderAnalyzeRes> util = new ExcelUtil<OrderAnalyzeRes>(OrderAnalyzeRes.class);
         util.exportExcel(response, list, "订单分析数据");

@@ -4,34 +4,30 @@ import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.order.domain.Order;
 import io.swagger.annotations.ApiModelProperty;
 
-public class OrderAnalyzeRes extends Order {
+public class OrderAnalyzeRes {
 
 
-    @Excel(name = "sku")
+    @Excel(name = "店铺名称", width = 30)
+    @ApiModelProperty(value = "店铺名称")
+    private String storeName;
+
+    @Excel(name = "sku", width = 30)
     @ApiModelProperty(value = "sku")
     private String sku;
-    @Excel(name = "店铺SKU")
+    @Excel(name = "店铺SKU", width = 30)
     @ApiModelProperty(value = "店铺SKU")
     private String storeSku;
 
-    @Excel(name = "商品编号")
-    @ApiModelProperty(value = "商品编号")
-    private String productNo;
-
-    @Excel(name = "正规JAN")
-    @ApiModelProperty(value = "正规JAN")
-    private String jan;
-
-    @Excel(name = "交货日期")
+    @Excel(name = "交货日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "交货日期")
     private String deliveryDate;
 
     @Excel(name = "订单数量")
     private Long orderCount;
     @Excel(name = "出库数量")
-    private Long preOutCount;
-    @Excel(name = "未完成数量")
     private Long unFinishCount;
+    @Excel(name = "未完成订单数量")
+    private Long preOutCount;
 
     public String getSku() {
         return sku;
@@ -47,22 +43,6 @@ public class OrderAnalyzeRes extends Order {
 
     public void setStoreSku(String storeSku) {
         this.storeSku = storeSku;
-    }
-
-    public String getProductNo() {
-        return productNo;
-    }
-
-    public void setProductNo(String productNo) {
-        this.productNo = productNo;
-    }
-
-    public String getJan() {
-        return jan;
-    }
-
-    public void setJan(String jan) {
-        this.jan = jan;
     }
 
     public Long getOrderCount() {
@@ -95,5 +75,13 @@ public class OrderAnalyzeRes extends Order {
 
     public void setDeliveryDate(String deliveryDate) {
         this.deliveryDate = deliveryDate;
+    }
+
+    public String getStoreName() {
+        return storeName;
+    }
+
+    public void setStoreName(String storeName) {
+        this.storeName = storeName;
     }
 }
