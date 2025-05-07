@@ -1,15 +1,40 @@
 <template>
-  <div class="app-container home">
-
+  <div class="dashboard-box">
+    <el-tabs v-model="activeName">
+      <el-tab-pane label="图表1">
+        <Dashboard1 v-if="activeName === '0'" />
+      </el-tab-pane>
+      <el-tab-pane label="图表2">
+        <Dashboard2 v-if="activeName === '1'" />
+      </el-tab-pane>
+      <el-tab-pane label="图表3">
+        <Dashboard3 v-if="activeName === '2'" />
+      </el-tab-pane>
+      <el-tab-pane label="图表4">
+        <Dashboard4 v-if="activeName === '3'" />
+      </el-tab-pane>
+    </el-tabs>
   </div>
 </template>
 
 <script>
+import Dashboard1 from "./components/dashboard1.vue";
+import Dashboard2 from "./components/dashboard2.vue";
+import Dashboard3 from "./components/dashboard3.vue";
+import Dashboard4 from "./components/dashboard4.vue";
+
 export default {
   name: "Index",
+  components: {
+    Dashboard1,
+    Dashboard2,
+    Dashboard3,
+    Dashboard4,
+  },
   data() {
     return {
       // 版本号
+      activeName: '',
       version: "3.8.7"
     };
   },
