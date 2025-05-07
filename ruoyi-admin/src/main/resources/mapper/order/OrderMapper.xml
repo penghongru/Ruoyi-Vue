@@ -186,28 +186,28 @@
         store_sku,
         sum(count) as count,
         sum(pre_out_count) as pre_out_count,
-        (select sum(ym_order_write_off.count) from ym_order_write_off where ym_order_write_off.product_no = ym_order_detail.product_no and ym_order_write_off.store_sku = ym_order_detail.store_sku) as write_off_count
+        (select sum(ym_order_write_off.count) from ym_order_write_off where ym_order_write_off.product_no =
+        ym_order_detail.product_no and ym_order_write_off.store_sku = ym_order_detail.store_sku) as write_off_count
         from ym_order_detail
-        <where>
-            <if test="productNo != null and productNo != ''">
-                and ym_order_detail.product_no like concat('%', #{productNo}, '%')
-            </if>
-            <if test="storeSku != null and storeSku != ''">
-                and ym_order_detail.store_sku like concat('%', #{storeSku}, '%')
-            </if>
-            <if test="jan != null and jan != ''">
-                and ym_order_detail.jan like concat('%', #{jan}, '%')
-            </if>
-            <if test="orderNo != null and orderNo != ''">
-                and ym_order_detail.order_no like concat('%', #{orderNo}, '%')
-            </if>
-            <if test="params.beginDeliveryDate != null">
-                and ym_order_detail.delivery_date &gt; #{params.beginDeliveryDate}
-            </if>
-            <if test="params.endDeliveryDate != null">
-                and ym_order_detail.delivery_date &lt; #{params.endDeliveryDate}
-            </if>
-        </where>
+        where pre_out_count &gt; 0
+        <if test="productNo != null and productNo != ''">
+            and ym_order_detail.product_no like concat('%', #{productNo}, '%')
+        </if>
+        <if test="storeSku != null and storeSku != ''">
+            and ym_order_detail.store_sku like concat('%', #{storeSku}, '%')
+        </if>
+        <if test="jan != null and jan != ''">
+            and ym_order_detail.jan like concat('%', #{jan}, '%')
+        </if>
+        <if test="orderNo != null and orderNo != ''">
+            and ym_order_detail.order_no like concat('%', #{orderNo}, '%')
+        </if>
+        <if test="params.beginDeliveryDate != null">
+            and ym_order_detail.delivery_date &gt; #{params.beginDeliveryDate}
+        </if>
+        <if test="params.endDeliveryDate != null">
+            and ym_order_detail.delivery_date &lt; #{params.endDeliveryDate}
+        </if>
         group by ym_order_detail.product_no,ym_order_detail.store_sku
     </select>
     <select id="orderAnalyze" parameterType="orderAnalyzeQuery" resultMap="OrderAnalyzeRes">
