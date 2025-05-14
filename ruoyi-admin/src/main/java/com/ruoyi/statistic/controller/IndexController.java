@@ -138,24 +138,25 @@ public class IndexController {
         } else if (BelongType.AGENT.equals(belong.getBelongType())) {
             agentId = belong.getAgent().getId();
         }
-        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+        List<BsDevice> deviceList = belongUtil.getBelongDeviceList();
+        List<Long> deviceIds = Optional.ofNullable(deviceList)
                 .orElse(Collections.emptyList())
                 .stream()
                 .map(BsDevice::getId)
                 .collect(Collectors.toList());
-        List<Long> lifeDeviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+        List<Long> lifeDeviceIds = Optional.ofNullable(deviceList)
                 .orElse(Collections.emptyList())
                 .stream()
                 .filter(device -> ElectricityType.LIFE.equals(device.getElectricityType()))
                 .map(BsDevice::getId)
                 .collect(Collectors.toList());
-        List<Long> officeDeviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+        List<Long> officeDeviceIds = Optional.ofNullable(deviceList)
                 .orElse(Collections.emptyList())
                 .stream()
                 .filter(device -> ElectricityType.OFFICE.equals(device.getElectricityType()))
                 .map(BsDevice::getId)
                 .collect(Collectors.toList());
-        List<Long> productionDeviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+        List<Long> productionDeviceIds = Optional.ofNullable(deviceList)
                 .orElse(Collections.emptyList())
                 .stream()
                 .filter(device -> ElectricityType.PRODUCTION.equals(device.getElectricityType()))
