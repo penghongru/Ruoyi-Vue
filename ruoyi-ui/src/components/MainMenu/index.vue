@@ -5,6 +5,8 @@
     </div>
 
     <el-menu :default-active="activeMenu" @select="handleSelect" style="margin-top: 0px;">
+      <el-menu-item :style="{'--theme': theme}" index="home" key="home">首页</el-menu-item>
+
       <template v-for="(item, index) in topMenus">
         <el-menu-item :style="{'--theme': theme}" :index="item.path" :key="index" v-if="index < visibleNumber" v-html="toBr(item.meta.title)"></el-menu-item>
       </template>
@@ -86,6 +88,7 @@ export default {
     activeMenu () {
       const path = this.$route.path;
       let activePath = this.defaultRouter();
+      console.log(path);
       if (path.lastIndexOf("/") > 0) {
         const tmpPath = path.substring(1, path.length);
         activePath = "/" + tmpPath.substring(0, tmpPath.indexOf("/"));
@@ -146,7 +149,10 @@ export default {
     // 菜单选择事件
     handleSelect (key, keyPath) {
       this.currentIndex = key;
-      if (this.ishttp(key)) {
+      if (key === 'home') {
+        this.$router.push('/index');
+        this.activeRoutes('');
+      } else if (this.ishttp(key)) {
         // http(s):// 路径新窗口打开
         window.open(key, "_blank");
       } else if (key.indexOf("/redirect") !== -1) {

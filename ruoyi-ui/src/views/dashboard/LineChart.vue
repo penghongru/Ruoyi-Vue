@@ -40,7 +40,8 @@ export default {
     chartData: {
       deep: true,
       handler(val) {
-        this.setOptions(val)
+        this.chart.setOption(val)
+        // this.setOptions(val)
       }
     }
   },

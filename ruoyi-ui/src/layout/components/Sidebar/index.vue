@@ -6,7 +6,7 @@
           <main-menu id="main-menu" class="main-menu" />
 
           <div class="sidebar-box">
-            <el-scrollbar :class="settings.sideTheme" wrap-class="scrollbar-wrapper">
+            <el-scrollbar :class="settings.sideTheme" wrap-class="scrollbar-wrapper">22
               <el-menu
                   :default-active="activeMenu"
                   :collapse="isCollapse"
