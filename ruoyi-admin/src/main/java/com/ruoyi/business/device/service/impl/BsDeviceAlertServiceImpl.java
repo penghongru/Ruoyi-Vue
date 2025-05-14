@@ -1,6 +1,12 @@
 package com.ruoyi.business.device.service.impl;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.device.mapper.BsDeviceAlertMapper;
@@ -20,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsDeviceAlertServiceImpl implements IBsDeviceAlertService {
     @Resource
     private BsDeviceAlertMapper bsDeviceAlertMapper;
+    @Resource
+    private BelongUtil belongUtil;
 
     /**
      * 查询设备报警记录
@@ -101,5 +109,18 @@ public class BsDeviceAlertServiceImpl implements IBsDeviceAlertService {
     @Override
     public int deleteBsDeviceAlertById(Long id) {
         return bsDeviceAlertMapper.deleteBsDeviceAlertById(id);
+    }
+
+    @Override
+    public List<BsDeviceAlert> getCurrentAlertList() {
+        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        if (deviceIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return bsDeviceAlertMapper.getCurrentAlertList(deviceIds);
     }
 }

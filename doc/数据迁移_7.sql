@@ -4,3 +4,5 @@ SET
     city = SUBSTRING_INDEX(SUBSTRING_INDEX(area_data, '/', 2), '/', -1),
     area = SUBSTRING_INDEX(area_data, '/', -1)
 WHERE area_data IS NOT NULL;
+
+select * from bs_device_alert;

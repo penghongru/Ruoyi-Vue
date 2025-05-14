@@ -45,6 +45,27 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectBsDeviceAlertVo"/>
         where id = #{id}
     </select>
+    <select id="getCurrentAlertList" resultMap="BsDeviceAlertResult">
+        SELECT
+        id, code, name, device_id, device_name,
+        alert_no, alert_type, alert_desc, alert_level, alert_time
+        FROM (
+        SELECT
+        *,
+        @row_num := IF(@current_device = device_id AND @current_alert = alert_no, @row_num + 1, 1) AS rn,
+        @current_device := device_id,
+        @current_alert := alert_no
+        FROM bs_device_alert, (SELECT @row_num := 0, @current_device := NULL, @current_alert := NULL) AS vars
+        WHERE alert_time >= NOW() - INTERVAL 10 MINUTE
+        AND del_flag = '0'
+        and
+        <foreach collection="deviceIds" open="(" close=")" index="deviceId" separator=",">
+            #{deviceId}
+        </foreach>
+        ORDER BY device_id, alert_no, alert_time DESC
+        ) AS ranked_alerts
+        WHERE rn = 1;
+    </select>
 
     <insert id="insertBsDeviceAlert" parameterType="BsDeviceAlert" useGeneratedKeys="true" keyProperty="id">
         insert into bs_device_alert

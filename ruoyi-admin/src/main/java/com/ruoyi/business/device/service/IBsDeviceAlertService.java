@@ -73,4 +73,6 @@ public interface IBsDeviceAlertService {
      * @return 结果
      */
     int deleteBsDeviceAlertById(Long id);
+
+    List<BsDeviceAlert> getCurrentAlertList();
 }

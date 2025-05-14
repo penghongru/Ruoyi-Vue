@@ -2,6 +2,7 @@ package com.ruoyi.business.device.mapper;
 
 import java.util.List;
 import com.ruoyi.business.device.domain.BsDeviceAlert;
+import io.lettuce.core.dynamic.annotation.Param;
 
 /**
  * 设备报警记录Mapper接口
@@ -57,4 +58,6 @@ public interface BsDeviceAlertMapper {
      * @return 结果
      */
     int deleteBsDeviceAlertByIds(Long[] ids);
+
+    List<BsDeviceAlert> getCurrentAlertList(@Param("deviceIds") List<Long> deviceIds);
 }

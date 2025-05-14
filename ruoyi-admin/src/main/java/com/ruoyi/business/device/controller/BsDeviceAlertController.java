@@ -39,6 +39,12 @@ public class BsDeviceAlertController extends BaseController {
     @Resource
     private IBsDeviceAlertService bsDeviceAlertService;
 
+    @ApiOperation("获取当前告警列表")
+    @GetMapping("/list/current")
+    public AjaxResult getCurrentAlertList() {
+        return AjaxResult.success(bsDeviceAlertService.getCurrentAlertList());
+    }
+
     @ApiOperation("查询设备报警记录列表")
     @PreAuthorize("@ss.hasPermi('device:alert:list')")
     @GetMapping("/list")
