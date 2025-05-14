@@ -73,9 +73,11 @@ public class IndexController {
             Double electricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, dayStart, dayEnd);
             Double waterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, dayStart, dayEnd);
             Double production = productionRecordService.getSumProductionByTimeRange(agentId, customerId, dayStart, dayEnd);
+            Double airReact = deviceDataService.getPropertyAvg("再生气耗", deviceIds, dayStart, dayEnd);
             result.put(day, ImmutableMap.of(
                     "gasUse", deviceDataService.getPropertyDiff("累积流量", deviceIds, dayStart, dayEnd),
-                    "electricityUse",deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, dayStart, dayEnd),
+                    "electricityUse", electricityUse,
+                    "airReactCost", electricityUse * airReact,
                     "unitEnergyCost", (electricityUse * electricityTariff + waterUse * waterFee) / production
             ));
         }
