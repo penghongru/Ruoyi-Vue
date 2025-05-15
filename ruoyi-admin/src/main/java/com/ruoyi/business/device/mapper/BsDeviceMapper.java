@@ -72,4 +72,8 @@ public interface BsDeviceMapper {
     int releaseGateway(@Param("deviceId") Long deviceId);
 
     Map<String, Long> getDeviceStatus(@Param("deviceIds") List<Long> deviceIds, @Param("customerId") Long customerId, @Param("agentId") Long agentId);
+
+    List<Map<String, Object>> getDeviceTypeDistributed();
+
+    List<Map<String, Object>> getDeviceIndustryDistributed();
 }

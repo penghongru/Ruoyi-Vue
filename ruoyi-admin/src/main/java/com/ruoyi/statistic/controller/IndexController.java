@@ -47,6 +47,15 @@ public class IndexController {
     @Resource
     private IBsDeviceService deviceService;
 
+    @ApiOperation("获取设备分布情况")
+    @GetMapping("/device/distributed")
+    public AjaxResult getDeviceDistributed() {
+        return AjaxResult.success(ImmutableMap.of(
+                "typeDistribute",deviceService.getDeviceTypeDistributed(),
+                "industryDistribute",deviceService.getDeviceIndustryDistributed()
+        ));
+    }
+
     @ApiOperation("获取压缩空气质量达标情况")
     @GetMapping("/air/quality")
     public AjaxResult getAirQualityResult() {

@@ -537,6 +537,29 @@
             </if>
         </where>
     </select>
+    <select id="getDeviceTypeDistributed" resultType="java.util.Map">
+        select
+            bs_product.name as product_name,
+            count(bs_device.id) as count
+        from bs_device
+                 left join bs_hardware on bs_hardware.id = bs_device.hardware_id
+                 left join bs_product on bs_product.id = bs_hardware.product_id
+        group by bs_product.id
+    </select>
+    <select id="getDeviceIndustryDistributed" resultType="java.util.Map">
+        SELECT
+            CASE
+                WHEN industry IS NULL OR industry = '' THEN '其他'
+                ELSE industry
+                END AS industry,
+            COUNT(id) AS count
+        FROM bs_device
+        GROUP BY
+            CASE
+                WHEN industry IS NULL OR industry = '' THEN '其他'
+                ELSE industry
+                END;
+    </select>
 
 
 </mapper>

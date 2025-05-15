@@ -99,4 +99,8 @@ public interface IBsDeviceService {
     String sendPropertySetCommand(Long deviceId, Long propertyId, String value);
 
     Map<String, Long> getDeviceStatus(List<Long> deviceIds, Long customerId, Long agentId);
+
+    Map<String, Integer> getDeviceTypeDistributed();
+
+    Map<String, Integer> getDeviceIndustryDistributed();
 }
