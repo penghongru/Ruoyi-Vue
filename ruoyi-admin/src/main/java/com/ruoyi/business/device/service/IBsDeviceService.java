@@ -1,6 +1,8 @@
 package com.ruoyi.business.device.service;
 
 import java.util.List;
+import java.util.Map;
+
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsProductFit;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
@@ -95,4 +97,6 @@ public interface IBsDeviceService {
     List<BsProductFit> getDeviceParts(Long deviceId);
 
     String sendPropertySetCommand(Long deviceId, Long propertyId, String value);
+
+    Map<String, Long> getDeviceStatus(List<Long> deviceIds, Long customerId, Long agentId);
 }

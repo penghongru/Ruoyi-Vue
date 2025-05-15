@@ -517,6 +517,26 @@
         </where>
         order by bs_device.create_time desc
     </select>
+    <select id="getDeviceStatus" resultType="java.util.Map">
+        SELECT
+            SUM(CASE WHEN g.gateway_status = '运行' THEN 1 ELSE 0 END) AS online_count,
+            SUM(CASE WHEN g.gateway_status = '离线' THEN 1 ELSE 0 END) AS offline_count,
+            SUM(CASE WHEN g.gateway_status = '空闲' THEN 1 ELSE 0 END) AS idle_count,
+            SUM(CASE WHEN g.gateway_status = '故障' THEN 1 ELSE 0 END) AS error_count,
+            COUNT(*) AS total_devices
+        FROM bs_device d
+        JOIN bs_gateway g ON d.gateway_id = g.id
+        <where>
+            <if test="customerId != null">and d.customer_id = #{customerId}</if>
+            <if test="agentId != null">and d.agent_id = #{agentId}</if>
+            <if test="deviceIds != null and deviceIds.size() > 0">
+                and d.id in
+                <foreach collection="deviceIds" item="deviceId" separator="," open="(" close=")">
+                    #{deviceId}
+                </foreach>
+            </if>
+        </where>
+    </select>
 
 
 </mapper>

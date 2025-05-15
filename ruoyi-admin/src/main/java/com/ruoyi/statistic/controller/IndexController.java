@@ -3,6 +3,7 @@ package com.ruoyi.statistic.controller;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.basic.service.*;
 import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.DateUtils;
@@ -43,6 +44,27 @@ public class IndexController {
     private IBsMaterialCostRecordService materialCostRecordService;
     @Resource
     private IBsDeviceStopRecordService deviceStopRecordService;
+    @Resource
+    private IBsDeviceService deviceService;
+
+    @ApiOperation("获取设备状态统计数据")
+    @GetMapping("/device/status")
+    public AjaxResult deviceStatus() {
+        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        return AjaxResult.success(deviceService.getDeviceStatus(deviceIds, customerId, agentId));
+    }
 
     @ApiOperation("获取能耗表格数据")
     @GetMapping("/energy/cost/table")

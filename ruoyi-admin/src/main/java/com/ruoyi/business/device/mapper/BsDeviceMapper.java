@@ -1,21 +1,24 @@
 package com.ruoyi.business.device.mapper;
 
-import java.util.List;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
+import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * 设备管理Mapper接口
- * 
+ *
  * @author hongru
  * @date 2025-02-19
  */
 public interface BsDeviceMapper {
     /**
      * 查询设备管理
-     * 
+     *
      * @param id 设备管理主键
      * @return 设备管理
      */
@@ -23,7 +26,7 @@ public interface BsDeviceMapper {
 
     /**
      * 查询设备管理列表
-     * 
+     *
      * @param bsDevice 设备管理
      * @return 设备管理集合
      */
@@ -31,7 +34,7 @@ public interface BsDeviceMapper {
 
     /**
      * 新增设备管理
-     * 
+     *
      * @param bsDevice 设备管理
      * @return 结果
      */
@@ -39,7 +42,7 @@ public interface BsDeviceMapper {
 
     /**
      * 修改设备管理
-     * 
+     *
      * @param bsDevice 设备管理
      * @return 结果
      */
@@ -47,7 +50,7 @@ public interface BsDeviceMapper {
 
     /**
      * 删除设备管理
-     * 
+     *
      * @param id 设备管理主键
      * @return 结果
      */
@@ -55,7 +58,7 @@ public interface BsDeviceMapper {
 
     /**
      * 批量删除设备管理
-     * 
+     *
      * @param ids 需要删除的数据主键集合
      * @return 结果
      */
@@ -67,4 +70,6 @@ public interface BsDeviceMapper {
 
     @Update("update bs_device set gateway_id = null, gateway_name = null where id = #{deviceId}")
     int releaseGateway(@Param("deviceId") Long deviceId);
+
+    Map<String, Long> getDeviceStatus(@Param("deviceIds") List<Long> deviceIds, @Param("customerId") Long customerId, @Param("agentId") Long agentId);
 }

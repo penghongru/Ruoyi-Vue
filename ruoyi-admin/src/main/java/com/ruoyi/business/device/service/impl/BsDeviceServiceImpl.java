@@ -269,4 +269,9 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         return NettyServerHandler.sendCommandAndWait(gateway, setCommand);
     }
 
+    @Override
+    public Map<String, Long> getDeviceStatus(List<Long> deviceIds, Long customerId, Long agentId) {
+        return bsDeviceMapper.getDeviceStatus(deviceIds, customerId, agentId);
+    }
+
 }
