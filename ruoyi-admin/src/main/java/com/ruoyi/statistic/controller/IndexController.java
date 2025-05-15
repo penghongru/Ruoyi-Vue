@@ -50,12 +50,7 @@ public class IndexController {
     @ApiOperation("获取压缩空气质量达标情况")
     @GetMapping("/air/quality")
     public AjaxResult getAirQualityResult() {
-        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
-                .orElse(Collections.emptyList())
-                .stream()
-                .map(BsDevice::getId)
-                .collect(Collectors.toList());
-        Map<String, Double> result = deviceDataService.getAirCompressPointData(deviceIds);
+        Map<String, Double> result = deviceDataService.getAirCompressPointData();
         Map<String, Integer> statisticResult = new HashMap<>();
         statisticResult.put("leve_1", 0);
         statisticResult.put("leve_2", 0);
