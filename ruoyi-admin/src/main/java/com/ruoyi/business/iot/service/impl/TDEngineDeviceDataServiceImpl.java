@@ -573,4 +573,30 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
             return new HashMap<>();
         }
     }
+
+    public Map<String, Double> getAirCompressPointData(List<Long> deviceIds) {
+        String querySql = "SELECT \n" +
+                "  device_id,\n" +
+                "  AVG(CAST(data_value AS DOUBLE)) AS avg_value\n" +
+                "FROM device_data\n" +
+                "WHERE \n" +
+                "  property_name = '压力露点'\n" +
+                "  AND load_date >= NOW() - 1d \n" +
+                "  AND load_date < NOW() + 1d\n" +
+                "  AND device_id in (%s)\n" +
+                "GROUP BY device_id";
+        String sql = String.format(querySql, deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")));
+        Map<String, Double> result = new HashMap<>();
+        try {
+            ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
+            while (resultSet.next()) {
+                String deviceId = resultSet.getString("device_id");
+                Double avgValue = resultSet.getDouble("avg_value");
+                result.put(deviceId, avgValue);
+            }
+        } catch (SQLException e) {
+            log.error("查询压缩空气露点数据失败", e);
+        }
+        return result;
+    }
 }
