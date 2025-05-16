@@ -51,6 +51,107 @@ public class IndexController {
     @Resource
     private IBsGatewayService gatewayService;
 
+    @ApiOperation("获取行业能源使用数据")
+    @GetMapping("/industry/energy/use")
+    public AjaxResult getEnergyCostByIndustry() {
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+
+        // 获取所有设备列表
+        List<BsDevice> deviceList = Optional.ofNullable(belongUtil.getBelongDeviceList())
+                .orElse(Collections.emptyList());
+
+        // 按行业分组
+        Map<String, List<BsDevice>> industryDeviceMap = deviceList.stream()
+                .filter(device -> device.getIndustry() != null && !device.getIndustry().isEmpty())
+                .collect(Collectors.groupingBy(BsDevice::getIndustry, Collectors.toList()));
+
+        // 如果没有行业分组，添加一个默认分组"其他"
+        if (industryDeviceMap.isEmpty() && !deviceList.isEmpty()) {
+            industryDeviceMap.put("其他", deviceList);
+        }
+
+        // 获取统计时间范围（默认为当天）
+        Date nowDate = DateUtils.getNowDate();
+        String todayStart = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate) + " 00:00:00";
+        String todayEnd = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate) + " 23:59:59";
+
+        // 按行业统计数据
+        Map<String, Map<String, Object>> result = new HashMap<>();
+        for (Map.Entry<String, List<BsDevice>> entry : industryDeviceMap.entrySet()) {
+            String industry = entry.getKey();
+            List<BsDevice> industryDevices = entry.getValue();
+            
+            // 提取设备ID列表
+            List<Long> deviceIds = industryDevices.stream()
+                    .map(BsDevice::getId)
+                    .collect(Collectors.toList());
+            
+            // 如果没有设备，跳过
+            if (deviceIds.isEmpty()) {
+                continue;
+            }
+            
+            // 计算压力露点（平均值）
+            Double dewPoint = deviceDataService.getPropertyAvg("压力露点", deviceIds, todayStart, todayEnd);
+            
+            // 计算电、水、气使用量
+            Double electricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd);
+            Double waterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, todayStart, todayEnd);
+            Double gasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, todayStart, todayEnd);
+            
+            // 获取产量
+            Double production = productionRecordService.getSumProductionByTimeRange(agentId, customerId, todayStart, todayEnd);
+            
+            // 查询水电费配置
+            Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
+            Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
+            
+            // 计算能源成本
+            Double energyCost = electricityUse * electricityTariff + waterUse * waterFee;
+            
+            // 计算能源利用率（产量/能源成本）
+            Double energyEfficiency = production > 0 && energyCost > 0 ? production / energyCost : 0.0;
+            
+            // 获取材料损耗
+            Double materialCost = materialCostRecordService.getSumCostByTime(agentId, customerId, todayStart, todayEnd);
+            
+            // 计算材料损耗率（材料损耗/产量）
+            Double materialLossRate = production > 0 && materialCost > 0 ? materialCost / production : 0.0;
+            
+            // 获取非正常停机时间（单位：分钟）
+            Double deviceStopTime = Optional.ofNullable(
+                    deviceStopRecordService.getDeviceStopTime(deviceIds, todayStart, todayEnd))
+                    .map(Long::doubleValue).orElse(0.0);
+            
+            // 构建结果
+            Map<String, Object> industryData = new HashMap<>();
+            industryData.put("dewPoint", dewPoint);                     // 压力露点
+            industryData.put("energyEfficiency", energyEfficiency);     // 能源利用率
+            industryData.put("materialLossRate", materialLossRate);     // 材料损耗率
+            industryData.put("deviceStopTime", deviceStopTime);         // 非正常停机时间(分钟)
+            industryData.put("deviceCount", deviceIds.size());          // 设备数量
+            
+            // 添加额外的数据点，以便可能的进一步分析
+            industryData.put("electricityUse", electricityUse);         // 用电量
+            industryData.put("waterUse", waterUse);                     // 用水量
+            industryData.put("gasUse", gasUse);                         // 用气量
+            industryData.put("production", production);                 // 产量
+            industryData.put("energyCost", energyCost);                 // 能源成本
+            industryData.put("materialCost", materialCost);             // 材料损耗
+            
+            result.put(industry, industryData);
+        }
+
+        return AjaxResult.success(result);
+    }
+
     @ApiOperation("获取各省的能耗数据")
     @GetMapping("/area/energy/cost")
     public AjaxResult getEnergyCostByProvince() {
@@ -62,7 +163,7 @@ public class IndexController {
         } else if (BelongType.AGENT.equals(belong.getBelongType())) {
             agentId = belong.getAgent().getId();
         }
-        
+
         // 查询所有网关列表
         BsGateway queryGateway = new BsGateway();
         if (customerId != null) {
@@ -71,32 +172,32 @@ public class IndexController {
         if (agentId != null) {
             queryGateway.setAgentId(agentId);
         }
-        
+
         List<BsGateway> gatewayList = gatewayService.selectBsGatewayList(queryGateway);
-        
+
         // 按省份分组
         Map<String, List<BsGateway>> provinceGatewayMap = gatewayList.stream()
                 .filter(gateway -> gateway.getProvince() != null && !gateway.getProvince().isEmpty())
                 .collect(Collectors.groupingBy(BsGateway::getProvince));
-        
+
         // 查询水电费配置
         Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
         Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
-        
+
         // 获取碳排放比例
         Double carbonEmission = Optional.ofNullable(carbonEmissionService.getCarbonEmissionConfig(customerId, agentId)).orElse(0.374);
-        
+
         // 获取统计时间范围（默认为当天）
         Date nowDate = DateUtils.getNowDate();
         String todayStart = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate) + " 00:00:00";
         String todayEnd = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate) + " 23:59:59";
-        
+
         // 按省份统计能耗数据
         Map<String, Map<String, Object>> result = new HashMap<>();
         for (Map.Entry<String, List<BsGateway>> entry : provinceGatewayMap.entrySet()) {
             String province = entry.getKey();
             List<BsGateway> gatewaysByProvince = entry.getValue();
-            
+
             // 获取该省份下所有网关关联的设备ID
             List<Long> deviceIds = gatewaysByProvince.stream()
                     .flatMap(gateway -> {
@@ -108,23 +209,23 @@ public class IndexController {
                     })
                     .map(BsDevice::getId)
                     .collect(Collectors.toList());
-            
+
             // 如果没有设备，跳过
             if (deviceIds.isEmpty()) {
                 continue;
             }
-            
+
             // 计算该省份的能耗数据
             Double electricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd);
             Double waterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, todayStart, todayEnd);
             Double gasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, todayStart, todayEnd);
-            
+
             // 计算总能耗成本
             Double energyCost = electricityUse * electricityTariff + waterUse * waterFee;
-            
+
             // 计算碳排放量
             Double carbonEmissionValue = energyCost * carbonEmission;
-            
+
             // 构建结果
             Map<String, Object> provinceData = new HashMap<>();
             provinceData.put("electricityUse", electricityUse);
@@ -134,7 +235,7 @@ public class IndexController {
             provinceData.put("carbonEmission", carbonEmissionValue);
             provinceData.put("deviceCount", deviceIds.size());
             provinceData.put("gatewayCount", gatewaysByProvince.size());
-            
+
             result.put(province, provinceData);
         }
 
@@ -145,8 +246,8 @@ public class IndexController {
     @GetMapping("/device/distributed")
     public AjaxResult getDeviceDistributed() {
         return AjaxResult.success(ImmutableMap.of(
-                "typeDistribute",deviceService.getDeviceTypeDistributed(),
-                "industryDistribute",deviceService.getDeviceIndustryDistributed()
+                "typeDistribute", deviceService.getDeviceTypeDistributed(),
+                "industryDistribute", deviceService.getDeviceIndustryDistributed()
         ));
     }
 
