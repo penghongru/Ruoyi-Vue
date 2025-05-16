@@ -58,11 +58,6 @@
       <el-table-column label="店铺sku" align="center" prop="storeSku"/>
       <el-table-column label="商品编号" align="center" prop="productNo"/>
       <el-table-column label="订单数量" align="center" prop="count"/>
-      <el-table-column label="冲销数量" align="center" prop="writeOffCount">
-        <template slot-scope="scope">
-          {{ scope.row.writeOffCount || 0 }}
-        </template>
-      </el-table-column>
       <el-table-column label="待出库数量" align="center" prop="preOutCount"/>
 
     </el-table>
