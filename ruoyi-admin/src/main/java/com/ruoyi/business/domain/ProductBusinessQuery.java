@@ -1,11 +1,12 @@
 package com.ruoyi.business.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.common.core.domain.BaseEntity;
 
 import java.util.Date;
 
 
-public class ProductBusinessQuery {
+public class ProductBusinessQuery extends BaseEntity {
     private Long productId;
     private String productNo;
     @JsonFormat(pattern = "yyyy-MM-dd")

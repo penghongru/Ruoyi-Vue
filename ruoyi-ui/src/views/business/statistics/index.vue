@@ -40,7 +40,9 @@
           <el-row :gutter="20">
             <el-col :span="4">
               <div style="position: relative;width: 100%; height: 0;padding-bottom: 100%;">
-                <image-preview style="position: absolute;top: 0;left: 0;width: 100%;height: 100%;background-size: cover;background-position: center;" :src="data.img"/>
+                <image-preview
+                  style="position: absolute;top: 0;left: 0;width: 100%;height: 100%;background-size: cover;background-position: center;"
+                  :src="data.img"/>
               </div>
             </el-col>
             <el-col :span="20">
@@ -67,6 +69,17 @@
             </el-col>
           </el-row>
         </el-card>
+      </el-col>
+    </el-row>
+    <el-row :gutter="20">
+      <el-col :span="24">
+        <pagination
+          v-show="total>0"
+          :total="total"
+          :page.sync="queryParams.pageNum"
+          :limit.sync="queryParams.pageSize"
+          @pagination="getList"
+        />
       </el-col>
     </el-row>
 
@@ -96,6 +109,8 @@ export default {
       },
       // 查询参数
       queryParams: {
+        pageNum: 1,
+        pageSize: 20,
         productId: null,
         startDate: null,
         endDate: null,
@@ -107,6 +122,10 @@ export default {
   methods: {
     /** 搜索按钮操作 */
     handleQuery() {
+      this.queryParams.pageNum = 1;
+      this.getList();
+    },
+    getList() {
       this.queryStatistics();
     },
     /** 重置按钮操作 */

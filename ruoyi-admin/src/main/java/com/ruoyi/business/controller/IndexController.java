@@ -2,6 +2,7 @@ package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.*;
 import com.ruoyi.business.service.IndexService;
+import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
@@ -17,7 +18,7 @@ import java.util.stream.Collectors;
 @Api(tags = "首页")
 @RestController
 @RequestMapping("/index")
-public class IndexController {
+public class IndexController extends BaseController {
     @Resource
     private IndexService indexService;
 
@@ -52,6 +53,7 @@ public class IndexController {
         if (query == null) {
             query = new ProductBusinessQuery();
         }
+        startPage();
         return AjaxResult.success(indexService.businessStatistics(query));
     }
 
