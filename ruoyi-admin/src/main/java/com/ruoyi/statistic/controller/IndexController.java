@@ -3,7 +3,9 @@ package com.ruoyi.statistic.controller;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.basic.service.*;
 import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.service.IBsDeviceService;
+import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.DateUtils;
@@ -46,6 +48,98 @@ public class IndexController {
     private IBsDeviceStopRecordService deviceStopRecordService;
     @Resource
     private IBsDeviceService deviceService;
+    @Resource
+    private IBsGatewayService gatewayService;
+
+    @ApiOperation("获取各省的能耗数据")
+    @GetMapping("/area/energy/cost")
+    public AjaxResult getEnergyCostByProvince() {
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        
+        // 查询所有网关列表
+        BsGateway queryGateway = new BsGateway();
+        if (customerId != null) {
+            queryGateway.setCustomerId(customerId);
+        }
+        if (agentId != null) {
+            queryGateway.setAgentId(agentId);
+        }
+        
+        List<BsGateway> gatewayList = gatewayService.selectBsGatewayList(queryGateway);
+        
+        // 按省份分组
+        Map<String, List<BsGateway>> provinceGatewayMap = gatewayList.stream()
+                .filter(gateway -> gateway.getProvince() != null && !gateway.getProvince().isEmpty())
+                .collect(Collectors.groupingBy(BsGateway::getProvince));
+        
+        // 查询水电费配置
+        Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
+        Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
+        
+        // 获取碳排放比例
+        Double carbonEmission = Optional.ofNullable(carbonEmissionService.getCarbonEmissionConfig(customerId, agentId)).orElse(0.374);
+        
+        // 获取统计时间范围（默认为当天）
+        Date nowDate = DateUtils.getNowDate();
+        String todayStart = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate) + " 00:00:00";
+        String todayEnd = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate) + " 23:59:59";
+        
+        // 按省份统计能耗数据
+        Map<String, Map<String, Object>> result = new HashMap<>();
+        for (Map.Entry<String, List<BsGateway>> entry : provinceGatewayMap.entrySet()) {
+            String province = entry.getKey();
+            List<BsGateway> gatewaysByProvince = entry.getValue();
+            
+            // 获取该省份下所有网关关联的设备ID
+            List<Long> deviceIds = gatewaysByProvince.stream()
+                    .flatMap(gateway -> {
+                        BsDevice query = new BsDevice();
+                        query.setGatewayId(Long.valueOf(gateway.getId()));
+                        return Optional.ofNullable(deviceService.selectBsDeviceList(query))
+                                .orElse(Collections.emptyList())
+                                .stream();
+                    })
+                    .map(BsDevice::getId)
+                    .collect(Collectors.toList());
+            
+            // 如果没有设备，跳过
+            if (deviceIds.isEmpty()) {
+                continue;
+            }
+            
+            // 计算该省份的能耗数据
+            Double electricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd);
+            Double waterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, todayStart, todayEnd);
+            Double gasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, todayStart, todayEnd);
+            
+            // 计算总能耗成本
+            Double energyCost = electricityUse * electricityTariff + waterUse * waterFee;
+            
+            // 计算碳排放量
+            Double carbonEmissionValue = energyCost * carbonEmission;
+            
+            // 构建结果
+            Map<String, Object> provinceData = new HashMap<>();
+            provinceData.put("electricityUse", electricityUse);
+            provinceData.put("waterUse", waterUse);
+            provinceData.put("gasUse", gasUse);
+            provinceData.put("energyCost", energyCost);
+            provinceData.put("carbonEmission", carbonEmissionValue);
+            provinceData.put("deviceCount", deviceIds.size());
+            provinceData.put("gatewayCount", gatewaysByProvince.size());
+            
+            result.put(province, provinceData);
+        }
+
+        return AjaxResult.success(result);
+    }
 
     @ApiOperation("获取设备分布情况")
     @GetMapping("/device/distributed")
