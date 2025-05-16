@@ -103,6 +103,8 @@ export default {
   data() {
     return {
       dataList: [],
+      // 总条数
+      total: 0,
       productSelect: {
         open: false,
         current: {},
@@ -110,7 +112,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 20,
+        pageSize: 10,
         productId: null,
         startDate: null,
         endDate: null,
@@ -134,9 +136,9 @@ export default {
       this.handleQuery();
     },
     queryStatistics() {
-
       businessStatistics(this.queryParams).then(response => {
-        this.dataList = response.data;
+        this.dataList = response.rows;
+        this.total = response.total;
       })
     },
     onProductSelectClick(row) {

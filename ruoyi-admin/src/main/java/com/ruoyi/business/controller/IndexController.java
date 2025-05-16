@@ -4,6 +4,7 @@ import com.ruoyi.business.domain.*;
 import com.ruoyi.business.service.IndexService;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import io.swagger.annotations.Api;
@@ -49,12 +50,12 @@ public class IndexController extends BaseController {
     }
 
     @PostMapping("/business/statistics")
-    public AjaxResult getBusinessStatistics(@RequestBody(required = false) ProductBusinessQuery query) {
+    public TableDataInfo getBusinessStatistics(@RequestBody(required = false) ProductBusinessQuery query) {
         if (query == null) {
             query = new ProductBusinessQuery();
         }
         startPage();
-        return AjaxResult.success(indexService.businessStatistics(query));
+        return getDataTable(indexService.businessStatistics(query));
     }
 
     @PostMapping("/distribution/statistics")
