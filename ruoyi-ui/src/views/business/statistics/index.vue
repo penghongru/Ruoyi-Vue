@@ -1,16 +1,8 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="70px">
-      <el-form-item label="商品" prop="productId">
-        <div @click="onProductSelectClick(queryParams)">
-          <el-input
-            v-model="queryParams.productId"
-            placeholder="请选择商品"
-            clearable
-            readonly
-            @keyup.enter.native="handleQuery"
-          />
-        </div>
+      <el-form-item label="商品编号" prop="productId">
+        <el-input v-model="queryParams.productNo" placeholder="请输入商品编号" clearable/>
       </el-form-item>
       <el-form-item label="开始日期" prop="deliveryDate">
         <el-date-picker clearable

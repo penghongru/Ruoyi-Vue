@@ -157,90 +157,135 @@
     </select>
 
     <select id="statisticBusiness" resultMap="businessResult" parameterType="productBusinessQuery">
-        select
-        ym_product.img as img,
-        ym_product.product_no as product_no,
-        (
-        select sum( ym_order_detail.count) from ym_order_detail where ym_order_detail.product_no = ym_product.product_no
-        <if test="startDate != null">
-            and ym_order_detail.create_time &gt; #{startDate}
-        </if>
-        <if test="endDate != null">
-            and ym_order_detail.create_time &lt; #{endDate}
-        </if>
-        ) as order_count,
-        (
-        select sum( ym_order_detail.pre_out_count) from ym_order_detail where ym_order_detail.product_no = ym_product.product_no
-        <if test="startDate != null">
-            and ym_order_detail.create_time &gt; #{startDate}
-        </if>
-        <if test="endDate != null">
-            and ym_order_detail.create_time &lt; #{endDate}
-        </if>
-        ) as pre_out_count,
-        (
-        select sum(ym_purchase_detail.count) from ym_purchase_detail where ym_purchase_detail.product_no = ym_product.product_no
-        <if test="startDate != null">
-            and ym_purchase_detail.create_time &gt; #{startDate,jdbcType=TIMESTAMP}
-        </if>
-        <if test="endDate != null">
-            and ym_purchase_detail.create_time &lt; #{endDate,jdbcType=TIMESTAMP}
-        </if>
-        ) as purchase_count,
-        (
-        select sum(ym_purchase_detail.pre_in_count) from ym_purchase_detail where ym_purchase_detail.product_no = ym_product.product_no
-        <if test="startDate != null">
-            and ym_purchase_detail.create_time &gt; #{startDate,jdbcType=TIMESTAMP}
-        </if>
-        <if test="endDate != null">
-            and ym_purchase_detail.create_time &lt; #{endDate,jdbcType=TIMESTAMP}
-        </if>
-        ) as pre_in_count,
-        COALESCE(s.total_in, 0) - COALESCE(o.total_out, 0) - COALESCE(r.total_ret, 0) as stock_count
-        from ym_product
+        SELECT
+        p.img AS img,
+        p.product_no AS product_no,
+        COALESCE(od.order_count, 0) AS order_count,
+        COALESCE(od.pre_out_count, 0) AS pre_out_count,
+        COALESCE(pd.purchase_count, 0) AS purchase_count,
+        COALESCE(pd.pre_in_count, 0) AS pre_in_count,
+        COALESCE(s.total_in, 0) - COALESCE(o.total_out, 0) - COALESCE(r.total_ret, 0) AS stock_count
+        FROM
+        ym_product p
+        /* 订单统计 */
         LEFT JOIN (
-        SELECT product_no, SUM(count) AS total_in
-        FROM ym_storage_detail
+        SELECT
+        product_no,
+        SUM(count) AS order_count,
+        SUM(pre_out_count) AS pre_out_count
+        FROM
+        ym_order_detail
         <where>
             <if test="startDate != null">
-                create_time &gt; #{startDate,jdbcType=TIMESTAMP}
+                create_time &gt;= #{startDate}
             </if>
             <if test="endDate != null">
-                AND create_time &lt; #{endDate,jdbcType=TIMESTAMP}
+                AND create_time &lt;= #{endDate}
             </if>
         </where>
-        GROUP BY product_no
-        ) s ON ym_product.product_no = s.product_no
+        GROUP BY
+        product_no
+        ) od ON p.product_no = od.product_no
+
+        /* 采购统计 */
         LEFT JOIN (
-        SELECT product_no, SUM(count) AS total_out
-        FROM ym_outbound_detail
+        SELECT
+        product_no,
+        SUM(count) AS purchase_count,
+        SUM(pre_in_count) AS pre_in_count
+        FROM
+        ym_purchase_detail
         <where>
             <if test="startDate != null">
-                create_time &gt; #{startDate,jdbcType=TIMESTAMP}
+                create_time &gt;= #{startDate}
             </if>
             <if test="endDate != null">
-                AND create_time &lt; #{endDate,jdbcType=TIMESTAMP}
+                AND create_time &lt;= #{endDate}
             </if>
         </where>
-        GROUP BY product_no
-        ) o ON ym_product.product_no = o.product_no
+        GROUP BY
+        product_no
+        ) pd ON p.product_no = pd.product_no
+
+        /* 入库统计 */
         LEFT JOIN (
-        SELECT product_no, SUM(count) AS total_ret
-        FROM ym_returned_detail
+        SELECT
+        product_no,
+        SUM(count) AS total_in
+        FROM
+        ym_storage_detail
         <where>
             <if test="startDate != null">
-                create_time &gt; #{startDate,jdbcType=TIMESTAMP}
+                create_time &gt;= #{startDate}
             </if>
             <if test="endDate != null">
-                AND create_time &lt; #{endDate,jdbcType=TIMESTAMP}
+                AND create_time &lt;= #{endDate}
             </if>
         </where>
-        GROUP BY product_no
-        ) r ON ym_product.product_no = r.product_no
+        GROUP BY
+        product_no
+        ) s ON p.product_no = s.product_no
+
+        /* 出库统计 */
+        LEFT JOIN (
+        SELECT
+        product_no,
+        SUM(count) AS total_out
+        FROM
+        ym_outbound_detail
         <where>
-            <if test="productId != null">and ym_product.id = #{productId}</if>
+            <if test="startDate != null">
+                create_time &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND create_time &lt;= #{endDate}
+            </if>
         </where>
-        group by ym_product.product_no
+        GROUP BY
+        product_no
+        ) o ON p.product_no = o.product_no
+
+        /* 退货统计 */
+        LEFT JOIN (
+        SELECT
+        product_no,
+        SUM(count) AS total_ret
+        FROM
+        ym_returned_detail
+        <where>
+            <if test="startDate != null">
+                create_time &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND create_time &lt;= #{endDate}
+            </if>
+        </where>
+        GROUP BY
+        product_no
+        ) r ON p.product_no = r.product_no
+
+        /* 查询条件 */
+        <where>
+            <if test="productNo != null and productNo != ''">AND p.product_no LIKE concat('%', #{productNo}, '%')</if>
+        </where>
+
+        /* 对最终结果进行分组 */
+        GROUP BY p.product_no
+
+        /* 排序条件，可根据需要调整 */
+        <if test="sort != null and sort != ''">
+            <choose>
+                <when test="sort == '0'">ORDER BY order_count DESC</when>
+                <when test="sort == '1'">ORDER BY pre_out_count DESC</when>
+                <when test="sort == '2'">ORDER BY purchase_count DESC</when>
+                <when test="sort == '3'">ORDER BY pre_in_count DESC</when>
+                <when test="sort == '4'">ORDER BY stock_count DESC</when>
+                <otherwise>ORDER BY p.product_no</otherwise>
+            </choose>
+        </if>
+        <if test="sort == null or sort == ''">
+            ORDER BY p.product_no
+        </if>
     </select>
 
     <insert id="insertProduct" parameterType="Product" useGeneratedKeys="true" keyProperty="id">

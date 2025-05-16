@@ -76,10 +76,10 @@ public class IndexService {
     }
 
     public List<ProductBusinessStatistic> businessStatistics(ProductBusinessQuery query) {
+        // 查询业务统计数据
         List<ProductBusinessStatistic> list = productMapper.statisticBusiness(query);
-        if (StringUtils.isBlank(query.getSort())) {
-            return list;
-        }
+
+        // 处理可能为null的数据
         for (ProductBusinessStatistic record : list) {
             if (record.getOrderCount() == null) {
                 record.setOrderCount(0);
@@ -97,25 +97,8 @@ public class IndexService {
                 record.setStockCount(0);
             }
         }
-        switch (query.getSort()) {
-            case "0":
-                list.sort((o1, o2) -> o2.getOrderCount() - o1.getOrderCount());
-                break;
-            case "1":
-                list.sort((o1, o2) -> o2.getPreOutCount() - o1.getPreOutCount());
-                break;
-            case "2":
-                list.sort((o1, o2) -> o2.getPurchaseCount() - o1.getPurchaseCount());
-                break;
-            case "3":
-                list.sort((o1, o2) -> o2.getPreInCount() - o1.getPreInCount());
-                break;
-            case "4":
-                list.sort((o1, o2) -> o2.getStockCount() - o1.getStockCount());
-                break;
-            default:
-                break;
-        }
+
+        // 排序已在SQL中完成，不需要额外排序
         return list;
     }
 

@@ -17,12 +17,12 @@ export function stockStatistics(query) {
   })
 }
 
-// 查询配货列表
+// 查询业务统计数据
 export function businessStatistics(query) {
   return request({
     url: '/index/business/statistics',
     method: 'post',
-    data: query
+    data: query || {}
   })
 }
 

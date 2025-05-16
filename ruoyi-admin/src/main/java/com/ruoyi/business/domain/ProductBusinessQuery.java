@@ -7,11 +7,20 @@ import java.util.Date;
 
 public class ProductBusinessQuery {
     private Long productId;
+    private String productNo;
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date startDate;
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date endDate;
     private String sort;
+
+    public String getProductNo() {
+        return productNo;
+    }
+
+    public void setProductNo(String productNo) {
+        this.productNo = productNo;
+    }
 
     public Long getProductId() {
         return productId;

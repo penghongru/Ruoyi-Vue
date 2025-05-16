@@ -48,7 +48,10 @@ public class IndexController {
     }
 
     @PostMapping("/business/statistics")
-    public AjaxResult getBusinessStatistics(@RequestBody ProductBusinessQuery query) {
+    public AjaxResult getBusinessStatistics(@RequestBody(required = false) ProductBusinessQuery query) {
+        if (query == null) {
+            query = new ProductBusinessQuery();
+        }
         return AjaxResult.success(indexService.businessStatistics(query));
     }
 
