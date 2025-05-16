@@ -18,6 +18,9 @@
         <result property="readInterval"    column="read_interval"    />
         <result property="description"    column="description"    />
         <result property="gatewayImg"    column="gateway_img"    />
+        <result property="province"    column="province"    />
+        <result property="city"    column="city"    />
+        <result property="area"    column="area"    />
         <result property="areaData"    column="area_data"    />
         <result property="coordinate"    column="coordinate"    />
         <result property="street"    column="street"    />
@@ -25,8 +28,8 @@
         <result property="endCommunity"    column="end_community"    />
         <result property="detailAddress"    column="detail_address"    />
         <result property="ccid"    column="ccid"    />
-        <result property="gatewayStatus"    column="gateway_status"    />
         <result property="signStrength"    column="sign_strength"    />
+        <result property="gatewayStatus"    column="gateway_status"    />
         <result property="cardNumber"    column="card_number"    />
         <result property="combo"    column="combo"    />
         <result property="usedTraffic"    column="used_traffic"    />
@@ -41,7 +44,7 @@
     </resultMap>
 
     <sql id="selectBsGatewayVo">
-        select id, code, name, customer_id, customer_name, agent_id, agent_name, project_id, project_name, is_test, read_interval, description, gateway_img, area_data, coordinate, street, community, end_community, detail_address, ccid, gateway_status, sign_strength, card_number, combo, used_traffic, card_open_date, card_expire_date, card_status, del_flag, create_by, create_time, update_by, update_time from bs_gateway
+        select id, code, name, customer_id, customer_name, agent_id, agent_name, project_id, project_name, is_test, read_interval, description, gateway_img, province, city, area, area_data, coordinate, street, community, end_community, detail_address, ccid, sign_strength, gateway_status, card_number, combo, used_traffic, card_open_date, card_expire_date, card_status, del_flag, create_by, create_time, update_by, update_time from bs_gateway
     </sql>
 
     <select id="selectBsGatewayList" parameterType="BsGateway" resultMap="BsGatewayResult">
@@ -59,6 +62,9 @@
             <if test="readInterval != null "> and read_interval = #{readInterval}</if>
             <if test="description != null  and description != ''"> and description = #{description}</if>
             <if test="gatewayImg != null  and gatewayImg != ''"> and gateway_img = #{gatewayImg}</if>
+            <if test="province != null  and province != ''"> and province = #{province}</if>
+            <if test="city != null  and city != ''"> and city = #{city}</if>
+            <if test="area != null  and area != ''"> and area = #{area}</if>
             <if test="areaData != null  and areaData != ''"> and area_data like concat('%', #{areaData}, '%')</if>
             <if test="coordinate != null  and coordinate != ''"> and coordinate = #{coordinate}</if>
             <if test="street != null  and street != ''"> and street like concat('%', #{street}, '%')</if>
@@ -66,9 +72,9 @@
             <if test="endCommunity != null  and endCommunity != ''"> and end_community like concat('%', #{endCommunity}, '%')</if>
             <if test="detailAddress != null  and detailAddress != ''"> and detail_address like concat('%', #{detailAddress}, '%')</if>
             <if test="ccid != null  and ccid != ''"> and ccid = #{ccid}</if>
-            <if test="gatewayStatus != null  and gatewayStatus != ''"> and gateway_status = #{gatewayStatus}</if>
             <if test="signStrength != null  and signStrength != ''"> and sign_strength = #{signStrength}</if>
-            <if test="cardNumber != null "> and card_number = #{cardNumber}</if>
+            <if test="gatewayStatus != null  and gatewayStatus != ''"> and gateway_status = #{gatewayStatus}</if>
+            <if test="cardNumber != null  and cardNumber != ''"> and card_number = #{cardNumber}</if>
             <if test="combo != null  and combo != ''"> and combo = #{combo}</if>
             <if test="usedTraffic != null  and usedTraffic != ''"> and used_traffic = #{usedTraffic}</if>
             <if test="params.beginCardOpenDate != null"> and card_open_date &gt; #{params.beginCardOpenDate}</if>
@@ -111,6 +117,9 @@
             <if test="readInterval != null">read_interval,</if>
             <if test="description != null">description,</if>
             <if test="gatewayImg != null">gateway_img,</if>
+            <if test="province != null">province,</if>
+            <if test="city != null">city,</if>
+            <if test="area != null">area,</if>
             <if test="areaData != null">area_data,</if>
             <if test="coordinate != null">coordinate,</if>
             <if test="street != null">street,</if>
@@ -118,8 +127,8 @@
             <if test="endCommunity != null">end_community,</if>
             <if test="detailAddress != null">detail_address,</if>
             <if test="ccid != null">ccid,</if>
-            <if test="gatewayStatus != null">gateway_status,</if>
             <if test="signStrength != null">sign_strength,</if>
+            <if test="gatewayStatus != null">gateway_status,</if>
             <if test="cardNumber != null">card_number,</if>
             <if test="combo != null">combo,</if>
             <if test="usedTraffic != null">used_traffic,</if>
@@ -145,6 +154,9 @@
             <if test="readInterval != null">#{readInterval},</if>
             <if test="description != null">#{description},</if>
             <if test="gatewayImg != null">#{gatewayImg},</if>
+            <if test="province != null">#{province},</if>
+            <if test="city != null">#{city},</if>
+            <if test="area != null">#{area},</if>
             <if test="areaData != null">#{areaData},</if>
             <if test="coordinate != null">#{coordinate},</if>
             <if test="street != null">#{street},</if>
@@ -152,8 +164,8 @@
             <if test="endCommunity != null">#{endCommunity},</if>
             <if test="detailAddress != null">#{detailAddress},</if>
             <if test="ccid != null">#{ccid},</if>
-            <if test="gatewayStatus != null">#{gatewayStatus},</if>
             <if test="signStrength != null">#{signStrength},</if>
+            <if test="gatewayStatus != null">#{gatewayStatus},</if>
             <if test="cardNumber != null">#{cardNumber},</if>
             <if test="combo != null">#{combo},</if>
             <if test="usedTraffic != null">#{usedTraffic},</if>
@@ -183,6 +195,9 @@
             <if test="readInterval != null">read_interval = #{readInterval},</if>
             <if test="description != null">description = #{description},</if>
             <if test="gatewayImg != null">gateway_img = #{gatewayImg},</if>
+            <if test="province != null">province = #{province},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="area != null">area = #{area},</if>
             <if test="areaData != null">area_data = #{areaData},</if>
             <if test="coordinate != null">coordinate = #{coordinate},</if>
             <if test="street != null">street = #{street},</if>
@@ -190,8 +205,8 @@
             <if test="endCommunity != null">end_community = #{endCommunity},</if>
             <if test="detailAddress != null">detail_address = #{detailAddress},</if>
             <if test="ccid != null">ccid = #{ccid},</if>
-            <if test="gatewayStatus != null">gateway_status = #{gatewayStatus},</if>
             <if test="signStrength != null">sign_strength = #{signStrength},</if>
+            <if test="gatewayStatus != null">gateway_status = #{gatewayStatus},</if>
             <if test="cardNumber != null">card_number = #{cardNumber},</if>
             <if test="combo != null">combo = #{combo},</if>
             <if test="usedTraffic != null">used_traffic = #{usedTraffic},</if>

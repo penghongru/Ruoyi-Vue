@@ -17,7 +17,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 网关管理对象 bs_gateway
  *
  * @author hongru
- * @date 2025-04-04
+ * @date 2025-05-16
  */
 @ApiModel(value = "网关管理")
 public class BsGateway extends BaseEntity {
@@ -75,6 +75,18 @@ public class BsGateway extends BaseEntity {
     @ApiModelProperty(value = "网关图片")
     private String gatewayImg;
 
+    @Excel(name = "省")
+    @ApiModelProperty(value = "省")
+    private String province;
+
+    @Excel(name = "市")
+    @ApiModelProperty(value = "市")
+    private String city;
+
+    @Excel(name = "区")
+    @ApiModelProperty(value = "区")
+    private String area;
+
     @Excel(name = "省市区")
     @ApiModelProperty(value = "省市区")
     private String areaData;
@@ -103,13 +115,13 @@ public class BsGateway extends BaseEntity {
     @ApiModelProperty(value = "CCID")
     private String ccid;
 
-    @Excel(name = "网关状态")
-    @ApiModelProperty(value = "网关状态")
-    private String gatewayStatus;
-
     @Excel(name = "信号强度")
     @ApiModelProperty(value = "信号强度")
     private String signStrength;
+
+    @Excel(name = "网关状态")
+    @ApiModelProperty(value = "网关状态")
+    private String gatewayStatus;
 
     @Excel(name = "物联网卡号")
     @ApiModelProperty(value = "物联网卡号")
@@ -234,6 +246,27 @@ public class BsGateway extends BaseEntity {
     public String getGatewayImg() {
         return gatewayImg;
     }
+    public void setProvince(String province) {
+        this.province = province;
+    }
+
+    public String getProvince() {
+        return province;
+    }
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getCity() {
+        return city;
+    }
+    public void setArea(String area) {
+        this.area = area;
+    }
+
+    public String getArea() {
+        return area;
+    }
     public void setAreaData(String areaData) {
         this.areaData = areaData;
     }
@@ -283,19 +316,19 @@ public class BsGateway extends BaseEntity {
     public String getCcid() {
         return ccid;
     }
-    public void setGatewayStatus(String gatewayStatus) {
-        this.gatewayStatus = gatewayStatus;
-    }
-
-    public String getGatewayStatus() {
-        return gatewayStatus;
-    }
     public void setSignStrength(String signStrength) {
         this.signStrength = signStrength;
     }
 
     public String getSignStrength() {
         return signStrength;
+    }
+    public void setGatewayStatus(String gatewayStatus) {
+        this.gatewayStatus = gatewayStatus;
+    }
+
+    public String getGatewayStatus() {
+        return gatewayStatus;
     }
     public void setCardNumber(String cardNumber) {
         this.cardNumber = cardNumber;
@@ -363,6 +396,9 @@ public class BsGateway extends BaseEntity {
                 .append("readInterval", getReadInterval())
                 .append("description", getDescription())
                 .append("gatewayImg", getGatewayImg())
+                .append("province", getProvince())
+                .append("city", getCity())
+                .append("area", getArea())
                 .append("areaData", getAreaData())
                 .append("coordinate", getCoordinate())
                 .append("street", getStreet())
@@ -370,8 +406,8 @@ public class BsGateway extends BaseEntity {
                 .append("endCommunity", getEndCommunity())
                 .append("detailAddress", getDetailAddress())
                 .append("ccid", getCcid())
-                .append("gatewayStatus", getGatewayStatus())
                 .append("signStrength", getSignStrength())
+                .append("gatewayStatus", getGatewayStatus())
                 .append("cardNumber", getCardNumber())
                 .append("combo", getCombo())
                 .append("usedTraffic", getUsedTraffic())
