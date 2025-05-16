@@ -14,7 +14,7 @@ public class ProductBusinessQuery extends BaseEntity {
     private Date startDate;
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date endDate;
-    private String sort;
+    private int sort;
 
     @ApiModelProperty("页码")
     private Integer pageNum = 1;
@@ -59,11 +59,11 @@ public class ProductBusinessQuery extends BaseEntity {
         this.endDate = endDate;
     }
 
-    public String getSort() {
+    public int getSort() {
         return sort;
     }
 
-    public void setSort(String sort) {
+    public void setSort(int sort) {
         this.sort = sort;
     }
 

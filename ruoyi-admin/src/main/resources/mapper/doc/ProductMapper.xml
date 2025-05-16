@@ -273,18 +273,14 @@
         GROUP BY p.product_no
 
         /* 排序条件，可根据需要调整 */
-        <if test="sort != null and sort != ''">
+        <if test="sort != null">
             <choose>
-                <when test="sort == '0'">ORDER BY order_count DESC</when>
-                <when test="sort == '1'">ORDER BY pre_out_count DESC</when>
-                <when test="sort == '2'">ORDER BY purchase_count DESC</when>
-                <when test="sort == '3'">ORDER BY pre_in_count DESC</when>
-                <when test="sort == '4'">ORDER BY stock_count DESC</when>
-                <otherwise>ORDER BY p.product_no</otherwise>
+                <when test="sort == 0">ORDER BY order_count DESC</when>
+                <when test="sort == 1">ORDER BY pre_out_count DESC</when>
+                <when test="sort == 2">ORDER BY purchase_count DESC</when>
+                <when test="sort == 3">ORDER BY pre_in_count DESC</when>
+                <when test="sort == 4">ORDER BY stock_count DESC</when>
             </choose>
-        </if>
-        <if test="sort == null or sort == ''">
-            ORDER BY p.product_no
         </if>
     </select>
 
