@@ -7,6 +7,8 @@ import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
+import com.ruoyi.business.after.domain.BsRepairBill;
+import com.ruoyi.business.after.service.IBsRepairBillService;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.constants.BelongType;
@@ -50,6 +52,78 @@ public class IndexController {
     private IBsDeviceService deviceService;
     @Resource
     private IBsGatewayService gatewayService;
+    @Resource
+    private IBsRepairBillService repairBillService;
+
+
+    @ApiOperation("获取售后数据")
+    @GetMapping("/bill/status")
+    public AjaxResult getBillStatistic() {
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        
+        // 创建查询对象
+        BsRepairBill query = new BsRepairBill();
+        if (customerId != null) {
+            query.setCustomerId(customerId);
+        }
+        if (agentId != null) {
+            query.setAgentId(agentId);
+        }
+        
+        // 查询所有符合条件的维修单
+        List<BsRepairBill> repairBills = repairBillService.selectBsRepairBillList(query);
+        
+        // 定义所有可能的维修状态
+        List<String> allRepairStatus = Arrays.asList(
+                "待派工", "待接单", "维修中", "待验收", "已完成", "已取消"
+        );
+        
+        // 定义所有可能的配件审核状态
+        List<String> allPartApprovalStatus = Arrays.asList(
+                "待审批", "已批准", "已拒绝", "无需配件"
+        );
+        
+        // 初始化状态统计Map，确保所有状态都存在，默认数量为0
+        Map<String, Long> repairStatusStatistic = new HashMap<>();
+        for (String status : allRepairStatus) {
+            repairStatusStatistic.put(status, 0L);
+        }
+        
+        Map<String, Long> partApprovalStatusStatistic = new HashMap<>();
+        for (String status : allPartApprovalStatus) {
+            partApprovalStatusStatistic.put(status, 0L);
+        }
+        
+        // 统计维修状态，更新已有状态的计数
+        repairBills.stream()
+                .filter(bill -> bill.getRepairStatus() != null && !bill.getRepairStatus().isEmpty())
+                .forEach(bill -> {
+                    String status = bill.getRepairStatus();
+                    repairStatusStatistic.put(status, repairStatusStatistic.getOrDefault(status, 0L) + 1);
+                });
+        
+        // 统计配件审核状态，更新已有状态的计数
+        repairBills.stream()
+                .filter(bill -> bill.getPartApprovalStatus() != null && !bill.getPartApprovalStatus().isEmpty())
+                .forEach(bill -> {
+                    String status = bill.getPartApprovalStatus();
+                    partApprovalStatusStatistic.put(status, partApprovalStatusStatistic.getOrDefault(status, 0L) + 1);
+                });
+        
+        // 返回结果
+        Map<String, Object> result = new HashMap<>();
+        result.put("repairStatusStatistic", repairStatusStatistic);
+        result.put("partApprovalStatusStatistic", partApprovalStatusStatistic);
+        
+        return AjaxResult.success(result);
+    }
 
     @ApiOperation("获取行业能源使用数据")
     @GetMapping("/industry/energy/use")
