@@ -54,8 +54,9 @@ public class IndexController extends BaseController {
         if (query == null) {
             query = new ProductBusinessQuery();
         }
-        startPage();
-        return getDataTable(indexService.businessStatistics(query));
+        startPage(query.getPageNum(), query.getPageSize());
+        List<ProductBusinessStatistic> list = indexService.businessStatistics(query);
+        return getDataTable(list);
     }
 
     @PostMapping("/distribution/statistics")

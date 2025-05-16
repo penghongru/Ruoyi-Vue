@@ -9,7 +9,7 @@
                         v-model="queryParams.startDate"
                         type="date"
                         value-format="yyyy-MM-dd"
-                        placeholder="请选择交货日期">
+                        placeholder="请选择开始日期">
         </el-date-picker>
       </el-form-item>
       <el-form-item label="结束日期" prop="deliveryDate">
@@ -17,7 +17,7 @@
                         v-model="queryParams.endDate"
                         type="date"
                         value-format="yyyy-MM-dd"
-                        placeholder="请选择交货日期">
+                        placeholder="请选择结束日期">
         </el-date-picker>
       </el-form-item>
       <el-form-item label="排序" prop="deliveryDate">
@@ -112,14 +112,16 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
-        productId: null,
+        pageSize: 10,  // 默认50条每页
+        productNo: null,
         startDate: null,
         endDate: null,
+        sort: null
       },
     };
   },
   created() {
+    this.getList();
   },
   methods: {
     /** 搜索按钮操作 */
@@ -136,6 +138,11 @@ export default {
       this.handleQuery();
     },
     queryStatistics() {
+      // 确保sort是字符串类型
+      if (this.queryParams.sort !== null && this.queryParams.sort !== undefined) {
+        this.queryParams.sort = this.queryParams.sort.toString();
+      }
+
       businessStatistics(this.queryParams).then(response => {
         this.dataList = response.rows;
         this.total = response.total;
