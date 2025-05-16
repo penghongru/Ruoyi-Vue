@@ -138,11 +138,6 @@ export default {
       this.handleQuery();
     },
     queryStatistics() {
-      // 确保sort是字符串类型
-      if (this.queryParams.sort !== null && this.queryParams.sort !== undefined) {
-        this.queryParams.sort = this.queryParams.sort.toString();
-      }
-
       businessStatistics(this.queryParams).then(response => {
         this.dataList = response.rows;
         this.total = response.total;
