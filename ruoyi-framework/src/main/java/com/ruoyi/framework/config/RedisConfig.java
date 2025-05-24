@@ -49,18 +49,19 @@ public class RedisConfig extends CachingConfigurerSupport {
      * 限流脚本
      */
     private String limitScriptText() {
-        return """
-                local key = KEYS[1]
-                local count = tonumber(ARGV[1])
-                local time = tonumber(ARGV[2])
-                local current = redis.call('get', key);
-                if current and tonumber(current) > count then
-                    return tonumber(current);
-                end
-                current = redis.call('incr', key)
-                if tonumber(current) == 1 then
-                    redis.call('expire', key, time)
-                end
-                return tonumber(current);""";
+        StringBuilder script = new StringBuilder();
+        script.append("local key = KEYS[1]\n");
+        script.append("local count = tonumber(ARGV[1])\n");
+        script.append("local time = tonumber(ARGV[2])\n");
+        script.append("local current = redis.call('get', key);\n");
+        script.append("if current and tonumber(current) > count then\n");
+        script.append("    return tonumber(current);\n");
+        script.append("end\n");
+        script.append("current = redis.call('incr', key)\n");
+        script.append("if tonumber(current) == 1 then\n");
+        script.append("    redis.call('expire', key, time)\n");
+        script.append("end\n");
+        script.append("return tonumber(current);");
+        return script.toString();
     }
 }

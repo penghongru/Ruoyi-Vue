@@ -830,11 +830,12 @@
                   <el-divider>规格参数</el-divider>
                 </el-col>
                 <el-form label-width="120">
-                  <el-col :span="8" v-for="(value,key) in productSpec.settleObj" :key="key" class="spec-param-item">
+                  <el-col :span="8" v-for="(value,key) in (productSpec.settleObj || {})" :key="key"
+                          class="spec-param-item">
                     <el-form-item :label="`${key}`">
                       <el-input v-model="productSpec.settleObj[key]"
-                                @change="reactParamChange(productSpec,key)"
-                                :disabled="isParamDisable(productSpec,key)">
+                                @change="handleParamChange(productSpec,key)"
+                                :disabled="checkParamDisable(productSpec,key)">
                         <template slot="append">{{ getParamUnit(productSpec, key) }}</template>
                       </el-input>
                     </el-form-item>
@@ -1145,7 +1146,7 @@ export default {
         reactWeightChange(this.form, this.orderProductList);
         reactVolumeChange(this.form, this.orderProductList);
         reactProfit(this.form, this.orderProductList);
-        
+
         this.open = true;
         this.title = "修改订单管理";
       });
@@ -1201,8 +1202,13 @@ export default {
         this.$refs.productSingleSelect.startSelect(res => {
           let obj = formatProduct(res);
           if (!this.checkSpecExist(obj)) {
-            this.orderProductList.unshift(obj);
-            reactProductCountChange(obj, this.form, this.orderProductList)
+            // 为定制订单初始化公式数据
+            this.initProductFormulas(obj).then(() => {
+              this.orderProductList.unshift(obj);
+              reactProductCountChange(obj, this.form, this.orderProductList);
+              // 强制更新视图
+              this.$forceUpdate();
+            });
           }
         })
       }
@@ -1278,6 +1284,101 @@ export default {
       if (!value && value !== 0) return '-';
       return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     },
+    // 包装方法：处理参数变化
+    handleParamChange(productSpec, param) {
+      reactParamChange(productSpec, param, this.form, this.orderProductList);
+    },
+    // 包装方法：检查参数是否禁用
+    checkParamDisable(productSpec, param) {
+      if (!productSpec || !productSpec.formulas) {
+        return false;
+      }
+      return isParamEditable(productSpec, param);
+    },
+    // 包装方法：删除产品规格
+    handleDeleteProductSpec(productSpec) {
+      const index = this.orderProductList.findIndex(item =>
+        item.productId === productSpec.productId && item.name === productSpec.name
+      );
+      if (index > -1) {
+        this.orderProductList.splice(index, 1);
+        // 重新计算订单总计
+        reactWeightChange(this.form, this.orderProductList);
+        reactVolumeChange(this.form, this.orderProductList);
+        reactProfit(this.form, this.orderProductList);
+      }
+    },
+    // 初始化产品公式数据
+    async initProductFormulas(productSpec) {
+      try {
+        // 直接从产品数据中获取公式信息，而不是请求接口
+        if (productSpec.specModalObj && productSpec.specModalObj.operationFormula) {
+          // 如果specModalObj中有operationFormula
+          productSpec.formulas = this.tryParseJSON(productSpec.specModalObj.operationFormula) || [];
+        } else {
+          // 从metadata中解析operationFormula
+          const metadata = this.tryParseJSON(productSpec.metadata);
+          if (metadata && metadata.operationFormula) {
+            productSpec.formulas = this.tryParseJSON(metadata.operationFormula) || [];
+          } else {
+            productSpec.formulas = [];
+          }
+        }
+
+        // 生成公式映射
+        productSpec.formulaMap = this.generateFormulaMap(productSpec);
+
+        console.log('初始化产品公式完成:', productSpec.formulas);
+      } catch (error) {
+        console.warn('初始化产品公式失败:', error);
+        productSpec.formulas = [];
+        productSpec.formulaMap = new Map();
+      }
+    },
+    // 生成公式映射
+    generateFormulaMap(productSpec) {
+      const formulaMap = new Map();
+      if (!productSpec.formulas || !productSpec.specModalObj) {
+        return formulaMap;
+      }
+
+      const params = productSpec.specModalObj.params || [];
+      const formulas = productSpec.formulas;
+
+      for (let i = 0; i < formulas.length; i++) {
+        const formula = formulas[i];
+        const formal = formula.formal;
+        const result = formula.result;
+        formulaMap.set(result, {
+          formal: formal,
+          args: this.getFormalArgs(formal, params)
+        });
+      }
+      return formulaMap;
+    },
+    // 获取公式参数
+    getFormalArgs(formal, params) {
+      const result = [];
+      for (let i = 0; i < params.length; i++) {
+        const param = params[i];
+        if (formal.indexOf(param.name) !== -1) {
+          result.push(param.name);
+        }
+      }
+      return result;
+    },
+    // 安全解析JSON字符串
+    tryParseJSON(jsonString) {
+      try {
+        if (typeof jsonString === 'string') {
+          return JSON.parse(jsonString);
+        }
+        return jsonString;
+      } catch (error) {
+        console.warn('JSON解析失败:', error);
+        return null;
+      }
+    }
   }
 };
 </script>

@@ -351,10 +351,10 @@ export function formatProduct(product) {
     }),
     unitMap: {},
   };
-  product.settleObj = new Map();
+  product.settleObj = {};
   for (let i = 0; i < product.specModalObj.params.length; i++) {
     let item = product.specModalObj.params[i];
-    product.settleObj.set(item.name, 0);
+    product.settleObj[item.name] = 0;
   }
   product.settle = JSON.stringify(product.settleObj)
   return product;
