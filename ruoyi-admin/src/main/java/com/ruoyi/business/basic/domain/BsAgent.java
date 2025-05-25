@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 代理商对象 bs_agent
  *
  * @author hongru
- * @date 2025-04-11
+ * @date 2025-05-25
  */
 @ApiModel(value = "代理商")
 public class BsAgent extends BaseEntity {
@@ -87,6 +87,18 @@ public class BsAgent extends BaseEntity {
     @Excel(name = "描述")
     @ApiModelProperty(value = "描述")
     private String description;
+
+    @Excel(name = "省")
+    @ApiModelProperty(value = "省")
+    private String province;
+
+    @Excel(name = "市")
+    @ApiModelProperty(value = "市")
+    private String city;
+
+    @Excel(name = "区")
+    @ApiModelProperty(value = "区")
+    private String area;
 
     @Excel(name = "运行数据省市区")
     @ApiModelProperty(value = "运行数据省市区")
@@ -229,6 +241,27 @@ public class BsAgent extends BaseEntity {
     public String getDescription() {
         return description;
     }
+    public void setProvince(String province) {
+        this.province = province;
+    }
+
+    public String getProvince() {
+        return province;
+    }
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getCity() {
+        return city;
+    }
+    public void setArea(String area) {
+        this.area = area;
+    }
+
+    public String getArea() {
+        return area;
+    }
     public void setAreaType(String areaType) {
         this.areaType = areaType;
     }
@@ -279,6 +312,9 @@ public class BsAgent extends BaseEntity {
                 .append("phone", getPhone())
                 .append("address", getAddress())
                 .append("description", getDescription())
+                .append("province", getProvince())
+                .append("city", getCity())
+                .append("area", getArea())
                 .append("areaType", getAreaType())
                 .append("airCompressRatio", getAirCompressRatio())
                 .append("coordinate", getCoordinate())

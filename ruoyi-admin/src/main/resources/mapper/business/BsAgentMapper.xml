@@ -23,6 +23,9 @@
         <result property="phone"    column="phone"    />
         <result property="address"    column="address"    />
         <result property="description"    column="description"    />
+        <result property="province"    column="province"    />
+        <result property="city"    column="city"    />
+        <result property="area"    column="area"    />
         <result property="areaType"    column="area_type"    />
         <result property="airCompressRatio"    column="air_compress_ratio"    />
         <result property="coordinate"    column="coordinate"    />
@@ -34,7 +37,7 @@
     </resultMap>
 
     <sql id="selectBsAgentVo">
-        select id, code, name, dept_id, dept_name, user_id, user_name, charger_id, charger_name, customer_count, air_compress_count, dry_compress_count, ext_count, sales_id, sales_name, phone, address, description, area_type, air_compress_ratio, coordinate, del_flag, create_by, create_time, update_by, update_time from bs_agent
+        select id, code, name, dept_id, dept_name, user_id, user_name, charger_id, charger_name, customer_count, air_compress_count, dry_compress_count, ext_count, sales_id, sales_name, phone, address, description, province, city, area, area_type, air_compress_ratio, coordinate, del_flag, create_by, create_time, update_by, update_time from bs_agent
     </sql>
 
     <select id="selectBsAgentList" parameterType="BsAgent" resultMap="BsAgentResult">
@@ -57,6 +60,9 @@
             <if test="phone != null  and phone != ''"> and phone like concat('%', #{phone}, '%')</if>
             <if test="address != null  and address != ''"> and address = #{address}</if>
             <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="province != null  and province != ''"> and province = #{province}</if>
+            <if test="city != null  and city != ''"> and city = #{city}</if>
+            <if test="area != null  and area != ''"> and area = #{area}</if>
             <if test="areaType != null  and areaType != ''"> and area_type = #{areaType}</if>
             <if test="airCompressRatio != null  and airCompressRatio != ''"> and air_compress_ratio = #{airCompressRatio}</if>
             <if test="coordinate != null  and coordinate != ''"> and coordinate = #{coordinate}</if>
@@ -89,6 +95,9 @@
             <if test="phone != null">phone,</if>
             <if test="address != null">address,</if>
             <if test="description != null">description,</if>
+            <if test="province != null">province,</if>
+            <if test="city != null">city,</if>
+            <if test="area != null">area,</if>
             <if test="areaType != null">area_type,</if>
             <if test="airCompressRatio != null">air_compress_ratio,</if>
             <if test="coordinate != null">coordinate,</if>
@@ -116,6 +125,9 @@
             <if test="phone != null">#{phone},</if>
             <if test="address != null">#{address},</if>
             <if test="description != null">#{description},</if>
+            <if test="province != null">#{province},</if>
+            <if test="city != null">#{city},</if>
+            <if test="area != null">#{area},</if>
             <if test="areaType != null">#{areaType},</if>
             <if test="airCompressRatio != null">#{airCompressRatio},</if>
             <if test="coordinate != null">#{coordinate},</if>
@@ -147,6 +159,9 @@
             <if test="phone != null">phone = #{phone},</if>
             <if test="address != null">address = #{address},</if>
             <if test="description != null">description = #{description},</if>
+            <if test="province != null">province = #{province},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="area != null">area = #{area},</if>
             <if test="areaType != null">area_type = #{areaType},</if>
             <if test="airCompressRatio != null">air_compress_ratio = #{airCompressRatio},</if>
             <if test="coordinate != null">coordinate = #{coordinate},</if>
