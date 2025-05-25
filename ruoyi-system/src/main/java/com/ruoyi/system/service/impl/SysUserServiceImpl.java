@@ -2,6 +2,7 @@ package com.ruoyi.system.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import javax.validation.Validator;
 import org.slf4j.Logger;
@@ -551,5 +552,15 @@ public class SysUserServiceImpl implements ISysUserService
     @Override
     public SysUser findUserByWxOpenId(String openId) {
         return userMapper.selectUserByWxOpenId(openId);
+    }
+
+    @Override
+    public List<Map<String, String>> getAgentUserCount() {
+        return userMapper.getAgentUserCount();
+    }
+
+    @Override
+    public List<Map<String, String>> getCustomerUserCount() {
+        return userMapper.getCustomerUserCount();
     }
 }

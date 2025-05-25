@@ -187,6 +187,27 @@
         <include refid="selectUserVo"/>
         where u.wx_open_id = #{wxOpenId} and u.del_flag = '0'
     </select>
+    <select id="getAgentUserCount" resultType="java.util.Map">
+        select
+            bs_agent.id as agent_id,
+            bs_agent.name as agent_name,
+            province,
+            city,
+            count(sys_user.user_id) as user_count
+        from bs_agent
+                 left join sys_user on sys_user.dept_id = bs_agent.dept_id
+        group by sys_user.dept_id
+    </select>
+    <select id="getCustomerUserCount" resultType="java.util.Map">
+        select
+            bs_end_customer.name as customer_name,
+            bs_end_customer.agent_id as agent_id,
+            bs_end_customer.id as customer_id,
+            count(sys_user.user_id) as user_count
+        from bs_end_customer
+                 left join sys_user on sys_user.dept_id = bs_end_customer.dept_id
+        GROUP BY sys_user.dept_id
+    </select>
 
     <insert id="insertUser" parameterType="SysUser" useGeneratedKeys="true" keyProperty="userId">
         insert into sys_user(

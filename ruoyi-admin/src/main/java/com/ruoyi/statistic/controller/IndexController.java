@@ -1,6 +1,7 @@
 package com.ruoyi.statistic.controller;
 
 import com.google.common.collect.ImmutableMap;
+import com.ruoyi.business.basic.domain.BsAgent;
 import com.ruoyi.business.basic.service.*;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
@@ -11,18 +12,17 @@ import com.ruoyi.business.after.domain.BsRepairBill;
 import com.ruoyi.business.after.service.IBsRepairBillService;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.constants.ElectricityType;
+import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.utils.Belong;
 import com.ruoyi.utils.BelongUtil;
 import com.ruoyi.utils.TimeRangeUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -54,6 +54,48 @@ public class IndexController {
     private IBsGatewayService gatewayService;
     @Resource
     private IBsRepairBillService repairBillService;
+    @Resource
+    private IBsAgentService agentService;
+    @Resource
+    private ISysUserService sysUserService;
+
+    @ApiOperation("获取地图数据")
+    @GetMapping("/map/statistic")
+    public AjaxResult getMapStatistic() {
+        Map<String, Map<String, List<Map<String, String>>>> result = new HashMap<>();
+        List<Map<String,String>> agentUserMap = sysUserService.getAgentUserCount();
+        List<Map<String,String>> customerUserMap = sysUserService.getCustomerUserCount();
+        Map<String,Map<String,String>> agentMap = new HashMap<>();
+        for (Map<String, String> data : agentUserMap) {
+            agentMap.put(String.valueOf(data.get("agent_id")), data);
+            String province = data.get("province");
+            String city = data.get("city");
+            Map<String, List<Map<String, String>>> provinceMap = result.computeIfAbsent(province, k -> new HashMap<>());
+            List<Map<String, String>> cityMap = provinceMap.computeIfAbsent(city, k -> new ArrayList<>());
+            cityMap.add(ImmutableMap.of(
+                    "name", data.get("agent_name"),
+                    "type", "渠道伙伴",
+                    "count",String.valueOf(data.get("user_count"))
+            ));
+        }
+        for (Map<String, String> data : customerUserMap) {
+            String agentId = String.valueOf(data.get("agent_id"));
+            Map<String, String> agentData = agentMap.get(agentId);
+            if (agentData == null) {
+                continue;
+            }
+            String province = agentData.get("province");
+            String city = agentData.get("city");
+            Map<String, List<Map<String, String>>> provinceMap = result.computeIfAbsent(province, k -> new HashMap<>());
+            List<Map<String, String>> cityMap = provinceMap.computeIfAbsent(city, k -> new ArrayList<>());
+            cityMap.add(ImmutableMap.of(
+                    "name", data.get("customer_name"),
+                    "type", "终端客户",
+                    "count",String.valueOf(data.get("user_count"))
+            ));
+        }
+        return AjaxResult.success(result);
+    }
 
 
     @ApiOperation("获取售后数据")

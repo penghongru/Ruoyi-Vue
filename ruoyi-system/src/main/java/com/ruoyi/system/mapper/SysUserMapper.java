@@ -1,6 +1,8 @@
 package com.ruoyi.system.mapper;
 
 import java.util.List;
+import java.util.Map;
+
 import org.apache.ibatis.annotations.Param;
 import com.ruoyi.common.core.domain.entity.SysUser;
 
@@ -126,4 +128,8 @@ public interface SysUserMapper
     public SysUser checkEmailUnique(String email);
 
     SysUser selectUserByWxOpenId(@Param("wxOpenId") String wxOpenId);
+
+    List<Map<String, String>> getAgentUserCount();
+
+    List<Map<String, String>> getCustomerUserCount();
 }

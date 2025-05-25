@@ -9,3 +9,5 @@ select * from bs_device_alert;
 
 select * from bs_device;
 select * from bs_gateway;
+
+select * from bs_agent;

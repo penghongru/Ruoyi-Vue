@@ -1,6 +1,8 @@
 package com.ruoyi.system.service;
 
 import java.util.List;
+import java.util.Map;
+
 import com.ruoyi.common.core.domain.entity.SysUser;
 
 /**
@@ -205,4 +207,8 @@ public interface ISysUserService
     public String importUser(List<SysUser> userList, Boolean isUpdateSupport, String operName);
 
     SysUser findUserByWxOpenId(String openId);
+
+    List<Map<String, String>> getAgentUserCount();
+
+    List<Map<String, String>> getCustomerUserCount();
 }
