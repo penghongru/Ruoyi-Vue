@@ -2,7 +2,8 @@
 https://www.biteman-iot.com/admin/index.html#/indexHome
 账户：18682011050 密码：820110
 
-
+管理用户:
+深圳市贝腾科技有限公司/admin123
 
 
 贝滕测试服务器：47.107.230.14

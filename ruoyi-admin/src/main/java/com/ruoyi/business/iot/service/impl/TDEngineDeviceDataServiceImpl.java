@@ -477,9 +477,6 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
     }
 
     public Double getPropertyDiff(String propertyName, List<Long> deviceIds, String timeStart, String timeEnd) {
-        deviceIds.add(400953994547269L);
-        deviceIds.add(401317988597829L);
-        deviceIds.add(599856131276869L);
         if (deviceIds == null || deviceIds.isEmpty()) {
             return 0.0;
         }
@@ -508,8 +505,6 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
     }
 
     public Double getPropertyAvg(String propertyName, List<Long> deviceIds, String timeStart, String timeEnd) {
-        deviceIds.add(400953994547269L);
-        deviceIds.add(401317988597829L);
         if (deviceIds == null || deviceIds.isEmpty()) {
             return 0.0;
         }
@@ -534,9 +529,6 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
     }
 
     public Map<String, Map<String, Double>> getEnergyCostTrend(List<Long> deviceIds) {
-        deviceIds.add(400953994547269L);
-        deviceIds.add(401317988597829L);
-        deviceIds.add(361382407041093L);
         if (deviceIds == null || deviceIds.isEmpty()) {
             return new HashMap<>();
         }
