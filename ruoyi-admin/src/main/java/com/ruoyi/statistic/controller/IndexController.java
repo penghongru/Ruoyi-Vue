@@ -1,18 +1,16 @@
 package com.ruoyi.statistic.controller;
 
 import com.google.common.collect.ImmutableMap;
-import com.ruoyi.business.basic.domain.BsAgent;
+import com.ruoyi.business.after.domain.BsRepairBill;
+import com.ruoyi.business.after.service.IBsRepairBillService;
 import com.ruoyi.business.basic.service.*;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
-import com.ruoyi.business.after.domain.BsRepairBill;
-import com.ruoyi.business.after.service.IBsRepairBillService;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.constants.ElectricityType;
 import com.ruoyi.system.service.ISysUserService;
@@ -22,7 +20,10 @@ import com.ruoyi.utils.TimeRangeUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -63,9 +64,9 @@ public class IndexController {
     @GetMapping("/map/statistic")
     public AjaxResult getMapStatistic() {
         Map<String, Map<String, List<Map<String, String>>>> result = new HashMap<>();
-        List<Map<String,String>> agentUserMap = sysUserService.getAgentUserCount();
-        List<Map<String,String>> customerUserMap = sysUserService.getCustomerUserCount();
-        Map<String,Map<String,String>> agentMap = new HashMap<>();
+        List<Map<String, String>> agentUserMap = sysUserService.getAgentUserCount();
+        List<Map<String, String>> customerUserMap = sysUserService.getCustomerUserCount();
+        Map<String, Map<String, String>> agentMap = new HashMap<>();
         for (Map<String, String> data : agentUserMap) {
             agentMap.put(String.valueOf(data.get("agent_id")), data);
             String province = data.get("province");
@@ -75,7 +76,7 @@ public class IndexController {
             cityMap.add(ImmutableMap.of(
                     "name", data.get("agent_name"),
                     "type", "渠道伙伴",
-                    "count",String.valueOf(data.get("user_count"))
+                    "count", String.valueOf(data.get("user_count"))
             ));
         }
         for (Map<String, String> data : customerUserMap) {
@@ -91,7 +92,7 @@ public class IndexController {
             cityMap.add(ImmutableMap.of(
                     "name", data.get("customer_name"),
                     "type", "终端客户",
-                    "count",String.valueOf(data.get("user_count"))
+                    "count", String.valueOf(data.get("user_count"))
             ));
         }
         return AjaxResult.success(result);
@@ -109,7 +110,7 @@ public class IndexController {
         } else if (BelongType.AGENT.equals(belong.getBelongType())) {
             agentId = belong.getAgent().getId();
         }
-        
+
         // 创建查询对象
         BsRepairBill query = new BsRepairBill();
         if (customerId != null) {
@@ -118,31 +119,31 @@ public class IndexController {
         if (agentId != null) {
             query.setAgentId(agentId);
         }
-        
+
         // 查询所有符合条件的维修单
         List<BsRepairBill> repairBills = repairBillService.selectBsRepairBillList(query);
-        
+
         // 定义所有可能的维修状态
         List<String> allRepairStatus = Arrays.asList(
                 "待派工", "待接单", "维修中", "待验收", "已完成", "已取消"
         );
-        
+
         // 定义所有可能的配件审核状态
         List<String> allPartApprovalStatus = Arrays.asList(
                 "待审批", "已批准", "已拒绝", "无需配件"
         );
-        
+
         // 初始化状态统计Map，确保所有状态都存在，默认数量为0
         Map<String, Long> repairStatusStatistic = new HashMap<>();
         for (String status : allRepairStatus) {
             repairStatusStatistic.put(status, 0L);
         }
-        
+
         Map<String, Long> partApprovalStatusStatistic = new HashMap<>();
         for (String status : allPartApprovalStatus) {
             partApprovalStatusStatistic.put(status, 0L);
         }
-        
+
         // 统计维修状态，更新已有状态的计数
         repairBills.stream()
                 .filter(bill -> bill.getRepairStatus() != null && !bill.getRepairStatus().isEmpty())
@@ -150,7 +151,7 @@ public class IndexController {
                     String status = bill.getRepairStatus();
                     repairStatusStatistic.put(status, repairStatusStatistic.getOrDefault(status, 0L) + 1);
                 });
-        
+
         // 统计配件审核状态，更新已有状态的计数
         repairBills.stream()
                 .filter(bill -> bill.getPartApprovalStatus() != null && !bill.getPartApprovalStatus().isEmpty())
@@ -158,12 +159,12 @@ public class IndexController {
                     String status = bill.getPartApprovalStatus();
                     partApprovalStatusStatistic.put(status, partApprovalStatusStatistic.getOrDefault(status, 0L) + 1);
                 });
-        
+
         // 返回结果
         Map<String, Object> result = new HashMap<>();
         result.put("repairStatusStatistic", repairStatusStatistic);
         result.put("partApprovalStatusStatistic", partApprovalStatusStatistic);
-        
+
         return AjaxResult.success(result);
     }
 
@@ -203,49 +204,49 @@ public class IndexController {
         for (Map.Entry<String, List<BsDevice>> entry : industryDeviceMap.entrySet()) {
             String industry = entry.getKey();
             List<BsDevice> industryDevices = entry.getValue();
-            
+
             // 提取设备ID列表
             List<Long> deviceIds = industryDevices.stream()
                     .map(BsDevice::getId)
                     .collect(Collectors.toList());
-            
+
             // 如果没有设备，跳过
             if (deviceIds.isEmpty()) {
                 continue;
             }
-            
+
             // 计算压力露点（平均值）
             Double dewPoint = deviceDataService.getPropertyAvg("压力露点", deviceIds, todayStart, todayEnd);
-            
+
             // 计算电、水、气使用量
             Double electricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd);
             Double waterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, todayStart, todayEnd);
             Double gasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, todayStart, todayEnd);
-            
+
             // 获取产量
             Double production = productionRecordService.getSumProductionByTimeRange(agentId, customerId, todayStart, todayEnd);
-            
+
             // 查询水电费配置
             Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
             Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
-            
+
             // 计算能源成本
             Double energyCost = electricityUse * electricityTariff + waterUse * waterFee;
-            
+
             // 计算能源利用率（产量/能源成本）
             Double energyEfficiency = production > 0 && energyCost > 0 ? production / energyCost : 0.0;
-            
+
             // 获取材料损耗
             Double materialCost = materialCostRecordService.getSumCostByTime(agentId, customerId, todayStart, todayEnd);
-            
+
             // 计算材料损耗率（材料损耗/产量）
             Double materialLossRate = production > 0 && materialCost > 0 ? materialCost / production : 0.0;
-            
+
             // 获取非正常停机时间（单位：分钟）
             Double deviceStopTime = Optional.ofNullable(
-                    deviceStopRecordService.getDeviceStopTime(deviceIds, todayStart, todayEnd))
+                            deviceStopRecordService.getDeviceStopTime(deviceIds, todayStart, todayEnd))
                     .map(Long::doubleValue).orElse(0.0);
-            
+
             // 构建结果
             Map<String, Object> industryData = new HashMap<>();
             industryData.put("dewPoint", dewPoint);                     // 压力露点
@@ -253,7 +254,7 @@ public class IndexController {
             industryData.put("materialLossRate", materialLossRate);     // 材料损耗率
             industryData.put("deviceStopTime", deviceStopTime);         // 非正常停机时间(分钟)
             industryData.put("deviceCount", deviceIds.size());          // 设备数量
-            
+
             // 添加额外的数据点，以便可能的进一步分析
             industryData.put("electricityUse", electricityUse);         // 用电量
             industryData.put("waterUse", waterUse);                     // 用水量
@@ -261,7 +262,7 @@ public class IndexController {
             industryData.put("production", production);                 // 产量
             industryData.put("energyCost", energyCost);                 // 能源成本
             industryData.put("materialCost", materialCost);             // 材料损耗
-            
+
             result.put(industry, industryData);
         }
 
@@ -477,13 +478,20 @@ public class IndexController {
         for (Map.Entry<String, Map<String, Double>> entry : trend.entrySet()) {
             String timeStart = entry.getKey() + " 00:00:00";
             String timeEnd = entry.getKey() + " 23:59:59";
-            entry.getValue().put("production", Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(agentId, customerId, timeStart, timeEnd)).orElse(0.0));
+            Double production = Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(agentId, customerId, timeStart, timeEnd)).orElse(0.0);
+            entry.getValue().put("production", production);
             // 能耗
-            entry.getValue().put("energyCost", Optional.ofNullable(entry.getValue().get("power_energy_diff")).orElse(0.0) * electricityTariff + Optional.ofNullable(entry.getValue().get("water_usage_diff")).orElse(0.0) * waterFee);
+            double energyCost = Optional.ofNullable(entry.getValue().get("power_energy_diff")).orElse(0.0) * electricityTariff + Optional.ofNullable(entry.getValue().get("water_usage_diff")).orElse(0.0) * waterFee;
+            entry.getValue().put("energyCost", energyCost);
             // 损耗
-            entry.getValue().put("materialCost", materialCostRecordService.getSumCostByTime(agentId, customerId, timeStart, timeEnd));
+            Double materialCost = materialCostRecordService.getSumCostByTime(agentId, customerId, timeStart, timeEnd);
+            entry.getValue().put("materialCost", materialCost);
             // 设备停机时间
-            entry.getValue().put("deviceStopTime", Optional.ofNullable(deviceStopRecordService.getDeviceStopTime(deviceIds, timeStart, timeEnd)).map(Long::doubleValue).orElse(0.0));
+            Long deviceStopTime = Optional.ofNullable(deviceStopRecordService.getDeviceStopTime(deviceIds, timeStart, timeEnd)).orElse(0L);
+            entry.getValue().put("deviceStopTime", deviceStopTime.doubleValue());
+            entry.getValue().put("deviceUsagePercent", 1.0 - deviceStopTime.doubleValue() / (24 * 60 * 60));
+            entry.getValue().put("energyUsagePercent", (energyCost == 0 ? 0 : production / energyCost));
+            entry.getValue().put("materialLossRate", (production == 0 ? 0 : materialCost / production));
         }
         return AjaxResult.success(trend);
     }
