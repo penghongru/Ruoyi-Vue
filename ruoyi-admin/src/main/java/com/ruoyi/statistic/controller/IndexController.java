@@ -63,38 +63,9 @@ public class IndexController {
     @ApiOperation("获取地图数据")
     @GetMapping("/map/statistic")
     public AjaxResult getMapStatistic() {
-        Map<String, Map<String, List<Map<String, String>>>> result = new HashMap<>();
-        List<Map<String, String>> agentUserMap = sysUserService.getAgentUserCount();
-        List<Map<String, String>> customerUserMap = sysUserService.getCustomerUserCount();
-        Map<String, Map<String, String>> agentMap = new HashMap<>();
-        for (Map<String, String> data : agentUserMap) {
-            agentMap.put(String.valueOf(data.get("agent_id")), data);
-            String province = data.get("province");
-            String city = data.get("city");
-            Map<String, List<Map<String, String>>> provinceMap = result.computeIfAbsent(province, k -> new HashMap<>());
-            List<Map<String, String>> cityMap = provinceMap.computeIfAbsent(city, k -> new ArrayList<>());
-            cityMap.add(ImmutableMap.of(
-                    "name", data.get("agent_name"),
-                    "type", "渠道伙伴",
-                    "count", String.valueOf(data.get("user_count"))
-            ));
-        }
-        for (Map<String, String> data : customerUserMap) {
-            String agentId = String.valueOf(data.get("agent_id"));
-            Map<String, String> agentData = agentMap.get(agentId);
-            if (agentData == null) {
-                continue;
-            }
-            String province = agentData.get("province");
-            String city = agentData.get("city");
-            Map<String, List<Map<String, String>>> provinceMap = result.computeIfAbsent(province, k -> new HashMap<>());
-            List<Map<String, String>> cityMap = provinceMap.computeIfAbsent(city, k -> new ArrayList<>());
-            cityMap.add(ImmutableMap.of(
-                    "name", data.get("customer_name"),
-                    "type", "终端客户",
-                    "count", String.valueOf(data.get("user_count"))
-            ));
-        }
+        List<Map<String, String>> result = new ArrayList<>();
+        result.addAll(sysUserService.getAgentUserCount());
+        result.addAll(sysUserService.getCustomerUserCount());
         return AjaxResult.success(result);
     }
 

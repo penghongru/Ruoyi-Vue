@@ -189,24 +189,31 @@
     </select>
     <select id="getAgentUserCount" resultType="java.util.Map">
         select
-            bs_agent.id as agent_id,
-            bs_agent.name as agent_name,
-            province,
-            city,
-            count(sys_user.user_id) as user_count
+            bs_agent.id as id,
+            bs_agent.name as name,
+            bs_agent.code as code,
+            bs_agent.address as address,
+            TRIM(SUBSTRING_INDEX(bs_agent.coordinate, ',', 1)) AS longitude,
+            TRIM(SUBSTRING_INDEX(bs_agent.coordinate, ',', -1)) AS latitude,
+            '渠道伙伴' as  type,
+            count(bs_device.id) as count
         from bs_agent
-                 left join sys_user on sys_user.dept_id = bs_agent.dept_id
-        group by sys_user.dept_id
+                 left join bs_device on bs_agent.id = bs_device.agent_id
+        group by bs_agent.id
     </select>
     <select id="getCustomerUserCount" resultType="java.util.Map">
         select
-            bs_end_customer.name as customer_name,
-            bs_end_customer.agent_id as agent_id,
-            bs_end_customer.id as customer_id,
-            count(sys_user.user_id) as user_count
+            bs_end_customer.id as id,
+            bs_end_customer.name as name,
+            bs_end_customer.code as code,
+            bs_end_customer.address as address,
+            TRIM(SUBSTRING_INDEX(bs_end_customer.coordinate, ',', 1)) AS longitude,
+            TRIM(SUBSTRING_INDEX(bs_end_customer.coordinate, ',', -1)) AS latitude,
+            '终端客户' as  type,
+            count(bs_device.id) as count
         from bs_end_customer
-                 left join sys_user on sys_user.dept_id = bs_end_customer.dept_id
-        GROUP BY sys_user.dept_id
+                 left join bs_device on bs_end_customer.id = bs_device.customer_id
+        group by bs_end_customer.id
     </select>
 
     <insert id="insertUser" parameterType="SysUser" useGeneratedKeys="true" keyProperty="userId">
