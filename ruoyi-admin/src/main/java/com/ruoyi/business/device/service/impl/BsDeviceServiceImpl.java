@@ -302,4 +302,9 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         return distributionMap;
     }
 
+    @Override
+    public Integer countGateWayDevice(String gatewayId) {
+        return bsDeviceMapper.countGateWayDevice(gatewayId);
+    }
+
 }

@@ -103,4 +103,6 @@ public interface IBsDeviceService {
     Map<String, Integer> getDeviceTypeDistributed();
 
     Map<String, Integer> getDeviceIndustryDistributed();
+
+    Integer countGateWayDevice(String gatewayId);
 }

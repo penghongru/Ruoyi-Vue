@@ -76,4 +76,6 @@ public interface BsDeviceMapper {
     List<Map<String, Object>> getDeviceTypeDistributed();
 
     List<Map<String, Object>> getDeviceIndustryDistributed();
+
+    Integer countGateWayDevice(@Param("gatewayId") String gatewayId);
 }

@@ -236,4 +236,14 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         gatewayCacheManager.getGatewayCache().put(gateway.getCode(),gateway);
         return affect;
     }
+
+    @Override
+    public BsGateway fillListData(BsGateway bsGateway) {
+        bsGateway.setSignStrength(Optional.ofNullable(bsGateway.getSignStrength()).map(Double::valueOf).map(String::valueOf).orElse("0"));
+        bsGateway.setDeviceCount(deviceService.countGateWayDevice(bsGateway.getId()));
+        bsGateway.setSignDate(gatewayCacheManager.gatewaySignCache.get(bsGateway.getId()));
+        bsGateway.setHeartbeatDate(gatewayCacheManager.gatewayHeartBeatCache.get(bsGateway.getId()));
+        bsGateway.setReadDate(gatewayCacheManager.gatewayReadCache.get(bsGateway.getId()));
+        return bsGateway;
+    }
 }

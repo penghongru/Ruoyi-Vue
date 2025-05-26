@@ -155,6 +155,11 @@ public class BsGateway extends BaseEntity {
     @ApiModelProperty("网关设备列表")
     private List<BsDevice> deviceList;
 
+    private int deviceCount;
+    private Date signDate;
+    private Date heartbeatDate;
+    private Date readDate;
+
     public void setId(String id) {
         this.id = id;
     }
@@ -428,5 +433,37 @@ public class BsGateway extends BaseEntity {
 
     public void setDeviceList(List<BsDevice> deviceList) {
         this.deviceList = deviceList;
+    }
+
+    public int getDeviceCount() {
+        return deviceCount;
+    }
+
+    public void setDeviceCount(int deviceCount) {
+        this.deviceCount = deviceCount;
+    }
+
+    public Date getSignDate() {
+        return signDate;
+    }
+
+    public void setSignDate(Date signDate) {
+        this.signDate = signDate;
+    }
+
+    public Date getHeartbeatDate() {
+        return heartbeatDate;
+    }
+
+    public void setHeartbeatDate(Date heartbeatDate) {
+        this.heartbeatDate = heartbeatDate;
+    }
+
+    public Date getReadDate() {
+        return readDate;
+    }
+
+    public void setReadDate(Date readDate) {
+        this.readDate = readDate;
     }
 }

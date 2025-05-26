@@ -51,7 +51,7 @@ public class BsGatewayController extends BaseController {
     public TableDataInfo list(BsGateway bsGateway) {
         startPage();
         List<BsGateway> list = bsGatewayService.selectBsGatewayList(bsGateway);
-        return getDataTable(list);
+        return getDataTableWrapper(list,bsGatewayService::fillListData);
     }
 
     @ApiOperation("导出网关管理列表")

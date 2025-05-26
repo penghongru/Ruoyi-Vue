@@ -3,6 +3,7 @@ package com.ruoyi.iot.handler;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import com.ruoyi.iot.gateway.GatewayCacheManager;
 import com.ruoyi.iot.util.GatewayStatus;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
@@ -13,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -26,6 +28,8 @@ public class HeartbeatHandler extends BaseHandler<Object> {
 
     @Resource
     private IBsGatewayService gatewayService;
+    @Resource
+    private GatewayCacheManager gatewayCacheManager;
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) {
@@ -51,7 +55,7 @@ public class HeartbeatHandler extends BaseHandler<Object> {
                 LOGGER.error("处理ByteBuf消息时发生错误", e);
             }
         }
-        
+
         // 对于非心跳消息和ByteBuf消息，直接传递给下一个处理器
         // SimpleChannelInboundHandler默认会在此方法返回后自动释放消息
         // 但由于我们调用了fireChannelRead传递消息，需要禁止自动释放
@@ -83,6 +87,7 @@ public class HeartbeatHandler extends BaseHandler<Object> {
             gateway.setSignStrength(heartBeatMap.get("信号强度").toString());
             gateway.setCoordinate(heartBeatMap.get("坐标").toString());
             gateway.setGatewayStatus(GatewayStatus.RUNNING);
+            gatewayCacheManager.gatewayHeartBeatCache.put(gateway.getId(), new Date());
             gatewayService.updateBsGatewayOrigin(gateway);
         }
         LOGGER.info("网关: {} 心跳包数据：{}", getGatewayCode(channel), JSONObject.toJSONString(heartBeatMap));

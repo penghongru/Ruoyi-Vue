@@ -7,9 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.Collections;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
@@ -20,7 +18,11 @@ import java.util.stream.Collectors;
 @Component
 public class GatewayCacheManager {
     private static final Logger LOGGER = LoggerFactory.getLogger(GatewayCacheManager.class);
-    
+
+    public final Map<String, Date> gatewaySignCache = new HashMap<>();
+    public final Map<String, Date> gatewayHeartBeatCache = new HashMap<>();
+    public final Map<String, Date> gatewayReadCache = new HashMap<>();
+
     // 网关缓存
     private final Map<String, BsGateway> gatewayMap = new ConcurrentHashMap<>();
     

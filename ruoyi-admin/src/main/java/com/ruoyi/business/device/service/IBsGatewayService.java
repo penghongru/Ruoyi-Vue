@@ -83,4 +83,6 @@ public interface IBsGatewayService {
     BsGateway selectBsGatewayByDeviceId(Long deviceId);
 
     int updateBsGatewayOrigin(BsGateway gateway);
+
+    BsGateway fillListData(BsGateway bsGateway);
 }

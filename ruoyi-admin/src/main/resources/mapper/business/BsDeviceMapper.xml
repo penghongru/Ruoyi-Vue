@@ -560,6 +560,9 @@
                 ELSE industry
                 END;
     </select>
+    <select id="countGateWayDevice" resultType="java.lang.Integer">
+        select count(id) from bs_device where gateway_id = #{gatewayId}
+    </select>
 
 
 </mapper>

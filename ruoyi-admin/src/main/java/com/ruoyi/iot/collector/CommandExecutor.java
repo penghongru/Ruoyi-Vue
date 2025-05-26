@@ -3,11 +3,14 @@ package com.ruoyi.iot.collector;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.ruoyi.business.device.domain.BsGateway;
+import com.ruoyi.iot.gateway.GatewayCacheManager;
 import com.ruoyi.iot.handler.NettyServerHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Resource;
+import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -17,6 +20,9 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class CommandExecutor {
     private static final Logger LOGGER = LoggerFactory.getLogger(CommandExecutor.class);
+
+    @Resource
+    private GatewayCacheManager gatewayCacheManager;
     
     // 命令结果缓存，避免短时间内重复发送相同命令
     private final Cache<String, String> commandResultCache = CacheBuilder.newBuilder()
@@ -33,7 +39,7 @@ public class CommandExecutor {
      */
     public String sendCommandWithRetry(BsGateway gateway, String command) {
         String cacheKey = gateway.getCode() + "_" + command;
-        
+        gatewayCacheManager.gatewayReadCache.put(gateway.getId(), new Date());
         // 先查缓存
         String cachedResponse = commandResultCache.getIfPresent(cacheKey);
         if (cachedResponse != null) {

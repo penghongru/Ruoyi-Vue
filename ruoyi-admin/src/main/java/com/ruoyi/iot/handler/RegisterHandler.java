@@ -3,6 +3,7 @@ package com.ruoyi.iot.handler;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import com.ruoyi.iot.gateway.GatewayCacheManager;
 import com.ruoyi.iot.util.GatewayStatus;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
@@ -13,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -28,6 +30,8 @@ public class RegisterHandler extends BaseHandler<Object> {
 
     @Resource
     private IBsGatewayService gatewayService;
+    @Resource
+    private GatewayCacheManager gatewayCacheManager;
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) {
@@ -99,7 +103,10 @@ public class RegisterHandler extends BaseHandler<Object> {
                     break;
             }
         }
-        Optional.ofNullable(gateway).ifPresent(gatewayService::updateBsGatewayOrigin);
+        Optional.ofNullable(gateway).ifPresent( data -> {
+            gatewayCacheManager.gatewaySignCache.put(data.getId(), new Date());
+            gatewayService.updateBsGateway(data);
+        });
         LOGGER.info("网关: {} 注册包数据：{}", getGatewayCode(channel), JSONObject.toJSONString(registerMap));
     }
 }
