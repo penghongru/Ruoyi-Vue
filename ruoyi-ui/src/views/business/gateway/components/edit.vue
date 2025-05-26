@@ -63,7 +63,14 @@
             <el-row :gutter="20">
               <el-col :span="12">
                 <el-form-item label="省市区" prop="areaData">
-                  <el-input v-model="form.areaData" placeholder="请输入省市区"/>
+                  <!-- <el-input v-model="form.areaData" placeholder="请输入省市区"/> -->
+                  <!-- {{ areaModel }} -->
+                  <el-cascader
+                    v-model="areaModel"
+                    :options="areaOptions"
+                    placeholder="请选择省市区"
+                    filterable
+                    class="w100"></el-cascader>
                 </el-form-item>
               </el-col>
               <el-col :span="12">
@@ -94,7 +101,7 @@
             </el-row>
           </el-tab-pane>
           <el-tab-pane label="网关设备">
-            <el-divider content-position="center">网关设备信息</el-divider>
+            <!-- <el-divider content-position="center">网关设备信息</el-divider> -->
             <el-row :gutter="10" class="mb8">
               <el-col :span="1.5">
                 <el-button icon="el-icon-plus" size="mini" type="primary" @click="handleAddBsGatewayDevice">添加</el-button>
@@ -108,12 +115,12 @@
                       :row-class-name="rowBsGatewayDeviceIndex" @selection-change="handleBsGatewayDeviceSelectionChange">
               <el-table-column align="center" type="selection" width="50"/>
               <el-table-column align="center" label="序号" prop="index" width="50"/>
-              <el-table-column label="子网关编号" prop="subnetCoed" width="150">
+              <el-table-column label="子网关编号" prop="subnetCoed" min-width="150">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.subnetCoed" placeholder="请输入子网关编号"/>
                 </template>
               </el-table-column>
-              <el-table-column label="设备编号" prop="code" width="150">
+              <el-table-column label="设备编号" prop="code" min-width="150">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.code" placeholder="请输入设备编号"/>
                 </template>
@@ -212,6 +219,15 @@
             </el-row>
           </el-tab-pane>
           <el-tab-pane label="指令测试">
+            <el-form-item label="发送内容" prop="testCommand">
+              <el-input v-model="testCommand" placeholder="请输入物联网卡号"/>
+            </el-form-item>
+            <el-form-item label="">
+              <el-button type="primary" @click="sendCommand">发送指令</el-button>
+            </el-form-item>
+            <el-form-item label="回复内容" prop="test">
+              <el-input v-model="returnCommand" type="textarea" readonly />
+            </el-form-item>
           </el-tab-pane>
         </el-tabs>
 
@@ -228,6 +244,8 @@
 import {addGateway, delGateway, getGateway, listGateway, updateGateway} from "@/api/business/gateway";
 import { ChoiceDevice } from "@/components/DeviceManage";
 import { ChoiceHardware } from "@/components/HardwareManage";
+import { pcaTextArr } from "element-china-area-data";
+import { sendCommand } from '@/api/device/alert'
 
 export default {
   name: "Gateway",
@@ -253,6 +271,13 @@ export default {
       // 是否显示弹出层
       open: false,
       isEdit: true,
+
+      testCommand: '',
+      returnCommand: '',
+
+      areaModel: [],
+      areaOptions: pcaTextArr,
+
       // 表单参数
       form: {},
       deviceList: [],
@@ -264,6 +289,12 @@ export default {
     this.getList();
   },
   methods: {
+    sendCommand () {
+      sendCommand(this.form.code, this.testCommand).then(response => {
+        this.$modal.msgSuccess("发送成功");
+        this.returnCommand = response.msg;
+      })
+    },
     /** 查询网关管理列表 */
     getList() {
       this.$emit("getList");
@@ -311,6 +342,7 @@ export default {
         updateTime: null
       };
       this.deviceList = [];
+      this.areaModel = [];
       this.resetForm("form");
     },
     /** 新增按钮操作 */
@@ -325,6 +357,8 @@ export default {
       getGateway(id).then(response => {
         this.form = response.data;
         this.deviceList = response.data.deviceList;
+        this.areaModel = this.form.areaData.split('/');
+        // console.log(this.areaModel);
         this.open = true;
         this.title = "修改网关管理";
       });
@@ -343,6 +377,7 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           this.form.deviceList = this.deviceList;
+          this.form.areaData = this.areaModel.join('/');
           if (this.form.id != null) {
             updateGateway(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");

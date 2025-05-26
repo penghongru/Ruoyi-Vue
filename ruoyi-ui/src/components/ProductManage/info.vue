@@ -39,6 +39,7 @@ export default {
   },
   methods: {
     getProduct () {
+      console.log(this.productId)
       if (this.productId === null) {
         this.$set(this, 'productInfo', {
           id: -9,

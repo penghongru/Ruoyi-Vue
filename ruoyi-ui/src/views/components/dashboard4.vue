@@ -15,34 +15,34 @@
               BI能耗监控
             </div>
             <div class="p-10">
-              <el-row class="t-c m-t" :gutter="20">
+              <el-row class="t-c m-t" :gutter="15">
                 <el-col :span="8">
-                  <div class="button1">
-                    <div class="f12">
+                  <div class="d-card">
+                    <div class="dc-title p-t">
                       运行
                     </div>
-                    <div class="f16 m-t-xs label">
-                      100
+                    <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">
+                      {{ deviceStatusObj.online_count }}
                     </div>
                   </div>
                 </el-col>
                 <el-col :span="8">
-                  <div class="button2">
-                    <div class="f12">
+                  <div class="d-card">
+                    <div class="dc-title p-t">
                       停止
                     </div>
-                    <div class="f16 m-t-xs label" style="color: rgb(243, 134, 111);">
-                      50
+                    <div class="dc-number m-t-xs" style="color: rgb(243, 134, 111);">
+                      {{ deviceStatusObj.offline_count }}
                     </div>
                   </div>
                 </el-col>
                 <el-col :span="8">
-                  <div class="button1">
-                    <div class="f12">
+                  <div class="d-card">
+                    <div class="dc-title p-t">
                       数据异常
                     </div>
-                    <div class="f16 m-t-xs label" style="color: rgb(194 194 194);">
-                      50
+                    <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">
+                      {{ deviceStatusObj.error_count }}
                     </div>
                   </div>
                 </el-col>
@@ -50,7 +50,7 @@
             </div>
           </div>
           
-          <div class="dashboard-div" style="height: 420px;">
+          <div class="dashboard-div" style="height: 415px;">
             <div class="dashboard-div-title">
               压缩空气质量达标状况
             </div>
@@ -59,7 +59,7 @@
             </div>
           </div>
           
-          <div class="dashboard-div" style="height: 420px;">
+          <div class="dashboard-div" style="height: 415px;">
             <div class="dashboard-div-title">
               压力露点分布比例（贝腾系统数据）
             </div>
@@ -73,6 +73,8 @@
             <div class="dashboard-div-title">
               动力系统监控
             </div>
+
+            <MapMonitor></MapMonitor>
           </div>
           <div class="dashboard-div" style="height: 340px;">
             <div class="dashboard-div-title">
@@ -91,90 +93,38 @@
           </div>
         </el-col>
         <el-col :span="5">
-          <div class="dashboard-div" style="height: 200px;">
+          <div class="dashboard-div" style="height: 240px;">
             <div class="dashboard-div-title">
               最新消息
             </div>
             <div class="p-l-lg p-r-lg">
               <el-row class="t-c m-t-lg" :gutter="20">
-                <el-col :span="8">
+                <el-col :span="12" v-for="(number, name) in billStatusObj.partApprovalStatusStatistic" :key="'pass-' + name" class="m-b-lg">
                   <div class="quan">
                     <div class="f12">
-                      耗材更换
+                      {{ name }}
                     </div>
                     <div class="f16 m-t-xs label">
-                      100
-                    </div>
-                  </div>
-                </el-col>
-                <el-col :span="8">
-                  <div class="quan">
-                    <div class="f12">
-                      报警提醒
-                    </div>
-                    <div class="f16 m-t-xs label" style="color: rgb(243, 134, 111);">
-                      50
-                    </div>
-                  </div>
-                </el-col>
-                <el-col :span="8">
-                  <div class="quan">
-                    <div class="f12">
-                      客户反馈
-                    </div>
-                    <div class="f16 m-t-xs label" style="color: rgb(194 194 194);">
-                      50
+                      {{ number }}
                     </div>
                   </div>
                 </el-col>
               </el-row>
             </div>
           </div>
-          <div class="dashboard-div" style="height: 210px;">
+          <div class="dashboard-div" style="height: 300px;">
             <div class="dashboard-div-title">
               售后数据
             </div>
             <div class="p-l-lg p-r-lg">
-              <el-row class="t-c m-t-lg" :gutter="20">
-                <el-col :span="12">
-                  <div class="button1">
-                    <div class="f18">
-                      0
-                    </div>
-                    <div class="f12 m-t-xs label">
-                      待处理工单
-                    </div>
-                  </div>
-                </el-col>
-                <el-col :span="12">
-                  <div class="button2">
-                    <div class="f18" style="color: rgb(194 194 194);">
-                      0
-                    </div>
-                    <div class="f12 m-t-xs label">
-                      已处理工单
-                    </div>
-                  </div>
-                </el-col>
-              </el-row>
-              <el-row class="t-c m-t-lg" :gutter="20">
-                <el-col :span="12">
+              <el-row class="t-c m-t-lg" :gutter="20" v-if="billStatusObj.repairStatusStatistic">
+                <el-col :span="12" v-for="(number, name) in billStatusObj.repairStatusStatistic" :key="'rss-' + name" class="m-b-lg">
                   <div class="button2">
                     <div class="f18">
-                      0
+                      {{ number }}
                     </div>
                     <div class="f12 m-t-xs label">
-                      配件工单
-                    </div>
-                  </div>
-                </el-col>
-                <el-col :span="12">
-                  <div class="button1">
-                    <div class="f18" style="color: rgb(243, 134, 111);">
-                      0
-                    </div>
-                    <div class="f12 m-t-xs label">
-                      未及时响应
+                      {{ name }}
                     </div>
                   </div>
                 </el-col>
@@ -188,19 +138,30 @@
 </template>
 
 <script>
-import { energyConsumption, energyAnalysisSeason, energyCostTrend } from '@/api/dashboard'
+import { energyConsumption, energyAnalysisSeason, energyCostTrend, deviceStatus, billStatus, airQuality, deviceDistributed } from '@/api/dashboard'
 import { listMonitorDevice } from '@/api/business/device'
 import PieChart from '../dashboard/PieChart.vue'
+import MapMonitor from './map.vue'
 
 export default {
   name: "Index",
   components: {
-    PieChart
+    PieChart,
+    MapMonitor
   },
   data() {
     return {
       nowData: null,
       nowTime: null,
+      colorList: [
+        "#F0F8FF", "#E8F5FF", "#D0E8FF", "#AEC6FF", "#87CEFF", "#64B0FF", "#4096FF",
+        "#C0D6FF", "#99B6FF", "#6699FF", "#337AB7", "#1A5C99", "#003F72",
+        "#B3D1FF", "#7FA7FF", "#4C7FFF", "#1A52CC", "#003399", "#001A4D",
+        "#E6F0FF", "#B3D1FF", "#66A3FF", "#3366CC", "#FF9966", "#FFCC66",
+        "#E0F5FF", "#A8E0FF", "#66CCFF", "#33B5E5", "#00A080", "#007F6F",
+        "#D0E5FF", "#99CCFF", "#3399FF", "#FF6666", "#FF3333", "#CC0000",
+        "#D8E4F3", "#B5C8E0", "#8FAAB8", "#698AA3", "#436680", "#21405C"
+      ],
       energyConsumptionData: {
         today: {},
         yesterday: {},
@@ -324,10 +285,157 @@ export default {
             }]
         }
       },
-      deviceList: []
+      deviceList: [],
+      deviceStatusObj: {},
+      billStatusObj: {},
     };
   },
   methods: {
+    deviceStatus () {
+      deviceStatus().then(res => {
+        this.deviceStatusObj = res.data;
+      })
+    },
+    billStatus () {
+      billStatus().then(res => {
+        this.billStatusObj = res.data;
+      })
+    },
+    airQuality () {
+      airQuality().then(res => {
+        var data = []
+        var i = 0
+        for (var key in res.data) {
+          data.push({
+            value: res.data[key],
+            name: key,
+            itemStyle: {
+              color: this.colorList[i],
+            }
+          })
+          i++;
+        }
+        this.pieChart.pie1 = {
+          tooltip: { trigger: 'item' },
+          legend: { show: false },
+          series: [{
+              type: 'pie',
+              radius: ['30%', '50%'],
+              avoidLabelOverlap: false,
+              label: {
+                  show: true,
+                  position: 'outside',
+                  color: function (params) {
+                      // 标签颜色与扇区颜色一致
+                      return params.color;
+                  },
+                  fontSize: 12,
+                  fontWeight: 'bold',
+                  formatter: '{b}'
+              },
+              labelLine: {
+                  show: true,
+                  length: 12,
+                  length2: 8,
+                  lineStyle: {
+                    width: 2,
+                  }
+              },
+              data: data
+          }]
+        }
+      })
+    },
+    deviceDistributed () {
+      deviceDistributed().then(res => {
+        var idData = []
+        var i = 0
+        for (var key in res.data.industryDistribute) {
+          idData.push({
+            value: res.data.industryDistribute[key],
+            name: key,
+            itemStyle: {
+              color: this.colorList[i],
+            }
+          })
+          i++;
+        }
+        
+        var tdData = []
+        var i = 0
+        for (var key in res.data.typeDistribute) {
+          tdData.push({
+            value: res.data.typeDistribute[key],
+            name: key,
+            itemStyle: {
+              color: this.colorList[i],
+            }
+          })
+          i++;
+        }
+        
+        this.pieChart.pie2 = {
+          tooltip: { trigger: 'item' },
+          legend: { show: false },
+          series: [{
+              type: 'pie',
+              radius: ['30%', '50%'],
+              avoidLabelOverlap: false,
+              label: {
+                  show: true,
+                  position: 'outside',
+                  color: function (params) {
+                      // 标签颜色与扇区颜色一致
+                      return params.color;
+                  },
+                  fontSize: 12,
+                  fontWeight: 'bold',
+                  formatter: '{b}'
+              },
+              labelLine: {
+                  show: true,
+                  length: 12,
+                  length2: 8,
+                  lineStyle: {
+                    width: 2,
+                  }
+              },
+              data: idData
+          }]
+        }
+        
+        this.pieChart.pie3 = {
+          tooltip: { trigger: 'item' },
+          legend: { show: false },
+          series: [{
+              type: 'pie',
+              radius: ['30%', '50%'],
+              avoidLabelOverlap: false,
+              label: {
+                  show: true,
+                  position: 'outside',
+                  color: function (params) {
+                      // 标签颜色与扇区颜色一致
+                      return params.color;
+                  },
+                  fontSize: 12,
+                  fontWeight: 'bold',
+                  formatter: '{b}'
+              },
+              labelLine: {
+                  show: true,
+                  length: 12,
+                  length2: 8,
+                  lineStyle: {
+                    width: 2,
+                  }
+              },
+              data: tdData
+          }]
+        }
+
+      })
+    },
     toFixed(value, number) {
       if (!value) {
         return value;
@@ -575,6 +683,10 @@ export default {
     this.energyConsumption();
     this.energyAnalysisSeason();
     this.energyCostTrend();
+    this.deviceStatus();
+    this.billStatus();
+    this.airQuality();
+    this.deviceDistributed();
     // this.getMonitorDeviceList();
   }
 };

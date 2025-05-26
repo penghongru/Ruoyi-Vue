@@ -439,7 +439,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="false">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:device:add']"
@@ -496,8 +496,8 @@
       <el-table-column align="center" label="设备名称" prop="name"/>
       <el-table-column align="center" label="显示名称" prop="displayName"/>
       <el-table-column align="center" label="铭牌型号" prop="nameplate"/>
-      <!-- <el-table-column align="center" label="总公司名称" prop="rootCompanyName"/>
       <el-table-column align="center" label="设备型号" prop="model"/>
+      <!-- <el-table-column align="center" label="总公司名称" prop="rootCompanyName"/>
       <el-table-column align="center" label="硬件编号" prop="hardwareId"/>
       <el-table-column align="center" label="硬件名称" prop="hardwareName"/>
       <el-table-column align="center" label="网关编号" prop="gatewayId"/>

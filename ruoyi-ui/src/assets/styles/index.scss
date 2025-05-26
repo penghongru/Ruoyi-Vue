@@ -1206,10 +1206,11 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
 .kk-simulator-popup-title { border-bottom: 1px solid #e3e8ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 32px; }
 .kk-simulator-body-item { border: 1px dashed #ebecec; min-height: 50px; width: 95%; margin-left: 2.5%; margin-top: 10px; display: inline-block; }
 
-
-
 .dashboard-box-info {
   background-color: rgb(0, 0, 0);
+  background-image: url('../../assets/dashboard/bg.png');
+  background-size: cover;
+  background-position: bottom center;
   color: #fff;
   font-family: Arial, sans-serif;
   margin: 0;
@@ -1218,14 +1219,16 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
 
 .dashboard-header {
   text-align: center;
-  padding: 15px 0;
+  padding-top: 55px;
   background: url('../../assets/dashboard/top.png') center center / contain no-repeat;
-  height: 79px;
+  height: 120px;
   letter-spacing: 4px;
   position: relative;
-  font-size: 24px;
+  font-size: 22px;
+  font-weight: 500;
   font-family: PangMenZhengDao;
   writing-mode: horizontal-tb;
+  filter: drop-shadow(rgb(27 119 219) 0px 0px 4px);
   color: rgb(255, 255, 255);
   word-spacing: 0px;
   letter-spacing: 2px;
@@ -1234,16 +1237,25 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
 }
 
 .dashboard-div {
-  padding: 15px 0;
-  background: url('../../assets/dashboard/box.png') center center / 100% 100% no-repeat;
+  padding-bottom: 5px;
+  background-color: #032b52ad;
+  // background: url('../../assets/dashboard/box.png') center center / 100% 100% no-repeat;
   min-height: 150px;
-  
+  margin-bottom: 10px;
+}
+
+.dashboard-div-item {
+  padding: 5px 0;
+  background-color: #032b52ad;
+  background: url('../../assets/dashboard/item-b.png') center center / 100% 100% no-repeat;
+  min-height: 150px;
+  margin-bottom: 10px;
 }
 
 .dashboard-div-title {
-  background: url('../../assets/dashboard/title.png') center center / 100% 100% no-repeat;
-  padding: 2px 0 10px 10px;
-  font-size: 14px;
+  background: url('../../assets/dashboard/title.png') left center / auto no-repeat;
+  padding: 9px 0 9px 25px;
+  font-size: 13px;
   font-family: "Source Han Sans-FVS Normal";
   writing-mode: horizontal-tb;
   color: rgb(255, 255, 255);
@@ -1269,19 +1281,20 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
     font-size: 14px;
     font-weight: bold;
     writing-mode: horizontal-tb;
-    filter: drop-shadow(rgb(249, 167, 45) 2px 2px 11px);
-    color: rgb(255, 231, 204);
+    filter: drop-shadow(rgb(27 119 219) 0px 0px 4px);
+    color: #d4e9ff;
     word-spacing: 0px;
     letter-spacing: 4.4px;
     text-orientation: upright;
     user-select: text;
   }
   .line-2 {
-    margin-top: 18px;
+    margin-top: 13px;
     font-size: 24px;
+    font-weight: 500;;
     writing-mode: horizontal-tb;
-    filter: drop-shadow(rgb(255, 237, 144) 0px 0px 4px);
-    color: rgb(255, 255, 255);
+    filter: drop-shadow(rgb(27 119 219) 0px 0px 4px);
+    color: #d4e9ff;
     word-spacing: 0px;
     letter-spacing: 5.2px;
     text-orientation: upright;
@@ -1289,17 +1302,40 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   }
 }
 .quan {
-  background: url('../../assets/dashboard/quan.png') center center / 100% 100% no-repeat;
-  width: 100px;
-  height: 100px;
+  background: url('../../assets/dashboard/quan2.png') center center / 100% 100% no-repeat;
+  width: 99px;
+  height: 77px;
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  justify-content: center;
+}
+.kuang {
+  background: url('../../assets/dashboard/kuang.png') center center / 100% 100% no-repeat;
+  width: 90px;
+  height: 90px;
   display: flex;
   flex-direction: column;
   margin: 0 auto;
   justify-content: center;
 
 }
+.d-card {
+  background: url('../../assets/dashboard/card.png') center center / 100% 100% no-repeat;
+  width: 97.5px;
+  height: 72px;
+  margin: 0 auto;
+  .dc-title {
+    font-size: 14px;
+  }
+  .dc-number {
+    font-size: 22px;
+    font-weight: bold;
+  }
+}
 .button1 {
-  background: url('../../assets/dashboard/button1.png') center center / 100% 100% no-repeat;
+  // background: url('../../assets/dashboard/button1.png') center center / 100% 100% no-repeat;
+  background-color: #6c9ed3c4;
   display: flex;
   padding: 5px 10px;
   flex-direction: column;
@@ -1308,16 +1344,17 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
 
 }
 .button2 {
-  background: url('../../assets/dashboard/button2.png') center center / 100% 100% no-repeat;
+  // background: url('../../assets/dashboard/button2.png') center center / 100% 100% no-repeat;
+  background-color: #194879a8;
   display: flex;
-  padding: 5px 10px;
+  padding: 10px;
   flex-direction: column;
   margin: 0 auto;
   justify-content: center;
 
 }
 .item {
-  background: #48382778;
+  background: #003872;
   margin-right: 10px;
   overflow: hidden;
 }

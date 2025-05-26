@@ -24,9 +24,67 @@ export const energyCostTrend = () => {
   })
 }
 
+// 获取首页能源表格数据
 export const energyCostTbale = () => {
   return request({
     url: '/index/energy/cost/table',
     method: 'get'
   })
 }
+
+// 获取设备状态统计
+export const deviceStatus = () => {
+  return request({
+    url: '/index/device/status',
+    method: 'get'
+  })
+}
+
+// 空气质量统计
+export const airQuality = () => {
+  return request({
+    url: '/index/air/quality',
+    method: 'get'
+  })
+}
+
+// 设备分布情况
+export const deviceDistributed = () => {
+  return request({
+    url: '/index/device/distributed',
+    method: 'get'
+  })
+}
+
+// 获取各省的用能数据
+export const areaEnergyCost = () => {
+  return request({
+    url: '/index/area/energy/cost',
+    method: 'get'
+  })
+}
+
+// 获取行业能源质量数据
+export const industryEnergyUse = () => {
+  return request({
+    url: '/index/industry/energy/use',
+    method: 'get'
+  })
+}
+
+// 获取售后数据
+export const billStatus = () => {
+  return request({
+    url: '/index/bill/status',
+    method: 'get'
+  })
+}
+
+// 获取地图数据
+export const mapStatistic = () => {
+  return request({
+    url: '/index/map/statistic',
+    method: 'get'
+  })
+}
+

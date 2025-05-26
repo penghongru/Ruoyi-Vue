@@ -1,70 +1,70 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="报警名称" prop="name">
-                    <el-input
-                        v-model="queryParams.name"
-                        placeholder="请输入报警名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="设备编号" prop="deviceId">
-                    <el-input
-                        v-model="queryParams.deviceId"
-                        placeholder="请输入设备编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="设备名称" prop="deviceName">
-                    <el-input
-                        v-model="queryParams.deviceName"
-                        placeholder="请输入设备名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="报警编号" prop="alertNo">
-                    <el-input
-                        v-model="queryParams.alertNo"
-                        placeholder="请输入报警编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="报警类型" prop="alertType">
-                    <el-input
-                        v-model="queryParams.alertType"
-                        placeholder="请输入报警类型"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="报警描述" prop="alertDesc">
-                    <el-input
-                        v-model="queryParams.alertDesc"
-                        placeholder="请输入报警描述"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="报警等级" prop="alertLevel">
-                    <el-input
-                        v-model="queryParams.alertLevel"
-                        placeholder="请输入报警等级"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="报警时间" prop="alertTime">
-                    <el-date-picker clearable
-                                    v-model="queryParams.alertTime"
-                                    type="date"
-                                    value-format="yyyy-MM-dd"
-                                    placeholder="请选择报警时间">
-                    </el-date-picker>
-                  </el-form-item>
+      <el-form-item label="报警名称" prop="name">
+        <el-input
+            v-model="queryParams.name"
+            placeholder="请输入报警名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="设备编号" prop="deviceId">
+        <el-input
+            v-model="queryParams.deviceId"
+            placeholder="请输入设备编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="设备名称" prop="deviceName">
+        <el-input
+            v-model="queryParams.deviceName"
+            placeholder="请输入设备名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="报警编号" prop="alertNo">
+        <el-input
+            v-model="queryParams.alertNo"
+            placeholder="请输入报警编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="报警类型" prop="alertType">
+        <el-input
+            v-model="queryParams.alertType"
+            placeholder="请输入报警类型"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="报警描述" prop="alertDesc">
+        <el-input
+            v-model="queryParams.alertDesc"
+            placeholder="请输入报警描述"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="报警等级" prop="alertLevel">
+        <el-input
+            v-model="queryParams.alertLevel"
+            placeholder="请输入报警等级"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="报警时间" prop="alertTime">
+        <el-date-picker clearable
+                        v-model="queryParams.alertTime"
+                        type="date"
+                        value-format="yyyy-MM-dd"
+                        placeholder="请选择报警时间">
+        </el-date-picker>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>

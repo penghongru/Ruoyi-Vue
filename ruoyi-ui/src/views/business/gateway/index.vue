@@ -17,19 +17,11 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <!-- <el-form-item label="客户编号" prop="customerId">
+      <el-form-item label="客户编号" prop="customerId">
         <el-input
           v-model="queryParams.customerId"
           clearable
           placeholder="请输入客户编号"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="客户名称" prop="customerName">
-        <el-input
-          v-model="queryParams.customerName"
-          clearable
-          placeholder="请输入客户名称"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
@@ -38,6 +30,14 @@
           v-model="queryParams.agentId"
           clearable
           placeholder="请输入代理商编号"
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="客户名称" prop="customerName">
+        <el-input
+          v-model="queryParams.customerName"
+          clearable
+          placeholder="请输入客户名称"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>

@@ -135,7 +135,7 @@ export default {
       },
       queryParams: {
         flag: "传感器",
-        gatewayStatus: [],
+        gatewayStatus: ['离线', '运行', '空闲', '故障'],
         pageSize: 5000,
         pageNum: 1,
         productlds: ""

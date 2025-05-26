@@ -133,6 +133,16 @@
           </div>
           <div>
             <el-button
+              v-hasPermi="['business:product:add']"
+              icon="el-icon-copy-document"
+              size="mini"
+              type="text"
+              @click="handleCopy(scope.row)"
+            >复制产品
+            </el-button>
+          </div>
+          <div>
+            <el-button
               v-hasPermi="['business:product:remove']"
               icon="el-icon-delete"
               size="mini"
@@ -696,6 +706,16 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加产品";
+    },
+    handleCopy (row) {
+      this.reset();
+      const id = row.id || this.ids
+      getProduct(id).then(response => {
+        response.data.id = null
+        this.form = response.data;
+        this.open = true;
+        this.title = "复制产品";
+      });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
