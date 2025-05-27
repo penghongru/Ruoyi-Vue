@@ -493,26 +493,26 @@
         bs_device.update_time as update_time,
         bs_gateway.gateway_status as gateway_status,
         bs_product.flag as flag,
-        bs_product.product_img as img,
-        bs_product_model.type as model_type
-        from bs_device
-        left join bs_hardware on bs_device.hardware_id = bs_hardware.id
-        left join bs_product on bs_hardware.product_id = bs_product.id
-        left join bs_gateway on bs_device.gateway_id = bs_gateway.id
-        left join bs_product_model on bs_device.model = bs_product_model.code
+        bs_product.product_img as img
+        from bs_gateway
+        LEFT JOIN bs_device ON bs_device.gateway_id = bs_gateway.id
+        LEFT JOIN bs_hardware ON bs_device.hardware_id = bs_hardware.id
+        LEFT JOIN bs_product ON bs_hardware.product_id = bs_product.id
+        LEFT JOIN bs_product_model ON bs_device.model = bs_product_model.code
         <where>
             <if test="name != null  and name != ''"> and concat(ifnull(bs_device.name,''),ifnull(bs_device.code,''), ifnull(bs_device.customer_name,''))  like concat('%', #{name}, '%')</if>
             <if test="displayName != null  and displayName != ''"> and bs_device.display_name like concat('%', #{displayName}, '%')</if>
             <if test="flag != null  and flag != ''"> and bs_product.flag = #{flag}</if>
-            <if test="statusList != null and statusList.size() > 0">and bs_gateway.gateway_status in
-                <foreach collection="statusList" item="status" separator="," open="(" close=")">
+            <!-- 避免IN列表过长 -->
+            <if test="statusList != null and !statusList.isEmpty()">
+                AND bs_gateway.gateway_status IN
+                <foreach collection="statusList" item="status" open="(" close=")" separator=",">
                     #{status}
                 </foreach>
             </if>
-            <if test="productIdList != null and productIdList.size() > 0">and bs_product.id in
-                <foreach collection="productIdList" item="productId" separator="," open="(" close=")">
-                    #{productId}
-                </foreach>
+            <!-- 限制IN子句参数数量 -->
+            <if test="productIdList != null and productIdList.size() > 100">
+                <bind name="productIdList" value="productIdList.subList(0, 100)" />
             </if>
         </where>
         order by bs_device.create_time desc

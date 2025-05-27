@@ -105,7 +105,7 @@ public class RegisterHandler extends BaseHandler<Object> {
         }
         Optional.ofNullable(gateway).ifPresent( data -> {
             gatewayCacheManager.gatewaySignCache.put(data.getId(), new Date());
-            gatewayService.updateBsGateway(data);
+            gatewayService.updateBsGatewayOrigin(data);
         });
         LOGGER.info("网关: {} 注册包数据：{}", getGatewayCode(channel), JSONObject.toJSONString(registerMap));
     }
