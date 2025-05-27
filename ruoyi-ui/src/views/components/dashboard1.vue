@@ -1,5 +1,7 @@
 <template>
   <div class="dashboard-box-info">
+    <data-drilling></data-drilling>
+
     <div class="dashboard-header">
         XXX综合能耗及质量管控驾驶舱
         <!-- <button class="alert-btn">报警提醒</button> -->
@@ -22,7 +24,7 @@
                   当日总能耗
                 </div>
                 <div class="line-2">
-                  {{ energyConsumptionData.today.energyCost }}万元
+                  {{ toFixed(energyConsumptionData.today.energyCost, 3) }}万元
                 </div>
               </div>
             
@@ -33,7 +35,7 @@
                       实时用水
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ energyConsumptionData.today.waterUse }} m³
+                      {{ toFixed(energyConsumptionData.today.waterUse, 3) }} m³
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
@@ -49,7 +51,7 @@
                       实时用电
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ energyConsumptionData.today.electricityUse }} m³
+                      {{ toFixed(energyConsumptionData.today.electricityUse, 3) }} m³
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
@@ -67,7 +69,7 @@
                       实时用气
                     </div>
                     <div class="f14 m-t-xs">
-                      {{ energyConsumptionData.today.gasUse }} m³
+                      {{ toFixed(energyConsumptionData.today.gasUse, 3) }} m³
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
@@ -98,16 +100,56 @@
           </div>
         </el-col>
         <el-col :span="12">
-          <div class="dashboard-div df-c" style="height: 225px;">
-            <div class="item p-10" v-for="(device, idx) in deviceList" :key="'device-' + idx" style="width: 210px; height: 200px;">
+          <div class="dashboard-div df-c" style="height: 200px;">
+            
+            <el-row class="t-c m-t-lg" :gutter="5">
+              <el-col :span="6">
+                <div class="d-card" style="width: 195px; height: 144.34px;">
+                  <div class="dc-title" style="padding-top: 6.5px;">
+                    实时水量
+                  </div>
+                  <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">
+                  </div>
+                </div>
+              </el-col>
+              <el-col :span="6">
+                <div class="d-card" style="width: 195px; height: 144.34px;">
+                  <div class="dc-title" style="padding-top: 6.5px;">
+                    实时电量
+                  </div>
+                  <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">
+                  </div>
+                </div>
+              </el-col>
+              <el-col :span="6">
+                <div class="d-card" style="width: 195px; height: 144.34px;">
+                  <div class="dc-title" style="padding-top: 6.5px;">
+                    实时气量
+                  </div>
+                  <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">
+                  </div>
+                </div>
+              </el-col>
+              <el-col :span="6">
+                <div class="d-card" style="width: 195px; height: 144.34px;">
+                  <div class="dc-title" style="padding-top: 6.5px;">
+                    实时露点
+                  </div>
+                  <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">
+                  </div>
+                </div>
+              </el-col>
+            </el-row>
+
+            <!-- <div class="item p-10" v-for="(device, idx) in deviceList" :key="'device-' + idx" style="width: 210px; height: 200px;">
               <div class="button1 f14">
                 {{ device.name }}
               </div>
 
               <DeviceItem :device="device" />
-            </div>
+            </div> -->
           </div>
-          <div class="dashboard-div" style="height: 225px;">
+          <div class="dashboard-div" style="height: 250px;">
             <div class="dashboard-div-title">
               系统流程图
             </div>
@@ -278,6 +320,7 @@
 <script>
 import { energyConsumption, energyAnalysisSeason, energyCostTrend } from '@/api/dashboard'
 import { listMonitorDevice } from '@/api/business/device'
+import DataDrilling from './dataDrilling.vue'
 import DeviceItem from './deviceItem.vue'
 import Monitor from './monitor.vue'
 import LineChart from '../dashboard/LineChart.vue'
@@ -285,6 +328,7 @@ import LineChart from '../dashboard/LineChart.vue'
 export default {
   name: "Index",
   components: {
+    DataDrilling,
     DeviceItem,
     Monitor,
     LineChart
@@ -308,6 +352,7 @@ export default {
         line2: {},
         line3: {},
       },
+      deviceObj: {},
       deviceList: []
     };
   },
@@ -517,6 +562,12 @@ export default {
       }
       listMonitorDevice(queryParams).then(response => {
         this.deviceList = response.rows;
+        for (var idx in this.deviceList) {
+          for (var key in this.deviceList[idx]) {
+            // console.log(key, this.deviceList[idx][key])
+          }
+        }
+
       })
     },
   },

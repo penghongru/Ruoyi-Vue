@@ -26,9 +26,9 @@
         </div>
       </div>
     </div>
-    <div v-else style="position: fixed; width: 100vw; height: 100vh; left: 0; top: 0; z-index: 9999; background-color: #fff;">
+    <div v-else style="position: fixed; width: 100vw; height: 100vh; left: 0; top: 0; z-index: 9999;">
       <div :style="'position: relative; width: 100%; height: 100%; background-image: url(\'' + backgroundImg + '\'); background-repeat: no-repeat; background-size: 100%;'">
-        <Material :obj="item" :idx="idx" v-for="(item, idx) in metadata.list" :key="idx" class="material-item" :is-show="isShow" />
+        <Material :obj="item" :idx="idx" v-for="(item, idx) in metadata.list" :key="idx" class="material-item" :is-show="isShow" :hide-box="hideBox" />
       </div>
     </div>
   </div>
@@ -44,11 +44,9 @@ export default {
   props: {
     title: {
       type: String,
-      required: true,
     },
     backgroundImg: {
       type: String,
-      required: true,
     },
     metadata: {
       type: Object,
@@ -58,6 +56,14 @@ export default {
       type: Number
     },
     isShow: {
+      type: Boolean,
+      default: false
+    },
+    isShow: {
+      type: Boolean,
+      default: false
+    },
+    hideBox: {
       type: Boolean,
       default: false
     }

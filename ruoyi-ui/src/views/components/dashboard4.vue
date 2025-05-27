@@ -8,17 +8,17 @@
       </div>
     </div>
     <div class="dashboard-main p-l-lg p-r-lg">
-      <el-row :gutter="20">
+      <el-row :gutter="10">
         <el-col :span="5">
           <div class="dashboard-div" style="height: 120px;">
             <div class="dashboard-div-title">
               BI能耗监控
             </div>
             <div class="p-10">
-              <el-row class="t-c m-t" :gutter="15">
+              <el-row class="t-c m-t df-c" :gutter="10">
                 <el-col :span="8">
-                  <div class="d-card">
-                    <div class="dc-title p-t">
+                  <div class="d-card button2" style="width: 100%;">
+                    <div class="dc-title p-t-xs"> 
                       运行
                     </div>
                     <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">
@@ -27,8 +27,8 @@
                   </div>
                 </el-col>
                 <el-col :span="8">
-                  <div class="d-card">
-                    <div class="dc-title p-t">
+                  <div class="d-card button2" style="width: 100%;">
+                    <div class="dc-title p-t-xs">
                       停止
                     </div>
                     <div class="dc-number m-t-xs" style="color: rgb(243, 134, 111);">
@@ -37,8 +37,8 @@
                   </div>
                 </el-col>
                 <el-col :span="8">
-                  <div class="d-card">
-                    <div class="dc-title p-t">
+                  <div class="d-card button2" style="width: 100%;">
+                    <div class="dc-title p-t-xs">
                       数据异常
                     </div>
                     <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">

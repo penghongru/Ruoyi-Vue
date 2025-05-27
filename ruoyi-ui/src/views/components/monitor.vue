@@ -2,12 +2,13 @@
   <div class="w100" style="height: 188px; margin-top: -10px;">
     <el-carousel height="205px" :interval="5000" arrow="always">
       <el-carousel-item v-for="item in list" :key="item.id" style="height: 170px;">
-        <div style="height: 188px;" class="df-c t-c">
+        <!-- <div style="height: 188px;" class="df-c t-c">
           <div v-for="(device, idx) in item.metadata.list" v-if="device.type === 'device'" :key="'device-' + idx" class="m-l m-r">
             <img :src="device.img" style="height: 120px;" />
             <div class="f12 b-blue c-white p-5">{{ device.name }}</div>
           </div>
-        </div>
+        </div> -->
+        <Preview :metadata="item.metadata" :background-img="bgNone" :is-show="true" :hide-box="true" style="margin-top: -10%; transform-origin: center left; transform: scale(0.5);" />
       </el-carousel-item>
     </el-carousel>
   </div>
@@ -15,9 +16,14 @@
 
 <script setup>
   import { listCustomer_configuration } from "@/api/project/customer_configuration";
+  import Preview from '../project/customer_configuration/components/preview.vue';
+  import BgNone from '@/assets/images/bg-n.png'
 
   export default {
     name: "Customer_configuration",
+    components: {
+      Preview
+    },
     props: {
       // 数量限制
       singleSelect: {
@@ -31,6 +37,7 @@
     },
     data() {
       return {
+        bgNone: BgNone,
         list: [],
       }
     },
