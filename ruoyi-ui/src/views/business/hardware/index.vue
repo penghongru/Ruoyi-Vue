@@ -181,6 +181,16 @@
           </div>
           <div>
             <el-button
+              v-hasPermi="['business:product:add']"
+              icon="el-icon-copy-document"
+              size="mini"
+              type="text"
+              @click="handleCopy(scope.row)"
+            >复制硬件
+            </el-button>
+          </div>
+          <div>
+            <el-button
               v-hasPermi="['business:hardware:remove']"
               icon="el-icon-delete"
               size="mini"
@@ -313,13 +323,13 @@
                       :row-class-name="rowBsHardwarePropertyIndex" @selection-change="handleBsHardwarePropertySelectionChange">
               <!-- <el-table-column align="center" type="selection" width="50"/> -->
               <el-table-column align="center" label="序号" prop="index" width="50"/>
-              <el-table-column label="属性编号" prop="code" width="150">
+              <el-table-column label="属性编号" prop="code" min-width="150">
                 <template slot-scope="scope">
                   <!-- <el-input v-model="scope.row.code" placeholder="请输入属性编号"/> -->
                   {{ scope.row.code }}
                 </template>
               </el-table-column>
-              <el-table-column label="属性名称" prop="name" width="150">
+              <el-table-column label="属性名称" prop="name" min-width="150">
                 <template slot-scope="scope">
                   <!-- <el-input v-model="scope.row.name" placeholder="请输入属性名称"/> -->
                   {{ scope.row.name }}
@@ -473,6 +483,9 @@ export default {
   },
   methods: {
     refBbsHardwarePropertyList () {
+      if (!this.form.productId) {
+        return 
+      }
       var bsHardwarePropertyObj = {}
       for (var idx in this.bsHardwarePropertyList) {
         bsHardwarePropertyObj[this.bsHardwarePropertyList[idx].code] = this.bsHardwarePropertyList[idx]
@@ -582,6 +595,16 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加硬件管理";
+    },
+    handleCopy (row) {
+      this.reset();
+      const id = row.id || this.ids
+      getHardware(id).then(response => {
+        response.data.id = null
+        this.form = response.data;
+        this.open = true;
+        this.title = "复制硬件管理";
+      });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {

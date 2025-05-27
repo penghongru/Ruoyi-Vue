@@ -133,7 +133,7 @@ export default {
       },
       queryParams: {
         flag: "空压机",
-        gatewayStatus: [],
+        gatewayStatus: ['离线', '运行', '空闲', '故障'],
         pageSize: 5000,
         pageNum: 1,
         productlds: ""

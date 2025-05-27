@@ -20,7 +20,7 @@
 
         <el-row :gutter="10" class="device-monitor-list">
           <el-col :span="12" v-for="(device, idx) in deviceList" :key="'device-' + idx">
-            <div @click="active = idx" class="box-card-xs m-t f12 pointer" :style="active === idx ? 'border: 2px solid #0086e1;' : 'border: 2px solid #0086e100;'">
+            <div @click="active = idx" class="box-card-xs m-t f12 pointer" :style="active === idx ? 'border: 2px solid #0086e1; height: 95px;' : 'border: 2px solid #0086e100; height: 95px;'">
               <el-row :gutter="5">
                 <el-col :span="8">
                   <img v-if="device.name.indexOf('干燥机') < 0 && device.name.indexOf('过滤机') < 0" src="@/assets/images/drying-1.png" class="w100" />
@@ -32,10 +32,13 @@
                 </el-col>
                 <el-col :span="16">
                   <div class="f10">
-                    {{ device.code}}
+                    {{ device.code }}
                   </div>
                   <div class="m-t-xxs ws-n">
-                    {{ device.name}}
+                    {{ device.hardwareName }}
+                  </div>
+                  <div class="f11 m-t-xxs">
+                    {{ device.customerName }}
                   </div>
                 </el-col>
               </el-row>
@@ -75,7 +78,7 @@
                 设备编号：{{ deviceList[active].code }}
               </div>
               <div>
-                设备型号：{{ deviceList[active].model }}
+                铭牌型号：{{ deviceList[active].nameplate }}
               </div>
               <div>
                 项目负责人：{{ deviceList[active].chargerName }}
@@ -137,7 +140,7 @@ export default {
       },
       queryParams: {
         flag: "干燥机",
-        gatewayStatus: [],
+        gatewayStatus: ['离线', '运行', '空闲', '故障'],
         pageSize: 5000,
         pageNum: 1,
         productlds: ""

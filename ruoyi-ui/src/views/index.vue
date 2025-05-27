@@ -13,6 +13,9 @@
       <el-tab-pane label="图表4">
         <Dashboard4 v-if="activeName === '3'" />
       </el-tab-pane>
+      <el-tab-pane label="图表5">
+        <img src="@/assets/dashboard/mf.jpg" class="w100" style="" />
+      </el-tab-pane>
     </el-tabs>
   </div>
 </template>

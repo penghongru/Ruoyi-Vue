@@ -60,3 +60,11 @@ export function delAlert(id) {
     method: 'delete'
   })
 }
+
+// 删除设备报警记录
+export function sendCommand(id, command) {
+  return request({
+    url: '/test/user/sendCommand/' + id + '/' + command,
+    method: 'GET'
+  })
+}

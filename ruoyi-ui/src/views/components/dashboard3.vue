@@ -8,45 +8,46 @@
       </div>
     </div>
     <div class="dashboard-main p-l-lg p-r-lg">
-      <el-row :gutter="20">
+      <el-row :gutter="10">
         <el-col :span="5">
-          <div class="dashboard-div" style="height: 530px;">
+          <div class="dashboard-div" style="height: 450px;">
             <div class="dashboard-div-title">
               BI能耗监控
             </div>
-            <el-row class="t-c m-t-lg" :gutter="20">
-              <el-col :span="8">
-                <div class="button1">
-                  <div class="f12">
-                    运行
-                  </div>
-                  <div class="f16 m-t-xs label">
-                    100
-                  </div>
-                </div>
-              </el-col>
-              <el-col :span="8">
-                <div class="button2">
-                  <div class="f12">
-                    停止
-                  </div>
-                  <div class="f16 m-t-xs label" style="color: rgb(243, 134, 111);">
-                    50
-                  </div>
-                </div>
-              </el-col>
-              <el-col :span="8">
-                <div class="button1">
-                  <div class="f12">
-                    数据异常
-                  </div>
-                  <div class="f16 m-t-xs label" style="color: rgb(194 194 194);">
-                    50
-                  </div>
-                </div>
-              </el-col>
-            </el-row>
             <div class="p-l-lg p-r-lg">
+              <el-row class="t-c m-t-lg" :gutter="15">
+                <el-col :span="8">
+                  <div class="d-card">
+                    <div class="dc-title p-t">
+                      运行
+                    </div>
+                    <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">
+                      {{ deviceStatusObj.online_count }}
+                    </div>
+                  </div>
+                </el-col>
+                <el-col :span="8">
+                  <div class="d-card">
+                    <div class="dc-title p-t">
+                      停止
+                    </div>
+                    <div class="dc-number m-t-xs" style="color: rgb(243, 134, 111);">
+                      {{ deviceStatusObj.offline_count }}
+                    </div>
+                  </div>
+                </el-col>
+                <el-col :span="8">
+                  <div class="d-card">
+                    <div class="dc-title p-t">
+                      数据异常
+                    </div>
+                    <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">
+                      {{ deviceStatusObj.error_count }}
+                    </div>
+                  </div>
+                </el-col>
+              </el-row>
+              
               <el-row class="t-c m-t-lg">
                 <el-col :span="12">
                   <div class="quan">
@@ -118,7 +119,7 @@
             </div>
           </div>
 
-          <div class="dashboard-div" style="height: 460px;">
+          <div class="dashboard-div" style="height: 540px;">
             <div class="dashboard-div-title">
               用能数据
             </div>
@@ -131,106 +132,21 @@
                   <th>总用气</th>
                   <th>碳排放</th>
                 </tr>
-                <tr style="border-bottom: 1px solid #48382778;">
+                <tr style="border-bottom: 1px solid #48382778;" v-for="(item, city) in areaEnergyCostList" :key="'aec-' + city">
                   <td style="height: 42px;">
-                    上海市
+                    {{ city }}
                   </td>
                   <td>
-                    -
+                    {{ item.waterUse  }}
                   </td>
                   <td>
-                    -
+                    {{ item.electricityUse }}
                   </td>
                   <td>
-                    -
+                    {{ item.gasUse  }}
                   </td>
                   <td>
-                    -
-                  </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #48382778;">
-                  <td style="height: 42px;">
-                    深圳市
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #48382778;">
-                  <td style="height: 42px;">
-                    云南省
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #48382778;">
-                  <td style="height: 42px;">
-                    内蒙古自治区
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #48382778;">
-                  <td style="height: 42px;">
-                    北京市
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #48382778;">
-                  <td style="height: 42px;">
-                    上海市
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
+                    {{ item.carbonEmission }}
                   </td>
                 </tr>
               </table>
@@ -242,8 +158,10 @@
             <div class="dashboard-div-title">
               动力系统监控
             </div>
+
+            <MapMonitor></MapMonitor>
           </div>
-          <el-row :gutter="20">
+          <el-row :gutter="10">
             <el-col :span="8">
               <div class="dashboard-div" style="height: 340px;">
                 <div class="dashboard-div-title">
@@ -274,97 +192,45 @@
           </el-row>
         </el-col>
         <el-col :span="5">
-          <div class="dashboard-div" style="height: 200px;">
+          <div class="dashboard-div" style="height: 240px;">
             <div class="dashboard-div-title">
               最新消息
             </div>
             <div class="p-l-lg p-r-lg">
               <el-row class="t-c m-t-lg" :gutter="20">
-                <el-col :span="8">
+                <el-col :span="12" v-for="(number, name) in billStatusObj.partApprovalStatusStatistic" :key="'pass-' + name" class="m-b-lg">
                   <div class="quan">
                     <div class="f12">
-                      耗材更换
+                      {{ name }}
                     </div>
                     <div class="f16 m-t-xs label">
-                      100
-                    </div>
-                  </div>
-                </el-col>
-                <el-col :span="8">
-                  <div class="quan">
-                    <div class="f12">
-                      报警提醒
-                    </div>
-                    <div class="f16 m-t-xs label" style="color: rgb(243, 134, 111);">
-                      50
-                    </div>
-                  </div>
-                </el-col>
-                <el-col :span="8">
-                  <div class="quan">
-                    <div class="f12">
-                      客户反馈
-                    </div>
-                    <div class="f16 m-t-xs label" style="color: rgb(194 194 194);">
-                      50
+                      {{ number }}
                     </div>
                   </div>
                 </el-col>
               </el-row>
             </div>
           </div>
-          <div class="dashboard-div" style="height: 210px;">
+          <div class="dashboard-div" style="height: 300px;">
             <div class="dashboard-div-title">
               售后数据
             </div>
             <div class="p-l-lg p-r-lg">
-              <el-row class="t-c m-t-lg" :gutter="20">
-                <el-col :span="12">
-                  <div class="button1">
-                    <div class="f18">
-                      0
-                    </div>
-                    <div class="f12 m-t-xs label">
-                      待处理工单
-                    </div>
-                  </div>
-                </el-col>
-                <el-col :span="12">
-                  <div class="button2">
-                    <div class="f18" style="color: rgb(194 194 194);">
-                      0
-                    </div>
-                    <div class="f12 m-t-xs label">
-                      已处理工单
-                    </div>
-                  </div>
-                </el-col>
-              </el-row>
-              <el-row class="t-c m-t-lg" :gutter="20">
-                <el-col :span="12">
+              <el-row class="t-c m-t-lg" :gutter="20" v-if="billStatusObj.repairStatusStatistic">
+                <el-col :span="12" v-for="(number, name) in billStatusObj.repairStatusStatistic" :key="'rss-' + name" class="m-b-lg">
                   <div class="button2">
                     <div class="f18">
-                      0
+                      {{ number }}
                     </div>
                     <div class="f12 m-t-xs label">
-                      配件工单
-                    </div>
-                  </div>
-                </el-col>
-                <el-col :span="12">
-                  <div class="button1">
-                    <div class="f18" style="color: rgb(243, 134, 111);">
-                      0
-                    </div>
-                    <div class="f12 m-t-xs label">
-                      未及时响应
+                      {{ name }}
                     </div>
                   </div>
                 </el-col>
               </el-row>
             </div>
           </div>
-          <div class="dashboard-div" style="height: 580px;">
+          <div class="dashboard-div" style="height: 440px;">
             <div class="dashboard-div-title">
               质量数据
             </div>
@@ -377,106 +243,21 @@
                   <th>材料损耗率</th>
                   <th>非停时间</th>
                 </tr>
-                <tr style="border-bottom: 1px solid #48382778;">
+                <tr style="border-bottom: 1px solid #48382778;" v-for="(item, type) in industryEnergyUseList" :key="'ie-' + type">
                   <td style="height: 42px;">
-                    机械
+                    {{ type }}
                   </td>
                   <td>
-                    -
+                    {{ item.dewPoint }}
                   </td>
                   <td>
-                    -
+                    {{ item.energyEfficiency   }}
                   </td>
                   <td>
-                    -
+                    {{ item.materialLossRate }}
                   </td>
                   <td>
-                    -
-                  </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #48382778;">
-                  <td style="height: 42px;">
-                    电子
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #48382778;">
-                  <td style="height: 42px;">
-                    食品
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #48382778;">
-                  <td style="height: 42px;">
-                    汽车制造
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #48382778;">
-                  <td style="height: 42px;">
-                    其他
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                </tr>
-                <tr style="border-bottom: 1px solid #48382778;">
-                  <td style="height: 42px;">
-                    化工
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
-                  </td>
-                  <td>
-                    -
+                    {{ item.deviceStopTime }}
                   </td>
                 </tr>
               </table>
@@ -489,19 +270,30 @@
 </template>
 
 <script>
-import { energyConsumption, energyAnalysisSeason, energyCostTrend } from '@/api/dashboard'
+import { energyConsumption, energyAnalysisSeason, energyCostTrend, areaEnergyCost, deviceStatus, deviceDistributed, industryEnergyUse, airQuality, billStatus } from '@/api/dashboard'
 import { listMonitorDevice } from '@/api/business/device'
 import PieChart from '../dashboard/PieChart.vue'
+import MapMonitor from './map.vue'
 
 export default {
   name: "Index",
   components: {
-    PieChart
+    PieChart,
+    MapMonitor
   },
   data() {
     return {
       nowData: null,
       nowTime: null,
+      colorList: [
+        "#F0F8FF", "#E8F5FF", "#D0E8FF", "#AEC6FF", "#87CEFF", "#64B0FF", "#4096FF",
+        "#C0D6FF", "#99B6FF", "#6699FF", "#337AB7", "#1A5C99", "#003F72",
+        "#B3D1FF", "#7FA7FF", "#4C7FFF", "#1A52CC", "#003399", "#001A4D",
+        "#E6F0FF", "#B3D1FF", "#66A3FF", "#3366CC", "#FF9966", "#FFCC66",
+        "#E0F5FF", "#A8E0FF", "#66CCFF", "#33B5E5", "#00A080", "#007F6F",
+        "#D0E5FF", "#99CCFF", "#3399FF", "#FF6666", "#FF3333", "#CC0000",
+        "#D8E4F3", "#B5C8E0", "#8FAAB8", "#698AA3", "#436680", "#21405C"
+      ],
       energyConsumptionData: {
         today: {},
         yesterday: {},
@@ -519,116 +311,173 @@ export default {
         line4: {},
       },
       pieChart: {
-        pie1: {
-            tooltip: { trigger: 'item' },
-            legend: { show: false },
-            series: [{
-                type: 'pie',
-                radius: ['30%', '50%'],
-                avoidLabelOverlap: false,
-                label: {
-                    show: true,
-                    position: 'outside',
-                    color: function (params) {
-                        // 标签颜色与扇区颜色一致
-                        return params.color;
-                    },
-                    fontSize: 12,
-                    fontWeight: 'bold',
-                    formatter: '{b}'
-                },
-                labelLine: {
-                    show: true,
-                    length: 12,
-                    length2: 8,
-                    lineStyle: {
-                      width: 2,
-                    }
-                },
-                data: [
-                    { value: 10, name: '>10℃', itemStyle: { color: '#6be445' } },
-                    { value: 8, name: '0-10℃', itemStyle: { color: '#1bbf3b' } },
-                    { value: 12, name: '-20-0℃', itemStyle: { color: '#b32a1c' } },
-                    { value: 35, name: '-40-20℃', itemStyle: { color: '#ff5e2e' } },
-                    { value: 35, name: '-70--40℃', itemStyle: { color: '#ff8c3c' } },
-                ]
-            }]
-        },
-        pie2: {
-            tooltip: { trigger: 'item' },
-            legend: { show: false },
-            series: [{
-                type: 'pie',
-                radius: ['30%', '50%'],
-                avoidLabelOverlap: false,
-                label: {
-                    show: true,
-                    position: 'outside',
-                    color: function (params) {
-                        // 标签颜色与扇区颜色一致
-                        return params.color;
-                    },
-                    fontSize: 12,
-                    fontWeight: 'bold',
-                    formatter: '{b}'
-                },
-                labelLine: {
-                    show: true,
-                    length: 12,
-                    length2: 8,
-                    lineStyle: {
-                      width: 2,
-                    }
-                },
-                data: [
-                    { value: 30, name: '模芯干燥机', itemStyle: { color: '#4ecbff' } },
-                    { value: 25, name: '干过滤机', itemStyle: { color: '#00e396' } },
-                    { value: 20, name: '干燥净化一体', itemStyle: { color: '#ffb84e' } },
-                    { value: 15, name: '其他', itemStyle: { color: '#ff3c3c' } },
-                ]
-            }]
-        },
-        pie3: {
-            tooltip: { trigger: 'item' },
-            legend: { show: false },
-            series: [{
-                type: 'pie',
-                radius: ['30%', '50%'],
-                avoidLabelOverlap: false,
-                label: {
-                    show: true,
-                    position: 'outside',
-                    color: function (params) {
-                        // 标签颜色与扇区颜色一致
-                        return params.color;
-                    },
-                    fontSize: 12,
-                    fontWeight: 'bold',
-                    formatter: '{b}'
-                },
-                labelLine: {
-                    show: true,
-                    length: 12,
-                    length2: 8,
-                    lineStyle: {
-                      width: 2,
-                    }
-                },
-                data: [
-                    { value: 20, name: '电厂', itemStyle: { color: '#4ecbff' } },
-                    { value: 18, name: '食品', itemStyle: { color: '#00e396' } },
-                    { value: 16, name: '汽车制造', itemStyle: { color: '#ffb84e' } },
-                    { value: 14, name: '电子', itemStyle: { color: '#ff6e4e' } },
-                    { value: 12, name: '机械', itemStyle: { color: '#ff3c3c' } },
-                    { value: 20, name: '其他', itemStyle: { color: '#4ecbff55' } },
-                ]
-            }]
-        }
+        pie1: {},
+        pie2: {},
+        pie3: {}
       },
-      deviceList: []
+      deviceList: [],
+      areaEnergyCostList: [],
+      industryEnergyUseList: [],
+      deviceStatusObj: {},
+      billStatusObj: {},
     };
   },
   methods: {
+    areaEnergyCost () {
+      areaEnergyCost().then(res => {
+        this.areaEnergyCostList = res.data;
+      })
+    },
+    industryEnergyUse () {
+      industryEnergyUse().then(res => {
+        this.industryEnergyUseList = res.data;
+      })
+    },
+    deviceStatus () {
+      deviceStatus().then(res => {
+        this.deviceStatusObj = res.data;
+      })
+    },
+    billStatus () {
+      billStatus().then(res => {
+        this.billStatusObj = res.data;
+      })
+    },
+    airQuality () {
+      airQuality().then(res => {
+        var data = []
+        var i = 0
+        for (var key in res.data) {
+          data.push({
+            value: res.data[key],
+            name: key,
+            itemStyle: {
+              color: this.colorList[i],
+            }
+          })
+          i++;
+        }
+        this.pieChart.pie1 = {
+          tooltip: { trigger: 'item' },
+          legend: { show: false },
+          series: [{
+              type: 'pie',
+              radius: ['30%', '50%'],
+              avoidLabelOverlap: false,
+              label: {
+                  show: true,
+                  position: 'outside',
+                  color: function (params) {
+                      // 标签颜色与扇区颜色一致
+                      return params.color;
+                  },
+                  fontSize: 12,
+                  fontWeight: 'bold',
+                  formatter: '{b}'
+              },
+              labelLine: {
+                  show: true,
+                  length: 12,
+                  length2: 8,
+                  lineStyle: {
+                    width: 2,
+                  }
+              },
+              data: data
+          }]
+        }
+      })
+    },
+    deviceDistributed () {
+      deviceDistributed().then(res => {
+        var idData = []
+        var i = 0
+        for (var key in res.data.industryDistribute) {
+          idData.push({
+            value: res.data.industryDistribute[key],
+            name: key,
+            itemStyle: {
+              color: this.colorList[i],
+            }
+          })
+          i++;
+        }
+        
+        var tdData = []
+        var i = 0
+        for (var key in res.data.typeDistribute) {
+          tdData.push({
+            value: res.data.typeDistribute[key],
+            name: key,
+            itemStyle: {
+              color: this.colorList[i],
+            }
+          })
+          i++;
+        }
+        
+        this.pieChart.pie2 = {
+          tooltip: { trigger: 'item' },
+          legend: { show: false },
+          series: [{
+              type: 'pie',
+              radius: ['30%', '50%'],
+              avoidLabelOverlap: false,
+              label: {
+                  show: true,
+                  position: 'outside',
+                  color: function (params) {
+                      // 标签颜色与扇区颜色一致
+                      return params.color;
+                  },
+                  fontSize: 12,
+                  fontWeight: 'bold',
+                  formatter: '{b}'
+              },
+              labelLine: {
+                  show: true,
+                  length: 12,
+                  length2: 8,
+                  lineStyle: {
+                    width: 2,
+                  }
+              },
+              data: idData
+          }]
+        }
+        
+        this.pieChart.pie3 = {
+          tooltip: { trigger: 'item' },
+          legend: { show: false },
+          series: [{
+              type: 'pie',
+              radius: ['30%', '50%'],
+              avoidLabelOverlap: false,
+              label: {
+                  show: true,
+                  position: 'outside',
+                  color: function (params) {
+                      // 标签颜色与扇区颜色一致
+                      return params.color;
+                  },
+                  fontSize: 12,
+                  fontWeight: 'bold',
+                  formatter: '{b}'
+              },
+              labelLine: {
+                  show: true,
+                  length: 12,
+                  length2: 8,
+                  lineStyle: {
+                    width: 2,
+                  }
+              },
+              data: tdData
+          }]
+        }
+
+      })
+    },
     toFixed(value, number) {
       if (!value) {
         return value;
@@ -876,6 +725,12 @@ export default {
     this.energyConsumption();
     this.energyAnalysisSeason();
     this.energyCostTrend();
+    this.areaEnergyCost()
+    this.industryEnergyUse()
+    this.deviceStatus()
+    this.billStatus()
+    this.airQuality()
+    this.deviceDistributed()
     // this.getMonitorDeviceList();
   }
 };
