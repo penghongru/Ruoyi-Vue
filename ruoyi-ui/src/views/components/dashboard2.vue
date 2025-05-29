@@ -21,10 +21,10 @@
                   当日总能耗
                 </div>
                 <div class="line-2">
-                  {{ energyConsumptionData.today.energyCost }}万元
+                  {{ toFixed(energyConsumptionData.today.energyCost, 3) }}万元
                 </div>
               </div>
-
+            
               <el-row class="t-c">
                 <el-col :span="12">
                   <div class="kuang">
@@ -32,7 +32,7 @@
                       实时用水
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ energyConsumptionData.today.waterUse }} m³
+                      {{ toFixed(energyConsumptionData.today.waterUse, 3) }} m³
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
@@ -48,7 +48,7 @@
                       实时用电
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ energyConsumptionData.today.electricityUse }} m³
+                      {{ toFixed(energyConsumptionData.today.electricityUse, 3) }} m³
                     </div>
                   </div>
                   <div class="f12 m-t-xs">

@@ -7,7 +7,7 @@
     :style="getItemStyle()"
   >
     <img :src="obj.img" class="w100" draggable="false" />
-    <div class="pos-a box-card-xs m-b p-0" style="width: 180px; left: 100%; top: 0; margin-left: 10px;" v-if="obj.type === 'device'">
+    <div class="pos-a box-card-xs m-b p-0" style="width: 180px; left: 100%; top: 0; margin-left: 10px;" v-if="obj.type === 'device' && !hideBox">
       <div class="f16 b-blue c-white p-l p-t-xs p-b-xs l-h-30">{{ obj.name }}</div>
       <div class="p-10">
         进气温度：{{ obj.temperature }}℃<br />
@@ -32,6 +32,10 @@ export default {
       required: true,
     },
     isShow: {
+      type: Boolean,
+      default: false
+    },
+    hideBox: {
       type: Boolean,
       default: false
     }

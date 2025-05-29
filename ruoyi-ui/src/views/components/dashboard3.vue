@@ -15,10 +15,10 @@
               BI能耗监控
             </div>
             <div class="p-l-lg p-r-lg">
-              <el-row class="t-c m-t-lg" :gutter="15">
+              <el-row class="t-c m-t-lg df-c" :gutter="10">
                 <el-col :span="8">
-                  <div class="d-card">
-                    <div class="dc-title p-t">
+                  <div class="d-card button2" style="width: 100%;">
+                    <div class="dc-title p-t-xs"> 
                       运行
                     </div>
                     <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">
@@ -27,8 +27,8 @@
                   </div>
                 </el-col>
                 <el-col :span="8">
-                  <div class="d-card">
-                    <div class="dc-title p-t">
+                  <div class="d-card button2" style="width: 100%;">
+                    <div class="dc-title p-t-xs">
                       停止
                     </div>
                     <div class="dc-number m-t-xs" style="color: rgb(243, 134, 111);">
@@ -37,8 +37,8 @@
                   </div>
                 </el-col>
                 <el-col :span="8">
-                  <div class="d-card">
-                    <div class="dc-title p-t">
+                  <div class="d-card button2" style="width: 100%;">
+                    <div class="dc-title p-t-xs">
                       数据异常
                     </div>
                     <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">
@@ -55,7 +55,7 @@
                       实时用水
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ energyConsumptionData.today.waterUse }} m³
+                      {{ toFixed(energyConsumptionData.today.waterUse, 3) }} m³
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
@@ -71,7 +71,7 @@
                       实时用电
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ energyConsumptionData.today.electricityUse }} m³
+                      {{ toFixed(energyConsumptionData.today.electricityUse, 3) }} m³
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
@@ -89,11 +89,11 @@
                       实时用气
                     </div>
                     <div class="f14 m-t-xs">
-                      {{ energyConsumptionData.today.gasUse }} m³
+                      {{ toFixed(energyConsumptionData.today.gasUse, 3) }} m³
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
-                    昨日：{{ energyConsumptionData.yesterday.gasUse }} m³
+                    昨日：{{ toFixed(energyConsumptionData.yesterday.gasUse, 3) }} m³
                   </div>
                   <div class="f12">
                     比昨日：{{ contrast('gasUse') }}
@@ -109,7 +109,7 @@
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
-                    昨日：{{ energyConsumptionData.yesterday.carbonEmission }} m³
+                    昨日：{{ toFixed(energyConsumptionData.yesterday.carbonEmission, 3) }} m³
                   </div>
                   <div class="f12">
                     比昨日：{{ contrast('carbonEmission') }}
@@ -137,16 +137,16 @@
                     {{ city }}
                   </td>
                   <td>
-                    {{ item.waterUse  }}
+                    {{ toFixed(item.waterUse, 3) }}
                   </td>
                   <td>
-                    {{ item.electricityUse }}
+                    {{ toFixed(item.electricityUse, 3) }}
                   </td>
                   <td>
-                    {{ item.gasUse  }}
+                    {{ toFixed(item.gasUse, 3) }}
                   </td>
                   <td>
-                    {{ item.carbonEmission }}
+                    {{ toFixed(item.carbonEmission, 3) }}
                   </td>
                 </tr>
               </table>
@@ -248,16 +248,16 @@
                     {{ type }}
                   </td>
                   <td>
-                    {{ item.dewPoint }}
+                    {{ toFixed(item.dewPoint, 3) }}
                   </td>
                   <td>
-                    {{ item.energyEfficiency   }}
+                    {{ toFixed(item.energyEfficiency, 3) }}
                   </td>
                   <td>
-                    {{ item.materialLossRate }}
+                    {{ toFixed(item.materialLossRate, 3) }}
                   </td>
                   <td>
-                    {{ item.deviceStopTime }}
+                    {{ toFixed(item.deviceStopTime, 3) }}
                   </td>
                 </tr>
               </table>

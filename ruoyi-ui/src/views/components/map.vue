@@ -1,22 +1,20 @@
 <template>
-  <div :style="{height: '600px', width:'100%'}" :id="id"></div>
+  <div>
+    <div :style="{height: '600px', width:'100%'}" :id="id"></div>
+    <div id="tooltip" class="tooltip"></div>
+  </div>
 </template>
 <script>
-import * as echarts from 'echarts'
-import 'echarts/theme/infographic.js'
-import chinaGeo from './china.json'
 import { mapStatistic } from '@/api/dashboard'
+import dian from '@/assets/images/dian.png'
 
-var keyList = {
-  'ip': 'IP数',
-  'pv': '浏览量(PV)',
-  'uv': '访客数(UV)',
-  'nuv': '新访客'
-}
 export default {
+  components: {
+  },
   data () {
     return {
-      array: {},
+      map: null,
+      array: [],
       id: 'my-chart-map-' + Math.round(Math.random() * 100000000)
     }
   },
@@ -31,92 +29,60 @@ export default {
       })
     },
     drawLine () {
-      var maxValue = 0
-      var seriesData = []
-      var array = this.array
-      var obj = {}
-      for (var city in array) {
+      var map = new TMap.Map(document.getElementById(this.id), {
+        center: new TMap.LatLng(35.86166, 104.195397),
+        zoom: 5,
+        mapStyleId: 'style1'
+      });
 
-        var c = 0
-        for (var key in array[city]) {
-          for (var c in array[city][key]) {
-            c += parseInt(array[city][key][c].count)
-          }  
-        }
-
-        seriesData.push({
-          name: city.substr(0, city.length - 1),
-          value: c
-        })
-        obj[city.substr(0, city.length - 1)] = array[city]
-
-        if (c > maxValue) {
-          maxValue = c
-        }
-      }
-      let charts = echarts.init(this.$el, 'macarons')
-      echarts.registerMap('china', chinaGeo)
-      charts.setOption({
-        geo: {
-          type: 'map',
-          map: 'china',
-          label: {
-            normal: {
-              color: '#000000',
-              show: true
-            }
-          }
-        },
-        tooltip: {
-          trigger: 'item',
-          showDelay: 0,
-          transitionDuration: 0.2,
-          formatter: function (params) {
-            var str = params.name + '<br />'
-            if (obj[params.name]) {
-              for (var c in obj[params.name]) {
-                for (var k in obj[params.name][c]) {
-                  str += obj[params.name][c][k].name + ': <strong>' + obj[params.name][c][k].count + '</strong><br />'
-                }
-              }
-            }
-            return '<div style="padding: 5px; text-align: left;">' + str + '</div>'
-          }
-        },
-        visualMap: {
-          left: 'right',
-          min: 0,
-          max: maxValue * 1.01,
-          text: ['High', 'Low'],
-          realtime: false,
-          calculable: true,
-          inRange: {
-            color: ["#F0F8FF", "#E8F5FF", "#D0E8FF", "#AEC6FF", "#87CEFF", "#64B0FF", "#4096FF"]
-          }
-        },
-        grid: {
-          left: '3%',
-          right: '4%',
-          bottom: '3%',
-          containLabel: true
-        },
-        series: [
-          {
-            type: 'map',
-            map: 'china',
-            label: {
-              show: true
+      for (let i = 0; i < this.array.length; i++) {
+        const element = this.array[i];
+        console.log(element)
+        var marker = new TMap.MultiMarker({
+            id: "marker-layer-" + element.id, //图层id
+            map: map,
+            styles: { //点标注的相关样式
+                "marker": new TMap.MarkerStyle({
+                    "width": 12,
+                    "height": 12,
+                    "anchor": { x: 6, y: 6 },
+                    "src": dian,
+                })
             },
-            data: seriesData
-          }
-        ]
-      })
+            geometries: [{ //点标注数据数组
+                "id": "marker-geometries-" + element.id, //图层id
+                "styleId": "marker",
+                "position": new TMap.LatLng(element.latitude, element.longitude),
+                "properties": {
+                    "title": "marker"
+                }
+            }]
+        });
 
-      console.log(seriesData)
+        marker.on('mouseover', (e) => {
+          const { name, desc } = e.target.getProperties();
+          const tooltip = document.getElementById('tooltip');
+          
+          // 显示悬停提示
+          tooltip.textContent = `${name}: ${desc}`;
+          tooltip.style.display = 'block';
+          
+          // 计算提示框位置（基于鼠标坐标）
+          const pixel = map.pointToPixel(e.target.getPosition());
+          const containerPoint = map.containerPointToPagePoint(pixel);
+          tooltip.style.left = containerPoint.x + 10 + 'px';
+          tooltip.style.top = containerPoint.y - 30 + 'px';
+        });
 
-      window.addEventListener('resize', function () {
-        charts.resize()
-      })
+        marker.on('mouseout', () => {
+          document.getElementById('tooltip').style.display = 'none';
+        });
+
+      }
+
+    },
+    onMapInited (e) {
+      console.log(e);
     }
   },
   mounted () {
