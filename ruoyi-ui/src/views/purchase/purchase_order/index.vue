@@ -400,6 +400,14 @@
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110">
         <template slot-scope="scope">
+          <div v-if="scope.row.status === '0'">
+            <el-button
+              size="mini"
+              type="text"
+              @click="handleUpdate(scope.row)"
+              v-hasPermi="['purchase:purchase_order:edit']"
+            >供应商发货</el-button>
+          </div>
           <div>
             <el-button
               size="mini"
@@ -407,7 +415,7 @@
               icon="el-icon-edit"
               @click="handleUpdate(scope.row)"
               v-hasPermi="['purchase:purchase_order:edit']"
-          >修改</el-button>
+            >修改</el-button>
           </div>
           <div>
             <el-button
@@ -416,7 +424,7 @@
               icon="el-icon-delete"
               @click="handleDelete(scope.row)"
               v-hasPermi="['purchase:purchase_order:remove']"
-          >删除</el-button>
+            >删除</el-button>
           </div>
         </template>
       </el-table-column>
@@ -438,7 +446,7 @@
     />
 
     <!-- 添加或修改采购单对话框 -->
-    <el-drawer :title="title" :visible.sync="open" size="860px" append-to-body>
+    <el-drawer :title="title" :visible.sync="open" size="1220px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="130px" class="p-r-lg">
         <el-row :gutter="20">
           <el-col :span="12">
@@ -481,11 +489,11 @@
               <el-input v-model="form.contractCount" placeholder="请输入合同数量" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <!-- <el-col :span="12">
             <el-form-item label="结算吨数" prop="closeCount">
               <el-input v-model="form.closeCount" placeholder="请输入结算吨数" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="12">
             <el-form-item label="合同单价" prop="contractUnitPrice">
               <el-input v-model="form.contractUnitPrice" placeholder="请输入合同单价" />
@@ -510,62 +518,22 @@
             <el-form-item label="本单位负责人名称" prop="chargerName">
               <el-input v-model="form.chargerName" placeholder="请输入本单位负责人名称" />
             </el-form-item>
-          </el-col> -->
-          <el-col :span="12">
-            <el-form-item label="产品编号" prop="productId">
-              <el-input v-model="form.productId" placeholder="请输入产品编号" />
-            </el-form-item>
-          </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="产品名称" prop="productName">
-              <el-input v-model="form.productName" placeholder="请输入产品名称" />
-            </el-form-item>
-          </el-col> -->
-          <el-col :span="12">
-            <el-form-item label="年份" prop="productYear">
-              <el-input v-model="form.productYear" placeholder="请输入年份" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="产地" prop="productionAddress">
-              <el-input v-model="form.productionAddress" placeholder="请输入产地" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="税率" prop="taxRate">
-              <el-input v-model="form.taxRate" placeholder="请输入税率" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="税额" prop="taxAmount">
-              <el-input v-model="form.taxAmount" placeholder="请输入税额" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="不含税额金额" prop="taxOutAmount">
-              <el-input v-model="form.taxOutAmount" placeholder="请输入不含税额金额" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="总金额" prop="totalAmount">
-              <el-input v-model="form.totalAmount" placeholder="请输入总金额" />
-            </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="容量" prop="capacity">
               <el-input v-model="form.capacity" placeholder="请输入容量" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="12">
             <el-form-item label="融资公司编号" prop="financeId">
               <el-input v-model="form.financeId" placeholder="请输入融资公司编号" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <!-- <el-col :span="12">
             <el-form-item label="融资公司名称" prop="financeName">
               <el-input v-model="form.financeName" placeholder="请输入融资公司名称" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="12">
             <el-form-item label="融资合同编号" prop="financeContractId">
               <el-input v-model="form.financeContractId" placeholder="请输入融资合同编号" />
@@ -576,7 +544,7 @@
               <el-input v-model="form.financeContractCode" placeholder="请输入融资合同编码" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <!-- <el-col :span="12">
             <el-form-item label="已付款金额" prop="payedAmount">
               <el-input v-model="form.payedAmount" placeholder="请输入已付款金额" />
             </el-form-item>
@@ -605,7 +573,7 @@
             <el-form-item label="其他质量标准信息" prop="extStandInfo">
               <el-input v-model="form.extStandInfo" type="textarea" placeholder="请输入内容" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="12">
             <el-form-item label="是否过筛" prop="isFilter">
               <el-input v-model="form.isFilter" placeholder="请输入是否过筛" />
@@ -626,7 +594,7 @@
               <el-input v-model="form.dragFee" placeholder="请输入拖车费" />
             </el-form-item>
           </el-col>
-          <el-col :span="24">
+          <!-- <el-col :span="24">
             <el-form-item label="其他费用信息" prop="otherFee">
               <el-input v-model="form.otherFee" type="textarea" placeholder="请输入内容" />
             </el-form-item>
@@ -645,11 +613,58 @@
             <el-form-item label="扣款情况" prop="deduceInfo">
               <el-input v-model="form.deduceInfo" type="textarea" placeholder="请输入内容" />
             </el-form-item>
-          </el-col>
-          <el-col :span="12">
+          </el-col> -->
+          <el-col :span="24">
             <el-form-item label="备注" prop="remark">
-              <el-input v-model="form.remark" placeholder="请输入备注" />
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入备注" />
             </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <div class="p-l-lg">
+              <div class="f16 mb8">采购商品</div>
+              <el-row>
+                <el-col :span="12">
+                  <el-form-item label="产品" prop="productId">
+                    <ChoiceProduct v-model="form.productId" placeholder="请输入产品" />
+                  </el-form-item>
+                </el-col>
+                <!-- <el-col :span="12">
+                  <el-form-item label="产品名称" prop="productName">
+                    <el-input v-model="form.productName" placeholder="请输入产品名称" />
+                  </el-form-item>
+                </el-col> -->
+                <el-col :span="12">
+                  <el-form-item label="年份" prop="productYear">
+                    <el-input v-model="form.productYear" placeholder="请输入年份" />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="产地" prop="productionAddress">
+                    <el-input v-model="form.productionAddress" placeholder="请输入产地" />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="税率" prop="taxRate">
+                    <el-input v-model="form.taxRate" placeholder="请输入税率" />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="税额" prop="taxAmount">
+                    <el-input v-model="form.taxAmount" placeholder="请输入税额" />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="不含税额金额" prop="taxOutAmount">
+                    <el-input v-model="form.taxOutAmount" placeholder="请输入不含税额金额" />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="总金额" prop="totalAmount">
+                    <el-input v-model="form.totalAmount" placeholder="请输入总金额" />
+                  </el-form-item>
+                </el-col>
+              </el-row>
+            </div>
           </el-col>
         </el-row>
       </el-form>
@@ -664,11 +679,13 @@
 <script>
   import { listPurchase_order, getPurchase_order, delPurchase_order, addPurchase_order, updatePurchase_order } from "@/api/purchase/purchase_order";
   import { ChoiceUser } from '@/components/UserManage'
+  import { ChoiceProduct } from '@/components/ProductManage'
 
   export default {
     name: "Purchase_order",
     components: {
-      ChoiceUser
+      ChoiceUser,
+      ChoiceProduct
     },
     props: {
       // 数量限制
@@ -752,6 +769,7 @@
           payDate: null,
           closePoundType: null,
           deduceInfo: null,
+          products: [],
         },
         // 表单参数
         form: {},
@@ -791,55 +809,64 @@
         this.open = false;
         this.reset();
       },
+      handleAddProducts () {
+        this.form.products.push({
+          productId: null,
+          planInput: null,
+          psc: null,
+          remark: null
+        })
+      },
       // 表单重置
       reset() {
         this.form = {
-                        id: null,
-                        contractCode: null,
-                        supplierId: null,
-                        supplierName: null,
-                        signDate: null,
-                        countUnit: null,
-                        containerCount: null,
-                        contractCount: null,
-                        closeCount: null,
-                        contractUnitPrice: null,
-                        contractDeliveryDate: null,
-                        chargerId: null,
-                        chargerName: null,
-                        productId: null,
-                        productName: null,
-                        productYear: null,
-                        productionAddress: null,
-                        taxRate: null,
-                        taxAmount: null,
-                        taxOutAmount: null,
-                        totalAmount: null,
-                        capacity: null,
-                        financeId: null,
-                        financeName: null,
-                        financeContractId: null,
-                        financeContractCode: null,
-                        status: null,
-                        payedAmount: null,
-                        moistureStand: null,
-                        vomitStand: null,
-                        mildewStand: null,
-                        gibberellinsStand: null,
-                        extStandInfo: null,
-                        isFilter: null,
-                        isDray: null,
-                        isArrivePort: null,
-                        dragFee: null,
-                        otherFee: null,
-                        payDate: null,
-                        closePoundType: null,
-                        deduceInfo: null,
-                        remark: null,
-                        createBy: null,
-                        createTime: null,
-                        updateBy: null,
-                        updateTime: null
+          id: null,
+          contractCode: null,
+          supplierId: null,
+          supplierName: null,
+          signDate: null,
+          countUnit: null,
+          containerCount: null,
+          contractCount: null,
+          closeCount: null,
+          contractUnitPrice: null,
+          contractDeliveryDate: null,
+          chargerId: null,
+          chargerName: null,
+          productId: null,
+          productName: null,
+          productYear: null,
+          productionAddress: null,
+          taxRate: null,
+          taxAmount: null,
+          taxOutAmount: null,
+          totalAmount: null,
+          capacity: null,
+          financeId: null,
+          financeName: null,
+          financeContractId: null,
+          financeContractCode: null,
+          status: 0,
+          payedAmount: null,
+          moistureStand: null,
+          vomitStand: null,
+          mildewStand: null,
+          gibberellinsStand: null,
+          extStandInfo: null,
+          isFilter: null,
+          isDray: null,
+          isArrivePort: null,
+          dragFee: null,
+          otherFee: null,
+          payDate: null,
+          closePoundType: null,
+          deduceInfo: null,
+          remark: null,
+          createBy: null,
+          createTime: null,
+          updateBy: null,
+          updateTime: null,
+          products: []
         };
         this.resetForm("form");
       },
