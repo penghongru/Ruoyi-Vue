@@ -6,6 +6,7 @@ import java.util.List;
 import com.alibaba.fastjson.annotation.JSONField;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.utils.IDataBelong;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
@@ -20,7 +21,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * @date 2025-05-16
  */
 @ApiModel(value = "网关管理")
-public class BsGateway extends BaseEntity {
+public class BsGateway extends BaseEntity implements IDataBelong {
     private static final long serialVersionUID = 1L;
 
     @JSONField(serialzeFeatures = SerializerFeature.WriteNonStringValueAsString)
