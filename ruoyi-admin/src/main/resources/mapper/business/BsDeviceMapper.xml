@@ -500,6 +500,11 @@
         LEFT JOIN bs_product ON bs_hardware.product_id = bs_product.id
         LEFT JOIN bs_product_model ON bs_device.model = bs_product_model.code
         <where>
+            <if test="customerId != null "> and bs_device.customer_id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and bs_device.customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="agentId != null "> and bs_device.agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and bs_device.agent_name like concat('%', #{agentName}, '%')</if>
+
             <if test="name != null  and name != ''"> and concat(ifnull(bs_device.name,''),ifnull(bs_device.code,''), ifnull(bs_device.customer_name,''))  like concat('%', #{name}, '%')</if>
             <if test="displayName != null  and displayName != ''"> and bs_device.display_name like concat('%', #{displayName}, '%')</if>
             <if test="flag != null  and flag != ''"> and bs_product.flag = #{flag}</if>
