@@ -123,4 +123,12 @@ public class BsDeviceAlertServiceImpl implements IBsDeviceAlertService {
         }
         return bsDeviceAlertMapper.getCurrentAlertList(deviceIds);
     }
+
+    @Override
+    public List<java.util.Map<String, Object>> getAlarmTrend(List<Long> deviceIds, String startTime, String endTime) {
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return bsDeviceAlertMapper.getAlarmTrend(deviceIds, startTime, endTime);
+    }
 }

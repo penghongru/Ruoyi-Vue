@@ -4,9 +4,12 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.ruoyi.business.after.domain.BsRepairBill;
 import com.ruoyi.business.after.service.IBsRepairBillService;
+import com.ruoyi.business.basic.domain.BsMaterialCostRecord;
+import com.ruoyi.business.basic.domain.BsProductionRecord;
 import com.ruoyi.business.basic.service.*;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
+import com.ruoyi.business.device.service.IBsDeviceAlertService;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
@@ -22,6 +25,7 @@ import com.ruoyi.utils.TimeRangeUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.util.unit.DataUnit;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -56,6 +60,8 @@ public class IndexController {
     private IBsRepairBillService repairBillService;
     @Resource
     private ISysUserService sysUserService;
+    @Resource
+    private IBsDeviceAlertService deviceAlertService;
     private final Set<String> groupOptionSet = ImmutableSet.of("hour", "day", "month");
 
     @ApiOperation("获取数据钻取数据")
@@ -88,6 +94,14 @@ public class IndexController {
                 .stream()
                 .map(BsDevice::getId)
                 .collect(Collectors.toList());
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
         HashMap<String,Object> result = new HashMap<>();
         if (flagSet.contains("用水量")) {
             result.put("waterUse",deviceDataService.getPropertyDiffByDevice("总用水量", deviceIds, startDate, endDate, groupOption));
@@ -106,32 +120,120 @@ public class IndexController {
             result.put("airWork", deviceDataService.getPropertyAvg("工作压力", deviceIds, startDate, endDate, groupOption));
             result.put("airSupplier", deviceDataService.getPropertyAvg("供气压力", deviceIds, startDate, endDate, groupOption));
         }
-        if (flagSet.contains("产值")) {
-
+        if (flagSet.contains("产值") || flagSet.contains("单位产值能耗") || flagSet.contains("材料损耗率")) {
+            BsProductionRecord query = new BsProductionRecord();
+            BelongUtil.belongSet(query, belongUtil.getBelong());
+            query.setParams(ImmutableMap.of(
+                    "beginRecordDay", timeStart,
+                    "endRecordDay", timeEnd
+            ));
+            query.setApprovalStatus("审批通过");
+            result.put("production", productionRecordService.selectBsProductionRecordList(query));
         }
-        if (flagSet.contains("总用水量")) {
-
+        if (flagSet.contains("总用水量") || flagSet.contains("总能耗费用")) {
+            result.put("totalWaterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, startDate, endDate, groupOption));
         }
-        if (flagSet.contains("总用电量")) {
-
+        if (flagSet.contains("总用电量") || flagSet.contains("总能耗费用")) {
+            result.put("totalElectricityUse", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, startDate, endDate, groupOption));
         }
-        if (flagSet.contains("单位产值能耗")) {
-
-        }
-        if (flagSet.contains("材料损耗率")) {
-
-        }
-        if (flagSet.contains("损耗分析")) {
-
-        }
-        if (flagSet.contains("总能耗费用")) {
-
+        if (flagSet.contains("总能耗费用") || flagSet.contains("碳排放量") || flagSet.contains("单位产值能耗")) {
+            List<Map<String, Object>> totalWaterUse = (List<Map<String,Object>>) result.get("totalWaterUse");
+            if (totalWaterUse == null) {
+                totalWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, startDate, endDate, groupOption);
+            }
+            List<Map<String, Object>> totalElectricityUse = (List<Map<String,Object>>) result.get("totalElectricityUse");
+            if (totalElectricityUse == null) {
+                totalElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, startDate, endDate, groupOption);
+            }
+            Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
+            Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
+            Map<String, Object> waterUseMap = new HashMap<>();
+            for (Map<String, Object> entry : totalWaterUse) {
+                waterUseMap.put((String) entry.get("time"),entry.get("value"));
+            }
+            Map<String, Object> electricityUseMap = new HashMap<>();
+            for (Map<String, Object> entry : totalElectricityUse) {
+                electricityUseMap.put((String) entry.get("time"),entry.get("value"));
+            }
+            Set<String> timeSet = new HashSet<>();
+            timeSet.addAll(waterUseMap.keySet());
+            timeSet.addAll(electricityUseMap.keySet());
+            List<Map<String, String>> energyCostResult = new ArrayList<>();
+            for (String time : timeSet) {
+                Double energyCost = Optional.of(waterUseMap.get(time)).map(String::valueOf).map(Double::parseDouble).orElse(0.0) * waterFee
+                        + Optional.of(electricityUseMap.get(time)).map(String::valueOf).map(Double::parseDouble).orElse(0.0) * electricityTariff;
+                Map<String, String> data = new HashMap<>();
+                data.put("time", time);
+                data.put("value", String.valueOf(energyCost));
+                energyCostResult.add(data);
+            }
+            result.put("energyCost", energyCostResult);
         }
         if (flagSet.contains("碳排放量")) {
+            // 获取碳排放比例
+            Double carbonEmission = Optional.ofNullable(carbonEmissionService.getCarbonEmissionConfig(customerId, agentId)).orElse(0.374);
+            List<Map<String, String>> energyCost = (List<Map<String, String>>) result.get("energyCost");
+            for (Map<String, String> data : energyCost) {
+                data.put("value", String.valueOf(Double.parseDouble(data.get("value")) * carbonEmission));
+            }
+            result.put("carbonEmission", energyCost);
+        }
+        if (flagSet.contains("单位产值能耗")) {
+            List<BsProductionRecord> production = (List<BsProductionRecord>) result.get("production");
+            Map<String,Double> productionMap = new HashMap<>();
+            for (BsProductionRecord bsProductionRecord : production) {
+                productionMap.put(DateUtils.parseDateToStr("yyyy-MM-dd",bsProductionRecord.getRecordDay()),bsProductionRecord.getProductionValue().doubleValue());
+            }
+            List<Map<String, String>> energyCost = (List<Map<String, String>>) result.get("energyCost");
+            Map<String, Double> energyCostMap = new HashMap<>();
+            for (Map<String, String> data : energyCost) {
+                energyCostMap.put(data.get("time"),Double.parseDouble(data.get("value")));
+            }
+            List<Map<String, String>> unitEnergyCost = new ArrayList<>();
+            for (Map.Entry<String, Double> entry : productionMap.entrySet()) {
+                Map<String, String> data = new HashMap<>();
+                data.put("time", entry.getKey());
+                Double cost = energyCostMap.get(entry.getKey());
+                Double productionValue = entry.getValue();
+                if (productionValue == null || productionValue == 0) {
+                    data.put("value", "0");
+                } else {
+                    data.put("value", String.valueOf(cost / productionValue));
+                }
+                unitEnergyCost.add(data);
+            }
+            result.put("unitEnergyCost", unitEnergyCost);
+        }
+        if (flagSet.contains("材料损耗率")) {
+            List<BsProductionRecord> production = (List<BsProductionRecord>) result.get("production");
+            List<Map<String,String>> materialLossResult = new ArrayList<>();
+            for (BsProductionRecord record : production) {
+                String day = DateUtils.parseDateToStr("yyyy-MM-dd", record.getRecordDay());
+                // 获取材料损耗
+                Double materialCost = materialCostRecordService.getSumCostByTime(agentId, customerId, day + " 00:00:00", day + " 23:59:59");
 
+                // 计算材料损耗率（材料损耗/产量）
+                double productionValue = record.getProductionValue().doubleValue();
+                Double materialLossRate = productionValue > 0 && materialCost > 0 ? materialCost / productionValue : 0.0;
+                Map<String, String> data = new HashMap<>();
+                data.put("time", day);
+                data.put("value", String.valueOf(materialLossRate));
+                materialLossResult.add(data);
+            }
+            result.put("materialLossRate", materialLossResult);
+        }
+        if (flagSet.contains("损耗分析")) {
+            BsMaterialCostRecord query = new BsMaterialCostRecord();
+            query.setAgentId(agentId);
+            query.setCustomerId(customerId);
+            query.setParams(ImmutableMap.of(
+                    "beginRecordDay", timeStart,
+                    "endRecordDay", timeEnd
+            ));
+            result.put("materialLossAnalysis",materialCostRecordService.selectBsMaterialCostRecordList(query));
         }
         if (flagSet.contains("报警数据")) {
-
+            result.put("alarmTrend", deviceAlertService.getAlarmTrend(deviceIds,timeStart,timeEnd));
         }
         return AjaxResult.success(result);
     }

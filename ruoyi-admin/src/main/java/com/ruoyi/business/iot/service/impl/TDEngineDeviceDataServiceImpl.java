@@ -904,4 +904,85 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
 
         return result;
     }
+
+    /**
+     * 获取属性差值数据（重载方法：支持Date类型参数和groupOption）
+     *
+     * @param propertyName 属性名称
+     * @param deviceIds    设备ID列表
+     * @param startDate    开始时间
+     * @param endDate      结束时间
+     * @param groupOption  时间分组选项：hour、day、month
+     * @return 按时间分组的属性差值数据列表
+     */
+    public List<Map<String, Object>> getPropertyDiff(String propertyName, List<Long> deviceIds, Date startDate, Date endDate, String groupOption) {
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String startTimeStr = sdf.format(startDate);
+        String endTimeStr = sdf.format(endDate);
+
+        // 根据groupOption确定TDEngine的INTERVAL参数
+        String intervalStr;
+        switch (groupOption.toLowerCase()) {
+            case "hour":
+                intervalStr = "1h";
+                break;
+            case "day":
+                intervalStr = "1d";
+                break;
+            case "month":
+                intervalStr = "1n";
+                break;
+            default:
+                intervalStr = "1d";
+                break;
+        }
+
+        // 构建SQL查询，使用TDengine 3.0语法
+        String sql = String.format(
+                "SELECT \n" +
+                        "  _wstart AS time_window,\n" +
+                        "  MAX(CAST(data_value AS DOUBLE)) - MIN(CAST(data_value AS DOUBLE)) AS diff_value\n" +
+                        "FROM device_data\n" +
+                        "WHERE \n" +
+                        "  device_id IN (%s)\n" +
+                        "  AND property_name = '%s'\n" +
+                        "  AND load_date >= '%s' AND load_date <= '%s'\n" +
+                        "INTERVAL(%s)\n" +
+                        "ORDER BY _wstart ASC",
+                deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")),
+                propertyName,
+                startTimeStr,
+                endTimeStr,
+                intervalStr
+        );
+
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        try {
+            ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
+            while (resultSet.next()) {
+                String timeWindow = resultSet.getString("time_window");
+                Double diffValue = resultSet.getDouble("diff_value");
+
+                // 格式化时间
+                String formattedTime = formatTimeByOption(timeWindow, groupOption);
+
+                // 构建数据项
+                Map<String, Object> timeData = new HashMap<>();
+                timeData.put("time", formattedTime);
+                timeData.put("value", diffValue);
+
+                result.add(timeData);
+            }
+        } catch (SQLException e) {
+            log.error("查询属性差值数据失败", e);
+            return Collections.emptyList();
+        }
+
+        return result;
+    }
 }
