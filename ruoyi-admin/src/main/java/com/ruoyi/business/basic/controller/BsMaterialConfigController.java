@@ -4,6 +4,10 @@ import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,11 +42,14 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsMaterialConfigController extends BaseController {
     @Resource
     private IBsMaterialConfigService bsMaterialConfigService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @ApiOperation("查询物料配置列表")
     @PreAuthorize("@ss.hasPermi('basic:material_config:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsMaterialConfig bsMaterialConfig) {
+        BelongUtil.belongSet(bsMaterialConfig, belongUtil.getBelong());
         startPage();
         List<BsMaterialConfig> list = bsMaterialConfigService.selectBsMaterialConfigList(bsMaterialConfig);
         return getDataTable(list);
@@ -76,6 +83,7 @@ public class BsMaterialConfigController extends BaseController {
         bsMaterialConfig.setCreateTime(nowDate);
         bsMaterialConfig.setUpdateBy(username);
         bsMaterialConfig.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsMaterialConfig, belongUtil.getBelong());
         return toAjax(bsMaterialConfigService.insertBsMaterialConfig(bsMaterialConfig));
     }
 
@@ -86,11 +94,13 @@ public class BsMaterialConfigController extends BaseController {
     public AjaxResult addBatch(@RequestBody List<BsMaterialConfig> bsMaterialConfigList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsMaterialConfigList).forEach(bsMaterialConfig -> {
             bsMaterialConfig.setCreateBy(username);
             bsMaterialConfig.setCreateTime(nowDate);
             bsMaterialConfig.setUpdateBy(username);
             bsMaterialConfig.setUpdateTime(nowDate);
+            BelongUtil.belongSet(bsMaterialConfig, belong);
         });
         return toAjax(bsMaterialConfigService.insertBsMaterialConfigBatch(bsMaterialConfigList));
     }
@@ -104,6 +114,7 @@ public class BsMaterialConfigController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         bsMaterialConfig.setUpdateBy(username);
         bsMaterialConfig.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsMaterialConfig, belongUtil.getBelong());
         return toAjax(bsMaterialConfigService.updateBsMaterialConfig(bsMaterialConfig));
     }
 
@@ -114,9 +125,11 @@ public class BsMaterialConfigController extends BaseController {
     public AjaxResult editBatch(@RequestBody List<BsMaterialConfig> bsMaterialConfigList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsMaterialConfigList).forEach(bsMaterialConfig -> {
             bsMaterialConfig.setUpdateBy(username);
             bsMaterialConfig.setUpdateTime(nowDate);
+            BelongUtil.belongSet(bsMaterialConfig, belong);
         });
         return toAjax(bsMaterialConfigService.updateBsMaterialConfigBatch(bsMaterialConfigList));
     }

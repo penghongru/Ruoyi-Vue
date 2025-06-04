@@ -1,6 +1,5 @@
 package com.ruoyi.business.basic.controller;
 
-import com.ruoyi.constants.CommonApprovalStatus;
 import com.ruoyi.business.basic.domain.BsProductionRecord;
 import com.ruoyi.business.basic.service.IBsProductionRecordService;
 import com.ruoyi.common.annotation.Log;
@@ -11,6 +10,10 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.constants.CommonApprovalStatus;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,6 +37,8 @@ import java.util.Optional;
 public class BsProductionRecordController extends BaseController {
     @Resource
     private IBsProductionRecordService bsProductionRecordService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @ApiOperation("审批拒绝")
     @PostMapping("/approval/reject/{recordId}")
@@ -63,6 +68,7 @@ public class BsProductionRecordController extends BaseController {
     @PreAuthorize("@ss.hasPermi('basic:production_record:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsProductionRecord bsProductionRecord) {
+        BelongUtil.belongSet(bsProductionRecord, belongUtil.getBelong());
         startPage();
         List<BsProductionRecord> list = bsProductionRecordService.selectBsProductionRecordList(bsProductionRecord);
         return getDataTable(list);
@@ -96,6 +102,7 @@ public class BsProductionRecordController extends BaseController {
         bsProductionRecord.setCreateTime(nowDate);
         bsProductionRecord.setUpdateBy(username);
         bsProductionRecord.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsProductionRecord, belongUtil.getBelong());
         return toAjax(bsProductionRecordService.insertBsProductionRecord(bsProductionRecord));
     }
 
@@ -106,7 +113,9 @@ public class BsProductionRecordController extends BaseController {
     public AjaxResult addBatch(@RequestBody List<BsProductionRecord> bsProductionRecordList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsProductionRecordList).forEach(bsProductionRecord -> {
+            BelongUtil.belongSet(bsProductionRecord, belong);
             bsProductionRecord.setCreateBy(username);
             bsProductionRecord.setCreateTime(nowDate);
             bsProductionRecord.setUpdateBy(username);
@@ -124,6 +133,7 @@ public class BsProductionRecordController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         bsProductionRecord.setUpdateBy(username);
         bsProductionRecord.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsProductionRecord, belongUtil.getBelong());
         return toAjax(bsProductionRecordService.updateBsProductionRecord(bsProductionRecord));
     }
 
@@ -134,7 +144,9 @@ public class BsProductionRecordController extends BaseController {
     public AjaxResult editBatch(@RequestBody List<BsProductionRecord> bsProductionRecordList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsProductionRecordList).forEach(bsProductionRecord -> {
+            BelongUtil.belongSet(bsProductionRecord, belong);
             bsProductionRecord.setUpdateBy(username);
             bsProductionRecord.setUpdateTime(nowDate);
         });

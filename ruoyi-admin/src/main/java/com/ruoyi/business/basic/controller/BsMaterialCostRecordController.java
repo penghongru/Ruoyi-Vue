@@ -4,6 +4,10 @@ import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,11 +42,14 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsMaterialCostRecordController extends BaseController {
     @Resource
     private IBsMaterialCostRecordService bsMaterialCostRecordService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @ApiOperation("查询物料损耗列表")
     @PreAuthorize("@ss.hasPermi('basic:material_cost_record:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsMaterialCostRecord bsMaterialCostRecord) {
+        BelongUtil.belongSet(bsMaterialCostRecord, belongUtil.getBelong());
         startPage();
         List<BsMaterialCostRecord> list = bsMaterialCostRecordService.selectBsMaterialCostRecordList(bsMaterialCostRecord);
         return getDataTable(list);
@@ -76,6 +83,7 @@ public class BsMaterialCostRecordController extends BaseController {
         bsMaterialCostRecord.setCreateTime(nowDate);
         bsMaterialCostRecord.setUpdateBy(username);
         bsMaterialCostRecord.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsMaterialCostRecord, belongUtil.getBelong());
         return toAjax(bsMaterialCostRecordService.insertBsMaterialCostRecord(bsMaterialCostRecord));
     }
 
@@ -86,11 +94,13 @@ public class BsMaterialCostRecordController extends BaseController {
     public AjaxResult addBatch(@RequestBody List<BsMaterialCostRecord> bsMaterialCostRecordList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsMaterialCostRecordList).forEach(bsMaterialCostRecord -> {
             bsMaterialCostRecord.setCreateBy(username);
             bsMaterialCostRecord.setCreateTime(nowDate);
             bsMaterialCostRecord.setUpdateBy(username);
             bsMaterialCostRecord.setUpdateTime(nowDate);
+            BelongUtil.belongSet(bsMaterialCostRecord, belong);
         });
         return toAjax(bsMaterialCostRecordService.insertBsMaterialCostRecordBatch(bsMaterialCostRecordList));
     }
@@ -104,6 +114,7 @@ public class BsMaterialCostRecordController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         bsMaterialCostRecord.setUpdateBy(username);
         bsMaterialCostRecord.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsMaterialCostRecord, belongUtil.getBelong());
         return toAjax(bsMaterialCostRecordService.updateBsMaterialCostRecord(bsMaterialCostRecord));
     }
 
@@ -114,9 +125,11 @@ public class BsMaterialCostRecordController extends BaseController {
     public AjaxResult editBatch(@RequestBody List<BsMaterialCostRecord> bsMaterialCostRecordList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsMaterialCostRecordList).forEach(bsMaterialCostRecord -> {
             bsMaterialCostRecord.setUpdateBy(username);
             bsMaterialCostRecord.setUpdateTime(nowDate);
+            BelongUtil.belongSet(bsMaterialCostRecord, belong);
         });
         return toAjax(bsMaterialCostRecordService.updateBsMaterialCostRecordBatch(bsMaterialCostRecordList));
     }

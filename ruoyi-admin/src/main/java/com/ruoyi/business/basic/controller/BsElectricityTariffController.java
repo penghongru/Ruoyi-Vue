@@ -4,6 +4,10 @@ import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,11 +42,14 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsElectricityTariffController extends BaseController {
     @Resource
     private IBsElectricityTariffService bsElectricityTariffService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @ApiOperation("查询电费配置列表")
     @PreAuthorize("@ss.hasPermi('basic:electricity_tariff:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsElectricityTariff bsElectricityTariff) {
+        BelongUtil.belongSet(bsElectricityTariff,belongUtil.getBelong());
         startPage();
         List<BsElectricityTariff> list = bsElectricityTariffService.selectBsElectricityTariffList(bsElectricityTariff);
         return getDataTable(list);
@@ -76,6 +83,7 @@ public class BsElectricityTariffController extends BaseController {
         bsElectricityTariff.setCreateTime(nowDate);
         bsElectricityTariff.setUpdateBy(username);
         bsElectricityTariff.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsElectricityTariff,belongUtil.getBelong());
         return toAjax(bsElectricityTariffService.insertBsElectricityTariff(bsElectricityTariff));
     }
 
@@ -86,11 +94,13 @@ public class BsElectricityTariffController extends BaseController {
     public AjaxResult addBatch(@RequestBody List<BsElectricityTariff> bsElectricityTariffList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsElectricityTariffList).forEach(bsElectricityTariff -> {
             bsElectricityTariff.setCreateBy(username);
             bsElectricityTariff.setCreateTime(nowDate);
             bsElectricityTariff.setUpdateBy(username);
             bsElectricityTariff.setUpdateTime(nowDate);
+            BelongUtil.belongSet(bsElectricityTariff,belong);
         });
         return toAjax(bsElectricityTariffService.insertBsElectricityTariffBatch(bsElectricityTariffList));
     }
@@ -104,6 +114,7 @@ public class BsElectricityTariffController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         bsElectricityTariff.setUpdateBy(username);
         bsElectricityTariff.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsElectricityTariff,belongUtil.getBelong());
         return toAjax(bsElectricityTariffService.updateBsElectricityTariff(bsElectricityTariff));
     }
 
@@ -114,9 +125,11 @@ public class BsElectricityTariffController extends BaseController {
     public AjaxResult editBatch(@RequestBody List<BsElectricityTariff> bsElectricityTariffList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsElectricityTariffList).forEach(bsElectricityTariff -> {
             bsElectricityTariff.setUpdateBy(username);
             bsElectricityTariff.setUpdateTime(nowDate);
+            BelongUtil.belongSet(bsElectricityTariff,belong);
         });
         return toAjax(bsElectricityTariffService.updateBsElectricityTariffBatch(bsElectricityTariffList));
     }
