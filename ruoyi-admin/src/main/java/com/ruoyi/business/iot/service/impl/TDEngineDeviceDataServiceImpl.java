@@ -589,4 +589,319 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         }
         return result;
     }
+
+    /**
+     * 获取按设备分组的属性差值数据（根据时间分组）
+     *
+     * @param propertyName 属性名称
+     * @param deviceIds    设备ID列表
+     * @param startDate    开始时间
+     * @param endDate      结束时间
+     * @param groupOption  时间分组选项：hour、day、month
+     * @return 按时间和设备分组的数据列表
+     */
+    public List<Map<String, Object>> getPropertyDiffByDevice(String propertyName, List<Long> deviceIds, Date startDate, Date endDate, String groupOption) {
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String startTimeStr = sdf.format(startDate);
+        String endTimeStr = sdf.format(endDate);
+
+        // 根据groupOption确定TDEngine的INTERVAL参数和时间格式
+        String intervalStr;
+        String timeFormatStr;
+        switch (groupOption.toLowerCase()) {
+            case "hour":
+                intervalStr = "1h";
+                timeFormatStr = "MM-dd-HH"; // 月-日-时
+                break;
+            case "day":
+                intervalStr = "1d";
+                timeFormatStr = "yyyy-MM-dd"; // 年-月-日
+                break;
+            case "month":
+                intervalStr = "1n";
+                timeFormatStr = "yyyy-MM"; // 年-月
+                break;
+            default:
+                intervalStr = "1d";
+                timeFormatStr = "yyyy-MM-dd";
+                break;
+        }
+
+        // 构建SQL查询，使用TDengine 3.0语法
+        String sql = String.format(
+                "SELECT \n" +
+                        "  _wstart AS time_window,\n" +
+                        "  device_id,\n" +
+                        "  FIRST(device_name) AS device_name,\n" +
+                        "  MAX(CAST(data_value AS DOUBLE)) - MIN(CAST(data_value AS DOUBLE)) AS diff_value\n" +
+                        "FROM device_data\n" +
+                        "WHERE \n" +
+                        "  device_id IN (%s)\n" +
+                        "  AND property_name = '%s'\n" +
+                        "  AND load_date >= '%s' AND load_date <= '%s'\n" +
+                        "PARTITION BY device_id\n" +
+                        "INTERVAL(%s)\n" +
+                        "ORDER BY _wstart ASC",
+                deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")),
+                propertyName,
+                startTimeStr,
+                endTimeStr,
+                intervalStr
+        );
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        Map<String, List<Map<String, Object>>> timeGroupMap = new LinkedHashMap<>();
+
+        try {
+            ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
+            while (resultSet.next()) {
+                String timeWindow = resultSet.getString("time_window");
+                String deviceId = resultSet.getString("device_id");
+                String deviceName = resultSet.getString("device_name");
+                Double diffValue = resultSet.getDouble("diff_value");
+
+                // 格式化时间
+                String formattedTime = formatTimeByOption(timeWindow, groupOption);
+
+                // 构建设备数据
+                Map<String, Object> deviceData = new HashMap<>();
+                deviceData.put("deviceId", deviceId);
+                deviceData.put("deviceName", deviceName);
+                deviceData.put("value", diffValue);
+
+                // 按时间分组
+                timeGroupMap.computeIfAbsent(formattedTime, k -> new ArrayList<>()).add(deviceData);
+            }
+        } catch (SQLException e) {
+            log.error("查询设备属性差值数据失败", e);
+            return Collections.emptyList();
+        }
+
+        // 转换为最终格式
+        for (Map.Entry<String, List<Map<String, Object>>> entry : timeGroupMap.entrySet()) {
+            Map<String, Object> timeData = new HashMap<>();
+            timeData.put("time", entry.getKey());
+            timeData.put("data", entry.getValue());
+            result.add(timeData);
+        }
+
+        return result;
+    }
+
+    /**
+     * 根据groupOption格式化时间
+     *
+     * @param timeWindow  时间窗口字符串
+     * @param groupOption 分组选项
+     * @return 格式化后的时间字符串
+     */
+    private String formatTimeByOption(String timeWindow, String groupOption) {
+        try {
+            // TDEngine的_wstart格式通常是 "2024-01-01 00:00:00.000"
+            SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+            Date date = inputFormat.parse(timeWindow);
+
+            SimpleDateFormat outputFormat;
+            switch (groupOption.toLowerCase()) {
+                case "hour":
+                    outputFormat = new SimpleDateFormat("MM-dd-HH");
+                    break;
+                case "day":
+                    outputFormat = new SimpleDateFormat("yyyy-MM-dd");
+                    break;
+                case "month":
+                    outputFormat = new SimpleDateFormat("yyyy-MM");
+                    break;
+                default:
+                    outputFormat = new SimpleDateFormat("yyyy-MM-dd");
+                    break;
+            }
+            return outputFormat.format(date);
+        } catch (Exception e) {
+            log.error("时间格式化失败: {}", timeWindow, e);
+            return timeWindow.split(" ")[0]; // fallback to date part
+        }
+    }
+
+    /**
+     * 获取按设备分组的属性平均值数据（根据时间分组）
+     *
+     * @param propertyName 属性名称
+     * @param deviceIds    设备ID列表
+     * @param startDate    开始时间
+     * @param endDate      结束时间
+     * @param groupOption  时间分组选项：hour、day、month
+     * @return 按时间和设备分组的数据列表
+     */
+    public List<Map<String, Object>> getPropertyAvgByDevice(String propertyName, List<Long> deviceIds, Date startDate, Date endDate, String groupOption) {
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String startTimeStr = sdf.format(startDate);
+        String endTimeStr = sdf.format(endDate);
+
+        // 根据groupOption确定TDEngine的INTERVAL参数
+        String intervalStr;
+        switch (groupOption.toLowerCase()) {
+            case "hour":
+                intervalStr = "1h";
+                break;
+            case "day":
+                intervalStr = "1d";
+                break;
+            case "month":
+                intervalStr = "1n";
+                break;
+            default:
+                intervalStr = "1d";
+                break;
+        }
+
+        // 构建SQL查询，使用TDengine 3.0语法
+        String sql = String.format(
+                "SELECT \n" +
+                        "  _wstart AS time_window,\n" +
+                        "  device_id,\n" +
+                        "  FIRST(device_name) AS device_name,\n" +
+                        "  AVG(CAST(data_value AS DOUBLE)) AS avg_value\n" +
+                        "FROM device_data\n" +
+                        "WHERE \n" +
+                        "  device_id IN (%s)\n" +
+                        "  AND property_name = '%s'\n" +
+                        "  AND load_date >= '%s' AND load_date <= '%s'\n" +
+                        "PARTITION BY device_id\n" +
+                        "INTERVAL(%s)\n" +
+                        "ORDER BY _wstart ASC",
+                deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")),
+                propertyName,
+                startTimeStr,
+                endTimeStr,
+                intervalStr
+        );
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        Map<String, List<Map<String, Object>>> timeGroupMap = new LinkedHashMap<>();
+
+        try {
+            ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
+            while (resultSet.next()) {
+                String timeWindow = resultSet.getString("time_window");
+                String deviceId = resultSet.getString("device_id");
+                String deviceName = resultSet.getString("device_name");
+                Double avgValue = resultSet.getDouble("avg_value");
+
+                // 格式化时间
+                String formattedTime = formatTimeByOption(timeWindow, groupOption);
+
+                // 构建设备数据
+                Map<String, Object> deviceData = new HashMap<>();
+                deviceData.put("deviceId", deviceId);
+                deviceData.put("deviceName", deviceName);
+                deviceData.put("value", avgValue);
+
+                // 按时间分组
+                timeGroupMap.computeIfAbsent(formattedTime, k -> new ArrayList<>()).add(deviceData);
+            }
+        } catch (SQLException e) {
+            log.error("查询设备属性平均值数据失败", e);
+            return Collections.emptyList();
+        }
+
+        // 转换为最终格式
+        for (Map.Entry<String, List<Map<String, Object>>> entry : timeGroupMap.entrySet()) {
+            Map<String, Object> timeData = new HashMap<>();
+            timeData.put("time", entry.getKey());
+            timeData.put("data", entry.getValue());
+            result.add(timeData);
+        }
+
+        return result;
+    }
+
+    /**
+     * 获取属性平均值数据（重载方法：支持Date类型参数和groupOption）
+     *
+     * @param propertyName 属性名称
+     * @param deviceIds    设备ID列表
+     * @param startDate    开始时间
+     * @param endDate      结束时间
+     * @param groupOption  时间分组选项：hour、day、month
+     * @return 按时间分组的属性平均值数据列表
+     */
+    public List<Map<String, Object>> getPropertyAvg(String propertyName, List<Long> deviceIds, Date startDate, Date endDate, String groupOption) {
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String startTimeStr = sdf.format(startDate);
+        String endTimeStr = sdf.format(endDate);
+
+        // 根据groupOption确定TDEngine的INTERVAL参数
+        String intervalStr;
+        switch (groupOption.toLowerCase()) {
+            case "hour":
+                intervalStr = "1h";
+                break;
+            case "day":
+                intervalStr = "1d";
+                break;
+            case "month":
+                intervalStr = "1n";
+                break;
+            default:
+                intervalStr = "1d";
+                break;
+        }
+
+        // 构建SQL查询，使用TDengine 3.0语法
+        String sql = String.format(
+                "SELECT \n" +
+                        "  _wstart AS time_window,\n" +
+                        "  AVG(CAST(data_value AS DOUBLE)) AS avg_value\n" +
+                        "FROM device_data\n" +
+                        "WHERE \n" +
+                        "  device_id IN (%s)\n" +
+                        "  AND property_name = '%s'\n" +
+                        "  AND load_date >= '%s' AND load_date <= '%s'\n" +
+                        "INTERVAL(%s)\n" +
+                        "ORDER BY _wstart ASC",
+                deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")),
+                propertyName,
+                startTimeStr,
+                endTimeStr,
+                intervalStr
+        );
+
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        try {
+            ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
+            while (resultSet.next()) {
+                String timeWindow = resultSet.getString("time_window");
+                Double avgValue = resultSet.getDouble("avg_value");
+
+                // 格式化时间
+                String formattedTime = formatTimeByOption(timeWindow, groupOption);
+
+                // 构建数据项
+                Map<String, Object> timeData = new HashMap<>();
+                timeData.put("time", formattedTime);
+                timeData.put("value", avgValue);
+
+                result.add(timeData);
+            }
+        } catch (SQLException e) {
+            log.error("查询属性平均值数据失败", e);
+            return Collections.emptyList();
+        }
+
+        return result;
+    }
 }
