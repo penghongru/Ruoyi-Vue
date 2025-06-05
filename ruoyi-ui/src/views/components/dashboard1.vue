@@ -102,40 +102,109 @@
         <el-col :span="12">
           <div class="dashboard-div df-c" style="height: 200px;">
             
-            <el-row class="t-c m-t-lg" :gutter="5">
+            <el-row class="t-c m-t-lg" :gutter="10">
               <el-col :span="6">
-                <div class="d-card" style="width: 195px; height: 144.34px;">
+                <div class="d-card" style="max-width: 195px; height: 144.34px; width: 100%;">
                   <div class="dc-title" style="padding-top: 6.5px;">
-                    实时水量
+                    实时用水
                   </div>
-                  <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">
+                  <div class="p-15 t-l f" style="color: rgb(194 194 194);">
+                    <el-row>
+                      <el-col :span="12">
+                        <span class="f12">总用水量</span>
+                      </el-col>
+                      <el-col :span="12">
+                        {{ toFixed(energyConsumptionData.today.waterUse, 3) }} m³
+                      </el-col>
+                    </el-row>
                   </div>
                 </div>
               </el-col>
               <el-col :span="6">
-                <div class="d-card" style="width: 195px; height: 144.34px;">
+                <div class="d-card" style="max-width: 195px; height: 144.34px; width: 100%;">
                   <div class="dc-title" style="padding-top: 6.5px;">
-                    实时电量
+                    实时用电
                   </div>
-                  <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">
+                  <div class="p-15 t-l f" style="color: rgb(194 194 194);">
+                    <el-row>
+                      <el-col :span="12">
+                        <span class="f12">总有功功率</span>
+                      </el-col>
+                      <el-col :span="12">
+                        0
+                        
+                      </el-col>
+                      <el-col :span="12">
+                        <span class="f12">A相电压</span>
+                      </el-col>
+                      <el-col :span="12">
+                        0
+                      </el-col>
+                      <el-col :span="12">
+                        <span class="f12">A相电流</span>
+                      </el-col>
+                      <el-col :span="12">
+                        0
+                      </el-col>
+                    </el-row>
                   </div>
                 </div>
               </el-col>
               <el-col :span="6">
-                <div class="d-card" style="width: 195px; height: 144.34px;">
+                <div class="d-card" style="max-width: 195px; height: 144.34px; width: 100%;">
                   <div class="dc-title" style="padding-top: 6.5px;">
-                    实时气量
+                    实时用气
                   </div>
-                  <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">
+                  <div class="p-15 t-l f" style="color: rgb(194 194 194);">
+                    <el-row>
+                      <el-col :span="12">
+                        <span class="f12">瞬时流量</span>
+                      </el-col>
+                      <el-col :span="12">
+                        0
+                      </el-col>
+                      <el-col :span="12">
+                        <span class="f12">瞬时流速</span>
+                      </el-col>
+                      <el-col :span="12">
+                        0
+                      </el-col>
+                      <el-col :span="12">
+                        <span class="f12">介质温度</span>
+                      </el-col>
+                      <el-col :span="12">
+                        0
+                      </el-col>
+                    </el-row>
                   </div>
                 </div>
               </el-col>
               <el-col :span="6">
-                <div class="d-card" style="width: 195px; height: 144.34px;">
+                <div class="d-card" style="max-width: 195px; height: 144.34px; width: 100%;">
                   <div class="dc-title" style="padding-top: 6.5px;">
                     实时露点
                   </div>
-                  <div class="dc-number m-t-xs" style="color: rgb(194 194 194);">
+                  <div class="p-15 t-l f" style="color: rgb(194 194 194);">
+                    <el-row>
+                      <el-col :span="12">
+                        <span class="f12">温度</span>
+                      </el-col>
+                      <el-col :span="12">
+                        0
+                      </el-col>
+                      <el-col :span="12">
+                        <span class="f12">压力露点</span>
+                      </el-col>
+                      <el-col :span="12">
+                        0
+                      </el-col>
+                      <el-col :span="12">
+                        <span class="f12">绝对湿度</span>
+                      </el-col>
+                      <el-col :span="12">
+                        0
+                      </el-col>
+                    </el-row>
                   </div>
                 </div>
               </el-col>
