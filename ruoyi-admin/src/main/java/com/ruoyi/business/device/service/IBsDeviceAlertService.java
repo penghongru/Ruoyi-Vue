@@ -75,4 +75,14 @@ public interface IBsDeviceAlertService {
     int deleteBsDeviceAlertById(Long id);
 
     List<BsDeviceAlert> getCurrentAlertList();
+
+    /**
+     * 获取设备报警趋势数据
+     * 
+     * @param deviceIds 设备ID列表
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return 报警趋势数据
+     */
+    List<java.util.Map<String, Object>> getAlarmTrend(List<Long> deviceIds, String startTime, String endTime);
 }

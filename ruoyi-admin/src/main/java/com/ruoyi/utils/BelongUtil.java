@@ -62,4 +62,16 @@ public class BelongUtil {
         return deviceService.selectBsDeviceList(deviceQuery);
     }
 
+
+    public static void belongSet(IDataBelong data, Belong belong) {
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            data.setCustomerId(belong.getEndCustomer().getId());
+            data.setCustomerName(belong.getEndCustomer().getName());
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            data.setAgentId(belong.getAgent().getId());
+            data.setAgentName(belong.getAgent().getName());
+        }
+
+    }
+
 }

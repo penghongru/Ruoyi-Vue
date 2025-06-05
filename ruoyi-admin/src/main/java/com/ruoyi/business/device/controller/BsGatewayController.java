@@ -10,6 +10,7 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -32,6 +33,8 @@ import java.util.List;
 public class BsGatewayController extends BaseController {
     @Resource
     private IBsGatewayService bsGatewayService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @ApiOperation("检查网关编码是否存在")
     @GetMapping("/code/check/{code}")
@@ -49,6 +52,7 @@ public class BsGatewayController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:gateway:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsGateway bsGateway) {
+        BelongUtil.belongSet(bsGateway,belongUtil.getBelong());
         startPage();
         List<BsGateway> list = bsGatewayService.selectBsGatewayList(bsGateway);
         return getDataTableWrapper(list,bsGatewayService::fillListData);

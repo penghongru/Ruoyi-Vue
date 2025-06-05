@@ -2,7 +2,7 @@ package com.ruoyi.business.device.mapper;
 
 import java.util.List;
 import com.ruoyi.business.device.domain.BsDeviceAlert;
-import io.lettuce.core.dynamic.annotation.Param;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 设备报警记录Mapper接口
@@ -60,4 +60,16 @@ public interface BsDeviceAlertMapper {
     int deleteBsDeviceAlertByIds(Long[] ids);
 
     List<BsDeviceAlert> getCurrentAlertList(@Param("deviceIds") List<Long> deviceIds);
+
+    /**
+     * 获取设备报警趋势数据
+     * 
+     * @param deviceIds 设备ID列表
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return 报警趋势数据
+     */
+    List<java.util.Map<String, Object>> getAlarmTrend(@Param("deviceIds") List<Long> deviceIds, 
+                                                      @Param("startTime") String startTime, 
+                                                      @Param("endTime") String endTime);
 }

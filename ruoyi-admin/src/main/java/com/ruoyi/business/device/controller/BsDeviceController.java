@@ -14,6 +14,7 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -39,6 +40,8 @@ public class BsDeviceController extends BaseController {
     private IBsDeviceService bsDeviceService;
     @Resource
     private IBsProductService productService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @ApiOperation("设置参数值")
     @PostMapping("/property/set/{deviceId}/{propertyId}/{value}")
@@ -116,6 +119,7 @@ public class BsDeviceController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:device:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsDevice bsDevice) {
+        BelongUtil.belongSet(bsDevice,belongUtil.getBelong());
         startPage();
         List<BsDevice> list = bsDeviceService.selectBsDeviceList(bsDevice);
         return getDataTable(list);
@@ -125,6 +129,7 @@ public class BsDeviceController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:device:list')")
     @GetMapping("/monitor/list")
     public TableDataInfo monitorList(DeviceMonitor deviceMonitor) {
+        BelongUtil.belongSet(deviceMonitor,belongUtil.getBelong());
         startPage();
         List<DeviceMonitor> list = bsDeviceService.selectMonitorDeviceList(deviceMonitor);
         return getDataTable(list);

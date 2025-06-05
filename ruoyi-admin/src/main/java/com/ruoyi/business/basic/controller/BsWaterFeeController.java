@@ -4,6 +4,10 @@ import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,11 +42,14 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsWaterFeeController extends BaseController {
     @Resource
     private IBsWaterFeeService bsWaterFeeService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @ApiOperation("查询水费配置列表")
     @PreAuthorize("@ss.hasPermi('basic:water_fee:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsWaterFee bsWaterFee) {
+        BelongUtil.belongSet(bsWaterFee,belongUtil.getBelong());
         startPage();
         List<BsWaterFee> list = bsWaterFeeService.selectBsWaterFeeList(bsWaterFee);
         return getDataTable(list);
@@ -76,6 +83,7 @@ public class BsWaterFeeController extends BaseController {
         bsWaterFee.setCreateTime(nowDate);
         bsWaterFee.setUpdateBy(username);
         bsWaterFee.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsWaterFee,belongUtil.getBelong());
         return toAjax(bsWaterFeeService.insertBsWaterFee(bsWaterFee));
     }
 
@@ -86,10 +94,12 @@ public class BsWaterFeeController extends BaseController {
     public AjaxResult addBatch(@RequestBody List<BsWaterFee> bsWaterFeeList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsWaterFeeList).forEach(bsWaterFee -> {
             bsWaterFee.setCreateBy(username);
             bsWaterFee.setCreateTime(nowDate);
             bsWaterFee.setUpdateBy(username);
+            BelongUtil.belongSet(bsWaterFee,belong);
             bsWaterFee.setUpdateTime(nowDate);
         });
         return toAjax(bsWaterFeeService.insertBsWaterFeeBatch(bsWaterFeeList));
@@ -104,6 +114,7 @@ public class BsWaterFeeController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         bsWaterFee.setUpdateBy(username);
         bsWaterFee.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsWaterFee,belongUtil.getBelong());
         return toAjax(bsWaterFeeService.updateBsWaterFee(bsWaterFee));
     }
 
@@ -114,9 +125,11 @@ public class BsWaterFeeController extends BaseController {
     public AjaxResult editBatch(@RequestBody List<BsWaterFee> bsWaterFeeList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsWaterFeeList).forEach(bsWaterFee -> {
             bsWaterFee.setUpdateBy(username);
             bsWaterFee.setUpdateTime(nowDate);
+            BelongUtil.belongSet(bsWaterFee,belong);
         });
         return toAjax(bsWaterFeeService.updateBsWaterFeeBatch(bsWaterFeeList));
     }

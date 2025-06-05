@@ -4,6 +4,10 @@ import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,11 +42,14 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsCarbonEmissionController extends BaseController {
     @Resource
     private IBsCarbonEmissionService bsCarbonEmissionService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @ApiOperation("查询碳排放配置列表")
     @PreAuthorize("@ss.hasPermi('basic:carbon_emission:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsCarbonEmission bsCarbonEmission) {
+        BelongUtil.belongSet(bsCarbonEmission, belongUtil.getBelong());
         startPage();
         List<BsCarbonEmission> list = bsCarbonEmissionService.selectBsCarbonEmissionList(bsCarbonEmission);
         return getDataTable(list);
@@ -76,6 +83,7 @@ public class BsCarbonEmissionController extends BaseController {
         bsCarbonEmission.setCreateTime(nowDate);
         bsCarbonEmission.setUpdateBy(username);
         bsCarbonEmission.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsCarbonEmission, belongUtil.getBelong());
         return toAjax(bsCarbonEmissionService.insertBsCarbonEmission(bsCarbonEmission));
     }
 
@@ -86,11 +94,13 @@ public class BsCarbonEmissionController extends BaseController {
     public AjaxResult addBatch(@RequestBody List<BsCarbonEmission> bsCarbonEmissionList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsCarbonEmissionList).forEach(bsCarbonEmission -> {
             bsCarbonEmission.setCreateBy(username);
             bsCarbonEmission.setCreateTime(nowDate);
             bsCarbonEmission.setUpdateBy(username);
             bsCarbonEmission.setUpdateTime(nowDate);
+            BelongUtil.belongSet(bsCarbonEmission, belong);
         });
         return toAjax(bsCarbonEmissionService.insertBsCarbonEmissionBatch(bsCarbonEmissionList));
     }
@@ -104,6 +114,7 @@ public class BsCarbonEmissionController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         bsCarbonEmission.setUpdateBy(username);
         bsCarbonEmission.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsCarbonEmission, belongUtil.getBelong());
         return toAjax(bsCarbonEmissionService.updateBsCarbonEmission(bsCarbonEmission));
     }
 
@@ -114,9 +125,11 @@ public class BsCarbonEmissionController extends BaseController {
     public AjaxResult editBatch(@RequestBody List<BsCarbonEmission> bsCarbonEmissionList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsCarbonEmissionList).forEach(bsCarbonEmission -> {
             bsCarbonEmission.setUpdateBy(username);
             bsCarbonEmission.setUpdateTime(nowDate);
+            BelongUtil.belongSet(bsCarbonEmission, belong);
         });
         return toAjax(bsCarbonEmissionService.updateBsCarbonEmissionBatch(bsCarbonEmissionList));
     }

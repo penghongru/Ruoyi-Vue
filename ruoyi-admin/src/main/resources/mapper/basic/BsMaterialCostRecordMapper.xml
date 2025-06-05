@@ -40,6 +40,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="count != null "> and count = #{count}</if>
             <if test="reason != null  and reason != ''"> and reason = #{reason}</if>
             <if test="day != null  and day != ''"> and day = #{day}</if>
+            <if test="params.beginRecordDay != null"> and day &gt; #{params.beginRecordDay}</if>
+            <if test="params.endRecordDay != null"> and day &lt; #{params.endRecordDay}</if>
         </where>
         order by create_time desc
     </select>
