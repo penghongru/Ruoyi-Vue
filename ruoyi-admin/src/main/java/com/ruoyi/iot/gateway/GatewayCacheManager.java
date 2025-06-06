@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 @Component
 public class GatewayCacheManager {
     private static final Logger LOGGER = LoggerFactory.getLogger(GatewayCacheManager.class);
+    private static final Map<String,Date> gatewayRealTimeRead = new HashMap<>();
 
     public final Map<String, Date> gatewaySignCache = new HashMap<>();
     public final Map<String, Date> gatewayHeartBeatCache = new HashMap<>();
@@ -110,4 +111,22 @@ public class GatewayCacheManager {
             isCacheLoading = false;
         }
     }
-} 
+
+
+    public void setDeviceRealTimeRead(String gatewayCode) {
+        gatewayRealTimeRead.put(gatewayCode, new Date());
+    }
+
+    public Long getGatewayReadInterval(String gatewayCode) {
+        if (gatewayRealTimeRead.containsKey(gatewayCode)) {
+            Date setRealTimeDate = gatewayRealTimeRead.get(gatewayCode);
+            if (new Date().getTime() - setRealTimeDate.getTime() < 60 * 1000) {
+                return 3L;
+            } else {
+                gatewayRealTimeRead.remove(gatewayCode);
+            }
+        }
+        BsGateway gateway = gatewayMap.get(gatewayCode);
+        return Optional.of(gateway).map(BsGateway::getReadInterval).filter(v -> v != 0L).orElse(60L);
+    }
+}

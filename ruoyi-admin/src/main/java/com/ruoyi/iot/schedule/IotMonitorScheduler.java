@@ -126,7 +126,7 @@ public class IotMonitorScheduler {
                 .filter(gateway -> "运行".equals(gateway.getGatewayStatus()))
                 .filter(gateway -> {
                     Long readCount = getReadCount(gateway);
-                    Long interval = Optional.of(gateway).map(BsGateway::getReadInterval).filter(v -> v != 0L).orElse(60L);
+                    Long interval = gatewayCacheManager.getGatewayReadInterval(gateway.getCode());
                     
                     if (readCount % interval == 0) {
                         LOGGER.info("网关: {} 开始读取数据", gateway.getName());

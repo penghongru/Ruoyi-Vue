@@ -14,6 +14,7 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.iot.gateway.GatewayCacheManager;
 import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -42,6 +43,15 @@ public class BsDeviceController extends BaseController {
     private IBsProductService productService;
     @Resource
     private BelongUtil belongUtil;
+    @Resource
+    private GatewayCacheManager gatewayCacheManager;
+
+    @ApiOperation("打开网关实时读取数据, 持续60秒,重复设置刷新读取时间, 结束后需要重新打开实时读取")
+    @GetMapping("/realtime/read/{gatewayCode}")
+    public AjaxResult setDeviceRealTimeRead(@PathVariable("gatewayCode") String gatewayCode) {
+        gatewayCacheManager.setDeviceRealTimeRead(gatewayCode);
+        return AjaxResult.success();
+    }
 
     @ApiOperation("设置参数值")
     @PostMapping("/property/set/{deviceId}/{propertyId}/{value}")
