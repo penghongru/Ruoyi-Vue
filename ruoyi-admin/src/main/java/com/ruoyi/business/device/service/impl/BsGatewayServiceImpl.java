@@ -1,14 +1,21 @@
 package com.ruoyi.business.device.service.impl;
 
+import com.ruoyi.business.basic.domain.BsAgent;
+import com.ruoyi.business.basic.domain.BsEndCustomer;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
+import com.ruoyi.business.device.domain.BsHardware;
 import com.ruoyi.business.device.mapper.BsGatewayMapper;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.constants.BelongType;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
 import com.ruoyi.iot.handler.NettyServerHandler;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +38,10 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     private IBsDeviceService deviceService;
     @Resource
     private GatewayCacheManager gatewayCacheManager;
+    @Resource
+    private IBsHardwareService hardwareService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -81,16 +92,14 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
             throw new ServiceException("网关编码已存在");
         }
         int affect = bsGatewayMapper.insertBsGateway(bsGateway);
+        Belong belong = belongUtil.getBelong();
         Optional.of(bsGateway)
                 .map(BsGateway::getDeviceList)
                 .orElse(Collections.emptyList())
                 .stream()
-                .peek(device -> {
-                    device.setGatewayId(Long.parseLong(bsGateway.getId()));
-                    device.setGatewayName(bsGateway.getName());
-                })
+                .peek(device -> fillNewDeviceData(device, bsGateway, belong))
                 .forEach(deviceService::insertBsDevice);
-        gatewayCacheManager.getGatewayCache().put(bsGateway.getCode(),bsGateway);
+        gatewayCacheManager.getGatewayCache().put(bsGateway.getCode(), bsGateway);
         return affect;
     }
 
@@ -110,6 +119,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
      */
     @Override
     public int updateBsGateway(BsGateway bsGateway) {
+        Belong belong = belongUtil.getBelong();
         int affect = bsGatewayMapper.updateBsGateway(bsGateway);
         Map<Long, BsDevice> oldDeviceMap = Optional.ofNullable(bsGateway)
                 .map(BsGateway::getId)
@@ -123,10 +133,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                 .orElse(Collections.emptyList())
                 .stream()
                 .filter(device -> Objects.isNull(device.getId()))
-                .peek(device -> {
-                    device.setGatewayId(Long.parseLong(bsGateway.getId()));
-                    device.setGatewayName(bsGateway.getName());
-                })
+                .peek(device -> fillNewDeviceData(device, bsGateway, belong))
                 .forEach(deviceService::insertBsDevice);
         Optional.ofNullable(bsGateway)
                 .map(BsGateway::getDeviceList)
@@ -153,8 +160,31 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                     device.setGatewayName(null);
                 })
                 .forEach(deviceService::releaseGateway);
-        gatewayCacheManager.getGatewayCache().put(bsGateway.getCode(),bsGateway);
+        Optional.ofNullable(bsGateway)
+                .map(BsGateway::getCode)
+                .ifPresent(code -> gatewayCacheManager.getGatewayCache().put(code, bsGateway));
         return affect;
+    }
+
+    public void fillNewDeviceData(BsDevice device, BsGateway gateway, Belong belong) {
+        device.setGatewayId(Long.parseLong(gateway.getId()));
+        device.setGatewayName(gateway.getName());
+        BsEndCustomer customer = null;
+        BsAgent agent = null;
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customer = belong.getEndCustomer();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agent = belong.getAgent();
+        }
+        Optional.ofNullable(customer).map(BsEndCustomer::getId).ifPresent(device::setCustomerId);
+        Optional.ofNullable(customer).map(BsEndCustomer::getName).ifPresent(device::setCustomerName);
+        Optional.ofNullable(agent).map(BsAgent::getId).ifPresent(device::setAgentId);
+        Optional.ofNullable(agent).map(BsAgent::getName).ifPresent(device::setAgentName);
+        Optional.of(device)
+                .map(BsDevice::getHardwareId)
+                .map(hardwareService::selectBsHardwareById)
+                .map(BsHardware::getName)
+                .ifPresent(device::setHardwareName);
     }
 
     @Transactional
@@ -174,7 +204,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     @Override
     public int deleteBsGatewayByIds(Long[] ids) {
         deleteDevice(ids);
-        int affect =  bsGatewayMapper.deleteBsGatewayByIds(ids);
+        int affect = bsGatewayMapper.deleteBsGatewayByIds(ids);
         for (Long id : ids) {
             gatewayCacheManager.getGatewayCache().remove(selectBsGatewayById(id).getCode());
         }
@@ -190,7 +220,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     @Override
     public int deleteBsGatewayById(Long id) {
         deleteDevice(id);
-        int affect =  bsGatewayMapper.deleteBsGatewayById(id);
+        int affect = bsGatewayMapper.deleteBsGatewayById(id);
         gatewayCacheManager.getGatewayCache().remove(selectBsGatewayById(id).getCode());
         return affect;
     }
@@ -232,8 +262,8 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
 
     @Override
     public int updateBsGatewayOrigin(BsGateway gateway) {
-        int affect =  bsGatewayMapper.updateBsGateway(gateway);
-        gatewayCacheManager.getGatewayCache().put(gateway.getCode(),gateway);
+        int affect = bsGatewayMapper.updateBsGateway(gateway);
+        gatewayCacheManager.getGatewayCache().put(gateway.getCode(), gateway);
         return affect;
     }
 
