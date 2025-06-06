@@ -18,3 +18,29 @@
 	碳排放量
 四、报警数据
 异常报警数据钻取分析（某一周期的异常报警统计分析）
+
+
+{
+    "timeStart": "2025-06-01",
+    "timeEnd": "2025-06-05",
+    "groupOption": "day",
+    "dataFlags": "水费,电费,用水量,用电量,用气量,压力露点,供气压力,产值,总用水量,总用电量,单位产值能耗,材料损耗率,损耗分析,总能耗费用,碳排放量,报警数据"
+}
+
+
+用水量 -> waterUse
+用电量 -> electricityUse
+用气量 -> gasUse
+压力露点 -> airPress
+供气压力 -> airWork,airSupplier
+产值 -> production
+总用水量 -> totalWaterUse
+总用电量 -> totalElectricityUse
+总能耗费用 -> energyCost
+碳排放量 -> carbonEmission
+单位产值能耗 -> unitEnergyCost
+材料损耗率-> materialLossRate
+损耗分析 -> materialLossAnalysis
+报警数据 -> alarmTrend
+水费 -> waterFee
+电费 -> electricityFee

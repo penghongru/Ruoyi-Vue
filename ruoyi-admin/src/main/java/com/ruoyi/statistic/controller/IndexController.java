@@ -130,11 +130,33 @@ public class IndexController {
             query.setApprovalStatus("审批通过");
             result.put("production", productionRecordService.selectBsProductionRecordList(query));
         }
-        if (flagSet.contains("总用水量") || flagSet.contains("总能耗费用")) {
+        if (flagSet.contains("总用水量") || flagSet.contains("水费") || flagSet.contains("总能耗费用")) {
             result.put("totalWaterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, startDate, endDate, groupOption));
         }
-        if (flagSet.contains("总用电量") || flagSet.contains("总能耗费用")) {
+        if (flagSet.contains("总用电量") || flagSet.contains("电费") || flagSet.contains("总能耗费用")) {
             result.put("totalElectricityUse", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, startDate, endDate, groupOption));
+        }
+        if (flagSet.contains("电费") || flagSet.contains("总能耗费用")) {
+            Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
+            List<Map<String, Object>> totalElectricityUse = (List<Map<String,Object>>) result.get("totalElectricityUse");
+            if (totalElectricityUse == null) {
+                totalElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, startDate, endDate, groupOption);
+            }
+            for (Map<String, Object> data : totalElectricityUse) {
+                data.put("value", Optional.of(data.get("value")).map(String::valueOf).map(Double::parseDouble).orElse(0.0) * electricityTariff);
+            }
+            result.put("electricityFee", totalElectricityUse);
+        }
+        if (flagSet.contains("水费") || flagSet.contains("总能耗费用")) {
+            Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
+            List<Map<String, Object>> totalWaterUse = (List<Map<String,Object>>) result.get("totalWaterUse");
+            if (totalWaterUse == null) {
+                totalWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, startDate, endDate, groupOption);
+            }
+            for (Map<String, Object> data : totalWaterUse) {
+                data.put("value", Optional.of(data.get("value")).map(String::valueOf).map(Double::parseDouble).orElse(0.0) * waterFee);
+            }
+            result.put("waterFee", totalWaterUse);
         }
         if (flagSet.contains("总能耗费用") || flagSet.contains("碳排放量") || flagSet.contains("单位产值能耗")) {
             List<Map<String, Object>> totalWaterUse = (List<Map<String,Object>>) result.get("totalWaterUse");
