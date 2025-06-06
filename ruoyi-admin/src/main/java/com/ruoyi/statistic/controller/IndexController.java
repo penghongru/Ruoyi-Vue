@@ -254,6 +254,9 @@ public class IndexController {
             ));
             result.put("materialLossAnalysis",materialCostRecordService.selectBsMaterialCostRecordList(query));
         }
+        if (flagSet.contains("非计划停机时间")) {
+            result.put("deviceStopTime", deviceStopRecordService.selectBsDeviceStopRecordByTimeRange(deviceIds, timeStart, timeEnd));
+        }
         if (flagSet.contains("报警数据")) {
             result.put("alarmTrend", deviceAlertService.getAlarmTrend(deviceIds,timeStart,timeEnd));
         }

@@ -1,6 +1,8 @@
 package com.ruoyi.business.basic.service;
 
 import java.util.List;
+import java.util.Map;
+
 import com.ruoyi.business.basic.domain.BsDeviceStopRecord;
 
 /**
@@ -75,4 +77,6 @@ public interface IBsDeviceStopRecordService {
     int deleteBsDeviceStopRecordById(Long id);
 
     Long getDeviceStopTime(List<Long> deviceIds, String timeStart, String timeEnd);
+
+    List<Map<String, String>> selectBsDeviceStopRecordByTimeRange(List<Long> deviceIds, String timeStart, String timeEnd);
 }

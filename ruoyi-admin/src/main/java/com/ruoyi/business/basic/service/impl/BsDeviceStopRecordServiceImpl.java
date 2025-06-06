@@ -1,20 +1,19 @@
 package com.ruoyi.business.basic.service.impl;
 
-import java.util.List;
-import java.util.Optional;
-
+import com.ruoyi.business.basic.domain.BsDeviceStopRecord;
+import com.ruoyi.business.basic.mapper.BsDeviceStopRecordMapper;
+import com.ruoyi.business.basic.service.IBsDeviceStopRecordService;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.uuid.Seq;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.utils.Belong;
 import com.ruoyi.utils.BelongUtil;
 import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.basic.mapper.BsDeviceStopRecordMapper;
-import com.ruoyi.business.basic.domain.BsDeviceStopRecord;
-import com.ruoyi.business.basic.service.IBsDeviceStopRecordService;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.*;
 
 /**
  * 设备停机记录Service业务层处理
@@ -125,5 +124,28 @@ public class BsDeviceStopRecordServiceImpl implements IBsDeviceStopRecordService
     @Override
     public Long getDeviceStopTime(List<Long> deviceIds, String timeStart, String timeEnd) {
         return Optional.ofNullable(bsDeviceStopRecordMapper.getDeviceStopTime(deviceIds, timeStart, timeEnd)).orElse(0L);
+    }
+
+    @Override
+    public List<Map<String, String>> selectBsDeviceStopRecordByTimeRange(List<Long> deviceIds, String timeStart, String timeEnd) {
+        List<BsDeviceStopRecord> records = bsDeviceStopRecordMapper.selectBsDeviceStopRecordByTimeRange(deviceIds, timeStart, timeEnd);
+        Map<String, Long> stopTimeMap = new HashMap<>();
+        for (BsDeviceStopRecord record : records) {
+            String recordDay = DateUtils.parseDateToStr("yyyy-MM-dd", record.getRecordTime());
+            if (!stopTimeMap.containsKey(recordDay)) {
+                stopTimeMap.put(recordDay, 0L);
+            }
+            Long stopTime = stopTimeMap.get(recordDay);
+            stopTime += record.getEndTime().getTime() - record.getStartTime().getTime();
+            stopTimeMap.put(recordDay, stopTime);
+        }
+        List<Map<String, String>> stopTimeResult = new ArrayList<>();
+        for (Map.Entry<String, Long> data : stopTimeMap.entrySet()) {
+            Map<String, String> map = new HashMap<>();
+            map.put("time", data.getKey());
+            map.put("value", String.valueOf(data.getValue() / 1000));
+            stopTimeResult.add(map);
+        }
+        return stopTimeResult;
     }
 }

@@ -60,4 +60,6 @@ public interface BsDeviceStopRecordMapper {
     int deleteBsDeviceStopRecordByIds(Long[] ids);
 
     Long getDeviceStopTime(@Param("deviceIds") List<Long> deviceIds,@Param("timeStart") String timeStart,@Param("timeEnd") String timeEnd);
+
+    List<BsDeviceStopRecord> selectBsDeviceStopRecordByTimeRange(@Param("deviceIds") List<Long> deviceIds,@Param("timeStart") String timeStart,@Param("timeEnd") String timeEnd);
 }

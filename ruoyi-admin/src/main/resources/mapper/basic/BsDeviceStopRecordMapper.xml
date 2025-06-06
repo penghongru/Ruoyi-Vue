@@ -58,6 +58,20 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach>
         and record_time between #{timeStart} and #{timeEnd}
     </select>
+    <select id="selectBsDeviceStopRecordByTimeRange" resultMap="BsDeviceStopRecordResult">
+        <include refid="selectBsDeviceStopRecordVo"/>
+        <where>
+            <if test="deviceIds != null  and deviceIds.size > 0">
+                and device_id in
+                <foreach collection="deviceIds" item="deviceId" open="(" separator="," close=")">
+                    #{deviceId}
+                </foreach>
+            </if>
+            <if test="timeStart != null and timeEnd != null">
+                and record_time between #{timeStart} and #{timeEnd}
+            </if>
+        </where>
+    </select>
 
     <insert id="insertBsDeviceStopRecord" parameterType="BsDeviceStopRecord" useGeneratedKeys="true" keyProperty="id">
         insert into bs_device_stop_record
