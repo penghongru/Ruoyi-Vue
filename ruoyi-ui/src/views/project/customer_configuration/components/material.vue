@@ -53,7 +53,11 @@ export default {
     getItemStyle () {
       var style = {}
       style.position = 'absolute'
-      style.top = this.obj.top + 'px'
+      if (this.hideBox) {
+        style.top = (this.obj.top * 0.5) + 'px'
+      } else {
+        style.top = this.obj.top + 'px'
+      }
       style.left = this.obj.left + 'px'
       style.width = this.obj.width + 'px'
       style.height = this.obj.height + 'px'

@@ -8,7 +8,7 @@
             <div class="f12 b-blue c-white p-5">{{ device.name }}</div>
           </div>
         </div> -->
-        <Preview :metadata="item.metadata" :background-img="bgNone" :is-show="true" :hide-box="true" style="margin-top: -10%; transform-origin: center left; transform: scale(0.5);" />
+        <Preview :metadata="item.metadata" :background-img="bgNone" :is-show="true" :hide-box="true" style="margin-top: -5%; transform-origin: center left; transform: scale(0.45);" />
       </el-carousel-item>
     </el-carousel>
   </div>
