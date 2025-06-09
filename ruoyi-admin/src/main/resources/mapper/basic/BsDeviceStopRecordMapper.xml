@@ -50,7 +50,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
     <select id="getDeviceStopTime" resultType="java.lang.Long">
         select
-            timestampdiff(second ,  start_time, end_time) * link_count as stop_time
+            timestampdiff(second ,  start_time, end_time) * (1 + ifnull(bs_device_stop_record.link_count,0)) as stop_time
         from bs_device_stop_record
         where device_id in
         <foreach collection="deviceIds" item="deviceId" open="(" separator="," close=")">

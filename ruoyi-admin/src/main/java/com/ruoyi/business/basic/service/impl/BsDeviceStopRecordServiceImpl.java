@@ -136,7 +136,7 @@ public class BsDeviceStopRecordServiceImpl implements IBsDeviceStopRecordService
                 stopTimeMap.put(recordDay, 0L);
             }
             Long stopTime = stopTimeMap.get(recordDay);
-            stopTime += record.getEndTime().getTime() - record.getStartTime().getTime();
+            stopTime += (record.getEndTime().getTime() - record.getStartTime().getTime()) * (1 + Optional.of(record).map(BsDeviceStopRecord::getLinkCount).orElse(0L));
             stopTimeMap.put(recordDay, stopTime);
         }
         List<Map<String, String>> stopTimeResult = new ArrayList<>();
