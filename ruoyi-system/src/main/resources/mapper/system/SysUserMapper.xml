@@ -196,6 +196,7 @@
             TRIM(SUBSTRING_INDEX(bs_agent.coordinate, ',', 1)) AS longitude,
             TRIM(SUBSTRING_INDEX(bs_agent.coordinate, ',', -1)) AS latitude,
             '渠道伙伴' as  type,
+            '5' as  flag,
             count(bs_device.id) as count
         from bs_agent
                  left join bs_device on bs_agent.id = bs_device.agent_id
@@ -210,6 +211,7 @@
             TRIM(SUBSTRING_INDEX(bs_end_customer.coordinate, ',', 1)) AS longitude,
             TRIM(SUBSTRING_INDEX(bs_end_customer.coordinate, ',', -1)) AS latitude,
             '终端客户' as  type,
+            IFNULL(bs_end_customer.flag,-1) as flag,
             count(bs_device.id) as count
         from bs_end_customer
                  left join bs_device on bs_end_customer.id = bs_device.customer_id
