@@ -11,3 +11,5 @@ select * from bs_device;
 select * from bs_gateway;
 
 select * from bs_agent;
+
+select * from bs_material_config;

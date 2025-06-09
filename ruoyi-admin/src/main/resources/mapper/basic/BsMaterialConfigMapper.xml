@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.basic.mapper.BsMaterialConfigMapper">
 
     <resultMap type="BsMaterialConfig" id="BsMaterialConfigResult">
@@ -12,6 +12,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="agentId"    column="agent_id"    />
         <result property="agentName"    column="agent_name"    />
         <result property="name"    column="name"    />
+        <result property="spec"    column="spec"    />
         <result property="price"    column="price"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
@@ -21,7 +22,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsMaterialConfigVo">
-        select id, code, customer_id, customer_name, agent_id, agent_name, name, price, del_flag, create_by, create_time, update_by, update_time from bs_material_config
+        select id, code, customer_id, customer_name, agent_id, agent_name, name, spec, price, del_flag, create_by, create_time, update_by, update_time from bs_material_config
     </sql>
 
     <select id="selectBsMaterialConfigList" parameterType="BsMaterialConfig" resultMap="BsMaterialConfigResult">
@@ -33,6 +34,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null "> and agent_id = #{agentId}</if>
             <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="spec != null  and spec != ''"> and spec = #{spec}</if>
             <if test="price != null "> and price = #{price}</if>
         </where>
         order by create_time desc
@@ -52,13 +54,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null">agent_id,</if>
             <if test="agentName != null">agent_name,</if>
             <if test="name != null">name,</if>
+            <if test="spec != null">spec,</if>
             <if test="price != null">price,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="code != null">#{code},</if>
             <if test="customerId != null">#{customerId},</if>
@@ -66,13 +69,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null">#{agentId},</if>
             <if test="agentName != null">#{agentName},</if>
             <if test="name != null">#{name},</if>
+            <if test="spec != null">#{spec},</if>
             <if test="price != null">#{price},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateBsMaterialConfig" parameterType="BsMaterialConfig">
@@ -84,6 +88,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null">agent_id = #{agentId},</if>
             <if test="agentName != null">agent_name = #{agentName},</if>
             <if test="name != null">name = #{name},</if>
+            <if test="spec != null">spec = #{spec},</if>
             <if test="price != null">price = #{price},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>

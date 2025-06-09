@@ -59,25 +59,27 @@ create table bs_carbon_emission
 ) engine = innodb
   auto_increment = 200 comment = '碳排放配置表';
 
-drop table if exists bs_material_config;
 create table bs_material_config
 (
-    id            bigint(20) auto_increment comment '编号',
-    code          varchar(64) unique comment '物料配置编号',
-    customer_id   bigint(20) comment '客户编号',
-    customer_name varchar(64) comment '客户名称',
-    agent_id      bigint(20) comment '代理商编号',
-    agent_name    varchar(64) comment '代理商名称',
-    name          varchar(64) comment '物料名称',
-    price         decimal(10, 2) comment '物料价格',
-    del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
-    create_by     varchar(64) default '' comment '创建者',
-    create_time   datetime    default current_timestamp comment '创建时间',
-    update_by     varchar(64) default '' comment '更新者',
-    update_time   datetime    default current_timestamp on update current_timestamp comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 200 comment = '物料配置表';
+    id            bigint auto_increment comment '编号'
+        primary key,
+    code          varchar(64)                           null comment '物料配置编号',
+    customer_id   bigint                                null comment '客户编号',
+    customer_name varchar(64)                           null comment '客户名称',
+    agent_id      bigint                                null comment '代理商编号',
+    agent_name    varchar(64)                           null comment '代理商名称',
+    name          varchar(64)                           null comment '物料名称',
+    spec          varchar(64)                           null comment '物料规格',
+    price         decimal(10, 2)                        null comment '物料价格',
+    del_flag      char        default '0'               null comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64) default ''                null comment '创建者',
+    create_time   datetime    default CURRENT_TIMESTAMP null comment '创建时间',
+    update_by     varchar(64) default ''                null comment '更新者',
+    update_time   datetime    default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间',
+    constraint code
+        unique (code)
+)
+    comment '物料配置表';
 
 drop table if exists bs_material_cost_record;
 create table bs_material_cost_record

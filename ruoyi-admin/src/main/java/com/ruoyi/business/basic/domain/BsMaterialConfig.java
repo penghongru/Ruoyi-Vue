@@ -12,9 +12,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 物料配置对象 bs_material_config
- * 
+ *
  * @author hongru
- * @date 2025-04-24
+ * @date 2025-06-09
  */
 @ApiModel(value = "物料配置")
 public class BsMaterialConfig extends BaseEntity implements IDataBelong {
@@ -46,6 +46,10 @@ public class BsMaterialConfig extends BaseEntity implements IDataBelong {
     @Excel(name = "物料名称")
     @ApiModelProperty(value = "物料名称")
     private String name;
+
+    @Excel(name = "物料规格")
+    @ApiModelProperty(value = "物料规格")
+    private String spec;
 
     @Excel(name = "物料价格")
     @ApiModelProperty(value = "物料价格")
@@ -103,6 +107,13 @@ public class BsMaterialConfig extends BaseEntity implements IDataBelong {
     public String getName() {
         return name;
     }
+    public void setSpec(String spec) {
+        this.spec = spec;
+    }
+
+    public String getSpec() {
+        return spec;
+    }
     public void setPrice(BigDecimal price) {
         this.price = price;
     }
@@ -121,19 +132,20 @@ public class BsMaterialConfig extends BaseEntity implements IDataBelong {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("code", getCode())
-            .append("customerId", getCustomerId())
-            .append("customerName", getCustomerName())
-            .append("agentId", getAgentId())
-            .append("agentName", getAgentName())
-            .append("name", getName())
-            .append("price", getPrice())
-            .append("delFlag", getDelFlag())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("code", getCode())
+                .append("customerId", getCustomerId())
+                .append("customerName", getCustomerName())
+                .append("agentId", getAgentId())
+                .append("agentName", getAgentName())
+                .append("name", getName())
+                .append("spec", getSpec())
+                .append("price", getPrice())
+                .append("delFlag", getDelFlag())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }
