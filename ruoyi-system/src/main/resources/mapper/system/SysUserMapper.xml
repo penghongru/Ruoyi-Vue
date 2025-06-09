@@ -188,19 +188,34 @@
         where u.wx_open_id = #{wxOpenId} and u.del_flag = '0'
     </select>
     <select id="getAgentUserCount" resultType="java.util.Map">
-        select
-            bs_agent.id as id,
-            bs_agent.name as name,
-            bs_agent.code as code,
-            bs_agent.address as address,
-            TRIM(SUBSTRING_INDEX(bs_agent.coordinate, ',', 1)) AS longitude,
-            TRIM(SUBSTRING_INDEX(bs_agent.coordinate, ',', -1)) AS latitude,
-            '渠道伙伴' as  type,
-            '5' as  flag,
-            count(bs_device.id) as count
-        from bs_agent
-                 left join bs_device on bs_agent.id = bs_device.agent_id
-        group by bs_agent.id
+        SELECT
+            a.id AS id,
+            a.name AS name,
+            a.code AS code,
+            a.address AS address,
+            TRIM(SUBSTRING_INDEX(a.coordinate, ',', 1)) AS longitude,
+            TRIM(SUBSTRING_INDEX(a.coordinate, ',', -1)) AS latitude,
+            '渠道伙伴' AS type,
+            '5' AS flag,
+            IFNULL(d.device_count, 0) AS count,              -- 设备数量
+            IFNULL(ec.air_dry_count, 0) AS air_dry_count,    -- flag=0的客户数
+            IFNULL(ec.bi_count, 0) AS bi_count               -- flag=3的客户数
+        FROM bs_agent a
+                 LEFT JOIN (
+            -- 子查询1：独立统计设备数量
+            SELECT agent_id, COUNT(id) AS device_count
+            FROM bs_device
+            GROUP BY agent_id
+        ) d ON a.id = d.agent_id
+                 LEFT JOIN (
+            -- 子查询2：独立统计客户分类数量
+            SELECT
+                agent_id,
+                SUM(flag = 0) AS air_dry_count,  -- 等价于COUNT(CASE WHEN flag=0 THEN 1 END)
+                SUM(flag = 3) AS bi_count         -- 直接利用布尔值转1/0求和
+            FROM bs_end_customer
+            GROUP BY agent_id
+        ) ec ON a.id = ec.agent_id;
     </select>
     <select id="getCustomerUserCount" resultType="java.util.Map">
         select
