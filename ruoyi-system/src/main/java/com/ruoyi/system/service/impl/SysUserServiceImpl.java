@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import javax.annotation.Resource;
 import javax.validation.Validator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -556,12 +555,12 @@ public class SysUserServiceImpl implements ISysUserService
     }
 
     @Override
-    public List<Map<String, String>> getAgentUserCount() {
-        return userMapper.getAgentUserCount();
+    public List<Map<String, String>> getAgentUserCount(List<Long> deviceIds) {
+        return userMapper.getAgentUserCount(deviceIds);
     }
 
     @Override
-    public List<Map<String, String>> getCustomerUserCount() {
-        return userMapper.getCustomerUserCount();
+    public List<Map<String, String>> getCustomerUserCount(List<Long> deviceIds) {
+        return userMapper.getCustomerUserCount(deviceIds);
     }
 }

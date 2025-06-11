@@ -208,7 +208,7 @@ public interface ISysUserService
 
     SysUser findUserByWxOpenId(String openId);
 
-    List<Map<String, String>> getAgentUserCount();
+    List<Map<String, String>> getAgentUserCount(List<Long> deviceIds);
 
-    List<Map<String, String>> getCustomerUserCount();
+    List<Map<String, String>> getCustomerUserCount(List<Long> deviceIds);
 }

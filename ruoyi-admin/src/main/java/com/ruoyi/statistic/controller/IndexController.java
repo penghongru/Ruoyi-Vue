@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.ruoyi.business.after.domain.BsRepairBill;
 import com.ruoyi.business.after.service.IBsRepairBillService;
-import com.ruoyi.business.basic.domain.BsEndCustomer;
 import com.ruoyi.business.basic.domain.BsMaterialCostRecord;
 import com.ruoyi.business.basic.domain.BsProductionRecord;
 import com.ruoyi.business.basic.service.*;
@@ -16,10 +15,10 @@ import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.constants.ElectricityType;
+import com.ruoyi.constants.UserDashboardFlag;
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.utils.Belong;
 import com.ruoyi.utils.BelongUtil;
@@ -273,8 +272,16 @@ public class IndexController {
     @GetMapping("/map/statistic")
     public AjaxResult getMapStatistic() {
         List<Map<String, String>> result = new ArrayList<>();
-        result.addAll(sysUserService.getAgentUserCount());
-        result.addAll(sysUserService.getCustomerUserCount());
+        String dashboardFlag = belongUtil.getUserDashboardFlag();
+        if (UserDashboardFlag.MANAGE.equals(dashboardFlag)) {
+            result.addAll(sysUserService.getAgentUserCount(null));
+            result.addAll(sysUserService.getCustomerUserCount(null));
+        }
+        if (UserDashboardFlag.AGENT.equals(dashboardFlag)) {
+            List<Long> deviceIds = belongUtil.getBelongDeviceIds();
+            result.addAll(sysUserService.getAgentUserCount(deviceIds));
+            result.addAll(sysUserService.getCustomerUserCount(deviceIds));
+        }
         return AjaxResult.success(result);
     }
 

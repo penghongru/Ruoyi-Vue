@@ -31,6 +31,9 @@ public class BelongUtil {
     public String getUserDashboardFlag() {
         Long customerId = null;
         Long agentId = null;
+        if (SecurityUtils.getDeptId() == 351234261626949L) {
+            return UserDashboardFlag.MANAGE;
+        }
         Belong belong = getBelong();
         if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
             customerId = belong.getEndCustomer().getId();
@@ -42,9 +45,6 @@ public class BelongUtil {
         }
         if (agentId != null) {
             return UserDashboardFlag.AGENT;
-        }
-        if (SecurityUtils.getDeptId() == 351234261626949L) {
-            return UserDashboardFlag.MANAGE;
         }
         return UserDashboardFlag.NONE;
 
