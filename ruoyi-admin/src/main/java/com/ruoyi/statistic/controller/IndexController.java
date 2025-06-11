@@ -71,24 +71,7 @@ public class IndexController {
     @ApiOperation("获取当前用户标识")
     @GetMapping("/current/user/flag")
     public AjaxResult getCurrentUserFlag() {
-        Long customerId = null;
-        Long agentId = null;
-        Belong belong = belongUtil.getBelong();
-        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
-            customerId = belong.getEndCustomer().getId();
-        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
-            agentId = belong.getAgent().getId();
-        }
-        if (customerId != null) {
-            return AjaxResult.success(Optional.ofNullable(endCustomerService.selectBsEndCustomerById(customerId)).map(BsEndCustomer::getFlag).orElse("-1"));
-        }
-        if (agentId != null) {
-            return AjaxResult.success("5");
-        }
-        if (SecurityUtils.getDeptId() == 351234261626949L) {
-            return AjaxResult.success("2");
-        }
-        return AjaxResult.success("-1");
+        return AjaxResult.success(belongUtil.getUserDashboardFlag());
     }
 
     @ApiOperation("获取数据钻取数据")

@@ -6,17 +6,16 @@ import com.ruoyi.business.basic.service.IBsAgentService;
 import com.ruoyi.business.basic.service.IBsEndCustomerService;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.service.IBsDeviceService;
+import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.constants.BelongType;
+import com.ruoyi.constants.UserDashboardFlag;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Component
 public class BelongUtil {
@@ -28,6 +27,28 @@ public class BelongUtil {
     private IBsDeviceService deviceService;
 
     private static final Map<Long,Belong> cacheMap = new HashMap<>();
+
+    public String getUserDashboardFlag() {
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        if (customerId != null) {
+            return Optional.ofNullable(endCustomerService.selectBsEndCustomerById(customerId)).map(BsEndCustomer::getFlag).orElse(UserDashboardFlag.NONE);
+        }
+        if (agentId != null) {
+            return UserDashboardFlag.AGENT;
+        }
+        if (SecurityUtils.getDeptId() == 351234261626949L) {
+            return UserDashboardFlag.MANAGE;
+        }
+        return UserDashboardFlag.NONE;
+
+    }
 
     public Belong getBelong() {
         Belong result = new Belong();
