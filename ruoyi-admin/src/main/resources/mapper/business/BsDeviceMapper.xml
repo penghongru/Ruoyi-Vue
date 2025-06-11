@@ -568,6 +568,71 @@
     <select id="countGateWayDevice" resultType="java.lang.Integer">
         select count(id) from bs_device where gateway_id = #{gatewayId}
     </select>
+    <select id="getBelongDeviceIds" resultType="java.lang.Long">
+        select id from bs_device
+        <where>
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="displayName != null  and displayName != ''"> and display_name like concat('%', #{displayName}, '%')</if>
+            <if test="nameplate != null  and nameplate != ''"> and nameplate like concat('%', #{nameplate}, '%')</if>
+            <if test="rootCompanyName != null  and rootCompanyName != ''"> and root_company_name like concat('%', #{rootCompanyName}, '%')</if>
+            <if test="model != null  and model != ''"> and model like concat('%', #{model}, '%')</if>
+            <if test="hardwareId != null "> and hardware_id = #{hardwareId}</if>
+            <if test="hardwareName != null  and hardwareName != ''"> and hardware_name like concat('%', #{hardwareName}, '%')</if>
+            <if test="gatewayId != null "> and gateway_id = #{gatewayId}</if>
+            <if test="gatewayName != null  and gatewayName != ''"> and gateway_name like concat('%', #{gatewayName}, '%')</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
+            <if test="subGatewayCode != null  and subGatewayCode != ''"> and sub_gateway_code = #{subGatewayCode}</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="industry != null  and industry != ''"> and industry = #{industry}</if>
+            <if test="agentId != null "> and agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+            <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
+            <if test="chargerName != null  and chargerName != ''"> and charger_name like concat('%', #{chargerName}, '%')</if>
+            <if test="chargerPhone != null  and chargerPhone != ''"> and charger_phone like concat('%', #{chargerPhone}, '%')</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="cmdCode != null  and cmdCode != ''"> and cmd_code = #{cmdCode}</if>
+            <if test="params.beginReplaceDate != null"> and replace_date &gt; #{params.beginReplaceDate}</if>
+            <if test="params.endReplaceDate != null"> and replace_date &lt; #{params.endReplaceDate}</if>
+            <if test="replaceCompany != null  and replaceCompany != ''"> and replace_company like concat('%', #{replaceCompany}, '%')</if>
+            <if test="replacerName != null  and replacerName != ''"> and replacer_name like concat('%', #{replacerName}, '%')</if>
+            <if test="replacerPhone != null  and replacerPhone != ''"> and replacer_phone like concat('%', #{replacerPhone}, '%')</if>
+            <if test="deviceImg != null  and deviceImg != ''"> and device_img = #{deviceImg}</if>
+            <if test="rateFlow != null  and rateFlow != ''"> and rate_flow = #{rateFlow}</if>
+            <if test="areaData != null  and areaData != ''"> and area_data = #{areaData}</if>
+            <if test="coordinate != null  and coordinate != ''"> and coordinate = #{coordinate}</if>
+            <if test="detailAddress != null  and detailAddress != ''"> and detail_address = #{detailAddress}</if>
+            <if test="salesId != null "> and sales_id = #{salesId}</if>
+            <if test="salesName != null  and salesName != ''"> and sales_name like concat('%', #{salesName}, '%')</if>
+            <if test="salesPhone != null  and salesPhone != ''"> and sales_phone like concat('%', #{salesPhone}, '%')</if>
+            <if test="salesOrderCode != null  and salesOrderCode != ''"> and sales_order_code like concat('%', #{salesOrderCode}, '%')</if>
+            <if test="salesType != null  and salesType != ''"> and sales_type = #{salesType}</if>
+            <if test="params.beginReadDate != null"> and read_date &gt; #{params.beginReadDate}</if>
+            <if test="params.endReadDate != null"> and read_date &lt; #{params.endReadDate}</if>
+            <if test="params.beginActiveDate != null"> and active_date &gt; #{params.beginActiveDate}</if>
+            <if test="params.endActiveDate != null"> and active_date &lt; #{params.endActiveDate}</if>
+            <if test="params.beginSalesDate != null"> and sales_date &gt; #{params.beginSalesDate}</if>
+            <if test="params.endSalesDate != null"> and sales_date &lt; #{params.endSalesDate}</if>
+            <if test="authorizeUser != null  and authorizeUser != ''"> and authorize_user = #{authorizeUser}</if>
+            <if test="electricityType != null  and electricityType != ''"> and electricity_type = #{electricityType}</if>
+            <if test="directRelateCount != null "> and direct_relate_count = #{directRelateCount}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="isTest != null  and isTest != ''"> and is_test = #{isTest}</if>
+            <if test="isAlarm != null  and isAlarm != ''"> and is_alarm = #{isAlarm}</if>
+            <if test="isMaintain != null  and isMaintain != ''"> and is_maintain = #{isMaintain}</if>
+            <if test="isFix != null  and isFix != ''"> and is_fix = #{isFix}</if>
+            <if test="isPressurePoint != null  and isPressurePoint != ''"> and is_pressure_point = #{isPressurePoint}</if>
+            <if test="isPressureDiff != null  and isPressureDiff != ''"> and is_pressure_diff = #{isPressureDiff}</if>
+            <if test="isGasRegenerate != null  and isGasRegenerate != ''"> and is_gas_regenerate = #{isGasRegenerate}</if>
+            <if test="isTotalPowerCost != null  and isTotalPowerCost != ''"> and is_total_power_cost = #{isTotalPowerCost}</if>
+            <if test="isTotalFlow != null  and isTotalFlow != ''"> and is_total_flow = #{isTotalFlow}</if>
+            <if test="isAirPowerCost != null  and isAirPowerCost != ''"> and is_air_power_cost = #{isAirPowerCost}</if>
+            <if test="isDryerFlow != null  and isDryerFlow != ''"> and is_dryer_flow = #{isDryerFlow}</if>
+        </where>
+    </select>
 
 
 </mapper>

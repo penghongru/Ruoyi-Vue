@@ -13,6 +13,7 @@ import com.ruoyi.constants.BelongType;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -47,7 +48,6 @@ public class BelongUtil {
         return null;
     }
 
-
     public List<BsDevice> getBelongDeviceList() {
         Belong belong = getBelong();
         if (belong == null) {
@@ -60,6 +60,27 @@ public class BelongUtil {
             deviceQuery.setAgentId(belong.getAgent().getId());
         }
         return deviceService.selectBsDeviceList(deviceQuery);
+    }
+
+    public List<Long> getBelongDeviceIds() {
+        Belong belong = getBelong();
+        if (belong == null) {
+            return null;
+        }
+        BsDevice deviceQuery = new BsDevice();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            deviceQuery.setCustomerId(belong.getEndCustomer().getId());
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            deviceQuery.setAgentId(belong.getAgent().getId());
+        }
+        List<Long> deviceIds = deviceService.getBelongDeviceIds(deviceQuery);
+        if (deviceIds == null) {
+            deviceIds = new ArrayList<>();
+        }
+        if (deviceIds.isEmpty()) {
+            deviceIds.add(-1L);
+        }
+        return deviceIds;
     }
 
 

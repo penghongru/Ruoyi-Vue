@@ -307,4 +307,9 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         return bsDeviceMapper.countGateWayDevice(gatewayId);
     }
 
+    @Override
+    public List<Long> getBelongDeviceIds(BsDevice deviceQuery) {
+        return bsDeviceMapper.getBelongDeviceIds(deviceQuery);
+    }
+
 }

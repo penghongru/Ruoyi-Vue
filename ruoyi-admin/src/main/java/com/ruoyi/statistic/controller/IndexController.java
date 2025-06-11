@@ -116,11 +116,7 @@ public class IndexController {
             return AjaxResult.error("数据标识 dataFlags 不能为空");
         }
         Set<String> flagSet = ImmutableSet.copyOf(dataFlags.split(","));
-        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
-                .orElse(Collections.emptyList())
-                .stream()
-                .map(BsDevice::getId)
-                .collect(Collectors.toList());
+        List<Long> deviceIds = belongUtil.getBelongDeviceIds();
         Long customerId = null;
         Long agentId = null;
         Belong belong = belongUtil.getBelong();
@@ -601,11 +597,7 @@ public class IndexController {
     @ApiOperation("获取设备状态统计数据")
     @GetMapping("/device/status")
     public AjaxResult deviceStatus() {
-        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
-                .orElse(Collections.emptyList())
-                .stream()
-                .map(BsDevice::getId)
-                .collect(Collectors.toList());
+        List<Long> deviceIds = belongUtil.getBelongDeviceIds();
         Long customerId = null;
         Long agentId = null;
         Belong belong = belongUtil.getBelong();
@@ -620,11 +612,7 @@ public class IndexController {
     @ApiOperation("获取能耗表格数据")
     @GetMapping("/energy/cost/table")
     public AjaxResult energyCostDateRange() {
-        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
-                .orElse(Collections.emptyList())
-                .stream()
-                .map(BsDevice::getId)
-                .collect(Collectors.toList());
+        List<Long> deviceIds = belongUtil.getBelongDeviceIds();
         Long customerId = null;
         Long agentId = null;
         Belong belong = belongUtil.getBelong();
@@ -660,11 +648,7 @@ public class IndexController {
     @ApiOperation("获取能耗趋势")
     @GetMapping("/energy/cost/trend")
     public AjaxResult energyCostTrend() {
-        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
-                .orElse(Collections.emptyList())
-                .stream()
-                .map(BsDevice::getId)
-                .collect(Collectors.toList());
+        List<Long> deviceIds = belongUtil.getBelongDeviceIds();
         Long customerId = null;
         Long agentId = null;
         Belong belong = belongUtil.getBelong();
@@ -808,11 +792,7 @@ public class IndexController {
         } else if (BelongType.AGENT.equals(belong.getBelongType())) {
             agentId = belong.getAgent().getId();
         }
-        List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceList())
-                .orElse(Collections.emptyList())
-                .stream()
-                .map(BsDevice::getId)
-                .collect(Collectors.toList());
+        List<Long> deviceIds = belongUtil.getBelongDeviceIds();
         Date nowDate = DateUtils.getNowDate();
         String todayStart = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate) + " 00:00:00";
         String todayEnd = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate) + " 23:59:59";
