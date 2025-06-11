@@ -14,7 +14,9 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class BelongUtil {
@@ -25,16 +27,22 @@ public class BelongUtil {
     @Resource
     private IBsDeviceService deviceService;
 
+    private static final Map<Long,Belong> cacheMap = new HashMap<>();
+
     public Belong getBelong() {
         Belong result = new Belong();
         SysUser user = SecurityUtils.getLoginUser().getUser();
         SysDept dept = user.getDept();
+        if (cacheMap.containsKey(dept.getDeptId())) {
+            return cacheMap.get(dept.getDeptId());
+        }
         BsEndCustomer endCustomerQuery = new BsEndCustomer();
         endCustomerQuery.setDeptId(dept.getDeptId());
         List<BsEndCustomer> endCustomerList = endCustomerService.selectBsEndCustomerList(endCustomerQuery);
         if (endCustomerList != null && !endCustomerList.isEmpty()) {
             result.setBelongType(BelongType.END_CUSTOMER);
             result.setEndCustomer(endCustomerList.get(0));
+            cacheMap.put(dept.getDeptId(), result);
             return result;
         }
         BsAgent agentQuery = new BsAgent();
@@ -43,6 +51,7 @@ public class BelongUtil {
         if (agentList != null && !agentList.isEmpty()) {
             result.setBelongType(BelongType.AGENT);
             result.setAgent(agentList.get(0));
+            cacheMap.put(dept.getDeptId(), result);
             return result;
         }
         return null;
