@@ -312,4 +312,9 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         return bsDeviceMapper.getBelongDeviceIds(deviceQuery);
     }
 
+    @Override
+    public List<Long> getBelongBIDeviceIds(Long agentId) {
+        return bsDeviceMapper.getBelongBIDeviceIds(agentId);
+    }
+
 }

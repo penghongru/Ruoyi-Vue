@@ -9,6 +9,7 @@ import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.constants.UserDashboardFlag;
@@ -125,4 +126,19 @@ public class BelongUtil {
 
     }
 
+    public List<Long> getBelongBIDeviceIds() {
+        String dashboardFlag = getUserDashboardFlag();
+        List<Long> deviceIds = new ArrayList<>();
+        if (UserDashboardFlag.AGENT.equals(dashboardFlag)) {
+            deviceIds.addAll(deviceService.getBelongBIDeviceIds(getBelong().getAgent().getId()));
+        } else if (UserDashboardFlag.MANAGE.equals(dashboardFlag)) {
+            deviceIds.addAll(deviceService.getBelongBIDeviceIds(null));
+        } else {
+            throw new ServiceException("当前用户类型无权获取该接口数据");
+        }
+        if (deviceIds.isEmpty()) {
+            deviceIds.add(-1L);
+        }
+        return deviceIds;
+    }
 }

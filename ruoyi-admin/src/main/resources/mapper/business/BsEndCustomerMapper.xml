@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.basic.mapper.BsEndCustomerMapper">
 
     <resultMap type="BsEndCustomer" id="BsEndCustomerResult">
@@ -30,6 +30,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="materialImg"    column="material_img"    />
         <result property="materialLink"    column="material_link"    />
         <result property="coordinate"    column="coordinate"    />
+        <result property="isBi"    column="is_bi"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -38,7 +39,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsEndCustomerVo">
-        select id, code, name, dept_id, dept_name, user_id, user_name, charger_id, charger_name, phone, air_compress_count, dry_compress_count, ext_count, agent_id, agent_name, sales_id, sales_name, industry, address, description, level, flag, material_img, material_link, coordinate, del_flag, create_by, create_time, update_by, update_time from bs_end_customer
+        select id, code, name, dept_id, dept_name, user_id, user_name, charger_id, charger_name, phone, air_compress_count, dry_compress_count, ext_count, agent_id, agent_name, sales_id, sales_name, industry, address, description, level, flag, material_img, material_link, coordinate, is_bi, del_flag, create_by, create_time, update_by, update_time from bs_end_customer
     </sql>
 
     <select id="selectBsEndCustomerList" parameterType="BsEndCustomer" resultMap="BsEndCustomerResult">
@@ -53,13 +54,22 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="chargerId != null "> and charger_id = #{chargerId}</if>
             <if test="chargerName != null  and chargerName != ''"> and charger_name like concat('%', #{chargerName}, '%')</if>
             <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
+            <if test="airCompressCount != null "> and air_compress_count = #{airCompressCount}</if>
+            <if test="dryCompressCount != null "> and dry_compress_count = #{dryCompressCount}</if>
+            <if test="extCount != null "> and ext_count = #{extCount}</if>
             <if test="agentId != null "> and agent_id = #{agentId}</if>
             <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
             <if test="salesId != null "> and sales_id = #{salesId}</if>
             <if test="salesName != null  and salesName != ''"> and sales_name like concat('%', #{salesName}, '%')</if>
             <if test="industry != null  and industry != ''"> and industry = #{industry}</if>
+            <if test="address != null  and address != ''"> and address = #{address}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
             <if test="level != null  and level != ''"> and level = #{level}</if>
             <if test="flag != null  and flag != ''"> and flag = #{flag}</if>
+            <if test="materialImg != null  and materialImg != ''"> and material_img = #{materialImg}</if>
+            <if test="materialLink != null  and materialLink != ''"> and material_link = #{materialLink}</if>
+            <if test="coordinate != null  and coordinate != ''"> and coordinate = #{coordinate}</if>
+            <if test="isBi != null  and isBi != ''"> and is_bi = #{isBi}</if>
         </where>
         order by create_time desc
     </select>
@@ -96,12 +106,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="materialImg != null">material_img,</if>
             <if test="materialLink != null">material_link,</if>
             <if test="coordinate != null">coordinate,</if>
+            <if test="isBi != null">is_bi,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="code != null">#{code},</if>
             <if test="name != null">#{name},</if>
@@ -127,12 +138,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="materialImg != null">#{materialImg},</if>
             <if test="materialLink != null">#{materialLink},</if>
             <if test="coordinate != null">#{coordinate},</if>
+            <if test="isBi != null">#{isBi},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateBsEndCustomer" parameterType="BsEndCustomer">
@@ -162,6 +174,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="materialImg != null">material_img = #{materialImg},</if>
             <if test="materialLink != null">material_link = #{materialLink},</if>
             <if test="coordinate != null">coordinate = #{coordinate},</if>
+            <if test="isBi != null">is_bi = #{isBi},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>

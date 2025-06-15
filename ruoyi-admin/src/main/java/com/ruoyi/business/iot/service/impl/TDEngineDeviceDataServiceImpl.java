@@ -566,13 +566,14 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         }
     }
 
-    public Map<String, Double> getAirCompressPointData() {
+    public Map<String, Double> getAirCompressPointData(List<Long> deviceIds) {
         String querySql = "SELECT \n" +
                 "  device_id,\n" +
                 "  AVG(CAST(data_value AS DOUBLE)) AS avg_value\n" +
                 "FROM device_data\n" +
                 "WHERE \n" +
                 "  property_name = '压力露点'\n" +
+                "  device_id in " + deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",","(",")")) + "\n" +
                 "  AND load_date >= NOW() - 1d \n" +
                 "  AND load_date < NOW() + 1d\n" +
                 "GROUP BY device_id";

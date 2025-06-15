@@ -14,6 +14,7 @@ import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.constants.BelongType;
@@ -558,8 +559,9 @@ public class IndexController {
     @ApiOperation("获取压缩空气质量达标情况")
     @GetMapping("/air/quality")
     public AjaxResult getAirQualityResult() {
-        Map<String, Double> result = deviceDataService.getAirCompressPointData();
-        Map<String, Integer> statisticResult = new HashMap<>();
+        List<Long> deviceIds = belongUtil.getBelongBIDeviceIds();
+        Map<String, Double> result = deviceDataService.getAirCompressPointData(deviceIds);
+        Map<String, Object> statisticResult = new HashMap<>();
         statisticResult.put("leve_1", 0);
         statisticResult.put("leve_2", 0);
         statisticResult.put("leve_3", 0);
@@ -568,26 +570,27 @@ public class IndexController {
         statisticResult.put("leve_6", 0);
         for (Double value : result.values()) {
             if (-70 < value && value <= -40) {
-                statisticResult.put("leve_1", statisticResult.get("leve_1") + 1);
+                statisticResult.put("leve_1", (Long)statisticResult.get("leve_1") + 1);
             } else if (-40 < value && value <= -20) {
-                statisticResult.put("leve_2", statisticResult.get("leve_2") + 1);
+                statisticResult.put("leve_2", (Long)statisticResult.get("leve_2") + 1);
             } else if (-20 < value && value <= 3) {
-                statisticResult.put("leve_3", statisticResult.get("leve_3") + 1);
+                statisticResult.put("leve_3", (Long)statisticResult.get("leve_3") + 1);
             } else if (3 < value && value <= 7) {
-                statisticResult.put("leve_4", statisticResult.get("leve_4") + 1);
+                statisticResult.put("leve_4", (Long)statisticResult.get("leve_4") + 1);
             } else if (7 < value && value <= 10) {
-                statisticResult.put("leve_5", statisticResult.get("leve_5") + 1);
+                statisticResult.put("leve_5", (Long)statisticResult.get("leve_5") + 1);
             } else if (value > 10) {
-                statisticResult.put("leve_6", statisticResult.get("leve_6") + 1);
+                statisticResult.put("leve_6", (Long)statisticResult.get("leve_6") + 1);
             }
         }
+        statisticResult.put("origin", result);
         return AjaxResult.success(statisticResult);
     }
 
     @ApiOperation("获取设备状态统计数据")
     @GetMapping("/device/status")
     public AjaxResult deviceStatus() {
-        List<Long> deviceIds = belongUtil.getBelongDeviceIds();
+        List<Long> deviceIds = belongUtil.getBelongBIDeviceIds();
         Long customerId = null;
         Long agentId = null;
         Belong belong = belongUtil.getBelong();

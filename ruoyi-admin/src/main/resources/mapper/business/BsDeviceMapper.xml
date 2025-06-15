@@ -633,6 +633,18 @@
             <if test="isDryerFlow != null  and isDryerFlow != ''"> and is_dryer_flow = #{isDryerFlow}</if>
         </where>
     </select>
+    <select id="getBelongBIDeviceIds" resultType="java.lang.Long">
+        select
+        distinct bs_device.id as id
+        from bs_device
+        left join bs_end_customer on bs_device.customer_id = bs_end_customer.id
+        where ( bs_end_customer.is_bi = '1' or bs_end_customer.flag = '3')
+        <if test="agentId != null">
+            and bs_end_customer.agent_id = #{agentId}
+        </if>
+
+
+    </select>
 
 
 </mapper>

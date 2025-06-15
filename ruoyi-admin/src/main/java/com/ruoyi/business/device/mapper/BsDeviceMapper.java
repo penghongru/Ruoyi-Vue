@@ -80,4 +80,6 @@ public interface BsDeviceMapper {
     Integer countGateWayDevice(@Param("gatewayId") String gatewayId);
 
     List<Long> getBelongDeviceIds(BsDevice deviceQuery);
+
+    List<Long> getBelongBIDeviceIds(@Param("agentId") Long agentId);
 }

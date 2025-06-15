@@ -107,4 +107,6 @@ public interface IBsDeviceService {
     Integer countGateWayDevice(String gatewayId);
 
     List<Long> getBelongDeviceIds(BsDevice deviceQuery);
+
+    List<Long> getBelongBIDeviceIds(Long agentId);
 }
