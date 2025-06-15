@@ -27,7 +27,7 @@
                   v-hasPermi="['basic:config:add']"
               >新增</el-button>
             </el-col>
-            <el-col :span="1.5" v-if="configObj.flag === '广东' || configObj.flag === '浙江' || configObj.flag === '上海'">
+            <el-col :span="1.5" v-if="configObj.flag === '广东' || configObj.flag === '浙江' || configObj.flag === '上海' || configObj.flag === '湖北'">
               <el-button
                   type="primary"
                   plain
@@ -239,23 +239,23 @@
                         <el-form-item label="iv" prop="iv">
                           <el-input v-model="form.content.iv" placeholder="请输入iv" style="width: 300px;" />
                         </el-form-item>
-                        <el-form-item label="account" prop="account">
-                          <el-input v-model="form.content.account" placeholder="请输入account" style="width: 300px;" />
+                        <el-form-item label="account" prop="登陆的用户名">
+                          <el-input v-model="form.content.account" placeholder="请输入登陆的用户名" style="width: 300px;" />
                         </el-form-item>
-                        <el-form-item label="compName" prop="compName">
-                          <el-input v-model="form.content.compName" placeholder="请输入公司名称" style="width: 300px;" />
+                        <el-form-item label="compName" prop="企业名称">
+                          <el-input v-model="form.content.compName" placeholder="请输入企业名称" style="width: 300px;" />
                         </el-form-item>
-                        <el-form-item label="creditCode" prop="creditCode">
-                          <el-input v-model="form.content.creditCode" placeholder="请输入CreditCode" style="width: 300px;" />
+                        <el-form-item label="creditCode" prop="统一社会信用代码">
+                          <el-input v-model="form.content.creditCode" placeholder="请输入统一社会信用代码" style="width: 300px;" />
                         </el-form-item>
-                        <el-form-item label="csssjbr" prop="csssjbr">
-                          <el-input v-model="form.content.csssjbr" placeholder="请输入csssjbr" style="width: 300px;" />
+                        <el-form-item label="csssjbr" prop="产生设施经办人">
+                          <el-input v-model="form.content.csssjbr" placeholder="请输入产生设施经办人" style="width: 300px;" />
                         </el-form-item>
-                        <el-form-item label="zcssjbr" prop="zcssjbr">
-                          <el-input v-model="form.content.zcssjbr" placeholder="请输入zcssjbr" style="width: 300px;" />
+                        <el-form-item label="zcssjbr" prop="贮存设施经办人">
+                          <el-input v-model="form.content.zcssjbr" placeholder="请输入贮存设施经办人" style="width: 300px;" />
                         </el-form-item>
-                        <el-form-item label="ysbmjbr" prop="ysbmjbr">
-                          <el-input v-model="form.content.ysbmjbr" placeholder="请输入ysbmjbr" style="width: 300px;" />
+                        <el-form-item label="ysbmjbr" prop="运送部门经办人">
+                          <el-input v-model="form.content.ysbmjbr" placeholder="请输入运送部门经办人" style="width: 300px;" />
                         </el-form-item>
                       </template>
                     </div>
