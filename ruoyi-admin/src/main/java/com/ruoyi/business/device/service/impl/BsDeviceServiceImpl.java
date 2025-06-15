@@ -275,22 +275,21 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     }
 
     @Override
-    public Map<String, Integer> getDeviceTypeDistributed() {
-        List<Map<String, Object>> result = bsDeviceMapper.getDeviceTypeDistributed();
-
+    public Map<String, Integer> getDeviceTypeDistributed(Long agentId) {
+        List<Map<String, Object>> result = bsDeviceMapper.getDeviceTypeDistributed(agentId);
         Map<String, Integer> distributionMap = new HashMap<>();
         for (Map<String, Object> item : result) {
             String deviceType = (String) item.get("product_name");
             Integer count = ((Number) item.get("count")).intValue();
             distributionMap.put(deviceType, count);
         }
-
+        distributionMap.remove(null);
         return distributionMap;
     }
 
     @Override
-    public Map<String, Integer> getDeviceIndustryDistributed() {
-        List<Map<String, Object>> result =bsDeviceMapper.getDeviceIndustryDistributed();
+    public Map<String, Integer> getDeviceIndustryDistributed(Long agentId) {
+        List<Map<String, Object>> result =bsDeviceMapper.getDeviceIndustryDistributed(agentId);
 
         Map<String, Integer> distributionMap = new HashMap<>();
         for (Map<String, Object> item : result) {
@@ -298,7 +297,7 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
             Integer count = ((Number) item.get("count")).intValue();
             distributionMap.put(deviceType, count);
         }
-
+        distributionMap.remove(null);
         return distributionMap;
     }
 

@@ -100,9 +100,9 @@ public interface IBsDeviceService {
 
     Map<String, Long> getDeviceStatus(List<Long> deviceIds, Long customerId, Long agentId);
 
-    Map<String, Integer> getDeviceTypeDistributed();
+    Map<String, Integer> getDeviceTypeDistributed(Long agentId);
 
-    Map<String, Integer> getDeviceIndustryDistributed();
+    Map<String, Integer> getDeviceIndustryDistributed(Long agentId);
 
     Integer countGateWayDevice(String gatewayId);
 

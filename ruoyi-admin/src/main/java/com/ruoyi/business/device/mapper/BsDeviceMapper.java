@@ -73,9 +73,9 @@ public interface BsDeviceMapper {
 
     Map<String, Long> getDeviceStatus(@Param("deviceIds") List<Long> deviceIds, @Param("customerId") Long customerId, @Param("agentId") Long agentId);
 
-    List<Map<String, Object>> getDeviceTypeDistributed();
+    List<Map<String, Object>> getDeviceTypeDistributed(@Param("agentId")Long agentId);
 
-    List<Map<String, Object>> getDeviceIndustryDistributed();
+    List<Map<String, Object>> getDeviceIndustryDistributed(@Param("agentId")Long agentId);
 
     Integer countGateWayDevice(@Param("gatewayId") String gatewayId);
 

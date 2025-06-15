@@ -550,10 +550,20 @@ public class IndexController {
     @ApiOperation("获取设备分布情况")
     @GetMapping("/device/distributed")
     public AjaxResult getDeviceDistributed() {
-        return AjaxResult.success(ImmutableMap.of(
-                "typeDistribute", deviceService.getDeviceTypeDistributed(),
-                "industryDistribute", deviceService.getDeviceIndustryDistributed()
-        ));
+        String dashboardFlag = belongUtil.getUserDashboardFlag();
+        if (UserDashboardFlag.AGENT.equals(dashboardFlag)) {
+            return AjaxResult.success(ImmutableMap.of(
+                    "typeDistribute", deviceService.getDeviceTypeDistributed(belongUtil.getBelong().getAgent().getId()),
+                    "industryDistribute", deviceService.getDeviceIndustryDistributed(belongUtil.getBelong().getAgent().getId())
+            ));
+        } else if (UserDashboardFlag.MANAGE.equals(dashboardFlag)) {
+            return AjaxResult.success(ImmutableMap.of(
+                    "typeDistribute", deviceService.getDeviceTypeDistributed(null),
+                    "industryDistribute", deviceService.getDeviceIndustryDistributed(null)
+            ));
+        } else {
+            throw new ServiceException("当前用户类型无权获取该接口数据");
+        }
     }
 
     @ApiOperation("获取压缩空气质量达标情况")
