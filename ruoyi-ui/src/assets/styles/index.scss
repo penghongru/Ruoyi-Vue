@@ -338,6 +338,7 @@ aside {
 .c-muted { color: #6c757d !important; }
 .c-orange { color: #bf8a5e !important; }
 .c-white { color: #fff !important; }
+.strong { font-weight: 500; }
 .f12-all * { font-size: 12px; }
 .f10 { font-size: 10px; }
 .f11 { font-size: 11px; }
@@ -1316,6 +1317,49 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   margin: 0 auto;
   justify-content: center;
 }
+.main-k {
+  width: 90px;
+  height: 90px;
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  justify-content: center;
+  border: 1px solid #5383ba;
+  background-color: #0f2641;
+  position: relative;
+  padding-top: 42px;
+  line-height: 22px;
+
+  .mk-title {
+    background-color: #17375e;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 42px;
+    line-height: 42px;
+    font-size: 16px;
+    text-align: center;
+  }
+}
+.dian-l {
+  display: inline-block;
+  margin-right: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #00ff00;
+  filter: drop-shadow(rgb(27 119 219) 0px 0px 4px);
+}
+.dian-h {
+  display: inline-block;
+  margin-right: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #ff0000;
+  filter: drop-shadow(rgb(27 119 219) 0px 0px 4px);
+}
 .kuang {
   background: url('../../assets/dashboard/kuang.png') center center / 100% 100% no-repeat;
   width: 90px;
@@ -1337,6 +1381,27 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
     font-size: 22px;
     font-weight: bold;
   }
+}
+.zt-box {
+  background: linear-gradient(90deg, #1d42ab, #2173dc, #1e93ff00);
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  display: flex;
+  align-content: center;
+  justify-content: flex-start;
+  align-items: center;
+}
+.icon-quan {
+  border-radius: 50%;
+  border: 1px solid #5383ba;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-content: center;
+  justify-content: center;
+  align-items: center;
+  filter: drop-shadow(rgb(27 119 219) 0px 0px 4px);
 }
 .button1 {
   // background: url('../../assets/dashboard/button1.png') center center / 100% 100% no-repeat;

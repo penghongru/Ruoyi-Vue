@@ -7,9 +7,9 @@
     <el-dialog title="多数据源钻取分析" :visible.sync="open" width="80vw" append-to-body>
       <el-row :gutter="20" class="m-t">
         <el-col :span="5">
-          <el-checkbox-group v-model="lables" size="mini" @change="refLineChart" class="m-t">
+          <el-checkbox-group v-model="lables" size="mini" @change="indexDataAnalysis" class="m-t">
             <div class="w100" v-for="(item, idx) in list" :key="idx" style="display: flex ; justify-content: space-between; align-items: center; height: 40px;">
-              <el-checkbox :label="item.key">
+              <el-checkbox :label="item.name">
                 {{ item.name }}
               </el-checkbox>
               
@@ -22,6 +22,9 @@
         </el-col>
         <el-col :span="19">
           <div>
+            <el-button size="mini" type="primary" @click="exportTable" class="pull-right m-l">导出表格</el-button>
+            <el-button size="mini" type="primary" @click="exportPicture" class="pull-right">导出图片</el-button>
+            <el-button size="mini" type="primary" @click="indexDataAnalysis" class="pull-right">查询</el-button>
             <el-date-picker
               v-model="daterange"
               type="daterange"
@@ -32,12 +35,18 @@
               end-placeholder="结束日期">
             </el-date-picker>
             <el-radio-group v-model="dayType" size="mini" class="pull-right m-r">
+              <el-radio-button label="今天"></el-radio-button>
+              <el-radio-button label="昨天"></el-radio-button>
               <el-radio-button label="过去七天"></el-radio-button>
               <el-radio-button label="过去30天"></el-radio-button>
             </el-radio-group>
+            <el-select v-model="groupOption" size="mini" class="pull-right m-r" style="width: 100px;">
+              <el-option value="day" label="天">天</el-option>
+              <el-option value="hour" label="小时">小时</el-option>
+            </el-select>
           </div>
 
-          <LineChart :chart-data="chartData" height="70vh" class="m-t-lg" />
+          <LineChart ref="lineChart" :chart-data="chartData" height="70vh" class="m-t-lg2" />
         </el-col>
       </el-row>
     </el-dialog>
@@ -45,7 +54,7 @@
 </template>
 
 <script>
-import { energyConsumption, energyAnalysisSeason, energyCostTrend } from '@/api/dashboard'
+import { indexDataAnalysis, energyConsumption, energyAnalysisSeason, energyCostTrend } from '@/api/dashboard'
 import LineChart from '../dashboard/LineChart.vue'
 
 // 用水量 -> waterUse
@@ -62,6 +71,9 @@ import LineChart from '../dashboard/LineChart.vue'
 // 材料损耗率-> materialLossRate
 // 损耗分析 -> materialLossAnalysis
 // 报警数据 -> alarmTrend
+// 水费 -> waterFee
+// 电费 -> electricityFee
+// 非计划停机时间 -> deviceStopTime
 
 export default {
   name: 'DataDrilling',
@@ -74,6 +86,7 @@ export default {
       lables: [],
       dayType: '过去七天',
       daterange: [],
+      groupOption: 'day',
       list: [
         {
           is_show: false,
@@ -99,10 +112,16 @@ export default {
           key: 'airPress',
           show_type: '线',
         },
+        // {
+        //   is_show: false,
+        //   name: '供气压力',
+        //   key: 'airWork',
+        //   show_type: '线',
+        // },
         {
           is_show: false,
           name: '供气压力',
-          key: 'airWork',
+          key: 'airSupplier',
           show_type: '线',
         },
         {
@@ -158,17 +177,27 @@ export default {
           name: '报警数据',
           key:'alarmTrend',
           show_type: '线',
+        },
+        {
+          is_show: false,
+          name: '水费',
+          key:'waterFee',
+          show_type: '线',
+        },
+        {
+          is_show: false,
+          name: '电费',
+          key:'electricityFee',
+          show_type: '线',
+        },
+        {
+          is_show: false,
+          name: '非计划停机时间',
+          key:'deviceStopTime',
+          show_type: '线',
         }
       ],
-      colorList: [
-        "#F0F8FF", "#E8F5FF", "#D0E8FF", "#AEC6FF", "#87CEFF", "#64B0FF", "#4096FF",
-        "#C0D6FF", "#99B6FF", "#6699FF", "#337AB7", "#1A5C99", "#003F72",
-        "#B3D1FF", "#7FA7FF", "#4C7FFF", "#1A52CC", "#003399", "#001A4D",
-        "#E6F0FF", "#B3D1FF", "#66A3FF", "#3366CC", "#FF9966", "#FFCC66",
-        "#E0F5FF", "#A8E0FF", "#66CCFF", "#33B5E5", "#00A080", "#007F6F",
-        "#D0E5FF", "#99CCFF", "#3399FF", "#FF6666", "#FF3333", "#CC0000",
-        "#D8E4F3", "#B5C8E0", "#8FAAB8", "#698AA3", "#436680", "#21405C"
-      ],
+      indexDataAnalysisData: {},
       energyCostTrendData: {},
       energyConsumptionData: {},
       energyAnalysisSeasonData: {},
@@ -176,6 +205,58 @@ export default {
     };
   },
   methods: {
+    exportTable () {
+      this.$refs.lineChart.exportTable()
+    },
+    exportPicture () {
+      this.$refs.lineChart.exportPicture()
+    },
+    getDayStr (date) {
+      var toDay = date.getDate();
+      var toMonth = date.getMonth() + 1;
+      var toYear = date.getFullYear();
+      return toYear + '-' + toMonth + '-' + toDay;
+    },
+    refDayType () {
+      var toDate = new Date();
+      
+      switch (this.dayType) {
+        case '今天':
+          this.daterange = [this.getDayStr(toDate), this.getDayStr(toDate)];
+          break;
+        case '昨天':
+          var date = new Date();
+          date.setDate(date.getDate() - 1);
+          this.daterange = [this.getDayStr(toDate), this.getDayStr(date)];
+          break;
+        case '过去七天':
+          var date = new Date();
+          date.setDate(date.getDate() - 7);
+          this.daterange = [this.getDayStr(toDate), this.getDayStr(date)];
+          break;
+        case '过去30天':
+          var date = new Date();
+          date.setDate(date.getDate() - 30);
+          this.daterange = [this.getDayStr(toDate), this.getDayStr(date)];
+          break;
+      }
+    },
+    indexDataAnalysis () {
+      this.refDayType();
+      if (this.lables.length === 0) {
+        this.refLineChart();
+        return false;
+      }
+      var postData = {};
+      postData.timeStart = this.daterange[1]
+      postData.timeEnd = this.daterange[0]
+      postData.groupOption = this.groupOption
+      postData.dataFlags = this.lables.join(',');
+      indexDataAnalysis(postData).then(res => {
+        this.indexDataAnalysisData = res.data;
+        this.refLineChart();
+      })
+    },
     energyConsumption () {
       energyConsumption().then(res => {
         this.energyConsumptionData = res.data;
@@ -199,94 +280,79 @@ export default {
       }
       return false
     },
+    getItemByKey (key) {
+      for (var idx in this.list) {
+        if (this.list[idx].key === key) {
+          return this.list[idx]
+        }
+      }
+    },
     refLineChart () {
+      console.log(this.lables)
       var xAxis = []
-        var serieGasUse = []
-        var serieProduction = []
-        var serieMaterialCost = []
-        var serieDewPoint = []
-        var serieElectricityUse = []
-        var serieWaterUse = []
-        var serieEnergyCost = []
-        var serieDeviceStopTime = []
-        // 损耗率
-        var serieLossRate = []
-        // 能源利用率
-        var serieEnergyUtilization = []
-        // 设备利用率
-        var serieDeviceUtilization = []
-
-        var series = []
-        for (var date in this.energyCostTrendData) {
-          xAxis.push(date.substr(5))
-          serieGasUse.push(this.energyCostTrendData[date].gasUse)
-          serieProduction.push(this.energyCostTrendData[date].production)
-          serieMaterialCost.push(this.energyCostTrendData[date].materialCost)
-          serieDewPoint.push(this.energyCostTrendData[date].dewPoint)
-          serieElectricityUse.push(this.energyCostTrendData[date].electricityUse)
-          serieWaterUse.push(this.energyCostTrendData[date].waterUse)
-          serieEnergyCost.push(this.energyCostTrendData[date].energyCost)
-          serieDeviceStopTime.push(this.energyCostTrendData[date].deviceStopTime)
-
-          serieLossRate.push(this.energyCostTrendData[date].materialCost / this.energyCostTrendData[date].production)
-          serieEnergyUtilization.push((this.energyCostTrendData[date].energyCost + this.energyCostTrendData[date].waterUse + this.energyCostTrendData[date].gasUse) / this.energyCostTrendData[date].production)
-          serieDeviceUtilization.push(this.energyCostTrendData[date].production / this.energyCostTrendData[date].dewPoint)
+      var series = []
+      for (var key in this.indexDataAnalysisData) {
+        if (this.indexDataAnalysisData[key].length > 0) {
+          for (var i = 0; i < this.indexDataAnalysisData[key].length; i++) {
+            var date = this.indexDataAnalysisData[key][i].time
+            if (!xAxis.includes(date)) {
+              xAxis.push(date)
+            }
+          }
         }
+      }
 
-        if (this.inArray('用水量', this.lables)) {
-          series.push({ name: '用水量', type: 'bar', data: serieWaterUse, barWidth: 14, itemStyle: { color: this.colorList[0] } })
+      var idx = 0;
+      for (var key in this.indexDataAnalysisData) {
+        idx++;
+        var item = this.getItemByKey(key)
+        if (this.indexDataAnalysisData[key].length > 0) {
+          var list = []
+          for (var i = 0; i < this.indexDataAnalysisData[key].length; i++) {
+            var value = this.indexDataAnalysisData[key][i].value ? this.indexDataAnalysisData[key][i].value : (this.indexDataAnalysisData[key][i].data ? this.indexDataAnalysisData[key][i].data[0].value : 0)
+            list.push(value)
+          }
+          var serie = { name: item.name, type: item.show_type === '线' ? 'line' : 'bar', data: list, barWidth: 14 }
+          series.push(serie)
+        } else {
+          var list = []
+          for (var i = 0; i < xAxis.length; i++) {
+            list.push(0)
+          }
+          var serie = { name: item.name, type: item.show_type === '线' ? 'line' : 'bar', data: list, barWidth: 14 }
+          series.push(serie)
         }
+      }
+      console.log(series)
 
-        if (this.inArray('用电量', this.lables)) {
-          series.push({ name: '用电量', type: 'bar', data: serieElectricityUse, barWidth: 14, itemStyle: { color: this.colorList[1] } })
-        }
-
-        if (this.inArray('用气', this.lables)) {
-          series.push({ name: '用气', type: 'bar', data: serieGasUse, barWidth: 14, itemStyle: { color: this.colorList[2] } })
-        }
-
-        if (this.inArray('产值', this.lables)) {
-          series.push({ name: '产值', type: 'bar', data: serieProduction, barWidth: 14, itemStyle: { color: this.colorList[3] } })
-        }
-
-        if (this.inArray('压力露点', this.lables)) {
-          series.push({ name: '压力露点', type: 'bar', data: serieDewPoint, barWidth: 14, itemStyle: { color: this.colorList[4] } })
-        }
-
-        if (this.inArray('单位产值能耗', this.lables)) {
-          series.push({ name: '单位产值能耗', type: 'line', data: serieDeviceUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: this.colorList[5] }, itemStyle: { color: this.colorList[5] } })
-        }
-
-        if (this.inArray('设备利用率', this.lables)) {
-          series.push({ name: '设备利用率', type: 'line', data: serieDeviceUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: this.colorList[6] }, itemStyle: { color: this.colorList[6] } })
-        }
-
-        this.chartData = {
-            tooltip: { trigger: 'axis' },
-            legend: {
-                data: this.lables,
-                // textStyle: { color: '#b8d9ff' }
-            },
-            grid: { left: 50, right: 30, top: 40, bottom: 30 },
-            xAxis: {
-                type: 'category',
-                data: xAxis,
-                // axisLine: { lineStyle: { color: '#1ed6ff' } },
-                // axisLabel: { color: '#b8d9ff' }
-            },
-            yAxis: {
-                type: 'value',
-                // axisLine: { lineStyle: { color: '#1ed6ff' } },
-                // axisLabel: { color: '#b8d9ff' }
-            },
-            series: series
-        }
+      this.chartData = {
+        tooltip: { trigger: 'axis' },
+        legend: {
+            data: this.lables,
+            // textStyle: { color: '#b8d9ff' }
+        },
+        grid: { left: 50, right: 30, top: 40, bottom: 30 },
+        xAxis: {
+            type: 'category',
+            data: xAxis,
+            // axisLine: { lineStyle: { color: '#1ed6ff' } },
+            // axisLabel: { color: '#b8d9ff' }
+        },
+        yAxis: {
+            type: 'value',
+            // axisLine: { lineStyle: { color: '#1ed6ff' } },
+            // axisLabel: { color: '#b8d9ff' }
+        },
+        series: series
+      }
     }
   },
   created() {
-    this.energyConsumption();
-    this.energyAnalysisSeason();
-    this.energyCostTrend();
+    this.refDayType();
+    this.indexDataAnalysis();
+    // this.energyConsumption();
+    // this.energyAnalysisSeason();
+    // this.energyCostTrend();
   }
 };
 </script>

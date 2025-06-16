@@ -58,6 +58,94 @@ export default {
     this.chart = null
   },
   methods: {
+    exportPicture () {
+      // 导出图片 this.chart.
+      try {
+        var type = 'png'
+        var pixelRatio = 2
+
+        // 获取图表当前配置
+        const { width, height } = this.chart.getOption().grid[0];
+        const exportWidth = width * pixelRatio;
+        const exportHeight = height * pixelRatio;
+        
+        // 生成导出图片URL
+        const imageUrl = this.chart.getDataURL({
+          type,
+          pixelRatio,
+          backgroundColor: '#fff'
+        });
+        
+        // 创建下载链接
+        const link = document.createElement('a');
+        link.href = imageUrl;
+        link.download = `chart-${new Date().getTime()}.${type}`;
+        
+        // 触发下载
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        // 可选：显示成功提示
+        console.log(`Chart exported as ${type} successfully`);
+      } catch (error) {
+        console.error('Failed to export chart:', error);
+        // 可选：显示错误提示
+        alert('导出图表失败，请重试');
+      }
+    },
+    exportTable() {
+      var format = 'csv'
+      if (!this.chart || !this.chartData) {
+        console.error('Chart or data not initialized');
+        return;
+      }
+
+      try {
+        // 从图表数据中提取表格数据
+        const xAxisData = this.chartData.xAxis?.data || [];
+        const series = this.chartData.series || [];
+        
+        // 构建表头
+        let headers = ['日期'];
+        series.forEach(item => headers.push(item.name));
+        
+        // 构建表格数据
+        const rows = xAxisData.map((date, index) => {
+          const row = [date];
+          series.forEach(seriesItem => {
+            row.push(seriesItem.data[index] || '');
+          });
+          return row;
+        });
+        
+        // 转换为CSV格式字符串
+        const csvContent = [
+          headers.join(','),
+          ...rows.map(row => row.join(','))
+        ].join('\n');
+        
+        // 创建Blob对象
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        
+        // 创建下载链接
+        const link = document.createElement('a');
+        const filename = `chart-data-${new Date().getTime()}.${format}`;
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        
+        // 触发下载
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+        
+        console.log(`Data exported as ${format} successfully`);
+      } catch (error) {
+        console.error('Failed to export data:', error);
+        alert('导出数据失败，请重试');
+      }
+    },
     initChart() {
       this.chart = echarts.init(this.$el, 'macarons')
       // this.setOptions(this.chartData)
