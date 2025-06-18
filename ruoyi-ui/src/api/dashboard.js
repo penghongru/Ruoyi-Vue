@@ -88,3 +88,11 @@ export const mapStatistic = () => {
   })
 }
 
+// 获取数据钻取数据
+export const indexDataAnalysis = (data) => {
+  return request({
+    url: '/index/data/analysis',
+    data: data,
+    method: 'POST'
+  })
+}

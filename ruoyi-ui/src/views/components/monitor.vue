@@ -38,7 +38,7 @@
     data() {
       return {
         bgNone: BgNone,
-        list: [],
+        list: []
       }
     },
     methods: {
@@ -47,7 +47,8 @@
           for (var idx in res.rows) {
             res.rows[idx].metadata = JSON.parse(res.rows[idx].metadata)
           }
-          this.list = res.rows
+          // this.list = res.rows
+          this.list = [res.rows[0]]
         });
       }
     },

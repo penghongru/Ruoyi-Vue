@@ -102,113 +102,136 @@
         <el-col :span="12">
           <div class="dashboard-div df-c" style="height: 200px;">
             
-            <el-row class="t-c m-t-lg" :gutter="10">
-              <el-col :span="6">
-                <div class="d-card" style="max-width: 195px; height: 144.34px; width: 100%;">
-                  <div class="dc-title" style="padding-top: 6.5px;">
-                    实时用水
+            <div class="w100 m-t" style="padding-left: 20px; padding-right: 20px;">
+              <el-row class="m-t-lg w100" :gutter="10" style="margin: auto;">
+                <el-col :span="6">
+                  <div class="main-k" style="max-width: 195px; height: 144.34px; width: 100%;">
+                    <div class="mk-title">
+                      实时用水
+                    </div>
+                    <div class="p-15 t-l f" style="color: rgb(194 194 194);">
+                      <el-row>
+                        <el-col :span="14">
+                          <span class="dian-l"></span>
+                          <span class="f12">总用水量</span>
+                        </el-col>
+                        <el-col :span="10">
+                          {{ toFixed(energyConsumptionData.today.waterUse, 3) }} m³
+                        </el-col>
+                      </el-row>
+                    </div>
                   </div>
-                  <div class="p-15 t-l f" style="color: rgb(194 194 194);">
-                    <el-row>
-                      <el-col :span="12">
-                        <span class="f12">总用水量</span>
-                      </el-col>
-                      <el-col :span="12">
-                        {{ toFixed(energyConsumptionData.today.waterUse, 3) }} m³
-                      </el-col>
-                    </el-row>
+                </el-col>
+                <el-col :span="6">
+                  <div class="main-k" style="max-width: 195px; height: 144.34px; width: 100%;">
+                    <div class="mk-title">
+                      实时用电
+                    </div>
+                    <div class="p-15 t-l f" style="color: rgb(194 194 194);">
+                      <el-row>
+                        <el-col :span="14">
+                          <span class="dian-h"></span>
+                          <span class="f12">总有功功率</span>
+                        </el-col>
+                        <el-col :span="10">
+                          0
+                        </el-col>
+                      </el-row>
+                      <el-row>
+                        <el-col :span="14">
+                          <span class="dian-l"></span>
+                          <span class="f12">A相电压</span>
+                        </el-col>
+                        <el-col :span="10">
+                          0
+                        </el-col>
+                      </el-row>
+                      <el-row>
+                        <el-col :span="14">
+                          <span class="dian-l"></span>
+                          <span class="f12">A相电流</span>
+                        </el-col>
+                        <el-col :span="10">
+                          0
+                        </el-col>
+                      </el-row>
+                    </div>
                   </div>
-                </div>
-              </el-col>
-              <el-col :span="6">
-                <div class="d-card" style="max-width: 195px; height: 144.34px; width: 100%;">
-                  <div class="dc-title" style="padding-top: 6.5px;">
-                    实时用电
+                </el-col>
+                <el-col :span="6">
+                  <div class="main-k" style="max-width: 195px; height: 144.34px; width: 100%;">
+                    <div class="mk-title">
+                      实时用气
+                    </div>
+                    <div class="p-15 t-l f" style="color: rgb(194 194 194);">
+                      <el-row>
+                        <el-col :span="14">
+                          <span class="dian-l"></span>
+                          <span class="f12">瞬时流量</span>
+                        </el-col>
+                        <el-col :span="10">
+                          0
+                        </el-col>
+                      </el-row>
+                      <el-row>
+                        <el-col :span="14">
+                          <span class="dian-l"></span>
+                          <span class="f12">瞬时流速</span>
+                        </el-col>
+                        <el-col :span="10">
+                          0
+                        </el-col>
+                      </el-row>
+                      <el-row>
+                        <el-col :span="14">
+                          <span class="dian-l"></span>
+                          <span class="f12">介质温度</span>
+                        </el-col>
+                        <el-col :span="10">
+                          0
+                        </el-col>
+                      </el-row>
+                    </div>
                   </div>
-                  <div class="p-15 t-l f" style="color: rgb(194 194 194);">
-                    <el-row>
-                      <el-col :span="12">
-                        <span class="f12">总有功功率</span>
-                      </el-col>
-                      <el-col :span="12">
-                        0
-                        
-                      </el-col>
-                      <el-col :span="12">
-                        <span class="f12">A相电压</span>
-                      </el-col>
-                      <el-col :span="12">
-                        0
-                      </el-col>
-                      <el-col :span="12">
-                        <span class="f12">A相电流</span>
-                      </el-col>
-                      <el-col :span="12">
-                        0
-                      </el-col>
-                    </el-row>
+                </el-col>
+                <el-col :span="6">
+                  <div class="main-k" style="max-width: 195px; height: 144.34px; width: 100%;">
+                    <div class="mk-title">
+                      实时露点
+                    </div>
+                    <div class="p-15 t-l f" style="color: rgb(194 194 194);">
+                      <el-row>
+                        <el-col :span="14">
+                          <span class="dian-l"></span>
+                          <span class="f12">温度</span>
+                        </el-col>
+                        <el-col :span="10">
+                          0
+                        </el-col>
+                      </el-row>
+                      <el-row>
+                        <el-col :span="14">
+                          <span class="dian-h"></span>
+                          <span class="f12">压力露点</span>
+                        </el-col>
+                        <el-col :span="10">
+                          0
+                        </el-col>
+                      </el-row>
+                      <el-row>
+                        <el-col :span="14">
+                          <span class="dian-l"></span>
+                          <span class="f12">绝对湿度</span>
+                        </el-col>
+                        <el-col :span="10">
+                          0
+                        </el-col>
+                      </el-row>
+                    </div>
                   </div>
-                </div>
-              </el-col>
-              <el-col :span="6">
-                <div class="d-card" style="max-width: 195px; height: 144.34px; width: 100%;">
-                  <div class="dc-title" style="padding-top: 6.5px;">
-                    实时用气
-                  </div>
-                  <div class="p-15 t-l f" style="color: rgb(194 194 194);">
-                    <el-row>
-                      <el-col :span="12">
-                        <span class="f12">瞬时流量</span>
-                      </el-col>
-                      <el-col :span="12">
-                        0
-                      </el-col>
-                      <el-col :span="12">
-                        <span class="f12">瞬时流速</span>
-                      </el-col>
-                      <el-col :span="12">
-                        0
-                      </el-col>
-                      <el-col :span="12">
-                        <span class="f12">介质温度</span>
-                      </el-col>
-                      <el-col :span="12">
-                        0
-                      </el-col>
-                    </el-row>
-                  </div>
-                </div>
-              </el-col>
-              <el-col :span="6">
-                <div class="d-card" style="max-width: 195px; height: 144.34px; width: 100%;">
-                  <div class="dc-title" style="padding-top: 6.5px;">
-                    实时露点
-                  </div>
-                  <div class="p-15 t-l f" style="color: rgb(194 194 194);">
-                    <el-row>
-                      <el-col :span="12">
-                        <span class="f12">温度</span>
-                      </el-col>
-                      <el-col :span="12">
-                        0
-                      </el-col>
-                      <el-col :span="12">
-                        <span class="f12">压力露点</span>
-                      </el-col>
-                      <el-col :span="12">
-                        0
-                      </el-col>
-                      <el-col :span="12">
-                        <span class="f12">绝对湿度</span>
-                      </el-col>
-                      <el-col :span="12">
-                        0
-                      </el-col>
-                    </el-row>
-                  </div>
-                </div>
-              </el-col>
-            </el-row>
+                </el-col>
+              </el-row>
+            </div>
 
             <!-- <div class="item p-10" v-for="(device, idx) in deviceList" :key="'device-' + idx" style="width: 210px; height: 200px;">
               <div class="button1 f14">
@@ -364,7 +387,7 @@
         <el-col :span="10">
           <div class="dashboard-div" style="height: 460px;">
             <div class="dashboard-div-title">
-              能源利用率 (总用能/总产值)
+              单位生产能耗 (总用能/总产值)
             </div>
             <div class="p-10 m-t-lg">
               <LineChart :chart-data="energyCostTrendData.line2" />
@@ -550,7 +573,7 @@ export default {
         var line2 = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['用水', '用电', '用气量', '产值', '能源利用率'],
+                data: ['用水', '用电', '用气量', '产值', '单位生产能耗'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 40, right: 20, top: 80, bottom: 30 },
@@ -571,7 +594,7 @@ export default {
                 { name: '用气量', type: 'bar', data: serieGasUse, barWidth: 12, itemStyle: { color: '#4678B4' } },
                 { name: '产值', type: 'bar', data: serieProduction, barWidth: 12, itemStyle: { color: '#1E3C78' } },
                 {
-                    name: '能源利用率', type: 'line', data: serieEnergyUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
+                    name: '单位生产能耗', type: 'line', data: serieEnergyUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
                     markPoint: {
                         data: [
                             { type: 'max', name: '最高值', label: { color: '#fff', fontSize: 12 }, itemStyle: { color: '#1E3C78' } },
@@ -589,7 +612,7 @@ export default {
         var line3 = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['压力露点', '产值', '设备利用率'],
+                data: ['压力露点', '产值', '非计划停机率'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 40, right: 20, top: 40, bottom: 30 },
@@ -608,7 +631,7 @@ export default {
                 { name: '压力露点', type: 'bar', data: serieDewPoint, barWidth: 14, itemStyle: { color: '#3366CC' } },
                 { name: '产值', type: 'bar', data: serieProduction, barWidth: 14, itemStyle: { color: '#66A3FF' } },
                 {
-                    name: '设备利用率', type: 'line', data: serieDeviceUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
+                    name: '非计划停机率', type: 'line', data: serieDeviceUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
                     markLine: {
                         data: [{ yAxis: 20, name: '同行标准' }],
                         lineStyle: { color: '#FF6666', type: 'dashed' },

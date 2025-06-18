@@ -292,7 +292,7 @@
         <el-col :span="10">
           <div class="dashboard-div" style="height: 460px;">
             <div class="dashboard-div-title">
-              能源利用率 (总用能/总产值)
+              单位生产能耗 (总用能/总产值)
             </div>
             <div class="p-10 m-t-lg">
               <LineChart :chart-data="energyCostTrendData.line2" />
@@ -474,7 +474,7 @@ export default {
         var line2 = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['用水', '用电', '用气量', '产值', '能源利用率'],
+                data: ['用水', '用电', '用气量', '产值', '单位生产能耗'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 40, right: 20, top: 80, bottom: 30 },
@@ -495,7 +495,7 @@ export default {
                 { name: '用气量', type: 'bar', data: serieGasUse, barWidth: 12, itemStyle: { color: '#4678B4' } },
                 { name: '产值', type: 'bar', data: serieProduction, barWidth: 12, itemStyle: { color: '#1E3C78' } },
                 {
-                    name: '能源利用率', type: 'line', data: serieEnergyUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
+                    name: '单位生产能耗', type: 'line', data: serieEnergyUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
                     markPoint: {
                         data: [
                             { type: 'max', name: '最高值', label: { color: '#fff', fontSize: 12 }, itemStyle: { color: '#1E3C78' } },
@@ -513,7 +513,7 @@ export default {
         var line3 = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['压力露点', '产值', '设备利用率'],
+                data: ['压力露点', '产值', '非计划停机率'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 40, right: 20, top: 40, bottom: 30 },
@@ -532,7 +532,7 @@ export default {
                 { name: '压力露点', type: 'bar', data: serieDewPoint, barWidth: 14, itemStyle: { color: '#3366CC' } },
                 { name: '产值', type: 'bar', data: serieProduction, barWidth: 14, itemStyle: { color: '#66A3FF' } },
                 {
-                    name: '设备利用率', type: 'line', data: serieDeviceUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
+                    name: '非计划停机率', type: 'line', data: serieDeviceUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
                     markLine: {
                         data: [{ yAxis: 20, name: '同行标准' }],
                         lineStyle: { color: '#FF6666', type: 'dashed' },

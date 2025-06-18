@@ -159,7 +159,7 @@
               动力系统监控
             </div>
 
-            <MapMonitor></MapMonitor>
+            <MapMonitor :device-status-obj="deviceStatusObj"></MapMonitor>
           </div>
           <el-row :gutter="10">
             <el-col :span="8">

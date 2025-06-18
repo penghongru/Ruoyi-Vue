@@ -74,7 +74,7 @@
               动力系统监控
             </div>
 
-            <MapMonitor></MapMonitor>
+            <MapMonitor :device-status-obj="deviceStatusObj"></MapMonitor>
           </div>
           <div class="dashboard-div" style="height: 340px;">
             <div class="dashboard-div-title">

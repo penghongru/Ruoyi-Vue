@@ -134,8 +134,16 @@
           <dict-tag :options="dict.type.beta_common_approval_status" :value="scope.row.approvalStatus"/>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" width="180" class-name="small-padding fixed-width">
         <template slot-scope="scope">
+          <el-button
+            v-if="scope.row.approvalStatus !== '审批通过'"
+            size="mini"
+            type="text"
+            icon="el-icon-s-check"
+            @click="handleExamine(scope.row)"
+            v-hasPermi="['basic:production_record:edit']"
+          >审批</el-button>
           <el-button
             size="mini"
             type="text"
@@ -169,11 +177,36 @@
       @pagination="getList"
     />
 
-    <!-- 添加或修改产值记录对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-dialog :title="title" :visible.sync="examineOpen" width="620px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="m-t-lg p-r-lg">
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="24">
+            <el-form-item label="审批状态" prop="approvalStatus">
+              <el-radio-group v-model="form.approvalStatus">
+                <el-radio
+                  v-for="dict in dict.type.beta_common_approval_status"
+                  :key="dict.value"
+                  :label="dict.value"
+                >{{dict.label}}</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button @click="cancel">取 消</el-button>
+      </div>
+    </el-dialog>
+
+    </el-dialog>
+
+
+    <!-- 添加或修改产值记录对话框 -->
+    <el-dialog :title="title" :visible.sync="open" width="620px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="m-t-lg p-r-lg">
+        <el-row :gutter="20">
+          <!-- <el-col :span="12">
             <el-form-item label="产值记录编号" prop="code">
               <el-input v-model="form.code" placeholder="请输入产值记录编号" />
             </el-form-item>
@@ -197,18 +230,22 @@
             <el-form-item label="代理商名称" prop="agentName">
               <el-input v-model="form.agentName" placeholder="请输入代理商名称" />
             </el-form-item>
-          </el-col>
-          <el-col :span="12">
+          </el-col> -->
+          <el-col :span="24">
             <el-form-item label="产值" prop="productionValue">
               <el-input v-model="form.productionValue" placeholder="请输入产值" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="日期" prop="recordDay">
-              <el-input v-model="form.recordDay" placeholder="请输入日期" />
+              <el-date-picker
+                v-model="form.recordDay"
+                type="date"
+                placeholder="选择日期">
+              </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <!-- <el-col :span="12">
             <el-form-item label="审批状态" prop="approvalStatus">
               <el-radio-group v-model="form.approvalStatus">
                 <el-radio
@@ -218,7 +255,7 @@
                 >{{dict.label}}</el-radio>
               </el-radio-group>
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <!-- <el-col :span="12">
             <el-form-item label="删除标志" prop="delFlag">
               <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
@@ -272,6 +309,7 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      examineOpen: false,
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -321,7 +359,7 @@ export default {
         agentName: null,
         productionValue: null,
         recordDay: null,
-        approvalStatus: null,
+        approvalStatus: '审批中',
         delFlag: null,
         createBy: null,
         createTime: null,
@@ -365,6 +403,15 @@ export default {
       this.open = true;
       this.title = "添加产值记录";
     },
+    handleExamine(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getProduction_record(id).then(response => {
+        this.form = response.data;
+        this.examineOpen = true;
+        this.title = "审批产值记录";
+      });
+    },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
@@ -383,12 +430,14 @@ export default {
             updateProduction_record(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
+              this.examineOpen = false;
               this.getList();
             });
           } else {
             addProduction_record(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
+              this.examineOpen = false;
               this.getList();
             });
           }

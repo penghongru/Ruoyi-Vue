@@ -146,10 +146,10 @@
     />
 
     <!-- 添加或修改碳排放配置对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+    <el-dialog :title="title" :visible.sync="open" width="620px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px" class="m-t-lg p-r-lg">
         <el-row :gutter="20">
-          <el-col :span="12">
+          <!-- <el-col :span="12">
             <el-form-item label="碳排放配置编号" prop="code">
               <el-input v-model="form.code" placeholder="请输入碳排放配置编号" />
             </el-form-item>
@@ -173,8 +173,8 @@
             <el-form-item label="代理商名称" prop="agentName">
               <el-input v-model="form.agentName" placeholder="请输入代理商名称" />
             </el-form-item>
-          </el-col>
-          <el-col :span="12">
+          </el-col> -->
+          <el-col :span="24">
             <el-form-item label="碳排放计算比例" prop="calValue">
               <el-input v-model="form.calValue" placeholder="请输入碳排放计算比例" />
             </el-form-item>

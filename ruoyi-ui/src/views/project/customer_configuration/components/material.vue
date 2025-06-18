@@ -6,7 +6,13 @@
     @mouseup="onMouseUp"
     :style="getItemStyle()"
   >
-    <img :src="obj.img" class="w100" draggable="false" />
+    <template v-if="hideBox">
+      <div v-if="isLine()" :style="getLineStyle()"></div>
+      <img v-else :src="getImg()" class="w100" draggable="false" />
+    </template>
+    <template v-else>
+      <img :src="obj.img" class="w100" draggable="false" />
+    </template>
     <div class="pos-a box-card-xs m-b p-0" style="width: 180px; left: 100%; top: 0; margin-left: 10px;" v-if="obj.type === 'device' && !hideBox">
       <div class="f16 b-blue c-white p-l p-t-xs p-b-xs l-h-30">{{ obj.name }}</div>
       <div class="p-10">
@@ -50,6 +56,63 @@ export default {
     };
   },
   methods: {
+    getLineStyle () {
+      var style = {}
+      if (this.obj.type === 'material') {
+        if (this.obj.name.indexOf('横直') >= 0 || this.obj.name.indexOf('横直管带接头') >= 0) {
+          style.width = '100%'
+          style.height = '100%'
+          style['background-image'] = `url('${require('@/assets/dashboard/device/lx-h.png')}')`
+          style['background-size'] = '25%'
+          style['background-repeat'] = 'repeat-x'
+          style['background-position'] = 'center'
+        } else if (this.obj.name.indexOf('直管道') >= 0 || this.obj.name.indexOf('无端口直管道') >= 0) {
+          style.width = '100%'
+          style.height = '60%'
+          style['background-image'] = `url('${require('@/assets/dashboard/device/lx-s.png')}')`
+          style['background-size'] = '35%'
+          style['background-repeat'] = 'repeat-y'
+          style['background-position'] = 'center'
+        } else if (this.obj.name.indexOf('阀门管道') >= 0) {
+          style.width = '100%'
+          style.height = '100%'
+          style['background-image'] = `url('${require('@/assets/dashboard/device/fm.png')}')`
+          style['background-size'] = '50%'
+          style['background-repeat'] = 'no-repeat'
+          style['background-position'] = '50% 40%'
+        } else {
+          console.log(this.obj.name)
+        }
+      }
+      return style
+    },
+    isLine () {
+      if (this.obj.type === 'material') {
+        if (this.obj.name.indexOf('横直') >= 0) {
+          return true
+        }
+        if (this.obj.name.indexOf('直管道') >= 0) {
+          return true
+        }
+        return true
+      }
+      return false
+    },
+    getImg () {
+      console.log(this.obj.type)
+      if (this.obj.type === 'material') {
+        return this.obj.img
+      } else {
+        if (this.obj.flag === '传感器') {
+          if (this.obj.name.indexOf('流量计') > 0) {
+            return require('@/assets/dashboard/device/流量计.png')
+          } else {
+            return require('@/assets/dashboard/device/智能电表.png')
+          }
+        }
+        return require('@/assets/dashboard/device/' + this.obj.flag + '.png')
+      }
+    },
     getItemStyle () {
       var style = {}
       style.position = 'absolute'
