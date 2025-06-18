@@ -4,10 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
-import com.ruoyi.business.device.service.IBsDeviceService;
-import com.ruoyi.business.device.service.IBsHardwareService;
-import com.ruoyi.business.device.service.IBsProductPropertyService;
-import com.ruoyi.business.device.service.IBsProductService;
+import com.ruoyi.business.device.service.*;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.mapper.TDengineDeviceDataMapper;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
@@ -55,6 +52,8 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
     private IBsDeviceService deviceService;
     @Resource
     private IBsProductPropertyService productPropertyService;
+    @Resource
+    private IBsGatewayService gatewayService;
 
     /**
      * 查询设备上报数据
@@ -185,6 +184,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                     if (result) {
                         totalInserted += deviceDataList.size();
                     }
+                    gatewayService.refreshGatewayStatus(data.getGatewayCode());
                 }
             }
         }

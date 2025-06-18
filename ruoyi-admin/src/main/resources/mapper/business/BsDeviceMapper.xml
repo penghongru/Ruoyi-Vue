@@ -520,7 +520,7 @@
                 <bind name="productIdList" value="productIdList.subList(0, 100)" />
             </if>
         </where>
-        order by bs_device.create_time desc
+        order by bs_device.code desc
     </select>
     <select id="getDeviceStatus" resultType="java.util.Map">
         SELECT

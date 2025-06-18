@@ -232,10 +232,10 @@ public class NettyServerHandler extends BaseHandler<Object> {
         Channel channel = gatewayChannelMap.get(gatewayId);
         if (channel == null || GatewayStatus.OFFLINE.equals(gateway.getGatewayStatus()) || !channel.isActive()) {
             LOGGER.info("网关信道:{} 无法连接", gateway.getCode());
-            if (!GatewayStatus.OFFLINE.equals(gateway.getGatewayStatus())) {
-                gateway.setGatewayStatus(GatewayStatus.OFFLINE);
-                SpringUtils.getBean(IBsGatewayService.class).updateBsGatewayOrigin(gateway);
-            }
+//            if (!GatewayStatus.OFFLINE.equals(gateway.getGatewayStatus())) {
+//                gateway.setGatewayStatus(GatewayStatus.OFFLINE);
+//                SpringUtils.getBean(IBsGatewayService.class).updateBsGatewayOrigin(gateway);
+//            }
             return "";
         }
         
