@@ -7,6 +7,7 @@ import com.ruoyi.common.utils.bean.BeanUtils;
 import io.swagger.annotations.ApiModelProperty;
 import io.swagger.annotations.ApiOperation;
 
+import java.util.Date;
 import java.util.List;
 
 @ApiOperation("参数历史记录")
@@ -14,6 +15,8 @@ public class PropertyHistory extends BsHardwareProperty {
 
     @ApiModelProperty("产品参数配置")
     private BsProductProperty config;
+
+    private Date loadDate;
 
     public PropertyHistory(BsHardwareProperty hardwareProperty) {
         BeanUtils.copyBeanProp(this, hardwareProperty);
@@ -36,5 +39,13 @@ public class PropertyHistory extends BsHardwareProperty {
 
     public void setConfig(BsProductProperty config) {
         this.config = config;
+    }
+
+    public Date getLoadDate() {
+        return loadDate;
+    }
+
+    public void setLoadDate(Date loadDate) {
+        this.loadDate = loadDate;
     }
 }

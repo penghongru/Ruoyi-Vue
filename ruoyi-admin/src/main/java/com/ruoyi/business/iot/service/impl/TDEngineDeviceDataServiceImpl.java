@@ -371,8 +371,12 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                         .map(hardwareProperty -> {
                             PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
                             propertyHistory.setConfig(productPropertyService.selectBsProductPropertyByCode(hardware.getProductId(), hardwareProperty.getCode()));
-                            Optional.ofNullable(selectLastPropertyData(deviceId, hardwareProperty))
-                                    .ifPresent(data -> propertyHistory.setHistory(ImmutableList.of(data)));
+                            BsDeviceData deviceData = selectLastPropertyData(deviceId, hardwareProperty);
+                            Optional.ofNullable(deviceData)
+                                    .ifPresent(data -> {
+                                        propertyHistory.setLoadDate(data.getLoadDate());
+                                        propertyHistory.setHistory(ImmutableList.of(data));
+                                    });
                             return propertyHistory;
                         }).collect(Collectors.toList())).orElse(Collections.emptyList());
     }
@@ -573,7 +577,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 "FROM device_data\n" +
                 "WHERE \n" +
                 "  property_name = '压力露点'\n" +
-                "  device_id in " + deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",","(",")")) + "\n" +
+                "  device_id in " + deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",", "(", ")")) + "\n" +
                 "  AND load_date >= NOW() - 1d \n" +
                 "  AND load_date < NOW() + 1d\n" +
                 "GROUP BY device_id";
