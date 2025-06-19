@@ -11,15 +11,16 @@ import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductFitService;
-import com.ruoyi.constants.CommandConstant;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.constants.CommandConstant;
 import com.ruoyi.iot.collector.DeviceDataCollector;
 import com.ruoyi.iot.handler.NettyServerHandler;
+import com.ruoyi.iot.util.GatewayStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,7 +38,7 @@ import java.util.stream.Stream;
 @DataSource(DataSourceType.MASTER)
 @Service
 public class BsDeviceServiceImpl implements IBsDeviceService {
-    private static final Map<Long,List<BsDevice>> GATEWAY_DEVICE_CACHE = new HashMap<>();
+    private static final Map<Long, List<BsDevice>> GATEWAY_DEVICE_CACHE = new HashMap<>();
 
     @Resource
     private BsDeviceMapper bsDeviceMapper;
@@ -179,6 +180,9 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     public String sendCommand(String id, String command) {
         long deviceId = Long.parseLong(id);
         BsGateway gateway = gatewayService.selectBsGatewayByDeviceId(deviceId);
+        if (!GatewayStatus.RUNNING.equals(gateway.getGatewayStatus())) {
+            throw new ServiceException("当前网关不在线");
+        }
         return NettyServerHandler.sendCommandAndWait(gateway, command);
     }
 
@@ -263,7 +267,7 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         if (StringUtils.isEmpty(value)) {
             throw new ServiceException("设置值不能为空");
         }
-        String commandValue = String.format("%04x",Integer.parseInt(value.trim()));
+        String commandValue = String.format("%04x", Integer.parseInt(value.trim()));
         String setCommand = String.format(CommandConstant.PROPERTY_SET_TEMPLATE, commandStand, commandAddress, commandValue);
         BsGateway gateway = gatewayService.selectBsGatewayById(device.getGatewayId());
         return NettyServerHandler.sendCommandAndWait(gateway, setCommand);
@@ -289,7 +293,7 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
 
     @Override
     public Map<String, Integer> getDeviceIndustryDistributed(Long agentId) {
-        List<Map<String, Object>> result =bsDeviceMapper.getDeviceIndustryDistributed(agentId);
+        List<Map<String, Object>> result = bsDeviceMapper.getDeviceIndustryDistributed(agentId);
 
         Map<String, Integer> distributionMap = new HashMap<>();
         for (Map<String, Object> item : result) {
