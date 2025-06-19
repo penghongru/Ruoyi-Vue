@@ -8,8 +8,11 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.constants.SpecialUser;
+import com.ruoyi.constants.UserDashboardFlag;
 import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -52,7 +55,9 @@ public class BsGatewayController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:gateway:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsGateway bsGateway) {
-        BelongUtil.belongSet(bsGateway,belongUtil.getBelong());
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsGateway,belongUtil.getBelong());
+        }
         startPage();
         List<BsGateway> list = bsGatewayService.selectBsGatewayList(bsGateway);
         return getDataTableWrapper(list,bsGatewayService::fillListData);

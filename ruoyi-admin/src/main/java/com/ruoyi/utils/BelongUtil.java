@@ -12,6 +12,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.constants.BelongType;
+import com.ruoyi.constants.SpecialUser;
 import com.ruoyi.constants.UserDashboardFlag;
 import org.springframework.stereotype.Component;
 
@@ -32,7 +33,7 @@ public class BelongUtil {
     public String getUserDashboardFlag() {
         Long customerId = null;
         Long agentId = null;
-        if (SecurityUtils.getDeptId() == 351234261626949L) {
+        if (SecurityUtils.getDeptId() == SpecialUser.ADMIN_ID) {
             return UserDashboardFlag.MANAGE;
         }
         Belong belong = getBelong();
