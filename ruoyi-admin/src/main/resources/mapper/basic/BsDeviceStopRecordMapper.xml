@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.basic.mapper.BsDeviceStopRecordMapper">
 
     <resultMap type="BsDeviceStopRecord" id="BsDeviceStopRecordResult">
@@ -12,6 +12,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="agentId"    column="agent_id"    />
         <result property="agentName"    column="agent_name"    />
         <result property="deviceId"    column="device_id"    />
+        <result property="model"    column="model"    />
         <result property="linkCount"    column="link_count"    />
         <result property="startTime"    column="start_time"    />
         <result property="endTime"    column="end_time"    />
@@ -24,7 +25,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsDeviceStopRecordVo">
-        select id, code, customer_id, customer_name, agent_id, agent_name, device_id, link_count, start_time, end_time, record_time, del_flag, create_by, create_time, update_by, update_time from bs_device_stop_record
+        select id, code, customer_id, customer_name, agent_id, agent_name, device_id, model, link_count, start_time, end_time, record_time, del_flag, create_by, create_time, update_by, update_time from bs_device_stop_record
     </sql>
 
     <select id="selectBsDeviceStopRecordList" parameterType="BsDeviceStopRecord" resultMap="BsDeviceStopRecordResult">
@@ -36,10 +37,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null "> and agent_id = #{agentId}</if>
             <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
             <if test="deviceId != null "> and device_id = #{deviceId}</if>
+            <if test="model != null  and model != ''"> and model = #{model}</if>
             <if test="linkCount != null "> and link_count = #{linkCount}</if>
             <if test="startTime != null "> and start_time = #{startTime}</if>
             <if test="endTime != null "> and end_time = #{endTime}</if>
-            <if test="recordTime != null "> and record_time = #{recordTime}</if>
+            <if test="params.beginRecordTime != null"> and record_time &gt; #{params.beginRecordTime}</if>
+            <if test="params.endRecordTime != null"> and record_time &lt; #{params.endRecordTime}</if>
         </where>
         order by create_time desc
     </select>
@@ -47,30 +50,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectBsDeviceStopRecordById" parameterType="Long" resultMap="BsDeviceStopRecordResult">
         <include refid="selectBsDeviceStopRecordVo"/>
         where id = #{id}
-    </select>
-    <select id="getDeviceStopTime" resultType="java.lang.Long">
-        select
-            timestampdiff(second ,  start_time, end_time) * (1 + ifnull(bs_device_stop_record.link_count,0)) as stop_time
-        from bs_device_stop_record
-        where device_id in
-        <foreach collection="deviceIds" item="deviceId" open="(" separator="," close=")">
-            #{deviceId}
-        </foreach>
-        and record_time between #{timeStart} and #{timeEnd}
-    </select>
-    <select id="selectBsDeviceStopRecordByTimeRange" resultMap="BsDeviceStopRecordResult">
-        <include refid="selectBsDeviceStopRecordVo"/>
-        <where>
-            <if test="deviceIds != null  and deviceIds.size > 0">
-                and device_id in
-                <foreach collection="deviceIds" item="deviceId" open="(" separator="," close=")">
-                    #{deviceId}
-                </foreach>
-            </if>
-            <if test="timeStart != null and timeEnd != null">
-                and record_time between #{timeStart} and #{timeEnd}
-            </if>
-        </where>
     </select>
 
     <insert id="insertBsDeviceStopRecord" parameterType="BsDeviceStopRecord" useGeneratedKeys="true" keyProperty="id">
@@ -82,6 +61,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null">agent_id,</if>
             <if test="agentName != null">agent_name,</if>
             <if test="deviceId != null">device_id,</if>
+            <if test="model != null">model,</if>
             <if test="linkCount != null">link_count,</if>
             <if test="startTime != null">start_time,</if>
             <if test="endTime != null">end_time,</if>
@@ -91,7 +71,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="code != null">#{code},</if>
             <if test="customerId != null">#{customerId},</if>
@@ -99,6 +79,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null">#{agentId},</if>
             <if test="agentName != null">#{agentName},</if>
             <if test="deviceId != null">#{deviceId},</if>
+            <if test="model != null">#{model},</if>
             <if test="linkCount != null">#{linkCount},</if>
             <if test="startTime != null">#{startTime},</if>
             <if test="endTime != null">#{endTime},</if>
@@ -108,7 +89,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateBsDeviceStopRecord" parameterType="BsDeviceStopRecord">
@@ -120,6 +101,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null">agent_id = #{agentId},</if>
             <if test="agentName != null">agent_name = #{agentName},</if>
             <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="model != null">model = #{model},</if>
             <if test="linkCount != null">link_count = #{linkCount},</if>
             <if test="startTime != null">start_time = #{startTime},</if>
             <if test="endTime != null">end_time = #{endTime},</if>
