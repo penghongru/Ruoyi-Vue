@@ -102,4 +102,9 @@ public class BsWaterCostServiceImpl implements IBsWaterCostService {
     public int deleteBsWaterCostById(Long id) {
         return bsWaterCostMapper.deleteBsWaterCostById(id);
     }
+
+    @Override
+    public Double sumWaterCost(Long agentId, Long customerId, String timeStart, String timeEnd) {
+        return bsWaterCostMapper.sumWaterCost(agentId,customerId,timeStart,timeEnd);
+    }
 }

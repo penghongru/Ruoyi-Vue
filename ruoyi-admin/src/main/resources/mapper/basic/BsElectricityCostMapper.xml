@@ -43,6 +43,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectBsElectricityCostVo"/>
         where id = #{id}
     </select>
+    <select id="sumElectricityCost" resultType="java.lang.Double">
+        select sum(value) from bs_electricity_cost
+        where record_day between #{timeStart} and #{timeEnd}
+        <if test="agentId != null">and agent_id = #{agentId}</if>
+        <if test="customerId != null">and customer_id = #{customerId}</if>
+    </select>
 
     <insert id="insertBsElectricityCost" parameterType="BsElectricityCost" useGeneratedKeys="true" keyProperty="id">
         insert into bs_electricity_cost

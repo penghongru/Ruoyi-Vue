@@ -73,4 +73,6 @@ public interface IBsElectricityCostService {
      * @return 结果
      */
     int deleteBsElectricityCostById(Long id);
+
+    Double sumElectricityCost(Long agentId, Long customerId, String timeStart, String timeEnd);
 }

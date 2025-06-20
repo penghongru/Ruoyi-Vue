@@ -65,8 +65,55 @@ public class IndexController {
     private IBsDeviceAlertService deviceAlertService;
     @Resource
     private IBsEndCustomerService endCustomerService;
+    @Resource
+    private IBsWaterCostService waterCostService;
+    @Resource
+    private IBsElectricityCostService electricityCostService;
 
     private final Set<String> groupOptionSet = ImmutableSet.of("hour", "day", "month");
+
+    private Double getWaterCost(List<Long> deviceIds, String timeStart, String timeEnd) {
+        Double waterCost = deviceDataService.getPropertyDiff("总用水量", deviceIds, timeStart, timeStart);
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        Double result = waterCostService.sumWaterCost(agentId, customerId, timeStart, timeEnd);
+        return waterCost + result;
+    }
+
+    private List<Map<String, Object>> getWaterCostByGroup(List<Long> deviceIds, Date timeStart, Date timeEnd, String groupOption) {
+        List<Map<String, Object>> wasterCostMap = deviceDataService.getPropertyDiffByDevice("总用水量", deviceIds, timeStart, timeEnd, groupOption);
+        for (Map<String, Object> data : wasterCostMap) {
+            // todo 获取耗水聚合数据
+        }
+        return wasterCostMap;
+    }
+
+    public Double getElectricityCost(List<Long> deviceIds, String timeStart, String timeEnd) {
+        Double electricityCost = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, timeStart, timeEnd);
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+        Double result = electricityCostService.sumElectricityCost(agentId, customerId, timeStart, timeEnd);
+        return electricityCost + result;
+    }
+    private List<Map<String, Object>> getElectricityCostByGroup(List<Long> deviceIds, Date timeStart, Date timeEnd, String groupOption) {
+        List<Map<String, Object>> electricityCostMap = deviceDataService.getPropertyDiffByDevice("当前总有功电能", deviceIds, timeStart, timeEnd, groupOption);
+        for (Map<String, Object> data : electricityCostMap) {
+            // todo 获取耗水聚合数据
+        }
+        return electricityCostMap;
+    }
 
     @ApiOperation("获取当前用户标识")
     @GetMapping("/current/user/flag")
@@ -110,10 +157,10 @@ public class IndexController {
         }
         HashMap<String, Object> result = new HashMap<>();
         if (flagSet.contains("用水量")) {
-            result.put("waterUse", deviceDataService.getPropertyDiffByDevice("总用水量", deviceIds, startDate, endDate, groupOption));
+            result.put("waterUse", getWaterCostByGroup(deviceIds, startDate, endDate, groupOption));
         }
         if (flagSet.contains("用电量")) {
-            result.put("electricityUse", deviceDataService.getPropertyDiffByDevice("当前总有功电能", deviceIds, startDate, endDate, groupOption));
+            result.put("electricityUse", getElectricityCostByGroup(deviceIds, startDate, endDate, groupOption));
         }
         if (flagSet.contains("用气量")) {
             result.put("gasUse", deviceDataService.getPropertyDiffByDevice("累积流量", deviceIds, startDate, endDate, groupOption));
@@ -137,16 +184,16 @@ public class IndexController {
             result.put("production", productionRecordService.selectBsProductionRecordList(query));
         }
         if (flagSet.contains("总用水量") || flagSet.contains("水费") || flagSet.contains("总能耗费用")) {
-            result.put("totalWaterUse", deviceDataService.getPropertyDiff("总用水量", deviceIds, startDate, endDate, groupOption));
+            result.put("totalWaterUse", getWaterCostByGroup(deviceIds, startDate, endDate, groupOption));
         }
         if (flagSet.contains("总用电量") || flagSet.contains("电费") || flagSet.contains("总能耗费用")) {
-            result.put("totalElectricityUse", deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, startDate, endDate, groupOption));
+            result.put("totalElectricityUse", getElectricityCostByGroup(deviceIds, startDate, endDate, groupOption));
         }
         if (flagSet.contains("电费") || flagSet.contains("总能耗费用")) {
             Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
             List<Map<String, Object>> totalElectricityUse = (List<Map<String, Object>>) result.get("totalElectricityUse");
             if (totalElectricityUse == null) {
-                totalElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, startDate, endDate, groupOption);
+                totalElectricityUse = getElectricityCostByGroup(deviceIds, startDate, endDate, groupOption);
             }
             for (Map<String, Object> data : totalElectricityUse) {
                 data.put("value", Optional.of(data.get("value")).map(String::valueOf).map(Double::parseDouble).orElse(0.0) * electricityTariff);
@@ -157,7 +204,7 @@ public class IndexController {
             Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
             List<Map<String, Object>> totalWaterUse = (List<Map<String, Object>>) result.get("totalWaterUse");
             if (totalWaterUse == null) {
-                totalWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, startDate, endDate, groupOption);
+                totalWaterUse = getWaterCostByGroup(deviceIds, startDate, endDate, groupOption);
             }
             for (Map<String, Object> data : totalWaterUse) {
                 data.put("value", Optional.of(data.get("value")).map(String::valueOf).map(Double::parseDouble).orElse(0.0) * waterFee);
@@ -167,11 +214,11 @@ public class IndexController {
         if (flagSet.contains("总能耗费用") || flagSet.contains("碳排放量") || flagSet.contains("单位产值能耗")) {
             List<Map<String, Object>> totalWaterUse = (List<Map<String, Object>>) result.get("totalWaterUse");
             if (totalWaterUse == null) {
-                totalWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, startDate, endDate, groupOption);
+                totalWaterUse = getWaterCostByGroup(deviceIds, startDate, endDate, groupOption);
             }
             List<Map<String, Object>> totalElectricityUse = (List<Map<String, Object>>) result.get("totalElectricityUse");
             if (totalElectricityUse == null) {
-                totalElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, startDate, endDate, groupOption);
+                totalElectricityUse = getElectricityCostByGroup(deviceIds, startDate, endDate, groupOption);
             }
             Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
             Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
@@ -407,8 +454,8 @@ public class IndexController {
             Double dewPoint = deviceDataService.getPropertyAvg("压力露点", deviceIds, todayStart, todayEnd);
 
             // 计算电、水、气使用量
-            Double electricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd);
-            Double waterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, todayStart, todayEnd);
+            Double electricityUse = getElectricityCost(deviceIds, todayStart, todayEnd);
+            Double waterUse = getWaterCost(deviceIds, todayStart, todayEnd);
             Double gasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, todayStart, todayEnd);
 
             // 获取产量
@@ -521,8 +568,8 @@ public class IndexController {
             }
 
             // 计算该省份的能耗数据
-            Double electricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd);
-            Double waterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, todayStart, todayEnd);
+            Double electricityUse = getElectricityCost(deviceIds, todayStart, todayEnd);
+            Double waterUse = getWaterCost(deviceIds, todayStart, todayEnd);
             Double gasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, todayStart, todayEnd);
 
             // 计算总能耗成本
@@ -580,17 +627,17 @@ public class IndexController {
         statisticResult.put("leve_6", 0);
         for (Double value : result.values()) {
             if (-70 < value && value <= -40) {
-                statisticResult.put("leve_1", (Long)statisticResult.get("leve_1") + 1);
+                statisticResult.put("leve_1", (Long) statisticResult.get("leve_1") + 1);
             } else if (-40 < value && value <= -20) {
-                statisticResult.put("leve_2", (Long)statisticResult.get("leve_2") + 1);
+                statisticResult.put("leve_2", (Long) statisticResult.get("leve_2") + 1);
             } else if (-20 < value && value <= 3) {
-                statisticResult.put("leve_3", (Long)statisticResult.get("leve_3") + 1);
+                statisticResult.put("leve_3", (Long) statisticResult.get("leve_3") + 1);
             } else if (3 < value && value <= 7) {
-                statisticResult.put("leve_4", (Long)statisticResult.get("leve_4") + 1);
+                statisticResult.put("leve_4", (Long) statisticResult.get("leve_4") + 1);
             } else if (7 < value && value <= 10) {
-                statisticResult.put("leve_5", (Long)statisticResult.get("leve_5") + 1);
+                statisticResult.put("leve_5", (Long) statisticResult.get("leve_5") + 1);
             } else if (value > 10) {
-                statisticResult.put("leve_6", (Long)statisticResult.get("leve_6") + 1);
+                statisticResult.put("leve_6", (Long) statisticResult.get("leve_6") + 1);
             }
         }
         statisticResult.put("origin", result);
@@ -634,8 +681,8 @@ public class IndexController {
             String day = DateUtils.parseDateToStr("yyyy-MM-dd", cal.getTime());
             String dayStart = day + " 00:00:00";
             String dayEnd = day + " 23:59:59";
-            Double electricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, dayStart, dayEnd);
-            Double waterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, dayStart, dayEnd);
+            Double electricityUse = getElectricityCost(deviceIds, dayStart, dayEnd);
+            Double waterUse = getWaterCost(deviceIds, dayStart, dayEnd);
             Double production = productionRecordService.getSumProductionByTimeRange(agentId, customerId, dayStart, dayEnd);
             Double airReact = deviceDataService.getPropertyAvg("再生气耗", deviceIds, dayStart, dayEnd);
             result.put(day, ImmutableMap.of(
@@ -735,18 +782,18 @@ public class IndexController {
         Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
         Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
         // 当前数据
-        Double currentElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, currentStart, currentEnd);
-        Double currentWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, currentStart, currentEnd);
+        Double currentElectricityUse = getElectricityCost( deviceIds, currentStart, currentEnd);
+        Double currentWaterUse = getWaterCost(deviceIds, currentStart, currentEnd);
         Double currentGasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, currentStart, currentEnd);
         Double currentProduction = productionRecordService.getSumProductionByTimeRange(agentId, customerId, currentStart, currentEnd);
         // 环比数据
-        Double m2mElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, m2mStart, m2mEnd);
-        Double m2mWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, m2mStart, m2mEnd);
+        Double m2mElectricityUse = getElectricityCost(deviceIds, m2mStart, m2mEnd);
+        Double m2mWaterUse = getWaterCost(deviceIds, m2mStart, m2mEnd);
         Double m2mGasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, m2mStart, m2mEnd);
         Double m2mProduction = productionRecordService.getSumProductionByTimeRange(agentId, customerId, m2mStart, m2mEnd);
         // 同比数据
-        Double y2yElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, y2yStart, y2yEnd);
-        Double y2yWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, y2yStart, y2yEnd);
+        Double y2yElectricityUse = getElectricityCost(deviceIds, y2yStart, y2yEnd);
+        Double y2yWaterUse = getWaterCost(deviceIds, y2yStart, y2yEnd);
         Double y2yGasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, y2yStart, y2yEnd);
         Double y2yProduction = productionRecordService.getSumProductionByTimeRange(agentId, customerId, y2yStart, y2yEnd);
         ImmutableMap<String, ImmutableMap<String, Double>> result = ImmutableMap.of(
@@ -775,9 +822,9 @@ public class IndexController {
                         .put("unitEnergyCost", (y2yElectricityUse * electricityTariff + y2yWaterUse * waterFee) / y2yProduction)
                         .build(),
                 "electricityAnalysis", ImmutableMap.of(
-                        "lifeUse", deviceDataService.getPropertyDiff("当前总有功电能", lifeDeviceIds, currentStart, currentEnd),
-                        "officeUse", deviceDataService.getPropertyDiff("当前总有功电能", officeDeviceIds, currentStart, currentEnd),
-                        "productionUse", deviceDataService.getPropertyDiff("当前总有功电能", productionDeviceIds, currentStart, currentEnd)
+                        "lifeUse", getElectricityCost(lifeDeviceIds, currentStart, currentEnd),
+                        "officeUse", getElectricityCost(officeDeviceIds, currentStart, currentEnd),
+                        "productionUse", getElectricityCost( productionDeviceIds, currentStart, currentEnd)
                 )
         );
         return AjaxResult.success(result);
@@ -806,13 +853,13 @@ public class IndexController {
         Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
         Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
         // 获取能耗看板数据
-        Double todayElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, todayStart, todayEnd);
-        Double todayWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, todayStart, todayEnd);
+        Double todayElectricityUse = getElectricityCost(deviceIds, todayStart, todayEnd);
+        Double todayWaterUse = getWaterCost(deviceIds, todayStart, todayEnd);
         Double todayGasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, todayStart, todayEnd);
         Double todayProduction = todayElectricityUse * electricityTariff + todayWaterUse * waterFee;
-        Double yesterdayElectricityUse = deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, yesterdayStart, yesterdayEnd);
-        Double yesterdayWaterUse = deviceDataService.getPropertyDiff("总用水量", deviceIds, yesterdayStart, yesterdayEnd);
-        Double yesterdayGasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, yesterdayStart, yesterdayEnd);
+        Double yesterdayElectricityUse = getElectricityCost(deviceIds, yesterdayStart, yesterdayEnd);
+        Double yesterdayWaterUse = getWaterCost(deviceIds, yesterdayStart, yesterdayEnd);
+        Double yesterdayGasUse = getElectricityCost(deviceIds, yesterdayStart, yesterdayEnd);
         Double yesterdayProduction = yesterdayWaterUse * waterFee + yesterdayElectricityUse * electricityTariff;
         // 获取碳排放比例
         Double carbonEmission = Optional.ofNullable(carbonEmissionService.getCarbonEmissionConfig(customerId, agentId)).orElse(0.374);

@@ -102,4 +102,9 @@ public class BsElectricityCostServiceImpl implements IBsElectricityCostService {
     public int deleteBsElectricityCostById(Long id) {
         return bsElectricityCostMapper.deleteBsElectricityCostById(id);
     }
+
+    @Override
+    public Double sumElectricityCost(Long agentId, Long customerId, String timeStart, String timeEnd) {
+        return bsElectricityCostMapper.sumElectricityCost(agentId, customerId, timeStart, timeEnd);
+    }
 }

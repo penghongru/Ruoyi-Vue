@@ -73,4 +73,6 @@ public interface IBsWaterCostService {
      * @return 结果
      */
     int deleteBsWaterCostById(Long id);
+
+    Double sumWaterCost(Long agentId, Long customerId, String timeStart, String timeEnd);
 }

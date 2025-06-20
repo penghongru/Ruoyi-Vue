@@ -2,6 +2,7 @@ package com.ruoyi.business.basic.mapper;
 
 import java.util.List;
 import com.ruoyi.business.basic.domain.BsWaterCost;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 水耗Mapper接口
@@ -57,4 +58,6 @@ public interface BsWaterCostMapper {
      * @return 结果
      */
     int deleteBsWaterCostByIds(Long[] ids);
+
+    Double sumWaterCost(@Param("agentId") Long agentId,@Param("customerId") Long customerId,@Param("timeStart") String timeStart,@Param("timeEnd") String timeEnd);
 }

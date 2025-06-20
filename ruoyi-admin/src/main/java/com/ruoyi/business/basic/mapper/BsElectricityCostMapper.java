@@ -2,6 +2,7 @@ package com.ruoyi.business.basic.mapper;
 
 import java.util.List;
 import com.ruoyi.business.basic.domain.BsElectricityCost;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 电耗Mapper接口
@@ -57,4 +58,6 @@ public interface BsElectricityCostMapper {
      * @return 结果
      */
     int deleteBsElectricityCostByIds(Long[] ids);
+
+    Double sumElectricityCost(@Param("agentId") Long agentId,@Param("customerId") Long customerId,@Param("timeStart") String timeStart,@Param("timeEnd") String timeEnd);
 }
