@@ -573,6 +573,9 @@ public class TDengineJdbcUtil {
 
             // 4. 直接执行SQL（不使用预处理器）
             log.info("正在执行TDengine特殊SQL: {}", sql);
+            if (stmt == null) {
+                return null;
+            }
             return stmt.executeQuery(sql);
         } catch (SQLException e) {
             log.error("执行SQL失败: {}, 错误: {}", sql, e.getMessage(), e);

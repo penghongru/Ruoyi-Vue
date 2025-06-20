@@ -584,6 +584,9 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         Map<String, Double> result = new HashMap<>();
         try {
             ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(querySql);
+            if (resultSet == null) {
+                return result;
+            }
             while (resultSet.next()) {
                 String deviceId = resultSet.getString("device_id");
                 Double avgValue = resultSet.getDouble("avg_value");

@@ -83,13 +83,54 @@ public class IndexController {
             agentId = belong.getAgent().getId();
         }
         Double result = waterCostService.sumWaterCost(agentId, customerId, timeStart, timeEnd);
-        return waterCost + result;
+        return waterCost + Optional.ofNullable(result).orElse(0.0);
     }
 
     private List<Map<String, Object>> getWaterCostByGroup(List<Long> deviceIds, Date timeStart, Date timeEnd, String groupOption) {
         List<Map<String, Object>> wasterCostMap = deviceDataService.getPropertyDiffByDevice("总用水量", deviceIds, timeStart, timeEnd, groupOption);
+
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+
         for (Map<String, Object> data : wasterCostMap) {
-            // todo 获取耗水聚合数据
+            String timeStr = (String) data.get("time");
+            Date bucketStartDate = DateUtils.parseDate(timeStr);
+            Date bucketEndDate;
+
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(bucketStartDate);
+
+            switch (groupOption) {
+                case "hour":
+                    cal.add(Calendar.HOUR_OF_DAY, 1);
+                    bucketEndDate = cal.getTime();
+                    break;
+                case "day":
+                    cal.add(Calendar.DAY_OF_YEAR, 1);
+                    bucketEndDate = cal.getTime();
+                    break;
+                case "month":
+                    cal.add(Calendar.MONTH, 1);
+                    bucketEndDate = cal.getTime();
+                    break;
+                default:
+                    // 不支持的时间分组选项，直接跳过
+                    continue;
+            }
+
+            String bucketStartTimeStr = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS, bucketStartDate);
+            String bucketEndTimeStr = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS, bucketEndDate);
+
+            Double manualCost = waterCostService.sumWaterCost(agentId, customerId, bucketStartTimeStr, bucketEndTimeStr);
+            Double deviceCost = Optional.ofNullable(data.get("value")).map(String::valueOf).map(Double::parseDouble).orElse(0.0);
+
+            data.put("value", deviceCost + manualCost);
         }
         return wasterCostMap;
     }
@@ -105,12 +146,54 @@ public class IndexController {
             agentId = belong.getAgent().getId();
         }
         Double result = electricityCostService.sumElectricityCost(agentId, customerId, timeStart, timeEnd);
-        return electricityCost + result;
+        return electricityCost + Optional.ofNullable(result).orElse(0.0);
     }
+
     private List<Map<String, Object>> getElectricityCostByGroup(List<Long> deviceIds, Date timeStart, Date timeEnd, String groupOption) {
         List<Map<String, Object>> electricityCostMap = deviceDataService.getPropertyDiffByDevice("当前总有功电能", deviceIds, timeStart, timeEnd, groupOption);
+
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+
         for (Map<String, Object> data : electricityCostMap) {
-            // todo 获取耗水聚合数据
+            String timeStr = (String) data.get("time");
+            Date bucketStartDate = DateUtils.parseDate(timeStr);
+            Date bucketEndDate;
+
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(bucketStartDate);
+
+            switch (groupOption) {
+                case "hour":
+                    cal.add(Calendar.HOUR_OF_DAY, 1);
+                    bucketEndDate = cal.getTime();
+                    break;
+                case "day":
+                    cal.add(Calendar.DAY_OF_YEAR, 1);
+                    bucketEndDate = cal.getTime();
+                    break;
+                case "month":
+                    cal.add(Calendar.MONTH, 1);
+                    bucketEndDate = cal.getTime();
+                    break;
+                default:
+                    // 不支持的时间分组选项，直接跳过
+                    continue;
+            }
+
+            String bucketStartTimeStr = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS, bucketStartDate);
+            String bucketEndTimeStr = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS, bucketEndDate);
+
+            Double manualCost = electricityCostService.sumElectricityCost(agentId, customerId, bucketStartTimeStr, bucketEndTimeStr);
+            Double deviceCost = Optional.ofNullable(data.get("value")).map(String::valueOf).map(Double::parseDouble).orElse(0.0);
+
+            data.put("value", deviceCost + manualCost);
         }
         return electricityCostMap;
     }

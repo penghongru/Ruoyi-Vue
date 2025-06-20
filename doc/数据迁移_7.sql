@@ -17,3 +17,5 @@ select * from bs_end_customer;
 
 ALTER TABLE `beta-saas`.`bs_end_customer`
     ADD COLUMN `is_bi` varchar(16) default '0' COMMENT '是否纳入BI采集: 0-否 1-是' AFTER `coordinate`;
+
+select * from bs_water_cost;
