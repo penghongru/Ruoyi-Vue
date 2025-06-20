@@ -31,9 +31,9 @@ import java.util.List;
 
 /**
  * 设备管理Controller
- *
+ * 
  * @author hongru
- * @date 2025-02-19
+ * @date 2025-06-21
  */
 @Api(tags = "设备管理")
 @RestController
@@ -237,7 +237,7 @@ public class BsDeviceController extends BaseController {
     @ApiOperation("删除设备管理")
     @PreAuthorize("@ss.hasPermi('business:device:remove')")
     @Log(title = "设备管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsDeviceService.deleteBsDeviceByIds(ids));
     }

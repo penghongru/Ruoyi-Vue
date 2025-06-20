@@ -1,3 +1,32 @@
+drop table if exists bs_device_alarm;
+create table bs_device_alarm
+(
+    id                  bigint(20) auto_increment comment '编号',
+    product_id          bigint(20) comment '产品编号',
+    product_property_id bigint(20) comment '产品属性编号',
+    device_id           bigint(20) comment '设备编号',
+    code                varchar(64) comment '属性编号',
+    name                varchar(64) comment '属性名称',
+    unit                varchar(64) comment '属性单位',
+    max                 int comment '最大值',
+    min                 int comment '最小值',
+    icon                varchar(256) comment '属性图标',
+    gro                 varchar(64) comment '属性分组',
+    type                varchar(64) comment '属性类型',
+    alarm_1             varchar(64) comment '1级报警值',
+    alarm_2             varchar(64) comment '2级报警值',
+    alarm_3             varchar(64) comment '3级报警值',
+    error_flag          char(1)     default '0' comment '报警标识',
+    del_flag            char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by           varchar(64) default '' comment '创建者',
+    create_time         datetime    default current_timestamp comment '创建时间',
+    update_by           varchar(64) default '' comment '更新者',
+    update_time         datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '设备告警表';
+
+
 drop table if exists bs_electricity_cost;
 create table bs_electricity_cost
 (
@@ -8,7 +37,7 @@ create table bs_electricity_cost
     agent_id      bigint(20) comment '代理商编号',
     agent_name    varchar(64) comment '代理商名称',
     value         decimal(10, 2) comment '电耗',
-    record_day datetime comment '记录时间',
+    record_day    datetime comment '记录时间',
     del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
     create_by     varchar(64) default '' comment '创建者',
     create_time   datetime    default current_timestamp comment '创建时间',
@@ -28,7 +57,7 @@ create table bs_water_cost
     agent_id      bigint(20) comment '代理商编号',
     agent_name    varchar(64) comment '代理商名称',
     value         decimal(10, 2) comment '水耗',
-    record_day datetime comment '记录时间',
+    record_day    datetime comment '记录时间',
     del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
     create_by     varchar(64) default '' comment '创建者',
     create_time   datetime    default current_timestamp comment '创建时间',

@@ -11,7 +11,7 @@ import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
  * 设备管理Service接口
  * 
  * @author hongru
- * @date 2025-02-19
+ * @date 2025-06-21
  */
 public interface IBsDeviceService {
     boolean checkCodeExist(String code);

@@ -16,6 +16,9 @@ import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import java.util.ArrayList;
+import java.util.Map;
+
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.constants.CommandConstant;
 import com.ruoyi.iot.collector.DeviceDataCollector;
@@ -23,6 +26,10 @@ import com.ruoyi.iot.handler.NettyServerHandler;
 import com.ruoyi.iot.util.GatewayStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.business.device.domain.BsDeviceAlarm;
+import com.ruoyi.business.device.mapper.BsDeviceMapper;
+import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.service.IBsDeviceService;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -33,7 +40,7 @@ import java.util.stream.Stream;
  * 设备管理Service业务层处理
  *
  * @author hongru
- * @date 2025-02-19
+ * @date 2025-06-21
  */
 @DataSource(DataSourceType.MASTER)
 @Service
@@ -119,12 +126,15 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
      * @param bsDevice 设备管理
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertBsDevice(BsDevice bsDevice) {
         if (checkCodeExist(bsDevice.getCode())) {
             throw new ServiceException("设备编码已存在");
         }
-        return bsDeviceMapper.insertBsDevice(bsDevice);
+        int rows = bsDeviceMapper.insertBsDevice(bsDevice);
+        insertBsDeviceAlarm(bsDevice);
+        return rows;
     }
 
     @Transactional
@@ -141,8 +151,11 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
      * @param bsDevice 设备管理
      * @return 结果
      */
+    @Transactional
     @Override
     public int updateBsDevice(BsDevice bsDevice) {
+        bsDeviceMapper.deleteBsDeviceAlarmByDeviceId(bsDevice.getId());
+        insertBsDeviceAlarm(bsDevice);
         return bsDeviceMapper.updateBsDevice(bsDevice);
     }
 
@@ -160,8 +173,10 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
      * @param ids 需要删除的设备管理主键
      * @return 结果
      */
+    @Transactional
     @Override
     public int deleteBsDeviceByIds(Long[] ids) {
+        bsDeviceMapper.deleteBsDeviceAlarmByDeviceIds(ids);
         return bsDeviceMapper.deleteBsDeviceByIds(ids);
     }
 
@@ -171,9 +186,35 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
      * @param id 设备管理主键
      * @return 结果
      */
+    @Transactional
     @Override
     public int deleteBsDeviceById(Long id) {
+        bsDeviceMapper.deleteBsDeviceAlarmByDeviceId(id);
         return bsDeviceMapper.deleteBsDeviceById(id);
+    }
+
+    /**
+     * 新增设备告警信息
+     *
+     * @param bsDevice 设备管理对象
+     */
+    public void insertBsDeviceAlarm(BsDevice bsDevice) {
+        List<BsDeviceAlarm> bsDeviceAlarmList = bsDevice.getBsDeviceAlarmList();
+        Long id = bsDevice.getId();
+        if (StringUtils.isNotNull(bsDeviceAlarmList)) {
+            List<BsDeviceAlarm> list = new ArrayList<BsDeviceAlarm>();
+            for (BsDeviceAlarm bsDeviceAlarm : bsDeviceAlarmList) {
+                bsDeviceAlarm.setDeviceId(id);
+                bsDeviceAlarm.setCreateBy(bsDevice.getCreateBy());
+                bsDeviceAlarm.setCreateTime(bsDevice.getCreateTime());
+                bsDeviceAlarm.setUpdateBy(bsDevice.getUpdateBy());
+                bsDeviceAlarm.setUpdateTime(bsDevice.getUpdateTime());
+                list.add(bsDeviceAlarm);
+            }
+            if (!list.isEmpty()) {
+                bsDeviceMapper.batchBsDeviceAlarm(list);
+            }
+        }
     }
 
     @Override

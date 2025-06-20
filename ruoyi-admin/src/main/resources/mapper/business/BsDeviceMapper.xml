@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.device.mapper.BsDeviceMapper">
 
     <resultMap type="BsDevice" id="BsDeviceResult">
@@ -69,7 +69,57 @@
         <result property="updateTime"    column="update_time"    />
     </resultMap>
 
+    <resultMap id="BsDeviceBsDeviceAlarmResult" type="BsDevice" extends="BsDeviceResult">
+        <collection property="bsDeviceAlarmList" notNullColumn="sub_id" javaType="java.util.List" resultMap="BsDeviceAlarmResult" />
+    </resultMap>
 
+    <resultMap type="BsDeviceAlarm" id="BsDeviceAlarmResult">
+        <result property="id"    column="sub_id"    />
+        <result property="productId"    column="sub_product_id"    />
+        <result property="productPropertyId"    column="sub_product_property_id"    />
+        <result property="deviceId"    column="sub_device_id"    />
+        <result property="code"    column="sub_code"    />
+        <result property="name"    column="sub_name"    />
+        <result property="unit"    column="sub_unit"    />
+        <result property="max"    column="sub_max"    />
+        <result property="min"    column="sub_min"    />
+        <result property="icon"    column="sub_icon"    />
+        <result property="gro"    column="sub_gro"    />
+        <result property="type"    column="sub_type"    />
+        <result property="alarm1"    column="sub_alarm_1"    />
+        <result property="alarm2"    column="sub_alarm_2"    />
+        <result property="alarm3"    column="sub_alarm_3"    />
+        <result property="errorFlag"    column="sub_error_flag"    />
+        <result property="delFlag"    column="sub_del_flag"    />
+        <result property="createBy"    column="sub_create_by"    />
+        <result property="createTime"    column="sub_create_time"    />
+        <result property="updateBy"    column="sub_update_by"    />
+        <result property="updateTime"    column="sub_update_time"    />
+    </resultMap>
+
+    <resultMap type="BsDeviceAlarm" id="BsDeviceAlarmOrigin">
+            <result property="id"    column="id"    />
+            <result property="productId"    column="product_id"    />
+            <result property="productPropertyId"    column="product_property_id"    />
+            <result property="deviceId"    column="device_id"    />
+            <result property="code"    column="code"    />
+            <result property="name"    column="name"    />
+            <result property="unit"    column="unit"    />
+            <result property="max"    column="max"    />
+            <result property="min"    column="min"    />
+            <result property="icon"    column="icon"    />
+            <result property="gro"    column="gro"    />
+            <result property="type"    column="type"    />
+            <result property="alarm1"    column="alarm_1"    />
+            <result property="alarm2"    column="alarm_2"    />
+            <result property="alarm3"    column="alarm_3"    />
+            <result property="errorFlag"    column="error_flag"    />
+            <result property="delFlag"    column="del_flag"    />
+            <result property="createBy"    column="create_by"    />
+            <result property="createTime"    column="create_time"    />
+            <result property="updateBy"    column="update_by"    />
+            <result property="updateTime"    column="update_time"    />
+    </resultMap>
 
 
     <resultMap type="DeviceMonitor" id="MonitorDeviceResult">
@@ -211,9 +261,12 @@
         order by create_time desc
     </select>
 
-    <select id="selectBsDeviceById" parameterType="Long" resultMap="BsDeviceResult">
-        <include refid="selectBsDeviceVo"/>
-        where id = #{id}
+    <select id="selectBsDeviceById" parameterType="Long" resultMap="BsDeviceBsDeviceAlarmResult">
+        select a.id, a.code, a.name, a.display_name, a.nameplate, a.root_company_name, a.model, a.hardware_id, a.hardware_name, a.gateway_id, a.gateway_name, a.product_id, a.product_name, a.sub_gateway_code, a.customer_id, a.customer_name, a.industry, a.agent_id, a.agent_name, a.project_id, a.project_name, a.charger_name, a.charger_phone, a.description, a.cmd_code, a.replace_date, a.replace_company, a.replacer_name, a.replacer_phone, a.device_img, a.rate_flow, a.area_data, a.coordinate, a.detail_address, a.sales_id, a.sales_name, a.sales_phone, a.sales_order_code, a.sales_type, a.read_date, a.active_date, a.sales_date, a.authorize_user, a.electricity_type, a.direct_relate_count, a.status, a.is_test, a.is_alarm, a.is_maintain, a.is_fix, a.is_pressure_point, a.is_pressure_diff, a.is_gas_regenerate, a.is_total_power_cost, a.is_total_flow, a.is_air_power_cost, a.is_dryer_flow, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
+ b.id as sub_id, b.product_id as sub_product_id, b.product_property_id as sub_product_property_id, b.device_id as sub_device_id, b.code as sub_code, b.name as sub_name, b.unit as sub_unit, b.max as sub_max, b.min as sub_min, b.icon as sub_icon, b.gro as sub_gro, b.type as sub_type, b.alarm_1 as sub_alarm_1, b.alarm_2 as sub_alarm_2, b.alarm_3 as sub_alarm_3, b.error_flag as sub_error_flag, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
+        from bs_device a
+        left join bs_device_alarm b on b.device_id = a.id
+        where a.id = #{id}
     </select>
 
     <insert id="insertBsDevice" parameterType="BsDevice" useGeneratedKeys="true" keyProperty="id">
@@ -280,7 +333,7 @@
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-        </trim>
+         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="code != null and code != ''">#{code},</if>
             <if test="name != null and name != ''">#{name},</if>
@@ -343,7 +396,7 @@
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-        </trim>
+         </trim>
     </insert>
 
     <update id="updateBsDevice" parameterType="BsDevice">
@@ -424,6 +477,24 @@
             #{id}
         </foreach>
     </delete>
+
+    <delete id="deleteBsDeviceAlarmByDeviceIds" parameterType="String">
+        delete from bs_device_alarm where device_id in
+        <foreach item="deviceId" collection="array" open="(" separator="," close=")">
+            #{deviceId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteBsDeviceAlarmByDeviceId" parameterType="Long">
+        delete from bs_device_alarm where device_id = #{deviceId}
+    </delete>
+
+    <insert id="batchBsDeviceAlarm">
+        insert into bs_device_alarm( id, product_id, product_property_id, device_id, code, name, unit, max, min, icon, gro, type, alarm_1, alarm_2, alarm_3, error_flag, del_flag, create_by, create_time, update_by, update_time) values
+		<foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.productId}, #{item.productPropertyId}, #{item.deviceId}, #{item.code}, #{item.name}, #{item.unit}, #{item.max}, #{item.min}, #{item.icon}, #{item.gro}, #{item.type}, #{item.alarm1}, #{item.alarm2}, #{item.alarm3}, #{item.errorFlag}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+        </foreach>
+    </insert>
 
 
     <select id="selectBsDeviceByCode" parameterType="string" resultMap="BsDeviceResult">
@@ -524,11 +595,11 @@
     </select>
     <select id="getDeviceStatus" resultType="java.util.Map">
         SELECT
-            SUM(CASE WHEN g.gateway_status = '运行' THEN 1 ELSE 0 END) AS online_count,
-            SUM(CASE WHEN g.gateway_status = '离线' THEN 1 ELSE 0 END) AS offline_count,
-            SUM(CASE WHEN g.gateway_status = '空闲' THEN 1 ELSE 0 END) AS idle_count,
-            SUM(CASE WHEN g.gateway_status = '故障' THEN 1 ELSE 0 END) AS error_count,
-            COUNT(*) AS total_devices
+        SUM(CASE WHEN g.gateway_status = '运行' THEN 1 ELSE 0 END) AS online_count,
+        SUM(CASE WHEN g.gateway_status = '离线' THEN 1 ELSE 0 END) AS offline_count,
+        SUM(CASE WHEN g.gateway_status = '空闲' THEN 1 ELSE 0 END) AS idle_count,
+        SUM(CASE WHEN g.gateway_status = '故障' THEN 1 ELSE 0 END) AS error_count,
+        COUNT(*) AS total_devices
         FROM bs_device d
         JOIN bs_gateway g ON d.gateway_id = g.id
         <where>
@@ -544,37 +615,37 @@
     </select>
     <select id="getDeviceTypeDistributed" resultType="java.util.Map">
         SELECT
-            bs_product.NAME AS product_name,
-            count( bs_device.id ) AS count
+        bs_product.NAME AS product_name,
+        count( bs_device.id ) AS count
         FROM bs_end_customer
-                 left join bs_device on bs_device.customer_id = bs_end_customer.id
-                 LEFT JOIN bs_hardware ON bs_hardware.id = bs_device.hardware_id
-                 LEFT JOIN bs_product ON bs_product.id = bs_hardware.product_id
+        left join bs_device on bs_device.customer_id = bs_end_customer.id
+        LEFT JOIN bs_hardware ON bs_hardware.id = bs_device.hardware_id
+        LEFT JOIN bs_product ON bs_product.id = bs_hardware.product_id
         where bs_end_customer.flag = '0'
         <if test="agentId != null">
             and bs_end_customer.agent_id = #{agentId}
         </if>
         GROUP BY
-            bs_product.id
+        bs_product.id
     </select>
     <select id="getDeviceIndustryDistributed" resultType="java.util.Map">
         SELECT
-            CASE
-                WHEN
-                    industry IS NULL
-                        OR industry = '' THEN
-                    '其他' ELSE industry
-                END AS industry,
-            COUNT( id ) AS count
+        CASE
+        WHEN
+        industry IS NULL
+        OR industry = '' THEN
+        '其他' ELSE industry
+        END AS industry,
+        COUNT( id ) AS count
         FROM
-            bs_device
+        bs_device
         where exists ( select 1 from bs_end_customer where bs_end_customer.id = bs_device.customer_id and bs_end_customer.flag = '0' <if test="agentId != null">and bs_end_customer.agent_id = #{agentId}</if> )
         GROUP BY
-            CASE
+        CASE
 
-                WHEN bs_device.industry IS NULL
-                    OR bs_device.industry = '' THEN
-                    '其他' ELSE bs_device.industry END;
+        WHEN bs_device.industry IS NULL
+        OR bs_device.industry = '' THEN
+        '其他' ELSE bs_device.industry END;
     </select>
     <select id="countGateWayDevice" resultType="java.lang.Integer">
         select count(id) from bs_device where gateway_id = #{gatewayId}
@@ -656,6 +727,7 @@
 
 
     </select>
+
 
 
 </mapper>
