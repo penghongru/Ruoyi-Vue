@@ -27,23 +27,19 @@ public class BsProductionDevice extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "生产设备编号")
     private String code;
 
-    @Excel(name = "客户编号")
     @ApiModelProperty(value = "客户编号")
     private Long customerId;
 
-    @Excel(name = "客户名称")
     @ApiModelProperty(value = "客户名称")
     private String customerName;
 
-    @Excel(name = "代理商编号")
     @ApiModelProperty(value = "代理商编号")
     private Long agentId;
 
-    @Excel(name = "代理商名称")
     @ApiModelProperty(value = "代理商名称")
     private String agentName;
 
-    @Excel(name = "生成设备名称")
+    @Excel(name = "生产设备名称")
     @ApiModelProperty(value = "生成设备名称")
     private String name;
 
