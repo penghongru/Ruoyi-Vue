@@ -12,9 +12,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 设备停机记录对象 bs_device_stop_record
- *
+ * 
  * @author hongru
- * @date 2025-06-21
+ * @date 2025-04-24
  */
 @ApiModel(value = "设备停机记录")
 public class BsDeviceStopRecord extends BaseEntity implements IDataBelong {
@@ -46,10 +46,6 @@ public class BsDeviceStopRecord extends BaseEntity implements IDataBelong {
     @Excel(name = "设备编号")
     @ApiModelProperty(value = "设备编号")
     private Long deviceId;
-
-    @Excel(name = "设备型号")
-    @ApiModelProperty(value = "设备型号")
-    private String model;
 
     @Excel(name = "关联影响设备数")
     @ApiModelProperty(value = "关联影响设备数")
@@ -122,13 +118,6 @@ public class BsDeviceStopRecord extends BaseEntity implements IDataBelong {
     public Long getDeviceId() {
         return deviceId;
     }
-    public void setModel(String model) {
-        this.model = model;
-    }
-
-    public String getModel() {
-        return model;
-    }
     public void setLinkCount(Long linkCount) {
         this.linkCount = linkCount;
     }
@@ -168,23 +157,22 @@ public class BsDeviceStopRecord extends BaseEntity implements IDataBelong {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-                .append("id", getId())
-                .append("code", getCode())
-                .append("customerId", getCustomerId())
-                .append("customerName", getCustomerName())
-                .append("agentId", getAgentId())
-                .append("agentName", getAgentName())
-                .append("deviceId", getDeviceId())
-                .append("model", getModel())
-                .append("linkCount", getLinkCount())
-                .append("startTime", getStartTime())
-                .append("endTime", getEndTime())
-                .append("recordTime", getRecordTime())
-                .append("delFlag", getDelFlag())
-                .append("createBy", getCreateBy())
-                .append("createTime", getCreateTime())
-                .append("updateBy", getUpdateBy())
-                .append("updateTime", getUpdateTime())
-                .toString();
+            .append("id", getId())
+            .append("code", getCode())
+            .append("customerId", getCustomerId())
+            .append("customerName", getCustomerName())
+            .append("agentId", getAgentId())
+            .append("agentName", getAgentName())
+            .append("deviceId", getDeviceId())
+            .append("linkCount", getLinkCount())
+            .append("startTime", getStartTime())
+            .append("endTime", getEndTime())
+            .append("recordTime", getRecordTime())
+            .append("delFlag", getDelFlag())
+            .append("createBy", getCreateBy())
+            .append("createTime", getCreateTime())
+            .append("updateBy", getUpdateBy())
+            .append("updateTime", getUpdateTime())
+            .toString();
     }
 }
