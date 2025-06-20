@@ -1,12 +1,52 @@
+drop table if exists bs_electricity_cost;
+create table bs_electricity_cost
+(
+    id            bigint(20) auto_increment comment '编号',
+    code          varchar(64) unique comment '记录编号',
+    customer_id   bigint(20) comment '客户编号',
+    customer_name varchar(64) comment '客户名称',
+    agent_id      bigint(20) comment '代理商编号',
+    agent_name    varchar(64) comment '代理商名称',
+    value         decimal(10, 2) comment '电耗',
+    record_day datetime comment '记录时间',
+    del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64) default '' comment '创建者',
+    create_time   datetime    default current_timestamp comment '创建时间',
+    update_by     varchar(64) default '' comment '更新者',
+    update_time   datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '电耗表';
+
+drop table if exists bs_water_cost;
+create table bs_water_cost
+(
+    id            bigint(20) auto_increment comment '编号',
+    code          varchar(64) unique comment '记录编号',
+    customer_id   bigint(20) comment '客户编号',
+    customer_name varchar(64) comment '客户名称',
+    agent_id      bigint(20) comment '代理商编号',
+    agent_name    varchar(64) comment '代理商名称',
+    value         decimal(10, 2) comment '水耗',
+    record_day datetime comment '记录时间',
+    del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64) default '' comment '创建者',
+    create_time   datetime    default current_timestamp comment '创建时间',
+    update_by     varchar(64) default '' comment '更新者',
+    update_time   datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '水耗表';
+
 drop table if exists bs_production_device;
 create table bs_production_device
 (
     id                  bigint(20) auto_increment comment '编号',
     code                varchar(64) unique comment '生产设备编号',
-    customer_id   bigint(20) comment '客户编号',
-    customer_name varchar(64) comment '客户名称',
-    agent_id      bigint(20) comment '代理商编号',
-    agent_name    varchar(64) comment '代理商名称',
+    customer_id         bigint(20) comment '客户编号',
+    customer_name       varchar(64) comment '客户名称',
+    agent_id            bigint(20) comment '代理商编号',
+    agent_name          varchar(64) comment '代理商名称',
     name                varchar(64)  default '' comment '生成设备名称',
     description         varchar(256) default '' comment '功能描述',
     install_date        datetime comment '安装时间',
