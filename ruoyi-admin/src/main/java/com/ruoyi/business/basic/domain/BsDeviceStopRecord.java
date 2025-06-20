@@ -2,6 +2,7 @@ package com.ruoyi.business.basic.domain;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.utils.IDataBelong;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
@@ -16,7 +17,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * @date 2025-04-24
  */
 @ApiModel(value = "设备停机记录")
-public class BsDeviceStopRecord extends BaseEntity {
+public class BsDeviceStopRecord extends BaseEntity implements IDataBelong {
     private static final long serialVersionUID = 1L;
 
     @ApiModelProperty(value = "编号")

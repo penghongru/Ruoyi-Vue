@@ -4,6 +4,9 @@ import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,11 +41,14 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsElectricityCostController extends BaseController {
     @Resource
     private IBsElectricityCostService bsElectricityCostService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @ApiOperation("查询电耗列表")
     @PreAuthorize("@ss.hasPermi('basic:electricity_cost:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsElectricityCost bsElectricityCost) {
+        BelongUtil.belongSet(bsElectricityCost,belongUtil.getBelong());
         startPage();
         List<BsElectricityCost> list = bsElectricityCostService.selectBsElectricityCostList(bsElectricityCost);
         return getDataTable(list);
@@ -76,6 +82,7 @@ public class BsElectricityCostController extends BaseController {
         bsElectricityCost.setCreateTime(nowDate);
         bsElectricityCost.setUpdateBy(username);
         bsElectricityCost.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsElectricityCost,belongUtil.getBelong());
         return toAjax(bsElectricityCostService.insertBsElectricityCost(bsElectricityCost));
     }
 
@@ -86,11 +93,13 @@ public class BsElectricityCostController extends BaseController {
     public AjaxResult addBatch(@RequestBody List<BsElectricityCost> bsElectricityCostList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsElectricityCostList).forEach(bsElectricityCost -> {
             bsElectricityCost.setCreateBy(username);
             bsElectricityCost.setCreateTime(nowDate);
             bsElectricityCost.setUpdateBy(username);
             bsElectricityCost.setUpdateTime(nowDate);
+            BelongUtil.belongSet(bsElectricityCost,belong);
         });
         return toAjax(bsElectricityCostService.insertBsElectricityCostBatch(bsElectricityCostList));
     }
@@ -104,6 +113,7 @@ public class BsElectricityCostController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         bsElectricityCost.setUpdateBy(username);
         bsElectricityCost.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsElectricityCost,belongUtil.getBelong());
         return toAjax(bsElectricityCostService.updateBsElectricityCost(bsElectricityCost));
     }
 
@@ -114,9 +124,11 @@ public class BsElectricityCostController extends BaseController {
     public AjaxResult editBatch(@RequestBody List<BsElectricityCost> bsElectricityCostList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsElectricityCostList).forEach(bsElectricityCost -> {
             bsElectricityCost.setUpdateBy(username);
             bsElectricityCost.setUpdateTime(nowDate);
+            BelongUtil.belongSet(bsElectricityCost,belong);
         });
         return toAjax(bsElectricityCostService.updateBsElectricityCostBatch(bsElectricityCostList));
     }
