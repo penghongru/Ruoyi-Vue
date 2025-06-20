@@ -3,10 +3,12 @@ package com.ruoyi.iot.alert;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.domain.BsDeviceAlarm;
 import com.ruoyi.business.device.domain.BsDeviceAlert;
 import com.ruoyi.business.device.domain.BsProductProperty;
 import com.ruoyi.business.device.service.IBsDeviceAlertService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +18,7 @@ import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -131,9 +134,23 @@ public class AlertService {
             
             // 执行告警检查
             boolean hasAlerted = false;
-            
-            // 按告警级别从高到低检查
+
+            String alarm1 = property.getAlarm1();
+            String alarm2 = property.getAlarm2();
             String alarm3 = property.getAlarm3();
+            if ("1".equals(property.getAllowCustomerAlarm())) {
+                Optional<BsDeviceAlarm> deviceAlarm = StreamUtil.of(device.getBsDeviceAlarmList())
+                        .filter(alarm -> alarm.getProductPropertyId().equals(property.getId()))
+                        .findFirst();
+                if (deviceAlarm.isPresent()) {
+                    BsDeviceAlarm alarm = deviceAlarm.get();
+                    alarm1 = alarm.getAlarm1();
+                    alarm2 = alarm.getAlarm2();
+                    alarm3 = alarm.getAlarm3();
+                }
+            }
+
+            // 按告警级别从高到低检查
             if (StringUtils.isNotEmpty(alarm3)) {
                 if (checkAlarm(alarm3, value, device)) {
                     alertCache.put(cacheKey, currentTime);
@@ -142,7 +159,6 @@ public class AlertService {
             }
             
             if (!hasAlerted) {
-                String alarm2 = property.getAlarm2();
                 if (StringUtils.isNotEmpty(alarm2)) {
                     if (checkAlarm(alarm2, value, device)) {
                         alertCache.put(cacheKey, currentTime);
@@ -152,7 +168,6 @@ public class AlertService {
             }
             
             if (!hasAlerted) {
-                String alarm1 = property.getAlarm1();
                 if (StringUtils.isNotEmpty(alarm1)) {
                     if (checkAlarm(alarm1, value, device)) {
                         alertCache.put(cacheKey, currentTime);

@@ -106,7 +106,7 @@ public class DeviceDataCollector {
             // 并发采集设备数据
             List<Future<List<BsDeviceData>>> futures = new ArrayList<>();
             for (BsDevice device : deviceList) {
-                futures.add(collectorThreadPool.submit(() -> collectDataFromDevice(gateway, device)));
+                futures.add(collectorThreadPool.submit(() -> collectDataFromDevice(gateway, deviceService.selectBsDeviceById(device.getId()))));
             }
             
             // 合并结果
