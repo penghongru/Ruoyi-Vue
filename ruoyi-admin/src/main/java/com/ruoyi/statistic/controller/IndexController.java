@@ -190,7 +190,7 @@ public class IndexController {
             String bucketStartTimeStr = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS, bucketStartDate);
             String bucketEndTimeStr = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS, bucketEndDate);
 
-            Double manualCost = electricityCostService.sumElectricityCost(agentId, customerId, bucketStartTimeStr, bucketEndTimeStr);
+            Double manualCost = Optional.ofNullable(electricityCostService.sumElectricityCost(agentId, customerId, bucketStartTimeStr, bucketEndTimeStr)).orElse(0.0);
             Double deviceCost = Optional.ofNullable(data.get("value")).map(String::valueOf).map(Double::parseDouble).orElse(0.0);
 
             data.put("value", deviceCost + manualCost);

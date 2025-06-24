@@ -499,6 +499,9 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         String sql = String.format(waterUseSql, deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")), propertyName, timeStart, timeEnd);
         ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
         try {
+            if (resultSet == null) {
+                return 0.0;
+            }
             if (resultSet.next()) {
                 return resultSet.getDouble("total_diff_sum");
             }
