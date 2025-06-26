@@ -33,14 +33,14 @@ http://113.57.151.5:8050/hbtest/#/
 
 
 {
-    "key":"8NW66TI6H1P1F7HQPUB3D5B2T69GUTPJ",
-    "iv":"1Mc2WhgT50tZnrTz",
-    "account":"15327182763",
-    "compName":"武汉弗迪电池有限公司",
-    "creditCode":"91420116303777079L",
-    "csssjbr":"测试经办人",
-    "zcssjbr":"测试经办人",
-    "ysbmjbr":"测试经办人"
+    "key":"8NW66TI6H1P1F7HQPUB3D5B2T69GUTPJ", //系统接入Key
+    "iv":"1Mc2WhgT50tZnrTz", //系统接入iv
+    "account":"15327182763", // 登陆的用户名
+    "compName":"武汉弗迪电池有限公司", // 企业名称
+    "creditCode":"91420116303777079L",  // 统一社会信用代码
+    "csssjbr":"产生设施经办人",
+    "zcssjbr":"贮存设施经办人",
+    "ysbmjbr":"运送部门经办人"
 }
 
 

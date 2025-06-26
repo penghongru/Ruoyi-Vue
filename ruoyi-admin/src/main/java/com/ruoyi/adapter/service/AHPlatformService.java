@@ -143,9 +143,12 @@ public class AHPlatformService {
      * @return
      */
     public void cancelWeight(WarehouseRecord warehouseRecord) {
-        String uploadInfo = warehouseRecord.getUploadInfo();
-        JSONObject val = JSONObject.parseObject(uploadInfo);
-        String packageCode = val.getString("packageCode");
+        String packageCode = Optional.ofNullable(warehouseRecord)
+                .map(WarehouseRecord::getUploadInfo)
+                .map(JSONObject::parseObject)
+                .map(obj -> obj.getJSONObject("data"))
+                .map(obj -> obj.getString("packageCode"))
+                .orElseThrow(() -> new ServiceException(String.format("获取packageCode失败, 当前记录上报信息: %s，,请确认上报是否成功", Optional.ofNullable(warehouseRecord).map(WarehouseRecord::getUploadInfo).orElse(""))));
         HttpResponse<String> response = null;
         try {
             Map<String, String> body = new HashMap<>();

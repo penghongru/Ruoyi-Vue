@@ -209,6 +209,12 @@ wx:
   # 退款回调地址
   v3BackNotifyUrl: http://xxxxx/wechatpay/back_notify
 adapter:
+  sd:
+    urlMap: {
+      reportWeight: http://117.73.252.128:8124/iot/weight,
+      cancelWeight: http://117.73.252.128:8124/iot/cancelweight,
+      printLabel: http://117.73.252.128:8124/iot/package/label
+    }
   hb:
     urlMap: {
       getEnter: http://113.57.151.5:8050/hlwjjg/external/getEnter,
