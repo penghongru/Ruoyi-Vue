@@ -172,7 +172,7 @@
 
           <!-- 添加或修改平台配置对话框 -->
           <el-dialog :title="title" :visible.sync="open" width="680px" append-to-body>
-            <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+            <el-form ref="form" :model="form" :rules="rules" label-width="130px">
               <el-form-item label="别名" prop="defFlag">
                 <el-input v-model="form.defFlag" placeholder="请输入别名" style="width: 300px;" />
               </el-form-item>
@@ -206,6 +206,12 @@
                         <el-form-item label="Bci Name" prop="bciName">
                           <el-input v-model="form.content.bciName" placeholder="请输入Bci Name" style="width: 300px;" />
                         </el-form-item>
+                        <el-form-item label="贮存部门经办人ID" prop="zcjbr">
+                          <el-input v-model="form.content.zcjbr" placeholder="请输入贮存部门经办人ID" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="运送部分经办人ID" prop="ysjbr">
+                          <el-input v-model="form.content.ysjbr" placeholder="请输入运送部分经办人ID" style="width: 300px;" />
+                        </el-form-item>
                       </template>
 
                       <template v-if="form.flag === '江西' || form.flag === '湖南' || form.flag === '安徽' || form.flag === '上海'">
@@ -223,6 +229,33 @@
                         </el-form-item>
                         <el-form-item label="key" prop="key">
                           <el-input v-model="form.content.key" placeholder="请输入Key" style="width: 300px;" />
+                        </el-form-item>
+                      </template>
+
+                      <template v-if="form.flag === '湖北'">
+                        <el-form-item label="key" prop="key">
+                          <el-input v-model="form.content.key" placeholder="请输入key" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="iv" prop="iv">
+                          <el-input v-model="form.content.iv" placeholder="请输入iv" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="account" prop="登陆的用户名">
+                          <el-input v-model="form.content.account" placeholder="请输入登陆的用户名" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="compName" prop="企业名称">
+                          <el-input v-model="form.content.compName" placeholder="请输入企业名称" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="creditCode" prop="统一社会信用代码">
+                          <el-input v-model="form.content.creditCode" placeholder="请输入统一社会信用代码" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="csssjbr" prop="产生设施经办人">
+                          <el-input v-model="form.content.csssjbr" placeholder="请输入产生设施经办人" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="zcssjbr" prop="贮存设施经办人">
+                          <el-input v-model="form.content.zcssjbr" placeholder="请输入贮存设施经办人" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="ysbmjbr" prop="运送部门经办人">
+                          <el-input v-model="form.content.ysbmjbr" placeholder="请输入运送部门经办人" style="width: 300px;" />
                         </el-form-item>
                       </template>
                     </div>
@@ -332,7 +365,7 @@ export default {
       rules: {
       },
       configObj: {},
-      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海'],
+      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海', '湖北'],
       uploadTypeObj: {
         isOpen: false,
         isPost: false,

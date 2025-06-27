@@ -287,6 +287,34 @@
                           <el-input v-model="form.content.key" placeholder="请输入Key" style="width: 300px;" />
                         </el-form-item>
                       </template>
+
+                      <template v-if="form.flag === '湖北'">
+                        <el-form-item label="key" prop="key">
+                          <el-input v-model="form.content.key" placeholder="请输入key" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="iv" prop="iv">
+                          <el-input v-model="form.content.iv" placeholder="请输入iv" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="account" prop="account">
+                          <el-input v-model="form.content.account" placeholder="请输入account" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="compName" prop="compName">
+                          <el-input v-model="form.content.compName" placeholder="请输入公司名称" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="creditCode" prop="creditCode">
+                          <el-input v-model="form.content.creditCode" placeholder="请输入CreditCode" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="csssjbr" prop="csssjbr">
+                          <el-input v-model="form.content.csssjbr" placeholder="请输入csssjbr" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="zcssjbr" prop="zcssjbr">
+                          <el-input v-model="form.content.zcssjbr" placeholder="请输入zcssjbr" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="ysbmjbr" prop="ysbmjbr">
+                          <el-input v-model="form.content.ysbmjbr" placeholder="请输入ysbmjbr" style="width: 300px;" />
+                        </el-form-item>
+                      </template>
+}
                     </div>
 
                   </el-form-item>
@@ -406,7 +434,7 @@ export default {
       // 表单校验
       rules: {
       },
-      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海'],
+      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海', '湖北'],
       printObj: {
         isOpen: false,
         printType: '1',

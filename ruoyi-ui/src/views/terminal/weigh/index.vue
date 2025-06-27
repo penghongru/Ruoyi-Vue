@@ -83,11 +83,11 @@
           </div>
           <div class="bl pl-15 w100" style="height: 100%; padding-left: 30px; padding-right: 20px; padding-top: 20px;">
             <div v-if="postData.type === 0" style="margin-bottom: 50px;">
-              <div class="w100 p-10 d-f mt-10" v-if="configObj.flag !== '浙江'">
+              <div class="w100 p-10 d-f mt-10">
                 <div class="box-title mini-title ma-c">标签打印</div>
               </div>
 
-              <div class="w100 t-c" v-if="configObj.flag !== '浙江'">
+              <div class="w100 t-c">
                 <!-- <el-button :type="postData.printType === '1' ? 'primary' : 'default'" @click="postData.printType = '1'">100*100</el-button>
                 <el-button :type="postData.printType === '2' ? 'primary' : 'default'" @click="postData.printType = '2'">150*150</el-button> -->
                 <el-button :type="postData.printType === '3' ? 'primary' : 'default'" @click="postData.printType = '3'">200*200</el-button>
@@ -227,7 +227,7 @@ export default {
         for (var idx in this.list) {
           if (this.list[idx].id === this.printObj.data.wasteId) {
             isIn = true
-            var image = generateImages(this.printObj.printType, this.printObj.data, this.list[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
+            var image = generateImages(this.configObj.flag, this.printObj.printType, this.printObj.data, this.list[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
             this.printObj.image = image
           }
         }
@@ -354,6 +354,7 @@ export default {
           this.postData.weight = response.data.weight
           this.postData.unit = response.data.unit
         }
+        // this.postData.weight = 0.01
       })
     },
     submitForm () {
