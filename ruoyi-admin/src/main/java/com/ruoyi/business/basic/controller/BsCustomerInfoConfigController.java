@@ -4,6 +4,9 @@ import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,11 +41,14 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsCustomerInfoConfigController extends BaseController {
     @Resource
     private IBsCustomerInfoConfigService bsCustomerInfoConfigService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @ApiOperation("查询客户信息配置列表")
     @PreAuthorize("@ss.hasPermi('basic:customer_info_config:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsCustomerInfoConfig bsCustomerInfoConfig) {
+        BelongUtil.belongSet(bsCustomerInfoConfig, belongUtil.getBelong());
         startPage();
         List<BsCustomerInfoConfig> list = bsCustomerInfoConfigService.selectBsCustomerInfoConfigList(bsCustomerInfoConfig);
         return getDataTable(list);
@@ -76,6 +82,7 @@ public class BsCustomerInfoConfigController extends BaseController {
         bsCustomerInfoConfig.setCreateTime(nowDate);
         bsCustomerInfoConfig.setUpdateBy(username);
         bsCustomerInfoConfig.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsCustomerInfoConfig, belongUtil.getBelong());
         return toAjax(bsCustomerInfoConfigService.insertBsCustomerInfoConfig(bsCustomerInfoConfig));
     }
 
@@ -86,7 +93,9 @@ public class BsCustomerInfoConfigController extends BaseController {
     public AjaxResult addBatch(@RequestBody List<BsCustomerInfoConfig> bsCustomerInfoConfigList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsCustomerInfoConfigList).forEach(bsCustomerInfoConfig -> {
+            BelongUtil.belongSet(bsCustomerInfoConfig, belong);
             bsCustomerInfoConfig.setCreateBy(username);
             bsCustomerInfoConfig.setCreateTime(nowDate);
             bsCustomerInfoConfig.setUpdateBy(username);
@@ -104,6 +113,7 @@ public class BsCustomerInfoConfigController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         bsCustomerInfoConfig.setUpdateBy(username);
         bsCustomerInfoConfig.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsCustomerInfoConfig, belongUtil.getBelong());
         return toAjax(bsCustomerInfoConfigService.updateBsCustomerInfoConfig(bsCustomerInfoConfig));
     }
 
@@ -114,7 +124,9 @@ public class BsCustomerInfoConfigController extends BaseController {
     public AjaxResult editBatch(@RequestBody List<BsCustomerInfoConfig> bsCustomerInfoConfigList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsCustomerInfoConfigList).forEach(bsCustomerInfoConfig -> {
+            BelongUtil.belongSet(bsCustomerInfoConfig, belong);
             bsCustomerInfoConfig.setUpdateBy(username);
             bsCustomerInfoConfig.setUpdateTime(nowDate);
         });
