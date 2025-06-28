@@ -12,9 +12,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 生产设备对象 bs_production_device
- * 
+ *
  * @author hongru
- * @date 2025-06-09
+ * @date 2025-06-21
  */
 @ApiModel(value = "生产设备")
 public class BsProductionDevice extends BaseEntity implements IDataBelong {
@@ -27,25 +27,25 @@ public class BsProductionDevice extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "生产设备编号")
     private String code;
 
-    @Excel(name = "客户编号")
     @ApiModelProperty(value = "客户编号")
     private Long customerId;
 
-    @Excel(name = "客户名称")
     @ApiModelProperty(value = "客户名称")
     private String customerName;
 
-    @Excel(name = "代理商编号")
     @ApiModelProperty(value = "代理商编号")
     private Long agentId;
 
-    @Excel(name = "代理商名称")
     @ApiModelProperty(value = "代理商名称")
     private String agentName;
 
-    @Excel(name = "生成设备名称")
+    @Excel(name = "生产设备名称")
     @ApiModelProperty(value = "生成设备名称")
     private String name;
+
+    @Excel(name = "设备型号")
+    @ApiModelProperty(value = "设备型号")
+    private String model;
 
     @Excel(name = "功能描述")
     @ApiModelProperty(value = "功能描述")
@@ -112,6 +112,13 @@ public class BsProductionDevice extends BaseEntity implements IDataBelong {
     public String getName() {
         return name;
     }
+    public void setModel(String model) {
+        this.model = model;
+    }
+
+    public String getModel() {
+        return model;
+    }
     public void setDescription(String description) {
         this.description = description;
     }
@@ -144,21 +151,22 @@ public class BsProductionDevice extends BaseEntity implements IDataBelong {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("code", getCode())
-            .append("customerId", getCustomerId())
-            .append("customerName", getCustomerName())
-            .append("agentId", getAgentId())
-            .append("agentName", getAgentName())
-            .append("name", getName())
-            .append("description", getDescription())
-            .append("installDate", getInstallDate())
-            .append("affectDeviceCount", getAffectDeviceCount())
-            .append("delFlag", getDelFlag())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("code", getCode())
+                .append("customerId", getCustomerId())
+                .append("customerName", getCustomerName())
+                .append("agentId", getAgentId())
+                .append("agentName", getAgentName())
+                .append("name", getName())
+                .append("model", getModel())
+                .append("description", getDescription())
+                .append("installDate", getInstallDate())
+                .append("affectDeviceCount", getAffectDeviceCount())
+                .append("delFlag", getDelFlag())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

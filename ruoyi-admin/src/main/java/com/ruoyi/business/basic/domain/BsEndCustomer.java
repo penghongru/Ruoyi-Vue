@@ -9,9 +9,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 终端客户对象 bs_end_customer
- * 
+ *
  * @author hongru
- * @date 2025-04-12
+ * @date 2025-06-16
  */
 @ApiModel(value = "终端客户")
 public class BsEndCustomer extends BaseEntity {
@@ -28,12 +28,15 @@ public class BsEndCustomer extends BaseEntity {
     @ApiModelProperty(value = "终端客户名称")
     private String name;
 
+    @Excel(name = "部门编号")
     @ApiModelProperty(value = "部门编号")
     private Long deptId;
 
+    @Excel(name = "部门名称")
     @ApiModelProperty(value = "部门名称")
     private String deptName;
 
+    @Excel(name = "用户编号")
     @ApiModelProperty(value = "用户编号")
     private Long userId;
 
@@ -41,6 +44,7 @@ public class BsEndCustomer extends BaseEntity {
     @ApiModelProperty(value = "用户名称")
     private String userName;
 
+    @Excel(name = "负责人编号")
     @ApiModelProperty(value = "负责人编号")
     private Long chargerId;
 
@@ -64,6 +68,7 @@ public class BsEndCustomer extends BaseEntity {
     @ApiModelProperty(value = "其他件数量")
     private Long extCount;
 
+    @Excel(name = "代理商编号")
     @ApiModelProperty(value = "代理商编号")
     private Long agentId;
 
@@ -110,6 +115,10 @@ public class BsEndCustomer extends BaseEntity {
     @Excel(name = "坐标")
     @ApiModelProperty(value = "坐标")
     private String coordinate;
+
+    @Excel(name = "是否纳入BI采集: 0-否 1-是")
+    @ApiModelProperty(value = "是否纳入BI采集: 0-否 1-是")
+    private String isBi;
 
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
@@ -289,6 +298,13 @@ public class BsEndCustomer extends BaseEntity {
     public String getCoordinate() {
         return coordinate;
     }
+    public void setIsBi(String isBi) {
+        this.isBi = isBi;
+    }
+
+    public String getIsBi() {
+        return isBi;
+    }
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -300,36 +316,37 @@ public class BsEndCustomer extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("code", getCode())
-            .append("name", getName())
-            .append("deptId", getDeptId())
-            .append("deptName", getDeptName())
-            .append("userId", getUserId())
-            .append("userName", getUserName())
-            .append("chargerId", getChargerId())
-            .append("chargerName", getChargerName())
-            .append("phone", getPhone())
-            .append("airCompressCount", getAirCompressCount())
-            .append("dryCompressCount", getDryCompressCount())
-            .append("extCount", getExtCount())
-            .append("agentId", getAgentId())
-            .append("agentName", getAgentName())
-            .append("salesId", getSalesId())
-            .append("salesName", getSalesName())
-            .append("industry", getIndustry())
-            .append("address", getAddress())
-            .append("description", getDescription())
-            .append("level", getLevel())
-            .append("flag", getFlag())
-            .append("materialImg", getMaterialImg())
-            .append("materialLink", getMaterialLink())
-            .append("coordinate", getCoordinate())
-            .append("delFlag", getDelFlag())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("code", getCode())
+                .append("name", getName())
+                .append("deptId", getDeptId())
+                .append("deptName", getDeptName())
+                .append("userId", getUserId())
+                .append("userName", getUserName())
+                .append("chargerId", getChargerId())
+                .append("chargerName", getChargerName())
+                .append("phone", getPhone())
+                .append("airCompressCount", getAirCompressCount())
+                .append("dryCompressCount", getDryCompressCount())
+                .append("extCount", getExtCount())
+                .append("agentId", getAgentId())
+                .append("agentName", getAgentName())
+                .append("salesId", getSalesId())
+                .append("salesName", getSalesName())
+                .append("industry", getIndustry())
+                .append("address", getAddress())
+                .append("description", getDescription())
+                .append("level", getLevel())
+                .append("flag", getFlag())
+                .append("materialImg", getMaterialImg())
+                .append("materialLink", getMaterialLink())
+                .append("coordinate", getCoordinate())
+                .append("isBi", getIsBi())
+                .append("delFlag", getDelFlag())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

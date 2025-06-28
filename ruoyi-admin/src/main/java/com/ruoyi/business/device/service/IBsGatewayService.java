@@ -85,4 +85,6 @@ public interface IBsGatewayService {
     int updateBsGatewayOrigin(BsGateway gateway);
 
     BsGateway fillListData(BsGateway bsGateway);
+
+    void refreshGatewayStatus(String gatewayCode);
 }

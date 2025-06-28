@@ -11,17 +11,25 @@ import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductFitService;
-import com.ruoyi.constants.CommandConstant;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import java.util.ArrayList;
+import java.util.Map;
+
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.constants.CommandConstant;
 import com.ruoyi.iot.collector.DeviceDataCollector;
 import com.ruoyi.iot.handler.NettyServerHandler;
+import com.ruoyi.iot.util.GatewayStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.business.device.domain.BsDeviceAlarm;
+import com.ruoyi.business.device.mapper.BsDeviceMapper;
+import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.service.IBsDeviceService;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -32,12 +40,12 @@ import java.util.stream.Stream;
  * 设备管理Service业务层处理
  *
  * @author hongru
- * @date 2025-02-19
+ * @date 2025-06-21
  */
 @DataSource(DataSourceType.MASTER)
 @Service
 public class BsDeviceServiceImpl implements IBsDeviceService {
-    private static final Map<Long,List<BsDevice>> GATEWAY_DEVICE_CACHE = new HashMap<>();
+    private static final Map<Long, List<BsDevice>> GATEWAY_DEVICE_CACHE = new HashMap<>();
 
     @Resource
     private BsDeviceMapper bsDeviceMapper;
@@ -118,12 +126,15 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
      * @param bsDevice 设备管理
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertBsDevice(BsDevice bsDevice) {
         if (checkCodeExist(bsDevice.getCode())) {
             throw new ServiceException("设备编码已存在");
         }
-        return bsDeviceMapper.insertBsDevice(bsDevice);
+        int rows = bsDeviceMapper.insertBsDevice(bsDevice);
+        insertBsDeviceAlarm(bsDevice);
+        return rows;
     }
 
     @Transactional
@@ -140,8 +151,11 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
      * @param bsDevice 设备管理
      * @return 结果
      */
+    @Transactional
     @Override
     public int updateBsDevice(BsDevice bsDevice) {
+        bsDeviceMapper.deleteBsDeviceAlarmByDeviceId(bsDevice.getId());
+        insertBsDeviceAlarm(bsDevice);
         return bsDeviceMapper.updateBsDevice(bsDevice);
     }
 
@@ -159,8 +173,10 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
      * @param ids 需要删除的设备管理主键
      * @return 结果
      */
+    @Transactional
     @Override
     public int deleteBsDeviceByIds(Long[] ids) {
+        bsDeviceMapper.deleteBsDeviceAlarmByDeviceIds(ids);
         return bsDeviceMapper.deleteBsDeviceByIds(ids);
     }
 
@@ -170,15 +186,44 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
      * @param id 设备管理主键
      * @return 结果
      */
+    @Transactional
     @Override
     public int deleteBsDeviceById(Long id) {
+        bsDeviceMapper.deleteBsDeviceAlarmByDeviceId(id);
         return bsDeviceMapper.deleteBsDeviceById(id);
+    }
+
+    /**
+     * 新增设备告警信息
+     *
+     * @param bsDevice 设备管理对象
+     */
+    public void insertBsDeviceAlarm(BsDevice bsDevice) {
+        List<BsDeviceAlarm> bsDeviceAlarmList = bsDevice.getBsDeviceAlarmList();
+        Long id = bsDevice.getId();
+        if (StringUtils.isNotNull(bsDeviceAlarmList)) {
+            List<BsDeviceAlarm> list = new ArrayList<BsDeviceAlarm>();
+            for (BsDeviceAlarm bsDeviceAlarm : bsDeviceAlarmList) {
+                bsDeviceAlarm.setDeviceId(id);
+                bsDeviceAlarm.setCreateBy(bsDevice.getCreateBy());
+                bsDeviceAlarm.setCreateTime(bsDevice.getCreateTime());
+                bsDeviceAlarm.setUpdateBy(bsDevice.getUpdateBy());
+                bsDeviceAlarm.setUpdateTime(bsDevice.getUpdateTime());
+                list.add(bsDeviceAlarm);
+            }
+            if (!list.isEmpty()) {
+                bsDeviceMapper.batchBsDeviceAlarm(list);
+            }
+        }
     }
 
     @Override
     public String sendCommand(String id, String command) {
         long deviceId = Long.parseLong(id);
         BsGateway gateway = gatewayService.selectBsGatewayByDeviceId(deviceId);
+        if (!GatewayStatus.RUNNING.equals(gateway.getGatewayStatus())) {
+            throw new ServiceException("当前网关不在线");
+        }
         return NettyServerHandler.sendCommandAndWait(gateway, command);
     }
 
@@ -263,7 +308,7 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         if (StringUtils.isEmpty(value)) {
             throw new ServiceException("设置值不能为空");
         }
-        String commandValue = String.format("%04x",Integer.parseInt(value.trim()));
+        String commandValue = String.format("%04x", Integer.parseInt(value.trim()));
         String setCommand = String.format(CommandConstant.PROPERTY_SET_TEMPLATE, commandStand, commandAddress, commandValue);
         BsGateway gateway = gatewayService.selectBsGatewayById(device.getGatewayId());
         return NettyServerHandler.sendCommandAndWait(gateway, setCommand);
@@ -275,22 +320,21 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     }
 
     @Override
-    public Map<String, Integer> getDeviceTypeDistributed() {
-        List<Map<String, Object>> result = bsDeviceMapper.getDeviceTypeDistributed();
-
+    public Map<String, Integer> getDeviceTypeDistributed(Long agentId) {
+        List<Map<String, Object>> result = bsDeviceMapper.getDeviceTypeDistributed(agentId);
         Map<String, Integer> distributionMap = new HashMap<>();
         for (Map<String, Object> item : result) {
             String deviceType = (String) item.get("product_name");
             Integer count = ((Number) item.get("count")).intValue();
             distributionMap.put(deviceType, count);
         }
-
+        distributionMap.remove(null);
         return distributionMap;
     }
 
     @Override
-    public Map<String, Integer> getDeviceIndustryDistributed() {
-        List<Map<String, Object>> result =bsDeviceMapper.getDeviceIndustryDistributed();
+    public Map<String, Integer> getDeviceIndustryDistributed(Long agentId) {
+        List<Map<String, Object>> result = bsDeviceMapper.getDeviceIndustryDistributed(agentId);
 
         Map<String, Integer> distributionMap = new HashMap<>();
         for (Map<String, Object> item : result) {
@@ -298,13 +342,23 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
             Integer count = ((Number) item.get("count")).intValue();
             distributionMap.put(deviceType, count);
         }
-
+        distributionMap.remove(null);
         return distributionMap;
     }
 
     @Override
     public Integer countGateWayDevice(String gatewayId) {
         return bsDeviceMapper.countGateWayDevice(gatewayId);
+    }
+
+    @Override
+    public List<Long> getBelongDeviceIds(BsDevice deviceQuery) {
+        return bsDeviceMapper.getBelongDeviceIds(deviceQuery);
+    }
+
+    @Override
+    public List<Long> getBelongBIDeviceIds(Long agentId) {
+        return bsDeviceMapper.getBelongBIDeviceIds(agentId);
     }
 
 }

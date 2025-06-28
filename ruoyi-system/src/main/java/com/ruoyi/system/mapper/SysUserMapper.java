@@ -129,7 +129,7 @@ public interface SysUserMapper
 
     SysUser selectUserByWxOpenId(@Param("wxOpenId") String wxOpenId);
 
-    List<Map<String, String>> getAgentUserCount();
+    List<Map<String, String>> getAgentUserCount(@Param("deviceIds") List<Long> deviceIds);
 
-    List<Map<String, String>> getCustomerUserCount();
+    List<Map<String, String>> getCustomerUserCount(@Param("deviceIds") List<Long> deviceIds);
 }

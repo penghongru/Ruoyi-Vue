@@ -99,8 +99,8 @@ public class BsWaterFeeController extends BaseController {
             bsWaterFee.setCreateBy(username);
             bsWaterFee.setCreateTime(nowDate);
             bsWaterFee.setUpdateBy(username);
-            BelongUtil.belongSet(bsWaterFee,belong);
             bsWaterFee.setUpdateTime(nowDate);
+            BelongUtil.belongSet(bsWaterFee,belong);
         });
         return toAjax(bsWaterFeeService.insertBsWaterFeeBatch(bsWaterFeeList));
     }

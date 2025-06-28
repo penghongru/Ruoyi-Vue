@@ -1,38 +1,34 @@
 package com.ruoyi.business.basic.controller;
 
-import java.util.Date;
-import java.util.List;
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
-
-import com.ruoyi.constants.BelongType;
-import com.ruoyi.utils.Belong;
-import com.ruoyi.utils.BelongUtil;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.ruoyi.business.basic.domain.BsMaterialConfig;
+import com.ruoyi.business.basic.service.IBsMaterialConfigService;
 import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import com.ruoyi.business.basic.domain.BsMaterialConfig;
-import com.ruoyi.business.basic.service.IBsMaterialConfigService;
-import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.common.core.page.TableDataInfo;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.io.File;
+import java.nio.file.Files;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
 
 /**
  * 物料配置Controller
- * 
+ *
  * @author hongru
  * @date 2025-04-24
  */
@@ -60,9 +56,31 @@ public class BsMaterialConfigController extends BaseController {
     @Log(title = "物料配置", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsMaterialConfig bsMaterialConfig) {
+        BelongUtil.belongSet(bsMaterialConfig, belongUtil.getBelong());
         List<BsMaterialConfig> list = bsMaterialConfigService.selectBsMaterialConfigList(bsMaterialConfig);
         ExcelUtil<BsMaterialConfig> util = new ExcelUtil<BsMaterialConfig>(BsMaterialConfig.class);
         util.exportExcel(response, list, "物料配置数据");
+    }
+
+    @ApiOperation("下载导入物料配置模版")
+    @PostMapping("/import/template")
+    public void importTemplate(HttpServletResponse response) {
+        ExcelUtil<BsMaterialConfig> util = new ExcelUtil<>(BsMaterialConfig.class);
+        util.exportExcel(response, Collections.emptyList(), "物料配置数据");
+    }
+
+    @ApiOperation("导入物料配置")
+    @PostMapping("/import")
+    public AjaxResult importMaterialConfig(@RequestParam String filePath) throws Exception {
+        String fileUrl = RuoYiConfig.getProfile() + filePath.replace("/profile", "");
+        File file = new File(fileUrl);
+        ExcelUtil<BsMaterialConfig> util = new ExcelUtil<>(BsMaterialConfig.class);
+        List<BsMaterialConfig> importList = util.importExcel(Files.newInputStream(file.toPath()));
+        Belong belong = belongUtil.getBelong();
+        StreamUtil.of(importList).forEach(material -> {
+            BelongUtil.belongSet(material, belong);
+        });
+        return AjaxResult.success(bsMaterialConfigService.insertBsMaterialConfigBatch(importList));
     }
 
     @ApiOperation("获取物料配置详细信息")
@@ -137,7 +155,7 @@ public class BsMaterialConfigController extends BaseController {
     @ApiOperation("删除物料配置")
     @PreAuthorize("@ss.hasPermi('basic:material_config:remove')")
     @Log(title = "物料配置", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsMaterialConfigService.deleteBsMaterialConfigByIds(ids));
     }

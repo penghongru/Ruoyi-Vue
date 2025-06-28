@@ -14,6 +14,7 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
 import com.ruoyi.iot.handler.NettyServerHandler;
+import com.ruoyi.iot.util.GatewayStatus;
 import com.ruoyi.utils.Belong;
 import com.ruoyi.utils.BelongUtil;
 import org.springframework.stereotype.Service;
@@ -275,5 +276,14 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         bsGateway.setHeartbeatDate(gatewayCacheManager.gatewayHeartBeatCache.get(bsGateway.getId()));
         bsGateway.setReadDate(gatewayCacheManager.gatewayReadCache.get(bsGateway.getId()));
         return bsGateway;
+    }
+
+    @Override
+    public void refreshGatewayStatus(String gatewayCode) {
+        BsGateway gateway = gatewayCacheManager.getGatewayByCode(gatewayCode);
+        if (!GatewayStatus.RUNNING.equals(gateway.getGatewayStatus())) {
+            gateway.setGatewayStatus(GatewayStatus.RUNNING);
+            updateBsGatewayOrigin(gateway);
+        }
     }
 }

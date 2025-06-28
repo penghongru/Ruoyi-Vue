@@ -4,10 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
-import com.ruoyi.business.device.service.IBsDeviceService;
-import com.ruoyi.business.device.service.IBsHardwareService;
-import com.ruoyi.business.device.service.IBsProductPropertyService;
-import com.ruoyi.business.device.service.IBsProductService;
+import com.ruoyi.business.device.service.*;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.mapper.TDengineDeviceDataMapper;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
@@ -55,6 +52,8 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
     private IBsDeviceService deviceService;
     @Resource
     private IBsProductPropertyService productPropertyService;
+    @Resource
+    private IBsGatewayService gatewayService;
 
     /**
      * 查询设备上报数据
@@ -185,6 +184,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                     if (result) {
                         totalInserted += deviceDataList.size();
                     }
+                    gatewayService.refreshGatewayStatus(data.getGatewayCode());
                 }
             }
         }
@@ -371,8 +371,12 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                         .map(hardwareProperty -> {
                             PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
                             propertyHistory.setConfig(productPropertyService.selectBsProductPropertyByCode(hardware.getProductId(), hardwareProperty.getCode()));
-                            Optional.ofNullable(selectLastPropertyData(deviceId, hardwareProperty))
-                                    .ifPresent(data -> propertyHistory.setHistory(ImmutableList.of(data)));
+                            BsDeviceData deviceData = selectLastPropertyData(deviceId, hardwareProperty);
+                            Optional.ofNullable(deviceData)
+                                    .ifPresent(data -> {
+                                        propertyHistory.setLoadDate(data.getLoadDate());
+                                        propertyHistory.setHistory(ImmutableList.of(data));
+                                    });
                             return propertyHistory;
                         }).collect(Collectors.toList())).orElse(Collections.emptyList());
     }
@@ -495,6 +499,9 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         String sql = String.format(waterUseSql, deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")), propertyName, timeStart, timeEnd);
         ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
         try {
+            if (resultSet == null) {
+                return 0.0;
+            }
             if (resultSet.next()) {
                 return resultSet.getDouble("total_diff_sum");
             }
@@ -566,19 +573,23 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         }
     }
 
-    public Map<String, Double> getAirCompressPointData() {
+    public Map<String, Double> getAirCompressPointData(List<Long> deviceIds) {
         String querySql = "SELECT \n" +
                 "  device_id,\n" +
                 "  AVG(CAST(data_value AS DOUBLE)) AS avg_value\n" +
                 "FROM device_data\n" +
                 "WHERE \n" +
                 "  property_name = '压力露点'\n" +
+                "  device_id in " + deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",", "(", ")")) + "\n" +
                 "  AND load_date >= NOW() - 1d \n" +
                 "  AND load_date < NOW() + 1d\n" +
                 "GROUP BY device_id";
         Map<String, Double> result = new HashMap<>();
         try {
             ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(querySql);
+            if (resultSet == null) {
+                return result;
+            }
             while (resultSet.next()) {
                 String deviceId = resultSet.getString("device_id");
                 Double avgValue = resultSet.getDouble("avg_value");

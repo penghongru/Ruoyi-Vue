@@ -25,6 +25,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="alarm2"    column="alarm_2"    />
         <result property="alarm3"    column="alarm_3"    />
         <result property="errorFlag"    column="error_flag"    />
+        <result property="allowCustomerAlarm"    column="allow_customer_alarm"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -33,7 +34,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsProductPropertyVo">
-        select id, product_id, code, name, unit, max, min, icon, gro, type, is_accumulate, is_show, is_chart, is_setter, is_group, is_alarm, alarm_1, alarm_2, alarm_3, error_flag, del_flag, create_by, create_time, update_by, update_time from bs_product_property
+        select id, product_id, code, name, unit, max, min, icon, gro, type, is_accumulate, is_show, is_chart, is_setter, is_group, is_alarm, alarm_1, alarm_2, alarm_3, error_flag, allow_customer_alarm, del_flag, create_by, create_time, update_by, update_time from bs_product_property
     </sql>
 
     <select id="selectBsProductPropertyList" parameterType="BsProductProperty" resultMap="BsProductPropertyResult">
@@ -58,6 +59,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="alarm2 != null  and alarm2 != ''"> and alarm_2 = #{alarm2}</if>
             <if test="alarm3 != null  and alarm3 != ''"> and alarm_3 = #{alarm3}</if>
             <if test="errorFlag != null  and errorFlag != ''"> and error_flag = #{errorFlag}</if>
+            <if test="allowCustomerAlarm != null  and allowCustomerAlarm != ''"> and allow_customer_alarm = #{allowCustomerAlarm}</if>
         </where>
         order by create_time desc
     </select>
@@ -93,12 +95,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="alarm2 != null and alarm2 != ''">alarm_2,</if>
             <if test="alarm3 != null and alarm3 != ''">alarm_3,</if>
             <if test="errorFlag != null">error_flag,</if>
+            <if test="allowCustomerAlarm != null">allow_customer_alarm,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="productId != null">#{productId},</if>
             <if test="code != null and code != ''">#{code},</if>
@@ -119,12 +122,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="alarm2 != null and alarm2 != ''">#{alarm2},</if>
             <if test="alarm3 != null and alarm3 != ''">#{alarm3},</if>
             <if test="errorFlag != null">#{errorFlag},</if>
+            <if test="allowCustomerAlarm != null">#{allowCustomerAlarm},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateBsProductProperty" parameterType="BsProductProperty">
@@ -149,6 +153,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="alarm2 != null and alarm2 != ''">alarm_2 = #{alarm2},</if>
             <if test="alarm3 != null and alarm3 != ''">alarm_3 = #{alarm3},</if>
             <if test="errorFlag != null">error_flag = #{errorFlag},</if>
+            <if test="allowCustomerAlarm != null">allow_customer_alarm = #{allowCustomerAlarm},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>

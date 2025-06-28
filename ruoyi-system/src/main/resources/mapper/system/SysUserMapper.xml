@@ -205,6 +205,12 @@
             -- 子查询1：独立统计设备数量
             SELECT agent_id, COUNT(id) AS device_count
             FROM bs_device
+            <if test="deviceIds != null and deviceIds.size() > 0">
+                where bs_device.device_id in
+                <foreach collection="deviceIds" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
             GROUP BY agent_id
         ) d ON a.id = d.agent_id
                  LEFT JOIN (
@@ -230,6 +236,12 @@
             count(bs_device.id) as count
         from bs_end_customer
                  left join bs_device on bs_end_customer.id = bs_device.customer_id
+            <if test="deviceIds != null and deviceIds.size() > 0">
+                where bs_device.device_id in
+                <foreach collection="deviceIds" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
         group by bs_end_customer.id
     </select>
 

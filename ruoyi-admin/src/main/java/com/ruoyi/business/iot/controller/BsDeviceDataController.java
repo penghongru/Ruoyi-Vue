@@ -1,44 +1,40 @@
 package com.ruoyi.business.iot.controller;
 
-import java.util.Date;
-import java.util.List;
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
-import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-import com.ruoyi.common.annotation.Log;
-import com.ruoyi.common.core.controller.BaseController;
-import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.enums.BusinessType;
-import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.common.utils.StreamUtil;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
+import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.domain.BsGateway;
+import com.ruoyi.business.device.domain.BsHardware;
+import com.ruoyi.business.device.domain.BsHardwareProperty;
+import com.ruoyi.business.device.service.IBsDeviceService;
+import com.ruoyi.business.device.service.IBsGatewayService;
+import com.ruoyi.business.device.service.IBsHardwareService;
+import com.ruoyi.business.device.service.IBsProductService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.business.iot.util.TDengineJdbcUtil;
-import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
-import java.util.concurrent.TimeUnit;
-import java.util.Calendar;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import io.swagger.annotations.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 设备上报数据Controller
- * 
+ *
  * @author hongru
  * @date 2025-03-12
  */
@@ -47,12 +43,64 @@ import org.slf4j.LoggerFactory;
 @RequestMapping("/business/device_data")
 public class BsDeviceDataController extends BaseController {
     private static final Logger log = LoggerFactory.getLogger(BsDeviceDataController.class);
-    
+
     @Resource(name = "bsDeviceDataServiceImpl")
     private IBsDeviceDataService bsDeviceDataService;
-    
+
+    @Resource(name = "tdengineDeviceDataService")
+    private IBsDeviceDataService tdEngineDeviceDataService;
+
+    @Resource
+    private IBsDeviceService deviceService;
+    @Resource
+    private IBsGatewayService gatewayService;
+    @Resource
+    private IBsHardwareService hardwareService;
+    @Resource
+    private IBsProductService productService;
+
     @Resource
     private TDengineJdbcUtil tdengineJdbcUtil;
+
+
+    @ApiOperation("手动录入设备数据")
+    @PostMapping("/manual/entry/{deviceId}/{propertyId}/{value}")
+    public AjaxResult addDeviceData(@PathVariable("deviceId") Long deviceId, @PathVariable("propertyId") Long propertyId, @PathVariable("value") String value) {
+        BsDeviceData data = new BsDeviceData();
+        data.setLoadDate(new Date());
+        data.setValue(value);
+        data.setOriginValue("手动录入");
+        BsDevice device = deviceService.selectBsDeviceById(deviceId);
+        if (device == null) {
+            throw new ServiceException("未能查询到deviceId 对应的设备数据");
+        }
+        data.setDeviceId(deviceId);
+        data.setDeviceCode(device.getCode());
+        data.setDeviceName(device.getName());
+        BsGateway gateway = gatewayService.selectBsGatewayByDeviceId(deviceId);
+        data.setGatewayId(Long.parseLong(gateway.getId()));
+        data.setGatewayCode(gateway.getCode());
+        data.setGatewayName(gateway.getName());
+        BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
+        data.setHardwareId(hardware.getId());
+        data.setHardwareCode(hardware.getCode());
+        data.setHardwareName(hardware.getName());
+        BsHardwareProperty hardwareProperty = Optional.of(hardware)
+                .map(BsHardware::getBsHardwarePropertyList)
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(property -> property.getId().equals(propertyId))
+                .findFirst()
+                .orElse(null);
+        if (hardwareProperty == null) {
+            throw new ServiceException("未能查询到设备对应硬件的参数ID");
+        }
+        data.setPropertyId(hardwareProperty.getId());
+        data.setPropertyCode(hardwareProperty.getCode());
+        data.setPropertyName(hardwareProperty.getName());
+        data.setPropertyUnit(hardwareProperty.getUnit());
+        return AjaxResult.success(tdEngineDeviceDataService.insertBsDeviceData(data));
+    }
 
     @ApiOperation("获取参数的聚合历史数据，支持指定聚合粒度")
     @ApiImplicitParams({
@@ -154,13 +202,13 @@ public class BsDeviceDataController extends BaseController {
     @ApiOperation("获取参数的历史数据")
     @GetMapping("/history/{deviceId}/{propertyId}")
     public AjaxResult getPropertyHistory(
-            @ApiParam(value = "设备ID", required = true) 
-            @PathVariable("deviceId") Long deviceId, 
-            @ApiParam(value = "属性ID", required = true) 
+            @ApiParam(value = "设备ID", required = true)
+            @PathVariable("deviceId") Long deviceId,
+            @ApiParam(value = "属性ID", required = true)
             @PathVariable("propertyId") Long propertyId,
-            @ApiParam(value = "开始时间", example = "2025-01-01 00:00:00") 
+            @ApiParam(value = "开始时间", example = "2025-01-01 00:00:00")
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date startTime,
-            @ApiParam(value = "结束时间", example = "2025-01-31 23:59:59") 
+            @ApiParam(value = "结束时间", example = "2025-01-31 23:59:59")
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date endTime) {
         // 如果提供了时间范围，则根据范围获取聚合数据
         AjaxResult result = AjaxResult.success();
@@ -279,7 +327,7 @@ public class BsDeviceDataController extends BaseController {
     @ApiOperation("删除设备上报数据")
     @PreAuthorize("@ss.hasPermi('business:device_data:remove')")
     @Log(title = "设备上报数据", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsDeviceDataService.deleteBsDeviceDataByIds(ids));
     }

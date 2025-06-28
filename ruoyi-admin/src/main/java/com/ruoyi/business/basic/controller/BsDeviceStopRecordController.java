@@ -4,6 +4,9 @@ import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,11 +41,14 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsDeviceStopRecordController extends BaseController {
     @Resource
     private IBsDeviceStopRecordService bsDeviceStopRecordService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @ApiOperation("查询设备停机记录列表")
     @PreAuthorize("@ss.hasPermi('basic:device_stop_record:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsDeviceStopRecord bsDeviceStopRecord) {
+        BelongUtil.belongSet(bsDeviceStopRecord,belongUtil.getBelong());
         startPage();
         List<BsDeviceStopRecord> list = bsDeviceStopRecordService.selectBsDeviceStopRecordList(bsDeviceStopRecord);
         return getDataTable(list);
@@ -76,6 +82,7 @@ public class BsDeviceStopRecordController extends BaseController {
         bsDeviceStopRecord.setCreateTime(nowDate);
         bsDeviceStopRecord.setUpdateBy(username);
         bsDeviceStopRecord.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsDeviceStopRecord,belongUtil.getBelong());
         return toAjax(bsDeviceStopRecordService.insertBsDeviceStopRecord(bsDeviceStopRecord));
     }
 
@@ -86,11 +93,13 @@ public class BsDeviceStopRecordController extends BaseController {
     public AjaxResult addBatch(@RequestBody List<BsDeviceStopRecord> bsDeviceStopRecordList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsDeviceStopRecordList).forEach(bsDeviceStopRecord -> {
             bsDeviceStopRecord.setCreateBy(username);
             bsDeviceStopRecord.setCreateTime(nowDate);
             bsDeviceStopRecord.setUpdateBy(username);
             bsDeviceStopRecord.setUpdateTime(nowDate);
+            BelongUtil.belongSet(bsDeviceStopRecord,belong);
         });
         return toAjax(bsDeviceStopRecordService.insertBsDeviceStopRecordBatch(bsDeviceStopRecordList));
     }
@@ -104,6 +113,7 @@ public class BsDeviceStopRecordController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         bsDeviceStopRecord.setUpdateBy(username);
         bsDeviceStopRecord.setUpdateTime(nowDate);
+        BelongUtil.belongSet(bsDeviceStopRecord,belongUtil.getBelong());
         return toAjax(bsDeviceStopRecordService.updateBsDeviceStopRecord(bsDeviceStopRecord));
     }
 
@@ -114,9 +124,11 @@ public class BsDeviceStopRecordController extends BaseController {
     public AjaxResult editBatch(@RequestBody List<BsDeviceStopRecord> bsDeviceStopRecordList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsDeviceStopRecordList).forEach(bsDeviceStopRecord -> {
             bsDeviceStopRecord.setUpdateBy(username);
             bsDeviceStopRecord.setUpdateTime(nowDate);
+            BelongUtil.belongSet(bsDeviceStopRecord,belong);
         });
         return toAjax(bsDeviceStopRecordService.updateBsDeviceStopRecordBatch(bsDeviceStopRecordList));
     }

@@ -9,9 +9,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 产品属性对象 bs_product_property
- * 
+ *
  * @author hongru
- * @date 2025-02-18
+ * @date 2025-06-21
  */
 @ApiModel(value = "产品属性")
 public class BsProductProperty extends BaseEntity {
@@ -95,6 +95,10 @@ public class BsProductProperty extends BaseEntity {
     @Excel(name = "报警标识")
     @ApiModelProperty(value = "报警标识")
     private String errorFlag;
+
+    @Excel(name = "是否允许客户配置报警")
+    @ApiModelProperty(value = "是否允许客户配置报警")
+    private String allowCustomerAlarm;
 
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
@@ -239,6 +243,13 @@ public class BsProductProperty extends BaseEntity {
     public String getErrorFlag() {
         return errorFlag;
     }
+    public void setAllowCustomerAlarm(String allowCustomerAlarm) {
+        this.allowCustomerAlarm = allowCustomerAlarm;
+    }
+
+    public String getAllowCustomerAlarm() {
+        return allowCustomerAlarm;
+    }
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -250,31 +261,32 @@ public class BsProductProperty extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("productId", getProductId())
-            .append("code", getCode())
-            .append("name", getName())
-            .append("unit", getUnit())
-            .append("max", getMax())
-            .append("min", getMin())
-            .append("icon", getIcon())
-            .append("gro", getGro())
-            .append("type", getType())
-            .append("isAccumulate", getIsAccumulate())
-            .append("isShow", getIsShow())
-            .append("isChart", getIsChart())
-            .append("isSetter", getIsSetter())
-            .append("isGroup", getIsGroup())
-            .append("isAlarm", getIsAlarm())
-            .append("alarm1", getAlarm1())
-            .append("alarm2", getAlarm2())
-            .append("alarm3", getAlarm3())
-            .append("errorFlag", getErrorFlag())
-            .append("delFlag", getDelFlag())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("productId", getProductId())
+                .append("code", getCode())
+                .append("name", getName())
+                .append("unit", getUnit())
+                .append("max", getMax())
+                .append("min", getMin())
+                .append("icon", getIcon())
+                .append("gro", getGro())
+                .append("type", getType())
+                .append("isAccumulate", getIsAccumulate())
+                .append("isShow", getIsShow())
+                .append("isChart", getIsChart())
+                .append("isSetter", getIsSetter())
+                .append("isGroup", getIsGroup())
+                .append("isAlarm", getIsAlarm())
+                .append("alarm1", getAlarm1())
+                .append("alarm2", getAlarm2())
+                .append("alarm3", getAlarm3())
+                .append("errorFlag", getErrorFlag())
+                .append("allowCustomerAlarm", getAllowCustomerAlarm())
+                .append("delFlag", getDelFlag())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

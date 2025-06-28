@@ -1,21 +1,19 @@
 package com.ruoyi.business.basic.controller;
 
+import java.io.File;
+import java.nio.file.Files;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
+import com.ruoyi.business.basic.domain.BsMaterialConfig;
+import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.utils.Belong;
 import com.ruoyi.utils.BelongUtil;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -52,6 +50,27 @@ public class BsProductionDeviceController extends BaseController {
         startPage();
         List<BsProductionDevice> list = bsProductionDeviceService.selectBsProductionDeviceList(bsProductionDevice);
         return getDataTable(list);
+    }
+
+    @ApiOperation("下载导入生产设备模版")
+    @PostMapping("/import/template")
+    public void importTemplate(HttpServletResponse response) {
+        ExcelUtil<BsProductionDevice> util = new ExcelUtil<>(BsProductionDevice.class);
+        util.exportExcel(response, Collections.emptyList(), "生产设备数据");
+    }
+
+    @ApiOperation("导入生产设备")
+    @PostMapping("/import")
+    public AjaxResult importProductionDevice(@RequestParam String filePath) throws Exception {
+        String fileUrl = RuoYiConfig.getProfile() + filePath.replace("/profile", "");
+        File file = new File(fileUrl);
+        ExcelUtil<BsProductionDevice> util = new ExcelUtil<>(BsProductionDevice.class);
+        List<BsProductionDevice> importList = util.importExcel(Files.newInputStream(file.toPath()));
+        Belong belong = belongUtil.getBelong();
+        StreamUtil.of(importList).forEach(material -> {
+            BelongUtil.belongSet(material, belong);
+        });
+        return AjaxResult.success(bsProductionDeviceService.insertBsProductionDeviceBatch(importList));
     }
 
     @ApiOperation("导出生产设备列表")

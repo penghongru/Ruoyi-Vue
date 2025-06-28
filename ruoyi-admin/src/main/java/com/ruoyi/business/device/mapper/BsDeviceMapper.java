@@ -1,24 +1,24 @@
 package com.ruoyi.business.device.mapper;
 
-import com.ruoyi.business.device.domain.BsDevice;
-import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
-import org.apache.ibatis.annotations.MapKey;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Update;
-
 import java.util.List;
 import java.util.Map;
 
+import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.domain.BsDeviceAlarm;
+import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Update;
+
 /**
  * 设备管理Mapper接口
- *
+ * 
  * @author hongru
- * @date 2025-02-19
+ * @date 2025-06-21
  */
 public interface BsDeviceMapper {
     /**
      * 查询设备管理
-     *
+     * 
      * @param id 设备管理主键
      * @return 设备管理
      */
@@ -26,7 +26,7 @@ public interface BsDeviceMapper {
 
     /**
      * 查询设备管理列表
-     *
+     * 
      * @param bsDevice 设备管理
      * @return 设备管理集合
      */
@@ -34,7 +34,7 @@ public interface BsDeviceMapper {
 
     /**
      * 新增设备管理
-     *
+     * 
      * @param bsDevice 设备管理
      * @return 结果
      */
@@ -42,7 +42,7 @@ public interface BsDeviceMapper {
 
     /**
      * 修改设备管理
-     *
+     * 
      * @param bsDevice 设备管理
      * @return 结果
      */
@@ -50,7 +50,7 @@ public interface BsDeviceMapper {
 
     /**
      * 删除设备管理
-     *
+     * 
      * @param id 设备管理主键
      * @return 结果
      */
@@ -58,11 +58,37 @@ public interface BsDeviceMapper {
 
     /**
      * 批量删除设备管理
-     *
+     * 
      * @param ids 需要删除的数据主键集合
      * @return 结果
      */
     int deleteBsDeviceByIds(Long[] ids);
+
+    /**
+     * 批量删除设备告警
+     * 
+     * @param ids 需要删除的数据主键集合
+     * @return 结果
+     */
+    int deleteBsDeviceAlarmByDeviceIds(Long[] ids);
+    
+    /**
+     * 批量新增设备告警
+     * 
+     * @param bsDeviceAlarmList 设备告警列表
+     * @return 结果
+     */
+    int batchBsDeviceAlarm(List<BsDeviceAlarm> bsDeviceAlarmList);
+    
+
+    /**
+     * 通过设备管理主键删除设备告警信息
+     * 
+     * @param id 设备管理ID
+     * @return 结果
+     */
+    int deleteBsDeviceAlarmByDeviceId(Long id);
+
 
     BsDevice selectBsDeviceByCode(@Param("code") String code);
 
@@ -73,9 +99,14 @@ public interface BsDeviceMapper {
 
     Map<String, Long> getDeviceStatus(@Param("deviceIds") List<Long> deviceIds, @Param("customerId") Long customerId, @Param("agentId") Long agentId);
 
-    List<Map<String, Object>> getDeviceTypeDistributed();
+    List<Map<String, Object>> getDeviceTypeDistributed(@Param("agentId")Long agentId);
 
-    List<Map<String, Object>> getDeviceIndustryDistributed();
+    List<Map<String, Object>> getDeviceIndustryDistributed(@Param("agentId")Long agentId);
 
     Integer countGateWayDevice(@Param("gatewayId") String gatewayId);
+
+    List<Long> getBelongDeviceIds(BsDevice deviceQuery);
+
+    List<Long> getBelongBIDeviceIds(@Param("agentId") Long agentId);
+
 }

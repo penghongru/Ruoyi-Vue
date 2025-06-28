@@ -1,5 +1,6 @@
 package com.ruoyi.business.device.domain;
 
+import java.util.List;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.utils.IDataBelong;
@@ -12,9 +13,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 设备管理对象 bs_device
- *
+ * 
  * @author hongru
- * @date 2025-04-23
+ * @date 2025-06-21
  */
 @ApiModel(value = "设备管理")
 public class BsDevice extends BaseEntity implements IDataBelong {
@@ -253,6 +254,9 @@ public class BsDevice extends BaseEntity implements IDataBelong {
 
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
+
+    @ApiModelProperty(value = "设备告警")
+    private List<BsDeviceAlarm> bsDeviceAlarmList;
 
     public void setId(Long id) {
         this.id = id;
@@ -661,71 +665,80 @@ public class BsDevice extends BaseEntity implements IDataBelong {
         return delFlag;
     }
 
+    public List<BsDeviceAlarm> getBsDeviceAlarmList() {
+        return bsDeviceAlarmList;
+    }
+
+    public void setBsDeviceAlarmList(List<BsDeviceAlarm> bsDeviceAlarmList) {
+        this.bsDeviceAlarmList = bsDeviceAlarmList;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-                .append("id", getId())
-                .append("code", getCode())
-                .append("name", getName())
-                .append("displayName", getDisplayName())
-                .append("nameplate", getNameplate())
-                .append("rootCompanyName", getRootCompanyName())
-                .append("model", getModel())
-                .append("hardwareId", getHardwareId())
-                .append("hardwareName", getHardwareName())
-                .append("gatewayId", getGatewayId())
-                .append("gatewayName", getGatewayName())
-                .append("productId", getProductId())
-                .append("productName", getProductName())
-                .append("subGatewayCode", getSubGatewayCode())
-                .append("customerId", getCustomerId())
-                .append("customerName", getCustomerName())
-                .append("industry", getIndustry())
-                .append("agentId", getAgentId())
-                .append("agentName", getAgentName())
-                .append("projectId", getProjectId())
-                .append("projectName", getProjectName())
-                .append("chargerName", getChargerName())
-                .append("chargerPhone", getChargerPhone())
-                .append("description", getDescription())
-                .append("cmdCode", getCmdCode())
-                .append("replaceDate", getReplaceDate())
-                .append("replaceCompany", getReplaceCompany())
-                .append("replacerName", getReplacerName())
-                .append("replacerPhone", getReplacerPhone())
-                .append("deviceImg", getDeviceImg())
-                .append("rateFlow", getRateFlow())
-                .append("areaData", getAreaData())
-                .append("coordinate", getCoordinate())
-                .append("detailAddress", getDetailAddress())
-                .append("salesId", getSalesId())
-                .append("salesName", getSalesName())
-                .append("salesPhone", getSalesPhone())
-                .append("salesOrderCode", getSalesOrderCode())
-                .append("salesType", getSalesType())
-                .append("readDate", getReadDate())
-                .append("activeDate", getActiveDate())
-                .append("salesDate", getSalesDate())
-                .append("authorizeUser", getAuthorizeUser())
-                .append("electricityType", getElectricityType())
-                .append("directRelateCount", getDirectRelateCount())
-                .append("status", getStatus())
-                .append("isTest", getIsTest())
-                .append("isAlarm", getIsAlarm())
-                .append("isMaintain", getIsMaintain())
-                .append("isFix", getIsFix())
-                .append("isPressurePoint", getIsPressurePoint())
-                .append("isPressureDiff", getIsPressureDiff())
-                .append("isGasRegenerate", getIsGasRegenerate())
-                .append("isTotalPowerCost", getIsTotalPowerCost())
-                .append("isTotalFlow", getIsTotalFlow())
-                .append("isAirPowerCost", getIsAirPowerCost())
-                .append("isDryerFlow", getIsDryerFlow())
-                .append("delFlag", getDelFlag())
-                .append("createBy", getCreateBy())
-                .append("createTime", getCreateTime())
-                .append("updateBy", getUpdateBy())
-                .append("updateTime", getUpdateTime())
-                .toString();
+            .append("id", getId())
+            .append("code", getCode())
+            .append("name", getName())
+            .append("displayName", getDisplayName())
+            .append("nameplate", getNameplate())
+            .append("rootCompanyName", getRootCompanyName())
+            .append("model", getModel())
+            .append("hardwareId", getHardwareId())
+            .append("hardwareName", getHardwareName())
+            .append("gatewayId", getGatewayId())
+            .append("gatewayName", getGatewayName())
+            .append("productId", getProductId())
+            .append("productName", getProductName())
+            .append("subGatewayCode", getSubGatewayCode())
+            .append("customerId", getCustomerId())
+            .append("customerName", getCustomerName())
+            .append("industry", getIndustry())
+            .append("agentId", getAgentId())
+            .append("agentName", getAgentName())
+            .append("projectId", getProjectId())
+            .append("projectName", getProjectName())
+            .append("chargerName", getChargerName())
+            .append("chargerPhone", getChargerPhone())
+            .append("description", getDescription())
+            .append("cmdCode", getCmdCode())
+            .append("replaceDate", getReplaceDate())
+            .append("replaceCompany", getReplaceCompany())
+            .append("replacerName", getReplacerName())
+            .append("replacerPhone", getReplacerPhone())
+            .append("deviceImg", getDeviceImg())
+            .append("rateFlow", getRateFlow())
+            .append("areaData", getAreaData())
+            .append("coordinate", getCoordinate())
+            .append("detailAddress", getDetailAddress())
+            .append("salesId", getSalesId())
+            .append("salesName", getSalesName())
+            .append("salesPhone", getSalesPhone())
+            .append("salesOrderCode", getSalesOrderCode())
+            .append("salesType", getSalesType())
+            .append("readDate", getReadDate())
+            .append("activeDate", getActiveDate())
+            .append("salesDate", getSalesDate())
+            .append("authorizeUser", getAuthorizeUser())
+            .append("electricityType", getElectricityType())
+            .append("directRelateCount", getDirectRelateCount())
+            .append("status", getStatus())
+            .append("isTest", getIsTest())
+            .append("isAlarm", getIsAlarm())
+            .append("isMaintain", getIsMaintain())
+            .append("isFix", getIsFix())
+            .append("isPressurePoint", getIsPressurePoint())
+            .append("isPressureDiff", getIsPressureDiff())
+            .append("isGasRegenerate", getIsGasRegenerate())
+            .append("isTotalPowerCost", getIsTotalPowerCost())
+            .append("isTotalFlow", getIsTotalFlow())
+            .append("isAirPowerCost", getIsAirPowerCost())
+            .append("isDryerFlow", getIsDryerFlow())
+            .append("delFlag", getDelFlag())
+            .append("createBy", getCreateBy())
+            .append("createTime", getCreateTime())
+            .append("updateBy", getUpdateBy())
+            .append("updateTime", getUpdateTime())
+            .append("bsDeviceAlarmList", getBsDeviceAlarmList())
+            .toString();
     }
 }

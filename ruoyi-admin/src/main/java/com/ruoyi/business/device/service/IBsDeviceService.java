@@ -11,7 +11,7 @@ import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
  * 设备管理Service接口
  * 
  * @author hongru
- * @date 2025-02-19
+ * @date 2025-06-21
  */
 public interface IBsDeviceService {
     boolean checkCodeExist(String code);
@@ -100,9 +100,13 @@ public interface IBsDeviceService {
 
     Map<String, Long> getDeviceStatus(List<Long> deviceIds, Long customerId, Long agentId);
 
-    Map<String, Integer> getDeviceTypeDistributed();
+    Map<String, Integer> getDeviceTypeDistributed(Long agentId);
 
-    Map<String, Integer> getDeviceIndustryDistributed();
+    Map<String, Integer> getDeviceIndustryDistributed(Long agentId);
 
     Integer countGateWayDevice(String gatewayId);
+
+    List<Long> getBelongDeviceIds(BsDevice deviceQuery);
+
+    List<Long> getBelongBIDeviceIds(Long agentId);
 }

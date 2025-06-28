@@ -1,6 +1,5 @@
 package com.ruoyi.business.device.controller;
 
-import com.ruoyi.constants.CommandConstant;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsProduct;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
@@ -12,8 +11,11 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.constants.CommandConstant;
+import com.ruoyi.constants.SpecialUser;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
 import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
@@ -29,9 +31,9 @@ import java.util.List;
 
 /**
  * 设备管理Controller
- *
+ * 
  * @author hongru
- * @date 2025-02-19
+ * @date 2025-06-21
  */
 @Api(tags = "设备管理")
 @RestController
@@ -55,8 +57,8 @@ public class BsDeviceController extends BaseController {
 
     @ApiOperation("设置参数值")
     @PostMapping("/property/set/{deviceId}/{propertyId}/{value}")
-    public AjaxResult setPropertyValue(@PathVariable("deviceId") Long deviceId,@PathVariable("propertyId")Long propertyId, @PathVariable("value") String value) {
-        return AjaxResult.success(bsDeviceService.sendPropertySetCommand(deviceId,propertyId,value));
+    public AjaxResult setPropertyValue(@PathVariable("deviceId") Long deviceId, @PathVariable("propertyId") Long propertyId, @PathVariable("value") String value) {
+        return AjaxResult.success(bsDeviceService.sendPropertySetCommand(deviceId, propertyId, value));
     }
 
     @ApiOperation("获取配件列表")
@@ -98,7 +100,7 @@ public class BsDeviceController extends BaseController {
     @ApiOperation("读取设备启停状态")
     @GetMapping("/run/status/{deviceId}")
     public AjaxResult readRunStatus(@PathVariable("deviceId") Long deviceId) {
-        return AjaxResult.success(bsDeviceService.sendDeviceCommand(deviceId,CommandConstant.READ_DEVICE_RUN_STATUS));
+        return AjaxResult.success(bsDeviceService.sendDeviceCommand(deviceId, CommandConstant.READ_DEVICE_RUN_STATUS));
     }
 
     @ApiOperation("取消设备授权")
@@ -129,7 +131,9 @@ public class BsDeviceController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:device:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsDevice bsDevice) {
-        BelongUtil.belongSet(bsDevice,belongUtil.getBelong());
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsDevice, belongUtil.getBelong());
+        }
         startPage();
         List<BsDevice> list = bsDeviceService.selectBsDeviceList(bsDevice);
         return getDataTable(list);
@@ -139,7 +143,9 @@ public class BsDeviceController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:device:list')")
     @GetMapping("/monitor/list")
     public TableDataInfo monitorList(DeviceMonitor deviceMonitor) {
-        BelongUtil.belongSet(deviceMonitor,belongUtil.getBelong());
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(deviceMonitor, belongUtil.getBelong());
+        }
         startPage();
         List<DeviceMonitor> list = bsDeviceService.selectMonitorDeviceList(deviceMonitor);
         return getDataTable(list);
@@ -148,7 +154,7 @@ public class BsDeviceController extends BaseController {
     @ApiOperation("查询设备产品列表")
     @GetMapping("/monitor/product/list/{flag}")
     public AjaxResult productList(
-            @ApiParam(value = "产品标识",example = "空压机/干燥机/传感器", required = true)
+            @ApiParam(value = "产品标识", example = "空压机/干燥机/传感器", required = true)
             @PathVariable("flag") String flag) {
         BsProduct query = new BsProduct();
         query.setFlag(flag);
@@ -231,7 +237,7 @@ public class BsDeviceController extends BaseController {
     @ApiOperation("删除设备管理")
     @PreAuthorize("@ss.hasPermi('business:device:remove')")
     @Log(title = "设备管理", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsDeviceService.deleteBsDeviceByIds(ids));
     }

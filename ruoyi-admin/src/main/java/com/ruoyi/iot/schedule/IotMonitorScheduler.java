@@ -96,7 +96,6 @@ public class IotMonitorScheduler {
         // 获取需要采集的网关列表
         List<BsGateway> gatewaysToCollect = filterGatewaysForCollection();
         if (gatewaysToCollect.isEmpty()) {
-            LOGGER.debug("没有需要采集的网关");
             return;
         }
         
@@ -144,7 +143,7 @@ public class IotMonitorScheduler {
     public Long getReadCount(BsGateway gateway) {
         Long count = READ_COUNT_MAP.get(gateway.getCode());
         if (count == null) {
-            Long startCount =  (gateway.getReadInterval() * ThreadLocalRandom.current().nextLong(gateway.getReadInterval() - 1) + 1);
+            Long startCount =  ThreadLocalRandom.current().nextLong(60L);
             READ_COUNT_MAP.put(gateway.getCode(), startCount);
             return startCount;
         }
