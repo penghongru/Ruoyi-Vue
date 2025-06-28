@@ -4,24 +4,28 @@
       <el-col :span="6">
         <div>A组 bar</div>
         <div class="b-black-1">
+          {{ getHistoryValue(0) }}
           {{ getHistoryUnit(0) }}
         </div>
       </el-col>
       <el-col :span="6">
         <div>A1组 bar</div>
         <div class="b-black-1">
+          {{ getHistoryValue(1) }}
           {{ getHistoryUnit(1) }}
         </div>
       </el-col>
       <el-col :span="6">
         <div>工作压力</div>
         <div class="b-black-1">
+          {{ getHistoryValue(2) }}
           {{ getHistoryUnit(2) }}
         </div>
       </el-col>
       <el-col :span="6">
         <div>B组 bar</div>
         <div class="b-black-1">
+          {{ getHistoryValue(3) }}
           {{ getHistoryUnit(3) }}
         </div>
       </el-col>
@@ -183,14 +187,18 @@ export default {
       this.$emit('confirmOpenClose')
     },
     getHistoryValue (idx) {
-      if (this.deviceObj.length > 0 && this.deviceObj[this.deviceObj.length - 1].history) {
-        return this.deviceObj[this.deviceObj.length - 1].history[idx]
+      if (this.deviceObj.length > 0 && this.deviceObj[idx].history) {
+        if (this.deviceObj[idx].history[0].value) {
+          return parseFloat(this.deviceObj[idx].history[0].value).toFixed(2)
+        }
+        return this.deviceObj[idx].history[0].value
       }
       return '--'
     },
     getHistoryUnit (idx) {
-      if (this.deviceObj.length > 0 && this.deviceObj[this.deviceObj.length - 1].history) {
-        return this.deviceObj[this.deviceObj.length - 1].history[idx]
+      if (this.deviceObj.length > 0 && this.deviceObj[idx].history) {
+        console.log(this.deviceObj[idx].history[idx]);
+        return this.deviceObj[idx].history[0].propertyUnit
       }
       return 'ㅤ'
     }

@@ -137,21 +137,21 @@
 
     <el-table v-loading="loading" :data="material_cost_recordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="电费配置编号" align="center" prop="code" />
-              <el-table-column label="客户编号" align="center" prop="customerId" />
-              <el-table-column label="客户名称" align="center" prop="customerName" />
-              <el-table-column label="代理商编号" align="center" prop="agentId" />
-              <el-table-column label="代理商名称" align="center" prop="agentName" />
-              <el-table-column label="物料名称" align="center" prop="name" />
-              <el-table-column label="物料价格" align="center" prop="price" />
-              <el-table-column label="损耗数量" align="center" prop="count" />
-              <el-table-column label="损耗原因" align="center" prop="reason">
-                <template slot-scope="scope">
-                      <dict-tag :options="dict.type.beta_material_cost_reason" :value="scope.row.reason"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="日期" align="center" prop="day" />
+      <el-table-column label="编号" align="center" prop="id" />
+      <el-table-column label="电费配置编号" align="center" prop="code" />
+      <el-table-column label="客户编号" align="center" prop="customerId" />
+      <el-table-column label="客户名称" align="center" prop="customerName" />
+      <el-table-column label="代理商编号" align="center" prop="agentId" />
+      <el-table-column label="代理商名称" align="center" prop="agentName" />
+      <el-table-column label="物料名称" align="center" prop="name" />
+      <el-table-column label="物料价格" align="center" prop="price" />
+      <el-table-column label="损耗数量" align="center" prop="count" />
+      <el-table-column label="损耗原因" align="center" prop="reason">
+        <template slot-scope="scope">
+              <dict-tag :options="dict.type.beta_material_cost_reason" :value="scope.row.reason"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="日期" align="center" prop="day" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -244,7 +244,12 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="日期" prop="day">
-              <el-input v-model="form.day" placeholder="请输入日期" />
+              <el-date-picker
+                v-model="form.recordDay"
+                type="date"
+                value-format="yyyy-MM-dd"
+                placeholder="选择日期">
+              </el-date-picker>
             </el-form-item>
           </el-col>
         </el-row>
