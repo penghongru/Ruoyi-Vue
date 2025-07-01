@@ -13,6 +13,28 @@ root密码：ktxc@123
 username: rahjvg0h
 password: 64cdf82e
 
+
+
+SSH地址：47.107.230.14:20022
+服务器root密码：btiot@123
+
+宝塔
+http://47.107.230.14:22222/3ee97b75
+账户：hibugnfd
+密码：btiot@123456
+
+端口对应
+22-20022，80-20080，8080-28080，9000-29000，3306-23306，6041-26041
+
+
+
+mysql
+账号: root
+密码: 966ef69b93b7a4b3
+账号: beta-saas
+密码: scj2FM32taLP3Ps2
+
+
 云服务器9000 端口转发至本地, 在本地window的控制台中执行下面命令
 ssh -N -R *:9000:localhost:9000 root@47.107.230.14
 
@@ -62,10 +84,11 @@ create database iot_data
   PRECISION 'ms'
   VGROUPS 8
   REPLICA 1
-  DURATION 730d;
+  s3_keeplocal 480
+  DURATION 120d;
 
 TDengine 建表
-CREATE STABLE IF NOT EXISTS device_data (
+CREATE STABLE IF NOT EXISTS iot_data.device_data (
   load_date TIMESTAMP,
   data_value varchar(64),
   origin_value varchar(64),

@@ -112,9 +112,9 @@ spring:
 #        password: 123456
       master:
         # 开发环境
-        url: jdbc:mysql://47.107.230.14:3306/beta-saas?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+        url: jdbc:mysql://47.107.230.14:23306/beta-saas?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
         username: beta-saas
-        password: kYDXf8SSBLW4nRJC
+        password: scj2FM32taLP3Ps2
         # 生产环境
       #        url: jdbc:mysql://124.71.213.7:3306/beta-saas-prod?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
       #        username: beta_saas_prod
@@ -130,7 +130,7 @@ spring:
       tdengine:
         # TDengine数据源开关
         enabled: true
-        url: jdbc:TAOS-RS://47.107.230.14:9041/iot_data?charset=UTF-8&timezone=Asia/Shanghai
+        url: jdbc:TAOS-RS://47.107.230.14:26041/iot_data?charset=UTF-8&timezone=Asia/Shanghai
         username: root
         password: 642179083
         driverClassName: com.taosdata.jdbc.rs.RestfulDriver
