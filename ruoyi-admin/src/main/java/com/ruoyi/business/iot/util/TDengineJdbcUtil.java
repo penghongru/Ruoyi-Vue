@@ -1,6 +1,7 @@
 package com.ruoyi.business.iot.util;
 
 import com.ruoyi.business.iot.domain.BsDeviceData;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -538,6 +539,7 @@ public class TDengineJdbcUtil {
         Connection conn = null;
         Statement stmt = null;
         Connection originConn = null;
+        ResultSet result = null;
 
         try {
             // 1. 获取原始JDBC连接，并尝试关闭过滤功能
@@ -576,32 +578,35 @@ public class TDengineJdbcUtil {
             if (stmt == null) {
                 return null;
             }
-            return stmt.executeQuery(sql);
+            result =  stmt.executeQuery(sql);
+            return result;
         } catch (SQLException e) {
             log.error("执行SQL失败: {}, 错误: {}", sql, e.getMessage(), e);
             return null;
         } finally {
-            if (stmt != null) {
-                try {
-                    stmt.close();
-                } catch (SQLException e) {
-                    log.warn("关闭Statement失败", e);
+            if (result == null) {
+                if (stmt != null) {
+                    try {
+                        stmt.close();
+                    } catch (SQLException e) {
+                        log.warn("关闭Statement失败", e);
+                    }
                 }
-            }
 
-            if (conn != null) {
-                try {
-                    conn.close();
-                } catch (SQLException e) {
-                    log.warn("关闭Connection失败", e);
+                if (conn != null) {
+                    try {
+                        conn.close();
+                    } catch (SQLException e) {
+                        log.warn("关闭Connection失败", e);
+                    }
                 }
-            }
 
-            if (originConn != null) {
-                try {
-                    originConn.close();
-                } catch (SQLException e) {
-                    log.warn("关闭Connection失败", e);
+                if (originConn != null) {
+                    try {
+                        originConn.close();
+                    } catch (SQLException e) {
+                        log.warn("关闭Connection失败", e);
+                    }
                 }
             }
         }
