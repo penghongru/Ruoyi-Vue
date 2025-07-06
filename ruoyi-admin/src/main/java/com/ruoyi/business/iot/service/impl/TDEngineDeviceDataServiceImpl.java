@@ -8,7 +8,7 @@ import com.ruoyi.business.device.service.*;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.mapper.TDengineDeviceDataMapper;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
-import com.ruoyi.business.iot.util.TDengineJdbcUtil;
+import com.ruoyi.business.iot.util.TDengineBizJdbcUtil;
 import com.ruoyi.business.iot.util.TDengineRawJdbcUtil;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
@@ -40,7 +40,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
     private TDengineDeviceDataMapper tdengineDeviceDataMapper;
 
     @Resource
-    private TDengineJdbcUtil tdengineJdbcUtil;
+    private com.ruoyi.business.iot.util.TDengineBizJdbcUtil tdengineJdbcUtil;
 
     @Resource
     private TDengineRawJdbcUtil tdengineRawJdbcUtil;
@@ -172,9 +172,9 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                         data.getDeviceCode(),
                         data.getPropertyCode(),
                         data.getFormattedDate(),
-                        TDengineJdbcUtil.escapeString(data.getValue() != null ? data.getValue() : ""),
-                        TDengineJdbcUtil.escapeString(data.getOriginValue() != null ? data.getOriginValue() : ""),
-                        TDengineJdbcUtil.escapeString(data.getBatchNo() != null ? data.getBatchNo() : "")));
+                        TDengineBizJdbcUtil.escapeString(data.getValue() != null ? data.getValue() : ""),
+                        TDengineBizJdbcUtil.escapeString(data.getOriginValue() != null ? data.getOriginValue() : ""),
+                        TDengineBizJdbcUtil.escapeString(data.getBatchNo() != null ? data.getBatchNo() : "")));
                 sqlBuilder.append(";");
                 // 执行批量插入
                 String sql = sqlBuilder.toString();
@@ -251,24 +251,24 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 }
 
                 sqlBuilder.append(String.format("UPDATE device_data_%s SET ",
-                        TDengineJdbcUtil.escapeString(deviceCode)));
+                        TDengineBizJdbcUtil.escapeString(deviceCode)));
 
                 // 构建SET子句
                 List<String> setClauses = new ArrayList<>();
 
                 if (data.getValue() != null) {
                     setClauses.add(String.format("data_value = '%s'",
-                            TDengineJdbcUtil.escapeString(data.getValue())));
+                            TDengineBizJdbcUtil.escapeString(data.getValue())));
                 }
 
                 if (data.getOriginValue() != null) {
                     setClauses.add(String.format("origin_value = '%s'",
-                            TDengineJdbcUtil.escapeString(data.getOriginValue())));
+                            TDengineBizJdbcUtil.escapeString(data.getOriginValue())));
                 }
 
                 if (data.getBatchNo() != null) {
                     setClauses.add(String.format("batch_no = '%s'",
-                            TDengineJdbcUtil.escapeString(data.getBatchNo())));
+                            TDengineBizJdbcUtil.escapeString(data.getBatchNo())));
                 }
 
                 if (data.getLoadDate() != null) {

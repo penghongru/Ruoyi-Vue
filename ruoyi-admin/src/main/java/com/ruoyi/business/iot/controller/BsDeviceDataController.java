@@ -10,7 +10,7 @@ import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
-import com.ruoyi.business.iot.util.TDengineJdbcUtil;
+import com.ruoyi.business.iot.util.TDengineBizJdbcUtil;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -60,7 +60,7 @@ public class BsDeviceDataController extends BaseController {
     private IBsProductService productService;
 
     @Resource
-    private TDengineJdbcUtil tdengineJdbcUtil;
+    private TDengineBizJdbcUtil tdengineJdbcUtil;
 
 
     @ApiOperation("手动录入设备数据")

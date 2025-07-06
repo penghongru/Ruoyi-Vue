@@ -1,7 +1,7 @@
 package com.ruoyi.iot.collector;
 
 import com.ruoyi.business.iot.domain.BsDeviceData;
-import com.ruoyi.business.iot.service.IBsDeviceDataService;
+import com.ruoyi.iot.service.IDeviceDataCollectorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,8 +25,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class DeviceDataBuffer {
     private static final Logger LOGGER = LoggerFactory.getLogger(DeviceDataBuffer.class);
     
-    @Resource(name = "bsDeviceDataServiceImpl")
-    private IBsDeviceDataService deviceDataService;
+    // 使用专门的采集数据服务，而不是业务数据服务
+    @Resource
+    private IDeviceDataCollectorService deviceDataCollectorService;
     
     // 配置参数
     @Value("${iot.buffer.batchSize:500}")
@@ -120,10 +121,10 @@ public class DeviceDataBuffer {
                     // 尝试一次性获取更多数据组成批量
                     dataBuffer.drainTo(batch, batchSize - 1);
                     
-                    // 批量保存数据
+                    // 批量保存数据 - 使用采集数据服务
                     try {
-                        deviceDataService.insertBsDeviceDataBatch(batch);
-                        LOGGER.info("批量保存设备数据：{} 条", batch.size());
+                        int insertedCount = deviceDataCollectorService.insertDeviceDataBatch(batch);
+                        LOGGER.info("批量保存设备数据：{} 条，成功插入：{} 条", batch.size(), insertedCount);
                     } catch (Exception e) {
                         LOGGER.error("批量保存设备数据失败: {}", e.getMessage(), e);
                     }
@@ -149,8 +150,8 @@ public class DeviceDataBuffer {
         
         if (!remainingData.isEmpty()) {
             try {
-                deviceDataService.insertBsDeviceDataBatch(remainingData);
-                LOGGER.info("刷新缓冲区，保存剩余设备数据：{} 条", remainingData.size());
+                int insertedCount = deviceDataCollectorService.insertDeviceDataBatch(remainingData);
+                LOGGER.info("刷新缓冲区，保存剩余设备数据：{} 条，成功插入：{} 条", remainingData.size(), insertedCount);
             } catch (Exception e) {
                 LOGGER.error("刷新缓冲区保存数据失败: {}", e.getMessage(), e);
             }

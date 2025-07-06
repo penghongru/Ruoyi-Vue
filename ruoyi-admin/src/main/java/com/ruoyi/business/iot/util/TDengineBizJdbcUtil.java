@@ -27,10 +27,10 @@ import java.util.List;
  * 专用于执行不支持参数化的DDL语句
  */
 @Component
-public class TDengineJdbcUtil {
-    private static final Logger log = LoggerFactory.getLogger(TDengineJdbcUtil.class);
+public class TDengineBizJdbcUtil {
+    private static final Logger log = LoggerFactory.getLogger(TDengineBizJdbcUtil.class);
 
-    @Resource(name = "tdengineDataSource")
+    @Resource(name = "tdengineBizDataSource")
     private DataSource tdengineDataSource;
 
     /**
