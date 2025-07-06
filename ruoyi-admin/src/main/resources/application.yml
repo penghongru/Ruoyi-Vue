@@ -135,13 +135,13 @@ spring:
         password: taosdata
         driverClassName: com.taosdata.jdbc.rs.RestfulDriver
         # TDengine特有的验证查询
-        validationQuery: SELECT SERVER_STATUS()
+        validationQuery: SELECT 1
         testWhileIdle: true
         testOnBorrow: true
         # 禁用所有过滤器
         filters: none
         # 禁用连接池初始验证 - 避免验证查询问题
-        initConnectionSqls: SELECT SERVER_STATUS()
+        initConnectionSqls: SELECT 1
         # 初始化最小连接
         initialSize: 1
         # 最小连接池数量
