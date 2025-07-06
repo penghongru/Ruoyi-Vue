@@ -2,11 +2,11 @@ package com.ruoyi.iot.schedule;
 
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.iot.domain.BsDeviceData;
-import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.iot.collector.DeviceDataBuffer;
 import com.ruoyi.iot.collector.DeviceDataCollector;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
+import com.ruoyi.iot.service.IDataCleanupService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -49,8 +49,9 @@ public class IotMonitorScheduler {
     @Resource
     private DeviceDataBuffer deviceDataBuffer;
     
-    @Resource(name = "bsDeviceDataServiceImpl")
-    private IBsDeviceDataService deviceDataService;
+    // 使用专门的数据清理服务，而不是业务数据服务
+    @Resource
+    private IDataCleanupService dataCleanupService;
     
     /**
      * 清理过期数据
@@ -58,13 +59,8 @@ public class IotMonitorScheduler {
      * @param dayOffset 清理dayOffset天前的数据
      */
     public void cleanExpireData(Integer dayOffset) {
-        Calendar cal = Calendar.getInstance();
-        cal.setTime(new Date());
-        cal.add(Calendar.DATE, -dayOffset);
-        Date flagDate = cal.getTime();
-        String flagDateStr = DateUtils.parseDateToStr("yyyy-MM-dd", flagDate) + " 00:00:00";
-        int affect = deviceDataService.deleteDataBefore(DateUtils.parseDate(flagDateStr));
-        LOGGER.info("清理 {} 条过期数据", affect);
+        String result = dataCleanupService.cleanExpireData(dayOffset);
+        LOGGER.info("数据清理结果：{}", result);
     }
     
     /**

@@ -107,6 +107,40 @@ public class DruidConfig
         return druidProperties.dataSource(dataSource);
     }
 
+    @Bean
+    @ConfigurationProperties("spring.datasource.druid.tdengine-biz")
+    public DataSource tdengineBizDataSource(DruidProperties druidProperties)
+    {
+        DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
+        dataSource.setName("TDengineBizDataSource");
+        dataSource.setValidationQuery("SELECT SERVER_STATUS()");
+        dataSource.setTestOnBorrow(true);
+        try {
+            dataSource.setFilters("");
+            dataSource.setProxyFilters(null);
+        } catch (SQLException e) {
+            log.error("为TDengineBiz数据源禁用过滤器时发生错误: {}", e.getMessage(), e);
+        }
+        return druidProperties.dataSource(dataSource);
+    }
+
+    @Bean
+    @ConfigurationProperties("spring.datasource.druid.tdengine-collector")
+    public DataSource tdengineCollectorDataSource(DruidProperties druidProperties)
+    {
+        DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
+        dataSource.setName("TDengineCollectorDataSource");
+        dataSource.setValidationQuery("SELECT SERVER_STATUS()");
+        dataSource.setTestOnBorrow(true);
+        try {
+            dataSource.setFilters("");
+            dataSource.setProxyFilters(null);
+        } catch (SQLException e) {
+            log.error("为TDengineCollector数据源禁用过滤器时发生错误: {}", e.getMessage(), e);
+        }
+        return druidProperties.dataSource(dataSource);
+    }
+
     @Bean(name = "dynamicDataSource")
     @Primary
     public DynamicDataSource dataSource(DataSource masterDataSource)
