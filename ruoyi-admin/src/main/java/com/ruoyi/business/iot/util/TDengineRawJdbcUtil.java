@@ -5,34 +5,26 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Resource;
+import javax.sql.DataSource;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.Statement;
 import java.sql.SQLException;
 
 /**
  * TDengine原始JDBC工具类
- * 直接使用JDBC连接，完全绕过Druid的过滤器机制
- * 专用于执行TDengine不支持参数化的DDL语句和特殊语法
+ * 使用连接池获取连接，专用于执行TDengine不支持参数化的DDL语句和特殊语法
+ * 相比直接使用DriverManager，使用连接池可以提高连接复用效率
  */
 @Component
 public class TDengineRawJdbcUtil {
     private static final Logger log = LoggerFactory.getLogger(TDengineRawJdbcUtil.class);
 
-    @Value("${spring.datasource.druid.tdengine-business.url}")
-    private String jdbcUrl;
-    
-    @Value("${spring.datasource.druid.tdengine-business.username}")
-    private String username;
-    
-    @Value("${spring.datasource.druid.tdengine-business.password}")
-    private String password;
-    
-    @Value("${spring.datasource.druid.tdengine-business.driverClassName}")
-    private String driverClassName;
+    @Resource(name = "tdengineBusinessDataSource")
+    private DataSource tdengineDataSource;
 
     /**
-     * 直接执行SQL语句，完全绕过Druid，用于处理TDengine特有语法
+     * 使用连接池执行SQL语句，专用于处理TDengine特有语法
      *
      * @param sql TDengine特有语法的SQL语句
      * @return 是否执行成功
@@ -40,31 +32,38 @@ public class TDengineRawJdbcUtil {
     public boolean executeSpecialSql(String sql) {
         Connection conn = null;
         Statement stmt = null;
+        Connection originConn = null;
         
         try {
-            // 确保驱动已加载
-            Class.forName(driverClassName);
+            // 使用连接池获取连接
+            log.info("使用连接池获取TDengine连接: {}", tdengineDataSource);
+            conn = tdengineDataSource.getConnection();
             
-            // 直接使用DriverManager获取连接，完全绕过Druid
-            log.info("使用原始JDBC连接TDengine: {}", jdbcUrl);
-            conn = DriverManager.getConnection(jdbcUrl, username, password);
-            
-            // 创建Statement对象
-            stmt = conn.createStatement();
+            // 尝试绕过Druid过滤器，直接获取原始连接来处理TDengine特有语法
+            try {
+                if (conn.isWrapperFor(Connection.class)) {
+                    originConn = conn.unwrap(Connection.class);
+                    log.debug("成功获取原始数据库连接，绕过Druid过滤器");
+                    stmt = originConn.createStatement();
+                } else {
+                    // 创建Statement对象
+                    stmt = conn.createStatement();
+                }
+            } catch (Exception e) {
+                log.debug("无法绕过Druid过滤器，使用普通连接: {}", e.getMessage());
+                stmt = conn.createStatement();
+            }
             
             // 直接执行SQL
             log.info("执行TDengine特殊SQL: {}", sql);
             stmt.execute(sql);
             log.info("SQL执行成功");
             return true;
-        } catch (ClassNotFoundException e) {
-            log.error("找不到TDengine JDBC驱动: {}", driverClassName, e);
-            return false;
         } catch (SQLException e) {
             log.error("执行SQL失败: {}, 错误: {}", sql, e.getMessage(), e);
             return false;
         } finally {
-            // 关闭资源
+            // 关闭资源（连接会自动返回到连接池）
             if (stmt != null) {
                 try {
                     stmt.close();
@@ -73,11 +72,19 @@ public class TDengineRawJdbcUtil {
                 }
             }
             
+            if (originConn != null) {
+                try {
+                    originConn.close();
+                } catch (SQLException e) {
+                    log.warn("关闭原始Connection失败", e);
+                }
+            }
+            
             if (conn != null) {
                 try {
-                    conn.close();
+                    conn.close(); // 这里实际上是归还连接到连接池
                 } catch (SQLException e) {
-                    log.warn("关闭Connection失败", e);
+                    log.warn("归还Connection到连接池失败", e);
                 }
             }
         }
