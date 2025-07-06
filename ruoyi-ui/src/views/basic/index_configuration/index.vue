@@ -95,12 +95,12 @@
 
     <el-table v-loading="loading" :data="index_configurationList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="id" />
+      <el-table-column label="编号" align="center" prop="id" width="120" />
       <el-table-column label="首页组态配置编号" align="center" prop="code" />
-      <el-table-column label="客户编号" align="center" prop="customerId" />
-      <el-table-column label="客户名称" align="center" prop="customerName" />
-      <el-table-column label="代理商编号" align="center" prop="agentId" />
-      <el-table-column label="代理商名称" align="center" prop="agentName" />
+<!--      <el-table-column label="客户编号" align="center" prop="customerId" />-->
+<!--      <el-table-column label="客户名称" align="center" prop="customerName" />-->
+<!--      <el-table-column label="代理商编号" align="center" prop="agentId" />-->
+<!--      <el-table-column label="代理商名称" align="center" prop="agentName" />-->
       <el-table-column label="组态配置内容" align="center" prop="metadata" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="120">
         <template slot-scope="scope">

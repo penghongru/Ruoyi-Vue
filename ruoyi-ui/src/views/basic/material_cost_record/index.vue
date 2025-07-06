@@ -137,12 +137,12 @@
 
     <el-table v-loading="loading" :data="material_cost_recordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="id" />
+      <el-table-column label="编号" align="center" prop="id" width="120" />
       <el-table-column label="电费配置编号" align="center" prop="code" />
-      <el-table-column label="客户编号" align="center" prop="customerId" />
-      <el-table-column label="客户名称" align="center" prop="customerName" />
-      <el-table-column label="代理商编号" align="center" prop="agentId" />
-      <el-table-column label="代理商名称" align="center" prop="agentName" />
+<!--      <el-table-column label="客户编号" align="center" prop="customerId" />-->
+<!--      <el-table-column label="客户名称" align="center" prop="customerName" />-->
+<!--      <el-table-column label="代理商编号" align="center" prop="agentId" />-->
+<!--      <el-table-column label="代理商名称" align="center" prop="agentName" />-->
       <el-table-column label="物料名称" align="center" prop="name" />
       <el-table-column label="物料价格" align="center" prop="price" />
       <el-table-column label="损耗数量" align="center" prop="count" />
@@ -191,31 +191,31 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="电费配置编号" prop="code">
-              <el-input v-model="form.code" placeholder="请输入电费配置编号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="客户编号" prop="customerId">
-              <el-input v-model="form.customerId" placeholder="请输入客户编号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="客户名称" prop="customerName">
-              <el-input v-model="form.customerName" placeholder="请输入客户名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="代理商编号" prop="agentId">
-              <el-input v-model="form.agentId" placeholder="请输入代理商编号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="代理商名称" prop="agentName">
-              <el-input v-model="form.agentName" placeholder="请输入代理商名称" />
-            </el-form-item>
-          </el-col>
+<!--          <el-col :span="12">-->
+<!--            <el-form-item label="电费配置编号" prop="code">-->
+<!--              <el-input v-model="form.code" placeholder="请输入电费配置编号" />-->
+<!--            </el-form-item>-->
+<!--          </el-col>-->
+<!--          <el-col :span="12">-->
+<!--            <el-form-item label="客户编号" prop="customerId">-->
+<!--              <el-input v-model="form.customerId" placeholder="请输入客户编号" />-->
+<!--            </el-form-item>-->
+<!--          </el-col>-->
+<!--          <el-col :span="12">-->
+<!--            <el-form-item label="客户名称" prop="customerName">-->
+<!--              <el-input v-model="form.customerName" placeholder="请输入客户名称" />-->
+<!--            </el-form-item>-->
+<!--          </el-col>-->
+<!--          <el-col :span="12">-->
+<!--            <el-form-item label="代理商编号" prop="agentId">-->
+<!--              <el-input v-model="form.agentId" placeholder="请输入代理商编号" />-->
+<!--            </el-form-item>-->
+<!--          </el-col>-->
+<!--          <el-col :span="12">-->
+<!--            <el-form-item label="代理商名称" prop="agentName">-->
+<!--              <el-input v-model="form.agentName" placeholder="请输入代理商名称" />-->
+<!--            </el-form-item>-->
+<!--          </el-col>-->
           <el-col :span="12">
             <el-form-item label="物料名称" prop="name">
               <el-input v-model="form.name" placeholder="请输入物料名称" />

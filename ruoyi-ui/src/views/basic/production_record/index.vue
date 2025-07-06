@@ -121,12 +121,12 @@
 
     <el-table v-loading="loading" :data="production_recordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="id" />
+      <el-table-column label="编号" align="center" prop="id" width="120" />
       <el-table-column label="产值记录编号" align="center" prop="code" />
-      <el-table-column label="客户编号" align="center" prop="customerId" />
-      <el-table-column label="客户名称" align="center" prop="customerName" />
-      <el-table-column label="代理商编号" align="center" prop="agentId" />
-      <el-table-column label="代理商名称" align="center" prop="agentName" />
+<!--      <el-table-column label="客户编号" align="center" prop="customerId" />-->
+<!--      <el-table-column label="客户名称" align="center" prop="customerName" />-->
+<!--      <el-table-column label="代理商编号" align="center" prop="agentId" />-->
+<!--      <el-table-column label="代理商名称" align="center" prop="agentName" />-->
       <el-table-column label="产值" align="center" prop="productionValue" />
       <el-table-column label="日期" align="center" prop="recordDay" />
       <el-table-column label="审批状态" align="center" prop="approvalStatus">
@@ -199,7 +199,6 @@
       </div>
     </el-dialog>
 
-    </el-dialog>
 
 
     <!-- 添加或修改产值记录对话框 -->
