@@ -63,34 +63,14 @@ public class DruidConfig
     {
         DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
         dataSource.setName("TDengineDataSource");
-        
-        // 连接池配置优化
-        dataSource.setInitialSize(10);          // 初始连接数
-        dataSource.setMinIdle(10);              // 最小空闲连接数
-        dataSource.setMaxActive(300);            // 最大连接数
-        dataSource.setMaxWait(5000);           // 获取连接等待超时时间
-        
-        // 连接有效性检测
-        dataSource.setValidationQuery("SELECT SERVER_STATUS()");
-        dataSource.setTestOnBorrow(true);       // 申请连接时检测
-        dataSource.setTestOnReturn(false);      // 归还连接时检测
-        dataSource.setTestWhileIdle(true);      // 空闲时检测
-        dataSource.setTimeBetweenEvictionRunsMillis(60000);  // 检测间隔
-        dataSource.setMinEvictableIdleTimeMillis(300000);    // 连接保持空闲而不被驱逐的最小时间
-        
-        // 连接泄漏检测
-        dataSource.setRemoveAbandoned(true);     // 开启连接泄漏检测
-        dataSource.setRemoveAbandonedTimeout(1800); // 连接泄漏超时时间（秒）
-        dataSource.setLogAbandoned(true);        // 记录连接泄漏日志
-        
-        // 连接池状态监控
-        dataSource.setPoolPreparedStatements(true);
-        dataSource.setMaxPoolPreparedStatementPerConnectionSize(20);
+        // 手动设置TDengine的验证查询
+        dataSource.setValidationQuery("SELECT 1");
+        dataSource.setTestOnBorrow(true);
         
         // 确保maxActive至少为10
         if (dataSource.getMaxActive() < 10) {
-            log.info("TDengine数据源的maxActive值过小，设置为默认值50");
-            dataSource.setMaxActive(50);
+            log.info("TDengine数据源的maxActive值过小，设置为默认值20");
+            dataSource.setMaxActive(20);
         }
         
         // 为TDengine禁用所有过滤器
@@ -108,37 +88,100 @@ public class DruidConfig
     }
 
     @Bean
-    @ConfigurationProperties("spring.datasource.druid.tdengine-biz")
-    public DataSource tdengineBizDataSource(DruidProperties druidProperties)
-    {
-        DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
-        dataSource.setName("TDengineBizDataSource");
-        dataSource.setValidationQuery("SELECT SERVER_STATUS()");
-        dataSource.setTestOnBorrow(true);
-        try {
-            dataSource.setFilters("");
-            dataSource.setProxyFilters(null);
-        } catch (SQLException e) {
-            log.error("为TDengineBiz数据源禁用过滤器时发生错误: {}", e.getMessage(), e);
-        }
-        return druidProperties.dataSource(dataSource);
-    }
-
-    @Bean
     @ConfigurationProperties("spring.datasource.druid.tdengine-collector")
+    @ConditionalOnProperty(prefix = "spring.datasource.druid.tdengine-collector", name = "enabled", havingValue = "true")
     public DataSource tdengineCollectorDataSource(DruidProperties druidProperties)
     {
         DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
         dataSource.setName("TDengineCollectorDataSource");
-        dataSource.setValidationQuery("SELECT SERVER_STATUS()");
-        dataSource.setTestOnBorrow(true);
+        
+        // 采集数据源配置优化（优化写入性能）
+        dataSource.setInitialSize(20);           // 初始连接数
+        dataSource.setMinIdle(30);              // 最小空闲连接数
+        dataSource.setMaxActive(200);           // 最大连接数（写入需要更多连接）
+        dataSource.setMaxWait(10000);           // 获取连接等待超时时间
+        
+        // 连接有效性检测
+        dataSource.setValidationQuery("SELECT 1");
+        dataSource.setTestOnBorrow(false);      // 写入时不检测，提升性能
+        dataSource.setTestOnReturn(false);      
+        dataSource.setTestWhileIdle(true);      // 空闲时检测
+        dataSource.setTimeBetweenEvictionRunsMillis(60000);  // 检测间隔
+        dataSource.setMinEvictableIdleTimeMillis(300000);    // 连接保持空闲时间
+        dataSource.setMaxEvictableIdleTimeMillis(600000);    // 连接最大空闲时间
+        
+        // 连接泄漏检测
+        dataSource.setRemoveAbandoned(true);     // 开启连接泄漏检测
+        dataSource.setRemoveAbandonedTimeout(300); // 连接泄漏超时时间（秒）
+        dataSource.setLogAbandoned(false);       // 不记录连接泄漏日志，避免性能影响
+        
+        // 为采集数据源禁用所有过滤器以提升写入性能
         try {
             dataSource.setFilters("");
             dataSource.setProxyFilters(null);
         } catch (SQLException e) {
-            log.error("为TDengineCollector数据源禁用过滤器时发生错误: {}", e.getMessage(), e);
+            log.error("为TDengine采集数据源禁用过滤器时发生错误: {}", e.getMessage(), e);
         }
+        
         return druidProperties.dataSource(dataSource);
+    }
+
+    @Bean
+    @ConfigurationProperties("spring.datasource.druid.tdengine-business")
+    @ConditionalOnProperty(prefix = "spring.datasource.druid.tdengine-business", name = "enabled", havingValue = "true")
+    public DataSource tdengineBusinessDataSource(DruidProperties druidProperties)
+    {
+        DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
+        dataSource.setName("TDengineBusinessDataSource");
+        
+        // 业务数据源配置优化（优化查询性能）
+        dataSource.setInitialSize(10);           // 初始连接数
+        dataSource.setMinIdle(15);              // 最小空闲连接数
+        dataSource.setMaxActive(100);           // 最大连接数（查询相对较少）
+        dataSource.setMaxWait(30000);           // 获取连接等待超时时间（查询可以等待更长时间）
+        
+        // 连接有效性检测
+        dataSource.setValidationQuery("SELECT 1");
+        dataSource.setTestOnBorrow(false);      // 申请连接时不检测
+        dataSource.setTestOnReturn(false);      // 归还连接时不检测
+        dataSource.setTestWhileIdle(true);      // 空闲时检测
+        dataSource.setTimeBetweenEvictionRunsMillis(60000);  // 检测间隔
+        dataSource.setMinEvictableIdleTimeMillis(300000);    // 连接保持空闲时间
+        dataSource.setMaxEvictableIdleTimeMillis(900000);    // 连接最大空闲时间
+        
+        // 连接泄漏检测
+        dataSource.setRemoveAbandoned(true);     // 开启连接泄漏检测
+        dataSource.setRemoveAbandonedTimeout(1800); // 连接泄漏超时时间（秒）
+        dataSource.setLogAbandoned(true);        // 记录连接泄漏日志（业务查询可以开启）
+        
+        // 为业务数据源禁用wall过滤器，但可以开启stat监控
+        try {
+            dataSource.setFilters("stat");  // 启用统计监控
+        } catch (SQLException e) {
+            log.error("为TDengine业务数据源设置过滤器时发生错误: {}", e.getMessage(), e);
+            try {
+                dataSource.setFilters("");
+                dataSource.setProxyFilters(null);
+            } catch (SQLException ex) {
+                log.error("禁用TDengine业务数据源过滤器时发生错误: {}", ex.getMessage(), ex);
+            }
+        }
+        
+        return druidProperties.dataSource(dataSource);
+    }
+
+    /**
+     * 为了兼容性，创建 tdengineBizDataSource 别名，指向业务数据源
+     */
+    @Bean(name = "tdengineBizDataSource")
+    @ConditionalOnProperty(prefix = "spring.datasource.druid.tdengine-business", name = "enabled", havingValue = "true")
+    public DataSource tdengineBizDataSource() {
+        try {
+            return SpringUtils.getBean("tdengineBusinessDataSource");
+        } catch (Exception e) {
+            // 如果业务数据源不可用，使用默认的TDengine数据源
+            return SpringUtils.getBean("tdengineDataSource");
+        }
     }
 
     @Bean(name = "dynamicDataSource")
@@ -148,7 +191,14 @@ public class DruidConfig
         Map<Object, Object> targetDataSources = new HashMap<>();
         targetDataSources.put(DataSourceType.MASTER.name(), masterDataSource);
         setDataSource(targetDataSources, DataSourceType.SLAVE.name(), "slaveDataSource");
+        
+        // 设置分离的TDengine数据源
+        setDataSource(targetDataSources, "TDENGINE_COLLECTOR", "tdengineCollectorDataSource");
+        setDataSource(targetDataSources, "TDENGINE_BUSINESS", "tdengineBusinessDataSource");
+        
+        // 保留原始的TDengine数据源引用以确保兼容性
         setDataSource(targetDataSources, DataSourceType.TDENGINE.name(), "tdengineDataSource");
+        
         return new DynamicDataSource(masterDataSource, targetDataSources);
     }
     

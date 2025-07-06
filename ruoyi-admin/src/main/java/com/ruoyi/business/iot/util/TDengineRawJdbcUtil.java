@@ -19,16 +19,16 @@ import java.sql.SQLException;
 public class TDengineRawJdbcUtil {
     private static final Logger log = LoggerFactory.getLogger(TDengineRawJdbcUtil.class);
 
-    @Value("${spring.datasource.druid.tdengine.url}")
+    @Value("${spring.datasource.druid.tdengine-business.url}")
     private String jdbcUrl;
     
-    @Value("${spring.datasource.druid.tdengine.username}")
+    @Value("${spring.datasource.druid.tdengine-business.username}")
     private String username;
     
-    @Value("${spring.datasource.druid.tdengine.password}")
+    @Value("${spring.datasource.druid.tdengine-business.password}")
     private String password;
     
-    @Value("${spring.datasource.druid.tdengine.driverClassName}")
+    @Value("${spring.datasource.druid.tdengine-business.driverClassName}")
     private String driverClassName;
 
     /**

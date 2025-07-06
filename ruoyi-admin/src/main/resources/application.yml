@@ -99,7 +99,7 @@ spring:
       # 配置一个连接在池中最大生存的时间，单位是毫秒
       maxEvictableIdleTimeMillis: 900000
       # 配置检测连接是否有效
-      validationQuery: SELECT 1 FROM DUAL
+      validationQuery: SELECT 1
       testWhileIdle: true
       testOnBorrow: false
       testOnReturn: false
@@ -126,7 +126,7 @@ spring:
         url:
         username:
         password:
-      # TDengine数据源
+      # TDengine数据源（兼容性保留）
       tdengine:
         # TDengine数据源开关
         enabled: true
@@ -152,6 +152,88 @@ spring:
         filter:
           stat:
             enabled: false
+          wall:
+            enabled: false
+      
+      # TDengine采集数据源（用于设备数据写入）
+      tdengine-collector:
+        # 采集数据源开关
+        enabled: true
+        url: jdbc:TAOS-RS://47.107.230.14:26041/iot_data?charset=UTF-8&timezone=Asia/Shanghai
+        username: root
+        password: taosdata
+        driverClassName: com.taosdata.jdbc.rs.RestfulDriver
+        # TDengine特有的验证查询
+        validationQuery: SELECT 1
+        testWhileIdle: true
+        testOnBorrow: false
+        testOnReturn: false
+        # 禁用所有过滤器
+        filters: none
+        # 采集数据源连接池配置（优化写入性能）
+        initialSize: 20
+        # 最小连接池数量
+        minIdle: 30
+        # 最大连接池数量（写入需要更多连接）
+        maxActive: 200
+        # 获取连接等待超时时间
+        maxWait: 10000
+        # 连接超时时间
+        connectTimeout: 5000
+        # 网络超时时间
+        socketTimeout: 10000
+        # 连接回收时间
+        timeBetweenEvictionRunsMillis: 60000
+        # 连接在池中最小生存时间
+        minEvictableIdleTimeMillis: 300000
+        # 连接在池中最大生存时间
+        maxEvictableIdleTimeMillis: 600000
+        # 禁用过滤器以提升写入性能
+        filter:
+          stat:
+            enabled: false
+          wall:
+            enabled: false
+      
+      # TDengine业务数据源（用于数据查询和分析）
+      tdengine-business:
+        # 业务数据源开关
+        enabled: true
+        url: jdbc:TAOS-RS://47.107.230.14:26041/iot_data?charset=UTF-8&timezone=Asia/Shanghai
+        username: root
+        password: taosdata
+        driverClassName: com.taosdata.jdbc.rs.RestfulDriver
+        # TDengine特有的验证查询
+        validationQuery: SELECT 1
+        testWhileIdle: true
+        testOnBorrow: false
+        testOnReturn: false
+        # 禁用所有过滤器
+        filters: none
+        # 业务数据源连接池配置（优化查询性能）
+        initialSize: 10
+        # 最小连接池数量
+        minIdle: 15
+        # 最大连接池数量（查询相对较少）
+        maxActive: 100
+        # 获取连接等待超时时间
+        maxWait: 30000
+        # 连接超时时间
+        connectTimeout: 10000
+        # 网络超时时间（查询可能需要更长时间）
+        socketTimeout: 60000
+        # 连接回收时间
+        timeBetweenEvictionRunsMillis: 60000
+        # 连接在池中最小生存时间
+        minEvictableIdleTimeMillis: 300000
+        # 连接在池中最大生存时间
+        maxEvictableIdleTimeMillis: 900000
+        # 启用统计监控
+        filter:
+          stat:
+            enabled: true
+            log-slow-sql: true
+            slow-sql-millis: 2000
           wall:
             enabled: false
       webStatFilter:

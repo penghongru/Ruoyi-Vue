@@ -25,14 +25,14 @@ import java.util.Map;
 import java.util.HashMap;
 
 /**
- * TDengine JDBC工具类
- * 专用于执行不支持参数化的DDL语句
+ * TDengine业务数据源JDBC工具类
+ * 专用于业务查询和数据处理，使用业务数据源
  */
 @Component
 public class TDengineBizJdbcUtil {
     private static final Logger log = LoggerFactory.getLogger(TDengineBizJdbcUtil.class);
 
-    @Resource(name = "tdengineBizDataSource")
+    @Resource(name = "tdengineBusinessDataSource")
     private DataSource tdengineDataSource;
 
     /**
