@@ -2,7 +2,9 @@ package com.ruoyi.business.iot.service.impl;
 
 import com.google.common.collect.ImmutableList;
 import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.domain.BsHardware;
 import com.ruoyi.business.device.domain.BsHardwareProperty;
+import com.ruoyi.business.device.domain.BsProductProperty;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.device.service.*;
 import com.ruoyi.business.iot.domain.BsDeviceData;
@@ -367,23 +369,130 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 .map(deviceService::selectBsDeviceById)
                 .map(BsDevice::getHardwareId)
                 .map(hardwareService::selectBsHardwareById)
-                .map(hardware -> StreamUtil.of(hardware.getBsHardwarePropertyList())
-                        .map(hardwareProperty -> {
-                            PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
-                            propertyHistory.setConfig(productPropertyService.selectBsProductPropertyByCode(hardware.getProductId(), hardwareProperty.getCode()));
-                            BsDeviceData deviceData = selectLastPropertyData(deviceId, hardwareProperty);
-                            Optional.ofNullable(deviceData)
-                                    .ifPresent(data -> {
-                                        propertyHistory.setLoadDate(data.getLoadDate());
-                                        propertyHistory.setHistory(ImmutableList.of(data));
-                                    });
-                            return propertyHistory;
-                        }).collect(Collectors.toList())).orElse(Collections.emptyList());
+                .map(hardware -> {
+                    List<BsHardwareProperty> propertyList = hardware.getBsHardwarePropertyList();
+                    if (propertyList == null || propertyList.isEmpty()) {
+                        return Collections.<PropertyHistory>emptyList();
+                    }
+                    
+                    // 批量查询所有属性的最新数据，避免N+1问题
+                    Map<Long, BsDeviceData> latestDataMap = batchSelectLastPropertyData(deviceId, propertyList);
+                    
+                    // 批量查询产品属性配置，避免N+1问题
+                    Map<String, BsProductProperty> productConfigMap = batchSelectProductPropertyConfig(hardware.getProductId(), propertyList);
+                    
+                    return StreamUtil.of(propertyList)
+                            .map(hardwareProperty -> {
+                                PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
+                                
+                                // 从批量查询结果中获取配置
+                                BsProductProperty config = productConfigMap.get(hardwareProperty.getCode());
+                                propertyHistory.setConfig(config);
+                                
+                                // 从批量查询结果中获取最新数据
+                                BsDeviceData deviceData = latestDataMap.get(hardwareProperty.getId());
+                                if (deviceData != null) {
+                                    propertyHistory.setLoadDate(deviceData.getLoadDate());
+                                    propertyHistory.setHistory(ImmutableList.of(deviceData));
+                                }
+                                
+                                return propertyHistory;
+                            }).collect(Collectors.toList());
+                })
+                .orElse(Collections.emptyList());
     }
 
-    private BsDeviceData selectLastPropertyData(Long deviceId, BsHardwareProperty hardwareProperty) {
-        String sql = String.format("SELECT * FROM iot_data.device_data WHERE device_id = %d and property_id = %d ORDER BY load_date DESC LIMIT 1;", deviceId, hardwareProperty.getId());
-        return tdengineJdbcUtil.querySingleDeviceData(sql);
+    /**
+     * 批量查询设备所有属性的最新数据
+     * 
+     * @param deviceId 设备ID
+     * @param propertyList 属性列表
+     * @return 属性ID -> 最新数据的映射
+     */
+    private Map<Long, BsDeviceData> batchSelectLastPropertyData(Long deviceId, List<BsHardwareProperty> propertyList) {
+        if (propertyList == null || propertyList.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        
+        List<Long> propertyIds = propertyList.stream()
+                .map(BsHardwareProperty::getId)
+                .collect(Collectors.toList());
+        
+        // 使用TDengine的窗口函数优化查询，一次性获取所有属性的最新数据
+        String sql = String.format(
+            "SELECT " +
+            "  property_id, " +
+            "  LAST_ROW(gateway_id) AS gateway_id, " +
+            "  LAST_ROW(gateway_code) AS gateway_code, " +
+            "  LAST_ROW(gateway_name) AS gateway_name, " +
+            "  LAST_ROW(device_id) AS device_id, " +
+            "  LAST_ROW(device_code) AS device_code, " +
+            "  LAST_ROW(device_name) AS device_name, " +
+            "  LAST_ROW(hardware_id) AS hardware_id, " +
+            "  LAST_ROW(hardware_code) AS hardware_code, " +
+            "  LAST_ROW(hardware_name) AS hardware_name, " +
+            "  LAST_ROW(property_code) AS property_code, " +
+            "  LAST_ROW(property_name) AS property_name, " +
+            "  LAST_ROW(property_unit) AS property_unit, " +
+            "  LAST_ROW(data_value) AS data_value, " +
+            "  LAST_ROW(origin_value) AS origin_value, " +
+            "  LAST_ROW(batch_no) AS batch_no, " +
+            "  LAST_ROW(load_date) AS load_date " +
+            "FROM iot_data.device_data " +
+            "WHERE device_id = %d AND property_id IN (%s) " +
+            "GROUP BY property_id", 
+            deviceId, 
+            propertyIds.stream().map(String::valueOf).collect(Collectors.joining(","))
+        );
+        
+        log.debug("批量查询设备{}的实时数据，属性数量: {}", deviceId, propertyIds.size());
+        
+        return tdengineJdbcUtil.executeQuery(sql, rs -> {
+            Map<Long, BsDeviceData> resultMap = new HashMap<>();
+            while (rs.next()) {
+                BsDeviceData data = new BsDeviceData();
+                data.setGatewayId(rs.getLong("gateway_id"));
+                data.setGatewayCode(rs.getString("gateway_code"));
+                data.setGatewayName(rs.getString("gateway_name"));
+                data.setDeviceId(rs.getLong("device_id"));
+                data.setDeviceCode(rs.getString("device_code"));
+                data.setDeviceName(rs.getString("device_name"));
+                data.setHardwareId(rs.getLong("hardware_id"));
+                data.setHardwareCode(rs.getString("hardware_code"));
+                data.setHardwareName(rs.getString("hardware_name"));
+                data.setPropertyId(rs.getLong("property_id"));
+                data.setPropertyCode(rs.getString("property_code"));
+                data.setPropertyName(rs.getString("property_name"));
+                data.setPropertyUnit(rs.getString("property_unit"));
+                data.setValue(rs.getString("data_value"));
+                data.setOriginValue(rs.getString("origin_value"));
+                data.setBatchNo(rs.getString("batch_no"));
+                data.setLoadDate(rs.getTimestamp("load_date"));
+                
+                resultMap.put(data.getPropertyId(), data);
+            }
+            return resultMap;
+        });
+    }
+    
+    /**
+     * 批量查询产品属性配置
+     * 
+     * @param productId 产品ID
+     * @param propertyList 属性列表
+     * @return 属性代码 -> 配置对象的映射
+     */
+    private Map<String, BsProductProperty> batchSelectProductPropertyConfig(Long productId, List<BsHardwareProperty> propertyList) {
+        if (propertyList == null || propertyList.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        
+        List<String> propertyCodes = propertyList.stream()
+                .map(BsHardwareProperty::getCode)
+                .collect(Collectors.toList());
+        
+        // 批量查询产品属性配置
+        return productPropertyService.batchSelectByProductIdAndCodes(productId, propertyCodes);
     }
 
     /**

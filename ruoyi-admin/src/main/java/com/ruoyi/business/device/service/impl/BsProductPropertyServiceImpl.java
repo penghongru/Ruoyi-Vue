@@ -3,6 +3,7 @@ package com.ruoyi.business.device.service.impl;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.HashMap;
 
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
@@ -132,5 +133,19 @@ public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
 
     public String getCacheKey(Long productId, String code) {
         return String.format("%s_%s", productId, code);
+    }
+
+    @Override
+    public Map<String, BsProductProperty> batchSelectByProductIdAndCodes(Long productId, List<String> codes) {
+        Map<String, BsProductProperty> result = new HashMap<>();
+        
+        for (String code : codes) {
+            BsProductProperty property = selectBsProductPropertyByCode(productId, code);
+            if (property != null) {
+                result.put(code, property);
+            }
+        }
+        
+        return result;
     }
 }

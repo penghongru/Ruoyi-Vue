@@ -1,6 +1,7 @@
 package com.ruoyi.business.device.service;
 
 import java.util.List;
+import java.util.Map;
 import com.ruoyi.business.device.domain.BsProductProperty;
 
 /**
@@ -75,4 +76,13 @@ public interface IBsProductPropertyService {
     int deleteBsProductPropertyById(Long id);
 
     BsProductProperty selectBsProductPropertyByCode(Long productId,String code);
+
+    /**
+     * 批量查询产品属性配置
+     * 
+     * @param productId 产品ID
+     * @param codes 属性代码列表
+     * @return 属性代码 -> 配置对象的映射
+     */
+    Map<String, BsProductProperty> batchSelectByProductIdAndCodes(Long productId, List<String> codes);
 }
