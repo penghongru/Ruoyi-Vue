@@ -21,6 +21,8 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 /**
  * TDengine JDBC工具类
@@ -534,7 +536,118 @@ public class TDengineJdbcUtil {
         }
     }
 
+    /**
+     * 执行查询SQL并返回处理结果
+     * 使用函数式接口处理结果集，确保资源正确关闭
+     * 
+     * @param sql 查询SQL语句
+     * @param resultHandler 结果处理器
+     * @return 处理结果
+     */
+    public <T> T executeQuery(String sql, ResultSetHandler<T> resultHandler) {
+        Connection conn = null;
+        Statement stmt = null;
+        ResultSet rs = null;
+        
+        try {
+            log.debug("执行TDengine查询SQL: {}", sql);
+            conn = tdengineDataSource.getConnection();
+            stmt = conn.createStatement();
+            rs = stmt.executeQuery(sql);
+            
+            return resultHandler.handle(rs);
+        } catch (SQLException e) {
+            log.error("执行查询失败: {}, 错误: {}", sql, e.getMessage(), e);
+            return null;
+        } finally {
+            closeResources(rs, stmt, conn);
+        }
+    }
+
+    /**
+     * 结果集处理器函数式接口
+     * 
+     * @param <T> 返回结果类型
+     */
+    @FunctionalInterface
+    public interface ResultSetHandler<T> {
+        T handle(ResultSet rs) throws SQLException;
+    }
+
+    /**
+     * 执行查询SQL并返回Double结果
+     * 
+     * @param sql 查询SQL语句
+     * @param columnName 列名
+     * @return Double结果，如果没有数据返回0.0
+     */
+    public Double queryForDouble(String sql, String columnName) {
+        return executeQuery(sql, rs -> {
+            if (rs.next()) {
+                return rs.getDouble(columnName);
+            }
+            return 0.0;
+        });
+    }
+
+    /**
+     * 执行查询SQL并返回Map结果列表
+     * 
+     * @param sql 查询SQL语句
+     * @param columnMappings 列映射配置
+     * @return 结果列表
+     */
+    public List<Map<String, Object>> queryForMapList(String sql, Map<String, String> columnMappings) {
+        return executeQuery(sql, rs -> {
+            List<Map<String, Object>> results = new ArrayList<>();
+            while (rs.next()) {
+                Map<String, Object> row = new HashMap<>();
+                for (Map.Entry<String, String> entry : columnMappings.entrySet()) {
+                    String key = entry.getKey();
+                    String column = entry.getValue();
+                    Object value = rs.getObject(column);
+                    row.put(key, value);
+                }
+                results.add(row);
+            }
+            return results;
+        });
+    }
+
+    /**
+     * 执行查询SQL并返回Map结果
+     * 
+     * @param sql 查询SQL语句
+     * @param keyColumn 作为key的列名
+     * @param valueColumn 作为value的列名
+     * @return Map结果
+     */
+    public Map<String, Double> queryForDoubleMap(String sql, String keyColumn, String valueColumn) {
+        return executeQuery(sql, rs -> {
+            Map<String, Double> results = new HashMap<>();
+            while (rs.next()) {
+                String key = rs.getString(keyColumn);
+                Double value = rs.getDouble(valueColumn);
+                results.put(key, value);
+            }
+            return results;
+        });
+    }
+
+    /**
+     * @deprecated 此方法存在资源泄漏问题，请使用 executeQuery 方法替代
+     */
+    @Deprecated
     public ResultSet executeQuerySql(String sql) {
+        log.warn("executeQuerySql方法已过时，存在资源泄漏问题，建议使用executeQuery方法替代");
+        return executeQuerySqlLegacy(sql);
+    }
+
+    /**
+     * 旧版本的executeQuerySql方法，保留以确保向后兼容
+     * 仅供内部使用，不建议外部调用
+     */
+    private ResultSet executeQuerySqlLegacy(String sql) {
 
         Connection conn = null;
         Statement stmt = null;

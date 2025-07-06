@@ -497,18 +497,9 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 "  GROUP BY device_id  \n" +
                 ") ";
         String sql = String.format(waterUseSql, deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")), propertyName, timeStart, timeEnd);
-        ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
-        try {
-            if (resultSet == null) {
-                return 0.0;
-            }
-            if (resultSet.next()) {
-                return resultSet.getDouble("total_diff_sum");
-            }
-            return 0.0;
-        } catch (SQLException e) {
-            return 0.0;
-        }
+        
+        // 使用新的查询方法，确保资源正确关闭
+        return tdengineJdbcUtil.queryForDouble(sql, "total_diff_sum");
     }
 
     public Double getPropertyAvg(String propertyName, List<Long> deviceIds, String timeStart, String timeEnd) {
@@ -524,15 +515,9 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                         "    AND property_name = '%s'" +
                         "    AND load_date BETWEEN '%s' AND '%s'  \n";
         String sql = String.format(waterUseSql, deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")), propertyName, timeStart, timeEnd);
-        ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
-        try {
-            if (resultSet.next()) {
-                return resultSet.getDouble("property_avg");
-            }
-            return 0.0;
-        } catch (SQLException e) {
-            return 0.0;
-        }
+        
+        // 使用新的查询方法，确保资源正确关闭
+        return tdengineJdbcUtil.queryForDouble(sql, "property_avg");
     }
 
     public Map<String, Map<String, Double>> getEnergyCostTrend(List<Long> deviceIds) {
@@ -555,22 +540,21 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 "    AND property_name IN ('压力露点', '总用水量', '当前总有功电能','累积流量')\n" +
                 "INTERVAL(1d) ";
         String sql = String.format(waterUseSql, deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")));
-        ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
-        try {
+        
+        // 使用新的查询方法，确保资源正确关闭
+        return tdengineJdbcUtil.executeQuery(sql, rs -> {
             Map<String, Map<String, Double>> result = new HashMap<>();
-            while (resultSet.next()) {
+            while (rs.next()) {
                 Map<String, Double> data = new HashMap<>();
-                data.put("dewPoint", Optional.ofNullable(resultSet.getString("pressure_dew_point_avg")).map(Double::parseDouble).orElse(0.0));
-                data.put("waterUse", Optional.ofNullable(resultSet.getString("water_usage_diff")).map(Double::parseDouble).orElse(0.0));
-                data.put("electricityUse", Optional.ofNullable(resultSet.getString("power_energy_diff")).map(Double::parseDouble).orElse(0.0));
-                data.put("gasUse", Optional.ofNullable(resultSet.getString("gas_energy_diff")).map(Double::parseDouble).orElse(0.0));
-                String dayTime = resultSet.getString("day_time");
+                data.put("dewPoint", Optional.ofNullable(rs.getString("pressure_dew_point_avg")).map(Double::parseDouble).orElse(0.0));
+                data.put("waterUse", Optional.ofNullable(rs.getString("water_usage_diff")).map(Double::parseDouble).orElse(0.0));
+                data.put("electricityUse", Optional.ofNullable(rs.getString("power_energy_diff")).map(Double::parseDouble).orElse(0.0));
+                data.put("gasUse", Optional.ofNullable(rs.getString("gas_energy_diff")).map(Double::parseDouble).orElse(0.0));
+                String dayTime = rs.getString("day_time");
                 result.put(dayTime.split(" ")[0], data);
             }
             return result;
-        } catch (SQLException e) {
-            return new HashMap<>();
-        }
+        });
     }
 
     public Map<String, Double> getAirCompressPointData(List<Long> deviceIds) {
@@ -584,21 +568,9 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 "  AND load_date >= NOW() - 1d \n" +
                 "  AND load_date < NOW() + 1d\n" +
                 "GROUP BY device_id";
-        Map<String, Double> result = new HashMap<>();
-        try {
-            ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(querySql);
-            if (resultSet == null) {
-                return result;
-            }
-            while (resultSet.next()) {
-                String deviceId = resultSet.getString("device_id");
-                Double avgValue = resultSet.getDouble("avg_value");
-                result.put(deviceId, avgValue);
-            }
-        } catch (SQLException e) {
-            log.error("查询压缩空气露点数据失败", e);
-        }
-        return result;
+        
+        // 使用新的查询方法，确保资源正确关闭
+        return tdengineJdbcUtil.queryForDoubleMap(querySql, "device_id", "avg_value");
     }
 
     /**

@@ -708,6 +708,9 @@ public class IndexController {
         statisticResult.put("leve_4", 0);
         statisticResult.put("leve_5", 0);
         statisticResult.put("leve_6", 0);
+        if (result == null) {
+            return AjaxResult.success(statisticResult);
+        }
         for (Double value : result.values()) {
             if (-70 < value && value <= -40) {
                 statisticResult.put("leve_1", (Long) statisticResult.get("leve_1") + 1);

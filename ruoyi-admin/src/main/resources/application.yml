@@ -143,11 +143,11 @@ spring:
         # 禁用连接池初始验证 - 避免验证查询问题
         initConnectionSqls: SELECT 1
         # 初始化最小连接
-        initialSize: 1
+        initialSize: 30
         # 最小连接池数量
-        minIdle: 30
+        minIdle: 120
         # 最大连接池数量
-        maxActive: 600
+        maxActive: 900
         # 禁用所有过滤器
         filter:
           stat:

@@ -63,14 +63,34 @@ public class DruidConfig
     {
         DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
         dataSource.setName("TDengineDataSource");
-        // 手动设置TDengine的验证查询
+        
+        // 连接池配置优化
+        dataSource.setInitialSize(10);          // 初始连接数
+        dataSource.setMinIdle(10);              // 最小空闲连接数
+        dataSource.setMaxActive(300);            // 最大连接数
+        dataSource.setMaxWait(5000);           // 获取连接等待超时时间
+        
+        // 连接有效性检测
         dataSource.setValidationQuery("SELECT SERVER_STATUS()");
-        dataSource.setTestOnBorrow(true);
+        dataSource.setTestOnBorrow(true);       // 申请连接时检测
+        dataSource.setTestOnReturn(false);      // 归还连接时检测
+        dataSource.setTestWhileIdle(true);      // 空闲时检测
+        dataSource.setTimeBetweenEvictionRunsMillis(60000);  // 检测间隔
+        dataSource.setMinEvictableIdleTimeMillis(300000);    // 连接保持空闲而不被驱逐的最小时间
+        
+        // 连接泄漏检测
+        dataSource.setRemoveAbandoned(true);     // 开启连接泄漏检测
+        dataSource.setRemoveAbandonedTimeout(1800); // 连接泄漏超时时间（秒）
+        dataSource.setLogAbandoned(true);        // 记录连接泄漏日志
+        
+        // 连接池状态监控
+        dataSource.setPoolPreparedStatements(true);
+        dataSource.setMaxPoolPreparedStatementPerConnectionSize(20);
         
         // 确保maxActive至少为10
         if (dataSource.getMaxActive() < 10) {
-            log.info("TDengine数据源的maxActive值过小，设置为默认值20");
-            dataSource.setMaxActive(20);
+            log.info("TDengine数据源的maxActive值过小，设置为默认值50");
+            dataSource.setMaxActive(50);
         }
         
         // 为TDengine禁用所有过滤器
