@@ -132,7 +132,7 @@ spring:
         enabled: true
         url: jdbc:TAOS-RS://47.107.230.14:26041/iot_data?charset=UTF-8&timezone=Asia/Shanghai
         username: root
-        password: 642179083
+        password: taosdata
         driverClassName: com.taosdata.jdbc.rs.RestfulDriver
         # TDengine特有的验证查询
         validationQuery: SELECT SERVER_STATUS()
