@@ -13,6 +13,9 @@ root密码：ktxc@123
 username: rahjvg0h
 password: 64cdf82e
 
+向日葵:
+150 420 933 6
+18003o
 
 
 SSH地址：47.107.230.14:20022
@@ -37,6 +40,7 @@ mysql
 
 云服务器9000 端口转发至本地, 在本地window的控制台中执行下面命令
 ssh -N -R *:9000:localhost:9000 root@47.107.230.14
+ssh -N -R *:9000:localhost:9000 root@47.107.230.14 -p 20022
 
 原数据库:
 jdbc:mysql//124.71.213.7:3306
@@ -70,7 +74,7 @@ docker run -d `
   tdengine/tdengine:3.3.3.0
 
 linux
-docker run -d --name tdengine -v ~/tdengine/data:/var/lib/taos -v ~/tdengine/log:/var/log/taos -p 9030:6030 -p 9041:6041 -p 9043-9060:6043-6060 tdengine/tdengine:3.3.3.0
+docker run -d --name tdengine -v ~/tdengine/data:/var/lib/taos -v ~/tdengine/log:/var/log/taos -p 6030:6030 -p 6041:6041 -p 9060-9060:6060-6060 tdengine/tdengine:3.3.3.0
 密码: DXhqfY6RPUaDQRM32frTjZppHM8Vjstb
 
 docker exec -it tdengine /bin/bash  # 进入容器
