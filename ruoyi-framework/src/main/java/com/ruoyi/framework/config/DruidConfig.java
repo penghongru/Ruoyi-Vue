@@ -63,9 +63,22 @@ public class DruidConfig
     {
         DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
         dataSource.setName("TDengineDataSource");
-        // 手动设置TDengine的验证查询
+        
+        // 明确设置TDengine的验证查询，避免使用默认的 SELECT 1 FROM DUAL
         dataSource.setValidationQuery("SELECT 1");
-        dataSource.setTestOnBorrow(true);
+        dataSource.setTestOnBorrow(false);  // 禁用获取连接时的验证，避免TDengine语法不兼容
+        dataSource.setTestOnReturn(false);  // 禁用归还连接时的验证
+        dataSource.setTestWhileIdle(true);  // 仅在空闲时验证
+        
+        // 连接池配置
+        dataSource.setInitialSize(30);
+        dataSource.setMinIdle(120);
+        dataSource.setMaxActive(900);
+        dataSource.setMaxWait(10000);
+        
+        // 连接检测时间配置
+        dataSource.setTimeBetweenEvictionRunsMillis(60000);
+        dataSource.setMinEvictableIdleTimeMillis(300000);
         
         // 确保maxActive至少为10
         if (dataSource.getMaxActive() < 10) {
@@ -95,17 +108,19 @@ public class DruidConfig
         DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
         dataSource.setName("TDengineCollectorDataSource");
         
+        // 明确设置TDengine的验证查询，避免使用默认的 SELECT 1 FROM DUAL
+        dataSource.setValidationQuery("SELECT 1");
+        dataSource.setTestOnBorrow(false);      // 禁用获取连接时的验证，提升写入性能
+        dataSource.setTestOnReturn(false);      // 禁用归还连接时的验证
+        dataSource.setTestWhileIdle(true);      // 仅在空闲时验证
+        
         // 采集数据源配置优化（优化写入性能）
         dataSource.setInitialSize(20);           // 初始连接数
         dataSource.setMinIdle(30);              // 最小空闲连接数
         dataSource.setMaxActive(200);           // 最大连接数（写入需要更多连接）
         dataSource.setMaxWait(10000);           // 获取连接等待超时时间
         
-        // 连接有效性检测
-        dataSource.setValidationQuery("SELECT 1");
-        dataSource.setTestOnBorrow(false);      // 写入时不检测，提升性能
-        dataSource.setTestOnReturn(false);      
-        dataSource.setTestWhileIdle(true);      // 空闲时检测
+        // 连接检测时间配置
         dataSource.setTimeBetweenEvictionRunsMillis(60000);  // 检测间隔
         dataSource.setMinEvictableIdleTimeMillis(300000);    // 连接保持空闲时间
         dataSource.setMaxEvictableIdleTimeMillis(600000);    // 连接最大空闲时间
@@ -134,17 +149,19 @@ public class DruidConfig
         DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
         dataSource.setName("TDengineBusinessDataSource");
         
+        // 明确设置TDengine的验证查询，避免使用默认的 SELECT 1 FROM DUAL
+        dataSource.setValidationQuery("SELECT 1");
+        dataSource.setTestOnBorrow(false);      // 禁用获取连接时的验证
+        dataSource.setTestOnReturn(false);      // 禁用归还连接时的验证
+        dataSource.setTestWhileIdle(true);      // 仅在空闲时验证
+        
         // 业务数据源配置优化（优化查询性能）
         dataSource.setInitialSize(10);           // 初始连接数
         dataSource.setMinIdle(15);              // 最小空闲连接数
         dataSource.setMaxActive(100);           // 最大连接数（查询相对较少）
         dataSource.setMaxWait(30000);           // 获取连接等待超时时间（查询可以等待更长时间）
         
-        // 连接有效性检测
-        dataSource.setValidationQuery("SELECT 1");
-        dataSource.setTestOnBorrow(false);      // 申请连接时不检测
-        dataSource.setTestOnReturn(false);      // 归还连接时不检测
-        dataSource.setTestWhileIdle(true);      // 空闲时检测
+        // 连接检测时间配置
         dataSource.setTimeBetweenEvictionRunsMillis(60000);  // 检测间隔
         dataSource.setMinEvictableIdleTimeMillis(300000);    // 连接保持空闲时间
         dataSource.setMaxEvictableIdleTimeMillis(900000);    // 连接最大空闲时间
