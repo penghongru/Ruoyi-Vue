@@ -87,9 +87,12 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
      */
     @Override
     public BsDevice selectBsDeviceById(Long id) {
-        BsDevice device = bsDeviceMapper.selectBsDeviceById(id);
-        Optional.ofNullable(device).ifPresent(obj -> obj.setParams(ImmutableMap.of("authorization", checkAuthorization(obj))));
-        return bsDeviceMapper.selectBsDeviceById(id);
+        return Optional.ofNullable(bsDeviceMapper.selectBsDeviceById(id))
+                .map(device -> {
+                    device.setParams(ImmutableMap.of("authorization", checkAuthorization(device)));
+                    return device;
+                })
+                .orElse(null);
     }
 
     /**
@@ -221,10 +224,10 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     public String sendCommand(String id, String command) {
         long deviceId = Long.parseLong(id);
         BsGateway gateway = gatewayService.selectBsGatewayByDeviceId(deviceId);
-        if (!GatewayStatus.RUNNING.equals(gateway.getGatewayStatus())) {
-            throw new ServiceException("当前网关不在线");
-        }
-        return NettyServerHandler.sendCommandAndWait(gateway, command);
+        return Optional.ofNullable(gateway)
+                .filter(g -> GatewayStatus.RUNNING.equals(g.getGatewayStatus()))
+                .map(g -> NettyServerHandler.sendCommandAndWait(g, command))
+                .orElseThrow(() -> new ServiceException("当前网关不在线或不存在"));
     }
 
     @Override
@@ -251,38 +254,43 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
 
     @Override
     public String toGrantAuthorization(Long userId, Long deviceId) {
-        BsDevice device = selectBsDeviceById(deviceId);
-        String authorizeUser = device.getAuthorizeUser();
-        if (StringUtils.isEmpty(authorizeUser)) {
-            authorizeUser = "";
-        }
-        Set<String> autorUserIds = Stream.of(authorizeUser.split(",")).collect(Collectors.toSet());
-        autorUserIds.add(String.valueOf(userId));
-        device.setAuthorizeUser(String.join(",", autorUserIds));
-        bsDeviceMapper.updateBsDevice(device);
-        return "success";
+        return Optional.ofNullable(selectBsDeviceById(deviceId))
+                .map(device -> {
+                    String authorizeUser = Optional.ofNullable(device.getAuthorizeUser()).orElse("");
+                    Set<String> autorUserIds = Stream.of(authorizeUser.split(",")).collect(Collectors.toSet());
+                    autorUserIds.add(String.valueOf(userId));
+                    device.setAuthorizeUser(String.join(",", autorUserIds));
+                    bsDeviceMapper.updateBsDevice(device);
+                    return "success";
+                })
+                .orElseThrow(() -> new ServiceException("设备不存在"));
     }
 
     @Override
     public String cancelAuthorization(Long userId, Long deviceId) {
-        BsDevice device = selectBsDeviceById(deviceId);
-        String authorizeUser = device.getAuthorizeUser();
-        if (StringUtils.isEmpty(authorizeUser)) {
-            authorizeUser = "";
-        }
-        Set<String> autorUserIds = Stream.of(authorizeUser.split(",")).collect(Collectors.toSet());
-        autorUserIds.remove(String.valueOf(userId));
-        device.setAuthorizeUser(String.join(",", autorUserIds));
-        bsDeviceMapper.updateBsDevice(device);
-        return "success";
+        return Optional.ofNullable(selectBsDeviceById(deviceId))
+                .map(device -> {
+                    String authorizeUser = Optional.ofNullable(device.getAuthorizeUser()).orElse("");
+                    Set<String> autorUserIds = Stream.of(authorizeUser.split(",")).collect(Collectors.toSet());
+                    autorUserIds.remove(String.valueOf(userId));
+                    device.setAuthorizeUser(String.join(",", autorUserIds));
+                    bsDeviceMapper.updateBsDevice(device);
+                    return "success";
+                })
+                .orElseThrow(() -> new ServiceException("设备不存在"));
     }
 
     @Override
     public String sendDeviceCommand(Long deviceId, String command) {
-        BsDevice device = selectBsDeviceById(deviceId);
+        BsDevice device = Optional.ofNullable(selectBsDeviceById(deviceId))
+                .orElseThrow(() -> new ServiceException("设备不存在"));
+        
         String formatCommand = deviceDataCollector.formatCmdCode(device, command);
-        BsGateway gateway = gatewayService.selectBsGatewayById(device.getGatewayId());
-        return NettyServerHandler.sendCommandAndWait(gateway, formatCommand);
+        
+        return Optional.ofNullable(device.getGatewayId())
+                .map(gatewayService::selectBsGatewayById)
+                .map(gateway -> NettyServerHandler.sendCommandAndWait(gateway, formatCommand))
+                .orElseThrow(() -> new ServiceException("网关不存在或离线"));
     }
 
     @Override
@@ -292,26 +300,32 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
 
     @Override
     public String sendPropertySetCommand(Long deviceId, Long propertyId, String value) {
-        BsDevice device = selectBsDeviceById(deviceId);
-        String cmdCode = device.getCmdCode();
+        BsDevice device = Optional.ofNullable(selectBsDeviceById(deviceId))
+                .orElseThrow(() -> new ServiceException("设备不存在"));
+        
+        String cmdCode = Optional.ofNullable(device.getCmdCode())
+                .orElseThrow(() -> new ServiceException("设备站号为空"));
+        
         String commandStand = String.format("%02x", Integer.parseInt(cmdCode));
-        if (StringUtils.isEmpty(commandStand)) {
-            throw new ServiceException("设备站号为空");
-        }
+        
         String commandAddress = Optional.ofNullable(propertyId)
                 .map(hardwareService::selectPropertyById)
                 .map(BsHardwareProperty::getSettleAddress)
-                .orElse("");
-        if (StringUtils.isEmpty(commandAddress)) {
-            throw new ServiceException("属性设置地址为空");
-        }
-        if (StringUtils.isEmpty(value)) {
-            throw new ServiceException("设置值不能为空");
-        }
-        String commandValue = String.format("%04x", Integer.parseInt(value.trim()));
+                .filter(StringUtils::isNotEmpty)
+                .orElseThrow(() -> new ServiceException("属性设置地址为空"));
+        
+        String trimmedValue = Optional.ofNullable(value)
+                .map(String::trim)
+                .filter(StringUtils::isNotEmpty)
+                .orElseThrow(() -> new ServiceException("设置值不能为空"));
+        
+        String commandValue = String.format("%04x", Integer.parseInt(trimmedValue));
         String setCommand = String.format(CommandConstant.PROPERTY_SET_TEMPLATE, commandStand, commandAddress, commandValue);
-        BsGateway gateway = gatewayService.selectBsGatewayById(device.getGatewayId());
-        return NettyServerHandler.sendCommandAndWait(gateway, setCommand);
+        
+        return Optional.ofNullable(device.getGatewayId())
+                .map(gatewayService::selectBsGatewayById)
+                .map(gateway -> NettyServerHandler.sendCommandAndWait(gateway, setCommand))
+                .orElseThrow(() -> new ServiceException("网关不存在或离线"));
     }
 
     @Override
@@ -323,26 +337,45 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     public Map<String, Integer> getDeviceTypeDistributed(Long agentId) {
         List<Map<String, Object>> result = bsDeviceMapper.getDeviceTypeDistributed(agentId);
         Map<String, Integer> distributionMap = new HashMap<>();
-        for (Map<String, Object> item : result) {
-            String deviceType = (String) item.get("product_name");
-            Integer count = ((Number) item.get("count")).intValue();
-            distributionMap.put(deviceType, count);
-        }
-        distributionMap.remove(null);
+        
+        Optional.ofNullable(result)
+                .orElse(Collections.emptyList())
+                .forEach(item -> {
+                    String deviceType = (String) item.get("product_name");
+                    Integer count = Optional.ofNullable(item.get("count"))
+                            .filter(Number.class::isInstance)
+                            .map(Number.class::cast)
+                            .map(Number::intValue)
+                            .orElse(0);
+                    
+                    if (StringUtils.isNotEmpty(deviceType)) {
+                        distributionMap.put(deviceType, count);
+                    }
+                });
+        
         return distributionMap;
     }
 
     @Override
     public Map<String, Integer> getDeviceIndustryDistributed(Long agentId) {
         List<Map<String, Object>> result = bsDeviceMapper.getDeviceIndustryDistributed(agentId);
-
         Map<String, Integer> distributionMap = new HashMap<>();
-        for (Map<String, Object> item : result) {
-            String deviceType = (String) item.get("industry");
-            Integer count = ((Number) item.get("count")).intValue();
-            distributionMap.put(deviceType, count);
-        }
-        distributionMap.remove(null);
+        
+        Optional.ofNullable(result)
+                .orElse(Collections.emptyList())
+                .forEach(item -> {
+                    String deviceType = (String) item.get("industry");
+                    Integer count = Optional.ofNullable(item.get("count"))
+                            .filter(Number.class::isInstance)
+                            .map(Number.class::cast)
+                            .map(Number::intValue)
+                            .orElse(0);
+                    
+                    if (StringUtils.isNotEmpty(deviceType)) {
+                        distributionMap.put(deviceType, count);
+                    }
+                });
+        
         return distributionMap;
     }
 

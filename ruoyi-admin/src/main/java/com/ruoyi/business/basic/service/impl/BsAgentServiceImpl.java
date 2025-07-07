@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 代理商Service业务层处理
@@ -77,20 +78,30 @@ public class BsAgentServiceImpl implements IBsAgentService {
     }
 
     public void updateDept(BsAgent agent) {
-        SysDept dept = new SysDept();
-        dept.setDeptId(agent.getDeptId());
-        dept.setDeptName(agent.getName());
-        sysDeptService.updateDept(dept);
+        Optional.ofNullable(agent)
+                .filter(a -> a.getDeptId() != null)
+                .ifPresent(a -> {
+                    SysDept dept = new SysDept();
+                    dept.setDeptId(a.getDeptId());
+                    dept.setDeptName(a.getName());
+                    sysDeptService.updateDept(dept);
+                });
     }
 
     public void deleteDept(BsAgent agent) {
-        SysDept dept = new SysDept();
-        dept.setDeptId(agent.getDeptId());
-        sysDeptService.deleteDeptById(dept.getDeptId());
+        Optional.ofNullable(agent)
+                .map(BsAgent::getDeptId)
+                .ifPresent(deptId -> {
+                    SysDept dept = new SysDept();
+                    dept.setDeptId(deptId);
+                    sysDeptService.deleteDeptById(deptId);
+                });
     }
 
     public void deleteUser(BsAgent agent) {
-        sysUserService.deleteUserById(agent.getUserId());
+        Optional.ofNullable(agent)
+                .map(BsAgent::getUserId)
+                .ifPresent(sysUserService::deleteUserById);
     }
 
 
@@ -131,9 +142,11 @@ public class BsAgentServiceImpl implements IBsAgentService {
     @Override
     public int deleteBsAgentByIds(Long[] ids) {
         for (Long id : ids) {
-            BsAgent bsAgent = selectBsAgentById(id);
-            deleteDept(bsAgent);
-            deleteUser(bsAgent);
+            Optional.ofNullable(selectBsAgentById(id))
+                    .ifPresent(bsAgent -> {
+                        deleteDept(bsAgent);
+                        deleteUser(bsAgent);
+                    });
         }
         return bsAgentMapper.deleteBsAgentByIds(ids);
     }
@@ -146,9 +159,11 @@ public class BsAgentServiceImpl implements IBsAgentService {
      */
     @Override
     public int deleteBsAgentById(Long id) {
-        BsAgent bsAgent = selectBsAgentById(id);
-        deleteDept(bsAgent);
-        deleteUser(bsAgent);
+        Optional.ofNullable(selectBsAgentById(id))
+                .ifPresent(bsAgent -> {
+                    deleteDept(bsAgent);
+                    deleteUser(bsAgent);
+                });
         return bsAgentMapper.deleteBsAgentById(id);
     }
 }
