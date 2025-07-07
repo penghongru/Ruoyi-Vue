@@ -107,6 +107,16 @@ public class RegisterHandler extends BaseHandler<Object> {
             gatewayCacheManager.gatewaySignCache.put(data.getId(), new Date());
             gatewayService.updateBsGatewayOrigin(data);
         });
+        if (gateway == null) {
+            gateway = new BsGateway();
+            gateway.setCode(registerMap.get("网关编号").toString());
+            gateway.setCcid(registerMap.get("CCID").toString());
+            gateway.setCoordinate(String.valueOf(registerMap.get("坐标")));
+            gateway.setSignDate(new Date());
+            gateway.setGatewayStatus(GatewayStatus.RUNNING);
+            gatewayService.insertBsGatewayOrigin(gateway);
+            gatewayCacheManager.gatewaySignCache.put(gateway.getId(), new Date());
+        }
         LOGGER.info("网关: {} 注册包数据：{}", getGatewayCode(channel), JSONObject.toJSONString(registerMap));
     }
 }

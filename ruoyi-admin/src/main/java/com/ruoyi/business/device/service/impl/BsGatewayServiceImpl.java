@@ -286,4 +286,9 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
             updateBsGatewayOrigin(gateway);
         }
     }
+
+    @Override
+    public int insertBsGatewayOrigin(BsGateway gateway) {
+        return bsGatewayMapper.insertBsGateway(gateway);
+    }
 }
