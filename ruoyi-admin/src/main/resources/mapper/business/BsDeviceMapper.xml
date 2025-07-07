@@ -513,6 +513,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         bs_device.hardware_name as hardware_name,
         bs_device.gateway_id as gateway_id,
         bs_device.gateway_name as gateway_name,
+        bs_product.id as product_id,
+        bs_product.name as product_name,
         bs_device.sub_gateway_code as sub_gateway_code,
         bs_device.customer_id as customer_id,
         bs_device.customer_name as customer_name,
