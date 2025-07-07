@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-row :gutter="10">
-      <el-col :span="6" v-for="(item, idx) in list" :key="'s-' + idx">
+      <el-col :span="6" v-for="(item, idx) in list" :key="'s-' + idx" v-if="item.history">
         <div class="box-card-xs m-b p-0 pos-r">
           <div class="f16 b-blue c-white p-l p-t-xs p-b-xs l-h-34">{{ item.name }}</div>
           <div class="df-c h-90 p-b-xs">
@@ -24,6 +24,7 @@
 </template>
 <script>
 import { getDeviceHistory } from '@/api/business/device'
+import { getProduct } from "@/api/business/product";
 
 export default {
   name: "CompressorInfo",
@@ -37,15 +38,24 @@ export default {
   },
   data() {
     return {
+      product: {},
       list: []
     }
   },
   watch: {
     'device': function () {
+      this.getProduct()
       this.getDeviceHistory()
     }
   },
   methods: {
+    getProduct () {
+      if (this.device.productId) {
+        getProduct(this.device.productId).then(response => {
+          this.product = response.data
+        })
+      }
+    },
     getDeviceHistory() {
       getDeviceHistory(this.device.id).then(response => {
         this.list = response.data
@@ -53,6 +63,7 @@ export default {
     }
   },
   created() {
+    this.getProduct()
     this.getDeviceHistory()
   }
 }

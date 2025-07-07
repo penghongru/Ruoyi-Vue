@@ -179,7 +179,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                     device.setGatewayId(Long.parseLong(gatewayId));
                     device.setGatewayName(gateway.getName());
                 });
-        
+
         BsEndCustomer customer = null;
         BsAgent agent = null;
         if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
@@ -288,18 +288,18 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                 .map(Double::valueOf)
                 .map(String::valueOf)
                 .orElse("0"));
-        
+
         Optional.ofNullable(bsGateway.getId())
                 .map(deviceService::countGateWayDevice)
                 .ifPresent(bsGateway::setDeviceCount);
-        
+
         Optional.ofNullable(bsGateway.getId())
                 .ifPresent(id -> {
                     bsGateway.setSignDate(gatewayCacheManager.gatewaySignCache.get(id));
                     bsGateway.setHeartbeatDate(gatewayCacheManager.gatewayHeartBeatCache.get(id));
                     bsGateway.setReadDate(gatewayCacheManager.gatewayReadCache.get(id));
                 });
-        
+
         return bsGateway;
     }
 
