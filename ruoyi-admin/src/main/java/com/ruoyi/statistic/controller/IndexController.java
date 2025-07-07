@@ -127,7 +127,7 @@ public class IndexController {
             String bucketStartTimeStr = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS, bucketStartDate);
             String bucketEndTimeStr = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS, bucketEndDate);
 
-            Double manualCost = waterCostService.sumWaterCost(agentId, customerId, bucketStartTimeStr, bucketEndTimeStr);
+            Double manualCost = Optional.ofNullable(waterCostService.sumWaterCost(agentId, customerId, bucketStartTimeStr, bucketEndTimeStr)).orElse(0.0);
             Double deviceCost = Optional.ofNullable(data.get("value")).map(String::valueOf).map(Double::parseDouble).orElse(0.0);
 
             data.put("value", deviceCost + manualCost);
@@ -868,7 +868,7 @@ public class IndexController {
         Double electricityTariff = electricityTariffService.getElectricityTariff(agentId, customerId);
         Double waterFee = waterFeeService.getWaterFee(agentId, customerId);
         // 当前数据
-        Double currentElectricityUse = getElectricityCost( deviceIds, currentStart, currentEnd);
+        Double currentElectricityUse = getElectricityCost(deviceIds, currentStart, currentEnd);
         Double currentWaterUse = getWaterCost(deviceIds, currentStart, currentEnd);
         Double currentGasUse = deviceDataService.getPropertyDiff("累积流量", deviceIds, currentStart, currentEnd);
         Double currentProduction = productionRecordService.getSumProductionByTimeRange(agentId, customerId, currentStart, currentEnd);
@@ -910,7 +910,7 @@ public class IndexController {
                 "electricityAnalysis", ImmutableMap.of(
                         "lifeUse", getElectricityCost(lifeDeviceIds, currentStart, currentEnd),
                         "officeUse", getElectricityCost(officeDeviceIds, currentStart, currentEnd),
-                        "productionUse", getElectricityCost( productionDeviceIds, currentStart, currentEnd)
+                        "productionUse", getElectricityCost(productionDeviceIds, currentStart, currentEnd)
                 )
         );
         return AjaxResult.success(result);

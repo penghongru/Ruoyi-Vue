@@ -265,7 +265,7 @@
 
     <el-table v-loading="loading" :data="gatewayList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55" />
-      <el-table-column align="center" label="编号" prop="id" width="70" />
+      <el-table-column align="center" label="编号" prop="id" width="260" />
       <el-table-column align="center" label="网关编号" prop="code"/>
       <el-table-column align="center" label="网关名称" prop="name"/>
       <!-- <el-table-column align="center" label="客户编号" prop="customerId"/>
@@ -288,12 +288,12 @@
       <el-table-column align="center" label="社区" prop="community"/>
       <el-table-column align="center" label="小区" prop="endCommunity"/>
       <el-table-column align="center" label="详细地址" prop="detailAddress"/>
-      <el-table-column align="center" label="CCID" prop="ccid"/>
-      <el-table-column align="center" label="网关状态" prop="gatewayStatus"/> -->
+      <el-table-column align="center" label="CCID" prop="ccid"/>-->
+ <el-table-column align="center" label="网关状态" prop="gatewayStatus"/>
       <el-table-column align="center" label="信号强度" prop="signStrength"/>
-      <el-table-column align="center" label="物联网卡号" prop="cardNumber"/>
-      <!-- <el-table-column align="center" label="物联网卡套餐" prop="combo"/>
-      <el-table-column align="center" label="已用流量" prop="usedTraffic"/> -->
+<!--      <el-table-column align="center" label="物联网卡号" prop="cardNumber"/>-->
+<!--      <el-table-column align="center" label="物联网卡套餐" prop="combo"/>-->
+<!--      <el-table-column align="center" label="已用流量" prop="usedTraffic"/> -->
       <el-table-column align="center" label="物联网卡开卡时间" prop="cardOpenDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.cardOpenDate, '{y}-{m}-{d}') }}</span>
