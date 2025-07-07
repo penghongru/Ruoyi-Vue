@@ -62,11 +62,14 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
      */
     @Override
     public BsGateway selectBsGatewayById(Long id) {
-        BsGateway gateway = bsGatewayMapper.selectBsGatewayById(id);
-        BsDevice query = new BsDevice();
-        query.setGatewayId(id);
-        gateway.setDeviceList(deviceService.selectBsDeviceList(query));
-        return gateway;
+        return Optional.ofNullable(bsGatewayMapper.selectBsGatewayById(id))
+                .map(gateway -> {
+                    BsDevice query = new BsDevice();
+                    query.setGatewayId(id);
+                    gateway.setDeviceList(deviceService.selectBsDeviceList(query));
+                    return gateway;
+                })
+                .orElse(null);
     }
 
     /**
@@ -142,8 +145,11 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                 .stream()
                 .filter(device -> Objects.nonNull(device.getId()))
                 .peek(device -> {
-                    device.setGatewayId(Long.parseLong(bsGateway.getId()));
-                    device.setGatewayName(bsGateway.getName());
+                    Optional.ofNullable(bsGateway.getId())
+                            .ifPresent(gatewayId -> {
+                                device.setGatewayId(Long.parseLong(gatewayId));
+                                device.setGatewayName(bsGateway.getName());
+                            });
                 })
                 .forEach(deviceService::updateBsDevice);
         Optional.ofNullable(bsGateway)
@@ -168,8 +174,12 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     }
 
     public void fillNewDeviceData(BsDevice device, BsGateway gateway, Belong belong) {
-        device.setGatewayId(Long.parseLong(gateway.getId()));
-        device.setGatewayName(gateway.getName());
+        Optional.ofNullable(gateway.getId())
+                .ifPresent(gatewayId -> {
+                    device.setGatewayId(Long.parseLong(gatewayId));
+                    device.setGatewayName(gateway.getName());
+                });
+        
         BsEndCustomer customer = null;
         BsAgent agent = null;
         if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
@@ -207,7 +217,9 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         deleteDevice(ids);
         int affect = bsGatewayMapper.deleteBsGatewayByIds(ids);
         for (Long id : ids) {
-            gatewayCacheManager.getGatewayCache().remove(selectBsGatewayById(id).getCode());
+            Optional.ofNullable(selectBsGatewayById(id))
+                    .map(BsGateway::getCode)
+                    .ifPresent(code -> gatewayCacheManager.getGatewayCache().remove(code));
         }
         return affect;
     }
@@ -222,7 +234,9 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     public int deleteBsGatewayById(Long id) {
         deleteDevice(id);
         int affect = bsGatewayMapper.deleteBsGatewayById(id);
-        gatewayCacheManager.getGatewayCache().remove(selectBsGatewayById(id).getCode());
+        Optional.ofNullable(selectBsGatewayById(id))
+                .map(BsGateway::getCode)
+                .ifPresent(code -> gatewayCacheManager.getGatewayCache().remove(code));
         return affect;
     }
 
@@ -270,21 +284,36 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
 
     @Override
     public BsGateway fillListData(BsGateway bsGateway) {
-        bsGateway.setSignStrength(Optional.ofNullable(bsGateway.getSignStrength()).map(Double::valueOf).map(String::valueOf).orElse("0"));
-        bsGateway.setDeviceCount(deviceService.countGateWayDevice(bsGateway.getId()));
-        bsGateway.setSignDate(gatewayCacheManager.gatewaySignCache.get(bsGateway.getId()));
-        bsGateway.setHeartbeatDate(gatewayCacheManager.gatewayHeartBeatCache.get(bsGateway.getId()));
-        bsGateway.setReadDate(gatewayCacheManager.gatewayReadCache.get(bsGateway.getId()));
+        Optional.ofNullable(bsGateway.getSignStrength())
+                .map(Double::valueOf)
+                .map(String::valueOf)
+                .ifPresentOrElse(
+                        bsGateway::setSignStrength,
+                        () -> bsGateway.setSignStrength("0")
+                );
+        
+        Optional.ofNullable(bsGateway.getId())
+                .map(deviceService::countGateWayDevice)
+                .ifPresent(bsGateway::setDeviceCount);
+        
+        Optional.ofNullable(bsGateway.getId())
+                .ifPresent(id -> {
+                    bsGateway.setSignDate(gatewayCacheManager.gatewaySignCache.get(id));
+                    bsGateway.setHeartbeatDate(gatewayCacheManager.gatewayHeartBeatCache.get(id));
+                    bsGateway.setReadDate(gatewayCacheManager.gatewayReadCache.get(id));
+                });
+        
         return bsGateway;
     }
 
     @Override
     public void refreshGatewayStatus(String gatewayCode) {
-        BsGateway gateway = gatewayCacheManager.getGatewayByCode(gatewayCode);
-        if (!GatewayStatus.RUNNING.equals(gateway.getGatewayStatus())) {
-            gateway.setGatewayStatus(GatewayStatus.RUNNING);
-            updateBsGatewayOrigin(gateway);
-        }
+        Optional.ofNullable(gatewayCacheManager.getGatewayByCode(gatewayCode))
+                .filter(gateway -> !GatewayStatus.RUNNING.equals(gateway.getGatewayStatus()))
+                .ifPresent(gateway -> {
+                    gateway.setGatewayStatus(GatewayStatus.RUNNING);
+                    updateBsGatewayOrigin(gateway);
+                });
     }
 
     @Override

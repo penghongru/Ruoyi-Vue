@@ -8,6 +8,8 @@ import com.ruoyi.business.approval.mapper.BsApprovalOrderMapper;
 import com.ruoyi.business.approval.service.IBsApprovalOrderProcessService;
 import com.ruoyi.business.approval.service.IBsApprovalOrderService;
 import com.ruoyi.business.approval.service.IBsApprovalService;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
@@ -92,7 +94,11 @@ public class BsApprovalOrderServiceImpl implements IBsApprovalOrderService {
         bsApprovalOrder.setCurrentApprovalPeopleName(firstStep.getApprovalPeopleName());
         bsApprovalOrder.setApplyTime(DateUtils.getNowDate());
         bsApprovalOrder.setApplierId(SecurityUtils.getUserId());
-        bsApprovalOrder.setApplierName(SecurityUtils.getLoginUser().getUser().getNickName());
+        String applierName = Optional.ofNullable(SecurityUtils.getLoginUser())
+                .map(LoginUser::getUser)
+                .map(SysUser::getNickName)
+                .orElse("未知用户");
+        bsApprovalOrder.setApplierName(applierName);
         return bsApprovalOrderMapper.insertBsApprovalOrder(bsApprovalOrder);
     }
 
@@ -183,14 +189,22 @@ public class BsApprovalOrderServiceImpl implements IBsApprovalOrderService {
                 .collect(Collectors.toMap(BsApprovalStep::getId, v -> v));
         // 构造审批记录并存储
         Long currentProcessId = approvalOrder.getCurrentProcessId();
-        BsApprovalStep approvalStep = stepMap.get(currentProcessId);
+        BsApprovalStep approvalStep = Optional.ofNullable(stepMap.get(currentProcessId))
+                .orElseThrow(() -> new ServiceException("当前审批步骤不存在"));
+        
         BsApprovalOrderProcess process = new BsApprovalOrderProcess();
         process.setApprovalOrderId(approvalOrderId);
         process.setStepId(approvalStep.getId());
         process.setName(approvalStep.getName());
         process.setAmount(approvalStep.getAmount());
         process.setApprovalPeopleId(SecurityUtils.getUserId());
-        process.setApprovalPeopleName(SecurityUtils.getLoginUser().getUser().getNickName());
+        
+        String approvalPeopleName = Optional.ofNullable(SecurityUtils.getLoginUser())
+                .map(LoginUser::getUser)
+                .map(SysUser::getNickName)
+                .orElse("未知用户");
+        process.setApprovalPeopleName(approvalPeopleName);
+        
         process.setStatus("同意");
         process.setApprovalDate(DateUtils.getNowDate());
         process.setDelFlag("0");
@@ -200,13 +214,17 @@ public class BsApprovalOrderServiceImpl implements IBsApprovalOrderService {
             // 已经是最后一个审批
             return "success";
         }
-        Long currentSortWeight = approvalStep.getSortWeight();
+        Long currentSortWeight = Optional.ofNullable(approvalStep.getSortWeight())
+                .orElseThrow(() -> new ServiceException("当前审批步骤排序权重不能为空"));
+        
         stepMap.values().stream()
-                .filter(step -> step.getSortWeight() == currentSortWeight + 1)
+                .filter(step -> Objects.equals(step.getSortWeight(), currentSortWeight + 1))
                 .findFirst()
                 .ifPresent(nextStep -> {
                     approvalOrder.setCurrentProcessId(nextStep.getId());
                     approvalOrder.setCurrentProcessName(nextStep.getName());
+                    approvalOrder.setCurrentApprovalPeopleId(nextStep.getApprovalPeopleId());
+                    approvalOrder.setCurrentApprovalPeopleName(nextStep.getApprovalPeopleName());
                 });
         updateBsApprovalOrder(approvalOrder);
         return "success";
@@ -240,14 +258,22 @@ public class BsApprovalOrderServiceImpl implements IBsApprovalOrderService {
                 .collect(Collectors.toMap(BsApprovalStep::getId, v -> v));
         // 构造审批记录并存储
         Long currentProcessId = approvalOrder.getCurrentProcessId();
-        BsApprovalStep approvalStep = stepMap.get(currentProcessId);
+        BsApprovalStep approvalStep = Optional.ofNullable(stepMap.get(currentProcessId))
+                .orElseThrow(() -> new ServiceException("当前审批步骤不存在"));
+        
         BsApprovalOrderProcess process = new BsApprovalOrderProcess();
         process.setApprovalOrderId(approvalOrderId);
         process.setStepId(approvalStep.getId());
         process.setName(approvalStep.getName());
         process.setAmount(approvalStep.getAmount());
         process.setApprovalPeopleId(SecurityUtils.getUserId());
-        process.setApprovalPeopleName(SecurityUtils.getLoginUser().getUser().getNickName());
+        
+        String approvalPeopleName = Optional.ofNullable(SecurityUtils.getLoginUser())
+                .map(LoginUser::getUser)
+                .map(SysUser::getNickName)
+                .orElse("未知用户");
+        process.setApprovalPeopleName(approvalPeopleName);
+        
         process.setStatus("已拒绝");
         process.setApprovalDate(DateUtils.getNowDate());
         process.setDelFlag("0");
