@@ -102,6 +102,7 @@
 
         <el-tabs class="m-t">
           <el-tab-pane label="实时数据">
+            <!-- {{ deviceList[active] }} -->
             <SensorInfo :device="deviceList[active]" :device-obj="deviceObj" />
           </el-tab-pane>
         </el-tabs>

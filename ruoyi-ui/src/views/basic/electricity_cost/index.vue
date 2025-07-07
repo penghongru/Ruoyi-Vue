@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="记录编号" prop="code">
         <el-input
           v-model="queryParams.code"
@@ -169,8 +169,8 @@
     />
 
     <!-- 添加或修改电耗对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-dialog :title="title" :visible.sync="open" width="620px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px" class="m-t-lg p-r-lg">
         <el-row :gutter="20">
 <!--          <el-col :span="6">-->
 <!--            <el-form-item label="记录编号" prop="code">-->
@@ -197,12 +197,12 @@
 <!--              <el-input v-model="form.agentName" placeholder="请输入代理商名称"/>-->
 <!--            </el-form-item>-->
 <!--          </el-col>-->
-          <el-col :span="6">
+          <el-col :span="24">
             <el-form-item label="电耗" prop="value">
               <el-input v-model="form.value" placeholder="请输入电耗"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="24">
             <el-form-item label="记录时间" prop="recordDay">
               <el-date-picker clearable
                               v-model="form.recordDay"
@@ -212,11 +212,11 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="6">
             <el-form-item label="删除标志" prop="delFlag">
               <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
