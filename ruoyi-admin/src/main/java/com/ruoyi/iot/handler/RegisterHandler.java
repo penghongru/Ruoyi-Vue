@@ -57,7 +57,7 @@ public class RegisterHandler extends BaseHandler<Object> {
                 LOGGER.error("处理ByteBuf消息时发生错误", e);
             }
         }
-        
+
         // 对于非注册消息和ByteBuf消息，直接传递给下一个处理器
         // SimpleChannelInboundHandler默认会在此方法返回后自动释放消息
         // 但由于我们调用了fireChannelRead传递消息，需要禁止自动释放
@@ -74,12 +74,20 @@ public class RegisterHandler extends BaseHandler<Object> {
                 case 1:
                     registerMap.put("网关编号", item);
                     gateway = gatewayService.selectBsGatewayByCode(item);
-                    if (gateway != null) {
-                        channel.attr(GATEWAY_CODE).set(gateway.getCode());
-                        channel.attr(GATEWAY_ID).set(Long.parseLong(gateway.getId()));
-                        gatewayChannelMap.put(Long.parseLong(gateway.getId()), channel);
+                    if (gateway == null) {
+                        gateway = new BsGateway();
+                        gateway.setCode(item);
+                        gateway.setCcid(split[2]);
+                        gateway.setCoordinate(split[4]);
+                        gateway.setSignDate(new Date());
                         gateway.setGatewayStatus(GatewayStatus.RUNNING);
+                        gatewayService.insertBsGatewayOrigin(gateway);
+                        LOGGER.info("新注册网关: {} 注册包数据：{}", item, msg);
                     }
+                    channel.attr(GATEWAY_CODE).set(gateway.getCode());
+                    channel.attr(GATEWAY_ID).set(Long.parseLong(gateway.getId()));
+                    gatewayChannelMap.put(Long.parseLong(gateway.getId()), channel);
+                    gateway.setGatewayStatus(GatewayStatus.RUNNING);
                     break;
                 case 2:
                     registerMap.put("CCID", item);
@@ -103,20 +111,10 @@ public class RegisterHandler extends BaseHandler<Object> {
                     break;
             }
         }
-        Optional.ofNullable(gateway).ifPresent( data -> {
+        Optional.ofNullable(gateway).ifPresent(data -> {
             gatewayCacheManager.gatewaySignCache.put(data.getId(), new Date());
             gatewayService.updateBsGatewayOrigin(data);
         });
-        if (gateway == null) {
-            gateway = new BsGateway();
-            gateway.setCode(registerMap.get("网关编号").toString());
-            gateway.setCcid(registerMap.get("CCID").toString());
-            gateway.setCoordinate(String.valueOf(registerMap.get("坐标")));
-            gateway.setSignDate(new Date());
-            gateway.setGatewayStatus(GatewayStatus.RUNNING);
-            gatewayService.insertBsGatewayOrigin(gateway);
-            gatewayCacheManager.gatewaySignCache.put(gateway.getId(), new Date());
-        }
         LOGGER.info("网关: {} 注册包数据：{}", getGatewayCode(channel), JSONObject.toJSONString(registerMap));
     }
 }
