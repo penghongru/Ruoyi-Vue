@@ -184,49 +184,87 @@
         </el-row>
         <el-tabs type="card">
           <el-tab-pane label="定制核价单明细">
+            <!-- 删除添加和删除按钮区域 -->
+
+            <!-- 产品卡片式展示 -->
             <el-row :gutter="10" class="mb8">
-              <el-col :span="1.5">
-                <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddCustomQuotationItem">添加
-                </el-button>
-              </el-col>
-              <el-col :span="1.5">
-                <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteCustomQuotationItem">
-                  删除
-                </el-button>
+              <el-col :span="8" v-for="(quotationItem, index) in customQuotationItemList" :key="index">
+                <el-card class="box-card quotation-product-card" shadow="hover">
+                  <div slot="header" class="clearfix">
+                    <el-row :gutter="20">
+                      <el-col :span="16">
+                        <el-form-item label-width="120">
+                          <div style="font-size: 18px;font-weight: bold;color: #30B08F">
+                            产品: {{ quotationItem.productName }}
+                          </div>
+                        </el-form-item>
+                      </el-col>
+                      <el-col :span="8">
+                        <el-form-item label-width="120">
+                          <div style="display: flex;align-items: center;justify-content: center">
+                            <span
+                              style="font-size: 14px;font-weight: bold;color: #004d8c;display: flex;align-items: center;justify-content: center;width: 50px;margin-right: 5px">
+                              规格:
+                            </span>
+                            <span style="color: #606266; font-size: 14px;">{{ quotationItem.name }}</span>
+                          </div>
+                        </el-form-item>
+                      </el-col>
+                    </el-row>
+                  </div>
+
+                  <el-row :gutter="20">
+                    <el-col :span="12">
+                      <el-form-item label="数量">
+                        <el-input-number v-model="quotationItem.quantity" :min="1" disabled/>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                      <el-form-item label="总价" class="total-amount-form-item">
+                        <el-input v-model="quotationItem.totalPrice" placeholder="请输入总价" type="number">
+                          <template slot="append">元</template>
+                        </el-input>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <el-row>
+                    <el-col :span="24">
+                      <el-divider>规格参数（只读）</el-divider>
+                    </el-col>
+                    <el-form label-width="120">
+                      <template v-if="getSettleParams(quotationItem)">
+                        <el-col :span="8" v-for="(value, key) in getSettleParams(quotationItem)" :key="key"
+                                class="spec-param-item">
+                          <el-form-item :label="`${key}`">
+                            <el-input v-model="getSettleParams(quotationItem)[key]" disabled>
+                              <template slot="append">{{ getParamUnit(quotationItem, key) }}</template>
+                            </el-input>
+                          </el-form-item>
+                        </el-col>
+                      </template>
+                      <el-col :span="24"
+                              v-if="!getSettleParams(quotationItem) || Object.keys(getSettleParams(quotationItem)).length === 0">
+                        <div style="text-align: center; color: #909399; padding: 20px;">
+                          暂无规格参数
+                        </div>
+                      </el-col>
+                    </el-form>
+                  </el-row>
+                </el-card>
               </el-col>
             </el-row>
-            <el-table :data="customQuotationItemList" :row-class-name="rowCustomQuotationItemIndex"
-                      @selection-change="handleCustomQuotationItemSelectionChange" ref="customQuotationItem">
-              <el-table-column type="selection" width="50" align="center"/>
-              <el-table-column label="序号" align="center" prop="index" width="50"/>
-              <el-table-column label="产品编号" prop="productId" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.productId" placeholder="请输入产品编号"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="产品名称" prop="productName" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.productName" placeholder="请输入产品名称"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="名称" prop="name" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.name" placeholder="请输入名称"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="数量" prop="count" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.count" placeholder="请输入数量"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="状态" prop="status" width="150">
-                <template slot-scope="scope">
-                  <el-select v-model="scope.row.status" placeholder="请选择状态">
-                    <el-option label="请选择字典生成" value=""/>
-                  </el-select>
-                </template>
-              </el-table-column>
-            </el-table>
+
+            <!-- 当没有产品时显示提示 -->
+            <el-row v-if="customQuotationItemList.length === 0">
+              <el-col :span="24">
+                <div style="text-align: center; padding: 50px; color: #909399;">
+                  <i class="el-icon-box" style="font-size: 48px; display: block; margin-bottom: 16px;"></i>
+                  <p>暂无产品数据</p>
+                  <p style="font-size: 12px;">产品数据将在创建核价单时从订单中自动复制</p>
+                </div>
+              </el-col>
+            </el-row>
           </el-tab-pane>
         </el-tabs>
       </el-form>
@@ -409,7 +447,53 @@ export default {
       const id = row.id || this.ids
       getCustom_quotation(id).then(response => {
         this.form = response.data;
-        this.customQuotationItemList = response.data.customQuotationItemList;
+
+        // 处理产品明细数据
+        if (response.data.customQuotationItemList) {
+          this.customQuotationItemList = response.data.customQuotationItemList.map(item => {
+            // 确保规格参数数据能被正确解析（从productParams字段）
+            if (typeof item.productParams === 'string' && item.productParams) {
+              try {
+                // 解析productParams为规格参数对象
+                const settleObj = JSON.parse(item.productParams);
+                item.settleObj = settleObj;
+              } catch (e) {
+                console.warn('解析产品参数失败:', e);
+                item.settleObj = {};
+              }
+            } else if (typeof item.settle === 'string' && item.settle) {
+              try {
+                // 兼容旧数据，从settle字段解析
+                const settleObj = JSON.parse(item.settle);
+                item.settleObj = settleObj;
+              } catch (e) {
+                console.warn('解析 settle 数据失败:', e);
+                item.settleObj = {};
+              }
+            } else if (typeof item.settle === 'object') {
+              item.settleObj = item.settle;
+            } else {
+              item.settleObj = {};
+            }
+
+            // 确保总价字段存在并转换为数字类型
+            if (item.totalPrice !== null && item.totalPrice !== undefined) {
+              item.totalPrice = parseFloat(item.totalPrice) || 0;
+            } else {
+              item.totalPrice = 0;
+            }
+
+            // 确保数量字段正确
+            if (!item.quantity && item.count) {
+              item.quantity = parseInt(item.count) || 1;
+            }
+
+            return item;
+          });
+        } else {
+          this.customQuotationItemList = [];
+        }
+
         this.open = true;
         this.title = "修改定制核价单明细";
       });
@@ -418,7 +502,30 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.form.customQuotationItemList = this.customQuotationItemList;
+          // 处理产品明细数据，确保格式正确
+          const processedItemList = this.customQuotationItemList.map(item => {
+            const processedItem = {...item};
+
+            // 确保 settle 是字符串格式存储
+            if (processedItem.settleObj && typeof processedItem.settleObj === 'object') {
+              processedItem.settle = JSON.stringify(processedItem.settleObj);
+            }
+
+            // 确保总价是数字类型
+            if (processedItem.totalPrice !== null && processedItem.totalPrice !== undefined) {
+              processedItem.totalPrice = parseFloat(processedItem.totalPrice) || 0;
+            } else {
+              processedItem.totalPrice = 0;
+            }
+
+            // 清理不必要的临时字段
+            delete processedItem.settleObj;
+
+            return processedItem;
+          });
+
+          this.form.customQuotationItemList = processedItemList;
+
           if (this.form.id != null) {
             updateCustom_quotation(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -446,45 +553,191 @@ export default {
       }).catch(() => {
       });
     },
-    /** 定制核价单明细序号 */
-    rowCustomQuotationItemIndex({row, rowIndex}) {
-      row.index = rowIndex + 1;
-    },
-    /** 定制核价单明细添加按钮操作 */
-    handleAddCustomQuotationItem() {
-      let obj = {};
-      obj.productId = "";
-      obj.specModal = "";
-      obj.productName = "";
-      obj.name = "";
-      obj.settle = "";
-      obj.count = "";
-      obj.status = "";
-      obj.remark = "";
-      this.customQuotationItemList.push(obj);
-    },
-    /** 定制核价单明细删除按钮操作 */
-    handleDeleteCustomQuotationItem() {
-      if (this.checkedCustomQuotationItem.length == 0) {
-        this.$modal.msgError("请先选择要删除的定制核价单明细数据");
-      } else {
-        const customQuotationItemList = this.customQuotationItemList;
-        const checkedCustomQuotationItem = this.checkedCustomQuotationItem;
-        this.customQuotationItemList = customQuotationItemList.filter(function (item) {
-          return checkedCustomQuotationItem.indexOf(item.index) == -1
-        });
-      }
-    },
-    /** 复选框选中数据 */
-    handleCustomQuotationItemSelectionChange(selection) {
-      this.checkedCustomQuotationItem = selection.map(item => item.index)
-    },
     /** 导出按钮操作 */
     handleExport() {
       this.download('order/custom_quotation/export', {
         ...this.queryParams
       }, `custom_quotation_${new Date().getTime()}.xlsx`)
+    },
+    /** 获取规格参数 */
+    getSettleParams(item) {
+      // 优先使用 settleObj（已处理的对象）
+      if (item && item.settleObj && typeof item.settleObj === 'object') {
+        return item.settleObj;
+      }
+
+      // 尝试从productParams字段解析
+      if (item && item.productParams) {
+        try {
+          if (typeof item.productParams === 'string') {
+            return JSON.parse(item.productParams);
+          } else if (typeof item.productParams === 'object') {
+            return item.productParams;
+          }
+        } catch (e) {
+          console.error("解析产品参数失败:", e);
+        }
+      }
+
+      // 兼容旧数据，从settle字段解析
+      if (item && item.settle) {
+        try {
+          if (typeof item.settle === 'string') {
+            return JSON.parse(item.settle);
+          } else if (typeof item.settle === 'object') {
+            return item.settle;
+          }
+        } catch (e) {
+          console.error("解析规格参数失败:", e);
+        }
+      }
+
+      return {};
+    },
+    /** 获取参数单位 */
+    getParamUnit(item, key) {
+      const settleParams = this.getSettleParams(item);
+      if (settleParams && settleParams[key] && settleParams[key].unit) {
+        return settleParams[key].unit;
+      }
+      return '';
     }
   }
 };
 </script>
+
+<style scoped>
+/* 定制核价单产品卡片样式 */
+.quotation-product-card {
+  margin-bottom: 20px;
+  border: 1px solid #EBEEF5;
+  transition: all 0.3s ease;
+}
+
+.quotation-product-card:hover {
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  border-color: #409EFF;
+}
+
+.quotation-product-card .el-card__header {
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #EBEEF5;
+  padding: 15px 20px;
+}
+
+.quotation-product-card .el-card__body {
+  padding: 20px;
+}
+
+/* 规格参数项样式 */
+.spec-param-item {
+  padding: 0 10px;
+  margin-bottom: 15px;
+}
+
+.spec-param-item .el-form-item__label {
+  font-weight: 500;
+  color: #606266;
+}
+
+.spec-param-item .el-input.is-disabled .el-input__inner {
+  background-color: #f5f7fa;
+  border-color: #e4e7ed;
+  color: #606266;
+  cursor: not-allowed;
+}
+
+/* 分割线样式 */
+.el-divider {
+  margin: 15px 0;
+}
+
+.el-divider__text {
+  color: #909399;
+  font-size: 13px;
+}
+
+/* 总价输入框突出显示 */
+.total-amount-form-item .el-input__inner {
+  border-color: #409EFF !important;
+  background-color: #f0f9ff !important;
+}
+
+.total-amount-form-item .el-input__inner:focus {
+  border-color: #409EFF !important;
+  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2) !important;
+}
+
+.total-amount-form-item .el-form-item__label {
+  color: #409EFF !important;
+  font-weight: bold !important;
+}
+
+/* 空状态样式 */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #909399;
+}
+
+.empty-state i {
+  font-size: 64px;
+  color: #C0C4CC;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.empty-state p {
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.empty-state p:last-child {
+  font-size: 12px;
+  color: #C0C4CC;
+}
+
+/* 表单项优化 */
+.el-form-item {
+  margin-bottom: 15px;
+}
+
+.el-input-number.is-disabled .el-input__inner {
+  background-color: #f5f7fa;
+  border-color: #e4e7ed;
+  color: #606266;
+  cursor: not-allowed;
+}
+
+/* 删除按钮样式 */
+.el-button--danger.is-circle {
+  background-color: #F56C6C;
+  border-color: #F56C6C;
+}
+
+.el-button--danger.is-circle:hover {
+  background-color: #F78989;
+  border-color: #F78989;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .spec-param-item {
+    padding: 0 5px;
+  }
+}
+
+@media (max-width: 768px) {
+  .quotation-product-card {
+    margin-bottom: 15px;
+  }
+
+  .quotation-product-card .el-card__body {
+    padding: 15px;
+  }
+
+  .spec-param-item {
+    padding: 0;
+  }
+}
+</style>

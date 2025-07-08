@@ -7,6 +7,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -69,6 +70,34 @@ public class CustomQuotationItem extends BaseEntity {
     @Excel(name = "数量")
     @ApiModelProperty(value = "数量")
     private Double count;
+
+    /**
+     * 数量(数据库字段)
+     */
+    @Excel(name = "数量")
+    @ApiModelProperty(value = "数量")
+    private Integer quantity;
+
+    /**
+     * 总价(数据库字段)
+     */
+    @Excel(name = "总价")
+    @ApiModelProperty(value = "总价")
+    private BigDecimal totalPrice;
+
+    /**
+     * 产品参数(数据库字段)
+     */
+    @Excel(name = "产品参数")
+    @ApiModelProperty(value = "产品参数")
+    private String productParams;
+
+    /**
+     * 产品类型(数据库字段)
+     */
+    @Excel(name = "产品类型")
+    @ApiModelProperty(value = "产品类型")
+    private String productType;
 
     /**
      * 状态
@@ -153,6 +182,38 @@ public class CustomQuotationItem extends BaseEntity {
 
     public Double getCount() {
         return count;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    public void setTotalPrice(BigDecimal totalPrice) {
+        this.totalPrice = totalPrice;
+    }
+
+    public BigDecimal getTotalPrice() {
+        return totalPrice;
+    }
+
+    public void setProductParams(String productParams) {
+        this.productParams = productParams;
+    }
+
+    public String getProductParams() {
+        return productParams;
+    }
+
+    public void setProductType(String productType) {
+        this.productType = productType;
+    }
+
+    public String getProductType() {
+        return productType;
     }
 
     public void setStatus(String status) {

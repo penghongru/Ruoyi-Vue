@@ -384,7 +384,7 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right" width="290">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right" width="350">
         <template slot-scope="scope">
           <div class="table-operation-buttons">
             <el-button
@@ -401,6 +401,15 @@
               @click="handleDelete(scope.row)"
               round
             >删除</el-button>
+            <el-button
+              size="mini"
+              type="warning"
+              icon="el-icon-money"
+              v-if="scope.row.type === '定制订单' && scope.row.status === '制单中'"
+              @click="handleCreateQuotation(scope.row)"
+              round
+            >核价
+            </el-button>
             <el-button
               size="mini"
               type="success"
@@ -565,6 +574,15 @@
               <div class="card-operation-buttons">
                 <el-button size="mini" type="primary" icon="el-icon-edit" @click.stop="handleUpdate(item)" round>修改</el-button>
                 <el-button size="mini" type="danger" icon="el-icon-delete" @click.stop="handleDelete(item)" round>删除</el-button>
+                <el-button
+                  size="mini"
+                  type="warning"
+                  icon="el-icon-money"
+                  v-if="item.type === '定制订单' && item.status === '制单中'"
+                  @click.stop="handleCreateQuotation(item)"
+                  round
+                >核价
+                </el-button>
                 <el-button
                   size="mini"
                   type="success"
@@ -860,6 +878,7 @@
 
 <script>
 import {addOrder, delOrder, getOrder, listOrder, updateOrder} from "@/api/order/order";
+import {addCustom_quotation} from "@/api/order/custom_quotation";
 import CustomerSingleSelect from "@/views/doc/customer/customer-single-select.vue";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import ProductSpecSingleSelect from "@/views/doc/product_spec/product-spec-single-select.vue";
@@ -1377,6 +1396,124 @@ export default {
       } catch (error) {
         console.warn('JSON解析失败:', error);
         return null;
+      }
+    },
+    // 创建定制核价单
+    async handleCreateQuotation(row) {
+      try {
+        this.$modal.confirm('确认要为订单"' + row.code + '"创建定制核价单吗？').then(async () => {
+          this.loading = true;
+
+          // 获取当前用户信息
+          const userInfo = this.$store.state.user;
+
+          // 获取订单详细信息（包含产品数据）
+          const orderResponse = await getOrder(row.id);
+          const orderData = orderResponse.data;
+
+          // 生成核价单号
+          const quotationCode = 'CQ' + new Date().getTime().toString().slice(-8);
+
+          // 构建定制核价单数据
+          const quotationData = {
+            code: quotationCode,
+            orderId: row.id,
+            team: '', // 可以根据需要设置团队信息
+            orderUser: userInfo.name, // 使用当前用户名
+            orderDate: new Date().toISOString().split('T')[0], // 当前日期
+            deliveryDate: row.deliveryDate,
+            shelfType: row.shelvesType,
+            status: '制单中',
+            customQuotationItemList: []
+          };
+
+          // 转换订单产品数据为核价单明细数据
+          if (orderData.orderProductList && orderData.orderProductList.length > 0) {
+            quotationData.customQuotationItemList = orderData.orderProductList.map(product => {
+              // 计算产品总价
+              let totalPrice = 0;
+              try {
+                // 尝试从settle JSON中提取产品单价
+                if (product.settle) {
+                  let settleData = {};
+                  if (typeof product.settle === 'string') {
+                    settleData = JSON.parse(product.settle);
+                  } else {
+                    settleData = product.settle;
+                  }
+
+                  // 从settle数据中获取产品单价
+                  const productPrice = settleData['产品单价'] || settleData['单价'] || 0;
+                  totalPrice = parseFloat(productPrice) * (product.count || 1);
+
+                  console.log(`产品 ${product.productName} 计算总价: 单价=${productPrice}, 数量=${product.count}, 总价=${totalPrice}`);
+                }
+              } catch (error) {
+                console.warn('计算产品总价失败:', error);
+                totalPrice = 0;
+              }
+
+              return {
+                productId: product.productId,
+                productName: product.productName,
+                name: product.name,
+                specModal: product.specModal,
+                settle: product.settle,
+                quantity: product.count, // 使用数据库字段quantity
+                totalPrice: totalPrice || 0, // 计算得到的总价
+                productParams: product.settle, // 将规格参数存储到productParams字段
+                productType: '定制产品',
+                status: '制单中',
+                metadata: product.metadata
+              };
+            });
+          }
+
+          // 创建定制核价单
+          const response = await addCustom_quotation(quotationData);
+
+          if (response.code === 200) {
+            // 创建成功后，获取返回的核价单信息
+            const createdQuotation = response.data || {};
+            const quotationId = createdQuotation.id;
+
+            // 更新订单的metadata和状态
+            let metadata = {};
+            if (orderData.metadata) {
+              try {
+                metadata = JSON.parse(orderData.metadata);
+              } catch (e) {
+                metadata = {};
+              }
+            }
+
+            metadata.customQuotation = {
+              id: quotationId,
+              code: quotationCode
+            };
+
+            // 使用完整的订单数据进行更新，确保包含version字段
+            const updateData = {
+              ...orderData, // 包含所有原始数据，包括version
+              status: '核价中',
+              metadata: JSON.stringify(metadata)
+            };
+
+            // 更新订单状态
+            await updateOrder(updateData);
+
+            this.$modal.msgSuccess(`定制核价单创建成功！核价单号：${quotationCode}`);
+            this.getList(); // 刷新列表
+          } else {
+            this.$modal.msgError('创建定制核价单失败：' + response.msg);
+          }
+
+          this.loading = false;
+        });
+      } catch (error) {
+        console.error('创建定制核价单失败:', error);
+        this.$modal.msgError('创建定制核价单失败，请稍后重试');
+        this.loading = false;
       }
     }
   }

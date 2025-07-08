@@ -40,6 +40,10 @@
         <result property="name" column="name"/>
         <result property="settle" column="settle"/>
         <result property="count" column="count"/>
+        <result property="quantity" column="quantity"/>
+        <result property="totalPrice" column="total_price"/>
+        <result property="productParams" column="product_params"/>
+        <result property="productType" column="product_type"/>
         <result property="status" column="status"/>
         <result property="remark" column="remark"/>
         <result property="metadata" column="metadata"/>
@@ -129,6 +133,10 @@
                name,
                settle,
                count,
+               quantity,
+               total_price,
+               product_params,
+               product_type,
                status,
                remark,
                metadata,
@@ -253,11 +261,13 @@
 
     <insert id="batchCustomQuotationItem">
         insert into cy_custom_quotation_item( id, quotation_id, product_id, spec_modal, product_name, name, settle,
-        count, status, remark, metadata, tenant_id, version, del_flag, create_by, create_time, update_by, update_time)
+        count, quantity, total_price, product_params, product_type, status, remark, metadata, tenant_id, version,
+        del_flag, create_by, create_time, update_by, update_time)
         values
         <foreach item="item" index="index" collection="list" separator=",">
             ( #{item.id}, #{item.quotationId}, #{item.productId}, #{item.specModal}, #{item.productName}, #{item.name},
-            #{item.settle}, #{item.count}, #{item.status}, #{item.remark}, #{item.metadata}, #{item.tenantId},
+            #{item.settle}, #{item.count}, #{item.quantity}, #{item.totalPrice}, #{item.productParams},
+            #{item.productType}, #{item.status}, #{item.remark}, #{item.metadata}, #{item.tenantId},
             #{item.version}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy},
             #{item.updateTime})
         </foreach>

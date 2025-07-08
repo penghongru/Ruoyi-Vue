@@ -13,6 +13,10 @@
         <result property="name" column="name"/>
         <result property="settle" column="settle"/>
         <result property="count" column="count"/>
+        <result property="quantity" column="quantity"/>
+        <result property="totalPrice" column="total_price"/>
+        <result property="productParams" column="product_params"/>
+        <result property="productType" column="product_type"/>
         <result property="status" column="status"/>
         <result property="remark" column="remark"/>
         <result property="metadata" column="metadata"/>
@@ -34,6 +38,10 @@
                name,
                settle,
                count,
+               quantity,
+               total_price,
+               product_params,
+               product_type,
                status,
                remark,
                metadata,
@@ -82,6 +90,10 @@
             <if test="name != null">name,</if>
             <if test="settle != null">settle,</if>
             <if test="count != null">count,</if>
+            <if test="quantity != null">quantity,</if>
+            <if test="totalPrice != null">total_price,</if>
+            <if test="productParams != null">product_params,</if>
+            <if test="productType != null">product_type,</if>
             <if test="status != null">status,</if>
             <if test="remark != null">remark,</if>
             <if test="metadata != null">metadata,</if>
@@ -101,6 +113,10 @@
             <if test="name != null">#{name},</if>
             <if test="settle != null">#{settle},</if>
             <if test="count != null">#{count},</if>
+            <if test="quantity != null">#{quantity},</if>
+            <if test="totalPrice != null">#{totalPrice},</if>
+            <if test="productParams != null">#{productParams},</if>
+            <if test="productType != null">#{productType},</if>
             <if test="status != null">#{status},</if>
             <if test="remark != null">#{remark},</if>
             <if test="metadata != null">#{metadata},</if>
@@ -124,6 +140,10 @@
             <if test="name != null">name = #{name},</if>
             <if test="settle != null">settle = #{settle},</if>
             <if test="count != null">count = #{count},</if>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="totalPrice != null">total_price = #{totalPrice},</if>
+            <if test="productParams != null">product_params = #{productParams},</if>
+            <if test="productType != null">product_type = #{productType},</if>
             <if test="status != null">status = #{status},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="metadata != null">metadata = #{metadata},</if>

@@ -84,7 +84,12 @@ public class CustomQuotationController extends BaseController {
         customQuotation.setCreateTime(nowDate);
         customQuotation.setUpdateBy(username);
         customQuotation.setUpdateTime(nowDate);
-        return toAjax(customQuotationService.insertCustomQuotation(customQuotation));
+        int result = customQuotationService.insertCustomQuotation(customQuotation);
+        if (result > 0) {
+            return AjaxResult.success("新增成功", customQuotation);
+        } else {
+            return AjaxResult.error("新增失败");
+        }
     }
 
     @ApiOperation("批量新增定制核价单明细")
