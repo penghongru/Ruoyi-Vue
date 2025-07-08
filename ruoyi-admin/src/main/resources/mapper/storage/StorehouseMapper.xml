@@ -174,6 +174,9 @@
                'system'                                                                      as update_by,
                NOW()                                                                         as update_time
         FROM ym_product p
+                 -- 关键修改：只更新已经在仓库库存表中存在的产品
+                 INNER JOIN ym_storehouse_stock existing_stock ON p.id = existing_stock.product_id
+            AND existing_stock.storehouse_id = #{storeHouseId}
                  LEFT JOIN (SELECT sd.product_id, SUM(sd.count) AS total_in
                             FROM ym_storage_detail sd
                                      JOIN ym_storage s ON sd.storage_id = s.id
@@ -267,6 +270,9 @@
         'system' as update_by,
         NOW() as update_time
         FROM ym_product p
+        -- 关键修改：只更新已经在仓库库存表中存在的产品
+        INNER JOIN ym_storehouse_stock existing_stock ON p.id = existing_stock.product_id
+        AND existing_stock.storehouse_id = #{storeHouseId}
         LEFT JOIN (
         SELECT sd.product_id, SUM(sd.count) AS total_in
         FROM ym_storage_detail sd
