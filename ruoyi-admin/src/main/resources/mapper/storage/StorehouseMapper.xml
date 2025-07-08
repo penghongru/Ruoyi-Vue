@@ -69,6 +69,11 @@
         order by create_time desc
     </select>
 
+    <select id="selectStorehouseBasicInfoById" parameterType="Long" resultMap="StorehouseResult">
+        <include refid="selectStorehouseVo"/>
+        where id = #{id}
+    </select>
+
     <select id="selectStorehouseById" parameterType="Long" resultMap="StorehouseStorehouseStockResult">
         select a.id,
                a.name,

@@ -17,6 +17,14 @@ export function getStorehouse(id) {
   })
 }
 
+// 查询仓库基本信息（不包含产品列表）
+export function getStorehouseBasicInfo(id) {
+  return request({
+    url: '/storage/storehouse/' + id + '/basic',
+    method: 'get'
+  })
+}
+
 // 新增仓库
 export function addStorehouse(data) {
   return request({

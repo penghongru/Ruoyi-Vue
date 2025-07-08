@@ -24,6 +24,14 @@ public interface IStorehouseService {
     Storehouse selectStorehouseById(Long id);
 
     /**
+     * 查询仓库基本信息（不包含产品列表）
+     *
+     * @param id 仓库主键
+     * @return 仓库基本信息
+     */
+    Storehouse selectStorehouseBasicInfoById(Long id);
+
+    /**
      * 查询仓库列表
      *
      * @param storehouse 仓库

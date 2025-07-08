@@ -72,6 +72,13 @@ public class StorehouseController extends BaseController {
         return success(storehouseService.selectStorehouseById(id));
     }
 
+    @ApiOperation("获取仓库基本信息")
+    @PreAuthorize("@ss.hasPermi('storage:storehouse:query')")
+    @GetMapping(value = "/{id}/basic")
+    public AjaxResult getBasicInfo(@PathVariable("id") Long id) {
+        return success(storehouseService.selectStorehouseBasicInfoById(id));
+    }
+
     @ApiOperation("分页查询仓库库存列表")
     @PreAuthorize("@ss.hasPermi('storage:storehouse:query')")
     @GetMapping(value = "/{id}/stock")

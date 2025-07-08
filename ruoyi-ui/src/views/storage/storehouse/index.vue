@@ -445,7 +445,7 @@
 import {
   addStorehouse,
   delStorehouse,
-  getStorehouse,
+  getStorehouseBasicInfo,
   listStorehouse,
   updateStorehouse,
   getStorehouseStockList
@@ -821,11 +821,35 @@ export default {
     handleUpdate(row) {
       this.reset();
       const id = row.id || this.ids
-      getStorehouse(id).then(response => {
+
+      // 先查询仓库基本信息
+      getStorehouseBasicInfo(id).then(response => {
         this.form = response.data;
-        this.initFormStockData(response.data.storehouseStockList);
+        // 清空产品列表，准备异步加载
+        this.form.storehouseStockList = [];
+        this.initFormStockData([]);
         this.open = true;
         this.title = "修改仓库";
+
+        // 表单打开后，异步查询产品列表
+        this.loadStorehouseProducts(id);
+      });
+    },
+
+    /** 异步加载仓库产品列表 */
+    loadStorehouseProducts(storehouseId) {
+      this.formStock.loading = true;
+
+      // 使用现有的查询接口获取所有产品数据
+      getStorehouseStockList(storehouseId, {pageNum: 1, pageSize: 999999}).then(response => {
+        // 初始化表单产品数据
+        this.initFormStockData(response.rows || []);
+      }).catch(error => {
+        console.error('加载产品列表失败:', error);
+        this.$modal.msgError("加载产品列表失败");
+        this.initFormStockData([]);
+      }).finally(() => {
+        this.formStock.loading = false;
       });
     },
     /** 提交按钮 */

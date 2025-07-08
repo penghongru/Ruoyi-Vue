@@ -63,6 +63,17 @@ public class StorehouseServiceImpl implements IStorehouseService {
     }
 
     /**
+     * 查询仓库基本信息（不包含产品列表）
+     *
+     * @param id 仓库主键
+     * @return 仓库基本信息
+     */
+    @Override
+    public Storehouse selectStorehouseBasicInfoById(Long id) {
+        return storehouseMapper.selectStorehouseBasicInfoById(id);
+    }
+
+    /**
      * 查询仓库列表
      *
      * @param storehouse 仓库
