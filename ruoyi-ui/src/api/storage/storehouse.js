@@ -60,3 +60,12 @@ export function delStorehouse(id) {
     method: 'delete'
   })
 }
+
+// 分页查询仓库库存列表
+export function getStorehouseStockList(storehouseId, query) {
+  return request({
+    url: '/storage/storehouse/' + storehouseId + '/stock',
+    method: 'get',
+    params: query
+  })
+}

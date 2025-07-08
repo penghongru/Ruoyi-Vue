@@ -303,4 +303,35 @@
         update_by = VALUES(update_by),
         update_time = VALUES(update_time)
     </update>
+
+    <!-- 分页查询仓库库存列表 -->
+    <select id="selectStorehouseStockList" resultMap="StorehouseStockResult">
+        SELECT
+        id as sub_id,
+        storehouse_id as sub_storehouse_id,
+        product_id as sub_product_id,
+        store_sku as sub_store_sku,
+        sku as sub_sku,
+        product_no as sub_product_no,
+        jan as sub_jan,
+        unit_price as sub_unit_price,
+        year as sub_year,
+        type_id as sub_type_id,
+        type_name as sub_type_name,
+        category_id as sub_category_id,
+        category_name as sub_category_name,
+        img as sub_img,
+        count as sub_count,
+        remark as sub_remark,
+        create_by as sub_create_by,
+        create_time as sub_create_time,
+        update_by as sub_update_by,
+        update_time as sub_update_time
+        FROM ym_storehouse_stock
+        WHERE storehouse_id = #{storehouseId}
+        <if test="sku != null and sku != ''">
+            AND sku LIKE CONCAT('%', #{sku}, '%')
+        </if>
+        ORDER BY create_time DESC
+    </select>
 </mapper>

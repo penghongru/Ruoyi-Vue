@@ -96,4 +96,13 @@ public interface StorehouseMapper {
      * @return 结果
      */
     int batchUpdateStock(@Param("storeHouseId") Long storeHouseId, @Param("productIds") List<Long> productIds);
+
+    /**
+     * 分页查询仓库库存列表
+     *
+     * @param storehouseId 仓库ID
+     * @param sku          SKU搜索条件
+     * @return 库存列表
+     */
+    List<StorehouseStock> selectStorehouseStockList(@Param("storehouseId") Long storehouseId, @Param("sku") String sku);
 }

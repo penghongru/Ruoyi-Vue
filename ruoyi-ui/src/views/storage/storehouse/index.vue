@@ -336,60 +336,75 @@
         </div>
 
         <!-- 统计信息 -->
-        <div class="stock-summary" v-if="storehouseStockList.length > 0">
+        <div class="stock-summary" v-if="stock.total > 0">
           <div class="summary-item">
             <div class="summary-title">总库存项</div>
-            <div class="summary-value">{{ storehouseStockList.length }}</div>
+            <div class="summary-value">{{ stock.total }}</div>
           </div>
           <div class="summary-item">
-            <div class="summary-title">库存为零</div>
+            <div class="summary-title">当前页库存为零</div>
             <div class="summary-value">{{ getZeroStockCount() }}</div>
           </div>
           <div class="summary-item">
-            <div class="summary-title">库存不足</div>
+            <div class="summary-title">当前页库存不足</div>
             <div class="summary-value negative">{{ getNegativeStockCount() }}</div>
           </div>
           <div class="summary-item">
-            <div class="summary-title">库存较低</div>
+            <div class="summary-title">当前页库存较低</div>
             <div class="summary-value warning">{{ getLowStockCount() }}</div>
           </div>
           <div class="summary-item">
-            <div class="summary-title">库存充足</div>
+            <div class="summary-title">当前页库存充足</div>
             <div class="summary-value positive">{{ getHighStockCount() }}</div>
           </div>
         </div>
 
         <!-- 库存信息展示 -->
         <div class="stock-content">
-          <el-empty v-if="storehouseStockList.length === 0" description="暂无库存数据"></el-empty>
-          <el-row :gutter="16" v-else>
-            <el-col :xs="24" :sm="12" :md="8" :lg="6" v-for="(stock, index) in storehouseStockList" :key="index"
-                    class="stock-card-wrapper">
-              <el-card shadow="hover" :class="['stock-card', getStockCardClass(stock.count)]">
-                <div class="stock-card-header">
-                  <div class="stock-sku">{{ stock.sku || '无SKU' }}</div>
-                  <el-tag size="mini" :type="getStockTagType(stock.count)">{{
-                      getStockStatusText(stock.count)
-                    }}
-                  </el-tag>
-                </div>
-                <div class="stock-card-body">
-                  <div class="stock-info-item">
-                    <span class="label">商品编号:</span>
-                    <span class="value">{{ stock.productNo || '无编号' }}</span>
+          <el-empty v-if="storehouseStockList.length === 0 && !stock.loading" description="暂无库存数据"></el-empty>
+          <div v-loading="stock.loading">
+            <el-row :gutter="16" v-if="storehouseStockList.length > 0">
+              <el-col :xs="24" :sm="12" :md="8" :lg="6" v-for="(stock, index) in storehouseStockList" :key="index"
+                      class="stock-card-wrapper">
+                <el-card shadow="hover" :class="['stock-card', getStockCardClass(stock.count)]">
+                  <div class="stock-card-header">
+                    <div class="stock-sku">{{ stock.sku || '无SKU' }}</div>
+                    <el-tag size="mini" :type="getStockTagType(stock.count)">{{
+                        getStockStatusText(stock.count)
+                      }}
+                    </el-tag>
                   </div>
-                  <div class="stock-info-item">
-                    <span class="label">库存数量:</span>
-                    <span class="value" :class="getStockValueClass(stock.count)">{{ stock.count || 0 }}</span>
+                  <div class="stock-card-body">
+                    <div class="stock-info-item">
+                      <span class="label">商品编号:</span>
+                      <span class="value">{{ stock.productNo || '无编号' }}</span>
+                    </div>
+                    <div class="stock-info-item">
+                      <span class="label">库存数量:</span>
+                      <span class="value" :class="getStockValueClass(stock.count)">{{ stock.count || 0 }}</span>
+                    </div>
+                    <div class="stock-info-item" v-if="stock.unitPrice">
+                      <span class="label">单价:</span>
+                      <span class="value price">¥{{ stock.unitPrice }}</span>
+                    </div>
                   </div>
-                  <div class="stock-info-item" v-if="stock.unitPrice">
-                    <span class="label">单价:</span>
-                    <span class="value price">¥{{ stock.unitPrice }}</span>
-                  </div>
-                </div>
-              </el-card>
-            </el-col>
-          </el-row>
+                </el-card>
+              </el-col>
+            </el-row>
+          </div>
+
+          <!-- 分页控件 -->
+          <div class="pagination-container" v-if="stock.total > 0">
+            <el-pagination
+              @size-change="handleStockSizeChange"
+              @current-change="handleStockCurrentChange"
+              :current-page="stock.queryParams.pageNum"
+              :page-sizes="[20, 40, 60, 80]"
+              :page-size="stock.queryParams.pageSize"
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="stock.total">
+            </el-pagination>
+          </div>
         </div>
       </div>
     </el-dialog>
@@ -397,7 +412,14 @@
 </template>
 
 <script>
-import {addStorehouse, delStorehouse, getStorehouse, listStorehouse, updateStorehouse} from "@/api/storage/storehouse";
+import {
+  addStorehouse,
+  delStorehouse,
+  getStorehouse,
+  listStorehouse,
+  updateStorehouse,
+  getStorehouseStockList
+} from "@/api/storage/storehouse";
 import Product from "@/views/doc/product/index.vue";
 import User from "@/views/system/user/index.vue";
 import Order from "@/views/order/order/index.vue";
@@ -437,6 +459,13 @@ export default {
         open: false,
         storehouseId: null,
         search: null,
+        loading: false,
+        queryParams: {
+          pageNum: 1,
+          pageSize: 20,
+          sku: null
+        },
+        total: 0
       },
       // 遮罩层
       loading: true,
@@ -682,14 +711,30 @@ export default {
       this.title = "添加仓库";
     },
     searchStockSku() {
-      getStorehouse(this.stock.storehouseId).then(response => {
-        console.log('search:' + this.stock.search);
-        if (this.stock.search === null || this.stock.search === '') {
-          this.storehouseStockList = response.data.storehouseStockList;
-        } else {
-          this.storehouseStockList = response.data.storehouseStockList.filter(item => item.sku.indexOf(this.stock.search) !== -1);
-        }
+      this.stock.queryParams.sku = this.stock.search;
+      this.stock.queryParams.pageNum = 1;
+      this.getStockList();
+    },
+    /** 获取库存列表 */
+    getStockList() {
+      this.stock.loading = true;
+      getStorehouseStockList(this.stock.storehouseId, this.stock.queryParams).then(response => {
+        this.storehouseStockList = response.rows;
+        this.stock.total = response.total;
+      }).finally(() => {
+        this.stock.loading = false;
       });
+    },
+    /** 库存分页 - 页码改变 */
+    handleStockCurrentChange(val) {
+      this.stock.queryParams.pageNum = val;
+      this.getStockList();
+    },
+    /** 库存分页 - 每页数量改变 */
+    handleStockSizeChange(val) {
+      this.stock.queryParams.pageSize = val;
+      this.stock.queryParams.pageNum = 1;
+      this.getStockList();
     },
     exportStoreHouseStock(storehouseId) {
       this.download('storage/storehouse/export/storehouse/' + storehouseId, {
@@ -699,12 +744,10 @@ export default {
     showStock(row) {
       this.stock.title = row.name;
       this.stock.storehouseId = row.id;
-      this.stock.search = null;
-      getStorehouse(this.stock.storehouseId).then(response => {
-        this.storehouseStockList = response.data.storehouseStockList;
-        this.stock.open = true;
-      });
-
+      this.stock.queryParams.sku = null;
+      this.stock.queryParams.pageNum = 1;
+      this.stock.open = true;
+      this.getStockList();
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -1000,6 +1043,13 @@ export default {
         }
       }
     }
+  }
+
+  // 分页样式
+  .pagination-container {
+    text-align: center;
+    margin-top: 20px;
+    padding: 10px 0;
   }
 }
 </style>

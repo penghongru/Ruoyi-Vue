@@ -1,6 +1,7 @@
 package com.ruoyi.storage.service;
 
 import com.ruoyi.storage.domain.Storehouse;
+import com.ruoyi.storage.domain.StorehouseStock;
 
 import java.util.List;
 
@@ -77,4 +78,13 @@ public interface IStorehouseService {
      * @return 结果
      */
     int deleteStorehouseById(Long id);
+
+    /**
+     * 分页查询仓库库存列表
+     *
+     * @param storehouseId 仓库ID
+     * @param sku          SKU搜索条件
+     * @return 库存列表
+     */
+    List<StorehouseStock> selectStorehouseStockList(Long storehouseId, String sku);
 }

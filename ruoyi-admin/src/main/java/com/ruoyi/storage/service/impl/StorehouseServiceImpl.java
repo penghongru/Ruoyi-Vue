@@ -162,4 +162,9 @@ public class StorehouseServiceImpl implements IStorehouseService {
             }
         }
     }
+
+    @Override
+    public List<StorehouseStock> selectStorehouseStockList(Long storehouseId, String sku) {
+        return storehouseMapper.selectStorehouseStockList(storehouseId, sku);
+    }
 }

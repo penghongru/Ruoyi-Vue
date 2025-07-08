@@ -72,6 +72,15 @@ public class StorehouseController extends BaseController {
         return success(storehouseService.selectStorehouseById(id));
     }
 
+    @ApiOperation("分页查询仓库库存列表")
+    @PreAuthorize("@ss.hasPermi('storage:storehouse:query')")
+    @GetMapping(value = "/{id}/stock")
+    public TableDataInfo getStorehouseStockList(@PathVariable("id") Long id, String sku) {
+        startPage();
+        List<StorehouseStock> list = storehouseService.selectStorehouseStockList(id, sku);
+        return getDataTable(list);
+    }
+
     @ApiOperation("新增仓库")
     @PreAuthorize("@ss.hasPermi('storage:storehouse:add')")
     @Log(title = "仓库", businessType = BusinessType.INSERT)
