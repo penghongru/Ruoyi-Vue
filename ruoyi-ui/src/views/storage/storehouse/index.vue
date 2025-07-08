@@ -153,7 +153,18 @@
           </el-col>
         </el-row>
         <el-divider content-position="center">库存信息</el-divider>
+        <!-- 搜索区域 -->
         <el-row :gutter="10" class="mb8">
+          <el-col :span="6">
+            <el-input
+              v-model="formStock.queryParams.sku"
+              placeholder="请输入SKU搜索"
+              clearable
+              @keyup.enter.native="handleFormStockQuery"
+              @clear="handleFormStockQuery">
+              <el-button slot="append" icon="el-icon-search" @click="handleFormStockQuery"></el-button>
+            </el-input>
+          </el-col>
           <el-col :span="1.5">
             <el-button type="success" icon="el-icon-circle-plus-outline" size="mini" @click="selectProduct">添加产品</el-button>
           </el-col>
@@ -161,41 +172,60 @@
             <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteStorehouseStock">删除</el-button>
           </el-col>
         </el-row>
-        <el-table :data="storehouseStockList" :row-class-name="rowStorehouseStockIndex" @selection-change="handleStorehouseStockSelectionChange" ref="storehouseStock">
-          <el-table-column type="selection" width="50" align="center"/>
-          <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="sku" prop="sku" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.sku" placeholder="请输入sku"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="商品编号" prop="productNo" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.productNo" placeholder="请输入商品编号"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="单价" prop="unitPrice" width="250">
-            <template slot-scope="scope">
-              <el-input-number v-model="scope.row.unitPrice" placeholder="请输入单价"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="数量" prop="count" width="250">
-            <template slot-scope="scope">
-              <el-input-number v-model="scope.row.count" placeholder="请输入数量"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-            <template slot-scope="scope">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-edit"
-                @click="onDeliveryClick(scope.row)"
-              >配货
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
+        <div v-loading="formStock.loading">
+          <el-table :data="formStock.currentPageData" :row-class-name="rowStorehouseStockIndex"
+                    @selection-change="handleStorehouseStockSelectionChange" ref="storehouseStock">
+            <el-table-column type="selection" width="50" align="center"/>
+            <el-table-column label="序号" align="center" prop="index" width="50"/>
+            <el-table-column label="sku" prop="sku" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.sku" placeholder="请输入sku" @change="onStockDataChange(scope.row)"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="商品编号" prop="productNo" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.productNo" placeholder="请输入商品编号"
+                          @change="onStockDataChange(scope.row)"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="单价" prop="unitPrice" width="250">
+              <template slot-scope="scope">
+                <el-input-number v-model="scope.row.unitPrice" placeholder="请输入单价"
+                                 @change="onStockDataChange(scope.row)"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="数量" prop="count" width="250">
+              <template slot-scope="scope">
+                <el-input-number v-model="scope.row.count" placeholder="请输入数量"
+                                 @change="onStockDataChange(scope.row)"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+              <template slot-scope="scope">
+                <el-button
+                  size="mini"
+                  type="text"
+                  icon="el-icon-edit"
+                  @click="onDeliveryClick(scope.row)"
+                >配货
+                </el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+
+        <!-- 分页控件 -->
+        <div class="pagination-container" v-if="formStock.total > 0">
+          <el-pagination
+            @size-change="handleFormStockSizeChange"
+            @current-change="handleFormStockCurrentChange"
+            :current-page="formStock.queryParams.pageNum"
+            :page-sizes="[10, 20, 30, 50]"
+            :page-size="formStock.queryParams.pageSize"
+            layout="total, sizes, prev, pager, next, jumper"
+            :total="formStock.total">
+          </el-pagination>
+        </div>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -485,6 +515,20 @@ export default {
       storehouseList: [],
       // 库存表格数据
       storehouseStockList: [],
+      // 表单产品列表分页数据
+      formStock: {
+        loading: false,
+        queryParams: {
+          pageNum: 1,
+          pageSize: 10,
+          sku: null
+        },
+        total: 0,
+        currentPageData: [], // 当前页面数据
+        allModifiedData: new Map(), // 所有修改过的数据 (key: productId或临时ID, value: 数据对象)
+        deletedIds: new Set(), // 被删除的产品ID
+        tempIdCounter: 0 // 临时ID计数器，用于新增的产品
+      },
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -520,19 +564,30 @@ export default {
       this.$refs.productMultipleSelect.startMultipleSelect(row => {
         for (let i = 0; i < row.length; i++) {
           let contains = false;
-          for (let j = 0; j < this.storehouseStockList.length; j++) {
-            if (!contains) {
-              if (this.storehouseStockList[j].productId === row[i].id) {
-                contains = true;
-              }
+          // 检查是否已存在
+          this.formStock.allModifiedData.forEach((existingItem) => {
+            if (existingItem.productId === row[i].id) {
+              contains = true;
             }
-          }
+          });
+
           if (!contains) {
             let product = {};
             Object.assign(product, row[i]);
             product.productId = product.id;
-            product.id = null;
-            this.storehouseStockList.push(product)
+            product.id = null; // 新增产品暂时没有ID
+
+            // 添加到修改数据中
+            const tempId = `temp_${this.formStock.tempIdCounter++}`;
+            this.formStock.allModifiedData.set(tempId, product);
+
+            // 如果当前页面有空间，添加到当前页面显示
+            if (this.formStock.currentPageData.length < this.formStock.queryParams.pageSize) {
+              this.formStock.currentPageData.push(product);
+            }
+
+            // 更新总数
+            this.formStock.total = this.formStock.allModifiedData.size - this.formStock.deletedIds.size;
           }
         }
       });
@@ -680,6 +735,19 @@ export default {
         updateTime: null
       };
       this.storehouseStockList = [];
+      this.formStock = {
+        loading: false,
+        queryParams: {
+          pageNum: 1,
+          pageSize: 10,
+          sku: null
+        },
+        total: 0,
+        currentPageData: [],
+        allModifiedData: new Map(),
+        deletedIds: new Set(),
+        tempIdCounter: 0
+      };
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -755,7 +823,7 @@ export default {
       const id = row.id || this.ids
       getStorehouse(id).then(response => {
         this.form = response.data;
-        this.storehouseStockList = response.data.storehouseStockList;
+        this.initFormStockData(response.data.storehouseStockList);
         this.open = true;
         this.title = "修改仓库";
       });
@@ -764,7 +832,16 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.form.storehouseStockList = this.storehouseStockList;
+          // 收集所有修改的数据
+          const finalStockList = [];
+          this.formStock.allModifiedData.forEach((item, key) => {
+            // 如果不在删除列表中，则添加到最终列表
+            if (!this.formStock.deletedIds.has(item.id || key)) {
+              finalStockList.push(item);
+            }
+          });
+
+          this.form.storehouseStockList = finalStockList;
           if (this.form.id != null) {
             updateStorehouse(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -813,18 +890,52 @@ export default {
       obj.img = "";
       obj.count = "";
       obj.remark = "";
-      this.storehouseStockList.push(obj);
+
+      // 添加到分页数据结构中
+      const tempId = `temp_${this.formStock.tempIdCounter++}`;
+      obj._tempId = tempId;
+      this.formStock.allModifiedData.set(tempId, obj);
+
+      // 如果当前页有空间，添加到当前页显示
+      if (this.formStock.currentPageData.length < this.formStock.queryParams.pageSize) {
+        this.formStock.currentPageData.push(obj);
+      }
+
+      // 更新总数
+      this.formStock.total = this.formStock.allModifiedData.size - this.formStock.deletedIds.size;
     },
     /** 库存删除按钮操作 */
     handleDeleteStorehouseStock() {
       if (this.checkedStorehouseStock.length == 0) {
         this.$modal.msgError("请先选择要删除的库存数据");
       } else {
-        const storehouseStockList = this.storehouseStockList;
-        const checkedStorehouseStock = this.checkedStorehouseStock;
-        this.storehouseStockList = storehouseStockList.filter(function (item) {
-          return checkedStorehouseStock.indexOf(item.index) == -1
+        this.checkedStorehouseStock.forEach(index => {
+          const rowToDelete = this.formStock.currentPageData.find(item => item.index === index);
+          if (rowToDelete) {
+            // 如果是已存在的产品，添加到删除列表
+            if (rowToDelete.id) {
+              this.formStock.deletedIds.add(rowToDelete.id);
+            }
+
+            // 从所有修改数据中移除
+            this.formStock.allModifiedData.forEach((item, key) => {
+              if (item === rowToDelete) {
+                this.formStock.allModifiedData.delete(key);
+              }
+            });
+          }
         });
+
+        // 从当前页面数据中移除选中的项目
+        this.formStock.currentPageData = this.formStock.currentPageData.filter(item =>
+          !this.checkedStorehouseStock.includes(item.index)
+        );
+
+        // 更新总数
+        this.formStock.total = this.formStock.allModifiedData.size - this.formStock.deletedIds.size;
+
+        // 清空选中状态
+        this.checkedStorehouseStock = [];
       }
     },
     /** 复选框选中数据 */
@@ -900,6 +1011,88 @@ export default {
       } else {
         return 'positive';
       }
+    },
+    onStockDataChange(row) {
+      // 当输入框内容改变时，更新 allModifiedData
+      let dataKey = null;
+
+      // 查找这个row在allModifiedData中的key
+      this.formStock.allModifiedData.forEach((item, key) => {
+        if (item === row) {
+          dataKey = key;
+        }
+      });
+
+      if (dataKey) {
+        // 更新已存在的数据
+        this.formStock.allModifiedData.set(dataKey, row);
+        if (row.id) {
+          // 如果是已存在的商品，从删除列表中移除（表示修改）
+          this.formStock.deletedIds.delete(row.id);
+        }
+      } else {
+        // 如果没有找到key，说明这是一个新增的项，分配临时ID
+        const tempId = `temp_${this.formStock.tempIdCounter++}`;
+        row._tempId = tempId; // 给row添加临时ID标识
+        this.formStock.allModifiedData.set(tempId, row);
+      }
+    },
+    handleFormStockQuery() {
+      this.formStock.queryParams.pageNum = 1;
+      this.loadFormStockCurrentPage();
+    },
+    handleFormStockSizeChange(val) {
+      this.formStock.queryParams.pageSize = val;
+      this.formStock.queryParams.pageNum = 1;
+      this.loadFormStockCurrentPage();
+    },
+    handleFormStockCurrentChange(val) {
+      this.formStock.queryParams.pageNum = val;
+      this.loadFormStockCurrentPage();
+    },
+    loadFormStockCurrentPage() {
+      // 获取所有有效数据（未删除的）
+      const allValidData = [];
+      this.formStock.allModifiedData.forEach((item, key) => {
+        if (!this.formStock.deletedIds.has(item.id || key)) {
+          // 应用搜索过滤
+          if (!this.formStock.queryParams.sku ||
+            (item.sku && item.sku.includes(this.formStock.queryParams.sku)) ||
+            (item.productNo && item.productNo.includes(this.formStock.queryParams.sku))) {
+            allValidData.push(item);
+          }
+        }
+      });
+
+      // 更新总数
+      this.formStock.total = allValidData.length;
+
+      // 计算分页
+      const pageSize = this.formStock.queryParams.pageSize;
+      const pageNum = this.formStock.queryParams.pageNum;
+      const startIndex = (pageNum - 1) * pageSize;
+      const endIndex = startIndex + pageSize;
+
+      // 设置当前页数据
+      this.formStock.currentPageData = allValidData.slice(startIndex, endIndex);
+    },
+    initFormStockData(data) {
+      this.formStock.allModifiedData.clear();
+      this.formStock.deletedIds.clear();
+      this.formStock.tempIdCounter = 0;
+      this.formStock.queryParams.pageNum = 1;
+      this.formStock.queryParams.sku = null;
+
+      data.forEach(item => {
+        if (item.id) {
+          this.formStock.allModifiedData.set(item.id, item);
+        } else {
+          const tempId = `temp_${this.formStock.tempIdCounter++}`;
+          this.formStock.allModifiedData.set(tempId, item);
+        }
+      });
+
+      this.loadFormStockCurrentPage();
     }
   }
 };
@@ -1050,6 +1243,13 @@ export default {
     text-align: center;
     margin-top: 20px;
     padding: 10px 0;
+  }
+
+  // 表单内分页样式
+  .el-dialog .pagination-container {
+    border-top: 1px solid #f0f0f0;
+    margin-top: 15px;
+    padding-top: 15px;
   }
 }
 </style>
