@@ -9,6 +9,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="产品编号" prop="productId">
+        <el-input
+          v-model="queryParams.productId"
+          placeholder="请输入产品编号"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="产品名称" prop="productName">
         <el-input
           v-model="queryParams.productName"
@@ -17,18 +25,18 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="数量" prop="quantity">
+      <el-form-item label="名称" prop="name">
         <el-input
-          v-model="queryParams.quantity"
-          placeholder="请输入数量"
+          v-model="queryParams.name"
+          placeholder="请输入名称"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="总价" prop="totalPrice">
+      <el-form-item label="数量" prop="count">
         <el-input
-          v-model="queryParams.totalPrice"
-          placeholder="请输入总价"
+          v-model="queryParams.count"
+          placeholder="请输入数量"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -94,11 +102,13 @@
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="编号" align="center" prop="id"/>
       <el-table-column label="主表ID" align="center" prop="quotationId"/>
+      <el-table-column label="产品编号" align="center" prop="productId"/>
+      <el-table-column label="规格模版" align="center" prop="specModal"/>
       <el-table-column label="产品名称" align="center" prop="productName"/>
-      <el-table-column label="产品参数" align="center" prop="productParams"/>
-      <el-table-column label="数量" align="center" prop="quantity"/>
-      <el-table-column label="总价" align="center" prop="totalPrice"/>
-      <el-table-column label="产品类型" align="center" prop="productType"/>
+      <el-table-column label="名称" align="center" prop="name"/>
+      <el-table-column label="配置" align="center" prop="settle"/>
+      <el-table-column label="数量" align="center" prop="count"/>
+      <el-table-column label="状态" align="center" prop="status"/>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -147,23 +157,33 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="产品编号" prop="productId">
+              <el-input v-model="form.productId" placeholder="请输入产品编号"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="规格模版" prop="specModal">
+              <el-input v-model="form.specModal" type="textarea" placeholder="请输入内容"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="产品名称" prop="productName">
               <el-input v-model="form.productName" placeholder="请输入产品名称"/>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="名称" prop="name">
+              <el-input v-model="form.name" placeholder="请输入名称"/>
+            </el-form-item>
+          </el-col>
           <el-col :span="24">
-            <el-form-item label="产品参数" prop="productParams">
-              <el-input v-model="form.productParams" type="textarea" placeholder="请输入内容"/>
+            <el-form-item label="配置" prop="settle">
+              <el-input v-model="form.settle" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="数量" prop="quantity">
-              <el-input v-model="form.quantity" placeholder="请输入数量"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="总价" prop="totalPrice">
-              <el-input v-model="form.totalPrice" placeholder="请输入总价"/>
+            <el-form-item label="数量" prop="count">
+              <el-input v-model="form.count" placeholder="请输入数量"/>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -238,20 +258,18 @@ export default {
         pageNum: 1,
         pageSize: 10,
         quotationId: null,
+        productId: null,
+        specModal: null,
         productName: null,
-        productParams: null,
-        quantity: null,
-        totalPrice: null,
-        productType: null,
+        name: null,
+        settle: null,
+        count: null,
+        status: null,
       },
       // 表单参数
       form: {},
       // 表单校验
-      rules: {
-        delFlag: [
-          {required: true, message: "删除标记不能为空", trigger: "blur"}
-        ],
-      }
+      rules: {}
     };
   },
   created() {
@@ -286,11 +304,13 @@ export default {
       this.form = {
         id: null,
         quotationId: null,
+        productId: null,
+        specModal: null,
         productName: null,
-        productParams: null,
-        quantity: null,
-        totalPrice: null,
-        productType: null,
+        name: null,
+        settle: null,
+        count: null,
+        status: null,
         remark: null,
         metadata: null,
         tenantId: null,

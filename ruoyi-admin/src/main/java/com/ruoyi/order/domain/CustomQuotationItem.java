@@ -1,61 +1,96 @@
 package com.ruoyi.order.domain;
 
-import java.math.BigDecimal;
-
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+
+import java.util.Date;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 /**
  * 定制核价单明细对象 cy_custom_quotation_item
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-07-09
  */
 @ApiModel(value = "定制核价单明细")
 public class CustomQuotationItem extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 编号
+     */
     @ApiModelProperty(value = "编号")
     private Long id;
 
+    /** 主表ID */
     @Excel(name = "主表ID")
     @ApiModelProperty(value = "主表ID")
     private Long quotationId;
 
+    /**
+     * 产品编号
+     */
+    @Excel(name = "产品编号")
+    @ApiModelProperty(value = "产品编号")
+    private Long productId;
+
+    /**
+     * 规格模版
+     */
+    @Excel(name = "规格模版")
+    @ApiModelProperty(value = "规格模版")
+    private String specModal;
+
+    /** 产品名称 */
     @Excel(name = "产品名称")
     @ApiModelProperty(value = "产品名称")
     private String productName;
 
-    @Excel(name = "产品参数")
-    @ApiModelProperty(value = "产品参数")
-    private String productParams;
+    /**
+     * 名称
+     */
+    @Excel(name = "名称")
+    @ApiModelProperty(value = "名称")
+    private String name;
 
+    /**
+     * 配置
+     */
+    @Excel(name = "配置")
+    @ApiModelProperty(value = "配置")
+    private String settle;
+
+    /** 数量 */
     @Excel(name = "数量")
     @ApiModelProperty(value = "数量")
-    private Long quantity;
+    private Double count;
 
-    @Excel(name = "总价")
-    @ApiModelProperty(value = "总价")
-    private BigDecimal totalPrice;
+    /**
+     * 状态
+     */
+    @Excel(name = "状态")
+    @ApiModelProperty(value = "状态")
+    private String status;
 
-    @Excel(name = "产品类型")
-    @ApiModelProperty(value = "产品类型")
-    private String productType;
-
+    /** 拓展元数据 */
     @ApiModelProperty(value = "拓展元数据")
     private String metadata;
 
+    /** 租户id */
     @ApiModelProperty(value = "租户id")
     private String tenantId;
 
+    /** 乐观锁版本号 */
     @ApiModelProperty(value = "乐观锁版本号")
     private Long version;
 
-    @ApiModelProperty(value = "删除标记")
+    /** 删除标记: 0-正常;2-删除 */
+    @ApiModelProperty(value = "删除标记: 0-正常;2-删除")
     private String delFlag;
 
     public void setId(Long id) {
@@ -65,7 +100,6 @@ public class CustomQuotationItem extends BaseEntity {
     public Long getId() {
         return id;
     }
-
     public void setQuotationId(Long quotationId) {
         this.quotationId = quotationId;
     }
@@ -74,6 +108,21 @@ public class CustomQuotationItem extends BaseEntity {
         return quotationId;
     }
 
+    public void setProductId(Long productId) {
+        this.productId = productId;
+    }
+
+    public Long getProductId() {
+        return productId;
+    }
+
+    public void setSpecModal(String specModal) {
+        this.specModal = specModal;
+    }
+
+    public String getSpecModal() {
+        return specModal;
+    }
     public void setProductName(String productName) {
         this.productName = productName;
     }
@@ -82,38 +131,37 @@ public class CustomQuotationItem extends BaseEntity {
         return productName;
     }
 
-    public void setProductParams(String productParams) {
-        this.productParams = productParams;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public String getProductParams() {
-        return productParams;
+    public String getName() {
+        return name;
     }
 
-    public void setQuantity(Long quantity) {
-        this.quantity = quantity;
+    public void setSettle(String settle) {
+        this.settle = settle;
     }
 
-    public Long getQuantity() {
-        return quantity;
+    public String getSettle() {
+        return settle;
     }
 
-    public void setTotalPrice(BigDecimal totalPrice) {
-        this.totalPrice = totalPrice;
+    public void setCount(Double count) {
+        this.count = count;
     }
 
-    public BigDecimal getTotalPrice() {
-        return totalPrice;
+    public Double getCount() {
+        return count;
     }
 
-    public void setProductType(String productType) {
-        this.productType = productType;
+    public void setStatus(String status) {
+        this.status = status;
     }
 
-    public String getProductType() {
-        return productType;
+    public String getStatus() {
+        return status;
     }
-
     public void setMetadata(String metadata) {
         this.metadata = metadata;
     }
@@ -121,7 +169,6 @@ public class CustomQuotationItem extends BaseEntity {
     public String getMetadata() {
         return metadata;
     }
-
     public void setTenantId(String tenantId) {
         this.tenantId = tenantId;
     }
@@ -129,7 +176,6 @@ public class CustomQuotationItem extends BaseEntity {
     public String getTenantId() {
         return tenantId;
     }
-
     public void setVersion(Long version) {
         this.version = version;
     }
@@ -137,7 +183,6 @@ public class CustomQuotationItem extends BaseEntity {
     public Long getVersion() {
         return version;
     }
-
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -151,11 +196,13 @@ public class CustomQuotationItem extends BaseEntity {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
                 .append("id", getId())
                 .append("quotationId", getQuotationId())
+                .append("productId", getProductId())
+                .append("specModal", getSpecModal())
                 .append("productName", getProductName())
-                .append("productParams", getProductParams())
-                .append("quantity", getQuantity())
-                .append("totalPrice", getTotalPrice())
-                .append("productType", getProductType())
+                .append("name", getName())
+                .append("settle", getSettle())
+                .append("count", getCount())
+                .append("status", getStatus())
                 .append("remark", getRemark())
                 .append("metadata", getMetadata())
                 .append("tenantId", getTenantId())
@@ -165,6 +212,6 @@ public class CustomQuotationItem extends BaseEntity {
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
-                .toString();
+            .toString();
     }
 }

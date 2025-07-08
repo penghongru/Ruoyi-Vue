@@ -1,20 +1,19 @@
 package com.ruoyi.order.mapper;
 
 import java.util.List;
-
 import com.ruoyi.order.domain.CustomQuotation;
 import com.ruoyi.order.domain.CustomQuotationItem;
 
 /**
  * 定制核价单明细Mapper接口
- *
+ * 
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-07-09
  */
 public interface CustomQuotationMapper {
     /**
      * 查询定制核价单明细
-     *
+     * 
      * @param id 定制核价单明细主键
      * @return 定制核价单明细
      */
@@ -22,7 +21,7 @@ public interface CustomQuotationMapper {
 
     /**
      * 查询定制核价单明细列表
-     *
+     * 
      * @param customQuotation 定制核价单明细
      * @return 定制核价单明细集合
      */
@@ -30,7 +29,7 @@ public interface CustomQuotationMapper {
 
     /**
      * 新增定制核价单明细
-     *
+     * 
      * @param customQuotation 定制核价单明细
      * @return 结果
      */
@@ -38,7 +37,7 @@ public interface CustomQuotationMapper {
 
     /**
      * 修改定制核价单明细
-     *
+     * 
      * @param customQuotation 定制核价单明细
      * @return 结果
      */
@@ -46,7 +45,7 @@ public interface CustomQuotationMapper {
 
     /**
      * 删除定制核价单明细 - (逻辑删除)
-     *
+     * 
      * @param id 定制核价单明细主键
      * @return 结果
      */
@@ -62,7 +61,7 @@ public interface CustomQuotationMapper {
 
     /**
      * 批量删除定制核价单明细 - (逻辑删除)
-     *
+     * 
      * @param ids 需要删除的数据主键集合
      * @return 结果
      */
@@ -78,7 +77,7 @@ public interface CustomQuotationMapper {
 
     /**
      * 批量删除定制核价单明细
-     *
+     * 
      * @param ids 需要删除的数据主键集合
      * @return 结果
      */
@@ -86,7 +85,7 @@ public interface CustomQuotationMapper {
 
     /**
      * 批量新增定制核价单明细
-     *
+     * 
      * @param customQuotationItemList 定制核价单明细列表
      * @return 结果
      */
@@ -95,7 +94,7 @@ public interface CustomQuotationMapper {
 
     /**
      * 通过定制核价单明细主键删除定制核价单明细信息
-     *
+     * 
      * @param id 定制核价单明细ID
      * @return 结果
      */

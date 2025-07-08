@@ -7,11 +7,13 @@
     <resultMap type="CustomQuotationItem" id="CustomQuotationItemResult">
         <result property="id" column="id"/>
         <result property="quotationId" column="quotation_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="specModal" column="spec_modal"/>
         <result property="productName" column="product_name"/>
-        <result property="productParams" column="product_params"/>
-        <result property="quantity" column="quantity"/>
-        <result property="totalPrice" column="total_price"/>
-        <result property="productType" column="product_type"/>
+        <result property="name" column="name"/>
+        <result property="settle" column="settle"/>
+        <result property="count" column="count"/>
+        <result property="status" column="status"/>
         <result property="remark" column="remark"/>
         <result property="metadata" column="metadata"/>
         <result property="tenantId" column="tenant_id"/>
@@ -26,11 +28,13 @@
     <sql id="selectCustomQuotationItemVo">
         select id,
                quotation_id,
+               product_id,
+               spec_modal,
                product_name,
-               product_params,
-               quantity,
-               total_price,
-               product_type,
+               name,
+               settle,
+               count,
+               status,
                remark,
                metadata,
                tenant_id,
@@ -48,13 +52,15 @@
         <include refid="selectCustomQuotationItemVo"/>
         <where>
             <if test="quotationId != null ">and quotation_id = #{quotationId}</if>
+            <if test="productId != null ">and product_id = #{productId}</if>
+            <if test="specModal != null  and specModal != ''">and spec_modal = #{specModal}</if>
             <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
                 '%')
             </if>
-            <if test="productParams != null  and productParams != ''">and product_params = #{productParams}</if>
-            <if test="quantity != null ">and quantity = #{quantity}</if>
-            <if test="totalPrice != null ">and total_price = #{totalPrice}</if>
-            <if test="productType != null  and productType != ''">and product_type = #{productType}</if>
+            <if test="name != null  and name != ''">and name like concat('%', #{name}, '%')</if>
+            <if test="settle != null  and settle != ''">and settle = #{settle}</if>
+            <if test="count != null ">and count = #{count}</if>
+            <if test="status != null  and status != ''">and status = #{status}</if>
             <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
             <if test="delFlag != null and delFlag != ''">and del_flag = #{defFlag}</if>
         </where>
@@ -70,16 +76,18 @@
         insert into cy_custom_quotation_item
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="quotationId != null">quotation_id,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="specModal != null">spec_modal,</if>
             <if test="productName != null">product_name,</if>
-            <if test="productParams != null">product_params,</if>
-            <if test="quantity != null">quantity,</if>
-            <if test="totalPrice != null">total_price,</if>
-            <if test="productType != null">product_type,</if>
+            <if test="name != null">name,</if>
+            <if test="settle != null">settle,</if>
+            <if test="count != null">count,</if>
+            <if test="status != null">status,</if>
             <if test="remark != null">remark,</if>
             <if test="metadata != null">metadata,</if>
             <if test="tenantId != null">tenant_id,</if>
             <if test="version != null">version,</if>
-            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -87,16 +95,18 @@
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="quotationId != null">#{quotationId},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="specModal != null">#{specModal},</if>
             <if test="productName != null">#{productName},</if>
-            <if test="productParams != null">#{productParams},</if>
-            <if test="quantity != null">#{quantity},</if>
-            <if test="totalPrice != null">#{totalPrice},</if>
-            <if test="productType != null">#{productType},</if>
+            <if test="name != null">#{name},</if>
+            <if test="settle != null">#{settle},</if>
+            <if test="count != null">#{count},</if>
+            <if test="status != null">#{status},</if>
             <if test="remark != null">#{remark},</if>
             <if test="metadata != null">#{metadata},</if>
             <if test="tenantId != null">#{tenantId},</if>
             <if test="version != null">#{version},</if>
-            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -108,16 +118,18 @@
         update cy_custom_quotation_item
         <trim prefix="SET" suffixOverrides=",">
             <if test="quotationId != null">quotation_id = #{quotationId},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="specModal != null">spec_modal = #{specModal},</if>
             <if test="productName != null">product_name = #{productName},</if>
-            <if test="productParams != null">product_params = #{productParams},</if>
-            <if test="quantity != null">quantity = #{quantity},</if>
-            <if test="totalPrice != null">total_price = #{totalPrice},</if>
-            <if test="productType != null">product_type = #{productType},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="settle != null">settle = #{settle},</if>
+            <if test="count != null">count = #{count},</if>
+            <if test="status != null">status = #{status},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="metadata != null">metadata = #{metadata},</if>
             <if test="tenantId != null">tenant_id = #{tenantId},</if>
             <if test="version != null">version = #{version},</if>
-            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>

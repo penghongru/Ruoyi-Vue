@@ -4,21 +4,18 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.common.func.ServiceFunction;
-
 import java.util.ArrayList;
-
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
 import com.ruoyi.order.domain.CustomQuotationItem;
 import com.ruoyi.order.mapper.CustomQuotationMapper;
 import com.ruoyi.order.domain.CustomQuotation;
-import com.ruoyi.order.domain.wrapper.CustomQuotationWrapper;
 import com.ruoyi.order.service.ICustomQuotationService;
 
 import javax.annotation.Resource;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.ruoyi.common.core.service.BaseService;
 
@@ -28,10 +25,10 @@ import org.springframework.transaction.annotation.Transactional;
  * 定制核价单明细Service业务层处理
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-07-09
  */
 @Service
-public class CustomQuotationServiceImpl extends BaseService<CustomQuotationWrapper> implements ICustomQuotationService {
+public class CustomQuotationServiceImpl extends BaseService<CustomQuotation> implements ICustomQuotationService {
     @Resource
     private CustomQuotationMapper customQuotationMapper;
 
@@ -45,27 +42,6 @@ public class CustomQuotationServiceImpl extends BaseService<CustomQuotationWrapp
                 .orElse(0) > 0;
     }
 
-    @Override
-    public CustomQuotationWrapper wrapper(CustomQuotation customQuotation) {
-        CustomQuotationWrapper wrapper = new CustomQuotationWrapper(customQuotation);
-        // todo 获取子表数据
-        return wrapper;
-    }
-
-    @Override
-    @Transactional
-    public int addRel(CustomQuotationWrapper wrapper, ServiceFunction<CustomQuotationWrapper> function) {
-        int result = function.apply(wrapper);
-        // todo 保存子表数据
-        return result;
-    }
-
-    @Override
-    @Transactional
-    public void deleteRel(Long id) {
-        // todo 删除子表数据
-    }
-
     /**
      * 查询定制核价单明细
      *
@@ -73,8 +49,8 @@ public class CustomQuotationServiceImpl extends BaseService<CustomQuotationWrapp
      * @return 定制核价单明细
      */
     @Override
-    public CustomQuotationWrapper selectCustomQuotationById(Long id) {
-        return this.wrapper(customQuotationMapper.selectCustomQuotationById(id));
+    public CustomQuotation selectCustomQuotationById(Long id) {
+        return customQuotationMapper.selectCustomQuotationById(id);
     }
 
     /**
@@ -96,17 +72,15 @@ public class CustomQuotationServiceImpl extends BaseService<CustomQuotationWrapp
      */
     @Transactional
     @Override
-    public int insertCustomQuotation(CustomQuotationWrapper customQuotation) {
-        return this.addRel(customQuotation, wrapper -> {
+    public int insertCustomQuotation(CustomQuotation customQuotation) {
             int rows = customQuotationMapper.insertCustomQuotation(customQuotation);
             insertCustomQuotationItem(customQuotation);
             return rows;
-        });
     }
 
     @Transactional
     @Override
-    public int insertCustomQuotationBatch(List<CustomQuotationWrapper> customQuotationList) {
+    public int insertCustomQuotationBatch(List<CustomQuotation> customQuotationList) {
         return StreamUtil.of(customQuotationList)
                 .mapToInt(this::insertCustomQuotation)
                 .sum();
@@ -120,12 +94,11 @@ public class CustomQuotationServiceImpl extends BaseService<CustomQuotationWrapp
      */
     @Transactional
     @Override
-    public int updateCustomQuotation(CustomQuotationWrapper customQuotation) {
-        this.deleteRel(customQuotation.getId());
+    public int updateCustomQuotation(CustomQuotation customQuotation) {
         customQuotationMapper.deleteCustomQuotationItemByQuotationId(customQuotation.getId());
         insertCustomQuotationItem(customQuotation);
         customQuotation.setVersion(customQuotation.getVersion() + 1);
-        return checkVersion(this.addRel(customQuotation, customQuotationMapper::updateCustomQuotation));
+        return checkVersion(customQuotationMapper.updateCustomQuotation(customQuotation));
     }
 
     /**
@@ -136,14 +109,14 @@ public class CustomQuotationServiceImpl extends BaseService<CustomQuotationWrapp
      */
     @Transactional
     @Override
-    public int updateCustomQuotationOrigin(CustomQuotationWrapper customQuotation) {
+    public int updateCustomQuotationOrigin(CustomQuotation customQuotation) {
         customQuotation.setVersion(customQuotation.getVersion() + 1);
         return checkVersion(customQuotationMapper.updateCustomQuotation(customQuotation));
     }
 
     @Transactional
     @Override
-    public int updateCustomQuotationBatch(List<CustomQuotationWrapper> customQuotationList) {
+    public int updateCustomQuotationBatch(List<CustomQuotation> customQuotationList) {
         return StreamUtil.of(customQuotationList)
                 .mapToInt(this::updateCustomQuotation)
                 .sum();
@@ -158,9 +131,6 @@ public class CustomQuotationServiceImpl extends BaseService<CustomQuotationWrapp
     @Transactional
     @Override
     public int deleteCustomQuotationByIds(Long[] ids) {
-        for (Long id : ids) {
-            this.deleteRel(id);
-        }
         return customQuotationMapper.deleteCustomQuotationByIds(ids);
     }
 
@@ -173,10 +143,9 @@ public class CustomQuotationServiceImpl extends BaseService<CustomQuotationWrapp
     @Transactional
     @Override
     public int deleteCustomQuotationByIdsReal(Long[] ids) {
-        customQuotationMapper.deleteCustomQuotationItemByQuotationIds(ids);
-        for (Long id : ids) {
-            this.deleteRel(id);
-        }
+        Stream.of(ids).forEach(id -> {
+            customQuotationMapper.deleteCustomQuotationItemByQuotationId(id);
+        });
         return customQuotationMapper.deleteCustomQuotationByIdsReal(ids);
     }
 
@@ -189,7 +158,6 @@ public class CustomQuotationServiceImpl extends BaseService<CustomQuotationWrapp
     @Transactional
     @Override
     public int deleteCustomQuotationById(Long id) {
-        this.deleteRel(id);
         return customQuotationMapper.deleteCustomQuotationById(id);
     }
 
@@ -203,10 +171,8 @@ public class CustomQuotationServiceImpl extends BaseService<CustomQuotationWrapp
     @Override
     public int deleteCustomQuotationByIdReal(Long id) {
         customQuotationMapper.deleteCustomQuotationItemByQuotationId(id);
-        this.deleteRel(id);
         return customQuotationMapper.deleteCustomQuotationByIdReal(id);
     }
-
     /**
      * 新增定制核价单明细信息
      *

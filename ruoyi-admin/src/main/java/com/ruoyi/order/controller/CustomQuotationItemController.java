@@ -23,7 +23,6 @@ import com.ruoyi.common.utils.StreamUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.order.domain.CustomQuotationItem;
-import com.ruoyi.order.domain.wrapper.CustomQuotationItemWrapper;
 import com.ruoyi.order.service.ICustomQuotationItemService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -32,7 +31,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 定制核价单明细Controller
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-07-09
  */
 @Api(tags = "定制核价单明细")
 @RestController
@@ -57,15 +56,6 @@ public class CustomQuotationItemController extends BaseController {
         return getDataTable(list);
     }
 
-    @ApiOperation("查询定制核价单明细列表,含包装数据")
-    @PreAuthorize("@ss.hasPermi('order:custom_quotation_item:list')")
-    @GetMapping("/list/wrapper")
-    public TableDataInfo listWrapper(CustomQuotationItem customQuotationItem) {
-        startPage();
-        List<CustomQuotationItem> list = customQuotationItemService.selectCustomQuotationItemList(customQuotationItem);
-        return getDataTableWrapper(list, customQuotationItemService::wrapper);
-    }
-
     @ApiOperation("导出定制核价单明细列表")
     @PreAuthorize("@ss.hasPermi('order:custom_quotation_item:export')")
     @Log(title = "定制核价单明细", businessType = BusinessType.EXPORT)
@@ -87,7 +77,7 @@ public class CustomQuotationItemController extends BaseController {
     @PreAuthorize("@ss.hasPermi('order:custom_quotation_item:add')")
     @Log(title = "定制核价单明细", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody CustomQuotationItemWrapper customQuotationItem) {
+    public AjaxResult add(@RequestBody CustomQuotationItem customQuotationItem) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         customQuotationItem.setCreateBy(username);
@@ -101,7 +91,7 @@ public class CustomQuotationItemController extends BaseController {
     @PreAuthorize("@ss.hasPermi('order:custom_quotation_item:add')")
     @Log(title = "定制核价单明细", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
-    public AjaxResult addBatch(@RequestBody List<CustomQuotationItemWrapper> customQuotationItemList) {
+    public AjaxResult addBatch(@RequestBody List<CustomQuotationItem> customQuotationItemList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(customQuotationItemList).forEach(customQuotationItem -> {
@@ -117,7 +107,7 @@ public class CustomQuotationItemController extends BaseController {
     @PreAuthorize("@ss.hasPermi('order:custom_quotation_item:edit')")
     @Log(title = "定制核价单明细", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody CustomQuotationItemWrapper customQuotationItem) {
+    public AjaxResult edit(@RequestBody CustomQuotationItem customQuotationItem) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         customQuotationItem.setUpdateBy(username);
@@ -129,7 +119,7 @@ public class CustomQuotationItemController extends BaseController {
     @PreAuthorize("@ss.hasPermi('order:custom_quotation_item:edit')")
     @Log(title = "定制核价单明细", businessType = BusinessType.UPDATE)
     @PutMapping("/origin")
-    public AjaxResult editOrigin(@RequestBody CustomQuotationItemWrapper customQuotationItem) {
+    public AjaxResult editOrigin(@RequestBody CustomQuotationItem customQuotationItem) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         customQuotationItem.setUpdateBy(username);
@@ -141,7 +131,7 @@ public class CustomQuotationItemController extends BaseController {
     @PreAuthorize("@ss.hasPermi('order:custom_quotation_item:edit')")
     @Log(title = "定制核价单明细", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
-    public AjaxResult editBatch(@RequestBody List<CustomQuotationItemWrapper> customQuotationItemList) {
+    public AjaxResult editBatch(@RequestBody List<CustomQuotationItem> customQuotationItemList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(customQuotationItemList).forEach(customQuotationItem -> {

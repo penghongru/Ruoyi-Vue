@@ -9,6 +9,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="订单编号" prop="orderId">
+        <el-input
+          v-model="queryParams.orderId"
+          placeholder="请输入订单编号"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="团队" prop="team">
         <el-input
           v-model="queryParams.team"
@@ -110,6 +118,7 @@
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="编号" align="center" prop="id"/>
       <el-table-column label="核价单号" align="center" prop="code"/>
+      <el-table-column label="订单编号" align="center" prop="orderId"/>
       <el-table-column label="团队" align="center" prop="team"/>
       <el-table-column label="下单人" align="center" prop="orderUser"/>
       <el-table-column label="下单日期" align="center" prop="orderDate" width="180">
@@ -173,6 +182,11 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="订单编号" prop="orderId">
+              <el-input v-model="form.orderId" placeholder="请输入订单编号"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="团队" prop="team">
               <el-input v-model="form.team" placeholder="请输入团队"/>
             </el-form-item>
@@ -218,44 +232,53 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-divider content-position="center">定制核价单明细信息</el-divider>
-        <el-row :gutter="10" class="mb8">
-          <el-col :span="1.5">
-            <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddCustomQuotationItem">添加
-            </el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteCustomQuotationItem">删除
-            </el-button>
-          </el-col>
-        </el-row>
-        <el-table :data="customQuotationItemList" :row-class-name="rowCustomQuotationItemIndex"
-                  @selection-change="handleCustomQuotationItemSelectionChange" ref="customQuotationItem">
-          <el-table-column type="selection" width="50" align="center"/>
-          <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="产品名称" prop="productName" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.productName" placeholder="请输入产品名称"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="数量" prop="quantity" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.quantity" placeholder="请输入数量"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="总价" prop="totalPrice" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.totalPrice" placeholder="请输入总价"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="产品类型" prop="productType" width="150">
-            <template slot-scope="scope">
-              <el-select v-model="scope.row.productType" placeholder="请选择产品类型">
-                <el-option label="请选择字典生成" value=""/>
-              </el-select>
-            </template>
-          </el-table-column>
-        </el-table>
+        <el-tabs type="card">
+          <el-tab-pane label="定制核价单明细">
+            <el-row :gutter="10" class="mb8">
+              <el-col :span="1.5">
+                <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddCustomQuotationItem">添加
+                </el-button>
+              </el-col>
+              <el-col :span="1.5">
+                <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteCustomQuotationItem">
+                  删除
+                </el-button>
+              </el-col>
+            </el-row>
+            <el-table :data="customQuotationItemList" :row-class-name="rowCustomQuotationItemIndex"
+                      @selection-change="handleCustomQuotationItemSelectionChange" ref="customQuotationItem">
+              <el-table-column type="selection" width="50" align="center"/>
+              <el-table-column label="序号" align="center" prop="index" width="50"/>
+              <el-table-column label="产品编号" prop="productId" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.productId" placeholder="请输入产品编号"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="产品名称" prop="productName" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.productName" placeholder="请输入产品名称"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="名称" prop="name" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.name" placeholder="请输入名称"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="数量" prop="count" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.count" placeholder="请输入数量"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="状态" prop="status" width="150">
+                <template slot-scope="scope">
+                  <el-select v-model="scope.row.status" placeholder="请选择状态">
+                    <el-option label="请选择字典生成" value=""/>
+                  </el-select>
+                </template>
+              </el-table-column>
+            </el-table>
+          </el-tab-pane>
+        </el-tabs>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -321,6 +344,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         code: null,
+        orderId: null,
         team: null,
         orderUser: null,
         orderDate: null,
@@ -371,6 +395,7 @@ export default {
       this.form = {
         id: null,
         code: null,
+        orderId: null,
         team: null,
         orderUser: null,
         orderDate: null,
@@ -478,11 +503,13 @@ export default {
     /** 定制核价单明细添加按钮操作 */
     handleAddCustomQuotationItem() {
       let obj = {};
+      obj.productId = "";
+      obj.specModal = "";
       obj.productName = "";
-      obj.productParams = "";
-      obj.quantity = "";
-      obj.totalPrice = "";
-      obj.productType = "";
+      obj.name = "";
+      obj.settle = "";
+      obj.count = "";
+      obj.status = "";
       obj.remark = "";
       this.customQuotationItemList.push(obj);
     },

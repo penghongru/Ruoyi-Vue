@@ -4,15 +4,14 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.common.func.ServiceFunction;
 import com.ruoyi.order.mapper.CustomQuotationItemMapper;
 import com.ruoyi.order.domain.CustomQuotationItem;
-import com.ruoyi.order.domain.wrapper.CustomQuotationItemWrapper;
 import com.ruoyi.order.service.ICustomQuotationItemService;
 
 import javax.annotation.Resource;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.ruoyi.common.core.service.BaseService;
 
@@ -22,10 +21,10 @@ import org.springframework.transaction.annotation.Transactional;
  * 定制核价单明细Service业务层处理
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-07-09
  */
 @Service
-public class CustomQuotationItemServiceImpl extends BaseService<CustomQuotationItemWrapper> implements ICustomQuotationItemService {
+public class CustomQuotationItemServiceImpl extends BaseService<CustomQuotationItem> implements ICustomQuotationItemService {
     @Resource
     private CustomQuotationItemMapper customQuotationItemMapper;
 
@@ -39,27 +38,6 @@ public class CustomQuotationItemServiceImpl extends BaseService<CustomQuotationI
                 .orElse(0) > 0;
     }
 
-    @Override
-    public CustomQuotationItemWrapper wrapper(CustomQuotationItem customQuotationItem) {
-        CustomQuotationItemWrapper wrapper = new CustomQuotationItemWrapper(customQuotationItem);
-        // todo 获取子表数据
-        return wrapper;
-    }
-
-    @Override
-    @Transactional
-    public int addRel(CustomQuotationItemWrapper wrapper, ServiceFunction<CustomQuotationItemWrapper> function) {
-        int result = function.apply(wrapper);
-        // todo 保存子表数据
-        return result;
-    }
-
-    @Override
-    @Transactional
-    public void deleteRel(Long id) {
-        // todo 删除子表数据
-    }
-
     /**
      * 查询定制核价单明细
      *
@@ -67,8 +45,8 @@ public class CustomQuotationItemServiceImpl extends BaseService<CustomQuotationI
      * @return 定制核价单明细
      */
     @Override
-    public CustomQuotationItemWrapper selectCustomQuotationItemById(Long id) {
-        return this.wrapper(customQuotationItemMapper.selectCustomQuotationItemById(id));
+    public CustomQuotationItem selectCustomQuotationItemById(Long id) {
+        return customQuotationItemMapper.selectCustomQuotationItemById(id);
     }
 
     /**
@@ -90,14 +68,14 @@ public class CustomQuotationItemServiceImpl extends BaseService<CustomQuotationI
      */
     @Transactional
     @Override
-    public int insertCustomQuotationItem(CustomQuotationItemWrapper customQuotationItem) {
+    public int insertCustomQuotationItem(CustomQuotationItem customQuotationItem) {
         customQuotationItem.setTenantId(getTenantId());
-        return this.addRel(customQuotationItem, customQuotationItemMapper::insertCustomQuotationItem);
+        return customQuotationItemMapper.insertCustomQuotationItem(customQuotationItem);
     }
 
     @Transactional
     @Override
-    public int insertCustomQuotationItemBatch(List<CustomQuotationItemWrapper> customQuotationItemList) {
+    public int insertCustomQuotationItemBatch(List<CustomQuotationItem> customQuotationItemList) {
         return StreamUtil.of(customQuotationItemList)
                 .mapToInt(this::insertCustomQuotationItem)
                 .sum();
@@ -111,10 +89,9 @@ public class CustomQuotationItemServiceImpl extends BaseService<CustomQuotationI
      */
     @Transactional
     @Override
-    public int updateCustomQuotationItem(CustomQuotationItemWrapper customQuotationItem) {
-        this.deleteRel(customQuotationItem.getId());
+    public int updateCustomQuotationItem(CustomQuotationItem customQuotationItem) {
         customQuotationItem.setVersion(customQuotationItem.getVersion() + 1);
-        return checkVersion(this.addRel(customQuotationItem, customQuotationItemMapper::updateCustomQuotationItem));
+        return checkVersion(customQuotationItemMapper.updateCustomQuotationItem(customQuotationItem));
     }
 
     /**
@@ -125,14 +102,14 @@ public class CustomQuotationItemServiceImpl extends BaseService<CustomQuotationI
      */
     @Transactional
     @Override
-    public int updateCustomQuotationItemOrigin(CustomQuotationItemWrapper customQuotationItem) {
+    public int updateCustomQuotationItemOrigin(CustomQuotationItem customQuotationItem) {
         customQuotationItem.setVersion(customQuotationItem.getVersion() + 1);
         return checkVersion(customQuotationItemMapper.updateCustomQuotationItem(customQuotationItem));
     }
 
     @Transactional
     @Override
-    public int updateCustomQuotationItemBatch(List<CustomQuotationItemWrapper> customQuotationItemList) {
+    public int updateCustomQuotationItemBatch(List<CustomQuotationItem> customQuotationItemList) {
         return StreamUtil.of(customQuotationItemList)
                 .mapToInt(this::updateCustomQuotationItem)
                 .sum();
@@ -147,9 +124,6 @@ public class CustomQuotationItemServiceImpl extends BaseService<CustomQuotationI
     @Transactional
     @Override
     public int deleteCustomQuotationItemByIds(Long[] ids) {
-        for (Long id : ids) {
-            this.deleteRel(id);
-        }
         return customQuotationItemMapper.deleteCustomQuotationItemByIds(ids);
     }
 
@@ -162,9 +136,6 @@ public class CustomQuotationItemServiceImpl extends BaseService<CustomQuotationI
     @Transactional
     @Override
     public int deleteCustomQuotationItemByIdsReal(Long[] ids) {
-        for (Long id : ids) {
-            this.deleteRel(id);
-        }
         return customQuotationItemMapper.deleteCustomQuotationItemByIdsReal(ids);
     }
 
@@ -177,7 +148,6 @@ public class CustomQuotationItemServiceImpl extends BaseService<CustomQuotationI
     @Transactional
     @Override
     public int deleteCustomQuotationItemById(Long id) {
-        this.deleteRel(id);
         return customQuotationItemMapper.deleteCustomQuotationItemById(id);
     }
 
@@ -190,7 +160,6 @@ public class CustomQuotationItemServiceImpl extends BaseService<CustomQuotationI
     @Transactional
     @Override
     public int deleteCustomQuotationItemByIdReal(Long id) {
-        this.deleteRel(id);
         return customQuotationItemMapper.deleteCustomQuotationItemByIdReal(id);
     }
 }

@@ -23,7 +23,6 @@ import com.ruoyi.common.utils.StreamUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.order.domain.CustomQuotation;
-import com.ruoyi.order.domain.wrapper.CustomQuotationWrapper;
 import com.ruoyi.order.service.ICustomQuotationService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -32,7 +31,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 定制核价单明细Controller
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-07-09
  */
 @Api(tags = "定制核价单明细")
 @RestController
@@ -57,15 +56,6 @@ public class CustomQuotationController extends BaseController {
         return getDataTable(list);
     }
 
-    @ApiOperation("查询定制核价单明细列表,含包装数据")
-    @PreAuthorize("@ss.hasPermi('order:custom_quotation:list')")
-    @GetMapping("/list/wrapper")
-    public TableDataInfo listWrapper(CustomQuotation customQuotation) {
-        startPage();
-        List<CustomQuotation> list = customQuotationService.selectCustomQuotationList(customQuotation);
-        return getDataTableWrapper(list, customQuotationService::wrapper);
-    }
-
     @ApiOperation("导出定制核价单明细列表")
     @PreAuthorize("@ss.hasPermi('order:custom_quotation:export')")
     @Log(title = "定制核价单明细", businessType = BusinessType.EXPORT)
@@ -87,7 +77,7 @@ public class CustomQuotationController extends BaseController {
     @PreAuthorize("@ss.hasPermi('order:custom_quotation:add')")
     @Log(title = "定制核价单明细", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody CustomQuotationWrapper customQuotation) {
+    public AjaxResult add(@RequestBody CustomQuotation customQuotation) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         customQuotation.setCreateBy(username);
@@ -101,7 +91,7 @@ public class CustomQuotationController extends BaseController {
     @PreAuthorize("@ss.hasPermi('order:custom_quotation:add')")
     @Log(title = "定制核价单明细", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
-    public AjaxResult addBatch(@RequestBody List<CustomQuotationWrapper> customQuotationList) {
+    public AjaxResult addBatch(@RequestBody List<CustomQuotation> customQuotationList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(customQuotationList).forEach(customQuotation -> {
@@ -117,7 +107,7 @@ public class CustomQuotationController extends BaseController {
     @PreAuthorize("@ss.hasPermi('order:custom_quotation:edit')")
     @Log(title = "定制核价单明细", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody CustomQuotationWrapper customQuotation) {
+    public AjaxResult edit(@RequestBody CustomQuotation customQuotation) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         customQuotation.setUpdateBy(username);
@@ -129,7 +119,7 @@ public class CustomQuotationController extends BaseController {
     @PreAuthorize("@ss.hasPermi('order:custom_quotation:edit')")
     @Log(title = "定制核价单明细", businessType = BusinessType.UPDATE)
     @PutMapping("/origin")
-    public AjaxResult editOrigin(@RequestBody CustomQuotationWrapper customQuotation) {
+    public AjaxResult editOrigin(@RequestBody CustomQuotation customQuotation) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         customQuotation.setUpdateBy(username);
@@ -141,7 +131,7 @@ public class CustomQuotationController extends BaseController {
     @PreAuthorize("@ss.hasPermi('order:custom_quotation:edit')")
     @Log(title = "定制核价单明细", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
-    public AjaxResult editBatch(@RequestBody List<CustomQuotationWrapper> customQuotationList) {
+    public AjaxResult editBatch(@RequestBody List<CustomQuotation> customQuotationList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(customQuotationList).forEach(customQuotation -> {

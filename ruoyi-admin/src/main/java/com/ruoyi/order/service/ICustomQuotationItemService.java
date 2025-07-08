@@ -2,47 +2,21 @@ package com.ruoyi.order.service;
 
 import java.util.List;
 
-import com.ruoyi.common.func.ServiceFunction;
 import com.ruoyi.order.domain.CustomQuotationItem;
-import com.ruoyi.order.domain.wrapper.CustomQuotationItemWrapper;
 
 /**
  * 定制核价单明细Service接口
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-07-09
  */
 public interface ICustomQuotationItemService {
 
     /**
      * 检查编码是否重复
-     *
      * @return
      */
     boolean checkCodeUnique(String code);
-
-    /**
-     * 获取定制核价单明细包装数据
-     *
-     * @return
-     */
-    CustomQuotationItemWrapper wrapper(CustomQuotationItem customQuotationItem);
-
-    /**
-     * 保存子表数据
-     *
-     * @param wrapper
-     * @param function
-     * @return
-     */
-    int addRel(CustomQuotationItemWrapper wrapper, ServiceFunction<CustomQuotationItemWrapper> function);
-
-    /**
-     * 删除子表数据
-     *
-     * @param id
-     */
-    void deleteRel(Long id);
 
     /**
      * 查询定制核价单明细
@@ -50,7 +24,7 @@ public interface ICustomQuotationItemService {
      * @param id 定制核价单明细主键
      * @return 定制核价单明细
      */
-    CustomQuotationItemWrapper selectCustomQuotationItemById(Long id);
+    CustomQuotationItem selectCustomQuotationItemById(Long id);
 
     /**
      * 查询定制核价单明细列表
@@ -66,7 +40,7 @@ public interface ICustomQuotationItemService {
      * @param customQuotationItem 定制核价单明细
      * @return 结果
      */
-    int insertCustomQuotationItem(CustomQuotationItemWrapper customQuotationItem);
+    int insertCustomQuotationItem(CustomQuotationItem customQuotationItem);
 
     /**
      * 批量新增定制核价单明细
@@ -74,7 +48,7 @@ public interface ICustomQuotationItemService {
      * @param customQuotationItemList 定制核价单明细集合
      * @return 结果
      */
-    int insertCustomQuotationItemBatch(List<CustomQuotationItemWrapper> customQuotationItemList);
+    int insertCustomQuotationItemBatch(List<CustomQuotationItem> customQuotationItemList);
 
     /**
      * 修改定制核价单明细
@@ -82,7 +56,7 @@ public interface ICustomQuotationItemService {
      * @param customQuotationItem 定制核价单明细
      * @return 结果
      */
-    int updateCustomQuotationItem(CustomQuotationItemWrapper customQuotationItem);
+    int updateCustomQuotationItem(CustomQuotationItem customQuotationItem);
 
     /**
      * 修改定制核价单明细 不包含子表数据
@@ -90,7 +64,7 @@ public interface ICustomQuotationItemService {
      * @param customQuotationItem 定制核价单明细
      * @return 结果
      */
-    int updateCustomQuotationItemOrigin(CustomQuotationItemWrapper customQuotationItem);
+    int updateCustomQuotationItemOrigin(CustomQuotationItem customQuotationItem);
 
     /**
      * 批量修改定制核价单明细
@@ -98,7 +72,7 @@ public interface ICustomQuotationItemService {
      * @param customQuotationItemList 定制核价单明细集合
      * @return 结果
      */
-    int updateCustomQuotationItemBatch(List<CustomQuotationItemWrapper> customQuotationItemList);
+    int updateCustomQuotationItemBatch(List<CustomQuotationItem> customQuotationItemList);
 
     /**
      * 批量删除定制核价单明细 - (逻辑删除)

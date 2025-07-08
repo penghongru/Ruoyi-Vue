@@ -1,21 +1,25 @@
 package com.ruoyi.order.domain;
 
 import java.util.List;
-import java.util.Date;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
+
+import java.util.Date;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+import java.util.List;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.order.domain.CustomQuotationItem;
 
 /**
  * 定制核价单明细对象 cy_custom_quotation
- *
+ * 
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-07-09
  */
 @ApiModel(value = "定制核价单明细")
 public class CustomQuotation extends BaseEntity {
@@ -27,6 +31,10 @@ public class CustomQuotation extends BaseEntity {
     @Excel(name = "核价单号")
     @ApiModelProperty(value = "核价单号")
     private String code;
+
+    @Excel(name = "订单编号")
+    @ApiModelProperty(value = "订单编号")
+    private Long orderId;
 
     @Excel(name = "团队")
     @ApiModelProperty(value = "团队")
@@ -80,7 +88,6 @@ public class CustomQuotation extends BaseEntity {
     public Long getId() {
         return id;
     }
-
     public void setCode(String code) {
         this.code = code;
     }
@@ -89,6 +96,13 @@ public class CustomQuotation extends BaseEntity {
         return code;
     }
 
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
+    }
+
+    public Long getOrderId() {
+        return orderId;
+    }
     public void setTeam(String team) {
         this.team = team;
     }
@@ -96,7 +110,6 @@ public class CustomQuotation extends BaseEntity {
     public String getTeam() {
         return team;
     }
-
     public void setOrderUser(String orderUser) {
         this.orderUser = orderUser;
     }
@@ -104,7 +117,6 @@ public class CustomQuotation extends BaseEntity {
     public String getOrderUser() {
         return orderUser;
     }
-
     public void setOrderDate(Date orderDate) {
         this.orderDate = orderDate;
     }
@@ -112,7 +124,6 @@ public class CustomQuotation extends BaseEntity {
     public Date getOrderDate() {
         return orderDate;
     }
-
     public void setDeliveryDate(Date deliveryDate) {
         this.deliveryDate = deliveryDate;
     }
@@ -120,7 +131,6 @@ public class CustomQuotation extends BaseEntity {
     public Date getDeliveryDate() {
         return deliveryDate;
     }
-
     public void setProductionOrderNo(String productionOrderNo) {
         this.productionOrderNo = productionOrderNo;
     }
@@ -128,7 +138,6 @@ public class CustomQuotation extends BaseEntity {
     public String getProductionOrderNo() {
         return productionOrderNo;
     }
-
     public void setShelfType(String shelfType) {
         this.shelfType = shelfType;
     }
@@ -136,7 +145,6 @@ public class CustomQuotation extends BaseEntity {
     public String getShelfType() {
         return shelfType;
     }
-
     public void setStatus(String status) {
         this.status = status;
     }
@@ -144,7 +152,6 @@ public class CustomQuotation extends BaseEntity {
     public String getStatus() {
         return status;
     }
-
     public void setMetadata(String metadata) {
         this.metadata = metadata;
     }
@@ -152,7 +159,6 @@ public class CustomQuotation extends BaseEntity {
     public String getMetadata() {
         return metadata;
     }
-
     public void setTenantId(String tenantId) {
         this.tenantId = tenantId;
     }
@@ -160,7 +166,6 @@ public class CustomQuotation extends BaseEntity {
     public String getTenantId() {
         return tenantId;
     }
-
     public void setVersion(Long version) {
         this.version = version;
     }
@@ -168,7 +173,6 @@ public class CustomQuotation extends BaseEntity {
     public Long getVersion() {
         return version;
     }
-
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -190,6 +194,7 @@ public class CustomQuotation extends BaseEntity {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
                 .append("id", getId())
                 .append("code", getCode())
+                .append("orderId", getOrderId())
                 .append("team", getTeam())
                 .append("orderUser", getOrderUser())
                 .append("orderDate", getOrderDate())
