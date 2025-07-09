@@ -28,6 +28,8 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 /**
  * 设备管理Controller
@@ -53,6 +55,26 @@ public class BsDeviceController extends BaseController {
     public AjaxResult setDeviceRealTimeRead(@PathVariable("gatewayCode") String gatewayCode) {
         gatewayCacheManager.setDeviceRealTimeRead(gatewayCode);
         return AjaxResult.success();
+    }
+
+    @ApiOperation("关闭网关实时读取数据")
+    @GetMapping("/realtime/close/{gatewayCode}")
+    public AjaxResult closeDeviceRealTimeRead(@PathVariable("gatewayCode") String gatewayCode) {
+        boolean success = gatewayCacheManager.closeDeviceRealTimeRead(gatewayCode);
+        if (success) {
+            return AjaxResult.success("实时读取模式已关闭");
+        } else {
+            return AjaxResult.success("该网关未开启实时读取模式");
+        }
+    }
+    
+    @ApiOperation("获取实时读取状态")
+    @GetMapping("/realtime/status")
+    public AjaxResult getRealTimeStatus() {
+        Map<String, Object> result = new HashMap<>();
+        result.put("count", gatewayCacheManager.getRealTimeReadGatewayCount());
+        result.put("gateways", gatewayCacheManager.getRealTimeReadGateways());
+        return AjaxResult.success(result);
     }
 
     @ApiOperation("设置参数值")
