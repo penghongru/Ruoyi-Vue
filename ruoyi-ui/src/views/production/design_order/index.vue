@@ -273,7 +273,9 @@
                     <el-form-item label-width="0">
                       <div class="product-header">
                         <i class="el-icon-goods"></i>
-                        <span class="product-name">{{ designItem.productName }}</span>
+                        <span class="product-name">{{
+                            designItem && designItem.productName ? designItem.productName : '未知产品'
+                          }}</span>
                       </div>
                     </el-form-item>
                   </el-col>
@@ -281,7 +283,9 @@
                     <el-form-item label-width="0">
                       <div class="spec-info">
                         <span class="spec-label">规格:</span>
-                        <span class="spec-value">{{ designItem.name }}</span>
+                        <span class="spec-value">{{
+                            designItem && designItem.name ? designItem.name : '未知规格'
+                          }}</span>
                       </div>
                     </el-form-item>
                   </el-col>
@@ -326,20 +330,81 @@
               <el-row>
                 <el-col :span="24">
                   <el-form-item label="生产工序配置" class="production-process-form-item">
-                    <el-select
-                      v-model="designItem.productionProcessArray"
-                      multiple
-                      placeholder="请选择生产工序"
-                      style="width: 100%"
-                      @change="updateProductionProcess(designItem)"
-                    >
-                      <el-option
-                        v-for="dict in dict.type.cy_production_process"
-                        :key="dict.value"
-                        :label="dict.label"
-                        :value="dict.value"
-                      />
-                    </el-select>
+                    <div class="process-flow-container">
+                      <!-- 工序流程展示 -->
+                      <div class="process-flow"
+                           v-if="designItem && designItem.productionProcessList && Array.isArray(designItem.productionProcessList) && designItem.productionProcessList.length > 0">
+                        <div
+                          v-for="(process, pIndex) in designItem.productionProcessList"
+                          :key="pIndex"
+                          class="process-item"
+                          draggable="true"
+                          @dragstart="handleDragStart(pIndex, designItem)"
+                          @dragover="handleDragOver"
+                          @drop="handleDrop(pIndex, designItem)"
+                        >
+                          <div class="process-content" :data-process="process">
+                            <span class="process-index">{{ pIndex + 1 }}</span>
+                            <span class="process-name">{{ process }}</span>
+                            <div class="process-actions">
+                              <el-button
+                                size="mini"
+                                type="text"
+                                icon="el-icon-edit"
+                                @click="editProcess(pIndex, designItem)"
+                                title="编辑工序"
+                              ></el-button>
+                              <el-button
+                                size="mini"
+                                type="text"
+                                icon="el-icon-delete"
+                                @click="removeProcess(pIndex, designItem)"
+                                title="删除工序"
+                                style="color: white;"
+                              ></el-button>
+                              <span class="drag-handle" title="拖拽排序">
+                                <i class="el-icon-rank"></i>
+                              </span>
+                            </div>
+                          </div>
+                          <!-- 流程箭头 -->
+                          <div
+                            v-if="pIndex < designItem.productionProcessList.length - 1"
+                            class="process-arrow"
+                          >
+                            <i class="el-icon-right"></i>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- 空状态 -->
+                      <div v-else class="process-empty">
+                        <i class="el-icon-plus"></i>
+                        <span>暂无工序，点击下方按钮添加</span>
+                      </div>
+
+                      <!-- 添加工序按钮 -->
+                      <div class="process-actions-bar">
+                        <el-button
+                          size="small"
+                          type="primary"
+                          icon="el-icon-plus"
+                          @click="addProcess(designItem)"
+                          :disabled="!designItem"
+                        >
+                          添加工序
+                        </el-button>
+                        <el-button
+                          size="small"
+                          type="success"
+                          icon="el-icon-sort"
+                          @click="resetProcessOrder(designItem)"
+                          v-if="designItem && designItem.productionProcessList && designItem.productionProcessList.length > 1"
+                        >
+                          重置顺序
+                        </el-button>
+                      </div>
+                    </div>
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -366,6 +431,42 @@
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 工序选择对话框 -->
+    <el-dialog :title="processForm.editMode === 'insert' ? '添加生产工序' : '编辑生产工序'"
+               :visible.sync="processDialogVisible" width="500px" append-to-body>
+      <el-form ref="processForm" :model="processForm" label-width="100px">
+        <el-form-item label="选择工序" prop="selectedProcess">
+          <el-select v-model="processForm.selectedProcess" placeholder="请选择工序" style="width: 100%">
+            <el-option
+              v-for="dict in dict.type.cy_production_process"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+              :disabled="isProcessExist(dict.value)"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="插入位置" prop="insertPosition" v-if="processForm.editMode === 'insert'">
+          <el-select v-model="processForm.insertPosition" placeholder="请选择插入位置" style="width: 100%">
+            <el-option
+              v-for="(process, index) in (currentEditingItem && currentEditingItem.productionProcessList ? currentEditingItem.productionProcessList : [])"
+              :key="index"
+              :label="`在第${index + 1}步「${process}」之前`"
+              :value="index"
+            />
+            <el-option
+              :label="`在最后添加`"
+              :value="currentEditingItem && currentEditingItem.productionProcessList ? currentEditingItem.productionProcessList.length : 0"
+            />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="processDialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="confirmProcessAction">确 定</el-button>
       </div>
     </el-dialog>
   </div>
@@ -443,7 +544,16 @@ export default {
         delFlag: [
           {required: true, message: "删除标记不能为空", trigger: "blur"}
         ],
-      }
+      },
+      // 工序选择对话框相关
+      processDialogVisible: false,
+      processForm: {
+        selectedProcess: null,
+        insertPosition: null,
+        editMode: 'insert' // 'insert' or 'replace'
+      },
+      currentEditingItem: null,
+      currentEditingIndex: null
     };
   },
   created() {
@@ -495,6 +605,12 @@ export default {
         updateTime: null
       };
       this.cyDesignOrderItemList = [];
+      // 重置工序选择对话框状态
+      this.processDialogVisible = false;
+      this.processForm.selectedProcess = null;
+      this.processForm.insertPosition = null;
+      this.currentEditingItem = null;
+      this.currentEditingIndex = null;
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -543,50 +659,64 @@ export default {
 
         // 处理设计单明细数据
         if (response.data.cyDesignOrderItemList) {
-          this.cyDesignOrderItemList = response.data.cyDesignOrderItemList.map(item => {
-            // 处理生产工序配置
-            if (item.productionProcess && typeof item.productionProcess === 'string') {
-              try {
-                item.productionProcessArray = item.productionProcess.split(',');
-              } catch (e) {
-                item.productionProcessArray = [];
+          this.cyDesignOrderItemList = response.data.cyDesignOrderItemList
+            .filter(item => item != null) // 过滤掉null和undefined项
+            .map(item => {
+              // 处理生产工序配置
+              if (item.productionProcess && typeof item.productionProcess === 'string') {
+                try {
+                  // 尝试解析JSON格式
+                  item.productionProcessList = JSON.parse(item.productionProcess);
+                  // 确保是数组格式
+                  if (!Array.isArray(item.productionProcessList)) {
+                    item.productionProcessList = [];
+                  }
+                } catch (e) {
+                  // 如果JSON解析失败，尝试按逗号分隔（兼容旧数据）
+                  try {
+                    item.productionProcessList = item.productionProcess.split(',').filter(p => p.trim());
+                  } catch (e2) {
+                    item.productionProcessList = [];
+                  }
+                }
+              } else {
+                item.productionProcessList = [];
               }
-            } else {
-              item.productionProcessArray = [];
-            }
 
-            // 确保规格参数数据能被正确解析
-            if (typeof item.productParams === 'string' && item.productParams) {
-              try {
-                const settleObj = JSON.parse(item.productParams);
-                item.settleObj = settleObj;
-              } catch (e) {
-                console.warn('解析产品参数失败:', e);
+              // 确保规格参数数据能被正确解析
+              if (typeof item.productParams === 'string' && item.productParams) {
+                try {
+                  const settleObj = JSON.parse(item.productParams);
+                  item.settleObj = settleObj;
+                } catch (e) {
+                  console.warn('解析产品参数失败:', e);
+                  item.settleObj = {};
+                }
+              } else if (typeof item.settle === 'string' && item.settle) {
+                try {
+                  const settleObj = JSON.parse(item.settle);
+                  item.settleObj = settleObj;
+                } catch (e) {
+                  console.warn('解析 settle 数据失败:', e);
+                  item.settleObj = {};
+                }
+              } else if (typeof item.settle === 'object') {
+                item.settleObj = item.settle;
+              } else {
                 item.settleObj = {};
               }
-            } else if (typeof item.settle === 'string' && item.settle) {
-              try {
-                const settleObj = JSON.parse(item.settle);
-                item.settleObj = settleObj;
-              } catch (e) {
-                console.warn('解析 settle 数据失败:', e);
-                item.settleObj = {};
+
+              // 确保总价字段存在并转换为数字类型
+              if (item.totalPrice !== null && item.totalPrice !== undefined) {
+                item.totalPrice = parseFloat(item.totalPrice) || 0;
+              } else {
+                item.totalPrice = 0;
               }
-            } else if (typeof item.settle === 'object') {
-              item.settleObj = item.settle;
-            } else {
-              item.settleObj = {};
-            }
 
-            // 确保总价字段存在并转换为数字类型
-            if (item.totalPrice !== null && item.totalPrice !== undefined) {
-              item.totalPrice = parseFloat(item.totalPrice) || 0;
-            } else {
-              item.totalPrice = 0;
-            }
-
-            return item;
-          });
+              return item;
+            });
+        } else {
+          this.cyDesignOrderItemList = [];
         }
 
         this.open = true;
@@ -598,20 +728,22 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           // 处理设计单明细数据，确保格式正确
-          const processedItemList = this.cyDesignOrderItemList.map(item => {
-            const processedItem = {...item};
+          const processedItemList = this.cyDesignOrderItemList
+            .filter(item => item != null) // 过滤掉null和undefined项
+            .map(item => {
+              const processedItem = {...item};
 
-            // 处理生产工序配置
-            if (processedItem.productionProcessArray && Array.isArray(processedItem.productionProcessArray)) {
-              processedItem.productionProcess = processedItem.productionProcessArray.join(',');
-            }
+              // 处理生产工序配置
+              if (processedItem.productionProcessList && Array.isArray(processedItem.productionProcessList)) {
+                processedItem.productionProcess = JSON.stringify(processedItem.productionProcessList);
+              }
 
-            // 清理不必要的临时字段
-            delete processedItem.settleObj;
-            delete processedItem.productionProcessArray;
+              // 清理不必要的临时字段
+              delete processedItem.settleObj;
+              delete processedItem.productionProcessList;
 
-            return processedItem;
-          });
+              return processedItem;
+            });
 
           this.form.cyDesignOrderItemList = processedItemList;
           if (this.form.id != null) {
@@ -692,11 +824,139 @@ export default {
     },
     /** 更新生产工序配置 */
     updateProductionProcess(item) {
-      if (item.productionProcessArray && Array.isArray(item.productionProcessArray)) {
-        item.productionProcess = item.productionProcessArray.join(',');
+      if (item.productionProcessList && Array.isArray(item.productionProcessList)) {
+        item.productionProcess = JSON.stringify(item.productionProcessList);
       } else {
-        item.productionProcess = '';
+        item.productionProcess = JSON.stringify([]);
       }
+    },
+    // 工序选择对话框相关方法
+    addProcess(item) {
+      if (!item) {
+        this.$message.warning('产品信息不完整，无法添加工序');
+        return;
+      }
+      this.currentEditingItem = item;
+      // 确保productionProcessList存在
+      if (!item.productionProcessList) {
+        item.productionProcessList = [];
+      }
+      this.processForm.editMode = 'insert';
+      this.processForm.selectedProcess = null;
+      this.processForm.insertPosition = item.productionProcessList.length;
+      this.processDialogVisible = true;
+    },
+    editProcess(index, item) {
+      if (!item || !item.productionProcessList || index < 0 || index >= item.productionProcessList.length) {
+        this.$message.warning('工序信息不完整，无法编辑');
+        return;
+      }
+      this.currentEditingItem = item;
+      this.currentEditingIndex = index;
+      this.processForm.editMode = 'replace';
+      this.processForm.selectedProcess = item.productionProcessList[index];
+      this.processForm.insertPosition = index;
+      this.processDialogVisible = true;
+    },
+    removeProcess(index, item) {
+      if (!item || !item.productionProcessList || index < 0 || index >= item.productionProcessList.length) {
+        this.$message.warning('工序信息不完整，无法删除');
+        return;
+      }
+      this.$confirm(`确定要删除工序 "${item.productionProcessList[index]}" 吗？`, '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        item.productionProcessList.splice(index, 1);
+        this.updateProductionProcess(item); // 更新生产工序配置
+        this.$message.success('工序删除成功');
+      });
+    },
+    handleDragStart(index, item) {
+      if (!item || !item.productionProcessList || index < 0 || index >= item.productionProcessList.length) {
+        return;
+      }
+      this.currentEditingItem = item;
+      this.currentEditingIndex = index;
+    },
+    handleDragOver(event) {
+      event.preventDefault();
+    },
+    handleDrop(index, item) {
+      if (!item || !item.productionProcessList ||
+        !this.currentEditingItem || !this.currentEditingItem.productionProcessList ||
+        this.currentEditingIndex < 0 || this.currentEditingIndex >= this.currentEditingItem.productionProcessList.length ||
+        index < 0 || index >= item.productionProcessList.length) {
+        this.$message.warning('拖拽操作失败，数据不完整');
+        return;
+      }
+      const draggedItem = item.productionProcessList[this.currentEditingIndex];
+      item.productionProcessList.splice(this.currentEditingIndex, 1);
+      item.productionProcessList.splice(index, 0, draggedItem);
+      this.updateProductionProcess(item); // 更新生产工序配置
+      this.$message.success('工序顺序调整成功');
+    },
+    resetProcessOrder(item) {
+      if (!item || !item.productionProcessList || item.productionProcessList.length <= 1) {
+        this.$message.warning('工序信息不完整或无需重置');
+        return;
+      }
+      this.$confirm(`确定要按字典顺序重置工序吗？`, '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        // 按照字典中的顺序排序
+        const dictOrder = this.dict.type.cy_production_process.map(d => d.value);
+        item.productionProcessList.sort((a, b) => {
+          const indexA = dictOrder.indexOf(a);
+          const indexB = dictOrder.indexOf(b);
+          return indexA - indexB;
+        });
+        this.updateProductionProcess(item); // 更新生产工序配置
+        this.$message.success('工序顺序重置成功');
+      });
+    },
+    confirmProcessAction() {
+      if (!this.processForm.selectedProcess) {
+        this.$message.warning('请选择一个工序');
+        return;
+      }
+
+      if (this.processForm.editMode === 'insert') {
+        if (this.processForm.insertPosition === null) {
+          this.processForm.insertPosition = this.currentEditingItem.productionProcessList.length;
+        }
+        this.currentEditingItem.productionProcessList.splice(this.processForm.insertPosition, 0, this.processForm.selectedProcess);
+        this.$message.success('工序添加成功');
+      } else if (this.processForm.editMode === 'replace') {
+        this.currentEditingItem.productionProcessList[this.currentEditingIndex] = this.processForm.selectedProcess;
+        this.$message.success('工序修改成功');
+      }
+
+      this.processDialogVisible = false;
+      this.updateProductionProcess(this.currentEditingItem); // 更新生产工序配置
+
+      // 重置表单
+      this.processForm.selectedProcess = null;
+      this.processForm.insertPosition = null;
+      this.currentEditingItem = null;
+      this.currentEditingIndex = null;
+    },
+    isProcessExist(processValue) {
+      if (!this.currentEditingItem || !this.currentEditingItem.productionProcessList) {
+        return false;
+      }
+
+      // 在编辑模式下，允许选择当前正在编辑的工序
+      if (this.processForm.editMode === 'replace' &&
+        this.currentEditingIndex !== null &&
+        this.currentEditingItem.productionProcessList[this.currentEditingIndex] === processValue) {
+        return false;
+      }
+
+      return this.currentEditingItem.productionProcessList.includes(processValue);
     }
   }
 };
@@ -866,6 +1126,238 @@ export default {
 
   .spec-param-item {
     padding: 0;
+  }
+}
+
+/* 工序流程样式 */
+.process-flow-container {
+  width: 100%;
+  min-height: 45px;
+  border: 1px solid #EBEEF5;
+  border-radius: 4px;
+  padding: 6px;
+  background-color: #fafafa;
+}
+
+.process-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  min-height: 24px;
+  margin-bottom: 6px;
+}
+
+.process-item {
+  display: flex;
+  align-items: center;
+  position: relative;
+  cursor: grab;
+  transition: all 0.2s ease;
+}
+
+.process-item:active {
+  cursor: grabbing;
+}
+
+.process-item:hover {
+  transform: translateY(-1px);
+}
+
+.process-content {
+  display: flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  position: relative;
+  min-width: 50px;
+  transition: all 0.2s ease;
+  font-size: 12px;
+  color: white;
+  font-weight: 500;
+}
+
+/* 不同工艺的颜色主题 */
+.process-content[data-process="滚扎"] {
+  background: linear-gradient(135deg, #8B5CF6, #A78BFA);
+}
+
+.process-content[data-process="冲压"] {
+  background: linear-gradient(135deg, #EF4444, #F87171);
+}
+
+.process-content[data-process="剪板"] {
+  background: linear-gradient(135deg, #F59E0B, #FBBF24);
+}
+
+.process-content[data-process="折弯"] {
+  background: linear-gradient(135deg, #10B981, #34D399);
+}
+
+.process-content[data-process="激光切割"] {
+  background: linear-gradient(135deg, #3B82F6, #60A5FA);
+}
+
+.process-content[data-process="焊接"] {
+  background: linear-gradient(135deg, #F97316, #FB923C);
+}
+
+.process-content[data-process="喷涂"] {
+  background: linear-gradient(135deg, #EC4899, #F472B6);
+}
+
+/* 默认颜色（未匹配的工艺） */
+.process-content:not([data-process]) {
+  background: linear-gradient(135deg, #6B7280, #9CA3AF);
+}
+
+.process-content:hover {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  transform: scale(1.02);
+  filter: brightness(1.1);
+}
+
+.process-index {
+  background: rgba(255, 255, 255, 0.3);
+  color: white;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: bold;
+  margin-right: 4px;
+}
+
+.process-name {
+  flex: 1;
+  font-weight: 500;
+  font-size: 11px;
+  white-space: nowrap;
+  color: white;
+}
+
+.process-actions {
+  display: flex;
+  align-items: center;
+  margin-left: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.process-content:hover .process-actions {
+  opacity: 1;
+}
+
+.process-actions .el-button {
+  padding: 1px 3px !important;
+  margin: 0 1px !important;
+  color: white !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: none !important;
+  border-radius: 3px !important;
+  font-size: 10px !important;
+  min-height: 14px !important;
+  width: 16px !important;
+}
+
+.process-actions .el-button:hover {
+  background: rgba(255, 255, 255, 0.3) !important;
+}
+
+.process-actions .el-button[title="删除工序"]:hover {
+  background: rgba(239, 68, 68, 0.8) !important;
+  color: white !important;
+}
+
+.drag-handle {
+  color: white;
+  cursor: grab;
+  margin-left: 2px;
+  opacity: 0.7;
+  font-size: 10px;
+}
+
+.drag-handle:hover {
+  opacity: 1;
+}
+
+.process-arrow {
+  margin: 0 2px;
+  color: #6B7280;
+  font-size: 9px;
+  font-weight: bold;
+}
+
+.process-empty {
+  text-align: center;
+  color: #909399;
+  padding: 10px;
+  margin-bottom: 6px;
+  font-size: 10px;
+}
+
+.process-empty i {
+  font-size: 18px;
+  color: #C0C4CC;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.process-actions-bar {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-start;
+}
+
+.process-actions-bar .el-button {
+  border-radius: 10px;
+  padding: 3px 6px;
+  font-size: 10px;
+  height: 20px;
+}
+
+/* 拖拽状态样式 */
+.process-item.dragging {
+  opacity: 0.5;
+  transform: rotate(2deg);
+}
+
+.process-item.drag-over {
+  transform: scale(1.03);
+}
+
+/* 工序流程响应式设计 */
+@media (max-width: 768px) {
+  .process-flow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+  }
+
+  .process-item {
+    width: 100%;
+    margin-bottom: 3px;
+  }
+
+  .process-content {
+    justify-content: space-between;
+    min-width: auto;
+    padding: 3px 6px;
+  }
+
+  .process-arrow {
+    transform: rotate(90deg);
+    margin: 1px 0;
+  }
+
+  .process-actions-bar .el-button {
+    padding: 2px 4px;
+    font-size: 9px;
+    height: 18px;
   }
 }
 </style>
