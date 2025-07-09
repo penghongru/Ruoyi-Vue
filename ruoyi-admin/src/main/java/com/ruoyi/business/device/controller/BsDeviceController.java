@@ -97,17 +97,7 @@ public class BsDeviceController extends BaseController {
             device.setRelatedMeterCode(relatedDevice.getCode());
         }
 
-        // 设置默认系数
-        if (device.getWorkPressureCoefficient() == null) {
-            device.setWorkPressureCoefficient(new java.math.BigDecimal("1.0000"));
-        }
-        if (device.getInletTempCoefficient() == null) {
-            device.setInletTempCoefficient(new java.math.BigDecimal("1.0000"));
-        }
-        if (device.getOilTempCoefficient() == null) {
-            device.setOilTempCoefficient(new java.math.BigDecimal("1.0000"));
-        }
-
+        // is_device_related 字段和默认系数将由 Service 层自动处理
         return toAjax(bsDeviceService.updateBsDevice(device));
     }
 

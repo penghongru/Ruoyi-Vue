@@ -135,6 +135,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         if (checkCodeExist(bsDevice.getCode())) {
             throw new ServiceException("设备编码已存在");
         }
+        // 自动设置设备关联状态
+        setDeviceRelatedStatus(bsDevice);
         int rows = bsDeviceMapper.insertBsDevice(bsDevice);
         insertBsDeviceAlarm(bsDevice);
         return rows;
@@ -157,6 +159,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Transactional
     @Override
     public int updateBsDevice(BsDevice bsDevice) {
+        // 自动设置设备关联状态
+        setDeviceRelatedStatus(bsDevice);
         bsDeviceMapper.deleteBsDeviceAlarmByDeviceId(bsDevice.getId());
         insertBsDeviceAlarm(bsDevice);
         return bsDeviceMapper.updateBsDevice(bsDevice);
@@ -392,6 +396,45 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Override
     public List<Long> getBelongBIDeviceIds(Long agentId) {
         return bsDeviceMapper.getBelongBIDeviceIds(agentId);
+    }
+
+    /**
+     * 自动设置设备关联状态
+     * 当设备有关联电表或干燥机时，自动将 is_device_related 设置为 1
+     *
+     * @param bsDevice 设备对象
+     */
+    private void setDeviceRelatedStatus(BsDevice bsDevice) {
+        if (bsDevice == null) {
+            return;
+        }
+
+        // 检查是否有关联设备
+        boolean hasRelatedDevice = (bsDevice.getRelatedMeterId() != null) ||
+                                  (bsDevice.getRelatedDryerId() != null) ||
+                                  (StringUtils.isNotEmpty(bsDevice.getRelatedMeterCode())) ||
+                                  (StringUtils.isNotEmpty(bsDevice.getRelatedDryerCode()));
+
+        // 自动设置关联状态
+        bsDevice.setIsDeviceRelated(hasRelatedDevice ? "1" : "0");
+
+        // 如果没有关联设备，清空系数字段
+        if (!hasRelatedDevice) {
+            bsDevice.setWorkPressureCoefficient(null);
+            bsDevice.setInletTempCoefficient(null);
+            bsDevice.setOilTempCoefficient(null);
+        } else {
+            // 如果有关联设备但系数为空，设置默认值
+            if (bsDevice.getWorkPressureCoefficient() == null) {
+                bsDevice.setWorkPressureCoefficient(new java.math.BigDecimal("1.0000"));
+            }
+            if (bsDevice.getInletTempCoefficient() == null) {
+                bsDevice.setInletTempCoefficient(new java.math.BigDecimal("1.0000"));
+            }
+            if (bsDevice.getOilTempCoefficient() == null) {
+                bsDevice.setOilTempCoefficient(new java.math.BigDecimal("1.0000"));
+            }
+        }
     }
 
 }
