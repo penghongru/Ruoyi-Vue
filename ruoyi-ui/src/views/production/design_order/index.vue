@@ -73,56 +73,6 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          v-hasPermi="['production:design_order:add']"
-        >新增
-        </el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['production:design_order:edit']"
-        >修改
-        </el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['production:design_order:remove']"
-        >删除
-        </el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['production:design_order:export']"
-        >导出
-        </el-button>
-      </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row>
-
     <el-table v-loading="loading" :data="design_orderList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
@@ -152,6 +102,7 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['production:design_order:edit']"
+            v-if="scope.row.status !== '已取消'"
           >修改
           </el-button>
           <el-button
@@ -553,7 +504,8 @@ export default {
         editMode: 'insert' // 'insert' or 'replace'
       },
       currentEditingItem: null,
-      currentEditingIndex: null
+      currentEditingIndex: null,
+      hasSelectedCancelledOrder: false
     };
   },
   created() {
@@ -631,6 +583,8 @@ export default {
       this.ids = selection.map(item => item.id)
       this.single = selection.length !== 1
       this.multiple = !selection.length
+      // 检查是否选中了已取消的设计单
+      this.hasSelectedCancelledOrder = selection.some(item => item.status === '已取消');
     },
     onRowClick(row) {
       if (!this.singleSelect) {

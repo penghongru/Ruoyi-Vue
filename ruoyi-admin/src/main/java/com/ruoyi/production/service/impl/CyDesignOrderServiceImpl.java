@@ -110,10 +110,68 @@ public class CyDesignOrderServiceImpl extends BaseService<CyDesignOrder> impleme
     @Transactional
     @Override
     public int updateCyDesignOrder(CyDesignOrder cyDesignOrder) {
+        // 获取原有的设计单信息以检查状态变化
+        CyDesignOrder originalDesignOrder = cyDesignOrderMapper.selectCyDesignOrderById(cyDesignOrder.getId());
+        
         cyDesignOrderMapper.deleteCyDesignOrderItemByDesignOrderId(cyDesignOrder.getId());
         insertCyDesignOrderItem(cyDesignOrder);
         cyDesignOrder.setVersion(cyDesignOrder.getVersion() + 1);
-        return checkVersion(cyDesignOrderMapper.updateCyDesignOrder(cyDesignOrder));
+
+        int result = checkVersion(cyDesignOrderMapper.updateCyDesignOrder(cyDesignOrder));
+
+        // 如果更新成功，检查是否需要进行状态联动
+        if (result > 0 && originalDesignOrder != null) {
+            handleStatusCascade(originalDesignOrder, cyDesignOrder);
+        }
+
+        return result;
+    }
+
+    /**
+     * 处理设计单状态变更的联动逻辑
+     *
+     * @param originalDesignOrder 原设计单信息
+     * @param updatedDesignOrder  更新后的设计单信息
+     */
+    private void handleStatusCascade(CyDesignOrder originalDesignOrder, CyDesignOrder updatedDesignOrder) {
+        String originalStatus = originalDesignOrder.getStatus();
+        String newStatus = updatedDesignOrder.getStatus();
+
+        // 当设计单状态变为"已取消"时的联动处理
+        if ("已取消".equals(newStatus) && !"已取消".equals(originalStatus)) {
+            handleDesignOrderCancelled(updatedDesignOrder);
+        }
+    }
+
+    /**
+     * 处理设计单被取消时的联动逻辑
+     *
+     * @param designOrder 被取消的设计单
+     */
+    private void handleDesignOrderCancelled(CyDesignOrder designOrder) {
+        try {
+            // 1. 更新定制核价单状态为"制单中"
+            if (designOrder.getQuotationId() != null) {
+                CustomQuotation quotation = customQuotationService.selectCustomQuotationById(designOrder.getQuotationId());
+                if (quotation != null && !"制单中".equals(quotation.getStatus())) {
+                    quotation.setStatus("制单中");
+                    customQuotationService.updateCustomQuotationOrigin(quotation);
+                }
+            }
+
+            // 2. 更新订单状态为"核价中"
+            if (designOrder.getOrderId() != null) {
+                Order order = orderService.selectOrderById(designOrder.getOrderId());
+                if (order != null && !"核价中".equals(order.getStatus())) {
+                    order.setStatus("核价中");
+                    OrderWrapper orderWrapper = new OrderWrapper(order);
+                    orderService.updateOrderOrigin(orderWrapper);
+                }
+            }
+        } catch (Exception e) {
+            // 记录异常但不影响主流程
+            System.err.println("设计单取消时状态联动更新失败: " + e.getMessage());
+        }
     }
 
     /**
@@ -125,15 +183,40 @@ public class CyDesignOrderServiceImpl extends BaseService<CyDesignOrder> impleme
     @Transactional
     @Override
     public int updateCyDesignOrderOrigin(CyDesignOrder cyDesignOrder) {
+        // 获取原有的设计单信息以检查状态变化
+        CyDesignOrder originalDesignOrder = cyDesignOrderMapper.selectCyDesignOrderById(cyDesignOrder.getId());
+        
         cyDesignOrder.setVersion(cyDesignOrder.getVersion() + 1);
-        return checkVersion(cyDesignOrderMapper.updateCyDesignOrder(cyDesignOrder));
+        int result = checkVersion(cyDesignOrderMapper.updateCyDesignOrder(cyDesignOrder));
+
+        // 如果更新成功，检查是否需要进行状态联动
+        if (result > 0 && originalDesignOrder != null) {
+            handleStatusCascade(originalDesignOrder, cyDesignOrder);
+        }
+
+        return result;
     }
 
     @Transactional
     @Override
     public int updateCyDesignOrderBatch(List<CyDesignOrder> cyDesignOrderList) {
         return StreamUtil.of(cyDesignOrderList)
-                .mapToInt(this::updateCyDesignOrder)
+                .mapToInt(cyDesignOrder -> {
+                    // 获取原有的设计单信息以检查状态变化
+                    CyDesignOrder originalDesignOrder = cyDesignOrderMapper.selectCyDesignOrderById(cyDesignOrder.getId());
+
+                    cyDesignOrderMapper.deleteCyDesignOrderItemByDesignOrderId(cyDesignOrder.getId());
+                    insertCyDesignOrderItem(cyDesignOrder);
+                    cyDesignOrder.setVersion(cyDesignOrder.getVersion() + 1);
+                    int result = checkVersion(cyDesignOrderMapper.updateCyDesignOrder(cyDesignOrder));
+
+                    // 如果更新成功，检查是否需要进行状态联动
+                    if (result > 0 && originalDesignOrder != null) {
+                        handleStatusCascade(originalDesignOrder, cyDesignOrder);
+                    }
+
+                    return result;
+                })
                 .sum();
     }
 
@@ -213,7 +296,15 @@ public class CyDesignOrderServiceImpl extends BaseService<CyDesignOrder> impleme
         // 检查是否已经创建过设计单
         CyDesignOrder existingDesignOrder = cyDesignOrderMapper.selectCyDesignOrderByQuotationId(quotationId);
         if (existingDesignOrder != null) {
-            throw new RuntimeException("该定制核价单已经创建过设计单");
+            // 如果存在设计单且状态不是"已取消"，则不允许创建新的设计单
+            if (!"已取消".equals(existingDesignOrder.getStatus())) {
+                throw new RuntimeException("该定制核价单已经创建过设计单，当前状态为：" + existingDesignOrder.getStatus());
+            }
+            // 如果设计单状态为"已取消"，允许创建新的设计单，但需要先逻辑删除旧的设计单
+            else {
+                // 逻辑删除已取消的设计单，为新设计单让路
+                cyDesignOrderMapper.deleteCyDesignOrderById(existingDesignOrder.getId());
+            }
         }
 
         // 生成设计单号
