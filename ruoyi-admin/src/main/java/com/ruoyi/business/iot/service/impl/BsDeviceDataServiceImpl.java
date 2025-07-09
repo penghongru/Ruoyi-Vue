@@ -19,7 +19,7 @@ import java.util.List;
  * @author hongru
  * @date 2025-03-12
  */
-@Service
+@Service("bsDeviceDataServiceImpl")
 @DataSource(DataSourceType.TDENGINE)
 public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
     @Resource(name = "tdengineDeviceDataService")

@@ -77,6 +77,51 @@ public class BsDeviceController extends BaseController {
         return AjaxResult.success(result);
     }
 
+    @ApiOperation("设置设备关联关系")
+    @PostMapping("/relation/set")
+    public AjaxResult setDeviceRelation(@RequestBody BsDevice device) {
+        // 验证关联设备是否存在
+        if (device.getRelatedDryerId() != null) {
+            BsDevice relatedDevice = bsDeviceService.selectBsDeviceById(device.getRelatedDryerId());
+            if (relatedDevice == null) {
+                return AjaxResult.error("关联的干燥机设备不存在");
+            }
+            device.setRelatedDryerCode(relatedDevice.getCode());
+        }
+
+        if (device.getRelatedMeterId() != null) {
+            BsDevice relatedDevice = bsDeviceService.selectBsDeviceById(device.getRelatedMeterId());
+            if (relatedDevice == null) {
+                return AjaxResult.error("关联的电表设备不存在");
+            }
+            device.setRelatedMeterCode(relatedDevice.getCode());
+        }
+
+        // 设置默认系数
+        if (device.getWorkPressureCoefficient() == null) {
+            device.setWorkPressureCoefficient(new java.math.BigDecimal("1.0000"));
+        }
+        if (device.getInletTempCoefficient() == null) {
+            device.setInletTempCoefficient(new java.math.BigDecimal("1.0000"));
+        }
+        if (device.getOilTempCoefficient() == null) {
+            device.setOilTempCoefficient(new java.math.BigDecimal("1.0000"));
+        }
+
+        return toAjax(bsDeviceService.updateBsDevice(device));
+    }
+
+    @ApiOperation("获取可关联的设备列表")
+    @GetMapping("/relation/available/{deviceType}")
+    public AjaxResult getAvailableRelatedDevices(@PathVariable("deviceType") String deviceType) {
+        BsDevice query = new BsDevice();
+        // 这里可以根据设备类型进行筛选，比如通过产品标识或其他字段
+        // query.setProductFlag(deviceType);
+
+        List<BsDevice> deviceList = bsDeviceService.selectBsDeviceList(query);
+        return AjaxResult.success(deviceList);
+    }
+
     @ApiOperation("设置参数值")
     @PostMapping("/property/set/{deviceId}/{propertyId}/{value}")
     public AjaxResult setPropertyValue(@PathVariable("deviceId") Long deviceId, @PathVariable("propertyId") Long propertyId, @PathVariable("value") String value) {
