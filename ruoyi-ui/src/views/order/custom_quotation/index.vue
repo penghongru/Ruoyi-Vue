@@ -203,14 +203,6 @@
               round
             >删除
             </el-button>
-            <el-button
-              size="mini"
-              type="success"
-              icon="el-icon-view"
-              @click="handleViewDetail(scope.row)"
-              round
-            >查看详情
-            </el-button>
           </div>
         </template>
       </el-table-column>
@@ -300,9 +292,6 @@
                 <el-button size="mini" type="primary" icon="el-icon-edit" @click.stop="handleUpdate(item)" round>修改
                 </el-button>
                 <el-button size="mini" type="danger" icon="el-icon-delete" @click.stop="handleDelete(item)" round>删除
-                </el-button>
-                <el-button size="mini" type="success" icon="el-icon-view" @click.stop="handleViewDetail(item)" round>
-                  查看详情
                 </el-button>
               </div>
             </div>
