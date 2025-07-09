@@ -12,6 +12,7 @@ import com.ruoyi.business.iot.mapper.TDengineDeviceDataMapper;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.business.iot.util.TDengineBizJdbcUtil;
 import com.ruoyi.business.iot.util.TDengineRawJdbcUtil;
+import com.ruoyi.iot.cache.SubTableCacheManager;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.utils.StreamUtil;
@@ -46,6 +47,9 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
 
     @Resource
     private TDengineRawJdbcUtil tdengineRawJdbcUtil;
+
+    @Resource
+    private SubTableCacheManager subTableCacheManager;
     @Resource
     private IBsHardwareService hardwareService;
     @Resource
@@ -550,16 +554,22 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
     }
 
     /**
-     * 确保子表存在
+     * 确保子表存在（使用缓存优化）
      *
      * @param bsDeviceData 设备上报数据
      */
     private void ensureSubTableExists(BsDeviceData bsDeviceData) {
         // 获取表名和超级表名
         String tableName = String.format("device_data_%s_%s_%s_%s_%s", bsDeviceData.getDeviceCode(), bsDeviceData.getGatewayCode(), bsDeviceData.getHardwareCode(), bsDeviceData.getDeviceCode(), bsDeviceData.getPropertyCode());
+
+        // 先检查缓存
+        if (subTableCacheManager.isSubTableExists(tableName)) {
+            return;
+        }
+
         String superTableName = "device_data";
 
-        log.info("正在创建TDengine子表: {}", tableName);
+        log.debug("正在创建TDengine子表: {}", tableName);
 
         // 使用原始JDBC工具执行特殊语法SQL
         boolean result = tdengineRawJdbcUtil.createSubTable(
@@ -586,7 +596,9 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
             throw new RuntimeException("创建TDengine子表失败");
         }
 
-        log.info("创建TDengine子表成功: {}", tableName);
+        // 添加到缓存
+        subTableCacheManager.addSubTableToCache(tableName);
+        log.debug("创建TDengine子表成功: {}", tableName);
     }
 
     public Double getPropertyDiff(String propertyName, List<Long> deviceIds, String timeStart, String timeEnd) {

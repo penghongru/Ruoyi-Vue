@@ -101,8 +101,8 @@ public class DeviceDataCollectorServiceImpl implements IDeviceDataCollectorServi
     }
 
     /**
-     * 确保子表存在
-     * 
+     * 确保子表存在（使用缓存优化）
+     *
      * @param data 设备数据
      * @param subTableName 子表名
      */
@@ -130,8 +130,8 @@ public class DeviceDataCollectorServiceImpl implements IDeviceDataCollectorServi
                 TDengineCollectorJdbcUtil.escapeString(data.getPropertyUnit() != null ? data.getPropertyUnit() : "")
         );
 
-        log.debug("采集数据服务：确保子表存在：{}", createTableSql);
-        tdengineCollectorJdbcUtil.executeDirectSql(createTableSql);
+        // 使用缓存优化的子表存在性检查
+        tdengineCollectorJdbcUtil.ensureSubTableExists(subTableName, createTableSql);
     }
 
     /**

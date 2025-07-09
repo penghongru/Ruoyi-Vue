@@ -22,16 +22,24 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
+import com.ruoyi.iot.cache.SubTableCacheManager;
+
 /**
  * TDengine采集数据源JDBC工具类
  * 专用于数据采集组件，使用采集数据源
  */
 @Component
 public class TDengineCollectorJdbcUtil {
-    private static final Logger log = LoggerFactory.getLogger(TDengineCollectorJdbcUtil.class);
+    private static final Logger log = LoggerFactory.getLogger("iot-collector");
 
     @Resource(name = "tdengineCollectorDataSource")
     private DataSource tdengineDataSource;
+
+    @Resource
+    private SubTableCacheManager subTableCacheManager;
+
+    // 统计信息
+    private static volatile long totalSqlExecutions = 0;
 
     /**
      * 直接执行SQL语句（不使用预处理）
@@ -41,13 +49,26 @@ public class TDengineCollectorJdbcUtil {
      * @return 是否执行成功
      */
     public boolean executeDirectSql(String sql) {
+        return executeDirectSql(sql, false);
+    }
+
+    /**
+     * 直接执行SQL语句（不使用预处理）
+     *
+     * @param sql SQL语句
+     * @param isSubTableCreation 是否为子表创建操作
+     * @return 是否执行成功
+     */
+    public boolean executeDirectSql(String sql, boolean isSubTableCreation) {
         Connection conn = null;
         Statement stmt = null;
         Connection originConn = null;
 
         try {
+            totalSqlExecutions++;
+
             // 1. 获取原始JDBC连接，并尝试关闭过滤功能
-            log.info("使用采集数据源连接TDengine: {}", tdengineDataSource);
+            log.debug("使用采集数据源连接TDengine");
             conn = tdengineDataSource.getConnection();
 
             // 2. 尝试绕过Druid过滤器，直接获取原始连接
@@ -65,22 +86,33 @@ public class TDengineCollectorJdbcUtil {
                     try {
                         conn.close();
                     } catch (SQLException err) {
-                        log.warn("关闭Connection失败", err);
+                        log.debug("关闭Connection失败", err);
                     }
                 }
                 if (originConn != null) {
                     try {
                         originConn.close();
                     } catch (SQLException err) {
-                        log.warn("关闭Connection失败", err);
+                        log.debug("关闭Connection失败", err);
                     }
                 }
             }
 
             // 4. 直接执行SQL（不使用预处理器）
-            log.info("正在执行TDengine采集SQL: {}", sql);
+            if (isSubTableCreation) {
+                log.debug("正在执行TDengine子表创建SQL: {}", sql);
+            } else {
+                log.debug("正在执行TDengine采集SQL: {}", sql);
+            }
+
             stmt.execute(sql);
-            log.info("采集SQL执行成功");
+
+            if (isSubTableCreation) {
+                log.debug("子表创建SQL执行成功");
+            } else {
+                log.debug("采集SQL执行成功");
+            }
+
             return true;
         } catch (SQLException e) {
             log.error("执行采集SQL失败: {}, 错误: {}", sql, e.getMessage(), e);
@@ -90,7 +122,7 @@ public class TDengineCollectorJdbcUtil {
                 try {
                     stmt.close();
                 } catch (SQLException e) {
-                    log.warn("关闭Statement失败", e);
+                    log.debug("关闭Statement失败", e);
                 }
             }
 
@@ -98,7 +130,7 @@ public class TDengineCollectorJdbcUtil {
                 try {
                     conn.close();
                 } catch (SQLException e) {
-                    log.warn("关闭Connection失败", e);
+                    log.debug("关闭Connection失败", e);
                 }
             }
 
@@ -106,10 +138,46 @@ public class TDengineCollectorJdbcUtil {
                 try {
                     originConn.close();
                 } catch (SQLException e) {
-                    log.warn("关闭Connection失败", e);
+                    log.debug("关闭Connection失败", e);
                 }
             }
         }
+    }
+
+    /**
+     * 确保子表存在（带缓存优化）
+     *
+     * @param subTableName 子表名
+     * @param createTableSql 创建子表的SQL
+     * @return 是否成功
+     */
+    public boolean ensureSubTableExists(String subTableName, String createTableSql) {
+        // 先检查缓存
+        if (subTableCacheManager.isSubTableExists(subTableName)) {
+            return true;
+        }
+
+        // 执行创建子表SQL（CREATE TABLE IF NOT EXISTS）
+        boolean success = executeDirectSql(createTableSql, true);
+
+        if (success) {
+            // 添加到缓存
+            subTableCacheManager.addSubTableToCache(subTableName);
+        } else {
+            log.error("子表 {} 创建失败", subTableName);
+        }
+
+        return success;
+    }
+
+    /**
+     * 获取缓存统计信息
+     *
+     * @return 统计信息字符串
+     */
+    public String getCacheStatistics() {
+        return String.format("总SQL执行次数: %d, %s",
+                           totalSqlExecutions, subTableCacheManager.getStatistics());
     }
 
     /**
@@ -128,8 +196,13 @@ public class TDengineCollectorJdbcUtil {
         // 分批处理，每批最多1000条记录，避免SQL过长
         int batchSize = 1000;
         int totalBatches = (dataList.size() + batchSize - 1) / batchSize;
-        
-        log.info("高性能批量插入：表={}, 总数据量={}, 分{}批处理", tableName, dataList.size(), totalBatches);
+
+        // 只有大批量数据才记录INFO日志
+        if (dataList.size() > 100) {
+            log.info("高性能批量插入：表={}, 总数据量={}, 分{}批处理", tableName, dataList.size(), totalBatches);
+        } else {
+            log.debug("高性能批量插入：表={}, 总数据量={}, 分{}批处理", tableName, dataList.size(), totalBatches);
+        }
 
         for (int i = 0; i < totalBatches; i++) {
             int startIndex = i * batchSize;
@@ -140,11 +213,16 @@ public class TDengineCollectorJdbcUtil {
                 log.error("高性能批量插入失败：表={}, 批次={}/{}", tableName, i + 1, totalBatches);
                 return false;
             }
-            
+
             log.debug("高性能批量插入：表={}, 批次={}/{}, 数量={}", tableName, i + 1, totalBatches, batch.size());
         }
 
-        log.info("高性能批量插入完成：表={}, 总插入数量={}", tableName, dataList.size());
+        // 只有大批量数据才记录INFO日志
+        if (dataList.size() > 100) {
+            log.info("高性能批量插入完成：表={}, 总插入数量={}", tableName, dataList.size());
+        } else {
+            log.debug("高性能批量插入完成：表={}, 总插入数量={}", tableName, dataList.size());
+        }
         return true;
     }
 
@@ -240,7 +318,7 @@ public class TDengineCollectorJdbcUtil {
         ResultSet result = null;
 
         try {
-            log.info("使用采集数据源连接TDengine: {}", tdengineDataSource);
+            log.debug("使用采集数据源连接TDengine");
             conn = tdengineDataSource.getConnection();
 
             try {
@@ -256,19 +334,19 @@ public class TDengineCollectorJdbcUtil {
                     try {
                         conn.close();
                     } catch (SQLException err) {
-                        log.warn("关闭Connection失败", err);
+                        log.debug("关闭Connection失败", err);
                     }
                 }
                 if (originConn != null) {
                     try {
                         originConn.close();
                     } catch (SQLException err) {
-                        log.warn("关闭Connection失败", err);
+                        log.debug("关闭Connection失败", err);
                     }
                 }
             }
 
-            log.info("正在执行TDengine采集查询SQL: {}", sql);
+            log.debug("正在执行TDengine采集查询SQL: {}", sql);
             if (stmt == null) {
                 return null;
             }
@@ -284,21 +362,21 @@ public class TDengineCollectorJdbcUtil {
                     try {
                         stmt.close();
                     } catch (SQLException e) {
-                        log.warn("关闭Statement失败", e);
+                        log.debug("关闭Statement失败", e);
                     }
                 }
                 if (conn != null) {
                     try {
                         conn.close();
                     } catch (SQLException e) {
-                        log.warn("关闭Connection失败", e);
+                        log.debug("关闭Connection失败", e);
                     }
                 }
                 if (originConn != null) {
                     try {
                         originConn.close();
                     } catch (SQLException e) {
-                        log.warn("关闭Connection失败", e);
+                        log.debug("关闭Connection失败", e);
                     }
                 }
             }
