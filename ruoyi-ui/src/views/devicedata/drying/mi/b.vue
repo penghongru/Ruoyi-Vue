@@ -231,7 +231,9 @@ export default {
     getName (key) {
       for (let i = 0; i < this.deviceObj.length; i++) {
         if (this.deviceObj[i].code.indexOf(key) !== -1) {
-          return this.deviceObj[i].name
+          if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
+            return this.deviceObj[i].name
+          }
         }
       }
       return '--'
@@ -239,7 +241,9 @@ export default {
     getValue (key) {
       for (let i = 0; i < this.deviceObj.length; i++) {
         if (this.deviceObj[i].code.indexOf(key) !== -1) {
-          return parseFloat(parseFloat(this.deviceObj[i].history[0].value).toFixed(2))
+          if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
+            return parseFloat(parseFloat(this.deviceObj[i].history[0].value).toFixed(2))
+          }
         }
       }
       return '--'
@@ -252,7 +256,7 @@ export default {
           }
         }
       }
-      return ''
+      return 'ㅤ'
     },
     getHistoryValue (idx) {
       if (this.deviceObj.length > 0 && this.deviceObj[idx].history) {

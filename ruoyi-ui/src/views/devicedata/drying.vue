@@ -72,7 +72,7 @@
           <el-col :span="9">
             <div class="m-t l-h-30">
               <div>
-                设备名称：{{ deviceList[active].name }}
+                设备名称：{{ deviceList[active].hardwareName }}
               </div>
               <div>
                 设备编号：{{ deviceList[active].code }}
@@ -115,7 +115,8 @@
   </div>
 </template>
 <script>
-import { listMonitorDevice, getDeviceRealtime } from '@/api/business/device'
+
+import { listMonitorDevice, getDeviceRealtime, getDeviceRealtimeByGatewayCode } from '@/api/business/device'
 import DeviceAction from './components/action.vue'
 import DryingInfo from './drying/info.vue'
 
@@ -128,6 +129,7 @@ export default {
   data() {
     return {
       loading: false,
+      isRun: false,
       active: null,
       deviceObj: [],
       deviceList: [],
@@ -150,7 +152,9 @@ export default {
   watch: {
     active: function  ()  {
       if (this.deviceList[this.active]) {
-        this.getDeviceRealtime(this.deviceList[this.active].id)
+        if (!this.isRun) {
+          this.getDeviceRealtime(this.deviceList[this.active].id)
+        }
       }
     },
     'queryParams.gatewayStatus': function () {
@@ -170,19 +174,33 @@ export default {
         }
       })
     },
+    getDeviceRealtimeByGatewayCode () {
+      if (this.deviceList[this.active]) {
+        getDeviceRealtimeByGatewayCode(this.deviceList[this.active].id)
+      }
+      setTimeout(() => {
+        this.getDeviceRealtimeByGatewayCode()
+      // }, Math.floor(Math.random() * 10) * 500 + 1500)
+      }, 60 * 1000)
+    },
     getDeviceRealtime (id) {
-      this.loading = true;
+      this.isRun = true;
       getDeviceRealtime(id).then(response => {
-        this.loading = false;
+        // this.loading = false;
         this.deviceObj = response.data
         setTimeout(() => {
-          this.deviceObj = response.data
+          this.getDeviceRealtime(this.deviceList[this.active].id)
         }, Math.floor(Math.random() * 10) * 500 + 1500)
       })
     }
   },
   created() {
     this.getMonitorDeviceList()
+    if (this.deviceList[this.active]) {
+      this.getDeviceRealtime(this.deviceList[this.active].id)
+    }
+    this.getDeviceRealtimeByGatewayCode()
+    
   }
 }
 </script>

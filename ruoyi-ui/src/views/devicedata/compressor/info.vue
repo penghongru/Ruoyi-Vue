@@ -18,22 +18,22 @@
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  {{ getHistoryValue(0) }}
+                  {{ getValue('K00101') }}
                 </div>
               </el-col>
               <el-col :span="3">
-                {{ getHistoryUnit(0) }}
+                {{ getUnit('K00101') }}
               </el-col>
               <el-col :span="5">
                 排气温度
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  {{ getHistoryValue(1) }}
+                  {{ getValue('K001021') }}
                 </div>
               </el-col>
               <el-col :span="3">
-                {{ getHistoryUnit(1) }}
+                {{ getUnit('K001021') }}
               </el-col>
             </el-row>
 
@@ -43,22 +43,22 @@
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  {{ getHistoryValue(2) }}
+                  {{ getValue('K00103') }}
                 </div>
               </el-col>
               <el-col :span="3">
-                {{ getHistoryUnit(2) }}
+                {{ getUnit('K00103') }}
               </el-col>
               <el-col :span="5">
                 加载时间
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  {{ getHistoryValue(3) }}
+                  {{ getValue('K00104') }}
                 </div>
               </el-col>
               <el-col :span="3">
-                {{ getHistoryUnit(3) }}
+                {{ getUnit('K00104') }}
               </el-col>
             </el-row>
 
@@ -68,22 +68,22 @@
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  {{ getHistoryValue(4) }}
+                  {{ getValue('K00105') }}
                 </div>
               </el-col>
               <el-col :span="3">
-                {{ getHistoryUnit(4) }}
+                {{ getUnit('K00105') }}
               </el-col>
               <el-col :span="5">
                 主机电压
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  {{ getHistoryValue(5) }}
+                  {{ getValue('K00116') }}
                 </div>
               </el-col>
               <el-col :span="3">
-                {{ getHistoryUnit(5) }}
+                {{ getUnit('K00116') }}
               </el-col>
             </el-row>
 
@@ -93,22 +93,22 @@
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  {{ getHistoryValue(6) }}
+                  {{ getValue('K00113') }}
                 </div>
               </el-col>
               <el-col :span="3">
-                {{ getHistoryUnit(6) }}
+                {{ getUnit('K00113') }}
               </el-col>
               <el-col :span="5">
                 运行状态
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  {{ getHistoryValue(7) }}
+                  {{ getValue('K00108') }}
                 </div>
               </el-col>
               <el-col :span="3">
-                {{ getHistoryUnit(7) }}
+                {{ getUnit('K00108') }}
               </el-col>
             </el-row>
 
@@ -118,22 +118,22 @@
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  {{ getHistoryValue(8) }}
+                  {{ getValue('K00702') }}
                 </div>
               </el-col>
               <el-col :span="3">
-                {{ getHistoryUnit(8) }}
+                {{ getUnit('K00702') }}
               </el-col>
               <el-col :span="5">
                 加/卸载
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  {{ getHistoryValue(9) }}
+                  {{ getValue('K00701') }}
                 </div>
               </el-col>
               <el-col :span="3">
-                {{ getHistoryUnit(9) }}
+                {{ getUnit('K00701') }}
               </el-col>
             </el-row>
           </div>
@@ -149,22 +149,22 @@
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  {{ getHistoryValue(10) }}
+                  {{ getValue('D00001') }}
                 </div>
               </el-col>
               <el-col :span="3">
-                {{ getHistoryUnit(10) }}
+                {{ getUnit('D00001') }}
               </el-col>
               <el-col :span="5">
                 A相电流
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  {{ getHistoryValue(11) }}
+                  {{ getValue('D00004') }}
                 </div>
               </el-col>
               <el-col :span="3">
-                {{ getHistoryUnit(11) }}
+                {{ getUnit('D00004') }}
               </el-col>
             </el-row>
             <el-row class="m-t m-b">
@@ -173,22 +173,22 @@
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  {{ getHistoryValue(12) }}
+                  {{ getValue('D00007') }}
                 </div>
               </el-col>
               <el-col :span="3">
-                {{ getHistoryUnit(12) }}
+                {{ getUnit('D00007') }}
               </el-col>
               <el-col :span="5">
                 总有功电能
               </el-col>
               <el-col :span="4">
                 <div class="t-c b-black-1" style="width: 90%;">
-                  {{ getHistoryValue(13) }}
+                  {{ getValue('D00010') }}
                 </div>
               </el-col>
               <el-col :span="3">
-                {{ getHistoryUnit(13) }}
+                {{ getUnit('D00010') }}
               </el-col>
             </el-row>
           </div>
@@ -210,6 +210,36 @@ export default {
     }
   },
   methods: {
+    getName (key) {
+      for (let i = 0; i < this.deviceObj.length; i++) {
+        if (this.deviceObj[i].code.indexOf(key) !== -1) {
+          if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
+            return this.deviceObj[i].name
+          }
+        }
+      }
+      return '--'
+    },
+    getValue (key) {
+      for (let i = 0; i < this.deviceObj.length; i++) {
+        if (this.deviceObj[i].code.indexOf(key) !== -1) {
+          if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
+            return parseFloat(parseFloat(this.deviceObj[i].history[0].value).toFixed(2))
+          }
+        }
+      }
+      return '--'
+    },
+    getUnit (key) {
+      for (let i = 0; i < this.deviceObj.length; i++) {
+        if (this.deviceObj[i].code.indexOf(key) !== -1) {
+          if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
+            return this.deviceObj[i].history[0].propertyUnit
+          }
+        }
+      }
+      return 'ㅤ'
+    },
     getHistoryValue (idx) {
       if (this.deviceObj.length > 0 && this.deviceObj[this.deviceObj.length - 1].history) {
         return this.deviceObj[this.deviceObj.length - 1].history[idx]

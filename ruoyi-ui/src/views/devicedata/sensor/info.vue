@@ -1,7 +1,8 @@
 <template>
   <div>
+    <!-- {{  product }} -->
     <el-row :gutter="10">
-      <el-col :span="6" v-for="(item, idx) in list" :key="'s-' + idx" v-if="item.history">
+      <el-col :span="6" v-for="(item, idx) in list" :key="'s-' + idx" v-if="isShow(item.code)">
         <div class="box-card-xs m-b p-0 pos-r">
           <div class="f16 b-blue c-white p-l p-t-xs p-b-xs l-h-34">{{ item.name }}</div>
           <div class="df-c h-90 p-b-xs">
@@ -49,6 +50,15 @@ export default {
     }
   },
   methods: {
+    isShow (code) {
+      // properties
+      for (var idx in this.product.properties) {
+        if (this.product.properties[idx].code === code) {
+          return this.product.properties[idx].isShow
+        }
+      }
+      return false
+    },
     getProduct () {
       if (this.device.productId) {
         getProduct(this.device.productId).then(response => {

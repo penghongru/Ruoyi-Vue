@@ -26,6 +26,14 @@ export function getDeviceRealtime(id) {
   })
 }
 
+// /realtime/read/{gatewayCode}
+export function getDeviceRealtimeByGatewayCode(gatewayCode) {
+  return request({
+    url: '/business/device/realtime/read/' + gatewayCode,
+    method: 'get'
+  })
+}
+
 export function getDeviceHistory(id) {
   return request({
     url: '/business/device_data/realtime/' + id,
