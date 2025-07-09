@@ -184,7 +184,7 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" width="280">
+      <el-table-column label="操作" align="center" width="340">
         <template slot-scope="scope">
           <div class="table-operation-buttons">
             <el-button
@@ -194,6 +194,15 @@
               @click="handleUpdate(scope.row)"
               round
             >修改
+            </el-button>
+            <el-button
+              v-if="scope.row.status === '制单中'"
+              size="mini"
+              type="success"
+              icon="el-icon-s-promotion"
+              @click="handleCreateDesignOrder(scope.row)"
+              round
+            >下发设计
             </el-button>
             <el-button
               size="mini"
@@ -290,6 +299,15 @@
             <div class="quotation-card-footer">
               <div class="card-operation-buttons">
                 <el-button size="mini" type="primary" icon="el-icon-edit" @click.stop="handleUpdate(item)" round>修改
+                </el-button>
+                <el-button
+                  v-if="item.status === '制单中'"
+                  size="mini"
+                  type="success"
+                  icon="el-icon-s-promotion"
+                  @click.stop="handleCreateDesignOrder(item)"
+                  round
+                >下发设计
                 </el-button>
                 <el-button size="mini" type="danger" icon="el-icon-delete" @click.stop="handleDelete(item)" round>删除
                 </el-button>
@@ -470,6 +488,7 @@ import {
   addCustom_quotation,
   updateCustom_quotation
 } from "@/api/order/custom_quotation";
+import {createDesignOrderFromQuotation} from "@/api/production/design_order";
 
 export default {
   name: "Custom_quotation",
@@ -896,6 +915,17 @@ export default {
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const day = String(date.getDate()).padStart(2, '0');
       return `${year}-${month}-${day}`;
+    },
+    /** 下发设计订单 */
+    handleCreateDesignOrder(row) {
+      this.$modal.confirm('是否确认将此定制核价单下发设计？').then(function () {
+        return createDesignOrderFromQuotation(row.id);
+      }).then(response => {
+        this.$modal.msgSuccess("设计单创建成功");
+        this.getList();
+        this.getStatistics();
+      }).catch(() => {
+      });
     }
   }
 };

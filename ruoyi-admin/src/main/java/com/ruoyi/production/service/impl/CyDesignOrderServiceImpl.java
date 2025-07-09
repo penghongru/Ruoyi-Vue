@@ -1,0 +1,310 @@
+package com.ruoyi.production.service.impl;
+
+import java.util.List;
+import java.util.Date;
+
+import org.springframework.stereotype.Service;
+import com.ruoyi.common.utils.StreamUtil;
+
+import java.util.ArrayList;
+
+import com.ruoyi.common.utils.StringUtils;
+import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.production.domain.CyDesignOrderItem;
+import com.ruoyi.production.mapper.CyDesignOrderMapper;
+import com.ruoyi.production.domain.CyDesignOrder;
+import com.ruoyi.production.service.ICyDesignOrderService;
+import com.ruoyi.order.domain.CustomQuotation;
+import com.ruoyi.order.domain.CustomQuotationItem;
+import com.ruoyi.order.domain.Order;
+import com.ruoyi.order.domain.wrapper.OrderWrapper;
+import com.ruoyi.order.service.ICustomQuotationService;
+import com.ruoyi.order.service.IOrderService;
+
+import javax.annotation.Resource;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+import com.ruoyi.common.core.service.BaseService;
+
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 设计单Service业务层处理
+ *
+ * @author hongru.super@gmail.com
+ * @date 2025-07-10
+ */
+@Service
+public class CyDesignOrderServiceImpl extends BaseService<CyDesignOrder> implements ICyDesignOrderService {
+    @Resource
+    private CyDesignOrderMapper cyDesignOrderMapper;
+
+    @Resource
+    private ICustomQuotationService customQuotationService;
+
+    @Resource
+    private IOrderService orderService;
+
+    @Override
+    public boolean checkCodeUnique(String code) {
+        CyDesignOrder query = new CyDesignOrder();
+        query.setCode(code);
+        return Optional.of(query)
+                .map(cyDesignOrderMapper::selectCyDesignOrderList)
+                .map(List::size)
+                .orElse(0) > 0;
+    }
+
+    /**
+     * 查询设计单
+     *
+     * @param id 设计单主键
+     * @return 设计单
+     */
+    @Override
+    public CyDesignOrder selectCyDesignOrderById(Long id) {
+        return cyDesignOrderMapper.selectCyDesignOrderById(id);
+    }
+
+    /**
+     * 查询设计单列表
+     *
+     * @param cyDesignOrder 设计单
+     * @return 设计单
+     */
+    @Override
+    public List<CyDesignOrder> selectCyDesignOrderList(CyDesignOrder cyDesignOrder) {
+        return cyDesignOrderMapper.selectCyDesignOrderList(cyDesignOrder);
+    }
+
+    /**
+     * 新增设计单
+     *
+     * @param cyDesignOrder 设计单
+     * @return 结果
+     */
+    @Transactional
+    @Override
+    public int insertCyDesignOrder(CyDesignOrder cyDesignOrder) {
+        int rows = cyDesignOrderMapper.insertCyDesignOrder(cyDesignOrder);
+        insertCyDesignOrderItem(cyDesignOrder);
+        return rows;
+    }
+
+    @Transactional
+    @Override
+    public int insertCyDesignOrderBatch(List<CyDesignOrder> cyDesignOrderList) {
+        return StreamUtil.of(cyDesignOrderList)
+                .mapToInt(this::insertCyDesignOrder)
+                .sum();
+    }
+
+    /**
+     * 修改设计单
+     *
+     * @param cyDesignOrder 设计单
+     * @return 结果
+     */
+    @Transactional
+    @Override
+    public int updateCyDesignOrder(CyDesignOrder cyDesignOrder) {
+        cyDesignOrderMapper.deleteCyDesignOrderItemByDesignOrderId(cyDesignOrder.getId());
+        insertCyDesignOrderItem(cyDesignOrder);
+        cyDesignOrder.setVersion(cyDesignOrder.getVersion() + 1);
+        return checkVersion(cyDesignOrderMapper.updateCyDesignOrder(cyDesignOrder));
+    }
+
+    /**
+     * 修改设计单 不包含子表数据
+     *
+     * @param cyDesignOrder 设计单
+     * @return 结果
+     */
+    @Transactional
+    @Override
+    public int updateCyDesignOrderOrigin(CyDesignOrder cyDesignOrder) {
+        cyDesignOrder.setVersion(cyDesignOrder.getVersion() + 1);
+        return checkVersion(cyDesignOrderMapper.updateCyDesignOrder(cyDesignOrder));
+    }
+
+    @Transactional
+    @Override
+    public int updateCyDesignOrderBatch(List<CyDesignOrder> cyDesignOrderList) {
+        return StreamUtil.of(cyDesignOrderList)
+                .mapToInt(this::updateCyDesignOrder)
+                .sum();
+    }
+
+    /**
+     * 批量删除设计单 - (逻辑删除)
+     *
+     * @param ids 需要删除的设计单主键
+     * @return 结果
+     */
+    @Transactional
+    @Override
+    public int deleteCyDesignOrderByIds(Long[] ids) {
+        return cyDesignOrderMapper.deleteCyDesignOrderByIds(ids);
+    }
+
+    /**
+     * 批量删除设计单 - (物理删除)
+     *
+     * @param ids 需要删除的设计单主键
+     * @return 结果
+     */
+    @Transactional
+    @Override
+    public int deleteCyDesignOrderByIdsReal(Long[] ids) {
+        Stream.of(ids).forEach(id -> {
+            cyDesignOrderMapper.deleteCyDesignOrderItemByDesignOrderId(id);
+        });
+        return cyDesignOrderMapper.deleteCyDesignOrderByIdsReal(ids);
+    }
+
+    /**
+     * 删除设计单信息 - (逻辑删除)
+     *
+     * @param id 设计单主键
+     * @return 结果
+     */
+    @Transactional
+    @Override
+    public int deleteCyDesignOrderById(Long id) {
+        return cyDesignOrderMapper.deleteCyDesignOrderById(id);
+    }
+
+    /**
+     * 删除设计单信息 - (物理删除)
+     *
+     * @param id 设计单主键
+     * @return 结果
+     */
+    @Transactional
+    @Override
+    public int deleteCyDesignOrderByIdReal(Long id) {
+        cyDesignOrderMapper.deleteCyDesignOrderItemByDesignOrderId(id);
+        return cyDesignOrderMapper.deleteCyDesignOrderByIdReal(id);
+    }
+
+    /**
+     * 根据定制核价单创建设计单
+     *
+     * @param quotationId  定制核价单ID
+     * @param businessUser 业务员
+     * @return 结果
+     */
+    @Transactional
+    @Override
+    public int createDesignOrderFromQuotation(Long quotationId, String businessUser) {
+        // 获取定制核价单信息
+        CustomQuotation quotation = customQuotationService.selectCustomQuotationById(quotationId);
+        if (quotation == null) {
+            throw new RuntimeException("定制核价单不存在");
+        }
+
+        // 检查定制核价单状态
+        if (!"制单中".equals(quotation.getStatus())) {
+            throw new RuntimeException("只有状态为'制单中'的定制核价单才能下发设计");
+        }
+
+        // 检查是否已经创建过设计单
+        CyDesignOrder existingDesignOrder = cyDesignOrderMapper.selectCyDesignOrderByQuotationId(quotationId);
+        if (existingDesignOrder != null) {
+            throw new RuntimeException("该定制核价单已经创建过设计单");
+        }
+
+        // 生成设计单号
+        String designOrderCode = "DS" + System.currentTimeMillis();
+
+        // 创建设计单主表
+        CyDesignOrder designOrder = new CyDesignOrder();
+        designOrder.setCode(designOrderCode);
+        designOrder.setQuotationId(quotationId);
+        designOrder.setOrderId(quotation.getOrderId());
+        designOrder.setBusinessUser(businessUser);
+        designOrder.setDesignDate(new Date());
+        designOrder.setStatus("设计中");
+
+        // 复制定制核价单的产品列表到设计单明细
+        List<CyDesignOrderItem> designOrderItemList = new ArrayList<>();
+        if (quotation.getCustomQuotationItemList() != null) {
+            for (CustomQuotationItem quotationItem : quotation.getCustomQuotationItemList()) {
+                CyDesignOrderItem designOrderItem = new CyDesignOrderItem();
+                designOrderItem.setProductId(quotationItem.getProductId());
+                designOrderItem.setSpecModal(quotationItem.getSpecModal());
+                designOrderItem.setProductName(quotationItem.getProductName());
+                designOrderItem.setName(quotationItem.getName());
+                designOrderItem.setSettle(quotationItem.getSettle());
+                designOrderItem.setQuantity(quotationItem.getQuantity() != null ? quotationItem.getQuantity().longValue() : 1L);
+                designOrderItem.setTotalPrice(quotationItem.getTotalPrice());
+                designOrderItem.setProductParams(quotationItem.getProductParams());
+                designOrderItem.setProductType(quotationItem.getProductType());
+                designOrderItem.setStatus("设计中");
+                // 生产工序配置初始为空，在设计单编辑时填充
+                designOrderItem.setProductionProcess(null);
+
+                designOrderItemList.add(designOrderItem);
+            }
+        }
+        designOrder.setCyDesignOrderItemList(designOrderItemList);
+
+        // 保存设计单
+        int result = insertCyDesignOrder(designOrder);
+
+        if (result > 0) {
+            // 更新定制核价单状态为'设计中'
+            quotation.setStatus("设计中");
+            customQuotationService.updateCustomQuotationOrigin(quotation);
+
+            // 同步更新关联订单状态为'设计中'
+            if (quotation.getOrderId() != null) {
+                Order order = orderService.selectOrderById(quotation.getOrderId());
+                if (order != null) {
+                    order.setStatus("设计中");
+                    OrderWrapper orderWrapper = new OrderWrapper(order);
+                    orderService.updateOrderOrigin(orderWrapper);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * 根据定制核价单ID查询设计单
+     *
+     * @param quotationId 定制核价单ID
+     * @return 设计单
+     */
+    @Override
+    public CyDesignOrder selectCyDesignOrderByQuotationId(Long quotationId) {
+        return cyDesignOrderMapper.selectCyDesignOrderByQuotationId(quotationId);
+    }
+
+    /**
+     * 新增设计单明细信息
+     *
+     * @param cyDesignOrder 设计单对象
+     */
+    public void insertCyDesignOrderItem(CyDesignOrder cyDesignOrder) {
+        List<CyDesignOrderItem> cyDesignOrderItemList = cyDesignOrder.getCyDesignOrderItemList();
+        Long id = cyDesignOrder.getId();
+        if (StringUtils.isNotNull(cyDesignOrderItemList)) {
+            List<CyDesignOrderItem> list = new ArrayList<CyDesignOrderItem>();
+            for (CyDesignOrderItem cyDesignOrderItem : cyDesignOrderItemList) {
+                cyDesignOrderItem.setDesignOrderId(id);
+                cyDesignOrderItem.setCreateBy(cyDesignOrder.getCreateBy());
+                cyDesignOrderItem.setCreateTime(cyDesignOrder.getCreateTime());
+                cyDesignOrderItem.setUpdateBy(cyDesignOrder.getUpdateBy());
+                cyDesignOrderItem.setUpdateTime(cyDesignOrder.getUpdateTime());
+                list.add(cyDesignOrderItem);
+            }
+            if (!list.isEmpty()) {
+                cyDesignOrderMapper.batchCyDesignOrderItem(list);
+            }
+        }
+    }
+}
