@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
  */
 @Component("iotMonitor")
 public class IotMonitorScheduler {
-    private static final Logger LOGGER = LoggerFactory.getLogger(IotMonitorScheduler.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger("iot-collector");
     
     // 读取计数Map，用于控制采集频率
     private static final Map<String, Long> READ_COUNT_MAP = new ConcurrentHashMap<>();
@@ -77,24 +77,24 @@ public class IotMonitorScheduler {
     public void monitor() {
         // 检查端口，非9000端口跳过采集
         if (!purchaseEnable) {
-            LOGGER.info("采集开关关闭, 跳过当前采集");
+            LOGGER.debug("采集开关关闭, 跳过当前采集");
             return;
         }
         // 检查网关缓存是否正在加载
         if (gatewayCacheManager.isLoading()) {
-            LOGGER.info("网关缓存正在加载中, 跳过当前采集");
+            LOGGER.debug("网关缓存正在加载中, 跳过当前采集");
             return;
         }
-        
+
         // 更新网关缓存
         gatewayCacheManager.updateCacheIfNeeded();
-        
+
         // 获取需要采集的网关列表
         List<BsGateway> gatewaysToCollect = filterGatewaysForCollection();
         if (gatewaysToCollect.isEmpty()) {
             return;
         }
-        
+
         // 采集数据
         List<BsDeviceData> dataList = new ArrayList<>();
         for (BsGateway gateway : gatewaysToCollect) {
@@ -103,11 +103,14 @@ public class IotMonitorScheduler {
                 dataList.addAll(gatewayData);
             }
         }
-        
+
         // 添加到数据缓冲区进行异步保存
         if (!dataList.isEmpty()) {
             int addedCount = deviceDataBuffer.addDataList(dataList);
-            LOGGER.info("本次采集共 {} 条数据，成功添加到缓冲区 {} 条", dataList.size(), addedCount);
+            // 只有当数据量较大或有异常时才记录日志
+            if (dataList.size() > 100 || addedCount != dataList.size()) {
+                LOGGER.info("本次采集共 {} 条数据，成功添加到缓冲区 {} 条", dataList.size(), addedCount);
+            }
         }
     }
     
@@ -124,7 +127,7 @@ public class IotMonitorScheduler {
                     Long interval = gatewayCacheManager.getGatewayReadInterval(gateway.getCode());
                     
                     if (readCount % interval == 0) {
-                        LOGGER.info("网关: {} 开始读取数据", gateway.getName());
+                        LOGGER.debug("网关: {} 开始读取数据", gateway.getName());
                         READ_COUNT_MAP.put(gateway.getCode(), 1L);
                         return true;
                     } else {

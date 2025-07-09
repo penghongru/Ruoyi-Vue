@@ -1,0 +1,49 @@
+# 日志优化配置
+logging:
+  level:
+    # 根日志级别
+    root: INFO
+    
+    # 系统模块日志级别
+    com.ruoyi: INFO
+    
+    # IOT采集模块日志级别优化
+    com.ruoyi.iot.schedule: WARN
+    com.ruoyi.iot.collector: WARN
+    com.ruoyi.iot.parser: WARN
+    com.ruoyi.iot.gateway: WARN
+    com.ruoyi.iot.handler: WARN
+    com.ruoyi.iot.service: WARN
+    
+    # 第三方库日志级别
+    org.springframework: WARN
+    org.apache.http: WARN
+    org.mybatis: WARN
+    com.alibaba.druid: WARN
+    org.quartz: WARN
+    io.netty: WARN
+    
+    # 数据库相关
+    org.springframework.jdbc: WARN
+    com.zaxxer.hikari: WARN
+    
+    # 缓存相关
+    org.springframework.cache: WARN
+    
+    # 安全相关
+    org.springframework.security: WARN
+    
+# IOT采集模块配置
+iot:
+  # 日志配置
+  logging:
+    # 是否启用详细日志（开发环境可设为true）
+    verbose: false
+    # 是否记录心跳日志
+    heartbeat: false
+    # 是否记录命令执行日志
+    command: false
+    # 是否记录数据解析日志
+    parser: false
+    # 数据量阈值，超过此值才记录日志
+    data-threshold: 50

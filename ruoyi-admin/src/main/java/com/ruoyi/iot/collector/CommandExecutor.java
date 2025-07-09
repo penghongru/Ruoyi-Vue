@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Component
 public class CommandExecutor {
-    private static final Logger LOGGER = LoggerFactory.getLogger(CommandExecutor.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger("iot-collector");
 
     @Resource
     private GatewayCacheManager gatewayCacheManager;
@@ -62,12 +62,16 @@ public class CommandExecutor {
                 }
 
                 retryCount++;
-                LOGGER.warn("网关: {} 命令执行返回为空，重试第{}次: {}", gateway.getCode(),  retryCount, command);
+                if (retryCount == maxRetries) {
+                    LOGGER.warn("网关: {} 命令执行返回为空，重试第{}次: {}", gateway.getCode(),  retryCount, command);
+                }
                 Thread.sleep(200 * retryCount);  // 指数退避重试
             } catch (Exception e) {
                 lastException = e;
                 retryCount++;
-                LOGGER.warn("网关: {} 命令执行异常，重试第{}次: {}, 异常: {}", gateway.getCode(),  retryCount, command, e.getMessage());
+                if (retryCount == maxRetries) {
+                    LOGGER.warn("网关: {} 命令执行异常，重试第{}次: {}, 异常: {}", gateway.getCode(),  retryCount, command, e.getMessage());
+                }
                 try {
                     Thread.sleep(200 * retryCount);  // 指数退避重试
                 } catch (InterruptedException ie) {

@@ -71,10 +71,45 @@
         </encoder>
     </appender>
 
+	<!-- IOT采集日志输出 -->
+    <appender name="iot-collector" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${log.path}/iot-collector.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- 按天回滚 daily -->
+            <fileNamePattern>${log.path}/iot-collector.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!-- 日志最大的历史 7天 -->
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${log.pattern}</pattern>
+        </encoder>
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <!-- 过滤的级别 -->
+            <level>INFO</level>
+            <!-- 匹配时的操作：接收（记录） -->
+            <onMatch>ACCEPT</onMatch>
+            <!-- 不匹配时的操作：拒绝（不记录） -->
+            <onMismatch>DENY</onMismatch>
+        </filter>
+    </appender>
+
 	<!-- 系统模块日志级别控制  -->
 	<logger name="com.ruoyi" level="info" />
+
+	<!-- IOT采集模块日志级别控制 - 减少冗余日志 -->
+	<logger name="com.ruoyi.iot.schedule" level="warn" />
+	<logger name="com.ruoyi.iot.collector" level="warn" />
+	<logger name="com.ruoyi.iot.parser" level="warn" />
+	<logger name="com.ruoyi.iot.gateway" level="warn" />
+	<logger name="com.ruoyi.iot.handler" level="warn" />
+
 	<!-- Spring日志级别控制  -->
 	<logger name="org.springframework" level="warn" />
+
+	<!-- 第三方库日志级别控制 -->
+	<logger name="org.apache.http" level="warn" />
+	<logger name="org.mybatis" level="warn" />
+	<logger name="com.alibaba.druid" level="warn" />
 
 	<root level="info">
 		<appender-ref ref="console" />
@@ -89,5 +124,10 @@
 	<!--系统用户操作日志-->
     <logger name="sys-user" level="info">
         <appender-ref ref="sys-user"/>
+    </logger>
+
+	<!--IOT采集日志-->
+    <logger name="iot-collector" level="info">
+        <appender-ref ref="iot-collector"/>
     </logger>
 </configuration>

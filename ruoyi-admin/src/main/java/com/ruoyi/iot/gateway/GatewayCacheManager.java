@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
  */
 @Component
 public class GatewayCacheManager {
-    private static final Logger LOGGER = LoggerFactory.getLogger(GatewayCacheManager.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger("iot-collector");
     
     // 修复1: 使用ConcurrentHashMap替代HashMap，确保线程安全
     private static final Map<String, Date> gatewayRealTimeRead = new ConcurrentHashMap<>();
@@ -92,7 +92,7 @@ public class GatewayCacheManager {
      */
     private void loadCache() {
         if (isCacheLoading) {
-            LOGGER.info("网关缓存正在加载中，跳过当前加载");
+            LOGGER.debug("网关缓存正在加载中，跳过当前加载");
             return;
         }
         
@@ -125,7 +125,7 @@ public class GatewayCacheManager {
     public void setDeviceRealTimeRead(String gatewayCode) {
         Date currentTime = new Date();
         gatewayRealTimeRead.put(gatewayCode, currentTime);
-        LOGGER.info("网关 {} 开启实时读取模式，时间：{}", gatewayCode, currentTime);
+        LOGGER.debug("网关 {} 开启实时读取模式，时间：{}", gatewayCode, currentTime);
     }
 
     /**
@@ -188,7 +188,7 @@ public class GatewayCacheManager {
         }
         
         if (removedCount > 0) {
-            LOGGER.info("定期清理完成，共清理 {} 个过期的实时读取记录", removedCount);
+            LOGGER.debug("定期清理完成，共清理 {} 个过期的实时读取记录", removedCount);
         }
     }
     

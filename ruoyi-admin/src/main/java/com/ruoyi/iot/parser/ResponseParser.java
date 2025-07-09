@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
  */
 @Component
 public class ResponseParser {
-    private static final Logger LOGGER = LoggerFactory.getLogger(ResponseParser.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger("iot-collector");
     private static final DateTimeFormatter df = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS").withZone(ZoneOffset.UTC);
     
     @Resource
@@ -59,7 +59,7 @@ public class ResponseParser {
     public List<BsDeviceData> parseResponse(BsGateway gateway, BsDevice device, BsHardware hardware, 
                                            String batchNo, String command, String response, int index) {
         if (StringUtils.isEmpty(response)) {
-            LOGGER.warn("设备响应为空: 网关={}, 设备={}, 命令={}", gateway.getName(), device.getName(), command);
+            LOGGER.debug("设备响应为空: 网关={}, 设备={}, 命令={}", gateway.getName(), device.getName(), command);
             return Collections.emptyList();
         }
         

@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 @Component
 public class DeviceDataBuffer {
-    private static final Logger LOGGER = LoggerFactory.getLogger(DeviceDataBuffer.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger("iot-collector");
     
     // 使用专门的采集数据服务，而不是业务数据服务
     @Resource
@@ -124,7 +124,10 @@ public class DeviceDataBuffer {
                     // 批量保存数据 - 使用采集数据服务
                     try {
                         int insertedCount = deviceDataCollectorService.insertDeviceDataBatch(batch);
-                        LOGGER.info("批量保存设备数据：{} 条，成功插入：{} 条", batch.size(), insertedCount);
+                        // 只有当批量较大或有异常时才记录日志
+                        if (batch.size() > 50 || insertedCount != batch.size()) {
+                            LOGGER.info("批量保存设备数据：{} 条，成功插入：{} 条", batch.size(), insertedCount);
+                        }
                     } catch (Exception e) {
                         LOGGER.error("批量保存设备数据失败: {}", e.getMessage(), e);
                     }

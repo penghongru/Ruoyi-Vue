@@ -39,7 +39,7 @@ import java.util.stream.Collectors;
  */
 @Component
 public class DeviceDataCollector {
-    private static final Logger LOGGER = LoggerFactory.getLogger(DeviceDataCollector.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger("iot-collector");
     
     @Resource
     private IBsDeviceService deviceService;
@@ -103,7 +103,7 @@ public class DeviceDataCollector {
             List<BsDevice> deviceList = deviceService.selectBsDeviceList(query);
             
             if (deviceList.isEmpty()) {
-                LOGGER.info("网关[{}]下没有设备", gateway.getName());
+                LOGGER.debug("网关[{}]下没有设备", gateway.getName());
                 return Collections.emptyList();
             }
             
@@ -161,7 +161,7 @@ public class DeviceDataCollector {
             // 解析读取命令
             List<String> commands = parseCommands(hardware);
             if (commands.isEmpty()) {
-                LOGGER.info("设备[{}]没有配置数据读取指令", device.getName());
+                LOGGER.debug("设备[{}]没有配置数据读取指令", device.getName());
                 return Collections.emptyList();
             }
             
@@ -194,11 +194,11 @@ public class DeviceDataCollector {
 
             // 如果没有获取到实际数据，且设备支持数据模拟，则生成模拟数据
             if (!hasRealData && deviceDataSimulationService.needsDataSimulation(device)) {
-                LOGGER.info("设备[{}]无实际数据，开始生成模拟数据", device.getName());
+                LOGGER.debug("设备[{}]无实际数据，开始生成模拟数据", device.getName());
                 List<BsDeviceData> simulatedData = deviceDataSimulationService.simulateCompressorData(device, batchNo);
                 if (simulatedData != null && !simulatedData.isEmpty()) {
                     deviceData.addAll(simulatedData);
-                    LOGGER.info("为设备[{}]生成了{}条模拟数据", device.getName(), simulatedData.size());
+                    LOGGER.debug("为设备[{}]生成了{}条模拟数据", device.getName(), simulatedData.size());
                 }
             }
             

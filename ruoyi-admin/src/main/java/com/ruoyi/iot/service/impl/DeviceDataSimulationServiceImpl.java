@@ -86,7 +86,7 @@ public class DeviceDataSimulationServiceImpl implements DeviceDataSimulationServ
                 return simulatedData;
             }
             
-            LOGGER.info("开始为空压机[{}]通过关联干燥机[{}]生成模拟数据", 
+            LOGGER.debug("开始为空压机[{}]通过关联干燥机[{}]生成模拟数据",
                 compressorDevice.getName(), dryerDevice.getName());
             
             // 获取干燥机的工作压力数据并计算空压机供气压力
@@ -116,7 +116,7 @@ public class DeviceDataSimulationServiceImpl implements DeviceDataSimulationServ
                     "油温", "℃", oilTemp, batchNo));
             }
             
-            LOGGER.info("为空压机[{}]生成了{}条模拟数据", compressorDevice.getName(), simulatedData.size());
+            LOGGER.debug("为空压机[{}]生成了{}条模拟数据", compressorDevice.getName(), simulatedData.size());
             
         } catch (Exception e) {
             LOGGER.error("为空压机[{}]生成模拟数据时发生异常: {}", compressorDevice.getName(), e.getMessage(), e);

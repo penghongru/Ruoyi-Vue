@@ -90,6 +90,6 @@ public class HeartbeatHandler extends BaseHandler<Object> {
             gatewayCacheManager.gatewayHeartBeatCache.put(gateway.getId(), new Date());
             gatewayService.updateBsGatewayOrigin(gateway);
         }
-        LOGGER.info("网关: {} 心跳包数据：{}", getGatewayCode(channel), JSONObject.toJSONString(heartBeatMap));
+        LOGGER.debug("网关: {} 心跳包数据：{}", getGatewayCode(channel), JSONObject.toJSONString(heartBeatMap));
     }
 }
