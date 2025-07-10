@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.device.mapper.BsDeviceOperationLogMapper">
+    
+    <resultMap type="BsDeviceOperationLog" id="BsDeviceOperationLogResult">
+        <result property="id"    column="id"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="deviceCode"    column="device_code"    />
+        <result property="deviceName"    column="device_name"    />
+        <result property="operationType"    column="operation_type"    />
+        <result property="operationResult"    column="operation_result"    />
+        <result property="operationMessage"    column="operation_message"    />
+        <result property="operatorId"    column="operator_id"    />
+        <result property="operatorName"    column="operator_name"    />
+        <result property="operationTime"    column="operation_time"    />
+        <result property="operationIp"    column="operation_ip"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsDeviceOperationLogVo">
+        select id, device_id, device_code, device_name, operation_type, operation_result, operation_message, operator_id, operator_name, operation_time, operation_ip, customer_id, customer_name, agent_id, agent_name, del_flag, create_by, create_time, update_by, update_time from bs_device_operation_log
+    </sql>
+
+    <select id="selectBsDeviceOperationLogList" parameterType="BsDeviceOperationLog" resultMap="BsDeviceOperationLogResult">
+        <include refid="selectBsDeviceOperationLogVo"/>
+        <where>  
+            <if test="deviceId != null "> and device_id = #{deviceId}</if>
+            <if test="deviceCode != null  and deviceCode != ''"> and device_code like concat('%', #{deviceCode}, '%')</if>
+            <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
+            <if test="operationType != null  and operationType != ''"> and operation_type = #{operationType}</if>
+            <if test="operationResult != null  and operationResult != ''"> and operation_result = #{operationResult}</if>
+            <if test="operatorName != null  and operatorName != ''"> and operator_name like concat('%', #{operatorName}, '%')</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="agentId != null "> and agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                AND operation_time &gt;= #{params.beginTime}
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                AND operation_time &lt;= #{params.endTime}
+            </if>
+            and del_flag = '0'
+        </where>
+        order by operation_time desc
+    </select>
+    
+    <select id="selectBsDeviceOperationLogById" parameterType="Long" resultMap="BsDeviceOperationLogResult">
+        <include refid="selectBsDeviceOperationLogVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectBsDeviceOperationLogByDeviceId" parameterType="Long" resultMap="BsDeviceOperationLogResult">
+        <include refid="selectBsDeviceOperationLogVo"/>
+        where device_id = #{deviceId} and del_flag = '0'
+        order by operation_time desc
+    </select>
+        
+    <insert id="insertBsDeviceOperationLog" parameterType="BsDeviceOperationLog" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_device_operation_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deviceId != null">device_id,</if>
+            <if test="deviceCode != null">device_code,</if>
+            <if test="deviceName != null">device_name,</if>
+            <if test="operationType != null">operation_type,</if>
+            <if test="operationResult != null">operation_result,</if>
+            <if test="operationMessage != null">operation_message,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="operatorName != null">operator_name,</if>
+            <if test="operationTime != null">operation_time,</if>
+            <if test="operationIp != null">operation_ip,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null">customer_name,</if>
+            <if test="agentId != null">agent_id,</if>
+            <if test="agentName != null">agent_name,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="deviceCode != null">#{deviceCode},</if>
+            <if test="deviceName != null">#{deviceName},</if>
+            <if test="operationType != null">#{operationType},</if>
+            <if test="operationResult != null">#{operationResult},</if>
+            <if test="operationMessage != null">#{operationMessage},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="operatorName != null">#{operatorName},</if>
+            <if test="operationTime != null">#{operationTime},</if>
+            <if test="operationIp != null">#{operationIp},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null">#{customerName},</if>
+            <if test="agentId != null">#{agentId},</if>
+            <if test="agentName != null">#{agentName},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsDeviceOperationLog" parameterType="BsDeviceOperationLog">
+        update bs_device_operation_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="deviceCode != null">device_code = #{deviceCode},</if>
+            <if test="deviceName != null">device_name = #{deviceName},</if>
+            <if test="operationType != null">operation_type = #{operationType},</if>
+            <if test="operationResult != null">operation_result = #{operationResult},</if>
+            <if test="operationMessage != null">operation_message = #{operationMessage},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            <if test="operatorName != null">operator_name = #{operatorName},</if>
+            <if test="operationTime != null">operation_time = #{operationTime},</if>
+            <if test="operationIp != null">operation_ip = #{operationIp},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="agentName != null">agent_name = #{agentName},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsDeviceOperationLogById" parameterType="Long">
+        delete from bs_device_operation_log where id = #{id}
+    </delete>
+
+    <delete id="deleteBsDeviceOperationLogByIds" parameterType="String">
+        delete from bs_device_operation_log where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper> 
