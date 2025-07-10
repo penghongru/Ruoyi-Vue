@@ -165,4 +165,13 @@ public class CyDesignOrderController extends BaseController {
         String businessUser = getUsername();
         return toAjax(cyDesignOrderService.createDesignOrderFromQuotation(quotationId, businessUser));
     }
+
+    @ApiOperation("从设计单创建生产单")
+    @PreAuthorize("@ss.hasPermi('production:design_order:create_production_order')")
+    @Log(title = "下发生产", businessType = BusinessType.INSERT)
+    @PostMapping("/createProductionOrder/{designOrderId}")
+    public AjaxResult createProductionOrder(@PathVariable Long designOrderId) {
+        String operator = getUsername();
+        return toAjax(cyDesignOrderService.createProductionOrderFromDesign(designOrderId, operator));
+    }
 }

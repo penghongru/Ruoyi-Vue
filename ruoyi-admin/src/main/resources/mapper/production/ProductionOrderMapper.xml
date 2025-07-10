@@ -10,6 +10,12 @@
         <result property="status" column="status"/>
         <result property="contactPerson" column="contact_person"/>
         <result property="productType" column="product_type"/>
+        <result property="orderId" column="order_id"/>
+        <result property="orderCode" column="order_code"/>
+        <result property="quotationId" column="quotation_id"/>
+        <result property="quotationCode" column="quotation_code"/>
+        <result property="designOrderId" column="design_order_id"/>
+        <result property="designOrderCode" column="design_order_code"/>
         <result property="orderDate" column="order_date"/>
         <result property="deliveryDate" column="delivery_date"/>
         <result property="remark" column="remark"/>
@@ -44,6 +50,9 @@
         <result property="shippingMethod" column="shipping_method"/>
         <result property="weight" column="weight"/>
         <result property="responsiblePerson" column="responsible_person"/>
+        <result property="productType" column="product_type"/>
+        <result property="specification" column="specification"/>
+        <result property="productionProcessList" column="production_process_list"/>
         <result property="metadata" column="metadata"/>
         <result property="tenantId" column="tenant_id"/>
         <result property="version" column="version"/>
@@ -61,6 +70,12 @@
                status,
                contact_person,
                product_type,
+               order_id,
+               order_code,
+               quotation_id,
+               quotation_code,
+               design_order_id,
+               design_order_code,
                order_date,
                delivery_date,
                remark,
@@ -104,6 +119,12 @@
                status,
                contact_person,
                product_type,
+               order_id,
+               order_code,
+               quotation_id,
+               quotation_code,
+               design_order_id,
+               design_order_code,
                order_date,
                delivery_date,
                remark,
@@ -135,6 +156,9 @@
                shipping_method,
                weight,
                responsible_person,
+               product_type,
+               specification,
+               production_process_list,
                metadata,
                tenant_id,
                version,
@@ -154,6 +178,12 @@
             <if test="status != null">status,</if>
             <if test="contactPerson != null">contact_person,</if>
             <if test="productType != null">product_type,</if>
+            <if test="orderId != null">order_id,</if>
+            <if test="orderCode != null">order_code,</if>
+            <if test="quotationId != null">quotation_id,</if>
+            <if test="quotationCode != null">quotation_code,</if>
+            <if test="designOrderId != null">design_order_id,</if>
+            <if test="designOrderCode != null">design_order_code,</if>
             <if test="orderDate != null">order_date,</if>
             <if test="deliveryDate != null">delivery_date,</if>
             <if test="remark != null">remark,</if>
@@ -175,6 +205,12 @@
             <if test="status != null">#{status},</if>
             <if test="contactPerson != null">#{contactPerson},</if>
             <if test="productType != null">#{productType},</if>
+            <if test="orderId != null">#{orderId},</if>
+            <if test="orderCode != null">#{orderCode},</if>
+            <if test="quotationId != null">#{quotationId},</if>
+            <if test="quotationCode != null">#{quotationCode},</if>
+            <if test="designOrderId != null">#{designOrderId},</if>
+            <if test="designOrderCode != null">#{designOrderCode},</if>
             <if test="orderDate != null">#{orderDate},</if>
             <if test="deliveryDate != null">#{deliveryDate},</if>
             <if test="remark != null">#{remark},</if>
@@ -200,6 +236,12 @@
             <if test="status != null">status = #{status},</if>
             <if test="contactPerson != null">contact_person = #{contactPerson},</if>
             <if test="productType != null">product_type = #{productType},</if>
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="orderCode != null">order_code = #{orderCode},</if>
+            <if test="quotationId != null">quotation_id = #{quotationId},</if>
+            <if test="quotationCode != null">quotation_code = #{quotationCode},</if>
+            <if test="designOrderId != null">design_order_id = #{designOrderId},</if>
+            <if test="designOrderCode != null">design_order_code = #{designOrderCode},</if>
             <if test="orderDate != null">order_date = #{orderDate},</if>
             <if test="deliveryDate != null">delivery_date = #{deliveryDate},</if>
             <if test="remark != null">remark = #{remark},</if>
@@ -260,12 +302,14 @@
 
     <insert id="batchProductionProduct">
         insert into cy_production_product( id, production_order_id, product_name, product_params, quantity,
-        completed_quantity, material_quantity, remark, shipping_method, weight, responsible_person, metadata, tenant_id,
-        version, del_flag, create_by, create_time, update_by, update_time) values
+        completed_quantity, material_quantity, remark, shipping_method, weight, responsible_person, product_type,
+        specification, production_process_list, metadata, tenant_id, version, del_flag, create_by, create_time,
+        update_by, update_time) values
         <foreach item="item" index="index" collection="list" separator=",">
             ( #{item.id}, #{item.productionOrderId}, #{item.productName}, #{item.productParams}, #{item.quantity},
             #{item.completedQuantity}, #{item.materialQuantity}, #{item.remark}, #{item.shippingMethod}, #{item.weight},
-            #{item.responsiblePerson}, #{item.metadata}, #{item.tenantId}, #{item.version}, #{item.delFlag},
+            #{item.responsiblePerson}, #{item.productType}, #{item.specification}, #{item.productionProcessList},
+            #{item.metadata}, #{item.tenantId}, #{item.version}, #{item.delFlag},
             #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
         </foreach>
     </insert>

@@ -27,6 +27,9 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 import com.ruoyi.common.core.service.BaseService;
+import com.ruoyi.production.domain.ProductionOrder;
+import com.ruoyi.production.domain.ProductionProduct;
+import com.ruoyi.production.service.IProductionOrderService;
 
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,6 +49,9 @@ public class CyDesignOrderServiceImpl extends BaseService<CyDesignOrder> impleme
 
     @Resource
     private IOrderService orderService;
+
+    @Resource
+    private IProductionOrderService productionOrderService;
 
     @Override
     public boolean checkCodeUnique(String code) {
@@ -375,6 +381,97 @@ public class CyDesignOrderServiceImpl extends BaseService<CyDesignOrder> impleme
     @Override
     public CyDesignOrder selectCyDesignOrderByQuotationId(Long quotationId) {
         return cyDesignOrderMapper.selectCyDesignOrderByQuotationId(quotationId);
+    }
+
+    /**
+     * 从设计单创建生产单
+     *
+     * @param designOrderId 设计单ID
+     * @param operator 操作人
+     * @return 结果
+     */
+    @Transactional
+    @Override
+    public int createProductionOrderFromDesign(Long designOrderId, String operator) {
+        // 获取设计单信息
+        CyDesignOrder designOrder = cyDesignOrderMapper.selectCyDesignOrderById(designOrderId);
+        if (designOrder == null) {
+            throw new RuntimeException("设计单不存在");
+        }
+
+        // 检查设计单状态
+        if (!"设计完成".equals(designOrder.getStatus())) {
+            throw new RuntimeException("只有状态为'设计完成'的设计单才能下发生产");
+        }
+
+        // 生成生产单号
+        String productionOrderCode = "PC" + System.currentTimeMillis();
+
+        // 创建生产单主表
+        ProductionOrder productionOrder = new ProductionOrder();
+        productionOrder.setCode(productionOrderCode);
+        productionOrder.setStatus("等待生产");
+        productionOrder.setContactPerson(designOrder.getReceiver());
+        productionOrder.setOrderDate(new Date());
+        // 暂时不设置出货日期，可以后续在生产单中手动设置
+        productionOrder.setOrderCreator(operator);
+
+        // 设置关联信息
+        productionOrder.setOrderId(designOrder.getOrderId());
+        productionOrder.setOrderCode(designOrder.getOrderCode());
+        productionOrder.setQuotationId(designOrder.getQuotationId());
+        productionOrder.setQuotationCode(designOrder.getQuotationCode());
+        productionOrder.setDesignOrderId(designOrder.getId());
+        productionOrder.setDesignOrderCode(designOrder.getCode());
+
+        // 设置基础字段
+        Date currentTime = new Date();
+        productionOrder.setCreateBy(operator);
+        productionOrder.setCreateTime(currentTime);
+        productionOrder.setUpdateBy(operator);
+        productionOrder.setUpdateTime(currentTime);
+        productionOrder.setDelFlag("0");
+
+        // 从设计单产品列表创建生产单产品列表
+        List<ProductionProduct> productionProductList = new ArrayList<>();
+        if (designOrder.getCyDesignOrderItemList() != null) {
+            for (CyDesignOrderItem designOrderItem : designOrder.getCyDesignOrderItemList()) {
+                ProductionProduct productionProduct = new ProductionProduct();
+                productionProduct.setProductName(designOrderItem.getProductName());
+                productionProduct.setProductParams(designOrderItem.getProductParams());
+                productionProduct.setQuantity(designOrderItem.getQuantity());
+                productionProduct.setCompletedQuantity(0L);
+                productionProduct.setMaterialQuantity(0L);
+                productionProduct.setProductType(designOrderItem.getProductType());
+                productionProduct.setSpecification(designOrderItem.getSettle()); // 规格配置
+
+                // 复制生产工序配置到产品中（JSON格式）
+                if (StringUtils.isNotEmpty(designOrderItem.getProductionProcess())) {
+                    productionProduct.setProductionProcessList(designOrderItem.getProductionProcess());
+                }
+
+                // 设置基础字段
+                productionProduct.setCreateBy(operator);
+                productionProduct.setCreateTime(currentTime);
+                productionProduct.setUpdateBy(operator);
+                productionProduct.setUpdateTime(currentTime);
+                productionProduct.setDelFlag("0");
+
+                productionProductList.add(productionProduct);
+            }
+        }
+        productionOrder.setProductionProductList(productionProductList);
+
+        // 保存生产单
+        int result = productionOrderService.insertProductionOrder(productionOrder);
+
+        if (result > 0) {
+            // 更新设计单状态为'已下发生产'
+            designOrder.setStatus("已下发生产");
+            updateCyDesignOrderOrigin(designOrder);
+        }
+
+        return result;
     }
 
     /**

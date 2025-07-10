@@ -123,4 +123,13 @@ public interface ICyDesignOrderService {
      * @return 设计单
      */
     CyDesignOrder selectCyDesignOrderByQuotationId(Long quotationId);
+
+    /**
+     * 从设计单创建生产单
+     *
+     * @param designOrderId 设计单ID
+     * @param operator      操作人
+     * @return 结果
+     */
+    int createProductionOrderFromDesign(Long designOrderId, String operator);
 }

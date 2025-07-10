@@ -258,46 +258,157 @@
                 </el-button>
               </el-col>
             </el-row>
-            <el-table :data="productionProductList" :row-class-name="rowProductionProductIndex"
-                      @selection-change="handleProductionProductSelectionChange" ref="productionProduct">
-              <el-table-column type="selection" width="50" align="center"/>
-              <el-table-column label="序号" align="center" prop="index" width="50"/>
-              <el-table-column label="名称" prop="productName" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.productName" placeholder="请输入名称"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="数量" prop="quantity" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.quantity" placeholder="请输入数量"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="成品数量" prop="completedQuantity" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.completedQuantity" placeholder="请输入成品数量"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="下料数量" prop="materialQuantity" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.materialQuantity" placeholder="请输入下料数量"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="出货方式" prop="shippingMethod" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.shippingMethod" placeholder="请输入出货方式"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="重量" prop="weight" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.weight" placeholder="请输入重量"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="负责人" prop="responsiblePerson" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.responsiblePerson" placeholder="请输入负责人"/>
-                </template>
-              </el-table-column>
-            </el-table>
+
+            <!-- 产品明细展示区域 -->
+            <div v-if="productionProductList.length === 0" class="empty-state">
+              <i class="el-icon-box"></i>
+              <p>暂无产品明细</p>
+              <p>请点击上方"添加"按钮添加生产产品</p>
+            </div>
+
+            <!-- 产品卡片式展示 -->
+            <el-row :gutter="15" class="mb8" v-if="productionProductList.length > 0">
+              <el-col :span="8" v-for="(productionProduct, index) in productionProductList" :key="index">
+                <el-card class="box-card production-product-card" shadow="hover">
+                  <div slot="header" class="clearfix">
+                    <el-row :gutter="20">
+                      <el-col :span="16">
+                        <el-form-item label-width="0">
+                          <div class="product-header">
+                            <i class="el-icon-goods"></i>
+                            <span class="product-name">{{
+                                productionProduct && productionProduct.productName ? productionProduct.productName : '未知产品'
+                              }}</span>
+                          </div>
+                        </el-form-item>
+                      </el-col>
+                      <el-col :span="8">
+                        <el-checkbox v-model="productionProduct.selected"
+                                     @change="handleProductionProductSelectionChange">
+                          选择
+                        </el-checkbox>
+                      </el-col>
+                    </el-row>
+                  </div>
+
+                  <el-row :gutter="20">
+                    <el-col :span="12">
+                      <el-form-item label="产品名称">
+                        <el-input v-model="productionProduct.productName" placeholder="请输入产品名称"/>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                      <el-form-item label="产品类型">
+                        <el-input v-model="productionProduct.productType" placeholder="请输入产品类型"/>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <el-row :gutter="20">
+                    <el-col :span="12">
+                      <el-form-item label="总数量">
+                        <el-input v-model="productionProduct.quantity" disabled>
+                          <template slot="append">件</template>
+                        </el-input>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                      <el-form-item label="成品数量">
+                        <el-input-number v-model="productionProduct.completedQuantity" :min="0" placeholder="成品数量"
+                                         style="width: 100%"/>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <el-row :gutter="20">
+                    <el-col :span="12">
+                      <el-form-item label="下料数量">
+                        <el-input-number v-model="productionProduct.materialQuantity" :min="0" placeholder="下料数量"
+                                         style="width: 100%"/>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                      <el-form-item label="重量(kg)">
+                        <el-input v-model="productionProduct.weight" placeholder="重量" type="number">
+                          <template slot="append">kg</template>
+                        </el-input>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <el-row :gutter="20">
+                    <el-col :span="12">
+                      <el-form-item label="出货方式">
+                        <el-input v-model="productionProduct.shippingMethod" placeholder="出货方式"/>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                      <el-form-item label="负责人">
+                        <el-input v-model="productionProduct.responsiblePerson" placeholder="负责人"/>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <!-- 生产工序流程展示 -->
+                  <el-row>
+                    <el-col :span="24">
+                      <el-form-item label="生产工序流程" class="production-process-form-item">
+                        <div class="process-flow-container">
+                          <div class="process-flow"
+                               v-if="getProductionProcessList(productionProduct) && getProductionProcessList(productionProduct).length > 0">
+                            <div
+                              v-for="(process, pIndex) in getProductionProcessList(productionProduct)"
+                              :key="pIndex"
+                              class="process-item"
+                            >
+                              <div class="process-content" :data-process="process">
+                                <span class="process-index">{{ pIndex + 1 }}</span>
+                                <span class="process-name">{{ process }}</span>
+                              </div>
+                              <!-- 流程箭头 -->
+                              <div
+                                v-if="pIndex < getProductionProcessList(productionProduct).length - 1"
+                                class="process-arrow"
+                              >
+                                <i class="el-icon-right"></i>
+                              </div>
+                            </div>
+                          </div>
+                          <!-- 空状态 -->
+                          <div v-else class="process-empty">
+                            <i class="el-icon-setting"></i>
+                            <span>暂无工序流程</span>
+                          </div>
+                        </div>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <!-- 产品规格信息 -->
+                  <el-row v-if="Object.keys(getSpecificationParams(productionProduct)).length > 0">
+                    <el-col :span="24">
+                      <el-form-item label="产品规格" class="product-spec-form-item">
+                        <div class="product-spec-container">
+                          <el-tag
+                            v-for="(value, key) in getSpecificationParams(productionProduct)"
+                            :key="key"
+                            type="info"
+                            size="small"
+                            class="spec-tag"
+                          >
+                            {{ key }}: {{
+                              value
+                            }}{{
+                              getParamUnit(productionProduct, key) ? ' ' + getParamUnit(productionProduct, key) : ''
+                            }}
+                          </el-tag>
+                        </div>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+                </el-card>
+              </el-col>
+            </el-row>
           </el-tab-pane>
         </el-tabs>
       </el-form>
@@ -551,7 +662,141 @@ export default {
     },
     /** 复选框选中数据 */
     handleProductionProductSelectionChange(selection) {
-      this.checkedProductionProduct = selection.map(item => item.index)
+      // 更新选中的产品列表
+      this.checkedProductionProduct = [];
+      this.productionProductList.forEach((item, index) => {
+        if (item.selected) {
+          this.checkedProductionProduct.push(index + 1);
+        }
+      });
+    },
+    /** 获取生产工序列表 */
+    getProductionProcessList(productionProduct) {
+      if (!productionProduct || !productionProduct.productionProcessList) {
+        return [];
+      }
+
+      try {
+        if (typeof productionProduct.productionProcessList === 'string') {
+          return JSON.parse(productionProduct.productionProcessList);
+        } else if (Array.isArray(productionProduct.productionProcessList)) {
+          return productionProduct.productionProcessList;
+        }
+      } catch (e) {
+        console.warn('解析生产工序列表失败:', e);
+      }
+
+      return [];
+    },
+    /** 获取规格参数 */
+    getSpecificationParams(productionProduct) {
+      if (!productionProduct) {
+        return {};
+      }
+
+      // 优先使用 specification 字段
+      if (productionProduct.specification) {
+        try {
+          let spec;
+          if (typeof productionProduct.specification === 'string') {
+            spec = JSON.parse(productionProduct.specification);
+          } else if (typeof productionProduct.specification === 'object') {
+            spec = productionProduct.specification;
+          }
+
+          if (spec) {
+            // 处理规格参数格式，将复杂格式转换为简单显示格式
+            const result = {};
+            Object.keys(spec).forEach(key => {
+              const value = spec[key];
+              if (typeof value === 'object' && value.value !== undefined) {
+                // 复杂格式：{"value": "100", "unit": "mm"}
+                result[key] = value.value;
+              } else {
+                // 简单格式：直接是值
+                result[key] = value;
+              }
+            });
+            return result;
+          }
+        } catch (e) {
+          console.warn('解析规格配置失败:', e);
+        }
+      }
+
+      // 兼容 productParams 字段
+      if (productionProduct.productParams) {
+        try {
+          let params;
+          if (typeof productionProduct.productParams === 'string') {
+            params = JSON.parse(productionProduct.productParams);
+          } else if (typeof productionProduct.productParams === 'object') {
+            params = productionProduct.productParams;
+          }
+
+          if (params) {
+            // 处理产品参数格式
+            const result = {};
+            Object.keys(params).forEach(key => {
+              const value = params[key];
+              if (typeof value === 'object' && value.value !== undefined) {
+                result[key] = value.value;
+              } else {
+                result[key] = value;
+              }
+            });
+            return result;
+          }
+        } catch (e) {
+          console.warn('解析产品参数失败:', e);
+        }
+      }
+
+      return {};
+    },
+    /** 获取参数单位 */
+    getParamUnit(productionProduct, key) {
+      if (!productionProduct) {
+        return '';
+      }
+
+      // 尝试从 specification 获取单位
+      if (productionProduct.specification) {
+        try {
+          let spec;
+          if (typeof productionProduct.specification === 'string') {
+            spec = JSON.parse(productionProduct.specification);
+          } else if (typeof productionProduct.specification === 'object') {
+            spec = productionProduct.specification;
+          }
+
+          if (spec && spec[key] && typeof spec[key] === 'object' && spec[key].unit) {
+            return spec[key].unit;
+          }
+        } catch (e) {
+          // 忽略解析错误
+        }
+      }
+
+      // 尝试从 productParams 获取单位
+      if (productionProduct.productParams) {
+        try {
+          let params;
+          if (typeof productionProduct.productParams === 'string') {
+            params = JSON.parse(productionProduct.productParams);
+          } else if (typeof productionProduct.productParams === 'object') {
+            params = productionProduct.productParams;
+          }
+
+          if (params && params[key] && typeof params[key] === 'object' && params[key].unit) {
+            return params[key].unit;
+          }
+        } catch (e) {
+          // 忽略解析错误
+        }
+      }
+
+      return '';
     },
     /** 导出按钮操作 */
     handleExport() {
@@ -562,3 +807,299 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+/* 生产单产品卡片样式 */
+.production-product-card {
+  margin-bottom: 20px;
+  border: 1px solid #EBEEF5;
+  transition: all 0.3s ease;
+}
+
+.production-product-card:hover {
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  border-color: #409EFF;
+}
+
+.production-product-card .el-card__header {
+  background-color: #f0f9ff;
+  border-bottom: 1px solid #EBEEF5;
+  padding: 15px 20px;
+}
+
+.production-product-card .el-card__body {
+  padding: 20px;
+}
+
+/* 产品头部样式 */
+.product-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.product-header .el-icon-goods {
+  font-size: 20px;
+  color: #409EFF;
+  margin-right: 8px;
+}
+
+.product-name {
+  font-size: 16px;
+  font-weight: bold;
+  color: #303133;
+}
+
+/* 空状态样式 */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #909399;
+}
+
+.empty-state i {
+  font-size: 64px;
+  color: #C0C4CC;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.empty-state p {
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.empty-state p:last-child {
+  font-size: 12px;
+  color: #C0C4CC;
+}
+
+/* 生产工序配置样式 */
+.production-process-form-item .el-form-item__label {
+  color: #409EFF !important;
+  font-weight: bold !important;
+}
+
+/* 工序流程样式 */
+.process-flow-container {
+  width: 100%;
+  min-height: 45px;
+  border: 1px solid #EBEEF5;
+  border-radius: 4px;
+  padding: 6px;
+  background-color: #fafafa;
+}
+
+.process-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  min-height: 24px;
+  margin-bottom: 6px;
+}
+
+.process-item {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.process-content {
+  display: flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  position: relative;
+  min-width: 50px;
+  transition: all 0.2s ease;
+  font-size: 12px;
+  color: white;
+  font-weight: 500;
+}
+
+/* 工序颜色主题 */
+.process-content[data-process="滚扎"] {
+  background: linear-gradient(135deg, #8B5CF6, #A78BFA);
+}
+
+.process-content[data-process="冲压"] {
+  background: linear-gradient(135deg, #EF4444, #F87171);
+}
+
+.process-content[data-process="剪板"] {
+  background: linear-gradient(135deg, #F59E0B, #FBBF24);
+}
+
+.process-content[data-process="折弯"] {
+  background: linear-gradient(135deg, #10B981, #34D399);
+}
+
+.process-content[data-process="激光切割"] {
+  background: linear-gradient(135deg, #3B82F6, #60A5FA);
+}
+
+.process-content[data-process="焊接"] {
+  background: linear-gradient(135deg, #F97316, #FB923C);
+}
+
+.process-content[data-process="喷涂"] {
+  background: linear-gradient(135deg, #EC4899, #F472B6);
+}
+
+/* 默认颜色 */
+.process-content:not([data-process]) {
+  background: linear-gradient(135deg, #6B7280, #9CA3AF);
+}
+
+.process-index {
+  background: rgba(255, 255, 255, 0.3);
+  color: white;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: bold;
+  margin-right: 4px;
+}
+
+.process-name {
+  flex: 1;
+  font-weight: 500;
+  font-size: 11px;
+  white-space: nowrap;
+  color: white;
+}
+
+.process-arrow {
+  margin: 0 2px;
+  color: #6B7280;
+  font-size: 9px;
+  font-weight: bold;
+}
+
+.process-empty {
+  text-align: center;
+  color: #909399;
+  padding: 10px;
+  margin-bottom: 6px;
+  font-size: 10px;
+}
+
+.process-empty i {
+  font-size: 18px;
+  color: #C0C4CC;
+  margin-bottom: 4px;
+  display: block;
+}
+
+/* 产品规格信息样式 */
+.product-spec-form-item .el-form-item__label {
+  color: #409EFF !important;
+  font-weight: bold !important;
+}
+
+.product-spec-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 5px 0;
+  min-height: 32px;
+}
+
+.spec-tag {
+  background-color: #ecf5ff;
+  border-color: #d9ecff;
+  color: #409EFF;
+  font-weight: 500;
+  padding: 0 8px;
+  height: 24px;
+  line-height: 22px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* 表单项优化 */
+.el-form-item {
+  margin-bottom: 15px;
+}
+
+/* 禁用输入框样式优化 */
+.el-input.is-disabled .el-input__inner {
+  background-color: #f5f7fa;
+  border-color: #e4e7ed;
+  color: #606266;
+  cursor: not-allowed;
+}
+
+/* 分割线样式 */
+.el-divider {
+  margin: 15px 0;
+}
+
+.el-divider__text {
+  color: #909399;
+  font-size: 13px;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .product-spec-container {
+    gap: 6px;
+  }
+
+  .spec-tag {
+    font-size: 11px;
+    padding: 0 6px;
+    height: 22px;
+    line-height: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .production-product-card {
+    margin-bottom: 15px;
+  }
+
+  .production-product-card .el-card__body {
+    padding: 15px;
+  }
+
+  .product-spec-container {
+    gap: 4px;
+  }
+
+  .spec-tag {
+    font-size: 10px;
+    padding: 0 4px;
+    height: 20px;
+    line-height: 18px;
+  }
+
+  .process-flow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+  }
+
+  .process-item {
+    width: 100%;
+    margin-bottom: 3px;
+  }
+
+  .process-content {
+    justify-content: space-between;
+    min-width: auto;
+    padding: 3px 6px;
+  }
+
+  .process-arrow {
+    transform: rotate(90deg);
+    margin: 1px 0;
+  }
+}
+</style>

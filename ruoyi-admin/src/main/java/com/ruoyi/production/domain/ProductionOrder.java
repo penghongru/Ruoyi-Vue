@@ -42,6 +42,30 @@ public class ProductionOrder extends BaseEntity {
     @ApiModelProperty(value = "产品类型")
     private String productType;
 
+    @Excel(name = "订单编号")
+    @ApiModelProperty(value = "订单编号")
+    private Long orderId;
+
+    @Excel(name = "订单编码")
+    @ApiModelProperty(value = "订单编码")
+    private String orderCode;
+
+    @Excel(name = "定制核价单编号")
+    @ApiModelProperty(value = "定制核价单编号")
+    private Long quotationId;
+
+    @Excel(name = "定制核价单编码")
+    @ApiModelProperty(value = "定制核价单编码")
+    private String quotationCode;
+
+    @Excel(name = "设计单编号")
+    @ApiModelProperty(value = "设计单编号")
+    private Long designOrderId;
+
+    @Excel(name = "设计单编码")
+    @ApiModelProperty(value = "设计单编码")
+    private String designOrderCode;
+
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "制单日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "制单日期")
@@ -118,6 +142,55 @@ public class ProductionOrder extends BaseEntity {
     public String getProductType() {
         return productType;
     }
+
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
+    }
+
+    public Long getOrderId() {
+        return orderId;
+    }
+
+    public void setOrderCode(String orderCode) {
+        this.orderCode = orderCode;
+    }
+
+    public String getOrderCode() {
+        return orderCode;
+    }
+
+    public void setQuotationId(Long quotationId) {
+        this.quotationId = quotationId;
+    }
+
+    public Long getQuotationId() {
+        return quotationId;
+    }
+
+    public void setQuotationCode(String quotationCode) {
+        this.quotationCode = quotationCode;
+    }
+
+    public String getQuotationCode() {
+        return quotationCode;
+    }
+
+    public void setDesignOrderId(Long designOrderId) {
+        this.designOrderId = designOrderId;
+    }
+
+    public Long getDesignOrderId() {
+        return designOrderId;
+    }
+
+    public void setDesignOrderCode(String designOrderCode) {
+        this.designOrderCode = designOrderCode;
+    }
+
+    public String getDesignOrderCode() {
+        return designOrderCode;
+    }
+
     public void setOrderDate(Date orderDate) {
         this.orderDate = orderDate;
     }
@@ -205,6 +278,12 @@ public class ProductionOrder extends BaseEntity {
                 .append("status", getStatus())
                 .append("contactPerson", getContactPerson())
                 .append("productType", getProductType())
+                .append("orderId", getOrderId())
+                .append("orderCode", getOrderCode())
+                .append("quotationId", getQuotationId())
+                .append("quotationCode", getQuotationCode())
+                .append("designOrderId", getDesignOrderId())
+                .append("designOrderCode", getDesignOrderCode())
                 .append("orderDate", getOrderDate())
                 .append("deliveryDate", getDeliveryDate())
                 .append("remark", getRemark())

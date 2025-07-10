@@ -72,6 +72,27 @@ public class ProductionProduct extends BaseEntity {
     @ApiModelProperty(value = "负责人")
     private String responsiblePerson;
 
+    /**
+     * 产品类型
+     */
+    @Excel(name = "产品类型")
+    @ApiModelProperty(value = "产品类型")
+    private String productType;
+
+    /**
+     * 规格配置
+     */
+    @Excel(name = "规格配置")
+    @ApiModelProperty(value = "规格配置")
+    private String specification;
+
+    /**
+     * 生产工序列表(JSON格式)
+     */
+    @Excel(name = "生产工序列表")
+    @ApiModelProperty(value = "生产工序列表(JSON格式)")
+    private String productionProcessList;
+
     /** 拓展元数据 */
     @ApiModelProperty(value = "拓展元数据")
     private String metadata;
@@ -158,6 +179,30 @@ public class ProductionProduct extends BaseEntity {
     public String getResponsiblePerson() {
         return responsiblePerson;
     }
+
+    public void setProductType(String productType) {
+        this.productType = productType;
+    }
+
+    public String getProductType() {
+        return productType;
+    }
+
+    public void setSpecification(String specification) {
+        this.specification = specification;
+    }
+
+    public String getSpecification() {
+        return specification;
+    }
+
+    public void setProductionProcessList(String productionProcessList) {
+        this.productionProcessList = productionProcessList;
+    }
+
+    public String getProductionProcessList() {
+        return productionProcessList;
+    }
     public void setMetadata(String metadata) {
         this.metadata = metadata;
     }
@@ -201,6 +246,9 @@ public class ProductionProduct extends BaseEntity {
                 .append("shippingMethod", getShippingMethod())
                 .append("weight", getWeight())
                 .append("responsiblePerson", getResponsiblePerson())
+                .append("productType", getProductType())
+                .append("specification", getSpecification())
+                .append("productionProcessList", getProductionProcessList())
                 .append("metadata", getMetadata())
                 .append("tenantId", getTenantId())
                 .append("version", getVersion())

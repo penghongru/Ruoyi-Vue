@@ -210,6 +210,16 @@
             </el-button>
             <el-button
               size="mini"
+              type="success"
+              icon="el-icon-s-promotion"
+              @click="handleCreateProduction(scope.row)"
+              v-hasPermi="['production:design_order:create_production_order']"
+              v-if="scope.row.status === '设计完成'"
+              round
+            >下发生产
+            </el-button>
+            <el-button
+              size="mini"
               type="danger"
               icon="el-icon-delete"
               @click="handleDelete(scope.row)"
@@ -297,6 +307,16 @@
               v-if="item.status !== '已取消'"
               round
             >修改
+            </el-button>
+            <el-button
+              type="success"
+              icon="el-icon-s-promotion"
+              size="small"
+              @click.stop="handleCreateProduction(item)"
+              v-hasPermi="['production:design_order:create_production_order']"
+              v-if="item.status === '设计完成'"
+              round
+            >下发生产
             </el-button>
             <el-button
               type="danger"
@@ -624,7 +644,8 @@ import {
   getDesign_order,
   delDesign_order,
   addDesign_order,
-  updateDesign_order
+  updateDesign_order,
+  createProductionFromDesign
 } from "@/api/production/design_order";
 import RightToolbar from '@/components/RightToolbar';
 
@@ -1143,6 +1164,19 @@ export default {
         default:
           return '';
       }
+    },
+    handleCreateProduction(row) {
+      this.$confirm('确认要将设计单"' + row.code + '"下发生产吗？', "警告", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        return createProductionFromDesign(row.id);
+      }).then(() => {
+        this.$modal.msgSuccess("下发生产成功");
+        this.getList();
+      }).catch(() => {
+      });
     }
   }
 };

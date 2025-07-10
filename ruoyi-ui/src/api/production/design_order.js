@@ -102,3 +102,19 @@ export function createDesignOrderFromQuotation(quotationId) {
     method: 'post'
   })
 }
+
+// 创建设计单 从定制核价单
+export function createFromQuotation(quotationId) {
+  return request({
+    url: '/production/design_order/createFromQuotation/' + quotationId,
+    method: 'post'
+  })
+}
+
+// 从设计单创建生产单
+export function createProductionFromDesign(designOrderId) {
+  return request({
+    url: '/production/design_order/createProductionOrder/' + designOrderId,
+    method: 'post'
+  })
+}
