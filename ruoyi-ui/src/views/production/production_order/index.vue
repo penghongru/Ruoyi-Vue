@@ -443,7 +443,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="状态" prop="status">
-              <el-select v-model="form.status" placeholder="请选择状态">
+              <el-select v-model="form.status" placeholder="请选择状态" disabled>
                 <el-option label="等待生产" value="等待生产"></el-option>
                 <el-option label="生产中" value="生产中"></el-option>
                 <el-option label="生产完成" value="生产完成"></el-option>
@@ -1079,7 +1079,26 @@ export default {
       const id = row.id || this.ids
       getProduction_order(id).then(response => {
         this.form = response.data;
-        this.productionProductList = response.data.productionProductList;
+        // 处理生产产品列表的metadata字段
+        this.productionProductList = response.data.productionProductList.map(product => {
+          const productCopy = {...product};
+          // 将metadata JSON字符串解析为对象
+          if (productCopy.metadata && typeof productCopy.metadata === 'string') {
+            try {
+              productCopy.metadata = JSON.parse(productCopy.metadata);
+            } catch (e) {
+              console.warn('解析产品metadata失败:', e);
+              productCopy.metadata = {};
+            }
+          } else if (!productCopy.metadata) {
+            productCopy.metadata = {};
+          }
+          return productCopy;
+        });
+
+        // 检查并更新生产单状态
+        this.updateProductionOrderStatus();
+
         this.open = true;
         this.title = "修改生产单";
       });
@@ -1088,15 +1107,25 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.form.productionProductList = this.productionProductList;
+          // 准备提交数据，确保metadata字段格式正确
+          const formData = {...this.form};
+          formData.productionProductList = this.productionProductList.map(product => {
+            const productCopy = {...product};
+            // 将metadata对象转换为JSON字符串
+            if (productCopy.metadata && typeof productCopy.metadata === 'object') {
+              productCopy.metadata = JSON.stringify(productCopy.metadata);
+            }
+            return productCopy;
+          });
+
           if (this.form.id != null) {
-            updateProduction_order(this.form).then(response => {
+            updateProduction_order(formData).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
             });
           } else {
-            addProduction_order(this.form).then(response => {
+            addProduction_order(formData).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
@@ -1535,6 +1564,9 @@ export default {
           processIndex: -1
         };
 
+        // 自动更新生产单状态
+        this.updateProductionOrderStatus();
+
         // 由于是在同一个组件内更新数据，不需要重新获取列表，Vue会自动响应数据变化
         // this.getList(); // 如果需要持久化到后端，可以调用API保存数据
       });
@@ -1590,6 +1622,9 @@ export default {
           processIndex: -1
         };
 
+        // 自动更新生产单状态
+        this.updateProductionOrderStatus();
+
         // 由于是在同一个组件内更新数据，不需要重新获取列表，Vue会自动响应数据变化
         // this.getList(); // 如果需要持久化到后端，可以调用API保存数据
       });
@@ -1643,6 +1678,9 @@ export default {
           productionProduct: null,
           processIndex: -1
         };
+
+        // 自动更新生产单状态
+        this.updateProductionOrderStatus();
 
         // 由于是在同一个组件内更新数据，不需要重新获取列表，Vue会自动响应数据变化
         // this.getList(); // 如果需要持久化到后端，可以调用API保存数据
@@ -1764,7 +1802,69 @@ export default {
         return 'success';
       }
       return 'info';
-    }
+    },
+    /** 更新生产单状态 */
+    updateProductionOrderStatus() {
+      if (!this.productionProductList || this.productionProductList.length === 0) {
+        return;
+      }
+
+      // 检查是否有产品开始生产
+      const hasProductionStarted = this.checkIfProductionStarted();
+
+      // 检查是否所有产品都已完成
+      const allProductsCompleted = this.checkIfAllProductsCompleted();
+
+      let newStatus = this.form.status; // 保持当前状态作为默认值
+
+      if (allProductsCompleted) {
+        // 所有产品都完成时，状态为'生产完成'
+        newStatus = '生产完成';
+      } else if (hasProductionStarted) {
+        // 有产品开始生产时，状态为'生产中'
+        newStatus = '生产中';
+      } else {
+        // 没有产品开始生产时，状态为'等待生产'
+        newStatus = '等待生产';
+      }
+
+      // 更新状态
+      if (this.form.status !== newStatus) {
+        this.form.status = newStatus;
+        console.log(`生产单状态自动切换为: ${newStatus}`);
+      }
+    },
+    /** 检查是否有产品开始生产 */
+    checkIfProductionStarted() {
+      for (let productionProduct of this.productionProductList) {
+        const processList = this.getProductionProcessList(productionProduct);
+        if (processList && processList.length > 0) {
+          for (let i = 0; i < processList.length; i++) {
+            const producingQuantity = this.getProcessQuantity(productionProduct, i, 'producing');
+            if (producingQuantity > 0) {
+              return true; // 有产品正在生产
+            }
+          }
+        }
+      }
+      return false;
+    },
+    /** 检查是否所有产品都已完成 */
+    checkIfAllProductsCompleted() {
+      if (!this.productionProductList || this.productionProductList.length === 0) {
+        return false;
+      }
+
+      for (let productionProduct of this.productionProductList) {
+        const totalQuantity = productionProduct.quantity || 0;
+        const completedQuantity = productionProduct.completedQuantity || 0;
+
+        if (totalQuantity > 0 && completedQuantity < totalQuantity) {
+          return false; // 还有产品未完成
+        }
+      }
+      return true; // 所有产品都已完成
+    },
   }
 };
 </script>
