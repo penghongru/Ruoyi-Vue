@@ -28,6 +28,8 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 /**
  * 设备管理Controller
@@ -53,6 +55,61 @@ public class BsDeviceController extends BaseController {
     public AjaxResult setDeviceRealTimeRead(@PathVariable("gatewayCode") String gatewayCode) {
         gatewayCacheManager.setDeviceRealTimeRead(gatewayCode);
         return AjaxResult.success();
+    }
+
+    @ApiOperation("关闭网关实时读取数据")
+    @GetMapping("/realtime/close/{gatewayCode}")
+    public AjaxResult closeDeviceRealTimeRead(@PathVariable("gatewayCode") String gatewayCode) {
+        boolean success = gatewayCacheManager.closeDeviceRealTimeRead(gatewayCode);
+        if (success) {
+            return AjaxResult.success("实时读取模式已关闭");
+        } else {
+            return AjaxResult.success("该网关未开启实时读取模式");
+        }
+    }
+    
+    @ApiOperation("获取实时读取状态")
+    @GetMapping("/realtime/status")
+    public AjaxResult getRealTimeStatus() {
+        Map<String, Object> result = new HashMap<>();
+        result.put("count", gatewayCacheManager.getRealTimeReadGatewayCount());
+        result.put("gateways", gatewayCacheManager.getRealTimeReadGateways());
+        return AjaxResult.success(result);
+    }
+
+    @ApiOperation("设置设备关联关系")
+    @PostMapping("/relation/set")
+    public AjaxResult setDeviceRelation(@RequestBody BsDevice device) {
+        // 验证关联设备是否存在
+        if (device.getRelatedDryerId() != null) {
+            BsDevice relatedDevice = bsDeviceService.selectBsDeviceById(device.getRelatedDryerId());
+            if (relatedDevice == null) {
+                return AjaxResult.error("关联的干燥机设备不存在");
+            }
+            device.setRelatedDryerCode(relatedDevice.getCode());
+        }
+
+        if (device.getRelatedMeterId() != null) {
+            BsDevice relatedDevice = bsDeviceService.selectBsDeviceById(device.getRelatedMeterId());
+            if (relatedDevice == null) {
+                return AjaxResult.error("关联的电表设备不存在");
+            }
+            device.setRelatedMeterCode(relatedDevice.getCode());
+        }
+
+        // is_device_related 字段和默认系数将由 Service 层自动处理
+        return toAjax(bsDeviceService.updateBsDevice(device));
+    }
+
+    @ApiOperation("获取可关联的设备列表")
+    @GetMapping("/relation/available/{deviceType}")
+    public AjaxResult getAvailableRelatedDevices(@PathVariable("deviceType") String deviceType) {
+        BsDevice query = new BsDevice();
+        // 这里可以根据设备类型进行筛选，比如通过产品标识或其他字段
+        // query.setProductFlag(deviceType);
+
+        List<BsDevice> deviceList = bsDeviceService.selectBsDeviceList(query);
+        return AjaxResult.success(deviceList);
     }
 
     @ApiOperation("设置参数值")

@@ -10,6 +10,7 @@ import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.parser.ResponseParser;
+import com.ruoyi.iot.service.DeviceDataSimulationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -51,7 +52,10 @@ public class DeviceDataCollector {
     
     @Resource
     private ResponseParser responseParser;
-    
+
+    @Resource
+    private DeviceDataSimulationService deviceDataSimulationService;
+
     // 采集线程池配置
     @Value("${iot.collector.corePoolSize:10}")
     private int collectorCorePoolSize;
@@ -167,19 +171,34 @@ public class DeviceDataCollector {
             
             // 执行命令并解析响应
             List<BsDeviceData> deviceData = new ArrayList<>();
+            boolean hasRealData = false;
+
             for (int index = 0; index < commands.size(); index++) {
                 try {
                     String command = formatCmdCode(device, commands.get(index));
                     String response = commandExecutor.sendCommandWithRetry(gateway, command);
-                    
+
                     if (response != null) {
                         List<BsDeviceData> parsedData = responseParser.parseResponse(
                                 gateway, device, hardware, batchNo, command, response, index + 1);
-                        deviceData.addAll(parsedData);
+                        if (parsedData != null && !parsedData.isEmpty()) {
+                            deviceData.addAll(parsedData);
+                            hasRealData = true;
+                        }
                     }
                 } catch (Exception e) {
                     LOGGER.error("向网关[{}]设备[{}]发送命令[{}]执行失败: {}",
                               gateway.getName(), device.getName(), commands.get(index), e.getMessage());
+                }
+            }
+
+            // 如果没有获取到实际数据，且设备支持数据模拟，则生成模拟数据
+            if (!hasRealData && deviceDataSimulationService.needsDataSimulation(device)) {
+                LOGGER.info("设备[{}]无实际数据，开始生成模拟数据", device.getName());
+                List<BsDeviceData> simulatedData = deviceDataSimulationService.simulateCompressorData(device, batchNo);
+                if (simulatedData != null && !simulatedData.isEmpty()) {
+                    deviceData.addAll(simulatedData);
+                    LOGGER.info("为设备[{}]生成了{}条模拟数据", device.getName(), simulatedData.size());
                 }
             }
             

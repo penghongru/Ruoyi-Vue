@@ -1,5 +1,6 @@
 package com.ruoyi.business.device.domain;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -251,6 +252,38 @@ public class BsDevice extends BaseEntity implements IDataBelong {
     @Excel(name = "是否干燥机电耗统计")
     @ApiModelProperty(value = "是否干燥机电耗统计")
     private String isDryerFlow;
+
+    @Excel(name = "关联电表id")
+    @ApiModelProperty(value = "关联电表id")
+    private Long relatedMeterId;
+
+    @Excel(name = "关联电表编号")
+    @ApiModelProperty(value = "关联电表编号")
+    private String relatedMeterCode;
+
+    @Excel(name = "关联干燥机id")
+    @ApiModelProperty(value = "关联干燥机id")
+    private Long relatedDryerId;
+
+    @Excel(name = "关联干燥机编号")
+    @ApiModelProperty(value = "关联干燥机编号")
+    private String relatedDryerCode;
+
+    @Excel(name = "关联工作压力系数")
+    @ApiModelProperty(value = "关联工作压力系数")
+    private BigDecimal workPressureCoefficient;
+
+    @Excel(name = "关联进气温度系数")
+    @ApiModelProperty(value = "关联进气温度系数")
+    private BigDecimal inletTempCoefficient;
+
+    @Excel(name = "关联油温系数")
+    @ApiModelProperty(value = "关联油温系数")
+    private BigDecimal oilTempCoefficient;
+
+    @Excel(name = "是否关联设备")
+    @ApiModelProperty(value = "是否关联设备(0否 1是)")
+    private String isDeviceRelated;
 
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
@@ -657,6 +690,71 @@ public class BsDevice extends BaseEntity implements IDataBelong {
     public String getIsDryerFlow() {
         return isDryerFlow;
     }
+
+    public void setRelatedMeterId(Long relatedMeterId) {
+        this.relatedMeterId = relatedMeterId;
+    }
+
+    public Long getRelatedMeterId() {
+        return relatedMeterId;
+    }
+
+    public void setRelatedMeterCode(String relatedMeterCode) {
+        this.relatedMeterCode = relatedMeterCode;
+    }
+
+    public String getRelatedMeterCode() {
+        return relatedMeterCode;
+    }
+
+    public void setRelatedDryerId(Long relatedDryerId) {
+        this.relatedDryerId = relatedDryerId;
+    }
+
+    public Long getRelatedDryerId() {
+        return relatedDryerId;
+    }
+
+    public void setRelatedDryerCode(String relatedDryerCode) {
+        this.relatedDryerCode = relatedDryerCode;
+    }
+
+    public String getRelatedDryerCode() {
+        return relatedDryerCode;
+    }
+
+    public void setWorkPressureCoefficient(BigDecimal workPressureCoefficient) {
+        this.workPressureCoefficient = workPressureCoefficient;
+    }
+
+    public BigDecimal getWorkPressureCoefficient() {
+        return workPressureCoefficient;
+    }
+
+    public void setInletTempCoefficient(BigDecimal inletTempCoefficient) {
+        this.inletTempCoefficient = inletTempCoefficient;
+    }
+
+    public BigDecimal getInletTempCoefficient() {
+        return inletTempCoefficient;
+    }
+
+    public void setOilTempCoefficient(BigDecimal oilTempCoefficient) {
+        this.oilTempCoefficient = oilTempCoefficient;
+    }
+
+    public BigDecimal getOilTempCoefficient() {
+        return oilTempCoefficient;
+    }
+
+    public void setIsDeviceRelated(String isDeviceRelated) {
+        this.isDeviceRelated = isDeviceRelated;
+    }
+
+    public String getIsDeviceRelated() {
+        return isDeviceRelated;
+    }
+
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }

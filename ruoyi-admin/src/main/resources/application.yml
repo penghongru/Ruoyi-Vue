@@ -36,6 +36,20 @@ iot:
     queueCapacity: 3000
     # 超时时间（秒）
     timeout: 30
+
+# 设备数据模拟配置
+device:
+  simulation:
+    # 空压机相关属性编码
+    compressor:
+      supply-pressure-code: supply_pressure
+      exhaust-temp-code: exhaust_temp
+      oil-temp-code: oil_temp
+    # 干燥机相关属性编码
+    dryer:
+      work-pressure-code: work_pressure
+      inlet-temp-code: inlet_temp
+      oil-temp-code: oil_temp
 # 开发环境配置
 server:
   # 服务器的HTTP端口，默认为8080

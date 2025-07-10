@@ -4,6 +4,7 @@ import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
@@ -18,7 +19,9 @@ import java.util.stream.Collectors;
 @Component
 public class GatewayCacheManager {
     private static final Logger LOGGER = LoggerFactory.getLogger(GatewayCacheManager.class);
-    private static final Map<String,Date> gatewayRealTimeRead = new HashMap<>();
+    
+    // 修复1: 使用ConcurrentHashMap替代HashMap，确保线程安全
+    private static final Map<String, Date> gatewayRealTimeRead = new ConcurrentHashMap<>();
 
     public final Map<String, Date> gatewaySignCache = new HashMap<>();
     public final Map<String, Date> gatewayHeartBeatCache = new HashMap<>();
@@ -35,6 +38,9 @@ public class GatewayCacheManager {
     
     // 缓存过期时间，默认30分钟
     private static final long CACHE_EXPIRE_TIME = 30 * 60 * 1000;
+    
+    // 实时读取超时时间，60秒
+    private static final long REALTIME_READ_TIMEOUT = 60 * 1000;
     
     @Resource
     private IBsGatewayService gatewayService;
@@ -112,21 +118,106 @@ public class GatewayCacheManager {
         }
     }
 
-
+    /**
+     * 设置设备实时读取状态
+     * @param gatewayCode 网关编码
+     */
     public void setDeviceRealTimeRead(String gatewayCode) {
-        gatewayRealTimeRead.put(gatewayCode, new Date());
+        Date currentTime = new Date();
+        gatewayRealTimeRead.put(gatewayCode, currentTime);
+        LOGGER.info("网关 {} 开启实时读取模式，时间：{}", gatewayCode, currentTime);
     }
 
+    /**
+     * 修复2: 改进时间判断逻辑，使用更安全的方式处理并发访问
+     * 获取网关读取间隔
+     * @param gatewayCode 网关编码
+     * @return 读取间隔（秒）
+     */
     public Long getGatewayReadInterval(String gatewayCode) {
-        if (gatewayRealTimeRead.containsKey(gatewayCode)) {
-            Date setRealTimeDate = gatewayRealTimeRead.get(gatewayCode);
-            if (new Date().getTime() - setRealTimeDate.getTime() < 60 * 1000) {
+        Date setRealTimeDate = gatewayRealTimeRead.get(gatewayCode);
+        
+        if (setRealTimeDate != null) {
+            long timeDiff = System.currentTimeMillis() - setRealTimeDate.getTime();
+            
+            if (timeDiff < REALTIME_READ_TIMEOUT) {
+                // 在60秒内，返回3秒间隔进行实时读取
+                LOGGER.debug("网关 {} 处于实时读取模式，剩余时间：{}秒", gatewayCode, (REALTIME_READ_TIMEOUT - timeDiff) / 1000);
                 return 3L;
             } else {
-                gatewayRealTimeRead.remove(gatewayCode);
+                // 超过60秒，移除实时读取记录并返回默认间隔
+                boolean removed = gatewayRealTimeRead.remove(gatewayCode, setRealTimeDate);
+                if (removed) {
+                    LOGGER.info("网关 {} 实时读取模式已超时，自动关闭", gatewayCode);
+                }
             }
         }
+        
+        // 返回网关默认读取间隔，如果未配置则默认60秒
         BsGateway gateway = gatewayMap.get(gatewayCode);
-        return Optional.of(gateway).map(BsGateway::getReadInterval).filter(v -> v != 0L).orElse(60L);
+        return Optional.ofNullable(gateway)
+                .map(BsGateway::getReadInterval)
+                .filter(v -> v != null && v > 0L)
+                .orElse(60L);
+    }
+    
+    /**
+     * 修复3: 添加定期清理过期实时读取记录的机制
+     * 每5分钟执行一次清理任务，避免内存泄漏
+     */
+    @Scheduled(fixedRate = 300000) // 300秒 = 5分钟
+    public void cleanExpiredRealTimeRecords() {
+        if (gatewayRealTimeRead.isEmpty()) {
+            return;
+        }
+        
+        long currentTime = System.currentTimeMillis();
+        int removedCount = 0;
+        
+        // 使用迭代器安全地移除过期记录
+        Iterator<Map.Entry<String, Date>> iterator = gatewayRealTimeRead.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<String, Date> entry = iterator.next();
+            long timeDiff = currentTime - entry.getValue().getTime();
+            
+            if (timeDiff > REALTIME_READ_TIMEOUT) {
+                iterator.remove();
+                removedCount++;
+                LOGGER.debug("清理过期的实时读取记录：网关 {}", entry.getKey());
+            }
+        }
+        
+        if (removedCount > 0) {
+            LOGGER.info("定期清理完成，共清理 {} 个过期的实时读取记录", removedCount);
+        }
+    }
+    
+    /**
+     * 手动关闭网关实时读取模式
+     * @param gatewayCode 网关编码
+     * @return 是否成功关闭
+     */
+    public boolean closeDeviceRealTimeRead(String gatewayCode) {
+        boolean removed = gatewayRealTimeRead.remove(gatewayCode) != null;
+        if (removed) {
+            LOGGER.info("手动关闭网关 {} 的实时读取模式", gatewayCode);
+        }
+        return removed;
+    }
+    
+    /**
+     * 获取当前实时读取状态的网关数量
+     * @return 实时读取网关数量
+     */
+    public int getRealTimeReadGatewayCount() {
+        return gatewayRealTimeRead.size();
+    }
+    
+    /**
+     * 获取所有实时读取状态的网关列表
+     * @return 网关编码集合
+     */
+    public Set<String> getRealTimeReadGateways() {
+        return new HashSet<>(gatewayRealTimeRead.keySet());
     }
 }

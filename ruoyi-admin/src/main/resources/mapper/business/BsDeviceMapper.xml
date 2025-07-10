@@ -62,6 +62,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="isTotalFlow"    column="is_total_flow"    />
         <result property="isAirPowerCost"    column="is_air_power_cost"    />
         <result property="isDryerFlow"    column="is_dryer_flow"    />
+        <result property="relatedMeterId"    column="related_meter_id"    />
+        <result property="relatedMeterCode"    column="related_meter_code"    />
+        <result property="relatedDryerId"    column="related_dryer_id"    />
+        <result property="relatedDryerCode"    column="related_dryer_code"    />
+        <result property="workPressureCoefficient"    column="work_pressure_coefficient"    />
+        <result property="inletTempCoefficient"    column="inlet_temp_coefficient"    />
+        <result property="oilTempCoefficient"    column="oil_temp_coefficient"    />
+        <result property="isDeviceRelated"    column="is_device_related"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -183,6 +191,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="isTotalFlow"    column="is_total_flow"    />
         <result property="isAirPowerCost"    column="is_air_power_cost"    />
         <result property="isDryerFlow"    column="is_dryer_flow"    />
+        <result property="relatedMeterId"    column="related_meter_id"    />
+        <result property="relatedMeterCode"    column="related_meter_code"    />
+        <result property="relatedDryerId"    column="related_dryer_id"    />
+        <result property="relatedDryerCode"    column="related_dryer_code"    />
+        <result property="workPressureCoefficient"    column="work_pressure_coefficient"    />
+        <result property="inletTempCoefficient"    column="inlet_temp_coefficient"    />
+        <result property="oilTempCoefficient"    column="oil_temp_coefficient"    />
+        <result property="isDeviceRelated"    column="is_device_related"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -191,7 +207,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsDeviceVo">
-        select id, code, name, display_name, nameplate, root_company_name, model, hardware_id, hardware_name, gateway_id, gateway_name, product_id, product_name, sub_gateway_code, customer_id, customer_name, industry, agent_id, agent_name, project_id, project_name, charger_name, charger_phone, description, cmd_code, replace_date, replace_company, replacer_name, replacer_phone, device_img, rate_flow, area_data, coordinate, detail_address, sales_id, sales_name, sales_phone, sales_order_code, sales_type, read_date, active_date, sales_date, authorize_user, electricity_type, direct_relate_count, status, is_test, is_alarm, is_maintain, is_fix, is_pressure_point, is_pressure_diff, is_gas_regenerate, is_total_power_cost, is_total_flow, is_air_power_cost, is_dryer_flow, del_flag, create_by, create_time, update_by, update_time from bs_device
+        select id, code, name, display_name, nameplate, root_company_name, model, hardware_id, hardware_name, gateway_id, gateway_name, product_id, product_name, sub_gateway_code, customer_id, customer_name, industry, agent_id, agent_name, project_id, project_name, charger_name, charger_phone, description, cmd_code, replace_date, replace_company, replacer_name, replacer_phone, device_img, rate_flow, area_data, coordinate, detail_address, sales_id, sales_name, sales_phone, sales_order_code, sales_type, read_date, active_date, sales_date, authorize_user, electricity_type, direct_relate_count, status, is_test, is_alarm, is_maintain, is_fix, is_pressure_point, is_pressure_diff, is_gas_regenerate, is_total_power_cost, is_total_flow, is_air_power_cost, is_dryer_flow, related_meter_id, related_meter_code, related_dryer_id, related_dryer_code, work_pressure_coefficient, inlet_temp_coefficient, oil_temp_coefficient, is_device_related, del_flag, create_by, create_time, update_by, update_time from bs_device
     </sql>
 
     <select id="selectBsDeviceList" parameterType="BsDevice" resultMap="BsDeviceResult">
@@ -257,12 +273,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="isTotalFlow != null  and isTotalFlow != ''"> and is_total_flow = #{isTotalFlow}</if>
             <if test="isAirPowerCost != null  and isAirPowerCost != ''"> and is_air_power_cost = #{isAirPowerCost}</if>
             <if test="isDryerFlow != null  and isDryerFlow != ''"> and is_dryer_flow = #{isDryerFlow}</if>
+            <if test="relatedMeterId != null"> and related_meter_id = #{relatedMeterId}</if>
+            <if test="relatedMeterCode != null  and relatedMeterCode != ''"> and related_meter_code = #{relatedMeterCode}</if>
+            <if test="relatedDryerId != null"> and related_dryer_id = #{relatedDryerId}</if>
+            <if test="relatedDryerCode != null  and relatedDryerCode != ''"> and related_dryer_code = #{relatedDryerCode}</if>
+            <if test="isDeviceRelated != null  and isDeviceRelated != ''"> and is_device_related = #{isDeviceRelated}</if>
         </where>
         order by create_time desc
     </select>
 
     <select id="selectBsDeviceById" parameterType="Long" resultMap="BsDeviceBsDeviceAlarmResult">
-        select a.id, a.code, a.name, a.display_name, a.nameplate, a.root_company_name, a.model, a.hardware_id, a.hardware_name, a.gateway_id, a.gateway_name, a.product_id, a.product_name, a.sub_gateway_code, a.customer_id, a.customer_name, a.industry, a.agent_id, a.agent_name, a.project_id, a.project_name, a.charger_name, a.charger_phone, a.description, a.cmd_code, a.replace_date, a.replace_company, a.replacer_name, a.replacer_phone, a.device_img, a.rate_flow, a.area_data, a.coordinate, a.detail_address, a.sales_id, a.sales_name, a.sales_phone, a.sales_order_code, a.sales_type, a.read_date, a.active_date, a.sales_date, a.authorize_user, a.electricity_type, a.direct_relate_count, a.status, a.is_test, a.is_alarm, a.is_maintain, a.is_fix, a.is_pressure_point, a.is_pressure_diff, a.is_gas_regenerate, a.is_total_power_cost, a.is_total_flow, a.is_air_power_cost, a.is_dryer_flow, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
+        select a.id, a.code, a.name, a.display_name, a.nameplate, a.root_company_name, a.model, a.hardware_id, a.hardware_name, a.gateway_id, a.gateway_name, a.product_id, a.product_name, a.sub_gateway_code, a.customer_id, a.customer_name, a.industry, a.agent_id, a.agent_name, a.project_id, a.project_name, a.charger_name, a.charger_phone, a.description, a.cmd_code, a.replace_date, a.replace_company, a.replacer_name, a.replacer_phone, a.device_img, a.rate_flow, a.area_data, a.coordinate, a.detail_address, a.sales_id, a.sales_name, a.sales_phone, a.sales_order_code, a.sales_type, a.read_date, a.active_date, a.sales_date, a.authorize_user, a.electricity_type, a.direct_relate_count, a.status, a.is_test, a.is_alarm, a.is_maintain, a.is_fix, a.is_pressure_point, a.is_pressure_diff, a.is_gas_regenerate, a.is_total_power_cost, a.is_total_flow, a.is_air_power_cost, a.is_dryer_flow, a.related_meter_id, a.related_meter_code, a.related_dryer_id, a.related_dryer_code, a.work_pressure_coefficient, a.inlet_temp_coefficient, a.oil_temp_coefficient, a.is_device_related, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
  b.id as sub_id, b.product_id as sub_product_id, b.product_property_id as sub_product_property_id, b.device_id as sub_device_id, b.code as sub_code, b.name as sub_name, b.unit as sub_unit, b.max as sub_max, b.min as sub_min, b.icon as sub_icon, b.gro as sub_gro, b.type as sub_type, b.alarm_1 as sub_alarm_1, b.alarm_2 as sub_alarm_2, b.alarm_3 as sub_alarm_3, b.error_flag as sub_error_flag, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
         from bs_device a
         left join bs_device_alarm b on b.device_id = a.id
@@ -328,6 +349,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="isTotalFlow != null">is_total_flow,</if>
             <if test="isAirPowerCost != null">is_air_power_cost,</if>
             <if test="isDryerFlow != null">is_dryer_flow,</if>
+            <if test="relatedMeterId != null">related_meter_id,</if>
+            <if test="relatedMeterCode != null and relatedMeterCode != ''">related_meter_code,</if>
+            <if test="relatedDryerId != null">related_dryer_id,</if>
+            <if test="relatedDryerCode != null and relatedDryerCode != ''">related_dryer_code,</if>
+            <if test="workPressureCoefficient != null">work_pressure_coefficient,</if>
+            <if test="inletTempCoefficient != null">inlet_temp_coefficient,</if>
+            <if test="oilTempCoefficient != null">oil_temp_coefficient,</if>
+            <if test="isDeviceRelated != null">is_device_related,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -391,6 +420,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="isTotalFlow != null">#{isTotalFlow},</if>
             <if test="isAirPowerCost != null">#{isAirPowerCost},</if>
             <if test="isDryerFlow != null">#{isDryerFlow},</if>
+            <if test="relatedMeterId != null">#{relatedMeterId},</if>
+            <if test="relatedMeterCode != null and relatedMeterCode != ''">#{relatedMeterCode},</if>
+            <if test="relatedDryerId != null">#{relatedDryerId},</if>
+            <if test="relatedDryerCode != null and relatedDryerCode != ''">#{relatedDryerCode},</if>
+            <if test="workPressureCoefficient != null">#{workPressureCoefficient},</if>
+            <if test="inletTempCoefficient != null">#{inletTempCoefficient},</if>
+            <if test="oilTempCoefficient != null">#{oilTempCoefficient},</if>
+            <if test="isDeviceRelated != null">#{isDeviceRelated},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -458,6 +495,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="isTotalFlow != null">is_total_flow = #{isTotalFlow},</if>
             <if test="isAirPowerCost != null">is_air_power_cost = #{isAirPowerCost},</if>
             <if test="isDryerFlow != null">is_dryer_flow = #{isDryerFlow},</if>
+            <if test="relatedMeterId != null">related_meter_id = #{relatedMeterId},</if>
+            <if test="relatedMeterCode != null and relatedMeterCode != ''">related_meter_code = #{relatedMeterCode},</if>
+            <if test="relatedDryerId != null">related_dryer_id = #{relatedDryerId},</if>
+            <if test="relatedDryerCode != null and relatedDryerCode != ''">related_dryer_code = #{relatedDryerCode},</if>
+            <if test="workPressureCoefficient != null">work_pressure_coefficient = #{workPressureCoefficient},</if>
+            <if test="inletTempCoefficient != null">inlet_temp_coefficient = #{inletTempCoefficient},</if>
+            <if test="oilTempCoefficient != null">oil_temp_coefficient = #{oilTempCoefficient},</if>
+            <if test="isDeviceRelated != null">is_device_related = #{isDeviceRelated},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
