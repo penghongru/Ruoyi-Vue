@@ -840,43 +840,12 @@ export default {
       const id = row.id || this.ids
       getDesign_order(id).then(response => {
         this.form = response.data;
-
-        // 处理设计单明细数据
-        if (response.data.cyDesignOrderItemList) {
+        if (response.data.cyDesignOrderItemList != null && response.data.cyDesignOrderItemList.length > 0) {
           this.cyDesignOrderItemList = response.data.cyDesignOrderItemList
             .filter(item => item != null) // 过滤掉null和undefined项
             .map(item => {
-              // 处理生产工序配置
-              if (item.productionProcess && typeof item.productionProcess === 'string') {
-                try {
-                  // 尝试解析JSON格式
-                  item.productionProcessList = JSON.parse(item.productionProcess);
-                  // 确保是数组格式
-                  if (!Array.isArray(item.productionProcessList)) {
-                    item.productionProcessList = [];
-                  }
-                } catch (e) {
-                  // 如果JSON解析失败，尝试按逗号分隔（兼容旧数据）
-                  try {
-                    item.productionProcessList = item.productionProcess.split(',').filter(p => p.trim());
-                  } catch (e2) {
-                    item.productionProcessList = [];
-                  }
-                }
-              } else {
-                item.productionProcessList = [];
-              }
-
-              // 确保规格参数数据能被正确解析
-              if (typeof item.productParams === 'string' && item.productParams) {
-                try {
-                  const settleObj = JSON.parse(item.productParams);
-                  item.settleObj = settleObj;
-                } catch (e) {
-                  console.warn('解析产品参数失败:', e);
-                  item.settleObj = {};
-                }
-              } else if (typeof item.settle === 'string' && item.settle) {
+              // 处理规格参数数据
+              if (item.settle) {
                 try {
                   const settleObj = JSON.parse(item.settle);
                   item.settleObj = settleObj;
@@ -888,6 +857,24 @@ export default {
                 item.settleObj = item.settle;
               } else {
                 item.settleObj = {};
+              }
+
+              // 处理生产工序数据：将JSON字符串转换为数组
+              if (item.productionProcess) {
+                try {
+                  if (typeof item.productionProcess === 'string') {
+                    item.productionProcessList = JSON.parse(item.productionProcess);
+                  } else if (Array.isArray(item.productionProcess)) {
+                    item.productionProcessList = item.productionProcess;
+                  } else {
+                    item.productionProcessList = [];
+                  }
+                } catch (e) {
+                  console.warn('解析生产工序数据失败:', e);
+                  item.productionProcessList = [];
+                }
+              } else {
+                item.productionProcessList = [];
               }
 
               // 确保总价字段存在并转换为数字类型
