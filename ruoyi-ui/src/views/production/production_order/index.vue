@@ -9,6 +9,30 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="订单编码" prop="orderCode">
+        <el-input
+          v-model="queryParams.orderCode"
+          placeholder="请输入订单编码"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="核价单编码" prop="quotationCode">
+        <el-input
+          v-model="queryParams.quotationCode"
+          placeholder="请输入核价单编码"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="设计单编码" prop="designCode">
+        <el-input
+          v-model="queryParams.designCode"
+          placeholder="请输入设计单编码"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="联系人" prop="contactPerson">
         <el-input
           v-model="queryParams.contactPerson"
@@ -126,6 +150,9 @@
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="编号" align="center" prop="id"/>
       <el-table-column label="单号" align="center" prop="code"/>
+      <el-table-column label="订单编码" align="center" prop="orderCode"/>
+      <el-table-column label="核价单编码" align="center" prop="quotationCode"/>
+      <el-table-column label="设计单编码" align="center" prop="designCode"/>
       <el-table-column label="状态" align="center" prop="status"/>
       <el-table-column label="联系人" align="center" prop="contactPerson"/>
       <el-table-column label="产品类型" align="center" prop="productType"/>
@@ -187,7 +214,31 @@
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="单号" prop="code">
-              <el-input v-model="form.code" placeholder="请输入单号"/>
+              <el-input v-model="form.code" placeholder="请输入单号" disabled/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="订单编码" prop="orderCode">
+              <el-input v-model="form.orderCode" placeholder="订单编码" disabled/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="核价单编码" prop="quotationCode">
+              <el-input v-model="form.quotationCode" placeholder="核价单编码" disabled/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="设计单编码" prop="designCode">
+              <el-input v-model="form.designCode" placeholder="设计单编码" disabled/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="状态" prop="status">
+              <el-select v-model="form.status" placeholder="请选择状态">
+                <el-option label="等待生产" value="等待生产"></el-option>
+                <el-option label="生产中" value="生产中"></el-option>
+                <el-option label="生产完成" value="生产完成"></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -196,12 +247,18 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="产品类型" prop="productType">
+              <el-input v-model="form.productType" placeholder="请输入产品类型"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="制单日期" prop="orderDate">
               <el-date-picker clearable
                               v-model="form.orderDate"
                               type="date"
                               value-format="yyyy-MM-dd"
-                              placeholder="请选择制单日期">
+                              placeholder="请选择制单日期"
+                              disabled>
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -213,11 +270,6 @@
                               value-format="yyyy-MM-dd"
                               placeholder="请选择出货日期">
               </el-date-picker>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="备注">
-              <editor v-model="form.remark" :min-height="192"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -232,7 +284,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="制单" prop="orderCreator">
-              <el-input v-model="form.orderCreator" placeholder="请输入制单"/>
+              <el-input v-model="form.orderCreator" placeholder="请输入制单" disabled/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -241,8 +293,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="拓展元数据" prop="metadata">
-              <el-input v-model="form.metadata" type="textarea" placeholder="请输入内容"/>
+            <el-form-item label="备注">
+              <editor v-model="form.remark" :min-height="192"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -634,6 +686,9 @@ export default {
         pageNum: 1,
         pageSize: 10,
         code: null,
+        orderCode: null,
+        quotationCode: null,
+        designCode: null,
         status: null,
         contactPerson: null,
         productType: null,
@@ -738,6 +793,9 @@ export default {
       this.form = {
         id: null,
         code: null,
+        orderCode: null,
+        quotationCode: null,
+        designCode: null,
         status: null,
         contactPerson: null,
         productType: null,
@@ -748,7 +806,6 @@ export default {
         auditor: null,
         orderCreator: null,
         problemContact: null,
-        metadata: null,
         tenantId: null,
         version: null,
         delFlag: null,
