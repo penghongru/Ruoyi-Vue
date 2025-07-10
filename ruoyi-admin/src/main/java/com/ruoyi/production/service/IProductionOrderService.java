@@ -2,47 +2,21 @@ package com.ruoyi.production.service;
 
 import java.util.List;
 
-import com.ruoyi.common.func.ServiceFunction;
 import com.ruoyi.production.domain.ProductionOrder;
-import com.ruoyi.production.domain.wrapper.ProductionOrderWrapper;
 
 /**
  * 生产单Service接口
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-07-11
  */
 public interface IProductionOrderService {
 
     /**
      * 检查编码是否重复
-     *
      * @return
      */
     boolean checkCodeUnique(String code);
-
-    /**
-     * 获取生产单包装数据
-     *
-     * @return
-     */
-    ProductionOrderWrapper wrapper(ProductionOrder productionOrder);
-
-    /**
-     * 保存子表数据
-     *
-     * @param wrapper
-     * @param function
-     * @return
-     */
-    int addRel(ProductionOrderWrapper wrapper, ServiceFunction<ProductionOrderWrapper> function);
-
-    /**
-     * 删除子表数据
-     *
-     * @param id
-     */
-    void deleteRel(Long id);
 
     /**
      * 查询生产单
@@ -50,7 +24,7 @@ public interface IProductionOrderService {
      * @param id 生产单主键
      * @return 生产单
      */
-    ProductionOrderWrapper selectProductionOrderById(Long id);
+    ProductionOrder selectProductionOrderById(Long id);
 
     /**
      * 查询生产单列表
@@ -66,7 +40,7 @@ public interface IProductionOrderService {
      * @param productionOrder 生产单
      * @return 结果
      */
-    int insertProductionOrder(ProductionOrderWrapper productionOrder);
+    int insertProductionOrder(ProductionOrder productionOrder);
 
     /**
      * 批量新增生产单
@@ -74,7 +48,7 @@ public interface IProductionOrderService {
      * @param productionOrderList 生产单集合
      * @return 结果
      */
-    int insertProductionOrderBatch(List<ProductionOrderWrapper> productionOrderList);
+    int insertProductionOrderBatch(List<ProductionOrder> productionOrderList);
 
     /**
      * 修改生产单
@@ -82,7 +56,7 @@ public interface IProductionOrderService {
      * @param productionOrder 生产单
      * @return 结果
      */
-    int updateProductionOrder(ProductionOrderWrapper productionOrder);
+    int updateProductionOrder(ProductionOrder productionOrder);
 
     /**
      * 修改生产单 不包含子表数据
@@ -90,7 +64,7 @@ public interface IProductionOrderService {
      * @param productionOrder 生产单
      * @return 结果
      */
-    int updateProductionOrderOrigin(ProductionOrderWrapper productionOrder);
+    int updateProductionOrderOrigin(ProductionOrder productionOrder);
 
     /**
      * 批量修改生产单
@@ -98,7 +72,7 @@ public interface IProductionOrderService {
      * @param productionOrderList 生产单集合
      * @return 结果
      */
-    int updateProductionOrderBatch(List<ProductionOrderWrapper> productionOrderList);
+    int updateProductionOrderBatch(List<ProductionOrder> productionOrderList);
 
     /**
      * 批量删除生产单 - (逻辑删除)

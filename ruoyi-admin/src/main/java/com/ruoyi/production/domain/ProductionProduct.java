@@ -1,72 +1,91 @@
 package com.ruoyi.production.domain;
 
-import java.math.BigDecimal;
-
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+
+import java.math.BigDecimal;
+import java.util.Date;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 /**
  * 生产单产品对象 cy_production_product
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-07-11
  */
 @ApiModel(value = "生产单产品")
 public class ProductionProduct extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 编号
+     */
     @ApiModelProperty(value = "编号")
     private Long id;
 
+    /** 主表ID */
     @Excel(name = "主表ID")
     @ApiModelProperty(value = "主表ID")
     private Long productionOrderId;
 
+    /** 名称 */
     @Excel(name = "名称")
     @ApiModelProperty(value = "名称")
     private String productName;
 
+    /** 产品参数 */
     @Excel(name = "产品参数")
     @ApiModelProperty(value = "产品参数")
     private String productParams;
 
+    /** 数量 */
     @Excel(name = "数量")
     @ApiModelProperty(value = "数量")
     private Long quantity;
 
+    /** 成品数量 */
     @Excel(name = "成品数量")
     @ApiModelProperty(value = "成品数量")
     private Long completedQuantity;
 
+    /** 下料数量 */
     @Excel(name = "下料数量")
     @ApiModelProperty(value = "下料数量")
     private Long materialQuantity;
 
+    /** 出货方式 */
     @Excel(name = "出货方式")
     @ApiModelProperty(value = "出货方式")
     private String shippingMethod;
 
+    /** 重量 */
     @Excel(name = "重量")
     @ApiModelProperty(value = "重量")
     private BigDecimal weight;
 
+    /** 负责人 */
     @Excel(name = "负责人")
     @ApiModelProperty(value = "负责人")
     private String responsiblePerson;
 
+    /** 拓展元数据 */
     @ApiModelProperty(value = "拓展元数据")
     private String metadata;
 
+    /** 租户id */
     @ApiModelProperty(value = "租户id")
     private String tenantId;
 
+    /** 乐观锁版本号 */
     @ApiModelProperty(value = "乐观锁版本号")
     private Long version;
 
+    /** 删除标记 */
     @ApiModelProperty(value = "删除标记")
     private String delFlag;
 
@@ -77,7 +96,6 @@ public class ProductionProduct extends BaseEntity {
     public Long getId() {
         return id;
     }
-
     public void setProductionOrderId(Long productionOrderId) {
         this.productionOrderId = productionOrderId;
     }
@@ -85,7 +103,6 @@ public class ProductionProduct extends BaseEntity {
     public Long getProductionOrderId() {
         return productionOrderId;
     }
-
     public void setProductName(String productName) {
         this.productName = productName;
     }
@@ -93,7 +110,6 @@ public class ProductionProduct extends BaseEntity {
     public String getProductName() {
         return productName;
     }
-
     public void setProductParams(String productParams) {
         this.productParams = productParams;
     }
@@ -101,7 +117,6 @@ public class ProductionProduct extends BaseEntity {
     public String getProductParams() {
         return productParams;
     }
-
     public void setQuantity(Long quantity) {
         this.quantity = quantity;
     }
@@ -109,7 +124,6 @@ public class ProductionProduct extends BaseEntity {
     public Long getQuantity() {
         return quantity;
     }
-
     public void setCompletedQuantity(Long completedQuantity) {
         this.completedQuantity = completedQuantity;
     }
@@ -117,7 +131,6 @@ public class ProductionProduct extends BaseEntity {
     public Long getCompletedQuantity() {
         return completedQuantity;
     }
-
     public void setMaterialQuantity(Long materialQuantity) {
         this.materialQuantity = materialQuantity;
     }
@@ -125,7 +138,6 @@ public class ProductionProduct extends BaseEntity {
     public Long getMaterialQuantity() {
         return materialQuantity;
     }
-
     public void setShippingMethod(String shippingMethod) {
         this.shippingMethod = shippingMethod;
     }
@@ -133,7 +145,6 @@ public class ProductionProduct extends BaseEntity {
     public String getShippingMethod() {
         return shippingMethod;
     }
-
     public void setWeight(BigDecimal weight) {
         this.weight = weight;
     }
@@ -141,7 +152,6 @@ public class ProductionProduct extends BaseEntity {
     public BigDecimal getWeight() {
         return weight;
     }
-
     public void setResponsiblePerson(String responsiblePerson) {
         this.responsiblePerson = responsiblePerson;
     }
@@ -149,7 +159,6 @@ public class ProductionProduct extends BaseEntity {
     public String getResponsiblePerson() {
         return responsiblePerson;
     }
-
     public void setMetadata(String metadata) {
         this.metadata = metadata;
     }
@@ -157,7 +166,6 @@ public class ProductionProduct extends BaseEntity {
     public String getMetadata() {
         return metadata;
     }
-
     public void setTenantId(String tenantId) {
         this.tenantId = tenantId;
     }
@@ -165,7 +173,6 @@ public class ProductionProduct extends BaseEntity {
     public String getTenantId() {
         return tenantId;
     }
-
     public void setVersion(Long version) {
         this.version = version;
     }
@@ -173,7 +180,6 @@ public class ProductionProduct extends BaseEntity {
     public Long getVersion() {
         return version;
     }
-
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }

@@ -4,15 +4,20 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.common.func.ServiceFunction;
+
+import java.util.ArrayList;
+
+import com.ruoyi.common.utils.StringUtils;
+import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.production.domain.ProductionProduct;
 import com.ruoyi.production.mapper.ProductionOrderMapper;
 import com.ruoyi.production.domain.ProductionOrder;
-import com.ruoyi.production.domain.wrapper.ProductionOrderWrapper;
 import com.ruoyi.production.service.IProductionOrderService;
 
 import javax.annotation.Resource;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.ruoyi.common.core.service.BaseService;
 
@@ -22,10 +27,10 @@ import org.springframework.transaction.annotation.Transactional;
  * 生产单Service业务层处理
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-07-11
  */
 @Service
-public class ProductionOrderServiceImpl extends BaseService<ProductionOrderWrapper> implements IProductionOrderService {
+public class ProductionOrderServiceImpl extends BaseService<ProductionOrder> implements IProductionOrderService {
     @Resource
     private ProductionOrderMapper productionOrderMapper;
 
@@ -39,27 +44,6 @@ public class ProductionOrderServiceImpl extends BaseService<ProductionOrderWrapp
                 .orElse(0) > 0;
     }
 
-    @Override
-    public ProductionOrderWrapper wrapper(ProductionOrder productionOrder) {
-        ProductionOrderWrapper wrapper = new ProductionOrderWrapper(productionOrder);
-        // todo 获取子表数据
-        return wrapper;
-    }
-
-    @Override
-    @Transactional
-    public int addRel(ProductionOrderWrapper wrapper, ServiceFunction<ProductionOrderWrapper> function) {
-        int result = function.apply(wrapper);
-        // todo 保存子表数据
-        return result;
-    }
-
-    @Override
-    @Transactional
-    public void deleteRel(Long id) {
-        // todo 删除子表数据
-    }
-
     /**
      * 查询生产单
      *
@@ -67,8 +51,8 @@ public class ProductionOrderServiceImpl extends BaseService<ProductionOrderWrapp
      * @return 生产单
      */
     @Override
-    public ProductionOrderWrapper selectProductionOrderById(Long id) {
-        return this.wrapper(productionOrderMapper.selectProductionOrderById(id));
+    public ProductionOrder selectProductionOrderById(Long id) {
+        return productionOrderMapper.selectProductionOrderById(id);
     }
 
     /**
@@ -90,14 +74,15 @@ public class ProductionOrderServiceImpl extends BaseService<ProductionOrderWrapp
      */
     @Transactional
     @Override
-    public int insertProductionOrder(ProductionOrderWrapper productionOrder) {
-        productionOrder.setTenantId(getTenantId());
-        return this.addRel(productionOrder, productionOrderMapper::insertProductionOrder);
+    public int insertProductionOrder(ProductionOrder productionOrder) {
+        int rows = productionOrderMapper.insertProductionOrder(productionOrder);
+        insertProductionProduct(productionOrder);
+        return rows;
     }
 
     @Transactional
     @Override
-    public int insertProductionOrderBatch(List<ProductionOrderWrapper> productionOrderList) {
+    public int insertProductionOrderBatch(List<ProductionOrder> productionOrderList) {
         return StreamUtil.of(productionOrderList)
                 .mapToInt(this::insertProductionOrder)
                 .sum();
@@ -111,10 +96,11 @@ public class ProductionOrderServiceImpl extends BaseService<ProductionOrderWrapp
      */
     @Transactional
     @Override
-    public int updateProductionOrder(ProductionOrderWrapper productionOrder) {
-        this.deleteRel(productionOrder.getId());
+    public int updateProductionOrder(ProductionOrder productionOrder) {
+        productionOrderMapper.deleteProductionProductByProductionOrderId(productionOrder.getId());
+        insertProductionProduct(productionOrder);
         productionOrder.setVersion(productionOrder.getVersion() + 1);
-        return checkVersion(this.addRel(productionOrder, productionOrderMapper::updateProductionOrder));
+        return checkVersion(productionOrderMapper.updateProductionOrder(productionOrder));
     }
 
     /**
@@ -125,14 +111,14 @@ public class ProductionOrderServiceImpl extends BaseService<ProductionOrderWrapp
      */
     @Transactional
     @Override
-    public int updateProductionOrderOrigin(ProductionOrderWrapper productionOrder) {
+    public int updateProductionOrderOrigin(ProductionOrder productionOrder) {
         productionOrder.setVersion(productionOrder.getVersion() + 1);
         return checkVersion(productionOrderMapper.updateProductionOrder(productionOrder));
     }
 
     @Transactional
     @Override
-    public int updateProductionOrderBatch(List<ProductionOrderWrapper> productionOrderList) {
+    public int updateProductionOrderBatch(List<ProductionOrder> productionOrderList) {
         return StreamUtil.of(productionOrderList)
                 .mapToInt(this::updateProductionOrder)
                 .sum();
@@ -147,9 +133,6 @@ public class ProductionOrderServiceImpl extends BaseService<ProductionOrderWrapp
     @Transactional
     @Override
     public int deleteProductionOrderByIds(Long[] ids) {
-        for (Long id : ids) {
-            this.deleteRel(id);
-        }
         return productionOrderMapper.deleteProductionOrderByIds(ids);
     }
 
@@ -162,9 +145,9 @@ public class ProductionOrderServiceImpl extends BaseService<ProductionOrderWrapp
     @Transactional
     @Override
     public int deleteProductionOrderByIdsReal(Long[] ids) {
-        for (Long id : ids) {
-            this.deleteRel(id);
-        }
+        Stream.of(ids).forEach(id -> {
+            productionOrderMapper.deleteProductionProductByProductionOrderId(id);
+        });
         return productionOrderMapper.deleteProductionOrderByIdsReal(ids);
     }
 
@@ -177,7 +160,6 @@ public class ProductionOrderServiceImpl extends BaseService<ProductionOrderWrapp
     @Transactional
     @Override
     public int deleteProductionOrderById(Long id) {
-        this.deleteRel(id);
         return productionOrderMapper.deleteProductionOrderById(id);
     }
 
@@ -190,7 +172,31 @@ public class ProductionOrderServiceImpl extends BaseService<ProductionOrderWrapp
     @Transactional
     @Override
     public int deleteProductionOrderByIdReal(Long id) {
-        this.deleteRel(id);
+        productionOrderMapper.deleteProductionProductByProductionOrderId(id);
         return productionOrderMapper.deleteProductionOrderByIdReal(id);
+    }
+
+    /**
+     * 新增生产单产品信息
+     *
+     * @param productionOrder 生产单对象
+     */
+    public void insertProductionProduct(ProductionOrder productionOrder) {
+        List<ProductionProduct> productionProductList = productionOrder.getProductionProductList();
+        Long id = productionOrder.getId();
+        if (StringUtils.isNotNull(productionProductList)) {
+            List<ProductionProduct> list = new ArrayList<ProductionProduct>();
+            for (ProductionProduct productionProduct : productionProductList) {
+                productionProduct.setProductionOrderId(id);
+                productionProduct.setCreateBy(productionOrder.getCreateBy());
+                productionProduct.setCreateTime(productionOrder.getCreateTime());
+                productionProduct.setUpdateBy(productionOrder.getUpdateBy());
+                productionProduct.setUpdateTime(productionOrder.getUpdateTime());
+                list.add(productionProduct);
+            }
+            if (!list.isEmpty()) {
+                productionOrderMapper.batchProductionProduct(list);
+            }
+        }
     }
 }

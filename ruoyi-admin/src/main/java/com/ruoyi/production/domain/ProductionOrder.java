@@ -1,20 +1,26 @@
 package com.ruoyi.production.domain;
 
-import java.util.Date;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
+import java.math.BigDecimal;
+import java.util.List;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
+
+import java.util.Date;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+import java.util.List;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.production.domain.ProductionProduct;
 
 /**
  * 生产单对象 cy_production_order
- *
+ * 
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-07-11
  */
 @ApiModel(value = "生产单")
 public class ProductionOrder extends BaseEntity {
@@ -77,6 +83,9 @@ public class ProductionOrder extends BaseEntity {
     @ApiModelProperty(value = "删除标记")
     private String delFlag;
 
+    @ApiModelProperty(value = "生产单产品")
+    private List<ProductionProduct> productionProductList;
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -84,7 +93,6 @@ public class ProductionOrder extends BaseEntity {
     public Long getId() {
         return id;
     }
-
     public void setCode(String code) {
         this.code = code;
     }
@@ -92,7 +100,6 @@ public class ProductionOrder extends BaseEntity {
     public String getCode() {
         return code;
     }
-
     public void setStatus(String status) {
         this.status = status;
     }
@@ -100,7 +107,6 @@ public class ProductionOrder extends BaseEntity {
     public String getStatus() {
         return status;
     }
-
     public void setContactPerson(String contactPerson) {
         this.contactPerson = contactPerson;
     }
@@ -108,7 +114,6 @@ public class ProductionOrder extends BaseEntity {
     public String getContactPerson() {
         return contactPerson;
     }
-
     public void setProductType(String productType) {
         this.productType = productType;
     }
@@ -116,7 +121,6 @@ public class ProductionOrder extends BaseEntity {
     public String getProductType() {
         return productType;
     }
-
     public void setOrderDate(Date orderDate) {
         this.orderDate = orderDate;
     }
@@ -124,7 +128,6 @@ public class ProductionOrder extends BaseEntity {
     public Date getOrderDate() {
         return orderDate;
     }
-
     public void setDeliveryDate(Date deliveryDate) {
         this.deliveryDate = deliveryDate;
     }
@@ -132,7 +135,6 @@ public class ProductionOrder extends BaseEntity {
     public Date getDeliveryDate() {
         return deliveryDate;
     }
-
     public void setManager(String manager) {
         this.manager = manager;
     }
@@ -140,7 +142,6 @@ public class ProductionOrder extends BaseEntity {
     public String getManager() {
         return manager;
     }
-
     public void setAuditor(String auditor) {
         this.auditor = auditor;
     }
@@ -148,7 +149,6 @@ public class ProductionOrder extends BaseEntity {
     public String getAuditor() {
         return auditor;
     }
-
     public void setOrderCreator(String orderCreator) {
         this.orderCreator = orderCreator;
     }
@@ -156,7 +156,6 @@ public class ProductionOrder extends BaseEntity {
     public String getOrderCreator() {
         return orderCreator;
     }
-
     public void setProblemContact(String problemContact) {
         this.problemContact = problemContact;
     }
@@ -164,7 +163,6 @@ public class ProductionOrder extends BaseEntity {
     public String getProblemContact() {
         return problemContact;
     }
-
     public void setMetadata(String metadata) {
         this.metadata = metadata;
     }
@@ -172,7 +170,6 @@ public class ProductionOrder extends BaseEntity {
     public String getMetadata() {
         return metadata;
     }
-
     public void setTenantId(String tenantId) {
         this.tenantId = tenantId;
     }
@@ -180,7 +177,6 @@ public class ProductionOrder extends BaseEntity {
     public String getTenantId() {
         return tenantId;
     }
-
     public void setVersion(Long version) {
         this.version = version;
     }
@@ -188,13 +184,20 @@ public class ProductionOrder extends BaseEntity {
     public Long getVersion() {
         return version;
     }
-
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
 
     public String getDelFlag() {
         return delFlag;
+    }
+
+    public List<ProductionProduct> getProductionProductList() {
+        return productionProductList;
+    }
+
+    public void setProductionProductList(List<ProductionProduct> productionProductList) {
+        this.productionProductList = productionProductList;
     }
 
     @Override
@@ -220,6 +223,7 @@ public class ProductionOrder extends BaseEntity {
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
+                .append("productionProductList", getProductionProductList())
                 .toString();
     }
 }

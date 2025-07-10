@@ -23,7 +23,6 @@ import com.ruoyi.common.utils.StreamUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.production.domain.ProductionOrder;
-import com.ruoyi.production.domain.wrapper.ProductionOrderWrapper;
 import com.ruoyi.production.service.IProductionOrderService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -32,7 +31,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 生产单Controller
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-07-11
  */
 @Api(tags = "生产单")
 @RestController
@@ -57,15 +56,6 @@ public class ProductionOrderController extends BaseController {
         return getDataTable(list);
     }
 
-    @ApiOperation("查询生产单列表,含包装数据")
-    @PreAuthorize("@ss.hasPermi('production:production_order:list')")
-    @GetMapping("/list/wrapper")
-    public TableDataInfo listWrapper(ProductionOrder productionOrder) {
-        startPage();
-        List<ProductionOrder> list = productionOrderService.selectProductionOrderList(productionOrder);
-        return getDataTableWrapper(list, productionOrderService::wrapper);
-    }
-
     @ApiOperation("导出生产单列表")
     @PreAuthorize("@ss.hasPermi('production:production_order:export')")
     @Log(title = "生产单", businessType = BusinessType.EXPORT)
@@ -87,7 +77,7 @@ public class ProductionOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('production:production_order:add')")
     @Log(title = "生产单", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody ProductionOrderWrapper productionOrder) {
+    public AjaxResult add(@RequestBody ProductionOrder productionOrder) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         productionOrder.setCreateBy(username);
@@ -101,7 +91,7 @@ public class ProductionOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('production:production_order:add')")
     @Log(title = "生产单", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
-    public AjaxResult addBatch(@RequestBody List<ProductionOrderWrapper> productionOrderList) {
+    public AjaxResult addBatch(@RequestBody List<ProductionOrder> productionOrderList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(productionOrderList).forEach(productionOrder -> {
@@ -117,7 +107,7 @@ public class ProductionOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('production:production_order:edit')")
     @Log(title = "生产单", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody ProductionOrderWrapper productionOrder) {
+    public AjaxResult edit(@RequestBody ProductionOrder productionOrder) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         productionOrder.setUpdateBy(username);
@@ -129,7 +119,7 @@ public class ProductionOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('production:production_order:edit')")
     @Log(title = "生产单", businessType = BusinessType.UPDATE)
     @PutMapping("/origin")
-    public AjaxResult editOrigin(@RequestBody ProductionOrderWrapper productionOrder) {
+    public AjaxResult editOrigin(@RequestBody ProductionOrder productionOrder) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         productionOrder.setUpdateBy(username);
@@ -141,7 +131,7 @@ public class ProductionOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('production:production_order:edit')")
     @Log(title = "生产单", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
-    public AjaxResult editBatch(@RequestBody List<ProductionOrderWrapper> productionOrderList) {
+    public AjaxResult editBatch(@RequestBody List<ProductionOrder> productionOrderList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(productionOrderList).forEach(productionOrder -> {

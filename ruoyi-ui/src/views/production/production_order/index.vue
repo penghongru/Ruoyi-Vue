@@ -246,6 +246,60 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <el-tabs type="card">
+          <el-tab-pane label="生产单产品">
+            <el-row :gutter="10" class="mb8">
+              <el-col :span="1.5">
+                <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddProductionProduct">添加
+                </el-button>
+              </el-col>
+              <el-col :span="1.5">
+                <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteProductionProduct">删除
+                </el-button>
+              </el-col>
+            </el-row>
+            <el-table :data="productionProductList" :row-class-name="rowProductionProductIndex"
+                      @selection-change="handleProductionProductSelectionChange" ref="productionProduct">
+              <el-table-column type="selection" width="50" align="center"/>
+              <el-table-column label="序号" align="center" prop="index" width="50"/>
+              <el-table-column label="名称" prop="productName" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.productName" placeholder="请输入名称"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="数量" prop="quantity" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.quantity" placeholder="请输入数量"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="成品数量" prop="completedQuantity" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.completedQuantity" placeholder="请输入成品数量"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="下料数量" prop="materialQuantity" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.materialQuantity" placeholder="请输入下料数量"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="出货方式" prop="shippingMethod" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.shippingMethod" placeholder="请输入出货方式"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="重量" prop="weight" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.weight" placeholder="请输入重量"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="负责人" prop="responsiblePerson" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.responsiblePerson" placeholder="请输入负责人"/>
+                </template>
+              </el-table-column>
+            </el-table>
+          </el-tab-pane>
+        </el-tabs>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -284,6 +338,8 @@ export default {
       loading: true,
       // 选中数组
       ids: [],
+      // 子表选中数据
+      checkedProductionProduct: [],
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -294,13 +350,15 @@ export default {
       total: 0,
       // 生产单表格数据
       production_orderList: [],
+      // 生产单产品表格数据
+      productionProductList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
       open: false,
-      // 拓展元数据时间范围
+      // 更新时间时间范围
       dateRangeCreateTime: [],
-      // 拓展元数据时间范围
+      // 更新时间时间范围
       dateRangeUpdateTime: [],
       // 查询参数
       queryParams: {
@@ -378,6 +436,7 @@ export default {
         updateBy: null,
         updateTime: null
       };
+      this.productionProductList = [];
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -423,6 +482,7 @@ export default {
       const id = row.id || this.ids
       getProduction_order(id).then(response => {
         this.form = response.data;
+        this.productionProductList = response.data.productionProductList;
         this.open = true;
         this.title = "修改生产单";
       });
@@ -431,6 +491,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          this.form.productionProductList = this.productionProductList;
           if (this.form.id != null) {
             updateProduction_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -457,6 +518,40 @@ export default {
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {
       });
+    },
+    /** 生产单产品序号 */
+    rowProductionProductIndex({row, rowIndex}) {
+      row.index = rowIndex + 1;
+    },
+    /** 生产单产品添加按钮操作 */
+    handleAddProductionProduct() {
+      let obj = {};
+      obj.productName = "";
+      obj.productParams = "";
+      obj.quantity = "";
+      obj.completedQuantity = "";
+      obj.materialQuantity = "";
+      obj.remark = "";
+      obj.shippingMethod = "";
+      obj.weight = "";
+      obj.responsiblePerson = "";
+      this.productionProductList.push(obj);
+    },
+    /** 生产单产品删除按钮操作 */
+    handleDeleteProductionProduct() {
+      if (this.checkedProductionProduct.length == 0) {
+        this.$modal.msgError("请先选择要删除的生产单产品数据");
+      } else {
+        const productionProductList = this.productionProductList;
+        const checkedProductionProduct = this.checkedProductionProduct;
+        this.productionProductList = productionProductList.filter(function (item) {
+          return checkedProductionProduct.indexOf(item.index) == -1
+      });
+      }
+    },
+    /** 复选框选中数据 */
+    handleProductionProductSelectionChange(selection) {
+      this.checkedProductionProduct = selection.map(item => item.index)
     },
     /** 导出按钮操作 */
     handleExport() {

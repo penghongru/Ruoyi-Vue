@@ -27,6 +27,34 @@
         <result property="updateTime" column="update_time"/>
     </resultMap>
 
+    <resultMap id="ProductionOrderDetailResult" type="ProductionOrder" extends="ProductionOrderResult">
+        <collection property="productionProductList" ofType="ProductionProduct" column="id"
+                    select="selectProductionProductList"/>
+    </resultMap>
+
+    <resultMap type="ProductionProduct" id="ProductionProductResult">
+        <result property="id" column="id"/>
+        <result property="productionOrderId" column="production_order_id"/>
+        <result property="productName" column="product_name"/>
+        <result property="productParams" column="product_params"/>
+        <result property="quantity" column="quantity"/>
+        <result property="completedQuantity" column="completed_quantity"/>
+        <result property="materialQuantity" column="material_quantity"/>
+        <result property="remark" column="remark"/>
+        <result property="shippingMethod" column="shipping_method"/>
+        <result property="weight" column="weight"/>
+        <result property="responsiblePerson" column="responsible_person"/>
+        <result property="metadata" column="metadata"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="version" column="version"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+
     <sql id="selectProductionOrderVo">
         select id,
                code,
@@ -70,9 +98,53 @@
         order by update_time desc
     </select>
 
-    <select id="selectProductionOrderById" parameterType="Long" resultMap="ProductionOrderResult">
-        <include refid="selectProductionOrderVo"/>
+    <select id="selectProductionOrderById" parameterType="Long" resultMap="ProductionOrderDetailResult">
+        select id,
+               code,
+               status,
+               contact_person,
+               product_type,
+               order_date,
+               delivery_date,
+               remark,
+               manager,
+               auditor,
+               order_creator,
+               problem_contact,
+               metadata,
+               tenant_id,
+               version,
+               del_flag,
+               create_by,
+               create_time,
+               update_by,
+               update_time
+        from cy_production_order
         where id = #{id}
+    </select>
+
+    <select id="selectProductionProductList" resultMap="ProductionProductResult">
+        select id,
+               production_order_id,
+               product_name,
+               product_params,
+               quantity,
+               completed_quantity,
+               material_quantity,
+               remark,
+               shipping_method,
+               weight,
+               responsible_person,
+               metadata,
+               tenant_id,
+               version,
+               del_flag,
+               create_by,
+               create_time,
+               update_by,
+               update_time
+        from cy_production_product
+        where production_order_id = #{production_order_id}
     </select>
 
     <insert id="insertProductionOrder" parameterType="ProductionOrder" useGeneratedKeys="true" keyProperty="id">
@@ -172,4 +244,29 @@
             #{id}
         </foreach>
     </delete>
+
+    <delete id="deleteProductionProductByProductionOrderIds" parameterType="String">
+        delete from cy_production_product where production_order_id in
+        <foreach item="productionOrderId" collection="array" open="(" separator="," close=")">
+            #{productionOrderId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteProductionProductByProductionOrderId" parameterType="Long">
+        delete
+        from cy_production_product
+        where production_order_id = #{productionOrderId}
+    </delete>
+
+    <insert id="batchProductionProduct">
+        insert into cy_production_product( id, production_order_id, product_name, product_params, quantity,
+        completed_quantity, material_quantity, remark, shipping_method, weight, responsible_person, metadata, tenant_id,
+        version, del_flag, create_by, create_time, update_by, update_time) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.productionOrderId}, #{item.productName}, #{item.productParams}, #{item.quantity},
+            #{item.completedQuantity}, #{item.materialQuantity}, #{item.remark}, #{item.shippingMethod}, #{item.weight},
+            #{item.responsiblePerson}, #{item.metadata}, #{item.tenantId}, #{item.version}, #{item.delFlag},
+            #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+        </foreach>
+    </insert>
 </mapper>
