@@ -23,7 +23,7 @@
             <div @click="active = idx" class="box-card-xs m-t f12 pointer" :style="active === idx ? 'border: 2px solid #0086e1; height: 95px;' : 'border: 2px solid #0086e100; height: 95px;'">
               <el-row :gutter="5">
                 <el-col :span="8">
-                  <img v-if="device.name.indexOf('干燥机') < 0 && device.name.indexOf('过滤机') < 0" src="@/assets/images/drying-1.png" class="w100" />
+                  <img v-if="device.name.indexOf('一体机') > 0" src="@/assets/images/drying-1.png" class="w100" />
                   <img v-if="device.name.indexOf('干燥机') > 0" src="@/assets/images/drying-2.png" class="w100" />
                   <img v-if="device.name.indexOf('过滤机') > 0" src="@/assets/images/drying-3.png" class="w100" />
                   <el-tag size="mini" :type="gatewayStatusArr[device.gatewayStatus]" effect="plain">
@@ -35,7 +35,7 @@
                     {{ device.code }}
                   </div>
                   <div class="m-t-xxs ws-n">
-                    {{ device.hardwareName }}
+                    {{ device.displayName || device.name }}
                   </div>
                   <div class="f11 m-t-xxs">
                     {{ device.customerName }}
@@ -72,7 +72,7 @@
           <el-col :span="9">
             <div class="m-t l-h-30">
               <div>
-                设备名称：{{ deviceList[active].hardwareName }}
+                设备名称：{{ deviceList[active].displayName || deviceList[active].name }}
               </div>
               <div>
                 设备编号：{{ deviceList[active].code }}

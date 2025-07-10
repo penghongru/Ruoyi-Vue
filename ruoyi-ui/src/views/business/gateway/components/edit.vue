@@ -357,7 +357,9 @@ export default {
       getGateway(id).then(response => {
         this.form = response.data;
         this.deviceList = response.data.deviceList;
-        this.areaModel = this.form.areaData.split('/');
+        if (this.form.areaData) {
+          this.areaModel = this.form.areaData.split('/');
+        }
         // console.log(this.areaModel);
         this.open = true;
         this.title = "修改网关管理";
