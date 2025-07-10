@@ -195,7 +195,7 @@
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" min-width="150" show-overflow-tooltip/>
-      <el-table-column label="操作" align="center" width="180" fixed="right">
+      <el-table-column label="操作" align="center" width="250" fixed="right">
         <template slot-scope="scope">
           <div class="table-operation-buttons">
             <el-button
@@ -1671,6 +1671,26 @@ export default {
 .table-operation-buttons {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.table-operation-buttons .el-button {
+  font-size: 12px;
+  padding: 5px 8px;
+  min-width: auto;
+}
+
+/* 响应式设计 - 小屏幕下的操作按钮优化 */
+@media (max-width: 1200px) {
+  .table-operation-buttons {
+    gap: 4px;
+  }
+
+  .table-operation-buttons .el-button {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
 }
 
 .design-order-card-grid {

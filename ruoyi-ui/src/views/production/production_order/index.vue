@@ -248,22 +248,13 @@
         </el-row>
         <el-tabs type="card">
           <el-tab-pane label="生产单产品">
-            <el-row :gutter="10" class="mb8">
-              <el-col :span="1.5">
-                <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddProductionProduct">添加
-                </el-button>
-              </el-col>
-              <el-col :span="1.5">
-                <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteProductionProduct">删除
-                </el-button>
-              </el-col>
-            </el-row>
+            <!-- 删除顶部的添加和删除按钮 -->
 
             <!-- 产品明细展示区域 -->
             <div v-if="productionProductList.length === 0" class="empty-state">
               <i class="el-icon-box"></i>
               <p>暂无产品明细</p>
-              <p>请点击上方"添加"按钮添加生产产品</p>
+              <p>生产单产品来源于设计单，无法直接添加或删除</p>
             </div>
 
             <!-- 产品卡片式展示 -->
@@ -272,7 +263,7 @@
                 <el-card class="box-card production-product-card" shadow="hover">
                   <div slot="header" class="clearfix">
                     <el-row :gutter="20">
-                      <el-col :span="16">
+                      <el-col :span="24">
                         <el-form-item label-width="0">
                           <div class="product-header">
                             <i class="el-icon-goods"></i>
@@ -281,12 +272,6 @@
                               }}</span>
                           </div>
                         </el-form-item>
-                      </el-col>
-                      <el-col :span="8">
-                        <el-checkbox v-model="productionProduct.selected"
-                                     @change="handleProductionProductSelectionChange">
-                          选择
-                        </el-checkbox>
                       </el-col>
                     </el-row>
                   </div>
@@ -624,8 +609,6 @@ export default {
       loading: true,
       // 选中数组
       ids: [],
-      // 子表选中数据
-      checkedProductionProduct: [],
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -860,42 +843,6 @@ export default {
     /** 生产单产品序号 */
     rowProductionProductIndex({row, rowIndex}) {
       row.index = rowIndex + 1;
-    },
-    /** 生产单产品添加按钮操作 */
-    handleAddProductionProduct() {
-      let obj = {};
-      obj.productName = "";
-      obj.productParams = "";
-      obj.quantity = "";
-      obj.completedQuantity = "";
-      obj.materialQuantity = "";
-      obj.remark = "";
-      obj.shippingMethod = "";
-      obj.weight = "";
-      obj.responsiblePerson = "";
-      this.productionProductList.push(obj);
-    },
-    /** 生产单产品删除按钮操作 */
-    handleDeleteProductionProduct() {
-      if (this.checkedProductionProduct.length == 0) {
-        this.$modal.msgError("请先选择要删除的生产单产品数据");
-      } else {
-        const productionProductList = this.productionProductList;
-        const checkedProductionProduct = this.checkedProductionProduct;
-        this.productionProductList = productionProductList.filter(function (item) {
-          return checkedProductionProduct.indexOf(item.index) == -1
-      });
-      }
-    },
-    /** 复选框选中数据 */
-    handleProductionProductSelectionChange(selection) {
-      // 更新选中的产品列表
-      this.checkedProductionProduct = [];
-      this.productionProductList.forEach((item, index) => {
-        if (item.selected) {
-          this.checkedProductionProduct.push(index + 1);
-        }
-      });
     },
     /** 获取生产工序列表 */
     getProductionProcessList(productionProduct) {
