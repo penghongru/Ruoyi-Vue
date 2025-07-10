@@ -4,9 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
-
 import java.util.ArrayList;
-
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
 import com.ruoyi.production.domain.ProductionProduct;
@@ -175,7 +173,6 @@ public class ProductionOrderServiceImpl extends BaseService<ProductionOrder> imp
         productionOrderMapper.deleteProductionProductByProductionOrderId(id);
         return productionOrderMapper.deleteProductionOrderByIdReal(id);
     }
-
     /**
      * 新增生产单产品信息
      *
