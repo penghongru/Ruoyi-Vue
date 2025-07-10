@@ -65,7 +65,7 @@
       <div class="p-10 l-h-22">
         <el-row :gutter="10">
           <el-col :span="4" class="t-c">
-            <img v-if="deviceList[active].name.indexOf('干燥机') < 0 && deviceList[active].name.indexOf('过滤机') < 0" src="@/assets/images/drying-1.png" style="height: 160px;" />
+            <img v-if="deviceList[active].name.indexOf('一体机') > 0" src="@/assets/images/drying-1.png" style="height: 160px;" />
             <img v-if="deviceList[active].name.indexOf('干燥机') > 0" src="@/assets/images/drying-2.png" style="height: 160px;" />
             <img v-if="deviceList[active].name.indexOf('过滤机') > 0" src="@/assets/images/drying-3.png" style="height: 160px;" />
           </el-col>
