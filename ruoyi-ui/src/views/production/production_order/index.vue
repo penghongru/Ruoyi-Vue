@@ -25,9 +25,9 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="设计单编码" prop="designCode">
+      <el-form-item label="设计单编码" prop="designOrderCode">
         <el-input
-          v-model="queryParams.designCode"
+          v-model="queryParams.designOrderCode"
           placeholder="请输入设计单编码"
           clearable
           @keyup.enter.native="handleQuery"
@@ -95,6 +95,62 @@
       </el-form-item>
     </el-form>
 
+    <!-- 添加数据统计卡片 -->
+    <el-row :gutter="20" style="margin-bottom: 20px;">
+      <el-col :span="6">
+        <el-card shadow="hover" class="data-card">
+          <div class="data-card-item">
+            <div class="data-card-icon blue">
+              <i class="el-icon-s-data"></i>
+            </div>
+            <div class="data-card-info">
+              <div class="data-card-title">生产单总数</div>
+              <div class="data-card-value">{{ statisticsData.totalCount }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card shadow="hover" class="data-card">
+          <div class="data-card-item">
+            <div class="data-card-icon green">
+              <i class="el-icon-s-promotion"></i>
+            </div>
+            <div class="data-card-info">
+              <div class="data-card-title">等待生产</div>
+              <div class="data-card-value">{{ statisticsData.waitingCount }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card shadow="hover" class="data-card">
+          <div class="data-card-item">
+            <div class="data-card-icon orange">
+              <i class="el-icon-loading"></i>
+            </div>
+            <div class="data-card-info">
+              <div class="data-card-title">生产中</div>
+              <div class="data-card-value">{{ statisticsData.producingCount }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card shadow="hover" class="data-card">
+          <div class="data-card-item">
+            <div class="data-card-icon purple">
+              <i class="el-icon-check"></i>
+            </div>
+            <div class="data-card-info">
+              <div class="data-card-title">生产完成</div>
+              <div class="data-card-value">{{ statisticsData.completedCount }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
@@ -145,53 +201,206 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="production_orderList" @selection-change="handleSelectionChange"
-              @row-click="onRowClick">
+    <!-- 添加视图切换按钮 -->
+    <el-radio-group v-model="viewMode" size="small" style="margin-bottom: 15px;">
+      <el-radio-button label="table">表格视图</el-radio-button>
+      <el-radio-button label="card">卡片视图</el-radio-button>
+    </el-radio-group>
+
+    <!-- 表格视图 -->
+    <el-table
+      v-if="viewMode === 'table'"
+      v-loading="loading"
+      :data="production_orderList"
+      @selection-change="handleSelectionChange"
+      @row-click="onRowClick"
+      border
+      style="width: 100%">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="编号" align="center" prop="id"/>
-      <el-table-column label="单号" align="center" prop="code"/>
-      <el-table-column label="订单编码" align="center" prop="orderCode"/>
-      <el-table-column label="核价单编码" align="center" prop="quotationCode"/>
-      <el-table-column label="设计单编码" align="center" prop="designCode"/>
-      <el-table-column label="状态" align="center" prop="status"/>
-      <el-table-column label="联系人" align="center" prop="contactPerson"/>
-      <el-table-column label="产品类型" align="center" prop="productType"/>
-      <el-table-column label="制单日期" align="center" prop="orderDate" width="180">
+      <el-table-column label="生产单号" align="center" prop="code" min-width="200">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span>
+          <span class="production-order-code">{{ scope.row.code }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="出货日期" align="center" prop="deliveryDate" width="180">
+      <el-table-column label="相关编码" align="center" width="320">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
+          <div class="info-item">
+            <span class="label"><i class="el-icon-s-order"></i> 订单编码:</span>
+            <span class="value">{{ scope.row.orderCode }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label"><i class="el-icon-money"></i> 核价单编码:</span>
+            <span class="value">{{ scope.row.quotationCode }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label"><i class="el-icon-document"></i> 设计单编码:</span>
+            <span class="value">{{ scope.row.designOrderCode }}</span>
+          </div>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark"/>
-      <el-table-column label="主管" align="center" prop="manager"/>
-      <el-table-column label="审核" align="center" prop="auditor"/>
-      <el-table-column label="制单" align="center" prop="orderCreator"/>
-      <el-table-column label="问题联系人" align="center" prop="problemContact"/>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="状态" align="center" prop="status" width="100">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['production:production_order:edit']"
-          >修改
-          </el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['production:production_order:remove']"
-          >删除
-          </el-button>
+          <el-tag :type="getStatusType(scope.row.status)" effect="dark">
+            {{ scope.row.status }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="人员信息" align="center" min-width="200">
+        <template slot-scope="scope">
+          <div class="info-item">
+            <span class="label"><i class="el-icon-user-solid"></i> 联系人:</span>
+            <span class="value">{{ scope.row.contactPerson }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label"><i class="el-icon-service"></i> 主管:</span>
+            <span class="value">{{ scope.row.manager }}</span>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="产品类型" align="center" prop="productType" min-width="120"/>
+      <el-table-column label="制单日期" align="center" prop="orderDate" min-width="140">
+        <template slot-scope="scope">
+          <div class="info-item">
+            <span class="label"><i class="el-icon-date"></i></span>
+            <span class="value date-value">{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="出货日期" align="center" prop="deliveryDate" min-width="140">
+        <template slot-scope="scope">
+          <div class="info-item">
+            <span class="label"><i class="el-icon-date"></i></span>
+            <span class="value date-value">{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="备注" align="center" prop="remark" min-width="150" show-overflow-tooltip/>
+      <el-table-column label="操作" align="center" width="180" fixed="right">
+        <template slot-scope="scope">
+          <div class="table-operation-buttons">
+            <el-button
+              size="mini"
+              type="primary"
+              icon="el-icon-edit"
+              @click="handleUpdate(scope.row)"
+              v-hasPermi="['production:production_order:edit']"
+              round
+            >修改
+            </el-button>
+            <el-button
+              size="mini"
+              type="danger"
+              icon="el-icon-delete"
+              @click="handleDelete(scope.row)"
+              v-hasPermi="['production:production_order:remove']"
+              round
+            >删除
+            </el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- 卡片视图 -->
+    <div v-if="viewMode === 'card'" class="production-order-card-grid">
+      <el-card
+        v-for="item in production_orderList"
+        :key="item.id"
+        class="production-order-card"
+        shadow="hover"
+        @click.native="onRowClick(item)">
+        <div slot="header" class="clearfix">
+          <span class="production-order-card-code">{{ item.code }}</span>
+          <el-tag :type="getStatusType(item.status)" effect="dark" class="production-order-card-status">
+            {{ item.status }}
+          </el-tag>
+        </div>
+        <div class="production-order-card-grid">
+          <div class="grid-column">
+            <div class="production-order-card-section">
+              <div class="section-title">
+                <i class="el-icon-s-order"></i>
+                相关编码
+              </div>
+              <div class="info-item">
+                <span class="label">订单编码:</span>
+                <span class="value">{{ item.orderCode }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">核价单编码:</span>
+                <span class="value">{{ item.quotationCode }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">设计单编码:</span>
+                <span class="value">{{ item.designOrderCode }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="grid-column">
+            <div class="production-order-card-section">
+              <div class="section-title">
+                <i class="el-icon-user"></i>
+                人员信息
+              </div>
+              <div class="info-item">
+                <span class="label">联系人:</span>
+                <span class="value">{{ item.contactPerson }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">主管:</span>
+                <span class="value">{{ item.manager }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">审核:</span>
+                <span class="value">{{ item.auditor }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="grid-column">
+            <div class="production-order-card-section">
+              <div class="section-title">
+                <i class="el-icon-date"></i>
+                生产信息
+              </div>
+              <div class="info-item">
+                <span class="label">制单日期:</span>
+                <span class="value">{{ parseTime(item.orderDate, '{y}-{m}-{d}') }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">出货日期:</span>
+                <span class="value">{{ parseTime(item.deliveryDate, '{y}-{m}-{d}') }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">产品类型:</span>
+                <span class="value">{{ item.productType }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="production-order-card-footer">
+          <div class="card-operation-buttons">
+            <el-button
+              type="primary"
+              icon="el-icon-edit"
+              size="small"
+              @click.stop="handleUpdate(item)"
+              v-hasPermi="['production:production_order:edit']"
+              round
+            >修改
+            </el-button>
+            <el-button
+              type="danger"
+              icon="el-icon-delete"
+              size="small"
+              @click.stop="handleDelete(item)"
+              v-hasPermi="['production:production_order:remove']"
+              round
+            >删除
+            </el-button>
+          </div>
+        </div>
+      </el-card>
+    </div>
 
     <el-row :gutter="20" v-if="multipleSelect">
       <el-col :span="1.5" :offset="22" style="margin-top: 20px">
@@ -228,8 +437,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="设计单编码" prop="designCode">
-              <el-input v-model="form.designCode" placeholder="设计单编码" disabled/>
+            <el-form-item label="设计单编码" prop="designOrderCode">
+              <el-input v-model="form.designOrderCode" placeholder="设计单编码" disabled/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -688,7 +897,7 @@ export default {
         code: null,
         orderCode: null,
         quotationCode: null,
-        designCode: null,
+        designOrderCode: null,
         status: null,
         contactPerson: null,
         productType: null,
@@ -758,6 +967,15 @@ export default {
           {required: true, message: '请输入完成数量', trigger: 'blur'},
           {type: 'number', min: 1, message: '数量必须大于0', trigger: 'blur'}
         ]
+      },
+      // 视图模式
+      viewMode: 'table',
+      // 统计数据
+      statisticsData: {
+        totalCount: 0,
+        waitingCount: 0,
+        producingCount: 0,
+        completedCount: 0
       }
     };
   },
@@ -781,6 +999,7 @@ export default {
         this.production_orderList = response.rows;
         this.total = response.total;
         this.loading = false;
+        this.calculateStatistics();
       });
     },
     // 取消按钮
@@ -795,7 +1014,7 @@ export default {
         code: null,
         orderCode: null,
         quotationCode: null,
-        designCode: null,
+        designOrderCode: null,
         status: null,
         contactPerson: null,
         productType: null,
@@ -1525,6 +1744,26 @@ export default {
 
       // 更新生产产品的 metadata 字段
       this.$set(productionProduct, 'metadata', metadata);
+    },
+    /** 计算统计数据 */
+    calculateStatistics() {
+      this.statisticsData = {
+        totalCount: this.production_orderList.length,
+        waitingCount: this.production_orderList.filter(item => item.status === '等待生产').length,
+        producingCount: this.production_orderList.filter(item => item.status === '生产中').length,
+        completedCount: this.production_orderList.filter(item => item.status === '生产完成').length
+      };
+    },
+    /** 获取状态类型 */
+    getStatusType(status) {
+      if (status === '等待生产') {
+        return 'info';
+      } else if (status === '生产中') {
+        return 'warning';
+      } else if (status === '生产完成') {
+        return 'success';
+      }
+      return 'info';
     }
   }
 };
@@ -1937,6 +2176,248 @@ export default {
   }
 
   .process-actions .el-button {
+    width: 100%;
+  }
+}
+
+/* 数据统计卡片样式 */
+.data-card {
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background-color: #f5f7fa;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.data-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.2);
+}
+
+.data-card-item {
+  display: flex;
+  align-items: center;
+}
+
+.data-card-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-right: 15px;
+}
+
+.data-card-icon.blue {
+  background-color: #e6f7ff;
+  color: #1890ff;
+}
+
+.data-card-icon.green {
+  background-color: #e1f3d8;
+  color: #52c41a;
+}
+
+.data-card-icon.orange {
+  background-color: #fffbe6;
+  color: #faad14;
+}
+
+.data-card-icon.purple {
+  background-color: #f9f0ff;
+  color: #722ed1;
+}
+
+.data-card-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.data-card-title {
+  font-size: 14px;
+  color: #606266;
+  margin-bottom: 5px;
+}
+
+.data-card-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #303133;
+}
+
+/* 表格视图样式 */
+.production-order-code {
+  font-size: 16px;
+  font-weight: bold;
+  color: #409EFF;
+}
+
+.info-item {
+  display: flex;
+  margin-bottom: 5px;
+}
+
+.info-item .label {
+  font-size: 14px;
+  color: #909399;
+  margin-right: 10px;
+}
+
+.info-item .value {
+  font-size: 14px;
+  color: #303133;
+  font-weight: 500;
+}
+
+.date-value {
+  font-size: 14px;
+  color: #606266;
+}
+
+.table-operation-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.table-operation-buttons .el-button {
+  flex: 1;
+}
+
+/* 卡片视图样式 */
+.production-order-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.production-order-card {
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid #EBEEF5;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.production-order-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.2);
+  border-color: #409EFF;
+}
+
+.production-order-card .el-card__header {
+  background-color: #f0f9ff;
+  border-bottom: 1px solid #EBEEF5;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.production-order-card .el-card__body {
+  padding: 20px;
+}
+
+.production-order-card-code {
+  font-size: 18px;
+  font-weight: bold;
+  color: #303133;
+  margin-right: 10px;
+}
+
+.production-order-card-status {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.production-order-card-section {
+  margin-bottom: 15px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: bold;
+  color: #303133;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+}
+
+.section-title .el-icon {
+  margin-right: 8px;
+  font-size: 18px;
+  color: #409EFF;
+}
+
+.card-operation-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.card-operation-buttons .el-button {
+  flex: none;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .production-order-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .production-order-card .el-card__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .production-order-card-code {
+    width: 100%;
+    text-align: left;
+  }
+
+  .production-order-card-status {
+    margin-left: 0;
+  }
+
+  .section-title {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .section-title .el-icon {
+    margin-right: 0;
+  }
+
+  .info-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .info-item .label {
+    width: 100%;
+    text-align: left;
+  }
+
+  .info-item .value {
+    width: 100%;
+    text-align: left;
+  }
+
+  .card-operation-buttons {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .card-operation-buttons .el-button {
     width: 100%;
   }
 }
