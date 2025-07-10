@@ -134,6 +134,8 @@ export default {
       deviceObj: [],
       deviceList: [],
       total: null,
+      realtimeTimer: null, // 实时数据定时器
+      gatewayTimer: null, // 网关定时器
       gatewayStatusArr: {
         '离线': 'info',
         '运行': 'success',
@@ -152,8 +154,12 @@ export default {
   watch: {
     active: function  ()  {
       if (this.deviceList[this.active]) {
+        // 清除之前的定时器
+        this.clearTimers()
+        // 只有在不是运行状态时才开始新的定时任务
         if (!this.isRun) {
           this.getDeviceRealtime(this.deviceList[this.active].id)
+          this.getDeviceRealtimeByGatewayCode()
         }
       }
     },
@@ -164,6 +170,7 @@ export default {
   methods: {
     getMonitorDeviceList () {
       this.active = null;
+      this.clearTimers() // 清除定时器
       var queryParams = JSON.parse(JSON.stringify(this.queryParams))
       queryParams.gatewayStatus = queryParams.gatewayStatus.join(',')
       listMonitorDevice(queryParams).then(response => {
@@ -174,33 +181,55 @@ export default {
         }
       })
     },
+    // 网关实时数据读取开关，每60秒执行一次
     getDeviceRealtimeByGatewayCode () {
       if (this.deviceList[this.active]) {
         getDeviceRealtimeByGatewayCode(this.deviceList[this.active].id)
       }
-      setTimeout(() => {
+      this.gatewayTimer = setTimeout(() => {
         this.getDeviceRealtimeByGatewayCode()
-      // }, Math.floor(Math.random() * 10) * 500 + 1500)
       }, 60 * 1000)
     },
+    // 获取实时数据，每3秒执行一次
     getDeviceRealtime (id) {
       this.isRun = true;
       getDeviceRealtime(id).then(response => {
         // this.loading = false;
         this.deviceObj = response.data
-        setTimeout(() => {
-          this.getDeviceRealtime(this.deviceList[this.active].id)
-        }, Math.floor(Math.random() * 10) * 500 + 1500)
+        // 每3秒执行一次
+        this.realtimeTimer = setTimeout(() => {
+          if (this.deviceList[this.active]) {
+            this.getDeviceRealtime(this.deviceList[this.active].id)
+          }
+        }, 3 * 1000)
+      }).catch(() => {
+        // 出错时也要继续定时任务
+        this.realtimeTimer = setTimeout(() => {
+          if (this.deviceList[this.active]) {
+            this.getDeviceRealtime(this.deviceList[this.active].id)
+          }
+        }, 3 * 1000)
       })
+    },
+    // 清除定时器
+    clearTimers() {
+      this.isRun = false
+      if (this.realtimeTimer) {
+        clearTimeout(this.realtimeTimer)
+        this.realtimeTimer = null
+      }
+      if (this.gatewayTimer) {
+        clearTimeout(this.gatewayTimer)
+        this.gatewayTimer = null
+      }
     }
   },
   created() {
     this.getMonitorDeviceList()
-    if (this.deviceList[this.active]) {
-      this.getDeviceRealtime(this.deviceList[this.active].id)
-    }
-    this.getDeviceRealtimeByGatewayCode()
-    
+  },
+  beforeDestroy() {
+    // 组件销毁前清除定时器
+    this.clearTimers()
   }
 }
 </script>
