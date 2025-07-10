@@ -39,9 +39,17 @@ public class CyDesignOrder extends BaseEntity {
     @ApiModelProperty(value = "定制核价单编号")
     private Long quotationId;
 
+    @Excel(name = "定制核价单编码")
+    @ApiModelProperty(value = "定制核价单编码")
+    private String quotationCode;
+
     @Excel(name = "订单编号")
     @ApiModelProperty(value = "订单编号")
     private Long orderId;
+
+    @Excel(name = "订单编码")
+    @ApiModelProperty(value = "订单编码")
+    private String orderCode;
 
     @Excel(name = "业务员")
     @ApiModelProperty(value = "业务员")
@@ -103,12 +111,28 @@ public class CyDesignOrder extends BaseEntity {
         return quotationId;
     }
 
+    public void setQuotationCode(String quotationCode) {
+        this.quotationCode = quotationCode;
+    }
+
+    public String getQuotationCode() {
+        return quotationCode;
+    }
+
     public void setOrderId(Long orderId) {
         this.orderId = orderId;
     }
 
     public Long getOrderId() {
         return orderId;
+    }
+
+    public void setOrderCode(String orderCode) {
+        this.orderCode = orderCode;
+    }
+
+    public String getOrderCode() {
+        return orderCode;
     }
 
     public void setBusinessUser(String businessUser) {
@@ -197,7 +221,9 @@ public class CyDesignOrder extends BaseEntity {
                 .append("id", getId())
                 .append("code", getCode())
                 .append("quotationId", getQuotationId())
+                .append("quotationCode", getQuotationCode())
                 .append("orderId", getOrderId())
+                .append("orderCode", getOrderCode())
                 .append("businessUser", getBusinessUser())
                 .append("deliveryMethod", getDeliveryMethod())
                 .append("receiver", getReceiver())

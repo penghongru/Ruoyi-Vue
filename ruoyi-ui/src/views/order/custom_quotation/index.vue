@@ -9,10 +9,10 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="订单编号" prop="orderId">
+      <el-form-item label="订单编码" prop="orderCode">
         <el-input
-          v-model="queryParams.orderId"
-          placeholder="请输入订单编号"
+          v-model="queryParams.orderCode"
+          placeholder="请输入订单编码"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -150,11 +150,11 @@
           <span class="quotation-code">{{ scope.row.code }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="订单信息" align="center" width="180">
+      <el-table-column label="订单信息" align="center" width="260">
         <template slot-scope="scope">
           <div class="info-item">
-            <span class="label"><i class="el-icon-s-order"></i> 订单编号:</span>
-            <span class="value">{{ scope.row.orderId }}</span>
+            <span class="label"><i class="el-icon-s-order"></i> 订单编码:</span>
+            <span class="value">{{ scope.row.orderCode }}</span>
           </div>
           <div class="info-item">
             <span class="label"><i class="el-icon-user"></i> 下单人:</span>
@@ -239,8 +239,8 @@
                       <i class="el-icon-s-order"></i> 订单信息
                     </div>
                     <div class="info-item">
-                      <span class="label">订单编号:</span>
-                      <span class="value">{{ item.orderId }}</span>
+                      <span class="label">订单编码:</span>
+                      <span class="value">{{ item.orderCode }}</span>
                     </div>
                     <div class="info-item">
                       <span class="label">下单人:</span>
@@ -351,8 +351,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="订单编号" prop="orderId">
-              <el-input v-model="form.orderId" placeholder="请输入订单编号" :disabled="form.id != null"/>
+            <el-form-item label="订单编码" prop="orderCode">
+              <el-input v-model="form.orderCode" placeholder="请输入订单编码" :disabled="form.id != null"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">

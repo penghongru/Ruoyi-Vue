@@ -36,6 +36,10 @@ public class CustomQuotation extends BaseEntity {
     @ApiModelProperty(value = "订单编号")
     private Long orderId;
 
+    @Excel(name = "订单编码")
+    @ApiModelProperty(value = "订单编码")
+    private String orderCode;
+
     @Excel(name = "团队")
     @ApiModelProperty(value = "团队")
     private String team;
@@ -102,6 +106,14 @@ public class CustomQuotation extends BaseEntity {
 
     public Long getOrderId() {
         return orderId;
+    }
+
+    public void setOrderCode(String orderCode) {
+        this.orderCode = orderCode;
+    }
+
+    public String getOrderCode() {
+        return orderCode;
     }
     public void setTeam(String team) {
         this.team = team;
@@ -195,6 +207,7 @@ public class CustomQuotation extends BaseEntity {
                 .append("id", getId())
                 .append("code", getCode())
                 .append("orderId", getOrderId())
+                .append("orderCode", getOrderCode())
                 .append("team", getTeam())
                 .append("orderUser", getOrderUser())
                 .append("orderDate", getOrderDate())

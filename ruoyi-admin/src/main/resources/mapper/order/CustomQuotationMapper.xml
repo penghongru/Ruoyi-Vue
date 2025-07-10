@@ -8,6 +8,7 @@
         <result property="id" column="id"/>
         <result property="code" column="code"/>
         <result property="orderId" column="order_id"/>
+        <result property="orderCode" column="order_code"/>
         <result property="team" column="team"/>
         <result property="orderUser" column="order_user"/>
         <result property="orderDate" column="order_date"/>
@@ -61,6 +62,7 @@
         select id,
                code,
                order_id,
+               order_code,
                team,
                order_user,
                order_date,
@@ -85,6 +87,7 @@
         <where>
             <if test="code != null  and code != ''">and code = #{code}</if>
             <if test="orderId != null ">and order_id = #{orderId}</if>
+            <if test="orderCode != null  and orderCode != ''">and order_code = #{orderCode}</if>
             <if test="team != null  and team != ''">and team = #{team}</if>
             <if test="orderUser != null  and orderUser != ''">and order_user = #{orderUser}</if>
             <if test="orderDate != null ">and order_date = #{orderDate}</if>
@@ -104,6 +107,7 @@
         select id,
                code,
                order_id,
+               order_code,
                team,
                order_user,
                order_date,
@@ -156,6 +160,7 @@
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="code != null">code,</if>
             <if test="orderId != null">order_id,</if>
+            <if test="orderCode != null">order_code,</if>
             <if test="team != null">team,</if>
             <if test="orderUser != null">order_user,</if>
             <if test="orderDate != null">order_date,</if>
@@ -176,6 +181,7 @@
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="code != null">#{code},</if>
             <if test="orderId != null">#{orderId},</if>
+            <if test="orderCode != null">#{orderCode},</if>
             <if test="team != null">#{team},</if>
             <if test="orderUser != null">#{orderUser},</if>
             <if test="orderDate != null">#{orderDate},</if>
@@ -200,6 +206,7 @@
         <trim prefix="SET" suffixOverrides=",">
             <if test="code != null">code = #{code},</if>
             <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="orderCode != null">order_code = #{orderCode},</if>
             <if test="team != null">team = #{team},</if>
             <if test="orderUser != null">order_user = #{orderUser},</if>
             <if test="orderDate != null">order_date = #{orderDate},</if>

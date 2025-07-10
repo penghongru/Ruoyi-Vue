@@ -314,7 +314,9 @@ public class CyDesignOrderServiceImpl extends BaseService<CyDesignOrder> impleme
         CyDesignOrder designOrder = new CyDesignOrder();
         designOrder.setCode(designOrderCode);
         designOrder.setQuotationId(quotationId);
+        designOrder.setQuotationCode(quotation.getCode()); // 设置定制核价单编码
         designOrder.setOrderId(quotation.getOrderId());
+        designOrder.setOrderCode(quotation.getOrderCode()); // 设置订单编码
         designOrder.setBusinessUser(businessUser);
         designOrder.setDesignDate(new Date());
         designOrder.setStatus("设计中");

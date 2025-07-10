@@ -1418,6 +1418,7 @@ export default {
           const quotationData = {
             code: quotationCode,
             orderId: row.id,
+            orderCode: row.code, // 添加订单编码
             team: '', // 可以根据需要设置团队信息
             orderUser: userInfo.name, // 使用当前用户名
             orderDate: new Date().toISOString().split('T')[0], // 当前日期

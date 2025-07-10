@@ -8,7 +8,9 @@
         <result property="id" column="id"/>
         <result property="code" column="code"/>
         <result property="quotationId" column="quotation_id"/>
+        <result property="quotationCode" column="quotation_code"/>
         <result property="orderId" column="order_id"/>
+        <result property="orderCode" column="order_code"/>
         <result property="businessUser" column="business_user"/>
         <result property="deliveryMethod" column="delivery_method"/>
         <result property="receiver" column="receiver"/>
@@ -60,7 +62,9 @@
         select id,
                code,
                quotation_id,
+               quotation_code,
                order_id,
+               order_code,
                business_user,
                delivery_method,
                receiver,
@@ -83,7 +87,9 @@
         <where>
             <if test="code != null  and code != ''">and code = #{code}</if>
             <if test="quotationId != null ">and quotation_id = #{quotationId}</if>
+            <if test="quotationCode != null  and quotationCode != ''">and quotation_code = #{quotationCode}</if>
             <if test="orderId != null ">and order_id = #{orderId}</if>
+            <if test="orderCode != null  and orderCode != ''">and order_code = #{orderCode}</if>
             <if test="businessUser != null  and businessUser != ''">and business_user = #{businessUser}</if>
             <if test="deliveryMethod != null  and deliveryMethod != ''">and delivery_method = #{deliveryMethod}</if>
             <if test="receiver != null  and receiver != ''">and receiver = #{receiver}</if>
@@ -99,7 +105,9 @@
         select id,
                code,
                quotation_id,
+               quotation_code,
                order_id,
+               order_code,
                business_user,
                delivery_method,
                receiver,
@@ -122,7 +130,9 @@
         select id,
                code,
                quotation_id,
+               quotation_code,
                order_id,
+               order_code,
                business_user,
                delivery_method,
                receiver,
@@ -174,7 +184,9 @@
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="code != null">code,</if>
             <if test="quotationId != null">quotation_id,</if>
+            <if test="quotationCode != null">quotation_code,</if>
             <if test="orderId != null">order_id,</if>
+            <if test="orderCode != null">order_code,</if>
             <if test="businessUser != null">business_user,</if>
             <if test="deliveryMethod != null">delivery_method,</if>
             <if test="receiver != null">receiver,</if>
@@ -193,7 +205,9 @@
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="code != null">#{code},</if>
             <if test="quotationId != null">#{quotationId},</if>
+            <if test="quotationCode != null">#{quotationCode},</if>
             <if test="orderId != null">#{orderId},</if>
+            <if test="orderCode != null">#{orderCode},</if>
             <if test="businessUser != null">#{businessUser},</if>
             <if test="deliveryMethod != null">#{deliveryMethod},</if>
             <if test="receiver != null">#{receiver},</if>
@@ -216,7 +230,9 @@
         <trim prefix="SET" suffixOverrides=",">
             <if test="code != null">code = #{code},</if>
             <if test="quotationId != null">quotation_id = #{quotationId},</if>
+            <if test="quotationCode != null">quotation_code = #{quotationCode},</if>
             <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="orderCode != null">order_code = #{orderCode},</if>
             <if test="businessUser != null">business_user = #{businessUser},</if>
             <if test="deliveryMethod != null">delivery_method = #{deliveryMethod},</if>
             <if test="receiver != null">receiver = #{receiver},</if>

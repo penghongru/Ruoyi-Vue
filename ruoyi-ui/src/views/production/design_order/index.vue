@@ -9,18 +9,18 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="核价单编号" prop="quotationId">
+      <el-form-item label="核价单编码" prop="quotationCode">
         <el-input
-          v-model="queryParams.quotationId"
-          placeholder="请输入核价单编号"
+          v-model="queryParams.quotationCode"
+          placeholder="请输入核价单编码"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="订单编号" prop="orderId">
+      <el-form-item label="订单编码" prop="orderCode">
         <el-input
-          v-model="queryParams.orderId"
-          placeholder="请输入订单编号"
+          v-model="queryParams.orderCode"
+          placeholder="请输入订单编码"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -154,15 +154,15 @@
           <span class="design-order-code">{{ scope.row.code }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="订单信息" align="center" min-width="250">
+      <el-table-column label="相关信息" align="center" width="260">
         <template slot-scope="scope">
           <div class="info-item">
-            <span class="label"><i class="el-icon-s-order"></i> 核价单编号:</span>
-            <span class="value">{{ scope.row.quotationId }}</span>
+            <span class="label"><i class="el-icon-s-order"></i> 订单编码:</span>
+            <span class="value">{{ scope.row.orderCode }}</span>
           </div>
           <div class="info-item">
-            <span class="label"><i class="el-icon-collection-tag"></i> 订单编号:</span>
-            <span class="value">{{ scope.row.orderId }}</span>
+            <span class="label"><i class="el-icon-money"></i> 核价单编码:</span>
+            <span class="value">{{ scope.row.quotationCode }}</span>
           </div>
         </template>
       </el-table-column>
@@ -244,12 +244,12 @@
                 订单信息
               </div>
               <div class="info-item">
-                <span class="label">核价单编号:</span>
-                <span class="value">{{ item.quotationId }}</span>
+                <span class="label">核价单编码:</span>
+                <span class="value">{{ item.quotationCode }}</span>
               </div>
               <div class="info-item">
-                <span class="label">订单编号:</span>
-                <span class="value">{{ item.orderId }}</span>
+                <span class="label">订单编码:</span>
+                <span class="value">{{ item.orderCode }}</span>
               </div>
             </div>
           </div>
@@ -345,13 +345,13 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="核价单编号" prop="quotationId">
-              <el-input v-model="form.quotationId" placeholder="请输入核价单编号" :disabled="true"/>
+            <el-form-item label="核价单编码" prop="quotationCode">
+              <el-input v-model="form.quotationCode" placeholder="请输入核价单编码" :disabled="true"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="订单编号" prop="orderId">
-              <el-input v-model="form.orderId" placeholder="请输入订单编号" :disabled="true"/>
+            <el-form-item label="订单编码" prop="orderCode">
+              <el-input v-model="form.orderCode" placeholder="请输入订单编码" :disabled="true"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -679,8 +679,8 @@ export default {
         pageNum: 1,
         pageSize: 10,
         code: null,
-        quotationId: null,
-        orderId: null,
+        quotationCode: null,
+        orderCode: null,
         businessUser: null,
         deliveryMethod: null,
         receiver: null,
