@@ -315,7 +315,7 @@
                     <el-col :span="12">
                       <el-form-item label="成品数量">
                         <el-input-number v-model="productionProduct.completedQuantity" :min="0" placeholder="成品数量"
-                                         style="width: 100%"/>
+                                         style="width: 100%" disabled/>
                       </el-form-item>
                     </el-col>
                   </el-row>
@@ -349,31 +349,121 @@
                     </el-col>
                   </el-row>
 
-                  <!-- 生产工序流程展示 -->
+                  <!-- 生产工序流程管理 -->
                   <el-row>
                     <el-col :span="24">
                       <el-form-item label="生产工序流程" class="production-process-form-item">
-                        <div class="process-flow-container">
-                          <div class="process-flow"
+                        <div class="process-timeline-container">
+                          <div class="process-timeline"
                                v-if="getProductionProcessList(productionProduct) && getProductionProcessList(productionProduct).length > 0">
+
+                            <!-- 工序时间轴展示 -->
                             <div
                               v-for="(process, pIndex) in getProductionProcessList(productionProduct)"
                               :key="pIndex"
-                              class="process-item"
+                              class="process-timeline-item"
+                              :class="{
+                                'is-first': pIndex === 0,
+                                'is-last': pIndex === getProductionProcessList(productionProduct).length - 1,
+                                'is-active': getProcessStatus(productionProduct, pIndex) === 'active',
+                                'is-completed': getProcessStatus(productionProduct, pIndex) === 'completed'
+                              }"
                             >
-                              <div class="process-content" :data-process="process">
-                                <span class="process-index">{{ pIndex + 1 }}</span>
-                                <span class="process-name">{{ process }}</span>
+                              <!-- 时间轴节点 -->
+                              <div class="timeline-node">
+                                <div class="timeline-icon" :data-process="process">
+                                  <span class="process-number">{{ pIndex + 1 }}</span>
+                                </div>
+                                <div class="timeline-line" v-if="!isLastProcess(productionProduct, pIndex)"></div>
                               </div>
-                              <!-- 流程箭头 -->
-                              <div
-                                v-if="pIndex < getProductionProcessList(productionProduct).length - 1"
-                                class="process-arrow"
-                              >
-                                <i class="el-icon-right"></i>
+
+                              <!-- 工序内容 -->
+                              <div class="timeline-content">
+                                <div class="process-header">
+                                  <h4 class="process-title">{{ process }}</h4>
+                                  <el-tag
+                                    :type="getProcessTagType(productionProduct, pIndex)"
+                                    size="mini"
+                                    class="process-status-tag"
+                                  >
+                                    {{ getProcessStatusText(productionProduct, pIndex) }}
+                                  </el-tag>
+                                </div>
+
+                                <!-- 数量统计 -->
+                                <div class="process-quantities">
+                                  <div class="quantity-row">
+                                    <div class="quantity-item">
+                                      <span class="quantity-label">正在生产:</span>
+                                      <span class="quantity-value producing">{{
+                                          getProcessQuantity(productionProduct, pIndex, 'producing')
+                                        }}</span>
+                                    </div>
+                                    <div class="quantity-item">
+                                      <span class="quantity-label">已完成:</span>
+                                      <span class="quantity-value completed">{{
+                                          getProcessQuantity(productionProduct, pIndex, 'completed')
+                                        }}</span>
+                                    </div>
+                                  </div>
+                                  <div class="quantity-row">
+                                    <div class="quantity-item">
+                                      <span class="quantity-label">已交付:</span>
+                                      <span class="quantity-value delivered">{{
+                                          getProcessQuantity(productionProduct, pIndex, 'delivered')
+                                        }}</span>
+                                    </div>
+                                    <div class="quantity-item">
+                                      <span class="quantity-label">待交付:</span>
+                                      <span class="quantity-value pending">{{
+                                          getProcessQuantity(productionProduct, pIndex, 'pending')
+                                        }}</span>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <!-- 操作按钮 -->
+                                <div class="process-actions">
+                                  <!-- 第一道工序：开始生产按钮 -->
+                                  <el-button
+                                    v-if="pIndex === 0"
+                                    type="primary"
+                                    size="mini"
+                                    icon="el-icon-video-play"
+                                    @click="showStartProductionDialog(productionProduct, pIndex)"
+                                    :disabled="!canStartProduction(productionProduct)"
+                                  >
+                                    开始生产
+                                  </el-button>
+
+                                  <!-- 非最后道工序：下发下道工序按钮 -->
+                                  <el-button
+                                    v-if="!isLastProcess(productionProduct, pIndex)"
+                                    type="success"
+                                    size="mini"
+                                    icon="el-icon-right"
+                                    @click="showTransferNextProcessDialog(productionProduct, pIndex)"
+                                    :disabled="!canTransferNext(productionProduct, pIndex)"
+                                  >
+                                    下发下道工序
+                                  </el-button>
+
+                                  <!-- 最后道工序：生产完成按钮 -->
+                                  <el-button
+                                    v-if="isLastProcess(productionProduct, pIndex)"
+                                    type="warning"
+                                    size="mini"
+                                    icon="el-icon-check"
+                                    @click="showCompleteProductionDialog(productionProduct, pIndex)"
+                                    :disabled="!canCompleteProduction(productionProduct, pIndex)"
+                                  >
+                                    生产完成
+                                  </el-button>
+                                </div>
                               </div>
                             </div>
                           </div>
+
                           <!-- 空状态 -->
                           <div v-else class="process-empty">
                             <i class="el-icon-setting"></i>
@@ -415,6 +505,91 @@
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 开始生产对话框 -->
+    <el-dialog title="开始生产" :visible.sync="startProductionDialogVisible" width="500px" append-to-body>
+      <el-form ref="startProductionForm" :model="startProductionForm" :rules="startProductionRules" label-width="120px">
+        <el-form-item label="工序名称">
+          <el-input :value="startProductionForm.processName" disabled/>
+        </el-form-item>
+        <el-form-item label="待生产数量">
+          <el-input :value="startProductionForm.availableQuantity" disabled>
+            <template slot="append">件</template>
+          </el-input>
+        </el-form-item>
+        <el-form-item label="开始生产数量" prop="quantity" required>
+          <el-input-number
+            v-model="startProductionForm.quantity"
+            :min="1"
+            :max="startProductionForm.availableQuantity"
+            :precision="0"
+            style="width: 100%"
+          />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="startProductionDialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="confirmStartProduction">确 定</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 下发下道工序对话框 -->
+    <el-dialog title="下发下道工序" :visible.sync="transferNextDialogVisible" width="500px" append-to-body>
+      <el-form ref="transferNextForm" :model="transferNextForm" :rules="transferNextRules" label-width="120px">
+        <el-form-item label="当前工序">
+          <el-input :value="transferNextForm.currentProcessName" disabled/>
+        </el-form-item>
+        <el-form-item label="下道工序">
+          <el-input :value="transferNextForm.nextProcessName" disabled/>
+        </el-form-item>
+        <el-form-item label="可交付数量">
+          <el-input :value="transferNextForm.availableQuantity" disabled>
+            <template slot="append">件</template>
+          </el-input>
+        </el-form-item>
+        <el-form-item label="交付数量" prop="quantity" required>
+          <el-input-number
+            v-model="transferNextForm.quantity"
+            :min="1"
+            :max="transferNextForm.availableQuantity"
+            :precision="0"
+            style="width: 100%"
+          />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="transferNextDialogVisible = false">取 消</el-button>
+        <el-button type="success" @click="confirmTransferNext">确 定</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 生产完成对话框 -->
+    <el-dialog title="生产完成" :visible.sync="completeProductionDialogVisible" width="500px" append-to-body>
+      <el-form ref="completeProductionForm" :model="completeProductionForm" :rules="completeProductionRules"
+               label-width="120px">
+        <el-form-item label="工序名称">
+          <el-input :value="completeProductionForm.processName" disabled/>
+        </el-form-item>
+        <el-form-item label="正在生产数量">
+          <el-input :value="completeProductionForm.availableQuantity" disabled>
+            <template slot="append">件</template>
+          </el-input>
+        </el-form-item>
+        <el-form-item label="完成数量" prop="quantity" required>
+          <el-input-number
+            v-model="completeProductionForm.quantity"
+            :min="1"
+            :max="completeProductionForm.availableQuantity"
+            :precision="0"
+            style="width: 100%"
+          />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="completeProductionDialogVisible = false">取 消</el-button>
+        <el-button type="warning" @click="confirmCompleteProduction">确 定</el-button>
       </div>
     </el-dialog>
   </div>
@@ -493,6 +668,58 @@ export default {
         delFlag: [
           {required: true, message: "删除标记不能为空", trigger: "blur"}
         ],
+      },
+      // 开始生产表单验证规则
+      startProductionRules: {
+        quantity: [
+          {required: true, message: '请输入开始生产数量', trigger: 'blur'},
+          {type: 'number', min: 1, message: '数量必须大于0', trigger: 'blur'}
+        ]
+      },
+      // 下发下道工序表单验证规则
+      transferNextRules: {
+        quantity: [
+          {required: true, message: '请输入交付数量', trigger: 'blur'},
+          {type: 'number', min: 1, message: '数量必须大于0', trigger: 'blur'}
+        ]
+      },
+      // 开始生产对话框
+      startProductionDialogVisible: false,
+      // 下发下道工序对话框
+      transferNextDialogVisible: false,
+      // 开始生产表单
+      startProductionForm: {
+        processName: '',
+        availableQuantity: 0,
+        quantity: 0,
+        productionProduct: null,
+        processIndex: -1
+      },
+      // 下发下道工序表单
+      transferNextForm: {
+        currentProcessName: '',
+        nextProcessName: '',
+        availableQuantity: 0,
+        quantity: 0,
+        productionProduct: null,
+        processIndex: -1
+      },
+      // 生产完成对话框
+      completeProductionDialogVisible: false,
+      // 生产完成表单
+      completeProductionForm: {
+        processName: '',
+        availableQuantity: 0,
+        quantity: 0,
+        productionProduct: null,
+        processIndex: -1
+      },
+      // 生产完成表单验证规则
+      completeProductionRules: {
+        quantity: [
+          {required: true, message: '请输入完成数量', trigger: 'blur'},
+          {type: 'number', min: 1, message: '数量必须大于0', trigger: 'blur'}
+        ]
       }
     };
   },
@@ -798,11 +1025,502 @@ export default {
 
       return '';
     },
+    /** 获取工序状态 */
+    getProcessStatus(productionProduct, index) {
+      if (!productionProduct || !productionProduct.productionProcessList || productionProduct.productionProcessList.length === 0) {
+        return 'pending'; // 没有工序流程时默认为待交付
+      }
+
+      const processList = this.getProductionProcessList(productionProduct);
+      if (index >= processList.length) {
+        return 'pending'; // 超出工序流程时默认为待交付
+      }
+
+      const process = processList[index];
+      const quantities = this.getProcessQuantities(productionProduct, index);
+
+      // 判断当前工序是否已完成
+      if (quantities.producing === 0 && quantities.completed === quantities.total) {
+        return 'completed';
+      }
+
+      // 判断当前工序是否正在生产
+      if (quantities.producing > 0) {
+        return 'active';
+      }
+
+      // 其他情况默认为待交付
+      return 'pending';
+    },
+    /** 获取工序数量统计 */
+    getProcessQuantities(productionProduct, index) {
+      if (!productionProduct || !productionProduct.productionProcessList || productionProduct.productionProcessList.length === 0) {
+        return {total: 0, producing: 0, completed: 0, delivered: 0, pending: 0};
+      }
+
+      const processList = this.getProductionProcessList(productionProduct);
+      if (index >= processList.length) {
+        return {total: 0, producing: 0, completed: 0, delivered: 0, pending: 0};
+      }
+
+      // 基础数量从产品的总数量开始
+      const totalQuantity = productionProduct.quantity || 0;
+
+      // 初始化数量结构
+      const quantities = {
+        total: totalQuantity,
+        producing: 0,
+        completed: 0,
+        delivered: 0,
+        pending: totalQuantity // 默认全部为待交付状态
+      };
+
+      // 从产品元数据中获取工序进度信息
+      try {
+        if (productionProduct.metadata) {
+          let processData = {};
+          if (typeof productionProduct.metadata === 'string') {
+            processData = JSON.parse(productionProduct.metadata);
+          } else {
+            processData = productionProduct.metadata;
+          }
+
+          // 获取该工序的数量信息
+          if (processData.processQuantities && processData.processQuantities[index]) {
+            const processInfo = processData.processQuantities[index];
+            quantities.producing = processInfo.producing || 0;
+            quantities.completed = processInfo.completed || 0;
+            quantities.delivered = processInfo.delivered || 0;
+            quantities.pending = totalQuantity - quantities.producing - quantities.completed - quantities.delivered;
+          }
+        }
+      } catch (e) {
+        console.warn('解析工序数量数据失败:', e);
+      }
+
+      // 确保数量不为负数
+      quantities.pending = Math.max(0, quantities.pending);
+
+      return quantities;
+    },
+    /** 获取工序数量 */
+    getProcessQuantity(productionProduct, index, type) {
+      const quantities = this.getProcessQuantities(productionProduct, index);
+      if (type === 'producing') {
+        return quantities.producing;
+      } else if (type === 'completed') {
+        return quantities.completed;
+      } else if (type === 'delivered') {
+        return quantities.delivered;
+      } else if (type === 'pending') {
+        return quantities.pending;
+      }
+      return 0;
+    },
+    /** 判断是否是最后一道工序 */
+    isLastProcess(productionProduct, index) {
+      const processList = this.getProductionProcessList(productionProduct);
+      return index === processList.length - 1;
+    },
+    /** 获取工序标签类型 */
+    getProcessTagType(productionProduct, index) {
+      const status = this.getProcessStatus(productionProduct, index);
+      if (status === 'active') {
+        return 'primary';
+      } else if (status === 'completed') {
+        return 'success';
+      } else {
+        return 'info';
+      }
+    },
+    /** 获取工序状态文本 */
+    getProcessStatusText(productionProduct, index) {
+      const status = this.getProcessStatus(productionProduct, index);
+      if (status === 'active') {
+        return '进行中';
+      } else if (status === 'completed') {
+        return '已完成';
+      } else {
+        return '待交付';
+      }
+    },
+    /** 是否可以开始生产 */
+    canStartProduction(productionProduct) {
+      const quantities = this.getProcessQuantities(productionProduct, 0);
+      return quantities.total > 0 && quantities.pending > 0;
+    },
+    /** 是否可以下发下道工序 */
+    canTransferNext(productionProduct, index) {
+      const quantities = this.getProcessQuantities(productionProduct, index);
+      // 只有当前工序有正在生产的数量时才能下发下道工序
+      return quantities.total > 0 && quantities.producing > 0;
+    },
+    /** 是否可以完成生产 */
+    canCompleteProduction(productionProduct, index) {
+      const quantities = this.getProcessQuantities(productionProduct, index);
+      // 只有当前工序有正在生产的数量时才能完成生产
+      return quantities.total > 0 && quantities.producing > 0;
+    },
+    /** 显示开始生产对话框 */
+    showStartProductionDialog(productionProduct, index) {
+      // 验证参数
+      if (!productionProduct || !productionProduct.productionProcessList || index < 0) {
+        this.$modal.msgError('工序信息不完整');
+        return;
+      }
+
+      // 获取正确解析的工序列表
+      const processList = this.getProductionProcessList(productionProduct);
+      if (index >= processList.length) {
+        this.$modal.msgError('工序索引超出范围');
+        return;
+      }
+
+      // 重置表单
+      this.startProductionForm = {
+        processName: processList[index] || '未知工序',
+        availableQuantity: this.getProcessQuantity(productionProduct, index, 'pending'),
+        quantity: 1, // 默认数量为1
+        productionProduct: productionProduct,
+        processIndex: index
+      };
+
+      // 显示对话框
+      this.startProductionDialogVisible = true;
+
+      // 在下一个 tick 后重置表单验证状态
+      this.$nextTick(() => {
+        if (this.$refs.startProductionForm) {
+          this.$refs.startProductionForm.clearValidate();
+        }
+      });
+    },
+    /** 显示下发下道工序对话框 */
+    showTransferNextProcessDialog(productionProduct, index) {
+      // 验证参数
+      if (!productionProduct || !productionProduct.productionProcessList || index < 0) {
+        this.$modal.msgError('工序信息不完整');
+        return;
+      }
+
+      const processList = this.getProductionProcessList(productionProduct);
+      if (index >= processList.length - 1) {
+        this.$modal.msgError('已经是最后一道工序，无法下发');
+        return;
+      }
+
+      // 重置表单
+      this.transferNextForm = {
+        currentProcessName: processList[index] || '未知工序',
+        nextProcessName: processList[index + 1] || '未知工序',
+        availableQuantity: this.getProcessQuantity(productionProduct, index, 'producing'),
+        quantity: 1, // 默认数量为1
+        productionProduct: productionProduct,
+        processIndex: index
+      };
+
+      // 显示对话框
+      this.transferNextDialogVisible = true;
+
+      // 在下一个 tick 后重置表单验证状态
+      this.$nextTick(() => {
+        if (this.$refs.transferNextForm) {
+          this.$refs.transferNextForm.clearValidate();
+        }
+      });
+    },
+    /** 显示生产完成对话框 */
+    showCompleteProductionDialog(productionProduct, index) {
+      // 验证参数
+      if (!productionProduct || !productionProduct.productionProcessList || index < 0) {
+        this.$modal.msgError('工序信息不完整');
+        return;
+      }
+
+      const processList = this.getProductionProcessList(productionProduct);
+      if (index >= processList.length) {
+        this.$modal.msgError('工序索引超出范围');
+        return;
+      }
+
+      // 重置表单
+      this.completeProductionForm = {
+        processName: processList[index] || '未知工序',
+        availableQuantity: this.getProcessQuantity(productionProduct, index, 'producing'),
+        quantity: 1, // 默认数量为1
+        productionProduct: productionProduct,
+        processIndex: index
+      };
+
+      // 显示对话框
+      this.completeProductionDialogVisible = true;
+
+      // 在下一个 tick 后重置表单验证状态
+      this.$nextTick(() => {
+        if (this.$refs.completeProductionForm) {
+          this.$refs.completeProductionForm.clearValidate();
+        }
+      });
+    },
+    /** 确认开始生产 */
+    confirmStartProduction() {
+      // 检查表单引用是否存在
+      if (!this.$refs.startProductionForm) {
+        this.$modal.msgError('表单引用不存在');
+        return;
+      }
+
+      this.$refs.startProductionForm.validate(valid => {
+        if (!valid) {
+          this.$modal.msgError('请检查输入信息');
+          return;
+        }
+
+        const form = this.startProductionForm;
+        const productionProduct = form.productionProduct;
+        const index = form.processIndex;
+
+        // 验证必要数据
+        if (!productionProduct || index < 0) {
+          this.$modal.msgError('生产产品信息不完整');
+          return;
+        }
+
+        if (!form.quantity || form.quantity <= 0) {
+          this.$modal.msgError('请输入有效的生产数量');
+          return;
+        }
+
+        if (form.quantity > form.availableQuantity) {
+          this.$modal.msgError(`开始生产数量不能超过待交付数量（${form.availableQuantity}）`);
+          return;
+        }
+
+        // 更新工序数量统计
+        this.updateProcessQuantities(productionProduct, index, 'start_production', form.quantity);
+
+        // 成功处理
+        this.$modal.msgSuccess(`工序 "${form.processName}" 开始生产 ${form.quantity} 件`);
+        this.startProductionDialogVisible = false;
+
+        // 重置表单
+        this.startProductionForm = {
+          processName: '',
+          availableQuantity: 0,
+          quantity: 0,
+          productionProduct: null,
+          processIndex: -1
+        };
+
+        // 由于是在同一个组件内更新数据，不需要重新获取列表，Vue会自动响应数据变化
+        // this.getList(); // 如果需要持久化到后端，可以调用API保存数据
+      });
+    },
+    /** 确认下发下道工序 */
+    confirmTransferNext() {
+      // 检查表单引用是否存在
+      if (!this.$refs.transferNextForm) {
+        this.$modal.msgError('表单引用不存在');
+        return;
+      }
+
+      this.$refs.transferNextForm.validate(valid => {
+        if (!valid) {
+          this.$modal.msgError('请检查输入信息');
+          return;
+        }
+
+        const form = this.transferNextForm;
+        const productionProduct = form.productionProduct;
+        const index = form.processIndex;
+
+        // 验证必要数据
+        if (!productionProduct || index < 0) {
+          this.$modal.msgError('生产产品信息不完整');
+          return;
+        }
+
+        if (!form.quantity || form.quantity <= 0) {
+          this.$modal.msgError('请输入有效的交付数量');
+          return;
+        }
+
+        if (form.quantity > form.availableQuantity) {
+          this.$modal.msgError(`交付数量不能超过正在生产数量（${form.availableQuantity}）`);
+          return;
+        }
+
+        // 更新当前工序和下一工序的数量统计
+        this.updateProcessQuantities(productionProduct, index, 'transfer_to_next', form.quantity);
+
+        // 成功处理
+        this.$modal.msgSuccess(`工序 "${form.currentProcessName}" 向 "${form.nextProcessName}" 交付 ${form.quantity} 件`);
+        this.transferNextDialogVisible = false;
+
+        // 重置表单
+        this.transferNextForm = {
+          currentProcessName: '',
+          nextProcessName: '',
+          availableQuantity: 0,
+          quantity: 0,
+          productionProduct: null,
+          processIndex: -1
+        };
+
+        // 由于是在同一个组件内更新数据，不需要重新获取列表，Vue会自动响应数据变化
+        // this.getList(); // 如果需要持久化到后端，可以调用API保存数据
+      });
+    },
+    /** 确认生产完成 */
+    confirmCompleteProduction() {
+      // 检查表单引用是否存在
+      if (!this.$refs.completeProductionForm) {
+        this.$modal.msgError('表单引用不存在');
+        return;
+      }
+
+      this.$refs.completeProductionForm.validate(valid => {
+        if (!valid) {
+          this.$modal.msgError('请检查输入信息');
+          return;
+        }
+
+        const form = this.completeProductionForm;
+        const productionProduct = form.productionProduct;
+        const index = form.processIndex;
+
+        // 验证必要数据
+        if (!productionProduct || index < 0) {
+          this.$modal.msgError('生产产品信息不完整');
+          return;
+        }
+
+        if (!form.quantity || form.quantity <= 0) {
+          this.$modal.msgError('请输入有效的完成数量');
+          return;
+        }
+
+        if (form.quantity > form.availableQuantity) {
+          this.$modal.msgError(`完成数量不能超过正在生产数量（${form.availableQuantity}）`);
+          return;
+        }
+
+        // 更新工序数量统计
+        this.updateProcessQuantities(productionProduct, index, 'complete_production', form.quantity);
+
+        // 成功处理
+        this.$modal.msgSuccess(`工序 "${form.processName}" 生产完成 ${form.quantity} 件`);
+        this.completeProductionDialogVisible = false;
+
+        // 重置表单
+        this.completeProductionForm = {
+          processName: '',
+          availableQuantity: 0,
+          quantity: 0,
+          productionProduct: null,
+          processIndex: -1
+        };
+
+        // 由于是在同一个组件内更新数据，不需要重新获取列表，Vue会自动响应数据变化
+        // this.getList(); // 如果需要持久化到后端，可以调用API保存数据
+      });
+    },
     /** 导出按钮操作 */
     handleExport() {
       this.download('production/production_order/export', {
         ...this.queryParams
       }, `production_order_${new Date().getTime()}.xlsx`)
+    },
+    /** 更新工序数量统计 */
+    updateProcessQuantities(productionProduct, index, action, quantity) {
+      if (!productionProduct || !productionProduct.productionProcessList || productionProduct.productionProcessList.length === 0) {
+        return;
+      }
+
+      const processList = this.getProductionProcessList(productionProduct);
+      if (index >= processList.length) {
+        return;
+      }
+
+      // 初始化或解析现有的 metadata
+      let metadata = {};
+      try {
+        if (productionProduct.metadata) {
+          if (typeof productionProduct.metadata === 'string') {
+            metadata = JSON.parse(productionProduct.metadata);
+          } else {
+            metadata = {...productionProduct.metadata};
+          }
+        }
+      } catch (e) {
+        console.warn('解析metadata失败，使用空对象:', e);
+        metadata = {};
+      }
+
+      // 确保 processQuantities 对象存在
+      if (!metadata.processQuantities) {
+        metadata.processQuantities = {};
+      }
+
+      if (action === 'start_production') {
+        // 开始生产：从待交付数量转移到正在生产数量
+        const currentQuantities = this.getProcessQuantities(productionProduct, index);
+
+        // 更新当前工序的数量
+        metadata.processQuantities[index] = {
+          processName: processList[index],
+          producing: (currentQuantities.producing || 0) + quantity,
+          completed: currentQuantities.completed || 0,
+          delivered: currentQuantities.delivered || 0,
+          pending: Math.max(0, (currentQuantities.pending || 0) - quantity)
+        };
+
+      } else if (action === 'transfer_to_next') {
+        // 下发下道工序：当前工序的正在生产数量转移到已交付，下一工序增加待交付数量
+        const currentQuantities = this.getProcessQuantities(productionProduct, index);
+        const nextIndex = index + 1;
+
+        // 更新当前工序的数量
+        metadata.processQuantities[index] = {
+          processName: processList[index],
+          producing: Math.max(0, (currentQuantities.producing || 0) - quantity),
+          completed: currentQuantities.completed || 0,
+          delivered: (currentQuantities.delivered || 0) + quantity,
+          pending: currentQuantities.pending || 0
+        };
+
+        // 如果有下一工序，更新下一工序的待交付数量
+        if (nextIndex < processList.length) {
+          const nextQuantities = this.getProcessQuantities(productionProduct, nextIndex);
+          metadata.processQuantities[nextIndex] = {
+            processName: processList[nextIndex],
+            producing: (nextQuantities.producing || 0) + quantity, // 直接进入正在生产状态
+            completed: nextQuantities.completed || 0,
+            delivered: nextQuantities.delivered || 0,
+            pending: nextQuantities.pending || 0
+          };
+        }
+      } else if (action === 'complete_production') {
+        // 生产完成：从正在生产数量转移到已完成数量
+        const currentQuantities = this.getProcessQuantities(productionProduct, index);
+
+        // 更新当前工序的数量
+        metadata.processQuantities[index] = {
+          processName: processList[index],
+          producing: Math.max(0, (currentQuantities.producing || 0) - quantity),
+          completed: (currentQuantities.completed || 0) + quantity,
+          delivered: currentQuantities.delivered || 0,
+          pending: currentQuantities.pending || 0
+        };
+
+        // 如果是最后一道工序，将完成的数量加到产品的成品数量上
+        if (index === processList.length - 1) {
+          productionProduct.completedQuantity = (productionProduct.completedQuantity || 0) + quantity;
+        }
+      }
+
+      // 更新生产产品的 metadata 字段
+      this.$set(productionProduct, 'metadata', metadata);
     }
   }
 };
@@ -881,7 +1599,7 @@ export default {
 }
 
 /* 工序流程样式 */
-.process-flow-container {
+.process-timeline-container {
   width: 100%;
   min-height: 45px;
   border: 1px solid #EBEEF5;
@@ -890,111 +1608,195 @@ export default {
   background-color: #fafafa;
 }
 
-.process-flow {
+.process-timeline {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
-  min-height: 24px;
-  margin-bottom: 6px;
+  flex-direction: column;
+  gap: 10px; /* 调整时间轴项之间的间距 */
+  padding: 0 10px; /* 为时间轴项添加左右内边距 */
 }
 
-.process-item {
+.process-timeline-item {
   display: flex;
   align-items: center;
   position: relative;
+  padding-left: 20px; /* 为每个工序项添加左侧内边距，使其对齐时间轴 */
 }
 
-.process-content {
-  display: flex;
-  align-items: center;
-  padding: 1px 6px;
-  border-radius: 10px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  position: relative;
-  min-width: 50px;
-  transition: all 0.2s ease;
-  font-size: 12px;
-  color: white;
-  font-weight: 500;
+.process-timeline-item.is-first {
+  padding-top: 10px; /* 第一项上方有更多空间 */
 }
 
-/* 工序颜色主题 */
-.process-content[data-process="滚扎"] {
-  background: linear-gradient(135deg, #8B5CF6, #A78BFA);
+.process-timeline-item.is-last {
+  padding-bottom: 10px; /* 最后一项下方有更多空间 */
 }
 
-.process-content[data-process="冲压"] {
-  background: linear-gradient(135deg, #EF4444, #F87171);
+.process-timeline-item.is-active {
+  border-left: 2px solid #409EFF; /* 激活状态左侧边框 */
 }
 
-.process-content[data-process="剪板"] {
-  background: linear-gradient(135deg, #F59E0B, #FBBF24);
+.process-timeline-item.is-completed {
+  border-left: 2px solid #67C23A; /* 完成状态左侧边框 */
 }
 
-.process-content[data-process="折弯"] {
-  background: linear-gradient(135deg, #10B981, #34D399);
+.timeline-node {
+  position: absolute;
+  left: -10px; /* 将节点定位到时间轴线的左侧 */
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
 }
 
-.process-content[data-process="激光切割"] {
-  background: linear-gradient(135deg, #3B82F6, #60A5FA);
-}
-
-.process-content[data-process="焊接"] {
-  background: linear-gradient(135deg, #F97316, #FB923C);
-}
-
-.process-content[data-process="喷涂"] {
-  background: linear-gradient(135deg, #EC4899, #F472B6);
-}
-
-/* 默认颜色 */
-.process-content:not([data-process]) {
-  background: linear-gradient(135deg, #6B7280, #9CA3AF);
-}
-
-.process-index {
-  background: rgba(255, 255, 255, 0.3);
-  color: white;
+.timeline-icon {
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  width: 16px;
-  height: 16px;
+  background-color: #409EFF;
+  color: white;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: bold;
-  margin-right: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
 }
 
-.process-name {
+/* 工序状态颜色 */
+.process-timeline-item.is-active .timeline-icon {
+  background-color: #409EFF;
+  box-shadow: 0 0 8px rgba(64, 158, 255, 0.4);
+}
+
+.process-timeline-item.is-completed .timeline-icon {
+  background-color: #67C23A;
+  box-shadow: 0 0 8px rgba(103, 194, 58, 0.4);
+}
+
+/* 不同工序的颜色主题（基础色调） */
+.timeline-icon[data-process="滚扎"] {
+  background: linear-gradient(135deg, #8B5CF6, #A78BFA);
+}
+
+.timeline-icon[data-process="冲压"] {
+  background: linear-gradient(135deg, #EF4444, #F87171);
+}
+
+.timeline-icon[data-process="剪板"] {
+  background: linear-gradient(135deg, #F59E0B, #FBBF24);
+}
+
+.timeline-icon[data-process="折弯"] {
+  background: linear-gradient(135deg, #10B981, #34D399);
+}
+
+.timeline-icon[data-process="激光切割"] {
+  background: linear-gradient(135deg, #3B82F6, #60A5FA);
+}
+
+.timeline-icon[data-process="焊接"] {
+  background: linear-gradient(135deg, #F97316, #FB923C);
+}
+
+.timeline-icon[data-process="喷涂"] {
+  background: linear-gradient(135deg, #EC4899, #F472B6);
+}
+
+/* 默认颜色（未匹配的工序） */
+.timeline-icon:not([data-process]) {
+  background: linear-gradient(135deg, #6B7280, #9CA3AF);
+}
+
+.timeline-line {
+  position: absolute;
+  left: -1px; /* 连接线从左侧开始 */
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: #EBEEF5;
+  z-index: -1;
+}
+
+.timeline-content {
   flex: 1;
-  font-weight: 500;
-  font-size: 11px;
-  white-space: nowrap;
-  color: white;
+  padding: 0 10px; /* 工序内容与时间轴节点之间有间距 */
+  min-width: 0; /* 防止内容溢出 */
 }
 
-.process-arrow {
-  margin: 0 2px;
-  color: #6B7280;
-  font-size: 9px;
+.process-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.process-title {
+  margin: 0;
+  font-size: 14px;
   font-weight: bold;
+  color: #303133;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.process-empty {
-  text-align: center;
-  color: #909399;
-  padding: 10px;
-  margin-bottom: 6px;
-  font-size: 10px;
+.process-status-tag {
+  margin-left: 10px;
+  font-weight: 500;
 }
 
-.process-empty i {
-  font-size: 18px;
-  color: #C0C4CC;
-  margin-bottom: 4px;
-  display: block;
+.process-quantities {
+  margin-bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: #606266;
+}
+
+.quantity-row {
+  display: flex;
+  gap: 15px;
+}
+
+.quantity-item {
+  display: flex;
+  align-items: center;
+}
+
+.quantity-label {
+  margin-right: 5px;
+}
+
+.quantity-value {
+  font-weight: bold;
+  color: #409EFF;
+}
+
+.quantity-value.producing {
+  color: #F56C6C; /* 红色，表示正在生产 */
+}
+
+.quantity-value.completed {
+  color: #67C23A; /* 绿色，表示已完成 */
+}
+
+.quantity-value.delivered {
+  color: #E6A23C; /* 橙色，表示已交付 */
+}
+
+.quantity-value.pending {
+  color: #909399; /* 灰色，表示待交付 */
+}
+
+.process-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.process-actions .el-button {
+  flex: 1;
 }
 
 /* 产品规格信息样式 */
@@ -1080,26 +1882,58 @@ export default {
     line-height: 18px;
   }
 
-  .process-flow {
+  .process-timeline {
+    padding: 0 5px;
+  }
+
+  .process-timeline-item {
+    padding-left: 15px;
+  }
+
+  .timeline-node {
+    left: -8px;
+  }
+
+  .timeline-line {
+    left: -0.5px;
+  }
+
+  .process-header {
     flex-direction: column;
-    align-items: stretch;
-    gap: 3px;
+    align-items: flex-start;
+    gap: 5px;
   }
 
-  .process-item {
+  .process-title {
     width: 100%;
-    margin-bottom: 3px;
+    text-align: left;
   }
 
-  .process-content {
+  .process-status-tag {
+    margin-left: 0;
+  }
+
+  .quantity-row {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .quantity-item {
+    width: 100%;
     justify-content: space-between;
-    min-width: auto;
-    padding: 3px 6px;
   }
 
-  .process-arrow {
-    transform: rotate(90deg);
-    margin: 1px 0;
+  .quantity-label {
+    margin-right: 0;
+  }
+
+  .process-actions {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .process-actions .el-button {
+    width: 100%;
   }
 }
 </style>

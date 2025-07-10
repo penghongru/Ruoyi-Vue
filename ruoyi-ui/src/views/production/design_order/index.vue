@@ -493,6 +493,24 @@
                 </el-col>
               </el-row>
 
+              <!-- 规格参数模块 -->
+              <el-row>
+                <el-col :span="24">
+                  <el-divider>规格参数</el-divider>
+                </el-col>
+                <el-form label-width="100px">
+                  <el-col :span="12" v-for="(value, key) in getSettleParams(designItem)" :key="key"
+                          class="spec-param-item">
+                    <el-form-item :label="`${key}`">
+                      <el-input v-model="getSettleParams(designItem)[key]" disabled>
+                        <template slot="append">{{ getParamUnit(designItem, key) }}</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                </el-form>
+              </el-row>
+
+              <!-- 生产工序配置模块 -->
               <el-row>
                 <el-col :span="24">
                   <el-form-item label="生产工序配置" class="production-process-form-item">
@@ -573,22 +591,6 @@
                     </div>
                   </el-form-item>
                 </el-col>
-              </el-row>
-
-              <el-row>
-                <el-col :span="24">
-                  <el-divider>规格参数</el-divider>
-                </el-col>
-                <el-form label-width="100px">
-                  <el-col :span="12" v-for="(value, key) in getSettleParams(designItem)" :key="key"
-                          class="spec-param-item">
-                    <el-form-item :label="`${key}`">
-                      <el-input v-model="getSettleParams(designItem)[key]" disabled>
-                        <template slot="append">{{ getParamUnit(designItem, key) }}</template>
-                      </el-input>
-                    </el-form-item>
-                  </el-col>
-                </el-form>
               </el-row>
             </el-card>
           </el-col>
