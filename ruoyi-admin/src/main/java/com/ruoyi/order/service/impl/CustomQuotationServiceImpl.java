@@ -20,6 +20,10 @@ import java.util.stream.Stream;
 import com.ruoyi.common.core.service.BaseService;
 
 import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.order.service.IOrderService;
+import com.ruoyi.order.domain.wrapper.OrderWrapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 定制核价单明细Service业务层处理
@@ -29,8 +33,13 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class CustomQuotationServiceImpl extends BaseService<CustomQuotation> implements ICustomQuotationService {
+    private static final Logger logger = LoggerFactory.getLogger(CustomQuotationServiceImpl.class);
+    
     @Resource
     private CustomQuotationMapper customQuotationMapper;
+
+    @Resource
+    private IOrderService orderService;
 
     @Override
     public boolean checkCodeUnique(String code) {
@@ -110,8 +119,19 @@ public class CustomQuotationServiceImpl extends BaseService<CustomQuotation> imp
     @Transactional
     @Override
     public int updateCustomQuotationOrigin(CustomQuotation customQuotation) {
+        // 获取更新前的状态
+        CustomQuotation oldCustomQuotation = customQuotationMapper.selectCustomQuotationById(customQuotation.getId());
+        String oldStatus = oldCustomQuotation != null ? oldCustomQuotation.getStatus() : null;
+        
         customQuotation.setVersion(customQuotation.getVersion() + 1);
-        return checkVersion(customQuotationMapper.updateCustomQuotation(customQuotation));
+        int result = checkVersion(customQuotationMapper.updateCustomQuotation(customQuotation));
+
+        // 如果更新成功，检查状态变化并同步相关模块状态
+        if (result > 0) {
+            syncRelatedModuleStatus(customQuotation, oldStatus);
+        }
+
+        return result;
     }
 
     @Transactional
@@ -194,6 +214,64 @@ public class CustomQuotationServiceImpl extends BaseService<CustomQuotation> imp
             if (!list.isEmpty()) {
                 customQuotationMapper.batchCustomQuotationItem(list);
             }
+        }
+    }
+
+    /**
+     * 同步相关模块状态
+     *
+     * @param customQuotation 核价单
+     * @param oldStatus       更新前的状态
+     */
+    private void syncRelatedModuleStatus(CustomQuotation customQuotation, String oldStatus) {
+        String newStatus = customQuotation.getStatus();
+
+        // 如果状态没有变化，不需要同步
+        if (newStatus == null || newStatus.equals(oldStatus)) {
+            return;
+        }
+
+        logger.info("核价单[{}]状态从[{}]变更为[{}]，开始同步相关模块状态",
+                customQuotation.getCode(), oldStatus, newStatus);
+
+        try {
+            // 当核价单状态从"制单中"变为"设计中"时，同步订单状态
+            if ("设计中".equals(newStatus) && "制单中".equals(oldStatus)) {
+                syncOrderStatusToDesigning(customQuotation);
+            }
+
+            logger.info("核价单[{}]相关模块状态同步完成", customQuotation.getCode());
+
+        } catch (Exception e) {
+            logger.error("同步相关模块状态失败: {}", e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 同步订单状态为设计中
+     *
+     * @param customQuotation 核价单
+     */
+    private void syncOrderStatusToDesigning(CustomQuotation customQuotation) {
+        if (customQuotation.getOrderId() == null) {
+            return;
+        }
+
+        try {
+            OrderWrapper order = orderService.selectOrderById(customQuotation.getOrderId());
+            if (order == null) {
+                logger.warn("未找到关联的订单，订单ID: {}", customQuotation.getOrderId());
+                return;
+            }
+
+            if (!"设计中".equals(order.getStatus())) {
+                order.setStatus("设计中");
+                orderService.updateOrderOrigin(order);
+                logger.info("订单[{}]状态已同步更新为[设计中]", order.getCode());
+            }
+
+        } catch (Exception e) {
+            logger.error("同步订单状态失败: {}", e.getMessage(), e);
         }
     }
 }

@@ -32,6 +32,8 @@ import com.ruoyi.production.domain.ProductionProduct;
 import com.ruoyi.production.service.IProductionOrderService;
 
 import org.springframework.transaction.annotation.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 设计单Service业务层处理
@@ -41,6 +43,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class CyDesignOrderServiceImpl extends BaseService<CyDesignOrder> implements ICyDesignOrderService {
+    private static final Logger logger = LoggerFactory.getLogger(CyDesignOrderServiceImpl.class);
+    
     @Resource
     private CyDesignOrderMapper cyDesignOrderMapper;
 
@@ -147,6 +151,11 @@ public class CyDesignOrderServiceImpl extends BaseService<CyDesignOrder> impleme
         if ("已取消".equals(newStatus) && !"已取消".equals(originalStatus)) {
             handleDesignOrderCancelled(updatedDesignOrder);
         }
+
+        // 当设计单状态从"设计完成"变为"已下发生产"时的联动处理
+        if ("已下发生产".equals(newStatus) && "设计完成".equals(originalStatus)) {
+            handleDesignOrderToProduction(updatedDesignOrder);
+        }
     }
 
     /**
@@ -167,16 +176,46 @@ public class CyDesignOrderServiceImpl extends BaseService<CyDesignOrder> impleme
 
             // 2. 更新订单状态为"核价中"
             if (designOrder.getOrderId() != null) {
-                Order order = orderService.selectOrderById(designOrder.getOrderId());
+                OrderWrapper order = orderService.selectOrderById(designOrder.getOrderId());
                 if (order != null && !"核价中".equals(order.getStatus())) {
                     order.setStatus("核价中");
-                    OrderWrapper orderWrapper = new OrderWrapper(order);
-                    orderService.updateOrderOrigin(orderWrapper);
+                    orderService.updateOrderOrigin(order);
                 }
             }
         } catch (Exception e) {
             // 记录异常但不影响主流程
             System.err.println("设计单取消时状态联动更新失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 处理设计单下发生产时的联动逻辑
+     *
+     * @param designOrder 下发生产的设计单
+     */
+    private void handleDesignOrderToProduction(CyDesignOrder designOrder) {
+        try {
+            // 1. 更新订单状态为"已下发生产"
+            if (designOrder.getOrderId() != null) {
+                OrderWrapper order = orderService.selectOrderById(designOrder.getOrderId());
+                if (order != null && !"已下发生产".equals(order.getStatus())) {
+                    order.setStatus("已下发生产");
+                    orderService.updateOrderOrigin(order);
+                    logger.info("订单[{}]状态已同步更新为[已下发生产]", order.getCode());
+                }
+            }
+
+            // 2. 更新核价单状态为"已下发生产"
+            if (designOrder.getQuotationId() != null) {
+                CustomQuotation quotation = customQuotationService.selectCustomQuotationById(designOrder.getQuotationId());
+                if (quotation != null && !"已下发生产".equals(quotation.getStatus())) {
+                    quotation.setStatus("已下发生产");
+                    customQuotationService.updateCustomQuotationOrigin(quotation);
+                    logger.info("核价单[{}]状态已同步更新为[已下发生产]", quotation.getCode());
+                }
+            }
+        } catch (Exception e) {
+            logger.error("设计单下发生产时状态联动更新失败: {}", e.getMessage(), e);
         }
     }
 
@@ -469,6 +508,7 @@ public class CyDesignOrderServiceImpl extends BaseService<CyDesignOrder> impleme
             // 更新设计单状态为'已下发生产'
             designOrder.setStatus("已下发生产");
             updateCyDesignOrderOrigin(designOrder);
+            // 注意：状态同步逻辑会在updateCyDesignOrderOrigin中通过handleStatusCascade方法自动处理
         }
 
         return result;

@@ -275,7 +275,7 @@
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" min-width="150" show-overflow-tooltip/>
-      <el-table-column label="操作" align="center" width="180" fixed="right">
+      <el-table-column label="操作" align="center" width="280" fixed="right">
         <template slot-scope="scope">
           <div class="table-operation-buttons">
             <el-button
@@ -286,6 +286,15 @@
               v-hasPermi="['production:production_order:edit']"
               round
             >修改
+            </el-button>
+            <el-button
+              size="mini"
+              type="success"
+              icon="el-icon-truck"
+              v-if="scope.row.status === '生产完成'"
+              @click="createShippingOrder(scope.row)"
+              round
+            >创建出货单
             </el-button>
             <el-button
               size="mini"
@@ -387,6 +396,15 @@
               v-hasPermi="['production:production_order:edit']"
               round
             >修改
+            </el-button>
+            <el-button
+              type="success"
+              icon="el-icon-truck"
+              size="small"
+              v-if="item.status === '生产完成'"
+              @click.stop="createShippingOrder(item)"
+              round
+            >创建出货单
             </el-button>
             <el-button
               type="danger"
@@ -849,6 +867,7 @@ import {
   addProduction_order,
   updateProduction_order
 } from "@/api/production/production_order";
+import request from '@/utils/request';
 
 export default {
   name: "Production_order",
@@ -1317,6 +1336,7 @@ export default {
 
       // 基础数量从产品的总数量开始
       const totalQuantity = productionProduct.quantity || 0;
+      const completedQuantity = productionProduct.completedQuantity || 0;
 
       // 初始化数量结构
       const quantities = {
@@ -1324,7 +1344,7 @@ export default {
         producing: 0,
         completed: 0,
         delivered: 0,
-        pending: totalQuantity // 默认全部为待交付状态
+        pending: 0
       };
 
       // 从产品元数据中获取工序进度信息
@@ -1343,15 +1363,38 @@ export default {
             quantities.producing = processInfo.producing || 0;
             quantities.completed = processInfo.completed || 0;
             quantities.delivered = processInfo.delivered || 0;
-            quantities.pending = totalQuantity - quantities.producing - quantities.completed - quantities.delivered;
           }
         }
       } catch (e) {
         console.warn('解析工序数量数据失败:', e);
       }
 
-      // 确保数量不为负数
-      quantities.pending = Math.max(0, quantities.pending);
+      // 计算待交付数量，支持分批次生产
+      if (index === 0) {
+        // 第一道工序：待交付数量 = 总数量 - 成品数量 - 所有工序正在生产的数量
+        let totalProducingQuantity = 0;
+        for (let i = 0; i < processList.length; i++) {
+          try {
+            if (productionProduct.metadata) {
+              let processData = {};
+              if (typeof productionProduct.metadata === 'string') {
+                processData = JSON.parse(productionProduct.metadata);
+              } else {
+                processData = productionProduct.metadata;
+              }
+              if (processData.processQuantities && processData.processQuantities[i]) {
+                totalProducingQuantity += processData.processQuantities[i].producing || 0;
+              }
+            }
+          } catch (e) {
+            // 忽略解析错误
+          }
+        }
+        quantities.pending = Math.max(0, totalQuantity - completedQuantity - totalProducingQuantity);
+      } else {
+        // 其他工序：待交付数量根据上一工序的交付数量计算
+        quantities.pending = Math.max(0, totalQuantity - quantities.producing - quantities.completed - quantities.delivered);
+      }
 
       return quantities;
     },
@@ -1398,8 +1441,15 @@ export default {
     },
     /** 是否可以开始生产 */
     canStartProduction(productionProduct) {
-      const quantities = this.getProcessQuantities(productionProduct, 0);
-      return quantities.total > 0 && quantities.pending > 0;
+      if (!productionProduct) {
+        return false;
+      }
+
+      const totalQuantity = productionProduct.quantity || 0;
+      const completedQuantity = productionProduct.completedQuantity || 0;
+
+      // 支持分批次生产：只要成品数量小于总数量，就可以开始新的生产批次
+      return totalQuantity > 0 && completedQuantity < totalQuantity;
     },
     /** 是否可以下发下道工序 */
     canTransferNext(productionProduct, index) {
@@ -1428,11 +1478,24 @@ export default {
         return;
       }
 
+      // 计算可开始生产的数量（支持分批次生产）
+      const totalQuantity = productionProduct.quantity || 0;
+      const completedQuantity = productionProduct.completedQuantity || 0;
+
+      // 计算所有工序正在生产的总数量
+      let totalProducingQuantity = 0;
+      for (let i = 0; i < processList.length; i++) {
+        totalProducingQuantity += this.getProcessQuantity(productionProduct, i, 'producing');
+      }
+
+      // 可开始生产数量 = 总数量 - 成品数量 - 所有工序正在生产的数量
+      const availableQuantity = Math.max(0, totalQuantity - completedQuantity - totalProducingQuantity);
+
       // 重置表单
       this.startProductionForm = {
         processName: processList[index] || '未知工序',
-        availableQuantity: this.getProcessQuantity(productionProduct, index, 'pending'),
-        quantity: 1, // 默认数量为1
+        availableQuantity: availableQuantity,
+        quantity: Math.min(1, availableQuantity), // 默认数量为1，但不能超过可用数量
         productionProduct: productionProduct,
         processIndex: index
       };
@@ -1724,16 +1787,16 @@ export default {
       }
 
       if (action === 'start_production') {
-        // 开始生产：从待交付数量转移到正在生产数量
+        // 开始生产：支持分批次生产，直接增加正在生产数量
         const currentQuantities = this.getProcessQuantities(productionProduct, index);
 
-        // 更新当前工序的数量
+        // 更新当前工序的数量（第一道工序通常是index=0）
         metadata.processQuantities[index] = {
           processName: processList[index],
           producing: (currentQuantities.producing || 0) + quantity,
           completed: currentQuantities.completed || 0,
           delivered: currentQuantities.delivered || 0,
-          pending: Math.max(0, (currentQuantities.pending || 0) - quantity)
+          pending: currentQuantities.pending || 0 // 待交付数量保持不变，支持分批次生产
         };
 
       } else if (action === 'transfer_to_next') {
@@ -1828,11 +1891,75 @@ export default {
         newStatus = '等待生产';
       }
 
-      // 更新状态
+      // 更新状态（后端会自动处理相关模块状态同步）
       if (this.form.status !== newStatus) {
         this.form.status = newStatus;
         console.log(`生产单状态自动切换为: ${newStatus}`);
       }
+    },
+    /** 同步更新订单状态为生产完成 */
+    async updateOrderStatusToCompleted() {
+      if (!this.form.orderCode) {
+        console.warn('订单编码不存在，无法同步更新订单状态');
+        return;
+      }
+
+      try {
+        // 调用后端接口同步更新订单状态
+        const response = await request({
+          url: '/production/production_order/syncOrderStatus',
+          method: 'post',
+          data: {
+            productionOrderId: this.form.id,
+            orderCode: this.form.orderCode,
+            status: '生产完成'
+          }
+        });
+
+        console.log(`订单 ${this.form.orderCode} 状态已同步更新为: 生产完成`);
+        this.$message.success('生产单已完成，订单状态已同步更新');
+      } catch (error) {
+        console.error('同步更新订单状态失败:', error);
+        this.$message.warning('生产单状态已更新，但订单状态同步失败，请手动处理');
+      }
+    },
+    /** 创建出货单 */
+    createShippingOrder(row) {
+      if (!row.orderCode) {
+        this.$modal.msgError('生产单未关联订单，无法创建出货单');
+        return;
+      }
+
+      this.$modal.confirm(`确认要为生产单"${row.code}"创建出货单吗？\n将基于关联订单"${row.orderCode}"创建出货单。`).then(async () => {
+        this.loading = true;
+        try {
+          // 首先根据订单编码获取订单ID
+          const orderResponse = await request({
+            url: '/order/order/getByCode/' + row.orderCode,
+            method: 'get'
+          });
+          const orderId = orderResponse.data.id;
+
+          if (!orderId) {
+            throw new Error('未找到关联的订单信息');
+          }
+
+          // 调用创建出货单接口
+          const response = await request({
+            url: '/shipping/shipping_order/createFromOrder/' + orderId,
+            method: 'post'
+          });
+          this.$modal.msgSuccess(response.msg || '出货单创建成功');
+          this.getList();
+        } catch (error) {
+          console.error('创建出货单失败:', error);
+          this.$modal.msgError(error.response?.data?.msg || error.msg || '创建出货单失败，请稍后重试');
+        } finally {
+          this.loading = false;
+        }
+      }).catch(() => {
+        // 用户取消操作
+      });
     },
     /** 检查是否有产品开始生产 */
     checkIfProductionStarted() {
@@ -2382,10 +2509,11 @@ export default {
 .table-operation-buttons {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .table-operation-buttons .el-button {
-  flex: 1;
+  margin: 0;
 }
 
 /* 卡片视图样式 */
@@ -2459,66 +2587,11 @@ export default {
   display: flex;
   gap: 8px;
   justify-content: flex-end;
+  flex-wrap: wrap;
 }
 
 .card-operation-buttons .el-button {
   flex: none;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .production-order-card-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .production-order-card .el-card__header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .production-order-card-code {
-    width: 100%;
-    text-align: left;
-  }
-
-  .production-order-card-status {
-    margin-left: 0;
-  }
-
-  .section-title {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-  }
-
-  .section-title .el-icon {
-    margin-right: 0;
-  }
-
-  .info-item {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-  }
-
-  .info-item .label {
-    width: 100%;
-    text-align: left;
-  }
-
-  .info-item .value {
-    width: 100%;
-    text-align: left;
-  }
-
-  .card-operation-buttons {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .card-operation-buttons .el-button {
-    width: 100%;
-  }
+  margin: 0;
 }
 </style>
