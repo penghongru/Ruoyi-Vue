@@ -242,7 +242,10 @@ export default {
       for (let i = 0; i < this.deviceObj.length; i++) {
         if (this.deviceObj[i].code.indexOf(key) !== -1) {
           if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
-            return parseFloat(parseFloat(this.deviceObj[i].history[0].value).toFixed(2))
+            var ret = parseFloat(parseFloat(this.deviceObj[i].history[0].value).toFixed(2))
+            if (ret) {
+              return ret
+            }
           }
         }
       }

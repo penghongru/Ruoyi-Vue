@@ -187,6 +187,9 @@
                 <div v-if="getValue('A001012') === 1">
                   自动<br />运行
                 </div>
+                <div v-else style="color: red;">
+                  未知<br />状态
+                </div>
               </div>
               <div v-if="device.gatewayStatus === '停止'" class="t-c b-error p-10 c-white l-h-16 f14 df-c" style="height: 52px;">
                 {{ device.gatewayStatus }}
@@ -253,7 +256,10 @@ export default {
       for (let i = 0; i < this.deviceObj.length; i++) {
         if (this.deviceObj[i].code.indexOf(key) !== -1) {
           if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
-            return parseFloat(parseFloat(this.deviceObj[i].history[0].value).toFixed(2))
+            var ret = parseFloat(parseFloat(this.deviceObj[i].history[0].value).toFixed(2))
+            if (ret) {
+              return ret
+            }
           }
         }
       }

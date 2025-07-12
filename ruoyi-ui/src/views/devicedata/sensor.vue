@@ -53,7 +53,7 @@
         /> -->
       </div>
     </div>
-    <div class="right" v-if="deviceList[active]" v-loading="loading">
+    <div class="right" v-if="deviceList[active]">
       <div class="title p-10 b-b">
         监控点基本信息
       </div>

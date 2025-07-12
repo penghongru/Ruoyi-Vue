@@ -23,8 +23,8 @@
             <div @click="active = idx" class="box-card-xs m-t f12 pointer" :style="active === idx ? 'border: 2px solid #0086e1; height: 95px;' : 'border: 2px solid #0086e100; height: 95px;'">
               <el-row :gutter="5">
                 <el-col :span="8">
-                  <img v-if="device.name.indexOf('一体机') > 0" src="@/assets/images/drying-1.png" class="w100" />
-                  <img v-if="device.name.indexOf('干燥机') > 0" src="@/assets/images/drying-2.png" class="w100" />
+                  <img v-if="device.name.indexOf('干燥机') > 0" src="@/assets/images/drying-1.png" class="w100" />
+                  <img v-if="device.name.indexOf('一体机') > 0" src="@/assets/images/drying-2.png" class="w100" />
                   <img v-if="device.name.indexOf('过滤机') > 0" src="@/assets/images/drying-3.png" class="w100" />
                   <el-tag size="mini" :type="gatewayStatusArr[device.gatewayStatus]" effect="plain">
                     {{ device.gatewayStatus }}
@@ -65,8 +65,8 @@
       <div class="p-10 l-h-22">
         <el-row :gutter="10">
           <el-col :span="4" class="t-c">
-            <img v-if="deviceList[active].name.indexOf('一体机') > 0" src="@/assets/images/drying-1.png" style="height: 160px;" />
-            <img v-if="deviceList[active].name.indexOf('干燥机') > 0" src="@/assets/images/drying-2.png" style="height: 160px;" />
+            <img v-if="deviceList[active].name.indexOf('干燥机') > 0" src="@/assets/images/drying-1.png" style="height: 160px;" />
+            <img v-if="deviceList[active].name.indexOf('一体机') > 0" src="@/assets/images/drying-2.png" style="height: 160px;" />
             <img v-if="deviceList[active].name.indexOf('过滤机') > 0" src="@/assets/images/drying-3.png" style="height: 160px;" />
           </el-col>
           <el-col :span="9">

@@ -145,11 +145,11 @@ export default {
           return require('@/assets/images/compressor.png')
         case '干燥机':
           if (device.name.indexOf('干燥机') > 0) {
-            return require('@/assets/images/drying-2.png')
-          } else if (device.name.indexOf('过滤机') > 0) {
-            return require('@/assets/images/drying-3.png')
-          } else {
             return require('@/assets/images/drying-1.png')
+          } else if (device.name.indexOf('一体机') > 0) {
+            return require('@/assets/images/drying-2.png')
+          } else {
+            return require('@/assets/images/drying-3.png')
           }
         case '传感器':
           if (device.name.indexOf('流量计') > 0) {
