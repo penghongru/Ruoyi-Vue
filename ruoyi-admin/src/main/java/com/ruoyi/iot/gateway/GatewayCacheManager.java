@@ -40,7 +40,7 @@ public class GatewayCacheManager {
     private static final long CACHE_EXPIRE_TIME = 30 * 60 * 1000;
     
     // 实时读取超时时间，60秒
-    private static final long REALTIME_READ_TIMEOUT = 60 * 1000;
+    private static final long REALTIME_READ_TIMEOUT = 10 * 1000;
     
     @Resource
     private IBsGatewayService gatewayService;

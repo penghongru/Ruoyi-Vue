@@ -20,6 +20,7 @@ import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.iot.gateway.GatewayCacheManager;
 import io.swagger.annotations.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,6 +62,8 @@ public class BsDeviceDataController extends BaseController {
 
     @Resource
     private TDengineBizJdbcUtil tdengineJdbcUtil;
+    @Resource
+    private GatewayCacheManager gatewayCacheManager;
 
 
     @ApiOperation("手动录入设备数据")
@@ -196,6 +199,10 @@ public class BsDeviceDataController extends BaseController {
     @ApiOperation("查询设备实时数据")
     @GetMapping("/realtime/{deviceId}")
     public AjaxResult getRealTimeData(@PathVariable("deviceId") Long deviceId) {
+        Optional.ofNullable(deviceId)
+                .map(bsDeviceDataService::selectBsDeviceDataById)
+                .map(BsDeviceData::getGatewayCode)
+                .ifPresent(gatewayCacheManager::setDeviceRealTimeRead);
         return AjaxResult.success(bsDeviceDataService.getRealTimeData(deviceId));
     }
 
