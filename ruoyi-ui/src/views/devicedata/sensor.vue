@@ -90,8 +90,8 @@
                   {{ deviceList[active].gatewayStatus }}
                 </el-tag>
               </div>
-              <div v-if="deviceObj.length > 0">
-                {{ deviceObj[deviceObj.length - 1].createTime }}
+              <div v-if="lastUpdateTime">
+                {{ formatDate(lastUpdateTime) }}
               </div>
             </div>
           </el-col>
@@ -129,6 +129,7 @@ export default {
       deviceObj: [],
       deviceList: [],
       total: null,
+      lastUpdateTime: null, // 最后更新时间
       realtimeTimer: null, // 实时数据定时器
       gatewayTimer: null, // 网关定时器
       gatewayStatusArr: {
@@ -151,6 +152,8 @@ export default {
       if (this.deviceList[this.active]) {
         // 清除之前的定时器
         this.clearTimers()
+        // 重置更新时间
+        this.lastUpdateTime = null
         // 只有在不是运行状态时才开始新的定时任务
         if (!this.isRun) {
           this.getDeviceRealtime(this.deviceList[this.active].id)
@@ -197,6 +200,9 @@ export default {
           this.deviceObj = response.data || []
         }
 
+        // 更新最后更新时间
+        this.lastUpdateTime = new Date().toISOString()
+
         // 强制更新组件以确保UI刷新
         this.$forceUpdate()
 
@@ -227,6 +233,18 @@ export default {
         clearTimeout(this.gatewayTimer)
         this.gatewayTimer = null
       }
+    },
+    // 格式化日期
+    formatDate(dateStr) {
+      if (!dateStr) return ''
+      const date = new Date(dateStr)
+      const year = date.getFullYear()
+      const month = String(date.getMonth() + 1).padStart(2, '0')
+      const day = String(date.getDate()).padStart(2, '0')
+      const hours = String(date.getHours()).padStart(2, '0')
+      const minutes = String(date.getMinutes()).padStart(2, '0')
+      const seconds = String(date.getSeconds()).padStart(2, '0')
+      return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
     }
   },
   created() {
