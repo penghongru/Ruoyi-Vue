@@ -213,13 +213,13 @@ public class TDengineBizJdbcUtil {
     }
 
     /**
-     * 根据ID查询设备数据
+     * 根据设备ID查询设备最新数据
      *
-     * @param id 记录ID
-     * @return 设备数据对象，如果不存在则返回null
+     * @param deviceId 设备ID
+     * @return 设备数据
      */
-    public BsDeviceData queryDeviceDataById(Long id) {
-        String sql = "SELECT * FROM device_data WHERE _id = " + id;
+    public BsDeviceData queryDeviceDataById(Long deviceId) {
+        String sql = "SELECT * FROM device_data WHERE device_id = " + deviceId + " ORDER BY load_date DESC LIMIT 1";
         Connection conn = null;
         Statement stmt = null;
         ResultSet rs = null;
