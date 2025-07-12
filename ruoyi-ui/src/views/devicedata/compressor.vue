@@ -40,7 +40,7 @@
             </div>
           </el-col>
         </el-row>
-            
+
         <!-- <pagination
           v-if="total > 0"
           small
@@ -185,10 +185,18 @@ export default {
     // 获取实时数据，每3秒执行一次
     getDeviceRealtime (id) {
       this.isRun = true;
-      this.loading = true;
       getDeviceRealtime(id).then(response => {
-        this.loading = false;
-        this.deviceObj = response.data
+        // 使用Vue.set确保响应式更新
+        if (response.data && Array.isArray(response.data)) {
+          // 清空原数组并重新赋值，确保Vue检测到变化
+          this.deviceObj.splice(0, this.deviceObj.length, ...response.data)
+        } else {
+          this.deviceObj = response.data || []
+        }
+
+        // 强制更新组件以确保UI刷新
+        this.$forceUpdate()
+
         // 每3秒执行一次
         this.realtimeTimer = setTimeout(() => {
           if (this.deviceList[this.active]) {

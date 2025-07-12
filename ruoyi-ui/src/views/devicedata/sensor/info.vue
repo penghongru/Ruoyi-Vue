@@ -47,6 +47,16 @@ export default {
     'device': function () {
       this.getProduct()
       this.getDeviceHistory()
+    },
+    deviceObj: {
+      handler: function (newVal, oldVal) {
+        // 当deviceObj发生变化时，更新设备历史数据
+        if (newVal && newVal.length > 0) {
+          this.getDeviceHistory()
+        }
+      },
+      deep: true, // 深度监听数组变化
+      immediate: false // 不立即执行，避免重复调用
     }
   },
   methods: {

@@ -99,6 +99,16 @@ export default {
     device: function () {
       var modelArr = this.device.model.split('-')
       this.modelKey = modelArr[1]
+    },
+    deviceObj: {
+      handler: function (newVal, oldVal) {
+        // 当deviceObj发生变化时，更新图表数据
+        if (newVal && newVal.length > 0) {
+          this.refChartData()
+        }
+      },
+      deep: true, // 深度监听数组变化
+      immediate: true // 立即执行一次
     }
   },
   methods: {

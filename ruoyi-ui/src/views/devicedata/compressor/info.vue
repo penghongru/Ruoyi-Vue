@@ -209,6 +209,18 @@ export default {
     return {
     }
   },
+  watch: {
+    deviceObj: {
+      handler: function (newVal, oldVal) {
+        // 当deviceObj发生变化时，强制更新组件
+        if (newVal && newVal.length > 0) {
+          this.$forceUpdate()
+        }
+      },
+      deep: true, // 深度监听数组变化
+      immediate: false // 不立即执行
+    }
+  },
   methods: {
     getName (key) {
       for (let i = 0; i < this.deviceObj.length; i++) {
