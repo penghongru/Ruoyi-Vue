@@ -238,6 +238,12 @@
               <span v-else>-</span>
             </template>
           </el-table-column>
+          <el-table-column prop="deliveryDate" label="交货日期" align="center" width="120">
+            <template slot-scope="scope">
+              <span v-if="scope.row.deliveryDate">{{ scope.row.deliveryDate | parseTime('{y}-{m}-{d}') }}</span>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
           <el-table-column prop="preOutCount" label="待出库数量" align="center" width="130">
             <template slot-scope="scope">
               <el-tag :type="getCountTagType(scope.row.preOutCount)" size="medium">

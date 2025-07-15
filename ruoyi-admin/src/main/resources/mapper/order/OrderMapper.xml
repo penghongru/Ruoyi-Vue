@@ -385,7 +385,8 @@
         </foreach>
     </insert>
 
-    <resultMap type="StorePendingOutboundRes" id="StorePendingOutboundResult">
+    <!-- 店铺待出库商品明细查询结果映射 -->
+    <resultMap type="com.ruoyi.business.domain.StorePendingOutboundRes" id="StorePendingOutboundResult">
         <result property="productId" column="product_id"/>
         <result property="storeSku" column="store_sku"/>
         <result property="sku" column="sku"/>
@@ -397,6 +398,7 @@
         <result property="typeName" column="type_name"/>
         <result property="categoryName" column="category_name"/>
         <result property="year" column="year"/>
+        <result property="deliveryDate" column="delivery_date"/>
     </resultMap>
 
     <!-- 查询店铺待出库商品明细 -->
@@ -413,7 +415,8 @@
         MAX(od.img) as img,
         MAX(od.type_name) as type_name,
         MAX(od.category_name) as category_name,
-        MAX(od.year) as year
+        MAX(od.year) as year,
+        MAX(od.delivery_date) as delivery_date
         FROM ym_order_detail od
         INNER JOIN ym_order o ON od.order_id = o.id
         WHERE od.pre_out_count > 0
