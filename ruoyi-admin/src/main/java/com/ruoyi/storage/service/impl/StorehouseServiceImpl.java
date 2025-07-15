@@ -107,7 +107,7 @@ public class StorehouseServiceImpl implements IStorehouseService {
     }
 
     /**
-     * 修改仓库
+     * 修改仓库 - 使用智能更新逻辑
      *
      * @param storehouse 仓库
      * @return 结果
@@ -115,9 +115,29 @@ public class StorehouseServiceImpl implements IStorehouseService {
     @Transactional
     @Override
     public int updateStorehouse(Storehouse storehouse) {
-        storehouseMapper.deleteStorehouseStockByStorehouseId(storehouse.getId());
-        insertStorehouseStock(storehouse);
-        return storehouseMapper.updateStorehouse(storehouse);
+        // 更新仓库基本信息
+        int result = storehouseMapper.updateStorehouse(storehouse);
+
+        // 如果有库存数据变更，使用智能更新
+        List<StorehouseStock> storehouseStockList = storehouse.getStorehouseStockList();
+        if (storehouseStockList != null && !storehouseStockList.isEmpty()) {
+            // 这里可以实现更复杂的逻辑来区分新增、修改、删除
+            // 目前简化处理：如果有ID则是更新，没有ID则是新增
+            List<StorehouseStock> addList = new ArrayList<>();
+            List<StorehouseStock> updateList = new ArrayList<>();
+
+            for (StorehouseStock stock : storehouseStockList) {
+                if (stock.getId() == null) {
+                    addList.add(stock);
+                } else {
+                    updateList.add(stock);
+                }
+            }
+
+            smartUpdateStorehouseStock(storehouse.getId(), addList, updateList, null);
+        }
+
+        return result;
     }
 
     @Transactional
@@ -177,5 +197,46 @@ public class StorehouseServiceImpl implements IStorehouseService {
     @Override
     public List<StorehouseStock> selectStorehouseStockList(Long storehouseId, String sku) {
         return storehouseMapper.selectStorehouseStockList(storehouseId, sku);
+    }
+
+    @Override
+    public List<StorehouseStock> selectStorehouseFormStockList(Long storehouseId, String sku) {
+        return storehouseMapper.selectStorehouseFormStockList(storehouseId, sku);
+    }
+
+    @Override
+    @Transactional
+    public int smartUpdateStorehouseStock(Long storehouseId, List<StorehouseStock> addList,
+                                          List<StorehouseStock> updateList, List<Long> deleteIds) {
+        int result = 0;
+
+        // 删除操作
+        if (deleteIds != null && !deleteIds.isEmpty()) {
+            result += storehouseMapper.batchDeleteStorehouseStock(deleteIds);
+        }
+
+        // 更新操作
+        if (updateList != null && !updateList.isEmpty()) {
+            // 确保每个记录都有仓库ID
+            updateList.forEach(item -> {
+                if (item.getStorehouseId() == null) {
+                    item.setStorehouseId(storehouseId);
+                }
+            });
+            result += storehouseMapper.batchUpdateStorehouseStock(updateList);
+        }
+
+        // 新增操作
+        if (addList != null && !addList.isEmpty()) {
+            // 确保每个记录都有仓库ID
+            addList.forEach(item -> {
+                if (item.getStorehouseId() == null) {
+                    item.setStorehouseId(storehouseId);
+                }
+            });
+            result += storehouseMapper.batchStorehouseStock(addList);
+        }
+
+        return result;
     }
 }

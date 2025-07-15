@@ -220,7 +220,7 @@
             @size-change="handleFormStockSizeChange"
             @current-change="handleFormStockCurrentChange"
             :current-page="formStock.queryParams.pageNum"
-            :page-sizes="[10, 20, 30, 50]"
+            :page-sizes="[20, 40, 60, 80]"
             :page-size="formStock.queryParams.pageSize"
             layout="total, sizes, prev, pager, next, jumper"
             :total="formStock.total">
@@ -448,7 +448,8 @@ import {
   getStorehouseBasicInfo,
   listStorehouse,
   updateStorehouse,
-  getStorehouseStockList
+  getStorehouseStockList,
+  getStorehouseFormStockList
 } from "@/api/storage/storehouse";
 import Product from "@/views/doc/product/index.vue";
 import User from "@/views/system/user/index.vue";
@@ -520,7 +521,7 @@ export default {
         loading: false,
         queryParams: {
           pageNum: 1,
-          pageSize: 10,
+          pageSize: 20,
           sku: null
         },
         total: 0,
@@ -739,7 +740,7 @@ export default {
         loading: false,
         queryParams: {
           pageNum: 1,
-          pageSize: 10,
+          pageSize: 20,
           sku: null
         },
         total: 0,
@@ -840,14 +841,17 @@ export default {
     loadStorehouseProducts(storehouseId) {
       this.formStock.loading = true;
 
-      // 使用现有的查询接口获取所有产品数据
-      getStorehouseStockList(storehouseId, {pageNum: 1, pageSize: 999999}).then(response => {
+      // 使用表单专用的库存查询接口，支持分页
+      this.formStock.queryParams.pageNum = 1;
+      this.formStock.queryParams.pageSize = 20; // 设置为每页20条
+
+      getStorehouseFormStockList(storehouseId, this.formStock.queryParams).then(response => {
         // 初始化表单产品数据
-        this.initFormStockData(response.rows || []);
+        this.initFormStockData(response.rows || [], response.total || 0);
       }).catch(error => {
         console.error('加载产品列表失败:', error);
         this.$modal.msgError("加载产品列表失败");
-        this.initFormStockData([]);
+        this.initFormStockData([], 0);
       }).finally(() => {
         this.formStock.loading = false;
       });
@@ -1074,7 +1078,36 @@ export default {
       this.formStock.queryParams.pageNum = val;
       this.loadFormStockCurrentPage();
     },
+    initFormStockData(data, total) {
+      this.formStock.allModifiedData.clear();
+      this.formStock.deletedIds.clear();
+      this.formStock.tempIdCounter = 0;
+      this.formStock.queryParams.pageNum = 1;
+      this.formStock.queryParams.sku = null;
+      this.formStock.total = total || 0; // 更新总数
+
+      // 将服务端返回的数据存储到当前页数据中
+      this.formStock.currentPageData = [...data];
+
+      // 同时也存储到全局数据中，以便追踪修改
+      data.forEach(item => {
+        const key = item.id || `temp_${this.formStock.tempIdCounter++}`;
+        this.formStock.allModifiedData.set(key, item);
+      });
+    },
+
     loadFormStockCurrentPage() {
+      // 如果是在搜索模式或者有新增/修改的数据，使用客户端分页
+      if (this.formStock.queryParams.sku || this.formStock.allModifiedData.size > 0) {
+        this.loadFormStockCurrentPageClient();
+      } else {
+        // 否则使用服务端分页
+        this.loadFormStockCurrentPageServer();
+      }
+    },
+
+    // 客户端分页（用于有搜索条件或有修改数据时）
+    loadFormStockCurrentPageClient() {
       // 获取所有有效数据（未删除的）
       const allValidData = [];
       this.formStock.allModifiedData.forEach((item, key) => {
@@ -1100,23 +1133,33 @@ export default {
       // 设置当前页数据
       this.formStock.currentPageData = allValidData.slice(startIndex, endIndex);
     },
-    initFormStockData(data) {
-      this.formStock.allModifiedData.clear();
-      this.formStock.deletedIds.clear();
-      this.formStock.tempIdCounter = 0;
-      this.formStock.queryParams.pageNum = 1;
-      this.formStock.queryParams.sku = null;
 
-      data.forEach(item => {
-        if (item.id) {
-          this.formStock.allModifiedData.set(item.id, item);
-        } else {
-          const tempId = `temp_${this.formStock.tempIdCounter++}`;
-          this.formStock.allModifiedData.set(tempId, item);
-        }
+    // 服务端分页（用于纯查看模式）
+    loadFormStockCurrentPageServer() {
+      if (!this.form.id) {
+        this.formStock.currentPageData = [];
+        this.formStock.total = 0;
+        return;
+      }
+
+      this.formStock.loading = true;
+      getStorehouseFormStockList(this.form.id, this.formStock.queryParams).then(response => {
+        this.formStock.currentPageData = response.rows || [];
+        this.formStock.total = response.total || 0;
+
+        // 同步到全局数据
+        this.formStock.currentPageData.forEach(item => {
+          const key = item.id;
+          if (!this.formStock.allModifiedData.has(key)) {
+            this.formStock.allModifiedData.set(key, item);
+          }
+        });
+      }).catch(error => {
+        console.error('加载数据失败:', error);
+        this.$modal.msgError("加载数据失败");
+      }).finally(() => {
+        this.formStock.loading = false;
       });
-
-      this.loadFormStockCurrentPage();
     }
   }
 };

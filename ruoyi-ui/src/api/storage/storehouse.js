@@ -77,3 +77,12 @@ export function getStorehouseStockList(storehouseId, query) {
     params: query
   })
 }
+
+// 分页查询仓库表单库存列表（用于表单编辑）
+export function getStorehouseFormStockList(storehouseId, query) {
+  return request({
+    url: '/storage/storehouse/' + storehouseId + '/form-stock',
+    method: 'get',
+    params: query
+  })
+}

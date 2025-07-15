@@ -113,4 +113,29 @@ public interface StorehouseMapper {
      * @return 库存列表
      */
     List<StorehouseStock> selectStorehouseStockList(@Param("storehouseId") Long storehouseId, @Param("sku") String sku);
+
+    /**
+     * 分页查询仓库表单库存列表（用于表单编辑）
+     *
+     * @param storehouseId 仓库ID
+     * @param sku          SKU搜索条件
+     * @return 库存列表
+     */
+    List<StorehouseStock> selectStorehouseFormStockList(@Param("storehouseId") Long storehouseId, @Param("sku") String sku);
+
+    /**
+     * 批量更新库存记录
+     *
+     * @param list 库存记录列表
+     * @return 结果
+     */
+    int batchUpdateStorehouseStock(List<StorehouseStock> list);
+
+    /**
+     * 批量删除库存记录
+     *
+     * @param ids 库存记录ID列表
+     * @return 结果
+     */
+    int batchDeleteStorehouseStock(@Param("ids") List<Long> ids);
 }

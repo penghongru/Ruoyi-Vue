@@ -95,4 +95,25 @@ public interface IStorehouseService {
      * @return 库存列表
      */
     List<StorehouseStock> selectStorehouseStockList(Long storehouseId, String sku);
+
+    /**
+     * 分页查询仓库表单库存列表（用于表单编辑）
+     *
+     * @param storehouseId 仓库ID
+     * @param sku          SKU搜索条件
+     * @return 库存列表
+     */
+    List<StorehouseStock> selectStorehouseFormStockList(Long storehouseId, String sku);
+
+    /**
+     * 智能更新仓库库存（增删改查）
+     *
+     * @param storehouseId 仓库ID
+     * @param addList      新增记录列表
+     * @param updateList   修改记录列表
+     * @param deleteIds    删除记录ID列表
+     * @return 结果
+     */
+    int smartUpdateStorehouseStock(Long storehouseId, List<StorehouseStock> addList,
+                                   List<StorehouseStock> updateList, List<Long> deleteIds);
 }

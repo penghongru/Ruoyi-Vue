@@ -345,4 +345,68 @@
         </if>
         ORDER BY create_time DESC
     </select>
+
+    <!-- 分页查询仓库表单库存列表（用于表单编辑） -->
+    <select id="selectStorehouseFormStockList" resultMap="StorehouseStockResult">
+        SELECT
+        id as sub_id,
+        storehouse_id as sub_storehouse_id,
+        product_id as sub_product_id,
+        store_sku as sub_store_sku,
+        sku as sub_sku,
+        product_no as sub_product_no,
+        jan as sub_jan,
+        unit_price as sub_unit_price,
+        year as sub_year,
+        type_id as sub_type_id,
+        type_name as sub_type_name,
+        category_id as sub_category_id,
+        category_name as sub_category_name,
+        img as sub_img,
+        count as sub_count,
+        remark as sub_remark,
+        create_by as sub_create_by,
+        create_time as sub_create_time,
+        update_by as sub_update_by,
+        update_time as sub_update_time
+        FROM ym_storehouse_stock
+        WHERE storehouse_id = #{storehouseId}
+        <if test="sku != null and sku != ''">
+            AND (sku LIKE CONCAT('%', #{sku}, '%') OR product_no LIKE CONCAT('%', #{sku}, '%'))
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 批量更新库存记录 -->
+    <update id="batchUpdateStorehouseStock">
+        <foreach collection="list" item="item" separator=";">
+            UPDATE ym_storehouse_stock
+            <set>
+                <if test="item.storeSku != null">store_sku = #{item.storeSku},</if>
+                <if test="item.sku != null">sku = #{item.sku},</if>
+                <if test="item.productNo != null">product_no = #{item.productNo},</if>
+                <if test="item.jan != null">jan = #{item.jan},</if>
+                <if test="item.unitPrice != null">unit_price = #{item.unitPrice},</if>
+                <if test="item.year != null">year = #{item.year},</if>
+                <if test="item.typeId != null">type_id = #{item.typeId},</if>
+                <if test="item.typeName != null">type_name = #{item.typeName},</if>
+                <if test="item.categoryId != null">category_id = #{item.categoryId},</if>
+                <if test="item.categoryName != null">category_name = #{item.categoryName},</if>
+                <if test="item.img != null">img = #{item.img},</if>
+                <if test="item.count != null">count = #{item.count},</if>
+                <if test="item.remark != null">remark = #{item.remark},</if>
+                <if test="item.updateBy != null">update_by = #{item.updateBy},</if>
+                <if test="item.updateTime != null">update_time = #{item.updateTime},</if>
+            </set>
+            WHERE id = #{item.id}
+        </foreach>
+    </update>
+
+    <!-- 批量删除库存记录 -->
+    <delete id="batchDeleteStorehouseStock">
+        DELETE FROM ym_storehouse_stock WHERE id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
 </mapper>
