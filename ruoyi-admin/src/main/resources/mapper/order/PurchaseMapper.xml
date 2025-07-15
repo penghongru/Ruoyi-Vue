@@ -422,4 +422,37 @@
             #{item.typeName}, #{item.categoryId}, #{item.categoryName}, #{item.img}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
         </foreach>
     </insert>
+
+    <!-- 供应商待入库商品明细查询 -->
+    <resultMap type="com.ruoyi.business.domain.SupplierPendingInboundRes" id="SupplierPendingInboundResult">
+        <result property="productId" column="product_id"/>
+        <result property="sku" column="sku"/>
+        <result property="productNo" column="product_no"/>
+        <result property="jan" column="jan"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="preInCount" column="pre_in_count"/>
+        <result property="img" column="img"/>
+        <result property="typeName" column="type_name"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="year" column="year"/>
+    </resultMap>
+
+    <select id="selectSupplierPendingInbound" parameterType="com.ruoyi.business.domain.SupplierPendingInboundQuery"
+            resultMap="SupplierPendingInboundResult">
+        SELECT pd.product_id, pd.sku, pd.product_no, pd.jan, pd.unit_price,
+        SUM(pd.pre_in_count) as pre_in_count, MAX(pd.img) as img,
+        MAX(pd.type_name) as type_name, MAX(pd.category_name) as category_name,
+        MAX(pd.year) as year
+        FROM ym_purchase_detail pd
+        INNER JOIN ym_purchase p ON pd.purchase_id = p.id
+        WHERE pd.pre_in_count > 0 AND p.supplier_id = #{supplierId}
+        <if test="productNo != null and productNo != ''">
+            AND pd.product_no LIKE CONCAT('%', #{productNo}, '%')
+        </if>
+        <if test="sku != null and sku != ''">
+            AND pd.sku LIKE CONCAT('%', #{sku}, '%')
+        </if>
+        GROUP BY pd.product_id, pd.sku, pd.product_no, pd.jan, pd.unit_price
+        ORDER BY SUM(pd.pre_in_count) DESC
+    </select>
 </mapper>

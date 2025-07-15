@@ -102,4 +102,12 @@ public interface PurchaseMapper {
     List<PurchaseAnalyzeRes> purchaseAnalyze(PurchaseAnalyzeQuery query);
 
     int clearPreIn(@Param("purchaseId") Long purchaseId);
+
+    /**
+     * 查询供应商待入库商品明细
+     *
+     * @param query 查询参数
+     * @return 待入库商品列表
+     */
+    List<com.ruoyi.business.domain.SupplierPendingInboundRes> selectSupplierPendingInbound(com.ruoyi.business.domain.SupplierPendingInboundQuery query);
 }

@@ -140,6 +140,13 @@ public class IndexService {
         return orderMapper.selectStorePendingOutbound(query);
     }
 
+    /**
+     * 查询供应商待入库商品明细
+     */
+    public List<SupplierPendingInboundRes> supplierPendingInbound(SupplierPendingInboundQuery query) {
+        return purchaseMapper.selectSupplierPendingInbound(query);
+    }
+
     public List<DistributionStatisticsRes> distributionStatistics(OrderStatisticsQuery query) {
         return orderMapper.distributionStatistics(query);
     }

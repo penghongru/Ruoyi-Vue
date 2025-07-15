@@ -81,11 +81,20 @@ export function returnedStatistics(query) {
 }
 
 // 查询店铺待出库商品明细
-export function storePendingOutbound(query) {
+export function storePendingOutbound(data) {
   return request({
     url: '/index/store/pending-outbound',
     method: 'post',
-    data: query
+    data: data
+  })
+}
+
+// 查询供应商待入库商品明细
+export function supplierPendingInbound(data) {
+  return request({
+    url: '/index/supplier/pending-inbound',
+    method: 'post',
+    data: data
   })
 }
 

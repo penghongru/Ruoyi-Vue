@@ -18,6 +18,7 @@
     </resultMap>
 
     <resultMap type="com.ruoyi.business.domain.SupplierSum" id="supplierSum">
+        <result property="id" column="id"/>
         <result property="name" column="name"/>
         <result property="preInCount" column="pre_in_count"/>
     </resultMap>
@@ -52,7 +53,7 @@
         where id = #{id}
     </select>
     <select id="sumSupplierPurchase" resultMap="supplierSum">
-        SELECT s.name, SUM(d.pre_in_count) AS pre_in_count
+        SELECT s.id, s.name, SUM(d.pre_in_count) AS pre_in_count
         FROM ym_supplier s
                  INNER JOIN ym_purchase p ON s.id = p.supplier_id
                  INNER JOIN ym_purchase_detail d ON p.id = d.purchase_id

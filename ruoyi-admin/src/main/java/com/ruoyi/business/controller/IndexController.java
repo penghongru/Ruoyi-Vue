@@ -194,5 +194,25 @@ public class IndexController extends BaseController {
         util.exportExcel(response, list, "店铺待出库商品明细");
     }
 
+    @ApiOperation("查询供应商待入库商品明细")
+    @PostMapping("/supplier/pending-inbound")
+    public TableDataInfo getSupplierPendingInbound(@RequestBody SupplierPendingInboundQuery query) {
+        // 手动设置分页参数
+        com.github.pagehelper.PageHelper.startPage(query.getPageNum(), query.getPageSize());
+        List<SupplierPendingInboundRes> list = indexService.supplierPendingInbound(query);
+        return getDataTable(list);
+    }
+
+    @ApiOperation("导出供应商待入库商品明细")
+    @PostMapping("/supplier/pending-inbound/export")
+    public void exportSupplierPendingInbound(HttpServletResponse response, SupplierPendingInboundQuery query) {
+        // 导出时清除分页参数，获取所有数据
+        query.setPageNum(null);
+        query.setPageSize(null);
+        List<SupplierPendingInboundRes> list = indexService.supplierPendingInbound(query);
+        ExcelUtil<SupplierPendingInboundRes> util = new ExcelUtil<>(SupplierPendingInboundRes.class);
+        util.exportExcel(response, list, "供应商待入库商品明细");
+    }
+
 
 }

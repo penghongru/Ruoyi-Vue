@@ -79,7 +79,7 @@
             <el-row :gutter="16" v-else>
               <el-col :xs="24" :sm="12" v-for="supplier in statistics.supplier" :key="supplier.name"
                       class="supplier-card-container">
-                <el-card shadow="hover" class="stat-card">
+                <el-card shadow="hover" class="stat-card" @click.native="handleSupplierClick(supplier)">
                   <div class="stat-card-content">
                     <div class="stat-card-header">
                       <i class="el-icon-box supplier-icon"></i>
@@ -228,7 +228,6 @@
           </el-table-column>
           <el-table-column prop="productNo" label="商品编号" align="center" min-width="140" show-overflow-tooltip/>
           <el-table-column prop="sku" label="SKU" align="center" min-width="140" show-overflow-tooltip/>
-          <el-table-column prop="storeSku" label="店铺SKU" align="center" min-width="140" show-overflow-tooltip/>
           <el-table-column prop="jan" label="JAN码" align="center" min-width="150" show-overflow-tooltip/>
           <el-table-column prop="typeName" label="商品类别" align="center" min-width="120" show-overflow-tooltip/>
           <el-table-column prop="categoryName" label="商品分类" align="center" min-width="120" show-overflow-tooltip/>
@@ -262,11 +261,82 @@
         </div>
       </div>
     </el-dialog>
+
+    <!-- 供应商待入库商品明细弹窗 -->
+    <el-dialog :title="supplierPendingDialog.title" :visible.sync="supplierPendingDialog.open" width="90vw"
+               append-to-body>
+      <div class="supplier-pending-container">
+        <!-- 搜索区域 -->
+        <el-form :model="supplierPendingDialog.queryParams" inline class="search-form">
+          <el-form-item label="产品编号">
+            <el-input v-model="supplierPendingDialog.queryParams.productNo" placeholder="请输入产品编号" clearable
+                      @keyup.enter.native="handleSupplierPendingQuery"/>
+          </el-form-item>
+          <el-form-item label="SKU">
+            <el-input v-model="supplierPendingDialog.queryParams.sku" placeholder="请输入SKU" clearable
+                      @keyup.enter.native="handleSupplierPendingQuery"/>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" icon="el-icon-search" @click="handleSupplierPendingQuery">搜索</el-button>
+            <el-button icon="el-icon-refresh" @click="resetSupplierPendingQuery">重置</el-button>
+            <el-button type="success" icon="el-icon-download" @click="handleSupplierPendingExport">导出</el-button>
+          </el-form-item>
+        </el-form>
+
+        <!-- 数据表格 -->
+        <el-table
+          v-loading="supplierPendingDialog.loading"
+          :data="supplierPendingDialog.dataList"
+          style="width: 100%"
+          max-height="700"
+          stripe
+          border>
+          <el-table-column label="商品图片" align="center" width="120">
+            <template slot-scope="scope">
+              <image-preview :src="scope.row.img" :width="60" :height="60" v-if="scope.row.img"/>
+              <span v-else>无图片</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="productNo" label="商品编号" align="center" min-width="140" show-overflow-tooltip/>
+          <el-table-column prop="sku" label="SKU" align="center" min-width="140" show-overflow-tooltip/>
+          <el-table-column prop="jan" label="JAN码" align="center" min-width="150" show-overflow-tooltip/>
+          <el-table-column prop="typeName" label="商品类别" align="center" min-width="120" show-overflow-tooltip/>
+          <el-table-column prop="categoryName" label="商品分类" align="center" min-width="120" show-overflow-tooltip/>
+          <el-table-column prop="year" label="年份" align="center" width="80"/>
+          <el-table-column prop="unitPrice" label="单价" align="center" width="100">
+            <template slot-scope="scope">
+              <span v-if="scope.row.unitPrice">¥{{ scope.row.unitPrice }}</span>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="preInCount" label="待入库数量" align="center" width="130">
+            <template slot-scope="scope">
+              <el-tag :type="getCountTagType(scope.row.preInCount)" size="medium">
+                {{ scope.row.preInCount || 0 }}
+              </el-tag>
+            </template>
+          </el-table-column>
+        </el-table>
+
+        <!-- 分页控件 -->
+        <div class="pagination-container">
+          <el-pagination
+            @size-change="handleSupplierPendingSizeChange"
+            @current-change="handleSupplierPendingCurrentChange"
+            :current-page="supplierPendingDialog.queryParams.pageNum"
+            :page-sizes="[10, 20, 50, 100]"
+            :page-size="supplierPendingDialog.queryParams.pageSize"
+            layout="total, sizes, prev, pager, next, jumper"
+            :total="supplierPendingDialog.total">
+          </el-pagination>
+        </div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import {indexStatistics, stockStatistics, storePendingOutbound} from "@/api/business/index";
+import {indexStatistics, stockStatistics, storePendingOutbound, supplierPendingInbound} from "@/api/business/index";
 
 export default {
   name: "Index",
@@ -329,6 +399,22 @@ export default {
           productNo: "",
           sku: "",
           storeSku: "",
+          pageNum: 1,
+          pageSize: 20
+        }
+      },
+      // 供应商待入库弹窗数据
+      supplierPendingDialog: {
+        open: false,
+        title: "",
+        loading: false,
+        dataList: [],
+        total: 0,
+        queryParams: {
+          supplierId: null,
+          supplierName: "",
+          productNo: "",
+          sku: "",
           pageNum: 1,
           pageSize: 20
         }
@@ -460,6 +546,55 @@ export default {
       this.download('index/store/pending-outbound/export', {
         ...this.storePendingDialog.queryParams
       }, `store_pending_outbound_${new Date().getTime()}.xlsx`);
+    },
+    /** 供应商卡片点击事件 */
+    handleSupplierClick(supplier) {
+      // 打开供应商待入库商品明细弹窗
+      this.supplierPendingDialog.title = `${supplier.name} - 待入库商品明细`;
+      this.supplierPendingDialog.queryParams.supplierId = supplier.id;
+      this.supplierPendingDialog.queryParams.supplierName = supplier.name;
+      this.supplierPendingDialog.queryParams.pageNum = 1;
+      this.supplierPendingDialog.open = true;
+      this.getSupplierPendingInboundList();
+    },
+    /** 获取供应商待入库商品列表 */
+    getSupplierPendingInboundList() {
+      this.supplierPendingDialog.loading = true;
+      supplierPendingInbound(this.supplierPendingDialog.queryParams).then(response => {
+        this.supplierPendingDialog.dataList = response.rows;
+        this.supplierPendingDialog.total = response.total;
+      }).finally(() => {
+        this.supplierPendingDialog.loading = false;
+      });
+    },
+    /** 供应商待入库搜索 */
+    handleSupplierPendingQuery() {
+      this.supplierPendingDialog.queryParams.pageNum = 1;
+      this.getSupplierPendingInboundList();
+    },
+    /** 重置供应商待入库搜索 */
+    resetSupplierPendingQuery() {
+      this.supplierPendingDialog.queryParams.productNo = "";
+      this.supplierPendingDialog.queryParams.sku = "";
+      this.supplierPendingDialog.queryParams.pageNum = 1;
+      this.getSupplierPendingInboundList();
+    },
+    /** 供应商待入库分页 - 每页数量改变 */
+    handleSupplierPendingSizeChange(val) {
+      this.supplierPendingDialog.queryParams.pageSize = val;
+      this.supplierPendingDialog.queryParams.pageNum = 1;
+      this.getSupplierPendingInboundList();
+    },
+    /** 供应商待入库分页 - 页码改变 */
+    handleSupplierPendingCurrentChange(val) {
+      this.supplierPendingDialog.queryParams.pageNum = val;
+      this.getSupplierPendingInboundList();
+    },
+    /** 导出供应商待入库商品明细 */
+    handleSupplierPendingExport() {
+      this.download('index/supplier/pending-inbound/export', {
+        ...this.supplierPendingDialog.queryParams
+      }, `supplier_pending_inbound_${new Date().getTime()}.xlsx`);
     }
   }
 };
@@ -701,6 +836,17 @@ export default {
   }
 
   .store-pending-container {
+    .search-form {
+      margin-bottom: 15px;
+    }
+
+    .pagination-container {
+      text-align: center;
+      margin-top: 20px;
+    }
+  }
+
+  .supplier-pending-container {
     .search-form {
       margin-bottom: 15px;
     }
