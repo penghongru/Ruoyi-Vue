@@ -60,8 +60,8 @@ public class StorehouseController extends BaseController {
     @Log(title = "仓库", businessType = BusinessType.EXPORT)
     @PostMapping("/export/storehouse/{storehouseId}")
     public void exportStorehouse(HttpServletResponse response, @PathVariable("storehouseId") Long storehouseId) {
-        Storehouse storehouse = storehouseService.selectStorehouseById(storehouseId);
-        List<StorehouseStock> stocks = StreamUtil.of(storehouse.getStorehouseStockList()).collect(Collectors.toList());
+        // 使用与库存明细弹窗相同的查询逻辑，确保导出的数据是合并后的结果
+        List<StorehouseStock> stocks = storehouseService.selectStorehouseStockList(storehouseId, null);
         ExcelUtil<StorehouseStock> util = new ExcelUtil<>(StorehouseStock.class);
         util.exportExcel(response, stocks, "库存数据");
     }

@@ -394,28 +394,28 @@
           <el-empty v-if="storehouseStockList.length === 0 && !stock.loading" description="暂无库存数据"></el-empty>
           <div v-loading="stock.loading">
             <el-row :gutter="16" v-if="storehouseStockList.length > 0">
-              <el-col :xs="24" :sm="12" :md="8" :lg="6" v-for="(stock, index) in storehouseStockList" :key="index"
+              <el-col :xs="24" :sm="12" :md="8" :lg="6" v-for="(stockItem, index) in storehouseStockList" :key="index"
                       class="stock-card-wrapper">
-                <el-card shadow="hover" :class="['stock-card', getStockCardClass(stock.count)]">
+                <el-card shadow="hover" :class="['stock-card', getStockCardClass(stockItem.count)]">
                   <div class="stock-card-header">
-                    <div class="stock-sku">{{ stock.sku || '无SKU' }}</div>
-                    <el-tag size="mini" :type="getStockTagType(stock.count)">{{
-                        getStockStatusText(stock.count)
+                    <div class="stock-sku">{{ stockItem.sku || '无SKU' }}</div>
+                    <el-tag size="mini" :type="getStockTagType(stockItem.count)">{{
+                        getStockStatusText(stockItem.count)
                       }}
                     </el-tag>
                   </div>
                   <div class="stock-card-body">
                     <div class="stock-info-item">
                       <span class="label">商品编号:</span>
-                      <span class="value">{{ stock.productNo || '无编号' }}</span>
+                      <span class="value">{{ stockItem.productNo || '无编号' }}</span>
                     </div>
                     <div class="stock-info-item">
                       <span class="label">库存数量:</span>
-                      <span class="value" :class="getStockValueClass(stock.count)">{{ stock.count || 0 }}</span>
+                      <span class="value" :class="getStockValueClass(stockItem.count)">{{ stockItem.count || 0 }}</span>
                     </div>
-                    <div class="stock-info-item" v-if="stock.unitPrice">
+                    <div class="stock-info-item" v-if="stockItem.unitPrice">
                       <span class="label">单价:</span>
-                      <span class="value price">¥{{ stock.unitPrice }}</span>
+                      <span class="value price">¥{{ stockItem.unitPrice }}</span>
                     </div>
                   </div>
                 </el-card>
