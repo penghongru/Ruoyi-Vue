@@ -10,6 +10,7 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.storage.domain.Storehouse;
 import com.ruoyi.storage.domain.StorehouseStock;
+import com.ruoyi.storage.domain.StorehouseStockUpdate;
 import com.ruoyi.storage.service.IStorehouseService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -108,7 +109,12 @@ public class StorehouseController extends BaseController {
         storehouse.setCreateTime(nowDate);
         storehouse.setUpdateBy(username);
         storehouse.setUpdateTime(nowDate);
-        return toAjax(storehouseService.insertStorehouse(storehouse));
+        int result = storehouseService.insertStorehouse(storehouse);
+        if (result > 0) {
+            return AjaxResult.success("新增成功", storehouse);
+        } else {
+            return AjaxResult.error("新增失败");
+        }
     }
 
     @ApiOperation("批量新增仓库")
@@ -159,5 +165,18 @@ public class StorehouseController extends BaseController {
     @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(storehouseService.deleteStorehouseByIds(ids));
+    }
+
+    @ApiOperation("智能更新仓库库存")
+    @PreAuthorize("@ss.hasPermi('storage:storehouse:edit')")
+    @PostMapping(value = "/{id}/smart-update-stock")
+    public AjaxResult smartUpdateStorehouseStock(@PathVariable("id") Long id, @RequestBody StorehouseStockUpdate updateData) {
+        updateData.setStorehouseId(id);
+        return toAjax(storehouseService.smartUpdateStorehouseStock(
+                id,
+                updateData.getAddList(),
+                updateData.getUpdateList(),
+                updateData.getDeleteIds()
+        ));
     }
 }

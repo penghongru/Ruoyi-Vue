@@ -86,3 +86,12 @@ export function getStorehouseFormStockList(storehouseId, query) {
     params: query
   })
 }
+
+// 智能更新仓库库存（增删改查）
+export function smartUpdateStorehouseStock(storehouseId, data) {
+  return request({
+    url: '/storage/storehouse/' + storehouseId + '/smart-update-stock',
+    method: 'post',
+    data: data
+  })
+}

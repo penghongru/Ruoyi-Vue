@@ -449,7 +449,8 @@ import {
   listStorehouse,
   updateStorehouse,
   getStorehouseStockList,
-  getStorehouseFormStockList
+  getStorehouseFormStockList,
+  smartUpdateStorehouseStock
 } from "@/api/storage/storehouse";
 import Product from "@/views/doc/product/index.vue";
 import User from "@/views/system/user/index.vue";
@@ -860,30 +861,81 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          // 收集所有修改的数据
-          const finalStockList = [];
-          this.formStock.allModifiedData.forEach((item, key) => {
-            // 如果不在删除列表中，则添加到最终列表
-            if (!this.formStock.deletedIds.has(item.id || key)) {
-              finalStockList.push(item);
-            }
-          });
+          // 先保存仓库基本信息
+          const formData = {
+            id: this.form.id,
+            name: this.form.name,
+            address: this.form.address,
+            contractPerson: this.form.contractPerson,
+            contractPhone: this.form.contractPhone,
+            remark: this.form.remark
+          };
 
-          this.form.storehouseStockList = finalStockList;
-          if (this.form.id != null) {
-            updateStorehouse(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.open = false;
-              this.getList();
+          if (formData.id != null) {
+            // 修改仓库
+            updateStorehouse(formData).then(response => {
+              // 检查是否有库存数据需要更新
+              this.submitStockUpdates(formData.id);
             });
           } else {
-            addStorehouse(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.open = false;
-              this.getList();
+            // 新增仓库
+            addStorehouse(formData).then(response => {
+              // 新增成功后，如果有库存数据，则添加库存
+              if (response.data && response.data.id) {
+                this.submitStockUpdates(response.data.id);
+              } else {
+                this.$modal.msgSuccess("新增成功");
+                this.open = false;
+                this.getList();
+              }
             });
           }
         }
+      });
+    },
+
+    /** 提交库存更新 */
+    submitStockUpdates(storehouseId) {
+      const hasStockModifications = this.formStock.allModifiedData.size > 0 || this.formStock.deletedIds.size > 0;
+
+      if (!hasStockModifications) {
+        this.$modal.msgSuccess(this.form.id ? "修改成功" : "新增成功");
+        this.open = false;
+        this.getList();
+        return;
+      }
+
+      // 收集修改的数据
+      const addList = [];
+      const updateList = [];
+      const deleteIds = Array.from(this.formStock.deletedIds);
+
+      this.formStock.allModifiedData.forEach((item, key) => {
+        if (!this.formStock.deletedIds.has(item.id || key)) {
+          if (item.id) {
+            updateList.push(item);
+          } else {
+            // 新增的项目，确保有storehouseId
+            item.storehouseId = storehouseId;
+            addList.push(item);
+          }
+        }
+      });
+
+      const updateData = {
+        addList: addList,
+        updateList: updateList,
+        deleteIds: deleteIds
+      };
+
+      // 调用智能更新API
+      smartUpdateStorehouseStock(storehouseId, updateData).then(response => {
+        this.$modal.msgSuccess(this.form.id ? "修改成功" : "新增成功");
+        this.open = false;
+        this.getList();
+      }).catch(error => {
+        console.error('库存更新失败:', error);
+        this.$modal.msgError("库存更新失败");
       });
     },
     /** 删除按钮操作 */
@@ -1097,44 +1149,11 @@ export default {
     },
 
     loadFormStockCurrentPage() {
-      // 如果是在搜索模式或者有新增/修改的数据，使用客户端分页
-      if (this.formStock.queryParams.sku || this.formStock.allModifiedData.size > 0) {
-        this.loadFormStockCurrentPageClient();
-      } else {
-        // 否则使用服务端分页
-        this.loadFormStockCurrentPageServer();
-      }
+      // 始终使用服务端分页和搜索
+      this.loadFormStockCurrentPageServer();
     },
 
-    // 客户端分页（用于有搜索条件或有修改数据时）
-    loadFormStockCurrentPageClient() {
-      // 获取所有有效数据（未删除的）
-      const allValidData = [];
-      this.formStock.allModifiedData.forEach((item, key) => {
-        if (!this.formStock.deletedIds.has(item.id || key)) {
-          // 应用搜索过滤
-          if (!this.formStock.queryParams.sku ||
-            (item.sku && item.sku.includes(this.formStock.queryParams.sku)) ||
-            (item.productNo && item.productNo.includes(this.formStock.queryParams.sku))) {
-            allValidData.push(item);
-          }
-        }
-      });
-
-      // 更新总数
-      this.formStock.total = allValidData.length;
-
-      // 计算分页
-      const pageSize = this.formStock.queryParams.pageSize;
-      const pageNum = this.formStock.queryParams.pageNum;
-      const startIndex = (pageNum - 1) * pageSize;
-      const endIndex = startIndex + pageSize;
-
-      // 设置当前页数据
-      this.formStock.currentPageData = allValidData.slice(startIndex, endIndex);
-    },
-
-    // 服务端分页（用于纯查看模式）
+    // 服务端分页（统一使用服务端处理搜索和分页）
     loadFormStockCurrentPageServer() {
       if (!this.form.id) {
         this.formStock.currentPageData = [];
@@ -1147,7 +1166,7 @@ export default {
         this.formStock.currentPageData = response.rows || [];
         this.formStock.total = response.total || 0;
 
-        // 同步到全局数据
+        // 同步到全局数据（仅用于跟踪修改，不影响搜索）
         this.formStock.currentPageData.forEach(item => {
           const key = item.id;
           if (!this.formStock.allModifiedData.has(key)) {
