@@ -80,6 +80,15 @@ export function returnedStatistics(query) {
   })
 }
 
+// 查询店铺待出库商品明细
+export function storePendingOutbound(query) {
+  return request({
+    url: '/index/store/pending-outbound',
+    method: 'post',
+    data: query
+  })
+}
+
 // 查询配货列表
 export function orderAnalyze(query) {
   return request({

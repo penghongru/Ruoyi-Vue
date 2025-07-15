@@ -130,6 +130,16 @@ public class IndexService {
         return purchaseMapper.purchaseAnalyze(query);
     }
 
+    /**
+     * 查询店铺待出库商品明细
+     *
+     * @param query 查询条件
+     * @return 店铺待出库商品列表
+     */
+    public List<StorePendingOutboundRes> storePendingOutbound(StorePendingOutboundQuery query) {
+        return orderMapper.selectStorePendingOutbound(query);
+    }
+
     public List<DistributionStatisticsRes> distributionStatistics(OrderStatisticsQuery query) {
         return orderMapper.distributionStatistics(query);
     }

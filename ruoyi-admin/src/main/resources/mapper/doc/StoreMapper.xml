@@ -44,6 +44,7 @@
     </resultMap>
 
     <resultMap type="com.ruoyi.business.domain.StoreSum" id="storeSum">
+        <result property="id" column="id"/>
         <result property="name" column="name"/>
         <result property="preCount" column="pre_count"/>
     </resultMap>
@@ -70,7 +71,7 @@
             <if test="address != null  and address != ''">and address like concat('%', #{address}, '%')</if>
             <if test="contractPerson != null  and contractPerson != ''">and contract_person like concat('%', #{contractPerson}, '%')</if>
             <if test="contractPhone != null  and contractPhone != ''">and contract_phone like concat('%', #{contractPhone}, '%')</if>
-            <if test="type != null  and type != ''">and type like concat('%', #{type}, '%')</if>
+            <if test="type != null  and type != ''">and type = #{type}</if>
         </where>
         order by create_time desc
     </select>
@@ -110,7 +111,7 @@
         where a.id = #{id}
     </select>
     <select id="sumStoreOrder" resultMap="storeSum">
-        SELECT s.name, SUM(d.pre_out_count) AS pre_count
+        SELECT s.id, s.name, SUM(d.pre_out_count) AS pre_count
         FROM ym_store s
                  LEFT JOIN ym_order o ON s.id = o.store_id
                  LEFT JOIN ym_order_detail d ON o.id = d.order_id

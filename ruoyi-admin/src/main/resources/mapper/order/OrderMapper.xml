@@ -384,4 +384,55 @@
             #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.deliveryDate})
         </foreach>
     </insert>
+
+    <resultMap type="StorePendingOutboundRes" id="StorePendingOutboundResult">
+        <result property="productId" column="product_id"/>
+        <result property="storeSku" column="store_sku"/>
+        <result property="sku" column="sku"/>
+        <result property="productNo" column="product_no"/>
+        <result property="jan" column="jan"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="preOutCount" column="pre_out_count"/>
+        <result property="img" column="img"/>
+        <result property="typeName" column="type_name"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="year" column="year"/>
+    </resultMap>
+
+    <!-- 查询店铺待出库商品明细 -->
+    <select id="selectStorePendingOutbound" parameterType="StorePendingOutboundQuery"
+            resultMap="StorePendingOutboundResult">
+        SELECT
+        od.product_id,
+        od.store_sku,
+        od.sku,
+        od.product_no,
+        od.jan,
+        od.unit_price,
+        SUM(od.pre_out_count) as pre_out_count,
+        MAX(od.img) as img,
+        MAX(od.type_name) as type_name,
+        MAX(od.category_name) as category_name,
+        MAX(od.year) as year
+        FROM ym_order_detail od
+        INNER JOIN ym_order o ON od.order_id = o.id
+        WHERE od.pre_out_count > 0
+        <if test="storeId != null">
+            AND o.store_id = #{storeId}
+        </if>
+        <if test="storeName != null and storeName != ''">
+            AND o.store_name LIKE CONCAT('%', #{storeName}, '%')
+        </if>
+        <if test="productNo != null and productNo != ''">
+            AND od.product_no LIKE CONCAT('%', #{productNo}, '%')
+        </if>
+        <if test="sku != null and sku != ''">
+            AND od.sku LIKE CONCAT('%', #{sku}, '%')
+        </if>
+        <if test="storeSku != null and storeSku != ''">
+            AND od.store_sku LIKE CONCAT('%', #{storeSku}, '%')
+        </if>
+        GROUP BY od.product_id, od.store_sku, od.sku, od.product_no, od.jan, od.unit_price
+        ORDER BY SUM(od.pre_out_count) DESC, od.product_no ASC
+    </select>
 </mapper>

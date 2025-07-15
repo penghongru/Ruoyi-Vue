@@ -98,4 +98,12 @@ public interface OrderMapper {
     int clearPreOut(@Param("orderId") Long orderId);
 
     List<DistributionStatisticsRes> distributionStatistics(OrderStatisticsQuery query);
+
+    /**
+     * 查询店铺待出库商品明细
+     *
+     * @param query 查询条件
+     * @return 店铺待出库商品列表
+     */
+    List<StorePendingOutboundRes> selectStorePendingOutbound(StorePendingOutboundQuery query);
 }

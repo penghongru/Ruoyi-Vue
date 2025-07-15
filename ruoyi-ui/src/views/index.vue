@@ -1,191 +1,272 @@
 <template>
-  <div class="app-container home">
-    <el-row :gutter="20">
-      <el-col :span="6">
-        <el-card v-loading="storeLoading">
-          <div slot="header" class="clearfix" style="margin-bottom: 10px">
-            <span style="font-weight: bold;font-size: 28px">店铺订单统计</span>
-          </div>
-          <!-- 店铺订单统计卡片布局 -->
-          <el-skeleton :loading="storeLoading" animated :count="3" v-if="storeLoading">
-            <template slot="template">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-card-content">
-                  <div class="stat-card-header">
-                    <el-skeleton-item variant="circle" style="width: 40px; height: 40px; margin-right: 12px;"/>
-                    <el-skeleton-item variant="h3" style="width: 120px;"/>
-                  </div>
-                  <div class="stat-card-body">
-                    <div class="stat-info">
-                      <el-skeleton-item variant="text" style="margin-right: 16px;"/>
-                      <el-skeleton-item variant="text" style="width: 50px;"/>
+  <div>
+    <div class="app-container home">
+      <el-row :gutter="20">
+        <el-col :span="6">
+          <el-card v-loading="storeLoading">
+            <div slot="header" class="clearfix" style="margin-bottom: 10px">
+              <span style="font-weight: bold;font-size: 28px">店铺订单统计</span>
+            </div>
+            <!-- 店铺订单统计卡片布局 -->
+            <el-skeleton :loading="storeLoading" animated :count="3" v-if="storeLoading">
+              <template slot="template">
+                <el-card shadow="hover" class="stat-card">
+                  <div class="stat-card-content">
+                    <div class="stat-card-header">
+                      <el-skeleton-item variant="circle" style="width: 40px; height: 40px; margin-right: 12px;"/>
+                      <el-skeleton-item variant="h3" style="width: 120px;"/>
                     </div>
-                  </div>
-                </div>
-              </el-card>
-            </template>
-          </el-skeleton>
-          <el-row :gutter="16" v-else>
-            <el-col :xs="24" :sm="12" v-for="store in statistics.store" :key="store.name" class="store-card-container">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-card-content">
-                  <div class="stat-card-header">
-                    <i class="el-icon-shopping-cart-full store-icon"></i>
-                    <div class="stat-title" :title="store.name">{{ store.name }}</div>
-                  </div>
-                  <div class="stat-card-body">
-                    <div class="stat-info">
-                      <div class="stat-label">待出库数量</div>
-                      <div class="stat-value">
-                        <el-tag :type="getCountTagType(store.preCount)" size="medium">{{ store.preCount || 0 }}</el-tag>
+                    <div class="stat-card-body">
+                      <div class="stat-info">
+                        <el-skeleton-item variant="text" style="margin-right: 16px;"/>
+                        <el-skeleton-item variant="text" style="width: 50px;"/>
                       </div>
                     </div>
                   </div>
-                </div>
-              </el-card>
-            </el-col>
-          </el-row>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card v-loading="supplierLoading">
-          <div slot="header" class="clearfix" style="margin-bottom: 10px">
-            <span style="font-weight: bold;font-size: 28px">供应商统计</span>
-          </div>
-          <!-- 供应商统计卡片布局 -->
-          <el-skeleton :loading="supplierLoading" animated :count="3" v-if="supplierLoading">
-            <template slot="template">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-card-content">
-                  <div class="stat-card-header">
-                    <el-skeleton-item variant="circle" style="width: 40px; height: 40px; margin-right: 12px;"/>
-                    <el-skeleton-item variant="h3" style="width: 120px;"/>
-                  </div>
-                  <div class="stat-card-body">
-                    <div class="stat-info">
-                      <el-skeleton-item variant="text" style="margin-right: 16px;"/>
-                      <el-skeleton-item variant="text" style="width: 50px;"/>
+                </el-card>
+              </template>
+            </el-skeleton>
+            <el-row :gutter="16" v-else>
+              <el-col :xs="24" :sm="12" v-for="store in statistics.store" :key="store.name"
+                      class="store-card-container">
+                <el-card shadow="hover" class="stat-card" @click.native="handleStoreClick(store)">
+                  <div class="stat-card-content">
+                    <div class="stat-card-header">
+                      <i class="el-icon-shopping-cart-full store-icon"></i>
+                      <div class="stat-title" :title="store.name">{{ store.name }}</div>
                     </div>
-                  </div>
-                </div>
-              </el-card>
-            </template>
-          </el-skeleton>
-          <el-row :gutter="16" v-else>
-            <el-col :xs="24" :sm="12" v-for="supplier in statistics.supplier" :key="supplier.name"
-                    class="supplier-card-container">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-card-content">
-                  <div class="stat-card-header">
-                    <i class="el-icon-box supplier-icon"></i>
-                    <div class="stat-title" :title="supplier.name">{{ supplier.name }}</div>
-                  </div>
-                  <div class="stat-card-body">
-                    <div class="stat-info">
-                      <div class="stat-label">待入库数量</div>
-                      <div class="stat-value">
-                        <el-tag :type="getCountTagType(supplier.preInCount)" size="medium">{{
-                            supplier.preInCount || 0
-                          }}
-                        </el-tag>
+                    <div class="stat-card-body">
+                      <div class="stat-info">
+                        <div class="stat-label">待出库数量</div>
+                        <div class="stat-value">
+                          <el-tag :type="getCountTagType(store.preCount)" size="medium">{{
+                              store.preCount || 0
+                            }}
+                          </el-tag>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                </div>
-              </el-card>
-            </el-col>
-          </el-row>
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card v-loading="stockLoading">
-          <div slot="header" class="clearfix" style="margin-bottom: 10px">
-            <span style="font-weight: bold;font-size: 28px">库存统计</span>
-            <el-button type="primary" style="margin-left: 20px" @click="handleExport">库存导出</el-button>
-          </div>
-
-          <!-- 搜索区域 -->
-          <el-form :model="stockQueryParams" inline class="stock-search-form">
-            <el-form-item label="产品编号">
-              <el-input v-model="stockQueryParams.productNo" placeholder="请输入产品编号" clearable
-                        @keyup.enter.native="handleStockQuery"/>
-            </el-form-item>
-            <el-form-item>
-              <el-button type="primary" icon="el-icon-search" @click="handleStockQuery">搜索</el-button>
-              <el-button icon="el-icon-refresh" @click="resetStockQuery">重置</el-button>
-            </el-form-item>
-          </el-form>
-
-          <el-skeleton :loading="stockLoading" animated :count="6" v-if="stockLoading">
-            <template slot="template">
-              <el-row :gutter="12">
-                <el-col :xs="12" :sm="8" :md="6" :lg="4" v-for="index in 6" :key="index" class="stock-card-container">
-                  <el-card shadow="hover" class="stock-card">
-                    <div class="stock-img-container">
-                      <el-skeleton-item variant="image" style="width: 160px; height: 200px;"/>
-                    </div>
-                    <div class="stock-info">
-                      <el-skeleton-item variant="p" style="width: 60%; margin-bottom: 10px;"/>
-                      <el-skeleton-item variant="text" style="width: 100%; margin-bottom: 10px;"/>
-                      <div class="stock-bottom">
-                        <el-skeleton-item variant="text" style="width: 30%;"/>
-                        <el-skeleton-item variant="text" style="width: 30%;"/>
-                      </div>
-                    </div>
-                  </el-card>
-                </el-col>
-              </el-row>
-            </template>
-          </el-skeleton>
-
-          <template v-else>
-            <el-row :gutter="12">
-              <el-col :xs="12" :sm="8" :md="6" :lg="4" v-for="stock in stockStatistics.rows" :key="stock.productNo"
-                      class="stock-card-container">
-                <el-card shadow="hover" class="stock-card">
-                  <div class="stock-img-container">
-                    <image-preview :src="stock.img" :width="160" :height="200" class="stock-img"/>
-                    <div v-if="stock.stock <= stockThreshold.low" class="stock-label low-stock">库存偏低</div>
-                    <div v-else-if="stock.stock >= stockThreshold.high" class="stock-label high-stock">库存充足</div>
-                  </div>
-                  <div class="stock-info">
-                    <div class="product-no">{{ stock.productNo }}</div>
-                    <div class="product-details" v-if="stock.categoryName">
-                      <span class="product-category">{{ stock.categoryName }}</span>
-                    </div>
-                    <div class="stock-bottom">
-                      <span class="price" v-if="stock.unitPrice">¥{{ stock.unitPrice }}</span>
-                      <el-tag :type="getStockTagType(stock.stock)" class="stock-tag">库存: {{
-                          stock.stock || 0
-                        }}
-                      </el-tag>
                     </div>
                   </div>
                 </el-card>
               </el-col>
             </el-row>
-
-            <!-- 分页控件 -->
-            <div class="pagination-container">
-              <el-pagination
-                @size-change="handleSizeChange"
-                @current-change="handleCurrentChange"
-                :current-page="stockQueryParams.pageNum"
-                :page-sizes="[12, 24, 36, 48]"
-                :page-size="stockQueryParams.pageSize"
-                layout="total, sizes, prev, pager, next, jumper"
-                :total="stockStatistics.total">
-              </el-pagination>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card v-loading="supplierLoading">
+            <div slot="header" class="clearfix" style="margin-bottom: 10px">
+              <span style="font-weight: bold;font-size: 28px">供应商统计</span>
             </div>
-          </template>
-        </el-card>
-      </el-col>
-    </el-row>
+            <!-- 供应商统计卡片布局 -->
+            <el-skeleton :loading="supplierLoading" animated :count="3" v-if="supplierLoading">
+              <template slot="template">
+                <el-card shadow="hover" class="stat-card">
+                  <div class="stat-card-content">
+                    <div class="stat-card-header">
+                      <el-skeleton-item variant="circle" style="width: 40px; height: 40px; margin-right: 12px;"/>
+                      <el-skeleton-item variant="h3" style="width: 120px;"/>
+                    </div>
+                    <div class="stat-card-body">
+                      <div class="stat-info">
+                        <el-skeleton-item variant="text" style="margin-right: 16px;"/>
+                        <el-skeleton-item variant="text" style="width: 50px;"/>
+                      </div>
+                    </div>
+                  </div>
+                </el-card>
+              </template>
+            </el-skeleton>
+            <el-row :gutter="16" v-else>
+              <el-col :xs="24" :sm="12" v-for="supplier in statistics.supplier" :key="supplier.name"
+                      class="supplier-card-container">
+                <el-card shadow="hover" class="stat-card">
+                  <div class="stat-card-content">
+                    <div class="stat-card-header">
+                      <i class="el-icon-box supplier-icon"></i>
+                      <div class="stat-title" :title="supplier.name">{{ supplier.name }}</div>
+                    </div>
+                    <div class="stat-card-body">
+                      <div class="stat-info">
+                        <div class="stat-label">待入库数量</div>
+                        <div class="stat-value">
+                          <el-tag :type="getCountTagType(supplier.preInCount)" size="medium">{{
+                              supplier.preInCount || 0
+                            }}
+                          </el-tag>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </el-card>
+              </el-col>
+            </el-row>
+          </el-card>
+        </el-col>
+        <el-col :span="12">
+          <el-card v-loading="stockLoading">
+            <div slot="header" class="clearfix" style="margin-bottom: 10px">
+              <span style="font-weight: bold;font-size: 28px">库存统计</span>
+              <el-button type="primary" style="margin-left: 20px" @click="handleExport">库存导出</el-button>
+            </div>
+
+            <!-- 搜索区域 -->
+            <el-form :model="stockQueryParams" inline class="stock-search-form">
+              <el-form-item label="产品编号">
+                <el-input v-model="stockQueryParams.productNo" placeholder="请输入产品编号" clearable
+                          @keyup.enter.native="handleStockQuery"/>
+              </el-form-item>
+              <el-form-item>
+                <el-button type="primary" icon="el-icon-search" @click="handleStockQuery">搜索</el-button>
+                <el-button icon="el-icon-refresh" @click="resetStockQuery">重置</el-button>
+              </el-form-item>
+            </el-form>
+
+            <el-skeleton :loading="stockLoading" animated :count="6" v-if="stockLoading">
+              <template slot="template">
+                <el-row :gutter="12">
+                  <el-col :xs="12" :sm="8" :md="6" :lg="4" v-for="index in 6" :key="index" class="stock-card-container">
+                    <el-card shadow="hover" class="stock-card">
+                      <div class="stock-img-container">
+                        <el-skeleton-item variant="image" style="width: 160px; height: 200px;"/>
+                      </div>
+                      <div class="stock-info">
+                        <el-skeleton-item variant="p" style="width: 60%; margin-bottom: 10px;"/>
+                        <el-skeleton-item variant="text" style="width: 100%; margin-bottom: 10px;"/>
+                        <div class="stock-bottom">
+                          <el-skeleton-item variant="text" style="width: 30%;"/>
+                          <el-skeleton-item variant="text" style="width: 30%;"/>
+                        </div>
+                      </div>
+                    </el-card>
+                  </el-col>
+                </el-row>
+              </template>
+            </el-skeleton>
+
+            <template v-else>
+              <el-row :gutter="12">
+                <el-col :xs="12" :sm="8" :md="6" :lg="4" v-for="stock in stockStatistics.rows" :key="stock.productNo"
+                        class="stock-card-container">
+                  <el-card shadow="hover" class="stock-card">
+                    <div class="stock-img-container">
+                      <image-preview :src="stock.img" :width="160" :height="200" class="stock-img"/>
+                      <div v-if="stock.stock <= stockThreshold.low" class="stock-label low-stock">库存偏低</div>
+                      <div v-else-if="stock.stock >= stockThreshold.high" class="stock-label high-stock">库存充足</div>
+                    </div>
+                    <div class="stock-info">
+                      <div class="product-no">{{ stock.productNo }}</div>
+                      <div class="product-details" v-if="stock.categoryName">
+                        <span class="product-category">{{ stock.categoryName }}</span>
+                      </div>
+                      <div class="stock-bottom">
+                        <span class="price" v-if="stock.unitPrice">¥{{ stock.unitPrice }}</span>
+                        <el-tag :type="getStockTagType(stock.stock)" class="stock-tag">库存: {{
+                            stock.stock || 0
+                          }}
+                        </el-tag>
+                      </div>
+                    </div>
+                  </el-card>
+                </el-col>
+              </el-row>
+
+              <!-- 分页控件 -->
+              <div class="pagination-container">
+                <el-pagination
+                  @size-change="handleSizeChange"
+                  @current-change="handleCurrentChange"
+                  :current-page="stockQueryParams.pageNum"
+                  :page-sizes="[12, 24, 36, 48]"
+                  :page-size="stockQueryParams.pageSize"
+                  layout="total, sizes, prev, pager, next, jumper"
+                  :total="stockStatistics.total">
+                </el-pagination>
+              </div>
+            </template>
+          </el-card>
+        </el-col>
+      </el-row>
+    </div>
+
+    <!-- 店铺待出库商品明细弹窗 -->
+    <el-dialog :title="storePendingDialog.title" :visible.sync="storePendingDialog.open" width="90vw" append-to-body>
+      <div class="store-pending-container">
+        <!-- 搜索区域 -->
+        <el-form :model="storePendingDialog.queryParams" inline class="search-form">
+          <el-form-item label="商品编号">
+            <el-input v-model="storePendingDialog.queryParams.productNo" placeholder="请输入商品编号" clearable
+                      @keyup.enter.native="handleStorePendingQuery"/>
+          </el-form-item>
+          <el-form-item label="SKU">
+            <el-input v-model="storePendingDialog.queryParams.sku" placeholder="请输入SKU" clearable
+                      @keyup.enter.native="handleStorePendingQuery"/>
+          </el-form-item>
+          <el-form-item label="店铺SKU">
+            <el-input v-model="storePendingDialog.queryParams.storeSku" placeholder="请输入店铺SKU" clearable
+                      @keyup.enter.native="handleStorePendingQuery"/>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" icon="el-icon-search" @click="handleStorePendingQuery">搜索</el-button>
+            <el-button icon="el-icon-refresh" @click="resetStorePendingQuery">重置</el-button>
+            <el-button type="success" icon="el-icon-download" @click="handleStorePendingExport">导出</el-button>
+          </el-form-item>
+        </el-form>
+
+        <!-- 数据表格 -->
+        <el-table
+          v-loading="storePendingDialog.loading"
+          :data="storePendingDialog.dataList"
+          style="width: 100%"
+          max-height="700"
+          stripe
+          border>
+          <el-table-column label="商品图片" align="center" width="120">
+            <template slot-scope="scope">
+              <image-preview :src="scope.row.img" :width="60" :height="60" v-if="scope.row.img"/>
+              <span v-else>无图片</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="productNo" label="商品编号" align="center" min-width="140" show-overflow-tooltip/>
+          <el-table-column prop="sku" label="SKU" align="center" min-width="140" show-overflow-tooltip/>
+          <el-table-column prop="storeSku" label="店铺SKU" align="center" min-width="140" show-overflow-tooltip/>
+          <el-table-column prop="jan" label="JAN码" align="center" min-width="150" show-overflow-tooltip/>
+          <el-table-column prop="typeName" label="商品类别" align="center" min-width="120" show-overflow-tooltip/>
+          <el-table-column prop="categoryName" label="商品分类" align="center" min-width="120" show-overflow-tooltip/>
+          <el-table-column prop="year" label="年份" align="center" width="80"/>
+          <el-table-column prop="unitPrice" label="单价" align="center" width="100">
+            <template slot-scope="scope">
+              <span v-if="scope.row.unitPrice">¥{{ scope.row.unitPrice }}</span>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="preOutCount" label="待出库数量" align="center" width="130">
+            <template slot-scope="scope">
+              <el-tag :type="getCountTagType(scope.row.preOutCount)" size="medium">
+                {{ scope.row.preOutCount || 0 }}
+              </el-tag>
+            </template>
+          </el-table-column>
+        </el-table>
+
+        <!-- 分页控件 -->
+        <div class="pagination-container">
+          <el-pagination
+            @size-change="handleStorePendingSizeChange"
+            @current-change="handleStorePendingCurrentChange"
+            :current-page="storePendingDialog.queryParams.pageNum"
+            :page-sizes="[10, 20, 50, 100]"
+            :page-size="storePendingDialog.queryParams.pageSize"
+            layout="total, sizes, prev, pager, next, jumper"
+            :total="storePendingDialog.total">
+          </el-pagination>
+        </div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import {indexStatistics, stockStatistics} from "@/api/business";
+import {indexStatistics, stockStatistics, storePendingOutbound} from "@/api/business/index";
 
 export default {
   name: "Index",
@@ -234,7 +315,24 @@ export default {
       },
       storeLoading: false,
       supplierLoading: false,
-      stockLoading: false
+      stockLoading: false,
+      // 店铺待出库弹窗数据
+      storePendingDialog: {
+        open: false,
+        title: "",
+        loading: false,
+        dataList: [],
+        total: 0,
+        queryParams: {
+          storeId: null,
+          storeName: "",
+          productNo: "",
+          sku: "",
+          storeSku: "",
+          pageNum: 1,
+          pageSize: 20
+        }
+      }
     };
   },
   created() {
@@ -312,6 +410,56 @@ export default {
         return 'warning';
       }
       return 'success';
+    },
+    /** 店铺卡片点击事件 */
+    handleStoreClick(store) {
+      // 打开店铺待出库商品明细弹窗
+      this.storePendingDialog.title = `${store.name} - 待出库商品明细`;
+      this.storePendingDialog.queryParams.storeId = store.id;
+      this.storePendingDialog.queryParams.storeName = store.name;
+      this.storePendingDialog.queryParams.pageNum = 1;
+      this.storePendingDialog.open = true;
+      this.getStorePendingOutboundList();
+    },
+    /** 获取店铺待出库商品列表 */
+    getStorePendingOutboundList() {
+      this.storePendingDialog.loading = true;
+      storePendingOutbound(this.storePendingDialog.queryParams).then(response => {
+        this.storePendingDialog.dataList = response.rows;
+        this.storePendingDialog.total = response.total;
+      }).finally(() => {
+        this.storePendingDialog.loading = false;
+      });
+    },
+    /** 店铺待出库搜索 */
+    handleStorePendingQuery() {
+      this.storePendingDialog.queryParams.pageNum = 1;
+      this.getStorePendingOutboundList();
+    },
+    /** 重置店铺待出库搜索 */
+    resetStorePendingQuery() {
+      this.storePendingDialog.queryParams.productNo = "";
+      this.storePendingDialog.queryParams.sku = "";
+      this.storePendingDialog.queryParams.storeSku = "";
+      this.storePendingDialog.queryParams.pageNum = 1;
+      this.getStorePendingOutboundList();
+    },
+    /** 店铺待出库分页 - 每页数量改变 */
+    handleStorePendingSizeChange(val) {
+      this.storePendingDialog.queryParams.pageSize = val;
+      this.storePendingDialog.queryParams.pageNum = 1;
+      this.getStorePendingOutboundList();
+    },
+    /** 店铺待出库分页 - 页码改变 */
+    handleStorePendingCurrentChange(val) {
+      this.storePendingDialog.queryParams.pageNum = val;
+      this.getStorePendingOutboundList();
+    },
+    /** 导出店铺待出库商品明细 */
+    handleStorePendingExport() {
+      this.download('index/store/pending-outbound/export', {
+        ...this.storePendingDialog.queryParams
+      }, `store_pending_outbound_${new Date().getTime()}.xlsx`);
     }
   }
 };
@@ -395,6 +543,7 @@ export default {
     &:hover {
       transform: translateY(-5px);
       box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
     }
   }
 
@@ -549,6 +698,17 @@ export default {
   .pagination-container {
     text-align: center;
     margin-top: 20px;
+  }
+
+  .store-pending-container {
+    .search-form {
+      margin-bottom: 15px;
+    }
+
+    .pagination-container {
+      text-align: center;
+      margin-top: 20px;
+    }
   }
 }
 </style>

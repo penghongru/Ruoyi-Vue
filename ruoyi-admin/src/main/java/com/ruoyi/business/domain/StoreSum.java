@@ -4,8 +4,17 @@ import io.swagger.annotations.ApiModel;
 
 @ApiModel("首页店铺订单统计")
 public class StoreSum {
+    private Long id;
     private String name;
     private Integer preCount;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public String getName() {
         return name;

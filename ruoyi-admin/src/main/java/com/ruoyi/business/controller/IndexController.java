@@ -174,5 +174,25 @@ public class IndexController extends BaseController {
         util.exportExcel(response, list, "采购单分析数据");
     }
 
+    @ApiOperation("查询店铺待出库商品明细")
+    @PostMapping("/store/pending-outbound")
+    public TableDataInfo getStorePendingOutbound(@RequestBody StorePendingOutboundQuery query) {
+        // 手动设置分页参数
+        com.github.pagehelper.PageHelper.startPage(query.getPageNum(), query.getPageSize());
+        List<StorePendingOutboundRes> list = indexService.storePendingOutbound(query);
+        return getDataTable(list);
+    }
+
+    @ApiOperation("导出店铺待出库商品明细")
+    @PostMapping("/store/pending-outbound/export")
+    public void exportStorePendingOutbound(HttpServletResponse response, StorePendingOutboundQuery query) {
+        // 导出时清除分页参数，获取所有数据
+        query.setPageNum(null);
+        query.setPageSize(null);
+        List<StorePendingOutboundRes> list = indexService.storePendingOutbound(query);
+        ExcelUtil<StorePendingOutboundRes> util = new ExcelUtil<>(StorePendingOutboundRes.class);
+        util.exportExcel(response, list, "店铺待出库商品明细");
+    }
+
 
 }
