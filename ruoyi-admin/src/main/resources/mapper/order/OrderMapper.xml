@@ -391,6 +391,7 @@
         <result property="storeSku" column="store_sku"/>
         <result property="sku" column="sku"/>
         <result property="productNo" column="product_no"/>
+        <result property="orderNo" column="order_no"/>
         <result property="jan" column="jan"/>
         <result property="unitPrice" column="unit_price"/>
         <result property="preOutCount" column="pre_out_count"/>
@@ -406,6 +407,7 @@
             resultMap="StorePendingOutboundResult">
         SELECT
         od.product_id,
+        order_no as order_no,
         od.store_sku,
         od.sku,
         od.product_no,
@@ -435,7 +437,10 @@
         <if test="storeSku != null and storeSku != ''">
             AND od.store_sku LIKE CONCAT('%', #{storeSku}, '%')
         </if>
+        <if test="orderNo != null and orderNo != ''">
+            AND o.order_no LIKE CONCAT('%', #{orderNo}, '%')
+        </if>
         GROUP BY od.product_id, od.store_sku, od.sku, od.product_no, od.jan, od.unit_price
-        ORDER BY SUM(od.pre_out_count) DESC, od.product_no ASC
+        ORDER BY MAX(od.delivery_date) ASC, od.product_no ASC
     </select>
 </mapper>

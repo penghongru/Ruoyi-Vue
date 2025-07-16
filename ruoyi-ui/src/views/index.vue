@@ -205,6 +205,10 @@
             <el-input v-model="storePendingDialog.queryParams.storeSku" placeholder="请输入店铺SKU" clearable
                       @keyup.enter.native="handleStorePendingQuery"/>
           </el-form-item>
+          <el-form-item label="订单编号">
+            <el-input v-model="storePendingDialog.queryParams.orderNo" placeholder="请输入订单编号" clearable
+                      @keyup.enter.native="handleStorePendingQuery"/>
+          </el-form-item>
           <el-form-item>
             <el-button type="primary" icon="el-icon-search" @click="handleStorePendingQuery">搜索</el-button>
             <el-button icon="el-icon-refresh" @click="resetStorePendingQuery">重置</el-button>
@@ -229,6 +233,7 @@
           <el-table-column prop="productNo" label="商品编号" align="center" min-width="140" show-overflow-tooltip/>
           <el-table-column prop="sku" label="SKU" align="center" min-width="140" show-overflow-tooltip/>
           <el-table-column prop="jan" label="JAN码" align="center" min-width="150" show-overflow-tooltip/>
+          <el-table-column prop="orderNo" label="订单编码" align="center" min-width="150" show-overflow-tooltip/>
           <el-table-column prop="typeName" label="商品类别" align="center" min-width="120" show-overflow-tooltip/>
           <el-table-column prop="categoryName" label="商品分类" align="center" min-width="120" show-overflow-tooltip/>
           <el-table-column prop="year" label="年份" align="center" width="80"/>
@@ -405,6 +410,7 @@ export default {
           productNo: "",
           sku: "",
           storeSku: "",
+          orderNo: "",
           pageNum: 1,
           pageSize: 20
         }
@@ -533,6 +539,7 @@ export default {
       this.storePendingDialog.queryParams.productNo = "";
       this.storePendingDialog.queryParams.sku = "";
       this.storePendingDialog.queryParams.storeSku = "";
+      this.storePendingDialog.queryParams.orderNo = "";
       this.storePendingDialog.queryParams.pageNum = 1;
       this.getStorePendingOutboundList();
     },
