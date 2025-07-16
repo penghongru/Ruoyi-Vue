@@ -297,6 +297,24 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <!-- 供应商关联选择 - 仅供应商角色显示 -->
+        <el-row v-if="isSupplierRole">
+          <el-col :span="24">
+            <el-form-item label="关联供应商">
+              <el-select v-model="form.supplierIds" multiple placeholder="请选择关联的供应商" style="width: 100%">
+                <el-option
+                  v-for="item in supplierOptions"
+                  :key="item.id"
+                  :label="item.name"
+                  :value="item.id"
+                ></el-option>
+              </el-select>
+              <div style="color: #909399; font-size: 12px; margin-top: 5px;">
+                * 仅供应商角色用户需要配置，用于限制数据访问权限
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
         <el-row>
           <el-col :span="24">
             <el-form-item label="备注">
@@ -345,6 +363,7 @@
 
 <script>
 import { listUser, getUser, delUser, addUser, updateUser, resetUserPwd, changeUserStatus, deptTreeSelect } from "@/api/system/user";
+import {listSupplier} from "@/api/doc/supplier";
 import { getToken } from "@/utils/auth";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
@@ -392,6 +411,8 @@ export default {
       postOptions: [],
       // 角色选项
       roleOptions: [],
+      // 供应商选项
+      supplierOptions: [],
       // 表单参数
       form: {},
       defaultProps: {
@@ -462,10 +483,30 @@ export default {
       }
     };
   },
+  computed: {
+    // 判断是否选择了供应商角色
+    isSupplierRole() {
+      if (!this.form.roleIds || !this.roleOptions) {
+        return false;
+      }
+      // 查找是否包含供应商角色
+      const supplierRole = this.roleOptions.find(role => role.roleKey === 'supplier');
+      return supplierRole && this.form.roleIds.includes(supplierRole.roleId);
+    }
+  },
   watch: {
     // 根据名称筛选部门树
     deptName(val) {
       this.$refs.tree.filter(val);
+    },
+    // 监听角色变化，动态加载供应商选项
+    'form.roleIds': {
+      handler(newVal) {
+        if (this.isSupplierRole) {
+          this.getSupplierOptions();
+        }
+      },
+      deep: true
     }
   },
   created() {
@@ -490,6 +531,15 @@ export default {
     getDeptTree() {
       deptTreeSelect().then(response => {
         this.deptOptions = response.data;
+      });
+    },
+    /** 查询供应商选项 */
+    getSupplierOptions() {
+      listSupplier({pageNum: 1, pageSize: 1000}).then(response => {
+        this.supplierOptions = response.rows || [];
+      }).catch(error => {
+        console.error('获取供应商列表失败:', error);
+        this.supplierOptions = [];
       });
     },
     // 筛选节点
@@ -532,7 +582,8 @@ export default {
         status: "0",
         remark: undefined,
         postIds: [],
-        roleIds: []
+        roleIds: [],
+        supplierIds: []
       };
       this.resetForm("form");
     },
@@ -595,9 +646,15 @@ export default {
         this.roleOptions = response.roles;
         this.$set(this.form, "postIds", response.postIds);
         this.$set(this.form, "roleIds", response.roleIds);
+        this.$set(this.form, "supplierIds", response.supplierIds || []);
         this.open = true;
         this.title = "修改用户";
         this.form.password = "";
+
+        // 如果是供应商角色，加载供应商选项
+        if (this.isSupplierRole) {
+          this.getSupplierOptions();
+        }
       });
     },
     /** 重置密码按钮操作 */

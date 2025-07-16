@@ -96,6 +96,11 @@ public class SysUser extends BaseEntity
     /** 角色ID */
     private Long roleId;
 
+    /**
+     * 供应商组
+     */
+    private Long[] supplierIds;
+
     public SysUser()
     {
 
@@ -302,6 +307,14 @@ public class SysUser extends BaseEntity
     public void setRoleId(Long roleId)
     {
         this.roleId = roleId;
+    }
+
+    public Long[] getSupplierIds() {
+        return supplierIds;
+    }
+
+    public void setSupplierIds(Long[] supplierIds) {
+        this.supplierIds = supplierIds;
     }
 
     @Override

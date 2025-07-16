@@ -2,6 +2,7 @@ package com.ruoyi.business.service;
 
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.domain.*;
+import com.ruoyi.common.annotation.SupplierDataScope;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.doc.mapper.ProductMapper;
 import com.ruoyi.doc.mapper.StoreMapper;
@@ -106,6 +107,7 @@ public class IndexService {
         return orderMapper.orderStatistics(query);
     }
 
+    @SupplierDataScope(supplierIdColumn = "supplier_id")
     public List<PurchaseStatisticsRes> purchaseStatistics(PurchaseStatisticsQuery query) {
         return purchaseMapper.purchaseStatistics(query);
     }
@@ -126,6 +128,7 @@ public class IndexService {
         return orderMapper.orderAnalyze(query);
     }
 
+    @SupplierDataScope(supplierIdColumn = "supplier_id")
     public List<PurchaseAnalyzeRes> purchaseAnalyze(PurchaseAnalyzeQuery query) {
         return purchaseMapper.purchaseAnalyze(query);
     }

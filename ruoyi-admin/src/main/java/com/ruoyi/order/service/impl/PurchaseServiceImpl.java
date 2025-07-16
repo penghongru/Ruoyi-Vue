@@ -1,6 +1,7 @@
 package com.ruoyi.order.service.impl;
 
 import com.ruoyi.business.service.ImportService;
+import com.ruoyi.common.annotation.SupplierDataScope;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.bean.BeanUtils;
@@ -56,6 +57,7 @@ public class PurchaseServiceImpl implements IPurchaseService {
      * @return 采购单
      */
     @Override
+    @SupplierDataScope(supplierIdColumn = "supplier_id")
     public List<Purchase> selectPurchaseList(Purchase purchase) {
         return purchaseMapper.selectPurchaseList(purchase);
     }

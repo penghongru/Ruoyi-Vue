@@ -159,6 +159,7 @@
             <if test="supplierId != null ">and supplier_id = #{supplierId}</if>
             <if test="supplierName != null  and supplierName != ''">and supplier_name like concat('%', #{supplierName}, '%')</if>
             <if test="status != null  and status != ''">and status = #{status}</if>
+            ${params.supplierDataScope}
         </where>
         order by create_time desc
     </select>
@@ -257,6 +258,7 @@
         <if test="params.endDeliveryDate != null">
             and ym_purchase_detail.delivery_date &lt; #{params.endDeliveryDate}
         </if>
+        ${params.supplierDataScope}
         group by ym_purchase_detail.sku, ym_purchase_detail.store_sku
     </select>
     <select id="purchaseAnalyze" parameterType="purchaseAnalyzeQuery" resultMap="PurchaseAnalyzeRes">
@@ -305,6 +307,7 @@
             <if test="params.endDeliveryDate != null">
                 and ym_purchase_detail.delivery_date &lt; #{params.endDeliveryDate}
             </if>
+            ${params.supplierDataScope}
         </where>
         group by ym_purchase_detail.sku,ym_purchase.supplier_id
     </select>

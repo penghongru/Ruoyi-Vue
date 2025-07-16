@@ -205,4 +205,19 @@ public interface ISysUserService
     public String importUser(List<SysUser> userList, Boolean isUpdateSupport, String operName);
 
     SysUser findUserByWxOpenId(String openId);
+
+    /**
+     * 新增用户供应商信息
+     *
+     * @param user 用户对象
+     */
+    public void insertUserSupplier(SysUser user);
+
+    /**
+     * 新增用户供应商信息
+     *
+     * @param userId      用户ID
+     * @param supplierIds 供应商组
+     */
+    public void insertUserSupplier(Long userId, Long[] supplierIds);
 }

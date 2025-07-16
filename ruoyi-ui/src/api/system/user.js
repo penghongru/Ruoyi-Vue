@@ -133,3 +133,20 @@ export function deptTreeSelect() {
     method: 'get'
   })
 }
+
+// 查询用户关联的供应商列表
+export function getUserSuppliers(userId) {
+  return request({
+    url: '/system/user/' + userId + '/suppliers',
+    method: 'get'
+  })
+}
+
+// 保存用户供应商关联
+export function updateUserSuppliers(data) {
+  return request({
+    url: '/system/user/suppliers',
+    method: 'put',
+    data: data
+  })
+}

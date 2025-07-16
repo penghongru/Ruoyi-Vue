@@ -27,6 +27,8 @@ import com.ruoyi.system.mapper.SysRoleMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.system.mapper.SysUserPostMapper;
 import com.ruoyi.system.mapper.SysUserRoleMapper;
+import com.ruoyi.system.mapper.SysUserSupplierMapper;
+import com.ruoyi.system.domain.SysUserSupplier;
 import com.ruoyi.system.service.ISysConfigService;
 import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysUserService;
@@ -55,6 +57,9 @@ public class SysUserServiceImpl implements ISysUserService
 
     @Autowired
     private SysUserPostMapper userPostMapper;
+
+    @Autowired
+    private SysUserSupplierMapper userSupplierMapper;
 
     @Autowired
     private ISysConfigService configService;
@@ -266,6 +271,8 @@ public class SysUserServiceImpl implements ISysUserService
         insertUserPost(user);
         // 新增用户与角色管理
         insertUserRole(user);
+        // 新增用户与供应商管理
+        insertUserSupplier(user);
         return rows;
     }
 
@@ -300,6 +307,10 @@ public class SysUserServiceImpl implements ISysUserService
         userPostMapper.deleteUserPostByUserId(userId);
         // 新增用户与岗位管理
         insertUserPost(user);
+        // 删除用户与供应商关联
+        userSupplierMapper.deleteUserSupplierByUserId(userId);
+        // 新增用户与供应商管理
+        insertUserSupplier(user);
         return userMapper.updateUser(user);
     }
 
@@ -436,6 +447,35 @@ public class SysUserServiceImpl implements ISysUserService
     }
 
     /**
+     * 新增用户供应商信息
+     *
+     * @param user 用户对象
+     */
+    public void insertUserSupplier(SysUser user) {
+        this.insertUserSupplier(user.getUserId(), user.getSupplierIds());
+    }
+
+    /**
+     * 新增用户供应商信息
+     *
+     * @param userId      用户ID
+     * @param supplierIds 供应商组
+     */
+    public void insertUserSupplier(Long userId, Long[] supplierIds) {
+        if (StringUtils.isNotEmpty(supplierIds)) {
+            // 新增用户与供应商管理
+            List<SysUserSupplier> list = new ArrayList<SysUserSupplier>(supplierIds.length);
+            for (Long supplierId : supplierIds) {
+                SysUserSupplier us = new SysUserSupplier();
+                us.setUserId(userId);
+                us.setSupplierId(supplierId);
+                list.add(us);
+            }
+            userSupplierMapper.batchUserSupplier(list);
+        }
+    }
+
+    /**
      * 通过用户ID删除用户
      * 
      * @param userId 用户ID
@@ -449,6 +489,8 @@ public class SysUserServiceImpl implements ISysUserService
         userRoleMapper.deleteUserRoleByUserId(userId);
         // 删除用户与岗位表
         userPostMapper.deleteUserPostByUserId(userId);
+        // 删除用户与供应商关联
+        userSupplierMapper.deleteUserSupplierByUserId(userId);
         return userMapper.deleteUserById(userId);
     }
 
@@ -471,6 +513,8 @@ public class SysUserServiceImpl implements ISysUserService
         userRoleMapper.deleteUserRole(userIds);
         // 删除用户与岗位关联
         userPostMapper.deleteUserPost(userIds);
+        // 删除用户与供应商关联
+        userSupplierMapper.deleteUserSupplier(userIds);
         return userMapper.deleteUserByIds(userIds);
     }
 

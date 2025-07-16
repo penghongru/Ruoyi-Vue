@@ -15,6 +15,7 @@ import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysPostService;
 import com.ruoyi.system.service.ISysRoleService;
 import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.system.mapper.SysUserSupplierMapper;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -24,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -45,6 +47,9 @@ public class SysUserController extends BaseController {
 
     @Autowired
     private ISysPostService postService;
+
+    @Autowired
+    private SysUserSupplierMapper userSupplierMapper;
 
     /**
      * 获取用户列表
@@ -99,6 +104,7 @@ public class SysUserController extends BaseController {
             ajax.put(AjaxResult.DATA_TAG, sysUser);
             ajax.put("postIds", postService.selectPostListByUserId(userId));
             ajax.put("roleIds", sysUser.getRoles().stream().map(SysRole::getRoleId).collect(Collectors.toList()));
+            ajax.put("supplierIds", userSupplierMapper.selectSupplierIdsByUserId(userId));
         }
         return ajax;
     }
@@ -220,5 +226,50 @@ public class SysUserController extends BaseController {
     @GetMapping("/deptTree")
     public AjaxResult deptTree(SysDept dept) {
         return success(deptService.selectDeptTreeList(dept));
+    }
+
+    /**
+     * 查询用户关联的供应商列表
+     */
+    @PreAuthorize("@ss.hasPermi('system:user:query')")
+    @GetMapping("/{userId}/suppliers")
+    public AjaxResult getUserSuppliers(@PathVariable Long userId) {
+        userService.checkUserDataScope(userId);
+        List<Long> supplierIds = userSupplierMapper.selectSupplierIdsByUserId(userId);
+        return success(supplierIds);
+    }
+
+    /**
+     * 更新用户供应商关联
+     */
+    @PreAuthorize("@ss.hasPermi('system:user:edit')")
+    @Log(title = "用户管理", businessType = BusinessType.UPDATE)
+    @PutMapping("/suppliers")
+    public AjaxResult updateUserSuppliers(@RequestBody Map<String, Object> params) {
+        Long userId = Long.valueOf(params.get("userId").toString());
+        userService.checkUserDataScope(userId);
+
+        @SuppressWarnings("unchecked")
+        List<Integer> supplierIdInts = (List<Integer>) params.get("supplierIds");
+        Long[] supplierIds = null;
+
+        if (supplierIdInts != null && !supplierIdInts.isEmpty()) {
+            supplierIds = supplierIdInts.stream()
+                    .map(Integer::longValue)
+                    .toArray(Long[]::new);
+        }
+
+        // 删除原有关联
+        userSupplierMapper.deleteUserSupplierByUserId(userId);
+
+        // 添加新关联
+        if (supplierIds != null && supplierIds.length > 0) {
+            SysUser user = new SysUser();
+            user.setUserId(userId);
+            user.setSupplierIds(supplierIds);
+            userService.insertUserSupplier(user);
+        }
+
+        return success();
     }
 }

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysUserSupplierMapper">
+
+    <resultMap type="SysUserSupplier" id="SysUserSupplierResult">
+        <result property="userId" column="user_id"/>
+        <result property="supplierId" column="supplier_id"/>
+    </resultMap>
+
+    <delete id="deleteUserSupplierByUserId" parameterType="Long">
+        delete
+        from sys_user_supplier
+        where user_id = #{userId}
+    </delete>
+
+    <delete id="deleteUserSupplier" parameterType="Long">
+        delete from sys_user_supplier where user_id in
+        <foreach collection="array" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </delete>
+
+    <select id="selectUserSupplierBySupplierId" parameterType="Long" resultMap="SysUserSupplierResult">
+        select user_id, supplier_id
+        from sys_user_supplier
+        where supplier_id = #{supplierId}
+    </select>
+
+    <insert id="batchUserSupplier">
+        insert into sys_user_supplier(user_id, supplier_id) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            (#{item.userId},#{item.supplierId})
+        </foreach>
+    </insert>
+
+    <delete id="deleteUserSupplierInfo" parameterType="SysUserSupplier">
+        delete
+        from sys_user_supplier
+        where user_id = #{userId}
+          and supplier_id = #{supplierId}
+    </delete>
+
+    <delete id="deleteUserSupplierInfos">
+        delete from sys_user_supplier where supplier_id=#{supplierId} and user_id in
+        <foreach collection="userIds" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </delete>
+
+    <select id="selectSupplierIdsByUserId" parameterType="Long" resultType="Long">
+        select supplier_id
+        from sys_user_supplier
+        where user_id = #{userId}
+    </select>
+
+    <select id="checkUserSupplierExists" resultType="int">
+        select count(1)
+        from sys_user_supplier
+        where user_id = #{userId}
+          and supplier_id = #{supplierId}
+    </select>
+
+</mapper>
