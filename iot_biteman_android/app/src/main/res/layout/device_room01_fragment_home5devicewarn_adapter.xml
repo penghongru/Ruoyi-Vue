@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="1dp"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:orientation="horizontal">
+
+<!--        <TextView-->
+<!--            android:id="@+id/txtDeviceType"-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="match_parent"-->
+<!--            android:layout_marginRight="1dp"-->
+<!--            android:layout_weight="1"-->
+<!--            android:background="@color/bgMain_Item_dark"-->
+<!--            android:textColor="@color/text1"-->
+<!--            android:gravity="center"-->
+<!--            android:text="设备类型"-->
+<!--            android:textSize="@dimen/title_base" />-->
+
+        <TextView
+            android:id="@+id/txtDeviceNo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginRight="1dp"
+            android:layout_weight="1"
+            android:background="@color/bgMain_Item_dark"
+            android:textColor="@color/text1"
+            android:gravity="center"
+            android:text="设备编号"
+            android:textSize="@dimen/title_base" />
+
+        <TextView
+            android:id="@+id/txtDeviceName"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginRight="1dp"
+            android:layout_weight="1"
+            android:background="@color/bgMain_Item_dark"
+            android:textColor="@color/text1"
+            android:gravity="center"
+            android:text="设备名称"
+            android:textSize="@dimen/title_base" />
+
+        <TextView
+            android:id="@+id/txtWarnDateStart"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginRight="1dp"
+            android:layout_weight="1"
+            android:background="@color/bgMain_Item_dark"
+            android:textColor="@color/text1"
+            android:gravity="center"
+            android:text="报警开始时间"
+            android:textSize="@dimen/title_base" />
+
+        <TextView
+            android:id="@+id/txtWarnDateEnd"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginRight="1dp"
+            android:layout_weight="1"
+            android:background="@color/bgMain_Item_dark"
+            android:gravity="center"
+            android:text="结束时间"
+            android:textColor="@color/white"
+            android:textSize="@dimen/title_base" />
+
+        <TextView
+            android:id="@+id/txtWarnFieldName"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginRight="1dp"
+            android:layout_weight="1"
+            android:background="@color/bgMain_Item_dark"
+            android:textColor="@color/text1"
+            android:gravity="center"
+            android:text="报警内容"
+            android:textSize="@dimen/title_base" />
+
+        <TextView
+            android:id="@+id/txtWarnFieldIntro"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginRight="1dp"
+            android:layout_weight="1"
+            android:background="@color/bgMain_Item_dark"
+            android:textColor="@color/text1"
+            android:gravity="center"
+            android:text="报警信息"
+            android:textSize="@dimen/title_base" />
+
+        <TextView
+            android:id="@+id/txtWarnStatus"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginRight="1dp"
+            android:layout_weight="1"
+            android:background="@color/bgMain_Item_dark"
+            android:textColor="@color/text1"
+            android:gravity="center"
+            android:text="报警状态"
+            android:textSize="@dimen/title_base" />
+
+    </LinearLayout>
+
+</LinearLayout>
