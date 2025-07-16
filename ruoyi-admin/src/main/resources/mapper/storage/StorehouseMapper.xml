@@ -318,33 +318,54 @@
     <!-- 分页查询仓库库存列表 -->
     <select id="selectStorehouseStockList" resultMap="StorehouseStockResult">
         SELECT
-        MIN(id) as sub_id,
-        storehouse_id as sub_storehouse_id,
-        product_id as sub_product_id,
-        MAX(store_sku) as sub_store_sku,
-        MAX(sku) as sub_sku,
-        MAX(product_no) as sub_product_no,
-        MAX(jan) as sub_jan,
-        MAX(unit_price) as sub_unit_price,
-        MAX(year) as sub_year,
-        MAX(type_id) as sub_type_id,
-        MAX(type_name) as sub_type_name,
-        MAX(category_id) as sub_category_id,
-        MAX(category_name) as sub_category_name,
-        MAX(img) as sub_img,
-        SUM(count) as sub_count,
-        GROUP_CONCAT(DISTINCT remark ORDER BY remark SEPARATOR '; ') as sub_remark,
-        MAX(create_by) as sub_create_by,
-        MAX(create_time) as sub_create_time,
-        MAX(update_by) as sub_update_by,
-        MAX(update_time) as sub_update_time
-        FROM ym_storehouse_stock
-        WHERE storehouse_id = #{storehouseId}
+        p.id as sub_id,
+        #{storehouseId} as sub_storehouse_id,
+        p.id as sub_product_id,
+        p.store_sku as sub_store_sku,
+        p.sku as sub_sku,
+        p.product_no as sub_product_no,
+        p.jan as sub_jan,
+        p.unit_price as sub_unit_price,
+        p.year as sub_year,
+        p.type_id as sub_type_id,
+        p.type_name as sub_type_name,
+        p.category_id as sub_category_id,
+        p.category_name as sub_category_name,
+        p.img as sub_img,
+        COALESCE(s.total_in, 0) - COALESCE(o.total_out, 0) - COALESCE(r.total_ret, 0) as sub_count,
+        '' as sub_remark,
+        p.create_by as sub_create_by,
+        p.create_time as sub_create_time,
+        p.update_by as sub_update_by,
+        p.update_time as sub_update_time
+        FROM ym_product p
+        LEFT JOIN (
+        SELECT sd.product_no, SUM(sd.count) AS total_in
+        FROM ym_storage_detail sd
+        JOIN ym_storage s ON sd.storage_id = s.id
+        WHERE s.storehouse_id = #{storehouseId}
+        GROUP BY sd.product_no
+        ) s ON p.product_no = s.product_no
+        LEFT JOIN (
+        SELECT od.product_no, SUM(od.count) AS total_out
+        FROM ym_outbound_detail od
+        JOIN ym_outbound o ON od.outbound_id = o.id
+        WHERE o.storehouse_id = #{storehouseId}
+        GROUP BY od.product_no
+        ) o ON p.product_no = o.product_no
+        LEFT JOIN (
+        SELECT rd.product_no, SUM(rd.count) AS total_ret
+        FROM ym_returned_detail rd
+        JOIN ym_returned r ON rd.returned_id = r.id
+        WHERE r.storehouse_id = #{storehouseId}
+        GROUP BY rd.product_no
+        ) r ON p.product_no = r.product_no
+        WHERE COALESCE(s.total_in, 0) - COALESCE(o.total_out, 0) - COALESCE(r.total_ret, 0) > 0
         <if test="sku != null and sku != ''">
-            AND (sku LIKE CONCAT('%', #{sku}, '%') OR product_no LIKE CONCAT('%', #{sku}, '%'))
+            AND (p.sku LIKE CONCAT('%', #{sku}, '%') OR p.product_no LIKE CONCAT('%', #{sku}, '%'))
         </if>
-        GROUP BY storehouse_id, product_id
-        ORDER BY MAX(create_time) DESC
+        GROUP BY p.product_no
+        ORDER BY p.create_time DESC
     </select>
 
     <!-- 分页查询仓库表单库存列表（用于表单编辑） -->

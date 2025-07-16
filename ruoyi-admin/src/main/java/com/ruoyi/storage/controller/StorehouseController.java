@@ -12,6 +12,9 @@ import com.ruoyi.storage.domain.Storehouse;
 import com.ruoyi.storage.domain.StorehouseStock;
 import com.ruoyi.storage.domain.StorehouseStockUpdate;
 import com.ruoyi.storage.service.IStorehouseService;
+import com.ruoyi.business.service.IndexService;
+import com.ruoyi.business.domain.StockQuery;
+import com.ruoyi.business.domain.StockResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -35,6 +38,9 @@ import java.util.stream.Collectors;
 public class StorehouseController extends BaseController {
     @Resource
     private IStorehouseService storehouseService;
+
+    @Resource
+    private IndexService indexService;
 
     @ApiOperation("查询仓库列表")
     @PreAuthorize("@ss.hasPermi('storage:storehouse:list')")
@@ -178,5 +184,40 @@ public class StorehouseController extends BaseController {
                 updateData.getUpdateList(),
                 updateData.getDeleteIds()
         ));
+    }
+
+    @ApiOperation("调试：验证产品库存计算")
+    @PreAuthorize("@ss.hasPermi('storage:storehouse:query')")
+    @GetMapping(value = "/debug/stock/{productNo}")
+    public AjaxResult debugProductStock(@PathVariable("productNo") String productNo) {
+        // 获取所有仓库的库存数据进行对比
+        java.util.Map<String, Object> result = new java.util.HashMap<>();
+
+        // 使用首页的查询逻辑（实时计算）
+        StockQuery stockQuery = new StockQuery();
+        stockQuery.setProductNo(productNo);
+        stockQuery.setPageNum(1);
+        stockQuery.setPageSize(10);
+
+        try {
+            StockResult stockResult = indexService.pageProductStock(stockQuery);
+            result.put("homePageStock", stockResult.getRows());
+        } catch (Exception e) {
+            result.put("homePageStock", "查询失败: " + e.getMessage());
+        }
+
+        // 使用仓库的查询逻辑（修改后的逻辑）
+        try {
+            java.util.List<com.ruoyi.storage.domain.StorehouseStock> warehouseStock =
+                    storehouseService.selectStorehouseStockList(1L, productNo); // 假设仓库ID为1
+            result.put("warehouseStock", warehouseStock);
+        } catch (Exception e) {
+            result.put("warehouseStock", "查询失败: " + e.getMessage());
+        }
+
+        result.put("productNo", productNo);
+        result.put("debugTime", new java.util.Date());
+
+        return success(result);
     }
 }
