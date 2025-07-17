@@ -53,7 +53,7 @@ public class DataTypeConverter {
                 return String.valueOf(Integer.parseUnsignedInt(data, 16) * expandFactor);
                 
             case "有符号整数":
-                return String.valueOf(Integer.parseInt(data, 16) * expandFactor);
+                return String.valueOf(((short)Integer.parseUnsignedInt(data, 16)) * expandFactor);
                 
             case "浮点值":
                 return String.format("%.6f", Float.intBitsToFloat(Integer.parseUnsignedInt(data, 16)) * expandFactor);
