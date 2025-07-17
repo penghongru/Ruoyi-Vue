@@ -25,7 +25,7 @@ public class DeptCacheUtils {
     /**
      * 缓存过期时间（秒）
      */
-    private static final int CACHE_EXPIRE_SECONDS = 60;
+    private static final int CACHE_EXPIRE_SECONDS = 3 * 60;
 
     /**
      * 获取缓存数据，如果不存在则执行supplier并缓存结果
