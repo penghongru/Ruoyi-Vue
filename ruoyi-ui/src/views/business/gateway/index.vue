@@ -33,6 +33,19 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="网关状态" prop="gatewayStatus">
+        <el-select
+          v-model="queryParams.gatewayStatus"
+          clearable
+          placeholder="请选择网关状态"
+          style="width: 100%"
+        >
+          <el-option label="运行" value="运行" />
+          <el-option label="离线" value="离线" />
+          <el-option label="空闲" value="空闲" />
+          <el-option label="故障" value="故障" />
+        </el-select>
+      </el-form-item>
       <!-- <el-form-item label="客户名称" prop="customerName">
         <el-input
           v-model="queryParams.customerName"
@@ -289,7 +302,13 @@
       <el-table-column align="center" label="小区" prop="endCommunity"/>
       <el-table-column align="center" label="详细地址" prop="detailAddress"/>
       <el-table-column align="center" label="CCID" prop="ccid"/>-->
- <el-table-column align="center" label="网关状态" prop="gatewayStatus"/>
+ <el-table-column align="center" label="网关状态" prop="gatewayStatus">
+        <template slot-scope="scope">
+          <el-tag :type="getStatusType(scope.row.gatewayStatus)" size="small">
+            {{ scope.row.gatewayStatus }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="信号强度" prop="signStrength"/>
 <!--      <el-table-column align="center" label="物联网卡号" prop="cardNumber"/>-->
 <!--      <el-table-column align="center" label="物联网卡套餐" prop="combo"/>-->
@@ -624,6 +643,16 @@ export default {
       this.download('business/gateway/export', {
         ...this.queryParams
       }, `gateway_${new Date().getTime()}.xlsx`)
+    },
+    /** 获取网关状态对应的标签类型 */
+    getStatusType(status) {
+      const statusMap = {
+        '运行': 'success',
+        '离线': 'info',
+        '空闲': 'warning',
+        '故障': 'danger'
+      };
+      return statusMap[status] || '';
     }
   }
 };
