@@ -77,7 +77,7 @@ public class IndexController {
     private Double getWaterCost(List<Long> deviceIds, String timeStart, String timeEnd) {
         Double waterCost = Optional.ofNullable(deviceDataService.getPropertyDiff("总用水量", deviceIds, timeStart, timeStart))
                 .orElse(0.0);
-        
+
         Long customerId = null;
         Long agentId = null;
         Belong belong = belongUtil.getBelong();
@@ -90,7 +90,7 @@ public class IndexController {
                     .map(BsAgent::getId)
                     .orElse(null);
         }
-        
+
         Double result = Optional.ofNullable(waterCostService.sumWaterCost(agentId, customerId, timeStart, timeEnd))
                 .orElse(0.0);
         return waterCost + result;
@@ -98,7 +98,7 @@ public class IndexController {
 
     private List<Map<String, Object>> getWaterCostByGroup(List<Long> deviceIds, Date timeStart, Date timeEnd, String groupOption) {
         List<Map<String, Object>> wasterCostMap = Optional.ofNullable(
-                deviceDataService.getPropertyDiffByDevice("总用水量", deviceIds, timeStart, timeEnd, groupOption))
+                        deviceDataService.getPropertyDiffByDevice("总用水量", deviceIds, timeStart, timeEnd, groupOption))
                 .orElse(Collections.emptyList());
 
         Long customerId = null;
@@ -155,9 +155,9 @@ public class IndexController {
 
     public Double getElectricityCost(List<Long> deviceIds, String timeStart, String timeEnd) {
         Double electricityCost = Optional.ofNullable(
-                deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, timeStart, timeEnd))
+                        deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, timeStart, timeEnd))
                 .orElse(0.0);
-        
+
         Long customerId = null;
         Long agentId = null;
         Belong belong = belongUtil.getBelong();
@@ -170,7 +170,7 @@ public class IndexController {
                     .map(BsAgent::getId)
                     .orElse(null);
         }
-        
+
         Double result = Optional.ofNullable(electricityCostService.sumElectricityCost(agentId, customerId, timeStart, timeEnd))
                 .orElse(0.0);
         return electricityCost + result;
@@ -178,7 +178,7 @@ public class IndexController {
 
     private List<Map<String, Object>> getElectricityCostByGroup(List<Long> deviceIds, Date timeStart, Date timeEnd, String groupOption) {
         List<Map<String, Object>> electricityCostMap = Optional.ofNullable(
-                deviceDataService.getPropertyDiffByDevice("当前总有功电能", deviceIds, timeStart, timeEnd, groupOption))
+                        deviceDataService.getPropertyDiffByDevice("当前总有功电能", deviceIds, timeStart, timeEnd, groupOption))
                 .orElse(Collections.emptyList());
 
         Long customerId = null;
@@ -246,12 +246,14 @@ public class IndexController {
         if (StringUtils.isBlank(timeStart)) {
             return AjaxResult.error("开始时间 timeStart 不能为空");
         }
-        Date startDate = DateUtils.parseDate(timeStart + " 00:00:00");
+        timeStart = timeStart + " 00:00:00";
+        Date startDate = DateUtils.parseDate(timeStart);
         String timeEnd = params.get("timeEnd");
         if (StringUtils.isBlank(timeEnd)) {
             return AjaxResult.error("结束时间 timeEnd 不能为空");
         }
-        Date endDate = DateUtils.parseDate(timeEnd + " 23:59:59");
+        timeEnd = timeEnd + " 23:59:59";
+        Date endDate = DateUtils.parseDate(timeEnd);
         String groupOption = params.get("groupOption");
         if (StringUtils.isBlank(groupOption)) {
             return AjaxResult.error("聚合选项 groupOption 不能为空");
@@ -266,7 +268,7 @@ public class IndexController {
         Set<String> flagSet = ImmutableSet.copyOf(dataFlags.split(","));
         List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceIds())
                 .orElse(Collections.emptyList());
-        
+
         Long customerId = null;
         Long agentId = null;
         Belong belong = belongUtil.getBelong();
@@ -279,7 +281,7 @@ public class IndexController {
                     .map(BsAgent::getId)
                     .orElse(null);
         }
-        
+
         HashMap<String, Object> result = new HashMap<>();
         if (flagSet.contains("用水量")) {
             result.put("waterUse", getWaterCostByGroup(deviceIds, startDate, endDate, groupOption));
@@ -289,21 +291,21 @@ public class IndexController {
         }
         if (flagSet.contains("用气量")) {
             result.put("gasUse", Optional.ofNullable(
-                    deviceDataService.getPropertyDiffByDevice("累积流量", deviceIds, startDate, endDate, groupOption))
+                            deviceDataService.getPropertyDiffByDevice("累积流量", deviceIds, startDate, endDate, groupOption))
                     .orElse(Collections.emptyList()));
         }
         if (flagSet.contains("压力露点")) {
             result.put("airPress", Optional.ofNullable(
-                    deviceDataService.getPropertyAvg("压力露点", deviceIds, startDate, endDate, groupOption))
+                            deviceDataService.getPropertyAvg("压力露点", deviceIds, startDate, endDate, groupOption))
                     .orElse(Collections.emptyList()));
 
         }
         if (flagSet.contains("供气压力")) {
             result.put("airWork", Optional.ofNullable(
-                    deviceDataService.getPropertyAvg("工作压力", deviceIds, startDate, endDate, groupOption))
+                            deviceDataService.getPropertyAvg("工作压力", deviceIds, startDate, endDate, groupOption))
                     .orElse(Collections.emptyList()));
             result.put("airSupplier", Optional.ofNullable(
-                    deviceDataService.getPropertyAvg("供气压力", deviceIds, startDate, endDate, groupOption))
+                            deviceDataService.getPropertyAvg("供气压力", deviceIds, startDate, endDate, groupOption))
                     .orElse(Collections.emptyList()));
         }
         if (flagSet.contains("产值") || flagSet.contains("单位产值能耗") || flagSet.contains("材料损耗率")) {
@@ -315,7 +317,16 @@ public class IndexController {
             ));
             query.setApprovalStatus("审批通过");
             result.put("production", Optional.ofNullable(productionRecordService.selectBsProductionRecordList(query))
-                    .orElse(Collections.emptyList()));
+                    .orElse(Collections.emptyList())
+                    .stream()
+                    .map(record -> {
+                        return ImmutableMap.of(
+                                "data", record,
+                                "time", DateUtils.parseDateToStr("yyyy-MM-dd", record.getRecordDay()),
+                                "value", record.getProductionValue()
+                        );
+                    })
+                    .collect(Collectors.toList()));
         }
         if (flagSet.contains("总用水量") || flagSet.contains("水费") || flagSet.contains("总能耗费用")) {
             result.put("totalWaterUse", getWaterCostByGroup(deviceIds, startDate, endDate, groupOption));
@@ -368,7 +379,7 @@ public class IndexController {
                     .orElse(0.0);
             Double waterFee = Optional.ofNullable(waterFeeService.getWaterFee(agentId, customerId))
                     .orElse(0.0);
-            
+
             Map<String, Object> waterUseMap = new HashMap<>();
             for (Map<String, Object> entry : totalWaterUse) {
                 waterUseMap.put((String) entry.get("time"), entry.get("value"));
@@ -391,7 +402,7 @@ public class IndexController {
                         .map(Double::parseDouble)
                         .orElse(0.0);
                 Double energyCost = waterValue * waterFee + electricityValue * electricityTariff;
-                
+
                 Map<String, String> data = new HashMap<>();
                 data.put("time", time);
                 data.put("value", String.valueOf(energyCost));
@@ -462,10 +473,10 @@ public class IndexController {
                     String day = Optional.ofNullable(record.getRecordDay())
                             .map(date -> DateUtils.parseDateToStr("yyyy-MM-dd", date))
                             .orElse("");
-                    
+
                     // 获取材料损耗
                     Double materialCost = Optional.ofNullable(
-                            materialCostRecordService.getSumCostByTime(agentId, customerId, day + " 00:00:00", day + " 23:59:59"))
+                                    materialCostRecordService.getSumCostByTime(agentId, customerId, day + " 00:00:00", day + " 23:59:59"))
                             .orElse(0.0);
 
                     // 计算材料损耗率（材料损耗/产量）
@@ -473,7 +484,7 @@ public class IndexController {
                             .map(Number::doubleValue)
                             .orElse(0.0);
                     Double materialLossRate = productionValue > 0 && materialCost > 0 ? materialCost / productionValue : 0.0;
-                    
+
                     Map<String, String> data = new HashMap<>();
                     data.put("time", day);
                     data.put("value", String.valueOf(materialLossRate));
@@ -491,17 +502,17 @@ public class IndexController {
                     "endRecordDay", timeEnd
             ));
             result.put("materialLossAnalysis", Optional.ofNullable(
-                    materialCostRecordService.selectBsMaterialCostRecordList(query))
+                            materialCostRecordService.selectBsMaterialCostRecordList(query))
                     .orElse(Collections.emptyList()));
         }
         if (flagSet.contains("非计划停机时间")) {
             result.put("deviceStopTime", Optional.ofNullable(
-                    deviceStopRecordService.selectBsDeviceStopRecordByTimeRange(deviceIds, timeStart, timeEnd))
+                            deviceStopRecordService.selectBsDeviceStopRecordByTimeRange(deviceIds, timeStart, timeEnd))
                     .orElse(Collections.emptyList()));
         }
         if (flagSet.contains("报警数据")) {
             result.put("alarmTrend", Optional.ofNullable(
-                    deviceAlertService.getAlarmTrend(deviceIds, timeStart, timeEnd))
+                            deviceAlertService.getAlarmTrend(deviceIds, timeStart, timeEnd))
                     .orElse(Collections.emptyList()));
         }
         return AjaxResult.success(result);
@@ -655,27 +666,27 @@ public class IndexController {
 
             // 计算压力露点（平均值）
             Double dewPoint = Optional.ofNullable(
-                    deviceDataService.getPropertyAvg("压力露点", deviceIds, todayStart, todayEnd))
+                            deviceDataService.getPropertyAvg("压力露点", deviceIds, todayStart, todayEnd))
                     .orElse(0.0);
 
             // 计算电、水、气使用量
             Double electricityUse = getElectricityCost(deviceIds, todayStart, todayEnd);
             Double waterUse = getWaterCost(deviceIds, todayStart, todayEnd);
             Double gasUse = Optional.ofNullable(
-                    deviceDataService.getPropertyDiff("累积流量", deviceIds, todayStart, todayEnd))
+                            deviceDataService.getPropertyDiff("累积流量", deviceIds, todayStart, todayEnd))
                     .orElse(0.0);
 
             // 获取产量
             Double production = Optional.ofNullable(
-                    productionRecordService.getSumProductionByTimeRange(agentId, customerId, todayStart, todayEnd))
+                            productionRecordService.getSumProductionByTimeRange(agentId, customerId, todayStart, todayEnd))
                     .orElse(0.0);
 
             // 查询水电费配置
             Double electricityTariff = Optional.ofNullable(
-                    electricityTariffService.getElectricityTariff(agentId, customerId))
+                            electricityTariffService.getElectricityTariff(agentId, customerId))
                     .orElse(0.0);
             Double waterFee = Optional.ofNullable(
-                    waterFeeService.getWaterFee(agentId, customerId))
+                            waterFeeService.getWaterFee(agentId, customerId))
                     .orElse(0.0);
 
             // 计算能源成本
@@ -686,7 +697,7 @@ public class IndexController {
 
             // 获取材料损耗
             Double materialCost = Optional.ofNullable(
-                    materialCostRecordService.getSumCostByTime(agentId, customerId, todayStart, todayEnd))
+                            materialCostRecordService.getSumCostByTime(agentId, customerId, todayStart, todayEnd))
                     .orElse(0.0);
 
             // 计算材料损耗率（材料损耗/产量）
@@ -882,7 +893,7 @@ public class IndexController {
     public AjaxResult energyCostDateRange() {
         List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceIds())
                 .orElse(Collections.emptyList());
-        
+
         Long customerId = null;
         Long agentId = null;
         Belong belong = belongUtil.getBelong();
@@ -895,39 +906,39 @@ public class IndexController {
                     .map(BsAgent::getId)
                     .orElse(null);
         }
-        
+
         Map<String, Object> result = new HashMap<>();
         Calendar cal = Calendar.getInstance();
         cal.setTime(DateUtils.getNowDate());
-        
+
         Double electricityTariff = Optional.ofNullable(
-                electricityTariffService.getElectricityTariff(agentId, customerId))
+                        electricityTariffService.getElectricityTariff(agentId, customerId))
                 .orElse(0.0);
         Double waterFee = Optional.ofNullable(
-                waterFeeService.getWaterFee(agentId, customerId))
+                        waterFeeService.getWaterFee(agentId, customerId))
                 .orElse(0.0);
-        
+
         for (int i = 0; i < 7; i++) {
             cal.add(Calendar.DAY_OF_YEAR, -i);
             String day = DateUtils.parseDateToStr("yyyy-MM-dd", cal.getTime());
             String dayStart = day + " 00:00:00";
             String dayEnd = day + " 23:59:59";
-            
+
             Double electricityUse = getElectricityCost(deviceIds, dayStart, dayEnd);
             Double waterUse = getWaterCost(deviceIds, dayStart, dayEnd);
             Double production = Optional.ofNullable(
-                    productionRecordService.getSumProductionByTimeRange(agentId, customerId, dayStart, dayEnd))
+                            productionRecordService.getSumProductionByTimeRange(agentId, customerId, dayStart, dayEnd))
                     .orElse(0.0);
             Double airReact = Optional.ofNullable(
-                    deviceDataService.getPropertyAvg("再生气耗", deviceIds, dayStart, dayEnd))
+                            deviceDataService.getPropertyAvg("再生气耗", deviceIds, dayStart, dayEnd))
                     .orElse(0.0);
             Double gasUse = Optional.ofNullable(
-                    deviceDataService.getPropertyDiff("累积流量", deviceIds, dayStart, dayEnd))
+                            deviceDataService.getPropertyDiff("累积流量", deviceIds, dayStart, dayEnd))
                     .orElse(0.0);
-            
-            Double unitEnergyCost = production > 0 ? 
+
+            Double unitEnergyCost = production > 0 ?
                     (electricityUse * electricityTariff + waterUse * waterFee) / production : 0.0;
-            
+
             result.put(day, ImmutableMap.of(
                     "gasUse", gasUse,
                     "electricityUse", electricityUse,
@@ -943,7 +954,7 @@ public class IndexController {
     public AjaxResult energyCostTrend() {
         List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceIds())
                 .orElse(Collections.emptyList());
-        
+
         Long customerId = null;
         Long agentId = null;
         Belong belong = belongUtil.getBelong();
@@ -956,43 +967,43 @@ public class IndexController {
                     .map(BsAgent::getId)
                     .orElse(null);
         }
-        
+
         Double electricityTariff = Optional.ofNullable(
-                electricityTariffService.getElectricityTariff(agentId, customerId))
+                        electricityTariffService.getElectricityTariff(agentId, customerId))
                 .orElse(0.0);
         Double waterFee = Optional.ofNullable(
-                waterFeeService.getWaterFee(agentId, customerId))
+                        waterFeeService.getWaterFee(agentId, customerId))
                 .orElse(0.0);
-        
+
         Map<String, Map<String, Double>> trend = new TreeMap<>(
                 Optional.ofNullable(deviceDataService.getEnergyCostTrend(deviceIds))
                         .orElse(Collections.emptyMap()));
-        
+
         for (Map.Entry<String, Map<String, Double>> entry : trend.entrySet()) {
             String timeStart = entry.getKey() + " 00:00:00";
             String timeEnd = entry.getKey() + " 23:59:59";
-            
+
             Double production = Optional.ofNullable(
-                    productionRecordService.getSumProductionByTimeRange(agentId, customerId, timeStart, timeEnd))
+                            productionRecordService.getSumProductionByTimeRange(agentId, customerId, timeStart, timeEnd))
                     .orElse(0.0);
             entry.getValue().put("production", production);
-            
+
             // 能耗
-            double energyCost = Optional.ofNullable(entry.getValue().get("power_energy_diff")).orElse(0.0) * electricityTariff + 
-                               Optional.ofNullable(entry.getValue().get("water_usage_diff")).orElse(0.0) * waterFee;
+            double energyCost = Optional.ofNullable(entry.getValue().get("power_energy_diff")).orElse(0.0) * electricityTariff +
+                    Optional.ofNullable(entry.getValue().get("water_usage_diff")).orElse(0.0) * waterFee;
             entry.getValue().put("energyCost", energyCost);
-            
+
             // 损耗
             Double materialCost = Optional.ofNullable(
-                    materialCostRecordService.getSumCostByTime(agentId, customerId, timeStart, timeEnd))
+                            materialCostRecordService.getSumCostByTime(agentId, customerId, timeStart, timeEnd))
                     .orElse(0.0);
             entry.getValue().put("materialCost", materialCost);
-            
+
             // 设备停机时间
             Long deviceStopTime = Optional.ofNullable(
-                    deviceStopRecordService.getDeviceStopTime(deviceIds, timeStart, timeEnd))
+                            deviceStopRecordService.getDeviceStopTime(deviceIds, timeStart, timeEnd))
                     .orElse(0L);
-            
+
             entry.getValue().put("deviceStopTime", deviceStopTime.doubleValue());
             entry.getValue().put("deviceUsagePercent", 1.0 - deviceStopTime.doubleValue() / (24 * 60 * 60));
             entry.getValue().put("energyUsagePercent", (energyCost == 0 ? 0 : production / energyCost));
@@ -1016,7 +1027,7 @@ public class IndexController {
         // 同比时间范围
         String y2yStart = timeRange.get("y2yStart");
         String y2yEnd = timeRange.get("y2yEnd");
-        
+
         Long customerId = null;
         Long agentId = null;
         Belong belong = belongUtil.getBelong();
@@ -1029,84 +1040,84 @@ public class IndexController {
                     .map(BsAgent::getId)
                     .orElse(null);
         }
-        
+
         List<BsDevice> deviceList = Optional.ofNullable(belongUtil.getBelongDeviceList())
                 .orElse(Collections.emptyList());
-        
+
         List<Long> deviceIds = deviceList.stream()
                 .map(BsDevice::getId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
-        
+
         List<Long> lifeDeviceIds = deviceList.stream()
                 .filter(device -> ElectricityType.LIFE.equals(device.getElectricityType()))
                 .map(BsDevice::getId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
-        
+
         List<Long> officeDeviceIds = deviceList.stream()
                 .filter(device -> ElectricityType.OFFICE.equals(device.getElectricityType()))
                 .map(BsDevice::getId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
-        
+
         List<Long> productionDeviceIds = deviceList.stream()
                 .filter(device -> ElectricityType.PRODUCTION.equals(device.getElectricityType()))
                 .map(BsDevice::getId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
-        
+
         // 查询水电费配置
         Double electricityTariff = Optional.ofNullable(
-                electricityTariffService.getElectricityTariff(agentId, customerId))
+                        electricityTariffService.getElectricityTariff(agentId, customerId))
                 .orElse(0.0);
         Double waterFee = Optional.ofNullable(
-                waterFeeService.getWaterFee(agentId, customerId))
+                        waterFeeService.getWaterFee(agentId, customerId))
                 .orElse(0.0);
-        
+
         // 当前数据
         Double currentElectricityUse = getElectricityCost(deviceIds, currentStart, currentEnd);
         Double currentWaterUse = getWaterCost(deviceIds, currentStart, currentEnd);
         Double currentGasUse = Optional.ofNullable(
-                deviceDataService.getPropertyDiff("累积流量", deviceIds, currentStart, currentEnd))
+                        deviceDataService.getPropertyDiff("累积流量", deviceIds, currentStart, currentEnd))
                 .orElse(0.0);
         Double currentProduction = Optional.ofNullable(
-                productionRecordService.getSumProductionByTimeRange(agentId, customerId, currentStart, currentEnd))
+                        productionRecordService.getSumProductionByTimeRange(agentId, customerId, currentStart, currentEnd))
                 .orElse(0.0);
-        
+
         // 环比数据
         Double m2mElectricityUse = getElectricityCost(deviceIds, m2mStart, m2mEnd);
         Double m2mWaterUse = getWaterCost(deviceIds, m2mStart, m2mEnd);
         Double m2mGasUse = Optional.ofNullable(
-                deviceDataService.getPropertyDiff("累积流量", deviceIds, m2mStart, m2mEnd))
+                        deviceDataService.getPropertyDiff("累积流量", deviceIds, m2mStart, m2mEnd))
                 .orElse(0.0);
         Double m2mProduction = Optional.ofNullable(
-                productionRecordService.getSumProductionByTimeRange(agentId, customerId, m2mStart, m2mEnd))
+                        productionRecordService.getSumProductionByTimeRange(agentId, customerId, m2mStart, m2mEnd))
                 .orElse(0.0);
-        
+
         // 同比数据
         Double y2yElectricityUse = getElectricityCost(deviceIds, y2yStart, y2yEnd);
         Double y2yWaterUse = getWaterCost(deviceIds, y2yStart, y2yEnd);
         Double y2yGasUse = Optional.ofNullable(
-                deviceDataService.getPropertyDiff("累积流量", deviceIds, y2yStart, y2yEnd))
+                        deviceDataService.getPropertyDiff("累积流量", deviceIds, y2yStart, y2yEnd))
                 .orElse(0.0);
         Double y2yProduction = Optional.ofNullable(
-                productionRecordService.getSumProductionByTimeRange(agentId, customerId, y2yStart, y2yEnd))
+                        productionRecordService.getSumProductionByTimeRange(agentId, customerId, y2yStart, y2yEnd))
                 .orElse(0.0);
-        
+
         // 计算单位产值能耗（安全除法）
-        Double currentUnitEnergyCost = currentProduction > 0 ? 
+        Double currentUnitEnergyCost = currentProduction > 0 ?
                 (currentElectricityUse * electricityTariff + currentWaterUse * waterFee) / currentProduction : 0.0;
-        Double m2mUnitEnergyCost = m2mProduction > 0 ? 
+        Double m2mUnitEnergyCost = m2mProduction > 0 ?
                 (m2mElectricityUse * electricityTariff + m2mWaterUse * waterFee) / m2mProduction : 0.0;
-        Double y2yUnitEnergyCost = y2yProduction > 0 ? 
+        Double y2yUnitEnergyCost = y2yProduction > 0 ?
                 (y2yElectricityUse * electricityTariff + y2yWaterUse * waterFee) / y2yProduction : 0.0;
-        
+
         ImmutableMap<String, ImmutableMap<String, Double>> result = ImmutableMap.of(
                 "current", ImmutableMap.<String, Double>builder()
                         .put("production", currentProduction)
                         .put("dewPoint", Optional.ofNullable(
-                                deviceDataService.getPropertyAvg("压力露点", deviceIds, currentStart, currentEnd))
+                                        deviceDataService.getPropertyAvg("压力露点", deviceIds, currentStart, currentEnd))
                                 .orElse(0.0))
                         .put("electricityUse", currentElectricityUse)
                         .put("waterUse", currentWaterUse)
@@ -1116,7 +1127,7 @@ public class IndexController {
                 "m2m", ImmutableMap.<String, Double>builder()
                         .put("production", m2mProduction)
                         .put("dewPoint", Optional.ofNullable(
-                                deviceDataService.getPropertyAvg("压力露点", deviceIds, m2mStart, m2mEnd))
+                                        deviceDataService.getPropertyAvg("压力露点", deviceIds, m2mStart, m2mEnd))
                                 .orElse(0.0))
                         .put("electricityUse", m2mElectricityUse)
                         .put("waterUse", m2mWaterUse)
@@ -1126,7 +1137,7 @@ public class IndexController {
                 "y2y", ImmutableMap.<String, Double>builder()
                         .put("production", y2yProduction)
                         .put("dewPoint", Optional.ofNullable(
-                                deviceDataService.getPropertyAvg("压力露点", deviceIds, y2yStart, y2yEnd))
+                                        deviceDataService.getPropertyAvg("压力露点", deviceIds, y2yStart, y2yEnd))
                                 .orElse(0.0))
                         .put("electricityUse", y2yElectricityUse)
                         .put("waterUse", y2yWaterUse)
@@ -1158,45 +1169,45 @@ public class IndexController {
                     .map(BsAgent::getId)
                     .orElse(null);
         }
-        
+
         List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceIds())
                 .orElse(Collections.emptyList());
-        
+
         Date nowDate = DateUtils.getNowDate();
         String todayStart = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate) + " 00:00:00";
         String todayEnd = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, nowDate) + " 23:59:59";
         Date yesterdayDate = new Date(DateUtils.getNowDate().getTime() - 24 * 60 * 60 * 1000);
         String yesterdayStart = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate) + " 00:00:00";
         String yesterdayEnd = DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD, yesterdayDate) + " 23:59:59";
-        
+
         // 查询水电费配置
         Double electricityTariff = Optional.ofNullable(
-                electricityTariffService.getElectricityTariff(agentId, customerId))
+                        electricityTariffService.getElectricityTariff(agentId, customerId))
                 .orElse(0.0);
         Double waterFee = Optional.ofNullable(
-                waterFeeService.getWaterFee(agentId, customerId))
+                        waterFeeService.getWaterFee(agentId, customerId))
                 .orElse(0.0);
-        
+
         // 获取能耗看板数据
         Double todayElectricityUse = getElectricityCost(deviceIds, todayStart, todayEnd);
         Double todayWaterUse = getWaterCost(deviceIds, todayStart, todayEnd);
         Double todayGasUse = Optional.ofNullable(
-                deviceDataService.getPropertyDiff("累积流量", deviceIds, todayStart, todayEnd))
+                        deviceDataService.getPropertyDiff("累积流量", deviceIds, todayStart, todayEnd))
                 .orElse(0.0);
         Double todayProduction = todayElectricityUse * electricityTariff + todayWaterUse * waterFee;
-        
+
         Double yesterdayElectricityUse = getElectricityCost(deviceIds, yesterdayStart, yesterdayEnd);
         Double yesterdayWaterUse = getWaterCost(deviceIds, yesterdayStart, yesterdayEnd);
         Double yesterdayGasUse = Optional.ofNullable(
-                deviceDataService.getPropertyDiff("累积流量", deviceIds, yesterdayStart, yesterdayEnd))
+                        deviceDataService.getPropertyDiff("累积流量", deviceIds, yesterdayStart, yesterdayEnd))
                 .orElse(0.0);
         Double yesterdayProduction = yesterdayWaterUse * waterFee + yesterdayElectricityUse * electricityTariff;
-        
+
         // 获取碳排放比例
         Double carbonEmission = Optional.ofNullable(
-                carbonEmissionService.getCarbonEmissionConfig(customerId, agentId))
+                        carbonEmissionService.getCarbonEmissionConfig(customerId, agentId))
                 .orElse(0.374);
-        
+
         return AjaxResult.success(ImmutableMap.of(
                 "today", ImmutableMap.of(
                         "energyCost", todayProduction,
