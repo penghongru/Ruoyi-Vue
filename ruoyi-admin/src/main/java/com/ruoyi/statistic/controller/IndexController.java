@@ -816,7 +816,7 @@ public class IndexController {
             List<Long> deviceIds = gatewaysByProvince.stream()
                     .flatMap(gateway -> {
                         BsDevice query = new BsDevice();
-                        query.setGatewayId(Long.valueOf(gateway.getId()));
+                        query.setGatewayId(gateway.getId());
                         return Optional.ofNullable(deviceService.selectBsDeviceList(query))
                                 .orElse(Collections.emptyList())
                                 .stream();

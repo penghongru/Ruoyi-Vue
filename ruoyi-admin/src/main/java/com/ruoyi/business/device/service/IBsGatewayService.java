@@ -18,6 +18,7 @@ public interface IBsGatewayService {
      * @return 网关管理
      */
     BsGateway selectBsGatewayById(String id);
+
     BsGateway selectBsGatewayById(Long id);
 
     /**

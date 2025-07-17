@@ -99,7 +99,7 @@ public class DeviceDataCollector {
         try {
             // 查询网关下的所有设备
             BsDevice query = new BsDevice();
-            query.setGatewayId(Long.parseLong(gateway.getId()));
+            query.setGatewayId(gateway.getId());
             List<BsDevice> deviceList = deviceService.selectBsDeviceList(query);
             
             if (deviceList.isEmpty()) {

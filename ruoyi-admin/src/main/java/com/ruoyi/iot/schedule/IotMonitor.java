@@ -152,7 +152,7 @@ public class IotMonitor {
                 .map(BsGateway::getId)
                 .map(gatewayId -> {
                     BsDevice query = new BsDevice();
-                    query.setGatewayId(Long.parseLong(gatewayId));
+                    query.setGatewayId(gatewayId);
                     return query;
                 })
                 .map(deviceService::selectBsDeviceList)
