@@ -196,4 +196,61 @@ public class RealTimeDataCollectionService {
         
         return "设备可以进行实时采集";
     }
+
+    /**
+     * 从原始数据构建PropertyHistory列表
+     *
+     * @param device 设备
+     * @param rawData 原始采集数据
+     * @return PropertyHistory列表
+     */
+    public List<PropertyHistory> buildPropertyHistoryFromRawData(BsDevice device, List<BsDeviceData> rawData) {
+        try {
+            BsHardware hardware = cacheService.getHardware(device.getHardwareId());
+            if (hardware == null) {
+                log.warn("设备{}关联的硬件不存在", device.getName());
+                return Collections.emptyList();
+            }
+
+            List<BsHardwareProperty> propertyList = hardware.getBsHardwarePropertyList();
+            if (propertyList == null || propertyList.isEmpty()) {
+                log.warn("硬件{}没有配置属性", hardware.getName());
+                return Collections.emptyList();
+            }
+
+            return buildPropertyHistoryList(hardware, propertyList, rawData);
+
+        } catch (Exception e) {
+            log.error("构建设备{}的PropertyHistory失败", device.getName(), e);
+            return Collections.emptyList();
+        }
+    }
+
+    /**
+     * 构建空的PropertyHistory列表（当没有采集到数据时）
+     *
+     * @param device 设备
+     * @return 空的PropertyHistory列表
+     */
+    public List<PropertyHistory> buildEmptyPropertyHistory(BsDevice device) {
+        try {
+            BsHardware hardware = cacheService.getHardware(device.getHardwareId());
+            if (hardware == null) {
+                log.warn("设备{}关联的硬件不存在", device.getName());
+                return Collections.emptyList();
+            }
+
+            List<BsHardwareProperty> propertyList = hardware.getBsHardwarePropertyList();
+            if (propertyList == null || propertyList.isEmpty()) {
+                log.warn("硬件{}没有配置属性", hardware.getName());
+                return Collections.emptyList();
+            }
+
+            return buildPropertyHistoryList(hardware, propertyList, Collections.emptyList());
+
+        } catch (Exception e) {
+            log.error("构建设备{}的空PropertyHistory失败", device.getName(), e);
+            return Collections.emptyList();
+        }
+    }
 }

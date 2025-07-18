@@ -10,6 +10,7 @@ import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
+import com.ruoyi.business.iot.service.ConcurrentRealTimeDataService;
 import com.ruoyi.business.iot.service.OfflineDeviceDataCacheService;
 import com.ruoyi.business.iot.service.RealTimeDataCollectionService;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
@@ -35,7 +36,9 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * 设备上报数据Controller
@@ -74,6 +77,8 @@ public class BsDeviceDataController extends BaseController {
     private OfflineDeviceDataCacheService offlineDeviceDataCacheService;
     @Resource
     private TDEngineDeviceDataServiceImpl tdEngineDeviceDataServiceImpl;
+    @Resource
+    private ConcurrentRealTimeDataService concurrentRealTimeDataService;
 
 
     @ApiOperation("手动录入设备数据")
@@ -218,10 +223,30 @@ public class BsDeviceDataController extends BaseController {
             String checkResult = realTimeDataCollectionService.checkDeviceForRealTimeCollection(deviceId);
 
             if ("设备可以进行实时采集".equals(checkResult)) {
-                // 网关在线，进行实时采集
-                List<PropertyHistory> realTimeData = realTimeDataCollectionService.collectRealTimeData(deviceId);
-                log.info("设备实时数据查询完成: deviceId={}, propertyCount={}", deviceId, realTimeData.size());
-                return AjaxResult.success(realTimeData);
+                // 网关在线，使用高并发实时采集
+                log.debug("设备{}网关在线，开始高并发实时采集", deviceId);
+
+                CompletableFuture<List<PropertyHistory>> future = concurrentRealTimeDataService.collectRealTimeDataConcurrent(deviceId);
+
+                try {
+                    // 等待采集结果，设置合理的超时时间
+                    List<PropertyHistory> realTimeData = future.get(8, TimeUnit.SECONDS);
+
+                    if (realTimeData != null && !realTimeData.isEmpty()) {
+                        log.info("设备{}高并发实时数据采集完成，数据条数: {}", deviceId, realTimeData.size());
+                        return AjaxResult.success(realTimeData);
+                    } else {
+                        log.warn("设备{}高并发实时数据采集无数据", deviceId);
+                        return AjaxResult.success(Collections.emptyList());
+                    }
+
+                } catch (TimeoutException e) {
+                    log.warn("设备{}实时数据采集超时", deviceId);
+                    return AjaxResult.error("设备数据采集超时，请稍后重试");
+                } catch (Exception e) {
+                    log.error("设备{}实时数据采集异常", deviceId, e);
+                    return AjaxResult.error("设备数据采集失败: " + e.getMessage());
+                }
 
             } else if (checkResult.startsWith("网关离线:")) {
                 // 网关离线，尝试从缓存获取最后批次数据
