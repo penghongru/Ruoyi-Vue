@@ -140,7 +140,7 @@
 
 
           <div class="t-c m-t-lg">
-            空压机参数
+            智能电表参数
           </div>
           <div class="box-card-xs lh25">
             <el-row class="m-t">
