@@ -115,7 +115,7 @@
   </div>
 </template>
 <script>
-import { listMonitorDevice, getDeviceRealtime, getDeviceRealtimeByGatewayCode } from '@/api/business/device'
+import { listMonitorDevice, getDeviceRealtime } from '@/api/business/device'
 import DeviceAction from './components/action.vue'
 import SensorInfo from './sensor/info.vue'
 
@@ -135,7 +135,6 @@ export default {
       total: null,
       lastUpdateTime: null, // 最后更新时间
       realtimeTimer: null, // 实时数据定时器
-      gatewayTimer: null, // 网关定时器
       gatewayStatusArr: {
         '离线': 'info',
         '运行': 'success',
@@ -152,17 +151,24 @@ export default {
     }
   },
   watch: {
-    active: function  ()  {
-      if (this.deviceList[this.active]) {
+    active: function (newVal, oldVal) {
+      // 避免重复触发，只有当值真正改变且不为null时才执行
+      if (newVal === oldVal || newVal === null) {
+        return
+      }
+
+      if (this.deviceList[newVal]) {
         // 清除之前的定时器
         this.clearTimers()
         // 重置更新时间
         this.lastUpdateTime = null
-        // 只有在不是运行状态时才开始新的定时任务
-        if (!this.isRun) {
-          this.getDeviceRealtime(this.deviceList[this.active].id)
-          this.getDeviceRealtimeByGatewayCode()
-        }
+        // 使用$nextTick确保DOM更新完成后再执行，避免快速切换时的重复请求
+        this.$nextTick(() => {
+          // 再次确认当前active值和设备存在，防止异步过程中值发生变化
+          if (this.active === newVal && this.deviceList[newVal] && !this.isRun) {
+            this.getDeviceRealtime(this.deviceList[newVal].id)
+          }
+        })
       }
     },
     'queryParams.gatewayStatus': function () {
@@ -171,27 +177,29 @@ export default {
   },
   methods: {
     getMonitorDeviceList () {
-      this.active = null;
-      this.clearTimers() // 清除定时器
+      // 先清除定时器，避免旧的定时器继续运行
+      this.clearTimers()
+
       var queryParams = JSON.parse(JSON.stringify(this.queryParams))
       queryParams.gatewayStatus = queryParams.gatewayStatus.join(',')
       listMonitorDevice(queryParams).then(response => {
         this.total = response.total;
         this.deviceList = response.rows;
+
+        // 优化active设置逻辑，避免不必要的watch触发
         if (this.total > 0) {
-          this.active = 0
+          // 如果当前没有选中设备或选中的设备索引超出范围，才设置为0
+          if (this.active === null || this.active >= this.deviceList.length) {
+            this.active = 0
+          }
+          // 如果当前选中的设备仍然存在，保持不变，避免重复触发watch
+        } else {
+          // 没有设备时设置为null
+          this.active = null
         }
       })
     },
-    // 网关实时数据读取开关，每60秒执行一次
-    getDeviceRealtimeByGatewayCode () {
-      if (this.deviceList[this.active]) {
-        getDeviceRealtimeByGatewayCode(this.deviceList[this.active].id)
-      }
-      this.gatewayTimer = setTimeout(() => {
-        this.getDeviceRealtimeByGatewayCode()
-      }, 60 * 1000)
-    },
+
     // 获取实时数据，每3秒执行一次
     getDeviceRealtime (id) {
       this.isRun = true;
@@ -238,10 +246,6 @@ export default {
       if (this.realtimeTimer) {
         clearTimeout(this.realtimeTimer)
         this.realtimeTimer = null
-      }
-      if (this.gatewayTimer) {
-        clearTimeout(this.gatewayTimer)
-        this.gatewayTimer = null
       }
     },
     // 格式化日期
