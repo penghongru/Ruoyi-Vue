@@ -78,7 +78,7 @@
                 设备编号：{{ deviceList[active].code }}
               </div>
               <div>
-                铭牌型号：{{ deviceList[active].nameplate }}
+                铭牌型号：{{ deviceList[active].nameplate || deviceList[active].model }}
               </div>
               <div>
                 项目负责人：{{ deviceList[active].chargerName }}
@@ -109,6 +109,12 @@
           <el-tab-pane label="实时数据">
             <DryingInfo :device="deviceList[active]" :device-obj="deviceObj" />
           </el-tab-pane>
+          <el-tab-pane label="故障预警">
+            <FaultWarning :device="deviceList[active]" :device-obj="deviceObj" />
+          </el-tab-pane>
+          <el-tab-pane label="维修任务">
+            <RepairTask :device="deviceList[active]" :device-obj="deviceObj" />
+          </el-tab-pane>
         </el-tabs>
       </div>
     </div>
@@ -119,12 +125,16 @@
 import { listMonitorDevice, getDeviceRealtime, getDeviceRealtimeByGatewayCode } from '@/api/business/device'
 import DeviceAction from './components/action.vue'
 import DryingInfo from './drying/info.vue'
+import FaultWarning from './drying/fault-warning.vue'
+import RepairTask from './drying/repair-task.vue'
 
 export default {
   name: "Compressor",
   components: {
     DeviceAction,
-    DryingInfo
+    DryingInfo,
+    FaultWarning,
+    RepairTask,
   },
   data() {
     return {

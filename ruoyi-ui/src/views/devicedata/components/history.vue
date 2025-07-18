@@ -1,10 +1,14 @@
 <template>
   <div>
     <el-dialog :title="title" :visible.sync="open" append-to-body width="90%">
+      <div class="b-all p-5 def-br">
+        设备编号：
+      </div>
+
       <div v-if="loading" style="height: 80vh;" class="df-c">
         <i class="el-icon-loading" size="60"></i>
       </div>
-      <el-row v-else :gutter="10" style="height: 80vh; overflow: auto;">
+      <el-row class="m-t" v-else :gutter="10" style="height: 80vh; overflow: auto;">
         <el-col :span="12" v-for="(item, idx) in list" :key="idx" v-if="item.config.isChart === '1'">
           <div class="m-b">
             <div>

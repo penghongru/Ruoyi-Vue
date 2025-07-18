@@ -24,6 +24,8 @@
               <el-row :gutter="5">
                 <el-col :span="8" style="height: 60px;">
                   <img v-if="device.name.indexOf('流量计') > 0" src="@/assets/images/sensor-1.png" style="height: 40px;" />
+                  <img v-else-if="device.name.indexOf('水表') > 0" src="@/assets/images/sensor-3.png" style="height: 30px;" />
+                  <img v-else-if="device.name.indexOf('露点') > 0" src="@/assets/images/sensor-4.png" class="m-t" style="height: 20px;" />
                   <img v-else src="@/assets/images/sensor-2.png" class="w100" />
                   <el-tag size="mini" :type="gatewayStatusArr[device.gatewayStatus]" effect="plain" class="pos-a" style="left: 2px; bottom: 0px;">
                     {{ device.gatewayStatus }}
@@ -62,6 +64,8 @@
         <el-row :gutter="10">
           <el-col :span="4" class="t-c">
             <img v-if="deviceList[active].name.indexOf('流量计') > 0" src="@/assets/images/sensor-1.png" class="m-t" style="height: 120px;" />
+            <img v-else-if="deviceList[active].name.indexOf('水表') > 0" src="@/assets/images/sensor-3.png" class="m-t" style="height: 120px;" />
+            <img v-else-if="deviceList[active].name.indexOf('露点') > 0" src="@/assets/images/sensor-4.png" class="m-t-lg2 m-b m-r" style="height: 80px;" />
             <img v-else src="@/assets/images/sensor-2.png" class="w100" />
           </el-col>
           <el-col :span="9">
