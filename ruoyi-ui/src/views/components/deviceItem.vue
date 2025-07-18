@@ -37,7 +37,10 @@ export default {
   },
   watch: {
     'device': function () {
-      this.getDeviceHistory()
+      // 只在设备变化时获取历史数据，避免重复调用
+      if (this.device && this.device.id) {
+        this.getDeviceHistory()
+      }
     }
   },
   methods: {
@@ -48,7 +51,8 @@ export default {
     }
   },
   created() {
-    this.getDeviceHistory()
+    // 移除created中的调用，避免重复请求
+    // 历史数据将在device prop变化时通过watch获取
   }
 }
 </script>

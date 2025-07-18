@@ -2,7 +2,7 @@
   <div>
     <!-- {{  product }} -->
     <el-row :gutter="10">
-      <el-col :span="6" v-for="(item, idx) in list" :key="'s-' + idx" v-if="isShow(item.code)">
+      <el-col :span="6" v-for="(item, idx) in deviceObj" :key="'s-' + idx" v-if="isShow(item.code)">
         <div class="box-card-xs m-b p-0 pos-r">
           <div class="f16 b-blue c-white p-l p-t-xs p-b-xs l-h-34">{{ item.name }}</div>
           <div class="df-c h-90 p-b-xs">
@@ -24,7 +24,6 @@
   </div>
 </template>
 <script>
-import { getDeviceHistory } from '@/api/business/device'
 import { getProduct } from "@/api/business/product";
 
 export default {
@@ -39,25 +38,14 @@ export default {
   },
   data() {
     return {
-      product: {},
-      list: []
+      product: {}
     }
   },
   watch: {
     'device': function () {
       this.getProduct()
-      this.getDeviceHistory()
-    },
-    deviceObj: {
-      handler: function (newVal, oldVal) {
-        // 当deviceObj发生变化时，更新设备历史数据
-        if (newVal && newVal.length > 0) {
-          this.getDeviceHistory()
-        }
-      },
-      deep: true, // 深度监听数组变化
-      immediate: false // 不立即执行，避免重复调用
     }
+    // 完全移除历史数据请求，使用父组件传递的实时数据
   },
   methods: {
     getDisplayValue(item) {
@@ -83,21 +71,16 @@ export default {
       return false
     },
     getProduct () {
-      if (this.device.productId) {
+      if (this.device && this.device.productId) {
         getProduct(this.device.productId).then(response => {
           this.product = response.data
         })
       }
-    },
-    getDeviceHistory() {
-      getDeviceHistory(this.device.id).then(response => {
-        this.list = response.data
-      })
     }
   },
   created() {
+    // 组件创建时获取产品信息
     this.getProduct()
-    this.getDeviceHistory()
   }
 }
 </script>

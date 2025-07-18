@@ -36,7 +36,7 @@ export function getDeviceRealtimeByGatewayCode(gatewayCode) {
 
 export function getDeviceHistory(id) {
   return request({
-    url: '/business/device_data/realtime/' + id,
+    url: '/business/device_data/total/history/' + id,
     method: 'get'
   })
 }
