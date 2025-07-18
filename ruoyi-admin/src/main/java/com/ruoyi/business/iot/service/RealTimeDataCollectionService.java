@@ -161,7 +161,7 @@ public class RealTimeDataCollectionService {
     
     /**
      * 检查设备是否可以进行实时采集
-     * 
+     *
      * @param deviceId 设备ID
      * @return 检查结果信息
      */
@@ -169,26 +169,26 @@ public class RealTimeDataCollectionService {
         if (deviceId == null) {
             return "设备ID为空";
         }
-        
+
         BsDevice device = cacheService.getDevice(deviceId);
         if (device == null) {
             return "设备不存在";
         }
-        
+
         BsGateway gateway = cacheService.getGateway(device.getGatewayId());
         if (gateway == null) {
             return "设备关联的网关不存在";
         }
-        
+
         if (!"运行".equals(gateway.getGatewayStatus())) {
-            return "网关状态不是运行状态: " + gateway.getGatewayStatus();
+            return "网关离线:" + gateway.getGatewayStatus();
         }
-        
+
         BsHardware hardware = cacheService.getHardware(device.getHardwareId());
         if (hardware == null) {
             return "设备关联的硬件不存在";
         }
-        
+
         List<BsHardwareProperty> propertyList = hardware.getBsHardwarePropertyList();
         if (propertyList == null || propertyList.isEmpty()) {
             return "硬件没有配置属性";

@@ -19,6 +19,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -510,7 +511,7 @@ public class TDengineBizJdbcUtil {
 
     /**
      * 执行SQL查询单条设备数据
-     * 
+     *
      * @param sql 完整的SQL查询语句
      * @return 设备数据对象，如果不存在则返回null
      */
@@ -518,12 +519,12 @@ public class TDengineBizJdbcUtil {
         Connection conn = null;
         Statement stmt = null;
         ResultSet rs = null;
-        
+
         try {
             conn = tdengineDataSource.getConnection();
             stmt = conn.createStatement();
             rs = stmt.executeQuery(sql);
-            
+
             if (rs.next()) {
                 return extractDeviceData(rs);
             }
@@ -534,6 +535,79 @@ public class TDengineBizJdbcUtil {
         } finally {
             closeResources(rs, stmt, conn);
         }
+    }
+
+    /**
+     * 查询设备最后一个批次的数据
+     *
+     * @param deviceId 设备ID
+     * @return 最后一个批次的设备数据列表
+     */
+    public List<BsDeviceData> queryLastBatchDataByDeviceId(Long deviceId) {
+        if (deviceId == null) {
+            log.warn("设备ID为空，无法查询最后批次数据");
+            return Collections.emptyList();
+        }
+
+        // 首先查询最后一个批次号
+        String batchSql = String.format(
+            "SELECT batch_no FROM device_data WHERE device_id = %d ORDER BY load_date DESC LIMIT 1",
+            deviceId
+        );
+
+        Connection conn = null;
+        Statement stmt = null;
+        ResultSet rs = null;
+        String lastBatchNo = null;
+
+        try {
+            conn = tdengineDataSource.getConnection();
+            stmt = conn.createStatement();
+            rs = stmt.executeQuery(batchSql);
+
+            if (rs.next()) {
+                lastBatchNo = rs.getString("batch_no");
+            }
+        } catch (SQLException e) {
+            log.error("查询最后批次号失败: {}, 错误: {}", batchSql, e.getMessage(), e);
+            return Collections.emptyList();
+        } finally {
+            closeResources(rs, stmt, conn);
+        }
+
+        if (lastBatchNo == null || lastBatchNo.isEmpty()) {
+            log.warn("设备{}没有找到批次数据", deviceId);
+            return Collections.emptyList();
+        }
+
+        // 查询该批次的所有数据
+        String dataSql = String.format(
+            "SELECT * FROM device_data WHERE device_id = %d AND batch_no = '%s' ORDER BY load_date DESC",
+            deviceId, escapeString(lastBatchNo)
+        );
+
+        List<BsDeviceData> dataList = new ArrayList<>();
+        conn = null;
+        stmt = null;
+        rs = null;
+
+        try {
+            conn = tdengineDataSource.getConnection();
+            stmt = conn.createStatement();
+            rs = stmt.executeQuery(dataSql);
+
+            while (rs.next()) {
+                dataList.add(extractDeviceData(rs));
+            }
+
+            log.info("查询到设备{}最后批次{}的数据{}条", deviceId, lastBatchNo, dataList.size());
+        } catch (SQLException e) {
+            log.error("查询最后批次数据失败: {}, 错误: {}", dataSql, e.getMessage(), e);
+        } finally {
+            closeResources(rs, stmt, conn);
+        }
+
+        return dataList;
     }
 
     /**

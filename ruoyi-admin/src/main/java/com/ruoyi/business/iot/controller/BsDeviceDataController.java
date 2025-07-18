@@ -10,7 +10,9 @@ import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
+import com.ruoyi.business.iot.service.OfflineDeviceDataCacheService;
 import com.ruoyi.business.iot.service.RealTimeDataCollectionService;
+import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
 import com.ruoyi.business.iot.util.TDengineBizJdbcUtil;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.common.annotation.Log;
@@ -68,6 +70,10 @@ public class BsDeviceDataController extends BaseController {
     private GatewayCacheManager gatewayCacheManager;
     @Resource
     private RealTimeDataCollectionService realTimeDataCollectionService;
+    @Resource
+    private OfflineDeviceDataCacheService offlineDeviceDataCacheService;
+    @Resource
+    private TDEngineDeviceDataServiceImpl tdEngineDeviceDataServiceImpl;
 
 
     @ApiOperation("手动录入设备数据")
@@ -210,16 +216,42 @@ public class BsDeviceDataController extends BaseController {
         try {
             // 检查设备是否可以进行实时采集
             String checkResult = realTimeDataCollectionService.checkDeviceForRealTimeCollection(deviceId);
-            if (!"设备可以进行实时采集".equals(checkResult)) {
+
+            if ("设备可以进行实时采集".equals(checkResult)) {
+                // 网关在线，进行实时采集
+                List<PropertyHistory> realTimeData = realTimeDataCollectionService.collectRealTimeData(deviceId);
+                log.info("设备实时数据查询完成: deviceId={}, propertyCount={}", deviceId, realTimeData.size());
+                return AjaxResult.success(realTimeData);
+
+            } else if (checkResult.startsWith("网关离线:")) {
+                // 网关离线，尝试从缓存获取最后批次数据
+                log.info("网关离线，尝试获取设备{}的缓存数据: {}", deviceId, checkResult);
+
+                List<PropertyHistory> cachedData = offlineDeviceDataCacheService.getCachedOfflineData(deviceId);
+                if (cachedData != null && !cachedData.isEmpty()) {
+                    log.info("返回设备{}的缓存离线数据，数据条数: {}", deviceId, cachedData.size());
+                    return AjaxResult.success(cachedData);
+                }
+
+                // 缓存中没有数据，从TDengine查询最后批次数据
+                log.info("缓存中无数据，从TDengine查询设备{}的最后批次数据", deviceId);
+                List<PropertyHistory> lastBatchData = tdEngineDeviceDataServiceImpl.getLastBatchDataAsPropertyHistory(deviceId);
+
+                if (lastBatchData.isEmpty()) {
+                    log.warn("设备{}没有找到最后批次数据", deviceId);
+                    return AjaxResult.error("网关离线且没有历史数据: " + checkResult);
+                }
+
+                // 缓存数据并返回
+                offlineDeviceDataCacheService.cacheOfflineData(deviceId, lastBatchData);
+                log.info("设备{}最后批次数据查询完成并已缓存，数据条数: {}", deviceId, lastBatchData.size());
+                return AjaxResult.success(lastBatchData);
+
+            } else {
+                // 其他错误情况
                 log.warn("设备实时数据采集检查失败: deviceId={}, reason={}", deviceId, checkResult);
                 return AjaxResult.error("设备无法进行实时采集: " + checkResult);
             }
-
-            // 实时采集设备数据并返回格式化结果
-            List<PropertyHistory> realTimeData = realTimeDataCollectionService.collectRealTimeData(deviceId);
-
-            log.info("设备实时数据查询完成: deviceId={}, propertyCount={}", deviceId, realTimeData.size());
-            return AjaxResult.success(realTimeData);
 
         } catch (Exception e) {
             log.error("设备实时数据查询失败: deviceId={}", deviceId, e);

@@ -342,6 +342,93 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
     }
 
     /**
+     * 查询设备最后一个批次的数据并转换为PropertyHistory格式
+     *
+     * @param deviceId 设备ID
+     * @return PropertyHistory格式的数据列表
+     */
+    public List<PropertyHistory> getLastBatchDataAsPropertyHistory(Long deviceId) {
+        if (deviceId == null) {
+            log.warn("设备ID为空，无法查询最后批次数据");
+            return Collections.emptyList();
+        }
+
+        try {
+            // 1. 获取设备信息
+            BsDevice device = deviceService.selectBsDeviceById(deviceId);
+            if (device == null) {
+                log.warn("设备{}不存在", deviceId);
+                return Collections.emptyList();
+            }
+
+            // 2. 获取硬件信息
+            BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
+            if (hardware == null) {
+                log.warn("设备{}关联的硬件不存在", deviceId);
+                return Collections.emptyList();
+            }
+
+            // 3. 获取硬件属性列表
+            List<BsHardwareProperty> propertyList = hardware.getBsHardwarePropertyList();
+            if (propertyList == null || propertyList.isEmpty()) {
+                log.warn("硬件{}没有配置属性", hardware.getId());
+                return Collections.emptyList();
+            }
+
+            // 4. 查询最后批次的原始数据
+            List<BsDeviceData> lastBatchData = tdengineJdbcUtil.queryLastBatchDataByDeviceId(deviceId);
+
+            if (lastBatchData.isEmpty()) {
+                log.warn("设备{}没有找到最后批次数据", deviceId);
+                // 返回空数据的属性结构
+                return propertyList.stream()
+                        .map(hardwareProperty -> {
+                            PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
+                            propertyHistory.setLoadDate(new Date());
+                            propertyHistory.setHistory(Collections.emptyList());
+                            return propertyHistory;
+                        })
+                        .collect(Collectors.toList());
+            }
+
+            // 5. 将数据按属性ID分组
+            Map<Long, BsDeviceData> dataMap = lastBatchData.stream()
+                    .collect(Collectors.toMap(
+                            BsDeviceData::getPropertyId,
+                            data -> data,
+                            (existing, replacement) -> replacement // 如果有重复，使用最新的
+                    ));
+
+            // 6. 转换为PropertyHistory格式
+            List<PropertyHistory> propertyHistoryList = propertyList.stream()
+                    .map(hardwareProperty -> {
+                        PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
+
+                        // 设置采集到的数据
+                        BsDeviceData deviceData = dataMap.get(hardwareProperty.getId());
+                        if (deviceData != null) {
+                            propertyHistory.setLoadDate(deviceData.getLoadDate());
+                            propertyHistory.setHistory(ImmutableList.of(deviceData));
+                        } else {
+                            // 没有该属性的数据
+                            propertyHistory.setLoadDate(new Date());
+                            propertyHistory.setHistory(Collections.emptyList());
+                        }
+
+                        return propertyHistory;
+                    })
+                    .collect(Collectors.toList());
+
+            log.info("设备{}最后批次数据转换完成，共{}条PropertyHistory记录", deviceId, propertyHistoryList.size());
+            return propertyHistoryList;
+
+        } catch (Exception e) {
+            log.error("查询设备{}最后批次数据失败", deviceId, e);
+            return Collections.emptyList();
+        }
+    }
+
+    /**
      * 获取设备所有属性的历史数据
      *
      * @param deviceId 设备ID
