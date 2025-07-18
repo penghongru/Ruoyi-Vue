@@ -65,7 +65,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         return Optional.ofNullable(bsGatewayMapper.selectBsGatewayById(id))
                 .map(gateway -> {
                     BsDevice query = new BsDevice();
-                    query.setGatewayId(id);
+                    query.setGatewayId(String.valueOf(id));
                     gateway.setDeviceList(deviceService.selectBsDeviceList(query));
                     return gateway;
                 })
@@ -147,7 +147,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                 .peek(device -> {
                     Optional.ofNullable(bsGateway.getId())
                             .ifPresent(gatewayId -> {
-                                device.setGatewayId(Long.parseLong(gatewayId));
+                                device.setGatewayId(gatewayId);
                                 device.setGatewayName(bsGateway.getName());
                             });
                 })
@@ -176,7 +176,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     public void fillNewDeviceData(BsDevice device, BsGateway gateway, Belong belong) {
         Optional.ofNullable(gateway.getId())
                 .ifPresent(gatewayId -> {
-                    device.setGatewayId(Long.parseLong(gatewayId));
+                    device.setGatewayId(gatewayId);
                     device.setGatewayName(gateway.getName());
                 });
 
@@ -244,7 +244,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         Stream.of(ids)
                 .flatMap(gatewayId -> {
                     BsDevice query = new BsDevice();
-                    query.setGatewayId(gatewayId);
+                    query.setGatewayId(String.valueOf(gatewayId));
                     return Optional.of(query)
                             .map(deviceService::selectBsDeviceList)
                             .map(Collection::stream)

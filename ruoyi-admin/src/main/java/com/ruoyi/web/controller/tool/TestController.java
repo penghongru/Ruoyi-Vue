@@ -158,4 +158,11 @@ class UserEntity {
     public void setMobile(String mobile) {
         this.mobile = mobile;
     }
+
+
+    public static void main(String[] args) {
+        String hex = "FFB8";
+        int num = (short)Integer.parseUnsignedInt(hex, 16);
+        System.out.println(num); // 输出：-133545985
+    }
 }

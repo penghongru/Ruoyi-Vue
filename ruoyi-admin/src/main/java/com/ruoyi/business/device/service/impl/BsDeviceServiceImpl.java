@@ -114,7 +114,7 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         List<BsDevice> deviceList = GATEWAY_DEVICE_CACHE.get(gatewayId);
         if (deviceList == null || deviceList.isEmpty()) {
             BsDevice device = new BsDevice();
-            device.setGatewayId(gatewayId);
+            device.setGatewayId(String.valueOf(gatewayId));
             deviceList = selectBsDeviceList(device);
             if (deviceList != null && !deviceList.isEmpty()) {
                 GATEWAY_DEVICE_CACHE.put(gatewayId, deviceList);

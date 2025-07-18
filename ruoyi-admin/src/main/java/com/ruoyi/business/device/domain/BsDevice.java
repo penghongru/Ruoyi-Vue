@@ -59,7 +59,7 @@ public class BsDevice extends BaseEntity implements IDataBelong {
 
     @Excel(name = "网关编号")
     @ApiModelProperty(value = "网关编号")
-    private Long gatewayId;
+    private String gatewayId;
 
     @Excel(name = "网关名称")
     @ApiModelProperty(value = "网关名称")
@@ -354,11 +354,11 @@ public class BsDevice extends BaseEntity implements IDataBelong {
     public String getHardwareName() {
         return hardwareName;
     }
-    public void setGatewayId(Long gatewayId) {
+    public void setGatewayId(String gatewayId) {
         this.gatewayId = gatewayId;
     }
 
-    public Long getGatewayId() {
+    public String getGatewayId() {
         return gatewayId;
     }
     public void setGatewayName(String gatewayName) {

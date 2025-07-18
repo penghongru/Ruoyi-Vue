@@ -76,7 +76,7 @@ public class BsGatewayController extends BaseController {
     @ApiOperation("获取网关管理详细信息")
     @PreAuthorize("@ss.hasPermi('business:gateway:query')")
     @GetMapping(value = "/{id}")
-    public AjaxResult getInfo(@PathVariable("id") Long id) {
+    public AjaxResult getInfo(@PathVariable("id") String id) {
         return success(bsGatewayService.selectBsGatewayById(id));
     }
 

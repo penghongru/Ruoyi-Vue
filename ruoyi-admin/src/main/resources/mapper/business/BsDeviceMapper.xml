@@ -441,7 +441,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="SET" suffixOverrides=",">
             <if test="code != null and code != ''">code = #{code},</if>
             <if test="name != null and name != ''">name = #{name},</if>
-            <if test="displayName != null and displayName != ''">display_name = #{displayName},</if>
+            <if test="displayName != null">display_name = #{displayName},</if>
             <if test="nameplate != null and nameplate != ''">nameplate = #{nameplate},</if>
             <if test="rootCompanyName != null and rootCompanyName != ''">root_company_name = #{rootCompanyName},</if>
             <if test="model != null and model != ''">model = #{model},</if>

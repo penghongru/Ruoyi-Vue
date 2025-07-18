@@ -221,7 +221,7 @@ public class DeviceDataSimulationServiceImpl implements DeviceDataSimulationServ
         
         // 设置网关信息
         if (device.getGatewayId() != null) {
-            deviceData.setGatewayId(device.getGatewayId());
+            deviceData.setGatewayId(Long.parseLong(device.getGatewayId()));
             deviceData.setGatewayName(device.getGatewayName());
         }
         
