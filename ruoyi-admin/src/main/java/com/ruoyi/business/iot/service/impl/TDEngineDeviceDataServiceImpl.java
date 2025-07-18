@@ -399,10 +399,31 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                             (existing, replacement) -> replacement // 如果有重复，使用最新的
                     ));
 
-            // 6. 转换为PropertyHistory格式
+            // 6. 获取产品属性配置
+            List<String> propertyCodes = propertyList.stream()
+                    .map(BsHardwareProperty::getCode)
+                    .collect(Collectors.toList());
+
+            Map<String, BsProductProperty> productConfigMap = new HashMap<>();
+            try {
+                for (String code : propertyCodes) {
+                    BsProductProperty config = productPropertyService.selectBsProductPropertyByCode(hardware.getProductId(), code);
+                    if (config != null) {
+                        productConfigMap.put(code, config);
+                    }
+                }
+            } catch (Exception e) {
+                log.warn("获取产品属性配置失败: {}", e.getMessage());
+            }
+
+            // 7. 转换为PropertyHistory格式
             List<PropertyHistory> propertyHistoryList = propertyList.stream()
                     .map(hardwareProperty -> {
                         PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
+
+                        // 设置产品属性配置
+                        BsProductProperty config = productConfigMap.get(hardwareProperty.getCode());
+                        propertyHistory.setConfig(config);
 
                         // 设置采集到的数据
                         BsDeviceData deviceData = dataMap.get(hardwareProperty.getId());

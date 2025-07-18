@@ -189,19 +189,24 @@ export default {
     getDeviceRealtime (id) {
       this.isRun = true;
       getDeviceRealtime(id).then(response => {
-        // 使用Vue.set确保响应式更新
-        if (response.data && Array.isArray(response.data)) {
-          // 清空原数组并重新赋值，确保Vue检测到变化
-          this.deviceObj.splice(0, this.deviceObj.length, ...response.data)
-        } else {
-          this.deviceObj = response.data || []
+        try {
+          // 使用Vue.set确保响应式更新
+          if (response.data && Array.isArray(response.data)) {
+            // 清空原数组并重新赋值，确保Vue检测到变化
+            this.deviceObj.splice(0, this.deviceObj.length, ...response.data)
+          } else {
+            this.deviceObj = response.data || []
+          }
+
+          // 更新最后更新时间
+          this.lastUpdateTime = new Date().toISOString()
+
+          // 强制更新组件以确保UI刷新
+          this.$forceUpdate()
+        } catch (error) {
+          console.error('Error processing device realtime data:', error);
+          this.deviceObj = [];
         }
-
-        // 更新最后更新时间
-        this.lastUpdateTime = new Date().toISOString()
-
-        // 强制更新组件以确保UI刷新
-        this.$forceUpdate()
 
         // 每3秒执行一次
         this.realtimeTimer = setTimeout(() => {
@@ -209,7 +214,8 @@ export default {
             this.getDeviceRealtime(this.deviceList[this.active].id)
           }
         }, 3 * 1000)
-      }).catch(() => {
+      }).catch((error) => {
+        console.error('Error fetching device realtime data:', error);
         this.loading = false;
         // 出错时也要继续定时任务
         this.realtimeTimer = setTimeout(() => {

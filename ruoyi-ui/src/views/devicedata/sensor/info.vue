@@ -7,7 +7,7 @@
           <div class="f16 b-blue c-white p-l p-t-xs p-b-xs l-h-34">{{ item.name }}</div>
           <div class="df-c h-90 p-b-xs">
             <div class="f25">
-              {{ item.history ? parseFloat(item.history[0].value).toFixed(3) : '-' }}
+              {{ getDisplayValue(item) }}
             </div>
             <div class="f14 m-l-xs p-t-xs" v-if="item.unit">
               {{ item.unit }}
@@ -60,6 +60,19 @@ export default {
     }
   },
   methods: {
+    getDisplayValue(item) {
+      try {
+        if (item && item.history && item.history.length > 0 && item.history[0] && item.history[0].value !== undefined) {
+          const value = item.history[0].value;
+          if (value !== null && value !== '' && !isNaN(value)) {
+            return parseFloat(value).toFixed(3);
+          }
+        }
+      } catch (error) {
+        console.warn('Error getting display value:', error);
+      }
+      return '-';
+    },
     isShow (code) {
       // properties
       for (var idx in this.product.properties) {

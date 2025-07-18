@@ -223,32 +223,49 @@ export default {
   },
   methods: {
     getName (key) {
-      for (let i = 0; i < this.deviceObj.length; i++) {
-        if (this.deviceObj[i].code.indexOf(key) !== -1) {
-          if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
-            return this.deviceObj[i].name
+      try {
+        for (let i = 0; i < this.deviceObj.length; i++) {
+          if (this.deviceObj[i] && this.deviceObj[i].code && this.deviceObj[i].code.indexOf(key) !== -1) {
+            return this.deviceObj[i].name || '--'
           }
         }
+      } catch (error) {
+        console.warn('Error getting name for key:', key, error);
       }
       return '--'
     },
     getValue (key) {
-      for (let i = 0; i < this.deviceObj.length; i++) {
-        if (this.deviceObj[i].code.indexOf(key) !== -1) {
-          if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
-            return parseFloat(parseFloat(this.deviceObj[i].history[0].value).toFixed(2))
+      try {
+        for (let i = 0; i < this.deviceObj.length; i++) {
+          if (this.deviceObj[i] && this.deviceObj[i].code && this.deviceObj[i].code.indexOf(key) !== -1) {
+            if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0 && this.deviceObj[i].history[0] && this.deviceObj[i].history[0].value !== undefined) {
+              const value = this.deviceObj[i].history[0].value;
+              if (value !== null && value !== '' && !isNaN(value)) {
+                return parseFloat(parseFloat(value).toFixed(2))
+              }
+            }
           }
         }
+      } catch (error) {
+        console.warn('Error getting value for key:', key, error);
       }
       return '--'
     },
     getUnit (key) {
-      for (let i = 0; i < this.deviceObj.length; i++) {
-        if (this.deviceObj[i].code.indexOf(key) !== -1) {
-          if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
-            return this.deviceObj[i].history[0].propertyUnit
+      try {
+        for (let i = 0; i < this.deviceObj.length; i++) {
+          if (this.deviceObj[i] && this.deviceObj[i].code && this.deviceObj[i].code.indexOf(key) !== -1) {
+            if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0 && this.deviceObj[i].history[0]) {
+              return this.deviceObj[i].history[0].propertyUnit || this.deviceObj[i].unit || 'ㅤ'
+            }
+            // 如果没有history数据，尝试从属性本身获取单位
+            if (this.deviceObj[i].unit) {
+              return this.deviceObj[i].unit
+            }
           }
         }
+      } catch (error) {
+        console.warn('Error getting unit for key:', key, error);
       }
       return 'ㅤ'
     },
