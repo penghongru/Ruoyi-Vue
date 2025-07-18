@@ -10,7 +10,9 @@ import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
+import com.ruoyi.business.iot.service.RealTimeDataCollectionService;
 import com.ruoyi.business.iot.util.TDengineBizJdbcUtil;
+import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -64,6 +66,8 @@ public class BsDeviceDataController extends BaseController {
     private TDengineBizJdbcUtil tdengineJdbcUtil;
     @Resource
     private GatewayCacheManager gatewayCacheManager;
+    @Resource
+    private RealTimeDataCollectionService realTimeDataCollectionService;
 
 
     @ApiOperation("手动录入设备数据")
@@ -199,11 +203,28 @@ public class BsDeviceDataController extends BaseController {
     @ApiOperation("查询设备实时数据")
     @GetMapping("/realtime/{deviceId}")
     public AjaxResult getRealTimeData(@PathVariable("deviceId") Long deviceId) {
-        Optional.ofNullable(deviceId)
-                .map(bsDeviceDataService::selectBsDeviceDataById)
-                .map(BsDeviceData::getGatewayCode)
-                .ifPresent(gatewayCacheManager::setDeviceRealTimeRead);
-        return AjaxResult.success(bsDeviceDataService.getRealTimeData(deviceId));
+        if (deviceId == null) {
+            return AjaxResult.error("设备ID不能为空");
+        }
+
+        try {
+            // 检查设备是否可以进行实时采集
+            String checkResult = realTimeDataCollectionService.checkDeviceForRealTimeCollection(deviceId);
+            if (!"设备可以进行实时采集".equals(checkResult)) {
+                log.warn("设备实时数据采集检查失败: deviceId={}, reason={}", deviceId, checkResult);
+                return AjaxResult.error("设备无法进行实时采集: " + checkResult);
+            }
+
+            // 实时采集设备数据并返回格式化结果
+            List<PropertyHistory> realTimeData = realTimeDataCollectionService.collectRealTimeData(deviceId);
+
+            log.info("设备实时数据查询完成: deviceId={}, propertyCount={}", deviceId, realTimeData.size());
+            return AjaxResult.success(realTimeData);
+
+        } catch (Exception e) {
+            log.error("设备实时数据查询失败: deviceId={}", deviceId, e);
+            return AjaxResult.error("实时数据查询失败: " + e.getMessage());
+        }
     }
 
     @ApiOperation("获取参数的历史数据")
