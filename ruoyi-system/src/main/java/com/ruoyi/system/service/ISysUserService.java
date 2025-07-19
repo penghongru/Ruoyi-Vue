@@ -211,4 +211,13 @@ public interface ISysUserService
     List<Map<String, String>> getAgentUserCount(List<Long> deviceIds);
 
     List<Map<String, String>> getCustomerUserCount(List<Long> deviceIds);
+
+    // 重载方法，支持null参数
+    default List<Map<String, String>> getAgentUserCount() {
+        return getAgentUserCount(null);
+    }
+
+    default List<Map<String, String>> getCustomerUserCount() {
+        return getCustomerUserCount(null);
+    }
 }

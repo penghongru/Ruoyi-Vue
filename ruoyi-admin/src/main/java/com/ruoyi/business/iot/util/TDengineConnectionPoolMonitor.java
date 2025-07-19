@@ -157,34 +157,77 @@ public class TDengineConnectionPoolMonitor {
     public Map<String, Object> checkConnectionPoolHealth() {
         Map<String, Object> healthReport = new HashMap<>();
         Map<String, Map<String, Object>> allStatus = getAllConnectionPoolStatus();
-        
+
         for (Map.Entry<String, Map<String, Object>> entry : allStatus.entrySet()) {
             String poolName = entry.getKey();
             Map<String, Object> status = entry.getValue();
-            
+
             Map<String, Object> healthInfo = new HashMap<>();
-            
+
             // 检查是否有连接泄漏
             Object leakCount = status.get("连接泄漏数");
             if (leakCount instanceof Long && (Long) leakCount > 0) {
                 healthInfo.put("连接泄漏警告", "检测到 " + leakCount + " 个连接泄漏");
             }
-            
+
             // 检查使用率
             double usageRate = calculateUsageRate(status);
             if (usageRate > 80) {
                 healthInfo.put("高使用率警告", String.format("连接池使用率 %.2f%% 过高", usageRate));
             }
-            
+
             // 检查等待时间
             Object waitTime = status.get("等待获取连接时间(ms)");
             if (waitTime instanceof Long && (Long) waitTime > 5000) {
                 healthInfo.put("等待时间警告", "最大等待时间 " + waitTime + "ms 过长");
             }
-            
+
             healthReport.put(poolName, healthInfo.isEmpty() ? "健康" : healthInfo);
         }
-        
+
         return healthReport;
     }
-} 
+
+    /**
+     * 执行健康检查（别名方法，用于兼容性）
+     *
+     * @return 健康状态报告
+     */
+    public Map<String, Object> performHealthCheck() {
+        return checkConnectionPoolHealth();
+    }
+
+    /**
+     * 监控连接池回收错误
+     */
+    public void monitorRecycleErrors() {
+        Map<String, Map<String, Object>> allStatus = getAllConnectionPoolStatus();
+
+        for (Map.Entry<String, Map<String, Object>> entry : allStatus.entrySet()) {
+            String poolName = entry.getKey();
+            Map<String, Object> status = entry.getValue();
+
+            // 检查是否有连接回收错误
+            Object recycleErrorCount = status.get("回收错误数");
+            if (recycleErrorCount instanceof Long && (Long) recycleErrorCount > 0) {
+                log.warn("连接池 [{}] 检测到连接回收错误: {} 次，这通常是TDengine连接池的正常现象",
+                        poolName, recycleErrorCount);
+            }
+
+            // 检查连接池状态
+            Object activeCount = status.get("活跃连接数");
+            Object maxActive = status.get("最大连接数");
+
+            if (activeCount instanceof Integer && maxActive instanceof Integer) {
+                int active = (Integer) activeCount;
+                int max = (Integer) maxActive;
+                double usageRate = (double) active / max;
+
+                if (usageRate > 0.9) {
+                    log.warn("连接池 [{}] 使用率过高: {:.1f}% ({}/{})",
+                            poolName, usageRate * 100, active, max);
+                }
+            }
+        }
+    }
+}
