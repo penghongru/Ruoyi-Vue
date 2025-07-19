@@ -26,7 +26,6 @@ import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.framework.config.properties.DruidProperties;
 import com.ruoyi.framework.datasource.DynamicDataSource;
-import com.ruoyi.framework.datasource.TDengineDataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -106,20 +105,14 @@ public class DruidConfig
     @ConditionalOnProperty(prefix = "spring.datasource.druid.tdengine-collector", name = "enabled", havingValue = "true")
     public DataSource tdengineCollectorDataSource(DruidProperties druidProperties)
     {
-        TDengineDataSource dataSource = new TDengineDataSource();
+        DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
         dataSource.setName("TDengineCollectorDataSource");
         
-        // TDengine采集数据源优化配置：完全禁用验证，避免连接回收错误
+        // 明确设置TDengine的验证查询，避免使用默认的 SELECT 1 FROM DUAL
         dataSource.setValidationQuery("SELECT 1");
-        dataSource.setValidationQueryTimeout(3);
         dataSource.setTestOnBorrow(false);      // 禁用获取连接时的验证，提升写入性能
         dataSource.setTestOnReturn(false);      // 禁用归还连接时的验证
-        dataSource.setTestWhileIdle(false);     // 禁用空闲时验证，避免验证查询错误
-        // 禁用连接泄漏检测
-        dataSource.setRemoveAbandoned(false);
-        dataSource.setLogAbandoned(false);
-        // 禁用异步初始化
-        dataSource.setAsyncInit(false);
+        dataSource.setTestWhileIdle(true);      // 仅在空闲时验证
         
         // 采集数据源配置优化（优化写入性能）
         dataSource.setInitialSize(20);           // 初始连接数
@@ -153,20 +146,14 @@ public class DruidConfig
     @ConditionalOnProperty(prefix = "spring.datasource.druid.tdengine-business", name = "enabled", havingValue = "true")
     public DataSource tdengineBusinessDataSource(DruidProperties druidProperties)
     {
-        TDengineDataSource dataSource = new TDengineDataSource();
+        DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
         dataSource.setName("TDengineBusinessDataSource");
         
-        // TDengine业务数据源优化配置：禁用验证，避免连接回收错误
+        // 明确设置TDengine的验证查询，避免使用默认的 SELECT 1 FROM DUAL
         dataSource.setValidationQuery("SELECT 1");
-        dataSource.setValidationQueryTimeout(3);
         dataSource.setTestOnBorrow(false);      // 禁用获取连接时的验证
         dataSource.setTestOnReturn(false);      // 禁用归还连接时的验证
-        dataSource.setTestWhileIdle(false);     // 禁用空闲时验证，避免验证查询错误
-        // 禁用连接泄漏检测
-        dataSource.setRemoveAbandoned(false);
-        dataSource.setLogAbandoned(false);
-        // 禁用异步初始化
-        dataSource.setAsyncInit(false);
+        dataSource.setTestWhileIdle(true);      // 仅在空闲时验证
         
         // 业务数据源配置优化（优化查询性能）
         dataSource.setInitialSize(10);           // 初始连接数

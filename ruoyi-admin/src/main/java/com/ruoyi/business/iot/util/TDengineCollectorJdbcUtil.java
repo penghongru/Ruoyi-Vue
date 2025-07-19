@@ -82,8 +82,20 @@ public class TDengineCollectorJdbcUtil {
                     stmt = conn.createStatement();
                 }
             } catch (Exception e) {
-                closeConnectionSafely(conn);
-                closeConnectionSafely(originConn);
+                if (conn != null) {
+                    try {
+                        conn.close();
+                    } catch (SQLException err) {
+                        log.debug("关闭Connection失败", err);
+                    }
+                }
+                if (originConn != null) {
+                    try {
+                        originConn.close();
+                    } catch (SQLException err) {
+                        log.debug("关闭Connection失败", err);
+                    }
+                }
             }
 
             // 4. 直接执行SQL（不使用预处理器）
@@ -106,10 +118,29 @@ public class TDengineCollectorJdbcUtil {
             log.error("执行采集SQL失败: {}, 错误: {}", sql, e.getMessage(), e);
             return false;
         } finally {
-            // 安全关闭资源，避免TDengine连接池回收错误
-            closeStatementSafely(stmt);
-            closeConnectionSafely(conn);
-            closeConnectionSafely(originConn);
+            if (stmt != null) {
+                try {
+                    stmt.close();
+                } catch (SQLException e) {
+                    log.debug("关闭Statement失败", e);
+                }
+            }
+
+            if (conn != null) {
+                try {
+                    conn.close();
+                } catch (SQLException e) {
+                    log.debug("关闭Connection失败", e);
+                }
+            }
+
+            if (originConn != null) {
+                try {
+                    originConn.close();
+                } catch (SQLException e) {
+                    log.debug("关闭Connection失败", e);
+                }
+            }
         }
     }
 
@@ -150,8 +181,8 @@ public class TDengineCollectorJdbcUtil {
     }
 
     /**
-     * 高性能批量插入设备数据（优化版本）
-     * 专为高并发场景优化，支持超大批量数据插入，增加重试机制和性能监控
+     * 高性能批量插入设备数据
+     * 专为高并发场景优化，支持超大批量数据插入
      *
      * @param tableName 表名
      * @param dataList 数据列表
@@ -162,95 +193,37 @@ public class TDengineCollectorJdbcUtil {
             return true;
         }
 
-        long startTime = System.currentTimeMillis();
-
-        // 动态调整批次大小，根据数据量优化性能
-        int batchSize = calculateOptimalBatchSize(dataList.size());
+        // 分批处理，每批最多1000条记录，避免SQL过长
+        int batchSize = 1000;
         int totalBatches = (dataList.size() + batchSize - 1) / batchSize;
 
         // 只有大批量数据才记录INFO日志
         if (dataList.size() > 100) {
-            log.info("高性能批量插入：表={}, 总数据量={}, 分{}批处理, 批次大小={}",
-                    tableName, dataList.size(), totalBatches, batchSize);
+            log.info("高性能批量插入：表={}, 总数据量={}, 分{}批处理", tableName, dataList.size(), totalBatches);
         } else {
-            log.debug("高性能批量插入：表={}, 总数据量={}, 分{}批处理, 批次大小={}",
-                     tableName, dataList.size(), totalBatches, batchSize);
+            log.debug("高性能批量插入：表={}, 总数据量={}, 分{}批处理", tableName, dataList.size(), totalBatches);
         }
 
-        int successfulBatches = 0;
         for (int i = 0; i < totalBatches; i++) {
             int startIndex = i * batchSize;
             int endIndex = Math.min(startIndex + batchSize, dataList.size());
             List<BsDeviceData> batch = dataList.subList(startIndex, endIndex);
 
-            // 增加重试机制
-            boolean success = executeBatchInsertWithRetry(tableName, batch, 3);
-            if (success) {
-                successfulBatches++;
-                log.debug("高性能批量插入：表={}, 批次={}/{}, 数量={}", tableName, i + 1, totalBatches, batch.size());
-            } else {
-                log.error("高性能批量插入失败：表={}, 批次={}/{}, 数量={}", tableName, i + 1, totalBatches, batch.size());
-                // 继续处理其他批次，不立即返回失败
+            if (!executeBatchInsert(tableName, batch)) {
+                log.error("高性能批量插入失败：表={}, 批次={}/{}", tableName, i + 1, totalBatches);
+                return false;
             }
+
+            log.debug("高性能批量插入：表={}, 批次={}/{}, 数量={}", tableName, i + 1, totalBatches, batch.size());
         }
 
-        long duration = System.currentTimeMillis() - startTime;
-        boolean allSuccess = successfulBatches == totalBatches;
-
-        // 记录性能指标
-        if (dataList.size() > 100 || duration > 5000 || !allSuccess) {
-            log.info("高性能批量插入完成：表={}, 总数据量={}, 成功批次={}/{}, 耗时={}ms, 平均速率={:.1f}条/秒",
-                    tableName, dataList.size(), successfulBatches, totalBatches, duration,
-                    duration > 0 ? (dataList.size() * 1000.0 / duration) : 0);
+        // 只有大批量数据才记录INFO日志
+        if (dataList.size() > 100) {
+            log.info("高性能批量插入完成：表={}, 总插入数量={}", tableName, dataList.size());
         } else {
-            log.debug("高性能批量插入完成：表={}, 总数据量={}, 耗时={}ms", tableName, dataList.size(), duration);
+            log.debug("高性能批量插入完成：表={}, 总插入数量={}", tableName, dataList.size());
         }
-
-        return allSuccess;
-    }
-
-    /**
-     * 计算最优批次大小
-     */
-    private int calculateOptimalBatchSize(int totalSize) {
-        if (totalSize <= 100) {
-            return totalSize; // 小批量直接处理
-        } else if (totalSize <= 1000) {
-            return 500; // 中等批量
-        } else if (totalSize <= 5000) {
-            return 1000; // 大批量
-        } else {
-            return 1500; // 超大批量，增加批次大小以提高效率
-        }
-    }
-
-    /**
-     * 带重试机制的批量插入
-     */
-    private boolean executeBatchInsertWithRetry(String tableName, List<BsDeviceData> batch, int maxRetries) {
-        for (int attempt = 1; attempt <= maxRetries; attempt++) {
-            try {
-                if (executeBatchInsert(tableName, batch)) {
-                    return true;
-                }
-            } catch (Exception e) {
-                log.warn("批量插入第{}次尝试失败：表={}, 批次大小={}, 错误={}",
-                        attempt, tableName, batch.size(), e.getMessage());
-
-                if (attempt < maxRetries) {
-                    // 重试前短暂等待
-                    try {
-                        Thread.sleep(100 * attempt); // 递增等待时间
-                    } catch (InterruptedException ie) {
-                        Thread.currentThread().interrupt();
-                        break;
-                    }
-                }
-            }
-        }
-
-        log.error("批量插入最终失败：表={}, 批次大小={}, 已重试{}次", tableName, batch.size(), maxRetries);
-        return false;
+        return true;
     }
 
     /**
@@ -357,8 +330,20 @@ public class TDengineCollectorJdbcUtil {
                     stmt = conn.createStatement();
                 }
             } catch (Exception e) {
-                closeConnectionSafely(conn);
-                closeConnectionSafely(originConn);
+                if (conn != null) {
+                    try {
+                        conn.close();
+                    } catch (SQLException err) {
+                        log.debug("关闭Connection失败", err);
+                    }
+                }
+                if (originConn != null) {
+                    try {
+                        originConn.close();
+                    } catch (SQLException err) {
+                        log.debug("关闭Connection失败", err);
+                    }
+                }
             }
 
             log.debug("正在执行TDengine采集查询SQL: {}", sql);
@@ -373,49 +358,28 @@ public class TDengineCollectorJdbcUtil {
         } finally {
             // 注意：这里不能关闭连接，因为ResultSet还要使用
             if (result == null) {
-                closeStatementSafely(stmt);
-                closeConnectionSafely(conn);
-                closeConnectionSafely(originConn);
-            }
-        }
-    }
-
-    /**
-     * 安全关闭Statement
-     */
-    private void closeStatementSafely(Statement statement) {
-        if (statement != null) {
-            try {
-                if (!statement.isClosed()) {
-                    statement.close();
-                }
-            } catch (Exception e) {
-                // TDengine Statement关闭时可能抛出异常，这是正常现象
-                log.debug("关闭Statement时出现异常（TDengine正常现象）: {}", e.getMessage());
-            }
-        }
-    }
-
-    /**
-     * 安全关闭Connection
-     */
-    private void closeConnectionSafely(Connection connection) {
-        if (connection != null) {
-            try {
-                // 检查连接是否已关闭，避免重复关闭
-                if (!connection.isClosed()) {
-                    // 对于TDengine连接，先尝试清除警告，如果失败就直接关闭
+                if (stmt != null) {
                     try {
-                        connection.clearWarnings();
-                    } catch (Exception e) {
-                        log.debug("清除连接警告失败（TDengine正常现象）: {}", e.getMessage());
+                        stmt.close();
+                    } catch (SQLException e) {
+                        log.debug("关闭Statement失败", e);
                     }
-                    connection.close();
                 }
-            } catch (Exception e) {
-                // TDengine连接关闭时可能抛出异常，这是正常现象，记录debug级别日志
-                log.debug("关闭Connection时出现异常（TDengine连接池正常现象）: {}", e.getMessage());
+                if (conn != null) {
+                    try {
+                        conn.close();
+                    } catch (SQLException e) {
+                        log.debug("关闭Connection失败", e);
+                    }
+                }
+                if (originConn != null) {
+                    try {
+                        originConn.close();
+                    } catch (SQLException e) {
+                        log.debug("关闭Connection失败", e);
+                    }
+                }
             }
         }
     }
-}
+} 
