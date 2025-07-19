@@ -223,16 +223,16 @@ export default {
           if (this.deviceList[this.active]) {
             this.getDeviceRealtime(this.deviceList[this.active].id)
           }
-        }, 3 * 1000)
+        }, 5 * 1000)
       }).catch((error) => {
         console.error('Error fetching device realtime data:', error);
         this.loading = false;
         // 出错时也要继续定时任务
         this.realtimeTimer = setTimeout(() => {
           if (this.deviceList[this.active]) {
-            this.getDeviceRealtime(this.deviceList[this.active].id)
+            // this.getDeviceRealtime(this.deviceList[this.active].id)
           }
-        }, 3 * 1000)
+        }, 5 * 1000)
       })
     },
     // 清除定时器

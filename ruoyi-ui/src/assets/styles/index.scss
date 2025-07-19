@@ -411,6 +411,8 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
 .bg-h{ background: #000000bf; color: #fff; }
 .image-show-all-bg { width: 100%; height: 100%; background-size: contain; background-position: center; background-repeat: no-repeat; }
 .df-c { display: flex; justify-content: center; align-items: center; }
+.df-l { display: flex; justify-content: flex-start; align-items: center; }
+.df-sb { display: flex; justify-content: space-between; align-items: center; }
 .body-h {
 	height: calc(100vh - 75px) !important;
   overflow-y: auto;

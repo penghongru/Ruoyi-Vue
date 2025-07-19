@@ -7,7 +7,7 @@
         </el-link>
       </div>
       <div>
-        <el-link type="primary">
+        <el-link @click="clickMore" type="primary">
           查看更多
         </el-link>
       </div>
@@ -29,12 +29,14 @@
     </div>
 
     <History ref="history" :title="obj.name" />
+    <More ref="more" :title="obj.name" />
     <GatewayEdit ref="gatewayEdit" />
     <DeviceEdit ref="deviceEdit" />
   </div>
 </template>
 <script>
 import History from './history.vue'
+import More from './more.vue'
 import GatewayEdit from '../../business/gateway/components/edit.vue'
 import DeviceEdit from '../../business/device/components/edit.vue'
 
@@ -42,6 +44,7 @@ export default {
   name: "Action",
   components: {
     History,
+    More,
     GatewayEdit,
     DeviceEdit
   },
@@ -61,6 +64,9 @@ export default {
   methods: {
     clickHistory () {
       this.$refs.history.handleShow(this.obj.id)
+    },
+    clickMore () {
+      this.$refs.more.handleShow(this.obj.id)
     },
     clickGatewayInfo () {
       this.$refs.gatewayEdit.handleShow(this.obj.gatewayId)

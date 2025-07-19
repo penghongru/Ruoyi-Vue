@@ -41,6 +41,14 @@ export function getDeviceHistory(id) {
   })
 }
 
+export function getDeviceHistoryByPropertyId(deviceId, propertyId, query) {
+  return request({
+    url: '/business/device_data/history/' + deviceId + '/' + propertyId,
+    method: 'get',
+    params: query
+  })
+}
+
 // 查询设备管理详细
 export function getDevice(id) {
   return request({

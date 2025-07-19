@@ -290,32 +290,50 @@
               </el-table-column>
               <el-table-column align="center" label="是否累加值" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isAccumulate" />
+                  <el-switch v-model="scope.row.isAccumulate" active-value="1" inactive-value="0"> 
+                    <template slot="active">是</template>
+                    <template slot="inactive">否</template>
+                  </el-switch>
                 </template>
               </el-table-column>
               <el-table-column align="center" label="是否显示" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isShow" />
+                  <el-switch v-model="scope.row.isShow" active-value="1" inactive-value="0"> 
+                    <template slot="active">是</template>
+                    <template slot="inactive">否</template>
+                  </el-switch>
                 </template>
               </el-table-column>
               <el-table-column align="center" label="是否图表" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isChart" />
+                  <el-switch v-model="scope.row.isChart" active-value="1" inactive-value="0"> 
+                    <template slot="active">是</template>
+                    <template slot="inactive">否</template>
+                  </el-switch>
                 </template>
               </el-table-column>
               <el-table-column align="center" label="是否设置值" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isSetter" />
+                  <el-switch v-model="scope.row.isSetter" active-value="1" inactive-value="0"> 
+                    <template slot="active">是</template>
+                    <template slot="inactive">否</template>
+                  </el-switch>
                 </template>
               </el-table-column>
               <el-table-column align="center" label="是否组态显示" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isGroup" />
+                  <el-switch v-model="scope.row.isGroup" active-value="1" inactive-value="0"> 
+                    <template slot="active">是</template>
+                    <template slot="inactive">否</template>
+                  </el-switch>
                 </template>
               </el-table-column>
               <el-table-column align="center" label="是否报警" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isAlarm" />
+                  <el-switch v-model="scope.row.isAlarm" active-value="1" inactive-value="0"> 
+                    <template slot="active">是</template>
+                    <template slot="inactive">否</template>
+                  </el-switch>
                 </template>
               </el-table-column>
               <el-table-column align="center" label="报警标识" width="100">
