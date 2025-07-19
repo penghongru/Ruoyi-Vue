@@ -202,6 +202,8 @@ export default {
 
     // 获取实时数据，每3秒执行一次
     getDeviceRealtime (id) {
+      // 确保清除之前的定时器，防止重复请求
+      this.clearTimers()
       this.isRun = true;
       getDeviceRealtime(id).then(response => {
         try {
@@ -263,6 +265,18 @@ export default {
   },
   created() {
     this.getMonitorDeviceList()
+  },
+  // keep-alive 组件激活时
+  activated() {
+    // 页面激活时重新开始定时任务（如果有选中的设备）
+    if (this.active !== null && this.deviceList[this.active]) {
+      this.getDeviceRealtime(this.deviceList[this.active].id)
+    }
+  },
+  // keep-alive 组件失活时
+  deactivated() {
+    // 页面失活时清除定时器，防止后台继续请求
+    this.clearTimers()
   },
   beforeDestroy() {
     // 组件销毁前清除定时器
