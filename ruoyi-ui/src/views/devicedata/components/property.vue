@@ -5,7 +5,7 @@
       {{ item.name }} / {{ item.code }}
     </div>
 
-    <LineChart :chart-data="{}" height="275px" />
+    <LineChart :chart-data="line" height="275px" />
   </div>
 </template>
 
@@ -28,12 +28,59 @@ export default {
     return {
       loading: false,
       query: {},
-      list: []
+      list: [],
+      line: {}
     }
   },
   watch: {
   },
   methods: {
+    doLine () {
+      let base = +new Date(1988, 9, 3);
+      let oneDay = 24 * 3600 * 1000;
+      let data = [[base, Math.random() * 300]];
+      for (let i = 1; i < 20000; i++) {
+        let now = new Date((base += oneDay));
+        data.push([+now, Math.round((Math.random() - 0.5) * 20 + data[i - 1][1])]);
+      }
+      this.line = {
+        tooltip: {
+          trigger: 'axis',
+          position: function (pt) {
+            return [pt[0], '0px'];
+          }
+        },
+        xAxis: {
+          type: 'time',
+          boundaryGap: false
+        },
+        yAxis: {
+          type: 'value',
+          boundaryGap: [0, '100%']
+        },
+        dataZoom: [
+          {
+            type: 'inside',
+            start: 0,
+            end: 100
+          },
+          {
+            start: 0,
+            end: 100
+          }
+        ],
+        series: [
+          {
+            name: '',
+            type: 'line',
+            smooth: true,
+            symbol: 'none',
+            areaStyle: {},
+            data: data
+          }
+        ]
+      };
+    },
     getDeviceHistoryByPropertyId () {
       console.log(this.item.history)
       this.loading = true
@@ -45,6 +92,7 @@ export default {
     }
   },
   created() {
+    this.doLine()
     this.getDeviceHistoryByPropertyId()
   }
 }

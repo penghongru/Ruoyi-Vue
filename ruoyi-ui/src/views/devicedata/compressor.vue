@@ -14,7 +14,7 @@
           <el-checkbox label="故障"></el-checkbox>
         </el-checkbox-group>
 
-        <el-input placeholder="按编号客户名称进行搜索" v-model="queryParams.productlds" class="m-t" size="mini">
+        <el-input placeholder="按编号客户名称进行搜索" v-model="queryParams.name" class="m-t" size="mini">
           <el-button @click="getMonitorDeviceList" slot="append" icon="el-icon-search"></el-button>
         </el-input>
 
