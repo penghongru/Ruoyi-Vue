@@ -18,28 +18,14 @@ iot:
     enable: false
   # netty 端口
   port: 9000
-  # 设备数据缓冲区（增强配置）
+  # 设备数据缓冲区
   buffer:
     # 批量存储数据量
     batchSize: 500
-    # 主缓冲队列长度（增加容量）
-    capacity: 50000
-    # 溢出缓冲队列长度（新增）
-    overflowCapacity: 20000
-    # 队列刷新时间（秒，减少间隔）
-    flushInterval: 3
-    # 处理线程数（新增）
-    processorThreads: 3
-  # 数据备份配置（新增）
-  backup:
-    # 是否启用数据备份
-    enabled: true
-    # 备份文件目录
-    directory: /tmp/iot-backup
-    # 单个备份文件最大大小（字节）
-    maxFileSize: 10485760
-    # 最大备份文件数量
-    maxFiles: 100
+    # 缓冲队列长度
+    capacity: 10000
+    # 队列刷新时间（秒）
+    flushInterval: 5
   # 设备数据采集器
   collector:
     # 核心线程数量
@@ -192,20 +178,13 @@ spring:
         username: root
         password: taosdata
         driverClassName: com.taosdata.jdbc.rs.RestfulDriver
-        # TDengine优化配置：完全禁用连接验证，避免连接回收错误
-        validationQuery: SELECT 1  # 使用简单的验证查询，避免空查询错误
-        validationQueryTimeout: 3   # 验证查询超时时间
-        testWhileIdle: false        # 禁用空闲连接验证
-        testOnBorrow: false         # 禁用获取连接时的验证，提升写入性能
-        testOnReturn: false         # 禁用归还连接时的验证
-        # 禁用连接泄漏检测，避免TDengine连接池冲突
-        removeAbandoned: false
-        removeAbandonedTimeout: 1800
-        logAbandoned: false
-        # 禁用所有过滤器，减少干扰
-        filters: stat
-        # 禁用异步初始化，避免验证查询问题
-        asyncInit: false
+        # TDengine特有的验证查询
+        validationQuery: SELECT 1
+        testWhileIdle: true
+        testOnBorrow: false  # 禁用获取连接时的验证，提升写入性能
+        testOnReturn: false  # 禁用归还连接时的验证
+        # 禁用所有过滤器
+        filters: none
         # 采集数据源连接池配置（优化写入性能）
         initialSize: 20
         # 最小连接池数量
@@ -239,18 +218,11 @@ spring:
         username: root
         password: taosdata
         driverClassName: com.taosdata.jdbc.rs.RestfulDriver
-        # TDengine优化配置：禁用连接验证，避免连接回收错误
-        validationQuery: SELECT 1  # 使用简单的验证查询，避免空查询错误
-        validationQueryTimeout: 3   # 验证查询超时时间
-        testWhileIdle: false        # 禁用空闲连接验证
-        testOnBorrow: false         # 禁用获取连接时的验证
-        testOnReturn: false         # 禁用归还连接时的验证
-        # 禁用连接泄漏检测
-        removeAbandoned: false
-        removeAbandonedTimeout: 1800
-        logAbandoned: false
-        # 禁用异步初始化
-        asyncInit: false
+        # TDengine特有的验证查询
+        validationQuery: SELECT 1
+        testWhileIdle: true
+        testOnBorrow: false  # 禁用获取连接时的验证
+        testOnReturn: false  # 禁用归还连接时的验证
         # 禁用所有过滤器
         filters: none
         # 业务数据源连接池配置（优化查询性能）
