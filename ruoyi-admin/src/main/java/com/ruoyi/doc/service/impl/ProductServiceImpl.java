@@ -80,8 +80,8 @@ public class ProductServiceImpl implements IProductService {
     @Override
     public int updateProduct(Product product) {
         ProductQuery query = new ProductQuery();
-        List<Product> products = productMapper.selectProductList(query);
         query.setJan(product.getJan());
+        List<Product> products = productMapper.selectProductList(query);
 
         if (StreamUtil.of(products).count() == 1 && !Objects.equals(products.get(0).getId(), product.getId())) {
             throw new ServiceException("当前已存在jan = " + product.getJan() + " 的商品");
