@@ -116,4 +116,12 @@ public interface IStorehouseService {
      */
     int smartUpdateStorehouseStock(Long storehouseId, List<StorehouseStock> addList,
                                    List<StorehouseStock> updateList, List<Long> deleteIds);
+
+    /**
+     * 批量新增库存（带自动合并逻辑）
+     *
+     * @param storehouseStockList 库存列表
+     * @return 结果
+     */
+    int batchStorehouseStockWithAutoMerge(List<StorehouseStock> storehouseStockList);
 }

@@ -10,8 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -175,10 +174,11 @@ public class StorehouseServiceImpl implements IStorehouseService {
     }
 
     /**
-     * 新增库存信息
+     * 新增库存信息（使用自动合并逻辑）
      *
      * @param storehouse 仓库对象
      */
+    @Transactional
     public void insertStorehouseStock(Storehouse storehouse) {
         List<StorehouseStock> storehouseStockList = storehouse.getStorehouseStockList();
         Long id = storehouse.getId();
@@ -189,7 +189,8 @@ public class StorehouseServiceImpl implements IStorehouseService {
                 list.add(storehouseStock);
             }
             if (!list.isEmpty()) {
-                storehouseMapper.batchStorehouseStock(list);
+                // 使用自动合并逻辑
+                batchStorehouseStockWithAutoMerge(list);
             }
         }
     }
@@ -226,7 +227,7 @@ public class StorehouseServiceImpl implements IStorehouseService {
             result += storehouseMapper.batchUpdateStorehouseStock(updateList);
         }
 
-        // 新增操作
+        // 新增操作（使用自动合并逻辑）
         if (addList != null && !addList.isEmpty()) {
             // 确保每个记录都有仓库ID
             addList.forEach(item -> {
@@ -234,9 +235,115 @@ public class StorehouseServiceImpl implements IStorehouseService {
                     item.setStorehouseId(storehouseId);
                 }
             });
-            result += storehouseMapper.batchStorehouseStock(addList);
+            result += batchStorehouseStockWithAutoMerge(addList);
         }
 
         return result;
+    }
+
+    @Override
+    @Transactional
+    public int batchStorehouseStockWithAutoMerge(List<StorehouseStock> storehouseStockList) {
+        if (storehouseStockList == null || storehouseStockList.isEmpty()) {
+            return 0;
+        }
+
+        int result = 0;
+
+        // 第一步：在内存中预合并相同分组条件的记录
+        Map<String, StorehouseStock> mergedStockMap = premergeStockInMemory(storehouseStockList);
+
+        List<StorehouseStock> toInsertList = new ArrayList<>();
+
+        // 第二步：对预合并后的记录进行数据库合并检查
+        for (StorehouseStock mergedStock : mergedStockMap.values()) {
+            // 查找可合并的记录
+            StorehouseStock existingStock = storehouseMapper.findMergeableStock(mergedStock);
+
+            if (existingStock != null) {
+                // 存在可合并的记录，更新数量
+                Double addCount = mergedStock.getCount() != null ? mergedStock.getCount() : 0.0;
+                String remark = StringUtils.isNotEmpty(mergedStock.getRemark()) ? mergedStock.getRemark() : null;
+
+                result += storehouseMapper.updateStorehouseStockCount(
+                        existingStock.getId(),
+                        addCount,
+                        remark,
+                        mergedStock.getUpdateBy(),
+                        new Date()
+                );
+            } else {
+                // 不存在可合并的记录，添加到新增列表
+                toInsertList.add(mergedStock);
+            }
+        }
+
+        // 批量新增不需要合并的记录
+        if (!toInsertList.isEmpty()) {
+            result += storehouseMapper.batchStorehouseStock(toInsertList);
+        }
+
+        return result;
+    }
+
+    /**
+     * 在内存中预合并相同分组条件的库存记录
+     *
+     * @param storehouseStockList 原始库存记录列表
+     * @return 预合并后的库存记录Map，key为合并键，value为合并后的记录
+     */
+    private Map<String, StorehouseStock> premergeStockInMemory(List<StorehouseStock> storehouseStockList) {
+        Map<String, StorehouseStock> mergedStockMap = new LinkedHashMap<>();
+
+        for (StorehouseStock stock : storehouseStockList) {
+            String mergeKey = generateMergeKey(stock);
+
+            if (mergedStockMap.containsKey(mergeKey)) {
+                // 存在相同分组条件的记录，合并数量
+                StorehouseStock existingMerged = mergedStockMap.get(mergeKey);
+                Double existingCount = existingMerged.getCount() != null ? existingMerged.getCount() : 0.0;
+                Double newCount = stock.getCount() != null ? stock.getCount() : 0.0;
+                existingMerged.setCount(existingCount + newCount);
+
+                // 合并备注信息
+                String existingRemark = existingMerged.getRemark();
+                String newRemark = stock.getRemark();
+                if (StringUtils.isNotEmpty(newRemark)) {
+                    if (StringUtils.isNotEmpty(existingRemark)) {
+                        existingMerged.setRemark(existingRemark + "; " + newRemark);
+                    } else {
+                        existingMerged.setRemark(newRemark);
+                    }
+                }
+            } else {
+                // 新的分组条件，直接添加
+                mergedStockMap.put(mergeKey, stock);
+            }
+        }
+
+        return mergedStockMap;
+    }
+
+    /**
+     * 生成库存记录的合并键
+     * 基于以下字段：storehouse_id, product_id, store_sku, sku, product_no, unit_price, year, type_id, type_name, category_name, img
+     *
+     * @param stock 库存记录
+     * @return 合并键
+     */
+    private String generateMergeKey(StorehouseStock stock) {
+        return String.join("|",
+                String.valueOf(stock.getStorehouseId() != null ? stock.getStorehouseId() : 0),
+                String.valueOf(stock.getProductId() != null ? stock.getProductId() : 0),
+                stock.getStoreSku() != null ? stock.getStoreSku() : "",
+                stock.getSku() != null ? stock.getSku() : "",
+                stock.getProductNo() != null ? stock.getProductNo() : "",
+                String.valueOf(stock.getUnitPrice() != null ? stock.getUnitPrice() : 0.0),
+                stock.getYear() != null ? stock.getYear() : "",
+                String.valueOf(stock.getTypeId() != null ? stock.getTypeId() : 0),
+                stock.getTypeName() != null ? stock.getTypeName() : "",
+                stock.getCategoryName() != null ? stock.getCategoryName() : "",
+                stock.getImg() != null ? stock.getImg() : ""
+        );
     }
 }

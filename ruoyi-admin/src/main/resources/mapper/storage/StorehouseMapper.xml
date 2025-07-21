@@ -431,4 +431,69 @@
             #{id}
         </foreach>
     </delete>
+
+    <!-- 查找可合并的库存记录 -->
+    <select id="findMergeableStock" parameterType="StorehouseStock" resultMap="StorehouseStockResult">
+        SELECT id            as sub_id,
+               storehouse_id as sub_storehouse_id,
+               product_id    as sub_product_id,
+               store_sku     as sub_store_sku,
+               sku           as sub_sku,
+               product_no    as sub_product_no,
+               jan           as sub_jan,
+               unit_price    as sub_unit_price,
+               year          as sub_year,
+               type_id       as sub_type_id,
+               type_name     as sub_type_name,
+               category_id   as sub_category_id,
+               category_name as sub_category_name,
+               img           as sub_img,
+               count         as sub_count,
+               remark        as sub_remark,
+               create_by     as sub_create_by,
+               create_time   as sub_create_time,
+               update_by     as sub_update_by,
+               update_time   as sub_update_time
+        FROM ym_storehouse_stock
+        WHERE storehouse_id = #{storehouseId}
+          AND product_id = #{productId}
+          AND COALESCE(store_sku, '') = COALESCE(#{storeSku}, '')
+          AND COALESCE(sku, '') = COALESCE(#{sku}, '')
+          AND COALESCE(product_no, '') = COALESCE(#{productNo}, '')
+          AND COALESCE(unit_price, 0) = COALESCE(#{unitPrice}, 0)
+          AND COALESCE(year, '') = COALESCE(#{year}, '')
+          AND COALESCE(type_id, 0) = COALESCE(#{typeId}, 0)
+          AND COALESCE(type_name, '') = COALESCE(#{typeName}, '')
+          AND COALESCE(category_name, '') = COALESCE(#{categoryName}, '')
+          AND COALESCE(img, '') = COALESCE(#{img}, '')
+        LIMIT 1
+    </select>
+
+    <!-- 批量新增库存（带自动合并逻辑） -->
+    <insert id="batchStorehouseStockWithAutoMerge">
+        INSERT INTO ym_storehouse_stock(
+        storehouse_id, product_id, store_sku, sku, product_no, jan, unit_price,
+        year, type_id, type_name, category_id, category_name, img, count,
+        remark, create_by, create_time, update_by, update_time
+        ) VALUES
+        <foreach item="item" index="index" collection="list" separator=",">
+            (
+            #{item.storehouseId}, #{item.productId}, #{item.storeSku}, #{item.sku},
+            #{item.productNo}, #{item.jan}, #{item.unitPrice}, #{item.year},
+            #{item.typeId}, #{item.typeName}, #{item.categoryId}, #{item.categoryName},
+            #{item.img}, #{item.count}, #{item.remark}, #{item.createBy},
+            #{item.createTime}, #{item.updateBy}, #{item.updateTime}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 更新库存记录的数量（用于合并） -->
+    <update id="updateStorehouseStockCount">
+        UPDATE ym_storehouse_stock
+        SET count       = count + #{addCount},
+            remark      = CASE WHEN #{remark} IS NOT NULL AND #{remark} != '' THEN #{remark} ELSE remark END,
+            update_by   = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
 </mapper>

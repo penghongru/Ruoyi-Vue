@@ -138,4 +138,34 @@ public interface StorehouseMapper {
      * @return 结果
      */
     int batchDeleteStorehouseStock(@Param("ids") List<Long> ids);
+
+    /**
+     * 查找可合并的库存记录
+     *
+     * @param stock 库存记录
+     * @return 可合并的库存记录
+     */
+    StorehouseStock findMergeableStock(StorehouseStock stock);
+
+    /**
+     * 批量新增库存（带自动合并逻辑）
+     *
+     * @param storehouseStockList 库存列表
+     * @return 结果
+     */
+    int batchStorehouseStockWithAutoMerge(List<StorehouseStock> storehouseStockList);
+
+    /**
+     * 更新库存记录的数量（用于合并）
+     *
+     * @param id         库存记录ID
+     * @param addCount   要增加的数量
+     * @param remark     备注
+     * @param updateBy   更新人
+     * @param updateTime 更新时间
+     * @return 结果
+     */
+    int updateStorehouseStockCount(@Param("id") Long id, @Param("addCount") Double addCount,
+                                   @Param("remark") String remark, @Param("updateBy") String updateBy,
+                                   @Param("updateTime") java.util.Date updateTime);
 }
