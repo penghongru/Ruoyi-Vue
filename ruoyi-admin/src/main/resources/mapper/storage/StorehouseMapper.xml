@@ -245,13 +245,10 @@
 
     <!-- 批量更新库存 -->
     <update id="batchUpdateStock">
-        INSERT INTO ym_storehouse_stock(
-        storehouse_id, product_id, store_sku, sku, product_no, jan, unit_price,
-        year, type_id, type_name, category_id, category_name, img, count,
-        create_by, create_time, update_by, update_time
-        )
+        <!-- 第一步：更新已存在的库存记录 -->
+        UPDATE ym_storehouse_stock stock
+        INNER JOIN (
         SELECT
-        #{storeHouseId} as storehouse_id,
         p.id as product_id,
         p.store_sku,
         p.sku,
@@ -264,15 +261,8 @@
         p.category_id,
         p.category_name,
         p.img,
-        COALESCE(s.total_in, 0) - COALESCE(o.total_out, 0) - COALESCE(r.total_ret, 0) as count,
-        'system' as create_by,
-        NOW() as create_time,
-        'system' as update_by,
-        NOW() as update_time
+        COALESCE(s.total_in, 0) - COALESCE(o.total_out, 0) - COALESCE(r.total_ret, 0) as new_count
         FROM ym_product p
-        -- 关键修改：只更新已经在仓库库存表中存在的产品
-        INNER JOIN ym_storehouse_stock existing_stock ON p.id = existing_stock.product_id
-        AND existing_stock.storehouse_id = #{storeHouseId}
         LEFT JOIN (
         SELECT sd.product_id, SUM(sd.count) AS total_in
         FROM ym_storage_detail sd
@@ -298,21 +288,79 @@
         <foreach item="productId" collection="productIds" open="(" separator="," close=")">
             #{productId}
         </foreach>
-        ON DUPLICATE KEY UPDATE
-        store_sku = VALUES(store_sku),
-        sku = VALUES(sku),
-        product_no = VALUES(product_no),
-        jan = VALUES(jan),
-        unit_price = VALUES(unit_price),
-        year = VALUES(year),
-        type_id = VALUES(type_id),
-        type_name = VALUES(type_name),
-        category_id = VALUES(category_id),
-        category_name = VALUES(category_name),
-        img = VALUES(img),
-        count = VALUES(count),
-        update_by = VALUES(update_by),
-        update_time = VALUES(update_time)
+        ) calc ON stock.product_id = calc.product_id AND stock.storehouse_id = #{storeHouseId}
+        SET
+        stock.store_sku = calc.store_sku,
+        stock.sku = calc.sku,
+        stock.product_no = calc.product_no,
+        stock.jan = calc.jan,
+        stock.unit_price = calc.unit_price,
+        stock.year = calc.year,
+        stock.type_id = calc.type_id,
+        stock.type_name = calc.type_name,
+        stock.category_id = calc.category_id,
+        stock.category_name = calc.category_name,
+        stock.img = calc.img,
+        stock.count = calc.new_count,
+        stock.update_by = 'system',
+        stock.update_time = NOW();
+
+        <!-- 第二步：插入不存在的库存记录 -->
+        INSERT INTO ym_storehouse_stock(
+        storehouse_id, product_id, store_sku, sku, product_no, jan, unit_price,
+        year, type_id, type_name, category_id, category_name, img, count,
+        create_by, create_time, update_by, update_time
+        )
+        SELECT
+        #{storeHouseId} as storehouse_id,
+        p.id as product_id,
+        p.store_sku,
+        p.sku,
+        p.product_no,
+        p.jan,
+        p.unit_price,
+        p.year,
+        p.type_id,
+        p.type_name,
+        p.category_id,
+        p.category_name,
+        p.img,
+        COALESCE(s.total_in, 0) - COALESCE(o.total_out, 0) - COALESCE(r.total_ret, 0) as count,
+        'system' as create_by,
+        NOW() as create_time,
+        'system' as update_by,
+        NOW() as update_time
+        FROM ym_product p
+        LEFT JOIN (
+        SELECT sd.product_id, SUM(sd.count) AS total_in
+        FROM ym_storage_detail sd
+        JOIN ym_storage s ON sd.storage_id = s.id
+        WHERE s.storehouse_id = #{storeHouseId}
+        GROUP BY sd.product_id
+        ) s ON p.id = s.product_id
+        LEFT JOIN (
+        SELECT od.product_id, SUM(od.count) AS total_out
+        FROM ym_outbound_detail od
+        JOIN ym_outbound o ON od.outbound_id = o.id
+        WHERE o.storehouse_id = #{storeHouseId}
+        GROUP BY od.product_id
+        ) o ON p.id = o.product_id
+        LEFT JOIN (
+        SELECT rd.product_id, SUM(rd.count) AS total_ret
+        FROM ym_returned_detail rd
+        JOIN ym_returned r ON rd.returned_id = r.id
+        WHERE r.storehouse_id = #{storeHouseId}
+        GROUP BY rd.product_id
+        ) r ON p.id = r.product_id
+        WHERE p.id IN
+        <foreach item="productId" collection="productIds" open="(" separator="," close=")">
+            #{productId}
+        </foreach>
+        AND NOT EXISTS (
+        SELECT 1 FROM ym_storehouse_stock existing
+        WHERE existing.product_id = p.id
+        AND existing.storehouse_id = #{storeHouseId}
+        )
     </update>
 
     <!-- 分页查询仓库库存列表 -->
