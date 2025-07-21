@@ -511,37 +511,128 @@ export default {
     this.getList();
   },
   methods: {
-    selectProduct() {
-      this.$refs.productMultipleSelect.startMultipleSelect(row => {
-        for (let i = 0; i < row.length; i++) {
-          let contains = false;
-          for (let j = 0; j < this.outboundDetailList.length; j++) {
-            if (!contains) {
-              if (this.outboundDetailList[j].productId === row[i].id) {
-                contains = true;
-              }
+    /**
+     * 生成合并键
+     * 基于以下字段：outbound_id, product_id, store_sku, sku, product_no, jan, unit_price, year, type_id, type_name, category_id, category_name, img
+     */
+    generateMergeKey(item) {
+      return [
+        item.outboundId || '',
+        item.productId || '',
+        item.storeSku || '',
+        item.sku || '',
+        item.productNo || '',
+        item.jan || '',
+        item.unitPrice || '',
+        item.year || '',
+        item.typeId || '',
+        item.typeName || '',
+        item.categoryId || '',
+        item.categoryName || '',
+        item.img || ''
+      ].join('|');
+    },
+
+    /**
+     * 合并出库详情数据
+     * 相同合并键的记录会合并count字段
+     */
+    mergeOutboundDetailList(newDataList) {
+      if (!newDataList || newDataList.length === 0) {
+        return;
+      }
+
+      // 创建现有数据的合并键映射
+      const existingMap = new Map();
+      this.outboundDetailList.forEach((item, index) => {
+        const key = this.generateMergeKey(item);
+        existingMap.set(key, {item, index});
+      });
+
+      // 处理新数据
+      newDataList.forEach(newItem => {
+        const key = this.generateMergeKey(newItem);
+        const existing = existingMap.get(key);
+
+        if (existing) {
+          // 合并数量
+          const existingCount = parseFloat(existing.item.count) || 0;
+          const newCount = parseFloat(newItem.count) || 0;
+          existing.item.count = existingCount + newCount;
+
+          // 合并备注
+          if (newItem.remark && newItem.remark.trim()) {
+            if (existing.item.remark && existing.item.remark.trim()) {
+              existing.item.remark = existing.item.remark + '; ' + newItem.remark;
+            } else {
+              existing.item.remark = newItem.remark;
             }
           }
-          if (!contains) {
-            let product = {};
-            Object.assign(product, row[i]);
-            product.productId = product.id;
-            product.id = null;
-            this.outboundDetailList.push(product)
-          }
+        } else {
+          // 新增记录
+          this.outboundDetailList.push(newItem);
+          // 更新映射
+          existingMap.set(key, {
+            item: newItem,
+            index: this.outboundDetailList.length - 1
+          });
         }
+      });
+    },
+
+    selectProduct() {
+      this.$refs.productMultipleSelect.startMultipleSelect(row => {
+        const newProducts = [];
+
+        for (let i = 0; i < row.length; i++) {
+          let product = {};
+          Object.assign(product, row[i]);
+          product.productId = product.id;
+          product.id = null;
+          product.count = 1; // 默认数量为1
+          newProducts.push(product);
+        }
+
+        // 使用合并逻辑添加产品
+        this.mergeOutboundDetailList(newProducts);
       }, this.form.storeId);
     },
     onScanCodeClick() {
-      this.$refs.scanCodeDialog.startScanProduct(this.outboundDetailList)
+      // 传递一个回调函数来处理扫码结果
+      this.$refs.scanCodeDialog.startScanProduct(this.outboundDetailList, (scannedProducts) => {
+        // 使用合并逻辑处理扫码得到的产品
+        this.mergeOutboundDetailList(scannedProducts);
+      });
     },
     importProductData() {
+      if (!this.importProductDialog.fileUrl) {
+        this.$modal.msgError("请先选择要导入的文件");
+        return;
+      }
+
+      this.$modal.loading("正在导入数据，请稍候...");
+
       importProductOutbound(this.importProductDialog.fileUrl).then(res => {
+        this.$modal.closeLoading();
+
         if (res.code === 200) {
-          this.outboundDetailList.push.apply(this.outboundDetailList, res.data);
+          // 合并数据到现有列表中
+          this.mergeOutboundDetailList(res.data);
+
+          // 关闭弹窗
           this.importProductDialog.open = false;
+          this.importProductDialog.fileUrl = '';
+
+          // 显示成功消息
+          this.$modal.msgSuccess(`成功导入 ${res.data.length} 条商品数据`);
+        } else {
+          this.$modal.msgError(res.msg || "导入失败");
         }
-      })
+      }).catch(error => {
+        this.$modal.closeLoading();
+        console.error('导入失败:', error);
+        this.$modal.msgError("导入失败，请检查文件格式或网络连接");
+      });
     },
     cancelProductImport() {
       this.importProductDialog.open = false;

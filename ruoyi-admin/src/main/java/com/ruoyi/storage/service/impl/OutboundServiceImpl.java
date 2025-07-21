@@ -2,6 +2,7 @@ package com.ruoyi.storage.service.impl;
 
 import com.ruoyi.business.service.ImportService;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.bean.BeanUtils;
@@ -210,11 +211,39 @@ public class OutboundServiceImpl implements IOutboundService {
 
     @Override
     public List<OutboundDetail> reactProductImportData(List<OutboundProductImport> importList) {
-        return StreamUtil.of(importList)
-                .map(this::reactDetail)
+        if (importList == null || importList.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // 提取所有SKU
+        List<String> skuList = importList.stream()
+                .map(OutboundProductImport::getSku)
+                .distinct()
+                .collect(Collectors.toList());
+
+        // 批量获取产品信息
+        Map<String, Product> productMap = importService.getProductsBySkuBatch(skuList);
+
+        // 转换为OutboundDetail
+        return importList.stream()
+                .map(importItem -> reactDetail(importItem, productMap.get(importItem.getSku())))
                 .collect(Collectors.toList());
     }
 
+    private OutboundDetail reactDetail(OutboundProductImport productImport, Product product) {
+        if (product == null) {
+            throw new ServiceException("未找到对应 sku:" + productImport.getSku());
+        }
+
+        OutboundDetail outboundDetail = new OutboundDetail();
+        BeanUtils.copyBeanProp(outboundDetail, product);
+        outboundDetail.setProductId(product.getId());
+        outboundDetail.setId(null);
+        outboundDetail.setCount(productImport.getCount());
+        return outboundDetail;
+    }
+
+    // 保留原方法以兼容其他调用
     private OutboundDetail reactDetail(OutboundProductImport productImport) {
         OutboundDetail outboundDetail = new OutboundDetail();
         Product product = importService.getProductBySku(productImport.getSku());
