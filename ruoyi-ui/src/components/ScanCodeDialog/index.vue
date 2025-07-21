@@ -37,6 +37,7 @@ export default {
       },
       originDataList: [],
       outStoreJan: [],
+      mergeCallback: null, // 合并回调函数
     }
   },
   methods: {
@@ -52,6 +53,9 @@ export default {
         storeProductIds = storehouseRes.data.storeProductList.map(item => item.productId);
       }
       console.log('storeProductIds', storeProductIds)
+
+      const scannedProducts = []; // 收集扫描到的产品
+
       for (let [key, value] of map.entries()) {
         if (key === null || key.trim() === '') {
           continue;
@@ -60,7 +64,7 @@ export default {
         let product = productList.rows[0];
         if (product !== null && product !== undefined) {
           console.log(product.id)
-          if (storeProductIds.indexOf(product.id) < 0) {
+          if (storeProductIds.length > 0 && storeProductIds.indexOf(product.id) < 0) {
             this.outStoreJan.push(key);
             continue;
           }
@@ -68,28 +72,43 @@ export default {
           product.preOutCount = value;
           product.productId = product.id;
           product.id = null;
-          let exist = false;
-          for (let item of this.originDataList) {
-            if (item.jan === product.jan) {
-              item.count += product.count;
-              item.preOutCount += product.preOutCount;
-              exist = true;
+
+          // 如果有合并回调函数，收集产品而不是直接添加到originDataList
+          if (this.mergeCallback) {
+            scannedProducts.push(product);
+          } else {
+            // 原有逻辑：直接合并到originDataList
+            let exist = false;
+            for (let item of this.originDataList) {
+              if (item.jan === product.jan) {
+                item.count += product.count;
+                item.preOutCount += product.preOutCount;
+                exist = true;
+              }
             }
-          }
-          if (!exist) {
-            this.originDataList.push(product);
+            if (!exist) {
+              this.originDataList.push(product);
+            }
           }
         }
       }
+
+      // 如果有合并回调函数，调用它处理扫描到的产品
+      if (this.mergeCallback && scannedProducts.length > 0) {
+        this.mergeCallback(scannedProducts);
+      }
+
       if (this.outStoreJan.length > 0) {
         this.$modal.msgWarning('当前输入的JAN中存在不属于指定店铺的商品, 请确认后点击条形码录入弹窗右上角X手动关闭');
       } else {
         this.scanProductDialog.open = false;
       }
     },
-    startScanProduct(originDataList) {
+    startScanProduct(originDataList, mergeCallback = null) {
       this.scanProductDialog.code = '';
       this.originDataList = originDataList;
+      this.mergeCallback = mergeCallback;
+      this.outStoreJan = []; // 重置错误JAN列表
       this.scanProductDialog.open = true;
     },
     onScanCodeCancel() {

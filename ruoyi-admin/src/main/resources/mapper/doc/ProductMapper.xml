@@ -92,6 +92,12 @@
             <if test="storeId != null">
                 and sku in (select sku from ym_store_product where store_id = #{storeId})
             </if>
+            <if test="skuList != null and skuList.size() > 0">
+                and sku in
+                <foreach item="sku" collection="skuList" open="(" separator="," close=")">
+                    #{sku}
+                </foreach>
+            </if>
         </where>
         order by create_time desc
     </select>

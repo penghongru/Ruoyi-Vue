@@ -2,6 +2,7 @@ package com.ruoyi.storage.service.impl;
 
 import com.ruoyi.business.service.ImportService;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.bean.BeanUtils;
@@ -201,11 +202,39 @@ public class StorageServiceImpl implements IStorageService {
 
     @Override
     public List<StorageDetail> reactProductImportData(List<StorageProductImport> importList) {
-        return StreamUtil.of(importList)
-                .map(this::reactDetail)
+        if (importList == null || importList.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // 提取所有SKU
+        List<String> skuList = importList.stream()
+                .map(StorageProductImport::getSku)
+                .distinct()
+                .collect(Collectors.toList());
+
+        // 批量获取产品信息
+        Map<String, Product> productMap = importService.getProductsBySkuBatch(skuList);
+
+        // 转换为StorageDetail
+        return importList.stream()
+                .map(importItem -> reactDetail(importItem, productMap.get(importItem.getSku())))
                 .collect(Collectors.toList());
     }
 
+    private StorageDetail reactDetail(StorageProductImport storageProductImport, Product product) {
+        if (product == null) {
+            throw new ServiceException("未找到对应 sku:" + storageProductImport.getSku());
+        }
+
+        StorageDetail storageDetail = new StorageDetail();
+        BeanUtils.copyBeanProp(storageDetail, product);
+        storageDetail.setProductId(product.getId());
+        storageDetail.setId(null);
+        storageDetail.setCount(storageProductImport.getCount());
+        return storageDetail;
+    }
+
+    // 保留原方法以兼容其他调用
     private StorageDetail reactDetail(StorageProductImport storageProductImport) {
         StorageDetail storageDetail = new StorageDetail();
         Product product = importService.getProductBySku(storageProductImport.getSku());

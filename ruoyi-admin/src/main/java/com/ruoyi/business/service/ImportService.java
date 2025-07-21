@@ -18,7 +18,8 @@ import com.ruoyi.system.mapper.SysUserMapper;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.List;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class ImportService {
@@ -35,6 +36,9 @@ public class ImportService {
 
     @Resource
     private StoreMapper storeMapper;
+
+    // 产品缓存，避免重复查询
+    private final Map<String, Product> productCache = new ConcurrentHashMap<>();
 
     public String getPackingDeliveryMethodKey(String packingDeliveryMethodTag) {
         List<SysDictData> ymOrderType = sysDictDataMapper.selectDictDataByType("ym_packing_deliver_method");
@@ -138,6 +142,12 @@ public class ImportService {
     }
 
     public Product getProductBySku(String sku) {
+        // 先从缓存中查找
+        Product cachedProduct = productCache.get(sku);
+        if (cachedProduct != null) {
+            return cachedProduct;
+        }
+
         ProductQuery productQuery = new ProductQuery();
         productQuery.setSku(sku);
         Product product = StreamUtil.of(productMapper.selectProductList(productQuery))
@@ -146,6 +156,68 @@ public class ImportService {
         if (product.getId() == null) {
             throw new ServiceException("未找到对应 sku:" + sku);
         }
+
+        // 将结果放入缓存
+        productCache.put(sku, product);
         return product;
+    }
+
+    /**
+     * 批量获取产品信息（性能优化版本）
+     *
+     * @param skuList SKU列表
+     * @return SKU到产品的映射
+     */
+    public Map<String, Product> getProductsBySkuBatch(List<String> skuList) {
+        if (skuList == null || skuList.isEmpty()) {
+            return new HashMap<>();
+        }
+
+        Map<String, Product> result = new HashMap<>();
+        List<String> uncachedSkus = new ArrayList<>();
+
+        // 先从缓存中获取
+        for (String sku : skuList) {
+            Product cachedProduct = productCache.get(sku);
+            if (cachedProduct != null) {
+                result.put(sku, cachedProduct);
+            } else {
+                uncachedSkus.add(sku);
+            }
+        }
+
+        // 批量查询未缓存的SKU
+        if (!uncachedSkus.isEmpty()) {
+            ProductQuery productQuery = new ProductQuery();
+            productQuery.setSkuList(uncachedSkus); // 需要在ProductQuery中添加skuList字段
+            List<Product> products = productMapper.selectProductList(productQuery);
+
+            // 建立SKU到产品的映射
+            Map<String, Product> skuToProductMap = new HashMap<>();
+            for (Product product : products) {
+                skuToProductMap.put(product.getSku(), product);
+                // 同时更新缓存
+                productCache.put(product.getSku(), product);
+            }
+
+            // 检查是否有未找到的SKU
+            for (String sku : uncachedSkus) {
+                Product product = skuToProductMap.get(sku);
+                if (product != null) {
+                    result.put(sku, product);
+                } else {
+                    throw new ServiceException("未找到对应 sku:" + sku);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * 清空产品缓存
+     */
+    public void clearProductCache() {
+        productCache.clear();
     }
 }
