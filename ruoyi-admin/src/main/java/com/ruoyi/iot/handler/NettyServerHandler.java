@@ -228,6 +228,7 @@ public class NettyServerHandler extends BaseHandler<Object> {
     }
 
     public static String sendCommandAndWait(BsGateway gateway, String command) {
+        LOGGER.info("当前已连接网关: {}",gatewayChannelMap.keySet());
         Long gatewayId = Long.parseLong(gateway.getId());
         Channel channel = gatewayChannelMap.get(gatewayId);
         if (channel == null || GatewayStatus.OFFLINE.equals(gateway.getGatewayStatus()) || !channel.isActive()) {

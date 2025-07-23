@@ -19,6 +19,7 @@ import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.constants.CommandConstant;
 import com.ruoyi.constants.SpecialUser;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
+import com.ruoyi.iot.handler.BaseHandler;
 import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -28,10 +29,8 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.HashMap;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 设备管理Controller
@@ -227,7 +226,11 @@ public class BsDeviceController extends BaseController {
         }
         startPage();
         List<DeviceMonitor> list = bsDeviceService.selectMonitorDeviceList(deviceMonitor);
-        return getDataTable(list);
+        return getDataTable(Optional.ofNullable(list)
+                .orElse(Collections.emptyList())
+                .stream()
+                .peek(device -> device.setGatewayStatus(BaseHandler.gatewayChannelMap.containsKey(Long.parseLong(device.getGatewayId())) ? "运行": "离线"))
+                .collect(Collectors.toList()));
     }
 
     @ApiOperation("查询设备产品列表")

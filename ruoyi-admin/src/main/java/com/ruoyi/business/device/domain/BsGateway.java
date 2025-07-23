@@ -156,6 +156,8 @@ public class BsGateway extends BaseEntity implements IDataBelong {
     @ApiModelProperty("网关设备列表")
     private List<BsDevice> deviceList;
 
+    private List<Long> onlineGatewayIds;
+
     private int deviceCount;
     private Date signDate;
     private Date heartbeatDate;
@@ -466,5 +468,13 @@ public class BsGateway extends BaseEntity implements IDataBelong {
 
     public void setReadDate(Date readDate) {
         this.readDate = readDate;
+    }
+
+    public List<Long> getOnlineGatewayIds() {
+        return onlineGatewayIds;
+    }
+
+    public void setOnlineGatewayIds(List<Long> onlineGatewayIds) {
+        this.onlineGatewayIds = onlineGatewayIds;
     }
 }

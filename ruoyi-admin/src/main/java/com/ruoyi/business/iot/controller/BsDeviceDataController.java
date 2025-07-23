@@ -4,18 +4,18 @@ import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.domain.BsHardware;
 import com.ruoyi.business.device.domain.BsHardwareProperty;
+import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
-import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.business.iot.service.ConcurrentRealTimeDataService;
+import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.business.iot.service.OfflineDeviceDataCacheService;
 import com.ruoyi.business.iot.service.RealTimeDataCollectionService;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
 import com.ruoyi.business.iot.util.TDengineBizJdbcUtil;
-import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -26,6 +26,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
+import com.ruoyi.iot.handler.BaseHandler;
 import io.swagger.annotations.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -216,6 +217,13 @@ public class BsDeviceDataController extends BaseController {
     public AjaxResult getRealTimeData(@PathVariable("deviceId") Long deviceId) {
         if (deviceId == null) {
             return AjaxResult.error("设备ID不能为空");
+        }
+        BsDevice device = deviceService.selectBsDeviceById(deviceId);
+        if (device == null) {
+            return AjaxResult.error("设备不存在");
+        }
+        if (!BaseHandler.gatewayChannelMap.containsKey(Long.parseLong(device.getGatewayId()))) {
+            return AjaxResult.error("设备网关不在线");
         }
 
         try {

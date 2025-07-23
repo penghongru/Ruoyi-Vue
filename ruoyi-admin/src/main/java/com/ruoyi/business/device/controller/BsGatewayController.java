@@ -12,7 +12,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.constants.SpecialUser;
-import com.ruoyi.constants.UserDashboardFlag;
+import com.ruoyi.iot.handler.BaseHandler;
 import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -56,11 +57,13 @@ public class BsGatewayController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(BsGateway bsGateway) {
         if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
-            BelongUtil.belongSet(bsGateway,belongUtil.getBelong());
+            BelongUtil.belongSet(bsGateway, belongUtil.getBelong());
         }
+        ArrayList<Long> onlineGatewayIds = new ArrayList<>(BaseHandler.gatewayChannelMap.keySet());
+        bsGateway.setOnlineGatewayIds(onlineGatewayIds);
         startPage();
         List<BsGateway> list = bsGatewayService.selectBsGatewayList(bsGateway);
-        return getDataTableWrapper(list,bsGatewayService::fillListData);
+        return getDataTableWrapper(list, bsGatewayService::fillListData);
     }
 
     @ApiOperation("导出网关管理列表")

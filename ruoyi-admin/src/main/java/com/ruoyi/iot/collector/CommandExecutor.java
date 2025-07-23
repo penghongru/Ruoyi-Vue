@@ -4,6 +4,7 @@ import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
+import com.ruoyi.iot.handler.BaseHandler;
 import com.ruoyi.iot.handler.NettyServerHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +13,8 @@ import org.springframework.stereotype.Component;
 import javax.annotation.Resource;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
+
+import static com.ruoyi.iot.handler.BaseHandler.gatewayChannelMap;
 
 /**
  * 命令执行器
@@ -38,6 +41,7 @@ public class CommandExecutor {
      * @return 响应结果
      */
     public String sendCommandWithRetry(BsGateway gateway, String command) {
+        LOGGER.info("当前已连接网关: {}", BaseHandler.gatewayChannelMap.keySet());
         String cacheKey = gateway.getCode() + "_" + command;
         gatewayCacheManager.gatewayReadCache.put(gateway.getId(), new Date());
         // 先查缓存

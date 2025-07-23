@@ -13,6 +13,7 @@ import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
+import com.ruoyi.iot.handler.BaseHandler;
 import com.ruoyi.iot.handler.NettyServerHandler;
 import com.ruoyi.iot.util.GatewayStatus;
 import com.ruoyi.utils.Belong;
@@ -292,6 +293,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         Optional.ofNullable(bsGateway.getId())
                 .map(deviceService::countGateWayDevice)
                 .ifPresent(bsGateway::setDeviceCount);
+        bsGateway.setGatewayStatus(BaseHandler.gatewayChannelMap.containsKey(Long.parseLong(bsGateway.getId())) ? GatewayStatus.RUNNING: GatewayStatus.OFFLINE);
 
         Optional.ofNullable(bsGateway.getId())
                 .ifPresent(id -> {

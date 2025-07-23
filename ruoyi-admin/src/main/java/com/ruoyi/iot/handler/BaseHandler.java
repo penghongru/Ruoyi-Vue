@@ -20,7 +20,7 @@ public abstract class BaseHandler<T> extends SimpleChannelInboundHandler<T> {
     public static final AttributeKey<CompletableFuture<String>> RESPONSE_FUTURE = AttributeKey.valueOf("RESPONSE_FUTURE");
     public static final AttributeKey<Object> COMMAND_QUEUE = AttributeKey.valueOf("COMMAND_QUEUE");
 
-    protected static final BiMap<Long, Channel> gatewayChannelMap = HashBiMap.create();
+    public static final BiMap<Long, Channel> gatewayChannelMap = HashBiMap.create();
 
     private static final char[] HEX_ARRAY = "0123456789ABCDEF".toCharArray();
 

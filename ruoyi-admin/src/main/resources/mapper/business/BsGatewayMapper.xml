@@ -73,7 +73,6 @@
             <if test="detailAddress != null  and detailAddress != ''"> and detail_address like concat('%', #{detailAddress}, '%')</if>
             <if test="ccid != null  and ccid != ''"> and ccid = #{ccid}</if>
             <if test="signStrength != null  and signStrength != ''"> and sign_strength = #{signStrength}</if>
-            <if test="gatewayStatus != null  and gatewayStatus != ''"> and gateway_status = #{gatewayStatus}</if>
             <if test="cardNumber != null  and cardNumber != ''"> and card_number = #{cardNumber}</if>
             <if test="combo != null  and combo != ''"> and combo = #{combo}</if>
             <if test="usedTraffic != null  and usedTraffic != ''"> and used_traffic = #{usedTraffic}</if>
@@ -82,6 +81,27 @@
             <if test="params.beginCardExpireDate != null"> and card_expire_date &gt; #{params.beginCardExpireDate}</if>
             <if test="params.endCardExpireDate != null"> and card_expire_date &lt; #{params.endCardExpireDate}</if>
             <if test="cardStatus != null  and cardStatus != ''"> and card_status = #{cardStatus}</if>
+            <if test="gatewayStatus != null  and gatewayStatus != ''">
+                <if test="gatewayStatus == '运行' and onlineGatewayIds.size() > 0">
+                    and id in
+                    <foreach collection="onlineGatewayIds" item="onlineGatewayId" separator="," open="(" close=")">
+                        #{onlineGatewayId}
+                    </foreach>
+                </if>
+                <if test="gatewayStatus == '运行' and onlineGatewayIds.size() == 0">
+                    and 1 = 2
+                </if>
+                <if test="gatewayStatus != '运行' and onlineGatewayIds.size() > 0">
+                    and id in
+                    <foreach collection="onlineGatewayIds" item="onlineGatewayId" separator="," open="(" close=")">
+                        #{onlineGatewayId}
+                    </foreach>
+                </if>
+                <if test="gatewayStatus != '运行' and onlineGatewayIds.size() == 0">
+                    and 1 = 1
+                </if>
+
+             </if>
         </where>
         order by create_time desc
     </select>
