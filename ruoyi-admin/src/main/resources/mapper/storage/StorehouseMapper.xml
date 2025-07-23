@@ -243,9 +243,8 @@
         </foreach>
     </insert>
 
-    <!-- 批量更新库存 -->
+    <!-- 批量更新库存 - 更新已存在的记录 -->
     <update id="batchUpdateStock">
-        <!-- 第一步：更新已存在的库存记录 -->
         UPDATE ym_storehouse_stock stock
         INNER JOIN (
         SELECT
@@ -303,9 +302,11 @@
         stock.img = calc.img,
         stock.count = calc.new_count,
         stock.update_by = 'system',
-        stock.update_time = NOW();
+        stock.update_time = NOW()
+    </update>
 
-        <!-- 第二步：插入不存在的库存记录 -->
+    <!-- 批量插入库存 - 插入不存在的记录 -->
+    <insert id="batchInsertStock">
         INSERT INTO ym_storehouse_stock(
         storehouse_id, product_id, store_sku, sku, product_no, jan, unit_price,
         year, type_id, type_name, category_id, category_name, img, count,
@@ -361,7 +362,7 @@
         WHERE existing.product_id = p.id
         AND existing.storehouse_id = #{storeHouseId}
         )
-    </update>
+    </insert>
 
     <!-- 分页查询仓库库存列表 -->
     <select id="selectStorehouseStockList" resultMap="StorehouseStockResult">

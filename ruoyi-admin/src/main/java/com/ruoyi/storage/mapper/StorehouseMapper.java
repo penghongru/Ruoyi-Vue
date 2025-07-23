@@ -106,6 +106,15 @@ public interface StorehouseMapper {
     int batchUpdateStock(@Param("storeHouseId") Long storeHouseId, @Param("productIds") List<Long> productIds);
 
     /**
+     * 批量插入库存
+     *
+     * @param storeHouseId 仓库ID
+     * @param productIds   产品ID列表
+     * @return 结果
+     */
+    int batchInsertStock(@Param("storeHouseId") Long storeHouseId, @Param("productIds") List<Long> productIds);
+
+    /**
      * 分页查询仓库库存列表
      *
      * @param storehouseId 仓库ID

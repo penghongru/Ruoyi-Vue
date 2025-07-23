@@ -43,9 +43,12 @@ public class StorehouseServiceImpl implements IStorehouseService {
                     i, Math.min(i + batchSize, distinctProductIds.size())
             );
 
-            // 使用批量更新方法
+            // 使用批量更新和插入方法
             if (!batch.isEmpty()) {
+                // 先更新已存在的记录
                 storehouseMapper.batchUpdateStock(storeHouseId, batch);
+                // 再插入不存在的记录
+                storehouseMapper.batchInsertStock(storeHouseId, batch);
             }
         }
     }
