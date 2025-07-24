@@ -1,0 +1,25 @@
+-- ----------------------------
+-- Table structure for ${tableName}
+-- ----------------------------
+DROP TABLE IF EXISTS `${tableName}`;
+CREATE TABLE `${tableName}` (
+#foreach($column in $columns)
+#if($column.columnName == $pkColumn.columnName && $pkColumn.increment)
+  `${column.columnName}` ${column.columnType} NOT NULL AUTO_INCREMENT COMMENT '${column.columnComment}',
+#elseif($column.columnName == $pkColumn.columnName)
+  `${column.columnName}` ${column.columnType} NOT NULL COMMENT '${column.columnComment}',
+#elseif($column.required)
+  `${column.columnName}` ${column.columnType} NOT NULL#if($column.columnType.toLowerCase().contains('varchar') && !$column.columnType.contains('(')) DEFAULT ''#elseif($column.columnType.toLowerCase().contains('int') || $column.columnType.toLowerCase().contains('decimal')) DEFAULT 0#elseif($column.columnType.toLowerCase().contains('datetime')) DEFAULT CURRENT_TIMESTAMP#end COMMENT '${column.columnComment}',
+#else
+  `${column.columnName}` ${column.columnType}#if($column.columnType.toLowerCase().contains('varchar') && !$column.columnType.contains('(')) DEFAULT NULL#elseif($column.columnType.toLowerCase().contains('int') || $column.columnType.toLowerCase().contains('decimal')) DEFAULT NULL#elseif($column.columnType.toLowerCase().contains('datetime')) DEFAULT NULL#end COMMENT '${column.columnComment}',
+#end
+#end
+  PRIMARY KEY (`${pkColumn.columnName}`)#if($pkColumn.increment),
+  KEY `idx_${tableName}_update_time` (`update_time`),
+  KEY `idx_${tableName}_create_time` (`create_time`)#end
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='${functionName}表';
+
+-- ----------------------------
+-- Records of ${tableName}
+-- ----------------------------
+-- 初始化数据可以在这里添加

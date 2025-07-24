@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,7 +15,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
@@ -43,15 +46,28 @@ public class ${ClassName}Controller extends BaseController {
     @Resource
     private I${ClassName}Service ${className}Service;
 
-    @ApiOperation("检查编码是否重复")
+    /**
+     * 检查编码是否存在
+     *
+     * @param code 编码
+     * @return 检查结果
+     */
+    @ApiOperation("检查编码是否存在")
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:query')")
     @GetMapping("/code/check/{code}")
-    public AjaxResult checkCodeUnique(@PathVariable("code") String code) {
-        return AjaxResult.success(${className}Service.checkCodeUnique(code));
+    public AjaxResult checkCodeExist(@PathVariable("code") String code) {
+        return AjaxResult.success(${className}Service.checkCodeExist(code));
     }
 
+    /**
+     * 查询${functionName}列表
+     *
+     * @param ${className} ${functionName}查询条件
+     * @return ${functionName}列表
+     */
     @ApiOperation("查询${functionName}列表")
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:list')")
+    @DataScope(deptAlias = "d", userAlias = "u")
     @GetMapping("/list")
     #if($table.crud || $table.sub)
     public TableDataInfo list(${ClassName} ${className}) {
@@ -66,14 +82,57 @@ public class ${ClassName}Controller extends BaseController {
         }
     #end
 
+    /**
+     * 导出${functionName}列表
+     *
+     * @param response 响应对象
+     * @param ${className} ${functionName}查询条件
+     */
     @ApiOperation("导出${functionName}列表")
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:export')")
     @Log(title = "${functionName}", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, ${ClassName} ${className}) {
         List<${ClassName}> list = ${className}Service.select${ClassName}List(${className});
-        ExcelUtil<${ClassName}> util = new ExcelUtil<${ClassName}>(${ClassName}. class);
+        ExcelUtil<${ClassName}> util = new ExcelUtil<${ClassName}>(${ClassName}.class);
         util.exportExcel(response, list, "${functionName}数据");
+    }
+
+    /**
+     * 获取${functionName}导入模板
+     *
+     * @param response 响应对象
+     */
+    @ApiOperation("获取${functionName}导入模板")
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:import')")
+    @PostMapping("/importTemplate")
+    public void importTemplate(HttpServletResponse response) {
+        ExcelUtil<${ClassName}> util = new ExcelUtil<${ClassName}>(${ClassName}.class);
+        util.importTemplateExcel(response, "${functionName}数据");
+    }
+
+    /**
+     * 导入${functionName}数据
+     *
+     * @param file 上传的文件
+     * @param updateSupport 是否更新已存在的数据
+     * @return 导入结果
+     */
+    @ApiOperation("导入${functionName}数据")
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:import')")
+    @Log(title = "${functionName}", businessType = BusinessType.IMPORT)
+    @PostMapping("/importData")
+    public AjaxResult importData(MultipartFile file, boolean updateSupport) {
+        try {
+            ExcelUtil<${ClassName}> util = new ExcelUtil<${ClassName}>(${ClassName}.class);
+            List<${ClassName}> ${className}List = util.importExcel(file.getInputStream());
+            String operName = getUsername();
+            String message = ${className}Service.import${ClassName}(${className}List, updateSupport, operName);
+            return success(message);
+        } catch (Exception e) {
+            logger.error("导入${functionName}数据失败", e);
+            return error("导入数据失败：" + e.getMessage());
+        }
     }
 
     @ApiOperation("获取${functionName}详细信息")
@@ -87,7 +146,7 @@ public class ${ClassName}Controller extends BaseController {
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:add')")
     @Log(title = "${functionName}", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody ${ClassName} ${className}) {
+    public AjaxResult add(@Valid @RequestBody ${ClassName} ${className}) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         ${className}.setCreateBy(username);
@@ -101,7 +160,7 @@ public class ${ClassName}Controller extends BaseController {
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:add')")
     @Log(title = "${functionName}", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
-    public AjaxResult addBatch(@RequestBody List<${ClassName}> ${className}List) {
+    public AjaxResult addBatch(@Valid @RequestBody List<${ClassName}> ${className}List) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(${className}List).forEach(${className} ->{
@@ -117,7 +176,7 @@ public class ${ClassName}Controller extends BaseController {
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:edit')")
     @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody ${ClassName} ${className}) {
+    public AjaxResult edit(@Valid @RequestBody ${ClassName} ${className}) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         ${className}.setUpdateBy(username);

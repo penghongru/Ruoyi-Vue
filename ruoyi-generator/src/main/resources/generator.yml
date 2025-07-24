@@ -1,10 +1,14 @@
-# 代码生成
+# 代码生成配置
 gen:
-  # 作者
+  # 作者信息
   author: hongru.super@gmail.com
-  # 默认生成包路径 system 需改成自己的模块名称 如 system monitor tool
+  # 默认生成包路径（建议使用business模块）
   packageName: com.ruoyi.business
   # 自动去除表前缀，默认是false
   autoRemovePre: true
   # 表前缀（生成类名不会包含表前缀，多个用逗号分隔）
-  tablePrefix: sys_,bi_
+  tablePrefix: sys_,bi_,bs_
+  # 代码生成路径配置
+  # genPath: /  # 默认项目路径，可自定义
+  # 前端类型（element-ui 或 element-plus）
+  # tplWebType: element-ui

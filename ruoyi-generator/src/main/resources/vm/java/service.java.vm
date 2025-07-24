@@ -13,10 +13,12 @@ import ${packageName}.domain.${ClassName};
 public interface I${ClassName}Service {
 
     /**
-     * 检查编码是否重复
-     * @return
+     * 检查编码是否存在
+     *
+     * @param code 编码
+     * @return 是否存在
      */
-     boolean checkCodeUnique(String code);
+    boolean checkCodeExist(String code);
 
     /**
      * 查询${functionName}
@@ -105,4 +107,14 @@ public interface I${ClassName}Service {
      * @return 结果
      */
     int delete${ClassName}By${pkColumn.capJavaField}Real(${pkColumn.javaType} ${pkColumn.javaField});
+
+    /**
+     * 导入${functionName}数据
+     *
+     * @param ${className}List ${functionName}数据列表
+     * @param isUpdateSupport 是否更新支持，如果已存在，则进行更新数据
+     * @param operName 操作用户
+     * @return 结果
+     */
+    String import${ClassName}(List<${ClassName}> ${className}List, Boolean isUpdateSupport, String operName);
 }

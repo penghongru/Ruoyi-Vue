@@ -150,6 +150,7 @@ public class VelocityUtils {
         templates.add("vm/java/controller.java.vm");
         templates.add("vm/xml/mapper.xml.vm");
         templates.add("vm/sql/sql.vm");
+        templates.add("vm/sql/create-table.sql.vm");
         templates.add("vm/js/api.js.vm");
         templates.add("vm/vue/single-select.vue.vm");
         templates.add("vm/vue/form.vue.vm");
@@ -200,8 +201,10 @@ public class VelocityUtils {
             result.add(StringUtils.format("{}/controller/{}Controller.java", javaPath, className));
         } else if (template.contains("mapper.xml.vm")) {
             result.add(StringUtils.format("{}/{}Mapper.xml", mybatisPath, className));
-        } else if (template.contains("sql.vm")) {
+        } else if (template.contains("sql.vm") && !template.contains("create-table")) {
             result.add(businessName + "Menu.sql");
+        } else if (template.contains("create-table.sql.vm")) {
+            result.add(businessName + "Table.sql");
         } else if (template.contains("api.js.vm")) {
             result.add(StringUtils.format("{}/api/{}/{}.js", vuePath, moduleName, businessName));
         } else if (template.contains("index.vue.vm")) {

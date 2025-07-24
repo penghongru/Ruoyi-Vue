@@ -1,7 +1,7 @@
 import request from '@/utils/request'
 
-// 检查${functionName}编码是否重复
-export function check${BusinessName}CodeUnique(code) {
+// 检查${functionName}编码是否存在
+export function check${BusinessName}CodeExist(code) {
   return request({
     url: '/${moduleName}/${businessName}/code/check/' + code,
     method: 'get'

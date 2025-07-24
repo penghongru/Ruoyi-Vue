@@ -20,6 +20,9 @@ import javax.annotation.Resource;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import java.util.Date;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.exception.ServiceException;
 
 import com.ruoyi.common.core.service.BaseService;
 
@@ -37,7 +40,7 @@ public class ${ClassName}ServiceImpl extends BaseService<${ClassName}> implement
     private ${ClassName}Mapper ${className}Mapper;
 
     @Override
-    public boolean checkCodeUnique(String code) {
+    public boolean checkCodeExist(String code) {
         ${ClassName} query = new ${ClassName}();
         query.setCode(code);
         return Optional.of(query)
@@ -85,16 +88,21 @@ public class ${ClassName}ServiceImpl extends BaseService<${ClassName}> implement
             return rows;
         #else
             ${className}.setTenantId(getTenantId());
-            return {className},${className}Mapper::insert${ClassName};
+            return ${className}Mapper.insert${ClassName}(${className});
         #end
     }
 
     @Transactional
     @Override
     public int insert${ClassName}Batch(List<${ClassName}> ${className}List) {
-        return StreamUtil.of(${className}List)
-                .mapToInt(this::insert${ClassName})
-                .sum();
+        if (${className}List == null || ${className}List.isEmpty()) {
+            return 0;
+        }
+        // 设置租户ID和审计字段
+        ${className}List.forEach(${className} -> {
+            ${className}.setTenantId(getTenantId());
+        });
+        return ${className}Mapper.insert${ClassName}Batch(${className}List);
     }
 
     /**
@@ -132,9 +140,14 @@ public class ${ClassName}ServiceImpl extends BaseService<${ClassName}> implement
     @Transactional
     @Override
     public int update${ClassName}Batch(List<${ClassName}> ${className}List) {
-        return StreamUtil.of(${className}List)
-                .mapToInt(this::update${ClassName})
-                .sum();
+        if (${className}List == null || ${className}List.isEmpty()) {
+            return 0;
+        }
+        // 更新版本号
+        ${className}List.forEach(${className} -> {
+            ${className}.setVersion(${className}.getVersion() + 1);
+        });
+        return ${className}Mapper.update${ClassName}Batch(${className}List);
     }
 
     /**
@@ -223,4 +236,76 @@ public class ${ClassName}ServiceImpl extends BaseService<${ClassName}> implement
     }
     #end
     #end
+
+    /**
+     * 导入${functionName}数据
+     *
+     * @param ${className}List ${functionName}数据列表
+     * @param isUpdateSupport 是否更新支持，如果已存在，则进行更新数据
+     * @param operName 操作用户
+     * @return 结果
+     */
+    @Override
+    public String import${ClassName}(List<${ClassName}> ${className}List, Boolean isUpdateSupport, String operName) {
+        if (${className}List == null || ${className}List.isEmpty()) {
+            throw new ServiceException("导入${functionName}数据不能为空！");
+        }
+        int successNum = 0;
+        int failureNum = 0;
+        StringBuilder successMsg = new StringBuilder();
+        StringBuilder failureMsg = new StringBuilder();
+        Date nowDate = DateUtils.getNowDate();
+
+        for (${ClassName} ${className} : ${className}List) {
+            try {
+                // 验证是否存在这个${functionName}
+                ${ClassName} existing = null;
+                // 根据业务需要，这里可以根据code或name等唯一字段查询
+                if (${className}.getCode() != null) {
+                    ${ClassName} query = new ${ClassName}();
+                    query.setCode(${className}.getCode());
+                    List<${ClassName}> existingList = ${className}Mapper.select${ClassName}List(query);
+                    if (!existingList.isEmpty()) {
+                        existing = existingList.get(0);
+                    }
+                }
+
+                if (existing == null) {
+                    // 新增
+                    ${className}.setCreateBy(operName);
+                    ${className}.setCreateTime(nowDate);
+                    ${className}.setUpdateBy(operName);
+                    ${className}.setUpdateTime(nowDate);
+                    ${className}.setTenantId(getTenantId());
+                    this.insert${ClassName}(${className});
+                    successNum++;
+                    successMsg.append("<br/>" + successNum + "、${functionName} " + ${className}.getCode() + " 导入成功");
+                } else if (isUpdateSupport) {
+                    // 更新
+                    ${className}.set${pkColumn.capJavaField}(existing.get${pkColumn.capJavaField}());
+                    ${className}.setVersion(existing.getVersion());
+                    ${className}.setUpdateBy(operName);
+                    ${className}.setUpdateTime(nowDate);
+                    this.update${ClassName}(${className});
+                    successNum++;
+                    successMsg.append("<br/>" + successNum + "、${functionName} " + ${className}.getCode() + " 更新成功");
+                } else {
+                    failureNum++;
+                    failureMsg.append("<br/>" + failureNum + "、${functionName} " + ${className}.getCode() + " 已存在");
+                }
+            } catch (Exception e) {
+                failureNum++;
+                String msg = "<br/>" + failureNum + "、${functionName} " + ${className}.getCode() + " 导入失败：";
+                failureMsg.append(msg + e.getMessage());
+            }
+        }
+
+        if (failureNum > 0) {
+            failureMsg.insert(0, "很抱歉，导入失败！共 " + failureNum + " 条数据格式不正确，错误如下：");
+            throw new ServiceException(failureMsg.toString());
+        } else {
+            successMsg.insert(0, "恭喜您，数据已全部导入成功！共 " + successNum + " 条，数据如下：");
+        }
+        return successMsg.toString();
+    }
 }
