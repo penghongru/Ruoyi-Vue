@@ -434,7 +434,7 @@ export default {
       // 表单校验
       rules: {
       },
-      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海', '湖北'],
+      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海', '湖北', '山东'],
       printObj: {
         isOpen: false,
         printType: '1',

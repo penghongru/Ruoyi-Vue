@@ -36,7 +36,7 @@
                   :loading="isInitial"
                   @click="initial">更新使用危废类型</el-button>
             </el-col>
-            <el-col :span="1.5" v-if="configObj.flag === '安徽'">
+            <el-col :span="1.5" v-if="configObj.flag === '安徽' || configObj.flag === '山东'">
               <el-button
                   type="primary"
                   plain
@@ -171,7 +171,7 @@
           </el-dialog>
 
           <!-- 添加或修改平台配置对话框 -->
-          <el-dialog :title="title" :visible.sync="open" width="680px" append-to-body>
+          <el-dialog :title="title" :visible.sync="open" width="880px" append-to-body>
             <el-form ref="form" :model="form" :rules="rules" label-width="130px">
               <el-form-item label="别名" prop="defFlag">
                 <el-input v-model="form.defFlag" placeholder="请输入别名" style="width: 300px;" />
@@ -214,7 +214,7 @@
                         </el-form-item>
                       </template>
 
-                      <template v-if="form.flag === '江西' || form.flag === '湖南' || form.flag === '安徽' || form.flag === '上海'">
+                      <template v-if="form.flag === '江西' || form.flag === '湖南' || form.flag === '安徽' || form.flag === '上海' || configObj.flag === '山东'">
                         <el-form-item label="Token" prop="token">
                           <el-input v-model="form.content.token" placeholder="请输入Token" style="width: 300px;" />
                         </el-form-item>
@@ -365,7 +365,7 @@ export default {
       rules: {
       },
       configObj: {},
-      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海', '湖北'],
+      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海', '湖北', '山东'],
       uploadTypeObj: {
         isOpen: false,
         isPost: false,
