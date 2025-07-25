@@ -105,10 +105,38 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="purchaseList">
+    <el-table v-loading="loading" :data="purchaseList" :default-sort="{prop: 'purchaseDate', order: 'ascending'}">
       <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="下单日期" align="center" prop="purchaseDate" width="120" sortable>
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.purchaseDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="供应商名称" align="center" prop="supplierName"/>
+      <el-table-column label="产品图片" align="center" width="80">
+        <template slot-scope="scope">
+          <el-image
+            v-if="scope.row.img"
+            :src="scope.row.img"
+            :preview-src-list="[scope.row.img]"
+            style="width: 50px; height: 50px; border-radius: 4px;"
+            fit="cover"
+            :lazy="true"
+          >
+            <div slot="error" class="image-slot">
+              <i class="el-icon-picture-outline"></i>
+            </div>
+          </el-image>
+          <div v-else class="image-placeholder">
+            <i class="el-icon-picture-outline"></i>
+            <div style="font-size: 12px; color: #999;">暂无图片</div>
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column label="sku" align="center" prop="sku"/>
+      <el-table-column label="店铺SKU" align="center" prop="storeSku"/>
+      <el-table-column label="商品编号" align="center" prop="productNo"/>
+      <el-table-column label="JAN码" align="center" prop="jan"/>
       <el-table-column label="采购单数量" align="center" prop="purchaseCount"/>
       <el-table-column label="入库数量" align="center">
         <template slot-scope="scope">
@@ -320,3 +348,34 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+.image-placeholder {
+  width: 50px;
+  height: 50px;
+  border: 1px dashed #d9d9d9;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  font-size: 12px;
+}
+
+.image-placeholder i {
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+
+.image-slot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  background: #f5f7fa;
+  color: #909399;
+  font-size: 20px;
+}
+</style>

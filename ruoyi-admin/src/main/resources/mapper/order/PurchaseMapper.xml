@@ -129,6 +129,8 @@
         <result property="productNo" column="product_no"/>
         <result property="storeSku" column="store_sku"/>
         <result property="sku" column="sku"/>
+        <result property="jan" column="jan"/>
+        <result property="img" column="img"/>
         <result property="purchaseDate" column="purchase_date"/>
         <result property="purchaseCount" column="purchase_count"/>
         <result property="preInCount" column="pre_in_count"/>
@@ -264,7 +266,13 @@
     <select id="purchaseAnalyze" parameterType="purchaseAnalyzeQuery" resultMap="PurchaseAnalyzeRes">
         select
         ym_purchase.supplier_name as supplier_name,
+        ym_purchase.purchase_date as purchase_date,
         ym_purchase_detail.sku as sku,
+        ym_purchase_detail.store_sku as store_sku,
+        ym_purchase_detail.product_no as product_no,
+        ym_purchase_detail.jan as jan,
+        ym_purchase_detail.delivery_date as delivery_date,
+        ym_product.img as img,
         sum(ym_purchase_detail.count) AS purchase_count,
         sum(ym_purchase_detail.pre_in_count) AS pre_in_count,
         (
@@ -272,6 +280,7 @@
         ) as pre_order_count
         from ym_purchase_detail
         left join ym_purchase on ym_purchase.id = ym_purchase_detail.purchase_id
+        left join ym_product on ym_product.id = ym_purchase_detail.product_id
         <where>
             ym_purchase_detail.pre_in_count > 0
             <if test="purchaseOrder != null and purchaseOrder !=''">
@@ -309,7 +318,9 @@
             </if>
             ${params.supplierDataScope}
         </where>
-        group by ym_purchase_detail.sku,ym_purchase.supplier_id
+        group by
+        ym_purchase_detail.sku,ym_purchase.supplier_id,ym_purchase.purchase_date,ym_purchase_detail.store_sku,ym_purchase_detail.product_no,ym_purchase_detail.jan,ym_purchase_detail.delivery_date,ym_product.img
+        order by ym_purchase.purchase_date asc
     </select>
 
     <insert id="insertPurchase" parameterType="Purchase" useGeneratedKeys="true" keyProperty="id">

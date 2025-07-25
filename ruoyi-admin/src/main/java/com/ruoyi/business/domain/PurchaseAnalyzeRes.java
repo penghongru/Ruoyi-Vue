@@ -27,6 +27,10 @@ public class PurchaseAnalyzeRes extends Purchase {
     @ApiModelProperty(value = "正规JAN")
     private String jan;
 
+    @Excel(name = "产品图片")
+    @ApiModelProperty(value = "产品图片")
+    private String img;
+
     @Excel(name = "采购单数量")
     private Integer purchaseCount;
     @Excel(name = "待入库数量")
@@ -67,6 +71,14 @@ public class PurchaseAnalyzeRes extends Purchase {
 
     public void setJan(String jan) {
         this.jan = jan;
+    }
+
+    public String getImg() {
+        return img;
+    }
+
+    public void setImg(String img) {
+        this.img = img;
     }
 
     public Integer getPurchaseCount() {
