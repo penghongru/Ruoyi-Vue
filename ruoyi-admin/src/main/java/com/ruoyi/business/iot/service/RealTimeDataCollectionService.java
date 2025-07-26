@@ -1,14 +1,9 @@
 package com.ruoyi.business.iot.service;
 
 import com.google.common.collect.ImmutableList;
-import com.ruoyi.business.device.domain.BsDevice;
-import com.ruoyi.business.device.domain.BsGateway;
-import com.ruoyi.business.device.domain.BsHardware;
-import com.ruoyi.business.device.domain.BsHardwareProperty;
-import com.ruoyi.business.device.domain.BsProductProperty;
+import com.ruoyi.business.device.domain.*;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.iot.domain.BsDeviceData;
-import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.iot.collector.DeviceDataCollector;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,23 +19,23 @@ import java.util.stream.Collectors;
 /**
  * 实时数据采集服务
  * 专门用于实时数据查询接口，不存储数据到TDengine
- * 
+ *
  * @author system
  * @date 2025-01-18
  */
 @Service
 public class RealTimeDataCollectionService {
     private static final Logger log = LoggerFactory.getLogger(RealTimeDataCollectionService.class);
-    
+
     @Resource
     private RealTimeDataCacheService cacheService;
-    
+
     @Resource
     private DeviceDataCollector deviceDataCollector;
-    
+
     /**
      * 实时采集设备数据并返回格式化结果
-     * 
+     *
      * @param deviceId 设备ID
      * @return 格式化的属性历史数据列表
      */
@@ -49,7 +44,7 @@ public class RealTimeDataCollectionService {
             log.warn("设备ID为空，无法采集实时数据");
             return Collections.emptyList();
         }
-        
+
         try {
             // 1. 获取设备信息（带缓存）
             BsDevice device = cacheService.getDevice(deviceId);
@@ -57,69 +52,69 @@ public class RealTimeDataCollectionService {
                 log.warn("设备不存在: {}", deviceId);
                 return Collections.emptyList();
             }
-            
+
             // 2. 获取网关信息（带缓存）
             BsGateway gateway = cacheService.getGateway(device.getGatewayId());
             if (gateway == null) {
                 log.warn("设备关联的网关不存在: deviceId={}, gatewayId={}", deviceId, device.getGatewayId());
                 return Collections.emptyList();
             }
-            
+
             // 3. 获取硬件信息（带缓存）
             BsHardware hardware = cacheService.getHardware(device.getHardwareId());
             if (hardware == null) {
                 log.warn("设备关联的硬件不存在: deviceId={}, hardwareId={}", deviceId, device.getHardwareId());
                 return Collections.emptyList();
             }
-            
+
             // 4. 检查硬件属性列表
             List<BsHardwareProperty> propertyList = hardware.getBsHardwarePropertyList();
             if (propertyList == null || propertyList.isEmpty()) {
                 log.warn("硬件没有配置属性: hardwareId={}", hardware.getId());
                 return Collections.emptyList();
             }
-            
+
             // 5. 实时采集设备数据
             log.info("开始实时采集设备数据: deviceId={}, deviceName={}", deviceId, device.getName());
             List<BsDeviceData> freshData = deviceDataCollector.collectDataFromDevice(gateway, device);
-            
+
             if (freshData == null || freshData.isEmpty()) {
                 log.warn("未采集到设备数据: deviceId={}", deviceId);
                 // 即使没有采集到数据，也返回属性结构，只是没有数据值
                 return buildPropertyHistoryList(hardware, propertyList, Collections.emptyList());
             }
-            
+
             log.info("成功采集到设备数据: deviceId={}, dataCount={}", deviceId, freshData.size());
-            
+
             // 6. 构建返回结果
             return buildPropertyHistoryList(hardware, propertyList, freshData);
-            
+
         } catch (Exception e) {
             log.error("实时采集设备数据失败: deviceId={}", deviceId, e);
             return Collections.emptyList();
         }
     }
-    
+
     /**
      * 构建属性历史数据列表
-     * 
-     * @param hardware 硬件信息
-     * @param propertyList 属性列表
+     *
+     * @param hardware       硬件信息
+     * @param propertyList   属性列表
      * @param deviceDataList 采集到的设备数据
      * @return 属性历史数据列表
      */
-    private List<PropertyHistory> buildPropertyHistoryList(BsHardware hardware, 
-                                                          List<BsHardwareProperty> propertyList, 
-                                                          List<BsDeviceData> deviceDataList) {
+    private List<PropertyHistory> buildPropertyHistoryList(BsHardware hardware,
+                                                           List<BsHardwareProperty> propertyList,
+                                                           List<BsDeviceData> deviceDataList) {
         try {
             // 1. 批量获取产品属性配置（带缓存）
             List<String> propertyCodes = propertyList.stream()
                     .map(BsHardwareProperty::getCode)
                     .collect(Collectors.toList());
-            
+
             Map<String, BsProductProperty> productConfigMap = cacheService.getProductPropertyConfig(
                     hardware.getProductId(), propertyCodes);
-            
+
             // 2. 将采集到的数据按属性ID分组
             Map<Long, BsDeviceData> dataMap = deviceDataList.stream()
                     .collect(Collectors.toMap(
@@ -127,17 +122,17 @@ public class RealTimeDataCollectionService {
                             data -> data,
                             (existing, replacement) -> replacement // 如果有重复，使用最新的
                     ));
-            
+
             // 3. 构建PropertyHistory列表
             Date currentTime = new Date();
             return propertyList.stream()
                     .map(hardwareProperty -> {
                         PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
-                        
+
                         // 设置产品属性配置
                         BsProductProperty config = productConfigMap.get(hardwareProperty.getCode());
                         propertyHistory.setConfig(config);
-                        
+
                         // 设置采集到的数据
                         BsDeviceData deviceData = dataMap.get(hardwareProperty.getId());
                         if (deviceData != null) {
@@ -148,23 +143,22 @@ public class RealTimeDataCollectionService {
                             propertyHistory.setLoadDate(currentTime);
                             propertyHistory.setHistory(Collections.emptyList());
                         }
-                        
+
                         return propertyHistory;
                     })
                     .collect(Collectors.toList());
-                    
+
         } catch (Exception e) {
             log.error("构建属性历史数据列表失败", e);
             return Collections.emptyList();
         }
     }
-    
 
 
     /**
      * 从原始数据构建PropertyHistory列表
      *
-     * @param device 设备
+     * @param device  设备
      * @param rawData 原始采集数据
      * @return PropertyHistory列表
      */
