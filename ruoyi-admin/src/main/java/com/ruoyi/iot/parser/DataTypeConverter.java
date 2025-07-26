@@ -50,7 +50,7 @@ public class DataTypeConverter {
                 return DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", new Date(Long.parseLong(data, 16)));
                 
             case "无符号整数":
-                return String.valueOf(Integer.parseUnsignedInt(data, 16) * expandFactor);
+                return String.valueOf(Long.parseUnsignedLong(data, 16) * expandFactor);
                 
             case "有符号整数":
                 return String.valueOf(((short)Integer.parseUnsignedInt(data, 16)) * expandFactor);

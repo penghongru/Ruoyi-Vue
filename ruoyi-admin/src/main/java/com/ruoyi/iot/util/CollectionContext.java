@@ -37,18 +37,29 @@ public class CollectionContext {
     private BsHardware hardware;
     
     /**
-     * 发送的命令
+     * 发送的命令列表（支持多条指令）
      */
+    private List<CommandInfo> commands;
+
+    /**
+     * 发送的命令（兼容性保留，返回最后一条命令）
+     * @deprecated 请使用 getCommands() 获取所有命令
+     */
+    @Deprecated
     private String command;
-    
+
     /**
-     * 原始命令（未转换）
+     * 原始命令（兼容性保留，返回最后一条原始命令）
+     * @deprecated 请使用 getCommands() 获取所有命令
      */
+    @Deprecated
     private String originalCommand;
-    
+
     /**
-     * 硬件返回的原始数据
+     * 硬件返回的原始数据（兼容性保留，返回最后一条响应）
+     * @deprecated 请使用 getCommands() 获取所有响应
      */
+    @Deprecated
     private String rawResponse;
     
     /**
@@ -80,6 +91,7 @@ public class CollectionContext {
         this.requestId = generateRequestId();
         this.parsedProperties = new ArrayList<>();
         this.exceptions = new ArrayList<>();
+        this.commands = new ArrayList<>();
         this.startTime = System.currentTimeMillis();
         this.currentStage = CollectionStage.INITIALIZED;
     }
@@ -106,6 +118,51 @@ public class CollectionContext {
     public void addParsedProperty(ParsedProperty property) {
         if (property != null) {
             this.parsedProperties.add(property);
+        }
+    }
+
+    /**
+     * 添加命令信息
+     */
+    public void addCommand(String originalCommand, String transformedCommand, String response) {
+        CommandInfo commandInfo = new CommandInfo();
+        commandInfo.setOriginalCommand(originalCommand);
+        commandInfo.setTransformedCommand(transformedCommand);
+        commandInfo.setResponse(response);
+        commandInfo.setIndex(this.commands.size() + 1);
+        this.commands.add(commandInfo);
+
+        // 为了兼容性，更新单个字段（保留最后一条）
+        this.originalCommand = originalCommand;
+        this.command = transformedCommand;
+        this.rawResponse = response;
+    }
+
+    /**
+     * 添加命令（发送阶段）
+     */
+    public void addCommandSent(String originalCommand, String transformedCommand) {
+        CommandInfo commandInfo = new CommandInfo();
+        commandInfo.setOriginalCommand(originalCommand);
+        commandInfo.setTransformedCommand(transformedCommand);
+        commandInfo.setIndex(this.commands.size() + 1);
+        this.commands.add(commandInfo);
+
+        // 为了兼容性，更新单个字段
+        this.originalCommand = originalCommand;
+        this.command = transformedCommand;
+    }
+
+    /**
+     * 更新最后一条命令的响应
+     */
+    public void updateLastCommandResponse(String response) {
+        if (!this.commands.isEmpty()) {
+            CommandInfo lastCommand = this.commands.get(this.commands.size() - 1);
+            lastCommand.setResponse(response);
+
+            // 为了兼容性，更新单个字段
+            this.rawResponse = response;
         }
     }
     
@@ -238,9 +295,17 @@ public class CollectionContext {
     public List<String> getExceptions() {
         return exceptions;
     }
-    
+
     public void setExceptions(List<String> exceptions) {
         this.exceptions = exceptions;
+    }
+
+    public List<CommandInfo> getCommands() {
+        return commands;
+    }
+
+    public void setCommands(List<CommandInfo> commands) {
+        this.commands = commands;
     }
     
     public long getStartTime() {
@@ -288,6 +353,64 @@ public class CollectionContext {
         
         public String getDescription() {
             return description;
+        }
+    }
+
+    /**
+     * 命令信息类
+     * 用于存储单条命令的完整信息
+     */
+    public static class CommandInfo {
+        /**
+         * 指令序号
+         */
+        private int index;
+
+        /**
+         * 原始命令
+         */
+        private String originalCommand;
+
+        /**
+         * 转换后的命令
+         */
+        private String transformedCommand;
+
+        /**
+         * 硬件响应
+         */
+        private String response;
+
+        public int getIndex() {
+            return index;
+        }
+
+        public void setIndex(int index) {
+            this.index = index;
+        }
+
+        public String getOriginalCommand() {
+            return originalCommand;
+        }
+
+        public void setOriginalCommand(String originalCommand) {
+            this.originalCommand = originalCommand;
+        }
+
+        public String getTransformedCommand() {
+            return transformedCommand;
+        }
+
+        public void setTransformedCommand(String transformedCommand) {
+            this.transformedCommand = transformedCommand;
+        }
+
+        public String getResponse() {
+            return response;
+        }
+
+        public void setResponse(String response) {
+            this.response = response;
         }
     }
     

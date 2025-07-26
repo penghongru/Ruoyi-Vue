@@ -50,15 +50,15 @@ public class HardwareCollectionLogger {
         if (context == null) return;
 
         context.setCurrentStage(CollectionStage.COMMAND_SENDING);
-        context.setOriginalCommand(originalCommand);
-        context.setCommand(transformedCommand);
+        context.addCommandSent(originalCommand, transformedCommand);
 
-        LOGGER.info("{} [{}] [{}] [网关:{}] [设备:{}] 发送命令 - 原始命令: {}, 转换后命令: {}",
+        LOGGER.info("{} [{}] [{}] [网关:{}] [设备:{}] 发送命令[{}] - 原始命令: {}, 转换后命令: {}",
                 LOG_PREFIX,
                 context.getRequestId(),
                 CollectionStage.COMMAND_SENDING.getDescription(),
                 context.getGatewayCode(),
                 context.getDeviceCode(),
+                context.getCommands().size(),
                 originalCommand,
                 transformedCommand);
     }
@@ -88,14 +88,15 @@ public class HardwareCollectionLogger {
         if (context == null) return;
 
         context.setCurrentStage(CollectionStage.RESPONSE_RECEIVED);
-        context.setRawResponse(rawResponse);
+        context.updateLastCommandResponse(rawResponse);
 
-        LOGGER.info("{} [{}] [{}] [网关:{}] [设备:{}] 接收硬件响应 - 原始数据: {}",
+        LOGGER.info("{} [{}] [{}] [网关:{}] [设备:{}] 接收硬件响应[{}] - 原始数据: {}",
                 LOG_PREFIX,
                 context.getRequestId(),
                 CollectionStage.RESPONSE_RECEIVED.getDescription(),
                 context.getGatewayCode(),
                 context.getDeviceCode(),
+                context.getCommands().size(),
                 rawResponse);
     }
 
@@ -254,9 +255,23 @@ public class HardwareCollectionLogger {
         summaryLog.append(String.format("设备信息: %s (%s)\n", context.getDeviceName(), context.getDeviceCode()));
         summaryLog.append(String.format("硬件信息: %s\n", context.getHardwareName()));
         summaryLog.append(String.format("执行耗时: %dms\n", context.getExecutionTime()));
-        summaryLog.append(String.format("发送命令: %s\n", context.getOriginalCommand()));
-        summaryLog.append(String.format("转换命令: %s\n", context.getCommand()));
-        summaryLog.append(String.format("原始响应: %s\n", context.getRawResponse()));
+
+        // 显示所有命令和响应
+        if (context.getCommands() != null && !context.getCommands().isEmpty()) {
+            summaryLog.append(String.format("执行指令数: %d\n", context.getCommands().size()));
+            for (CollectionContext.CommandInfo commandInfo : context.getCommands()) {
+                summaryLog.append(String.format("指令[%d]:\n", commandInfo.getIndex()));
+                summaryLog.append(String.format("  原始命令: %s\n", commandInfo.getOriginalCommand()));
+                summaryLog.append(String.format("  转换命令: %s\n", commandInfo.getTransformedCommand()));
+                summaryLog.append(String.format("  硬件响应: %s\n",
+                    commandInfo.getResponse() != null ? commandInfo.getResponse() : "无响应"));
+            }
+        } else {
+            // 兼容性处理：如果没有使用新的命令列表，显示旧的单条命令
+            summaryLog.append(String.format("发送命令: %s\n", context.getOriginalCommand()));
+            summaryLog.append(String.format("转换命令: %s\n", context.getCommand()));
+            summaryLog.append(String.format("原始响应: %s\n", context.getRawResponse()));
+        }
 
         if (context.hasParsedProperties()) {
             summaryLog.append(String.format("解析结果 (%d个属性):\n", context.getParsedProperties().size()));
