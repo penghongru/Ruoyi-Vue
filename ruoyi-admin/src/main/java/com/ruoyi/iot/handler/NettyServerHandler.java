@@ -86,7 +86,7 @@ public class NettyServerHandler extends BaseHandler<Object> {
                         // CRC校验
                         if (!ModbusRtuUtils.validateCrcEither(rawBytes)) {
                             LOGGER.warn("来自网关 {} 的CRC校验失败", getGatewayCode(ctx.channel()));
-                            return;
+//                            return;
                         }
                         String hexData = ModbusRtuUtils.bytesToHex(rawBytes);
                         LOGGER.info("接收到网关 {} 返回数据:{}", 

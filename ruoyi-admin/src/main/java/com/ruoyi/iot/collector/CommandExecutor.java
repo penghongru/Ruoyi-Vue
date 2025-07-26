@@ -41,7 +41,6 @@ public class CommandExecutor {
      * @return 响应结果
      */
     public String sendCommandWithRetry(BsGateway gateway, String command) {
-        LOGGER.info("当前已连接网关: {}", BaseHandler.gatewayChannelMap.keySet());
         String cacheKey = gateway.getCode() + "_" + command;
         gatewayCacheManager.gatewayReadCache.put(gateway.getId(), new Date());
         // 先查缓存
