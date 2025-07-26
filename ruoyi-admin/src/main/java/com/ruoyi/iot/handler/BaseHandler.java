@@ -4,6 +4,7 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.google.common.collect.Lists;
+import com.google.common.io.BaseEncoding;
 import io.netty.channel.Channel;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.util.AttributeKey;
@@ -64,21 +65,7 @@ public abstract class BaseHandler<T> extends SimpleChannelInboundHandler<T> {
     }
 
     public static byte[] hexStringToByteArray(String hex) {
-        hex = hex.toUpperCase().replaceAll("\\s+", "");
-        if (hex.length() % 2 != 0) {
-            throw new IllegalArgumentException("Hex string length must be even");
-        }
-
-        byte[] bytes = new byte[hex.length() / 2];
-        for (int i = 0; i < bytes.length; i++) {
-            int high = Character.digit(hex.charAt(i*2), 16);
-            int low = Character.digit(hex.charAt(i*2+1), 16);
-            if (high == -1 || low == -1) {
-                throw new IllegalArgumentException("Invalid hex char at position " + i*2);
-            }
-            bytes[i] = (byte) ((high << 4) | low);
-        }
-        return bytes;
+        return BaseEncoding.base16().decode(hex);
     }
 
     // 新增字节序转换方法
