@@ -200,6 +200,81 @@ export default {
       })
     },
 
+    // 检查传感器数据是否需要过滤
+    shouldFilterSensorData(data) {
+      if (!data || !Array.isArray(data)) {
+        return false;
+      }
+
+      // 定义需要检查的属性名称
+      const targetProperties = ['A相电流', 'B相电流', 'C相电流', '总有功功率'];
+
+      // 查找目标属性
+      const foundProperties = {};
+      data.forEach(item => {
+        if (item && item.name && targetProperties.includes(item.name)) {
+          foundProperties[item.name] = item;
+        }
+      });
+
+      // 如果没有找到这些属性，不需要过滤
+      const foundPropertyNames = Object.keys(foundProperties);
+      if (foundPropertyNames.length === 0) {
+        return false;
+      }
+
+      // 检查过滤条件
+      for (const propertyName of foundPropertyNames) {
+        const property = foundProperties[propertyName];
+        const value = this.getPropertyValue(property);
+
+        if (value !== null && value !== undefined) {
+          // 条件1: 检查任意属性值的小数点前位数是否大于5
+          const integerPart = Math.floor(Math.abs(value)).toString();
+          if (integerPart.length > 5) {
+            console.log(`传感器数据过滤: ${propertyName} 值 ${value} 的整数部分位数(${integerPart.length})大于5`);
+            return true;
+          }
+        }
+      }
+
+      // 条件2: A/B/C相电流不全为0但总有功功率为0
+      const aPhase = this.getPropertyValue(foundProperties['A相电流']);
+      const bPhase = this.getPropertyValue(foundProperties['B相电流']);
+      const cPhase = this.getPropertyValue(foundProperties['C相电流']);
+      const totalPower = this.getPropertyValue(foundProperties['总有功功率']);
+
+      if (aPhase !== null && bPhase !== null && cPhase !== null && totalPower !== null) {
+        // 检查A/B/C相电流是否不全为0
+        const hasNonZeroCurrent = aPhase !== 0 || bPhase !== 0 || cPhase !== 0;
+        // 检查总有功功率是否为0
+        const isPowerZero = totalPower === 0;
+
+        if (hasNonZeroCurrent && isPowerZero) {
+          console.log(`传感器数据过滤: A/B/C相电流不全为0(${aPhase}, ${bPhase}, ${cPhase})但总有功功率为0(${totalPower})`);
+          return true;
+        }
+      }
+
+      return false;
+    },
+
+    // 获取属性值的辅助方法
+    getPropertyValue(property) {
+      try {
+        if (property && property.history && property.history.length > 0 &&
+            property.history[0] && property.history[0].value !== undefined) {
+          const value = property.history[0].value;
+          if (value !== null && value !== '' && !isNaN(value)) {
+            return parseFloat(value);
+          }
+        }
+      } catch (error) {
+        console.warn('Error getting property value:', error);
+      }
+      return null;
+    },
+
     // 获取实时数据，每3秒执行一次
     getDeviceRealtime (id) {
       // 检查设备状态，如果设备离线则不执行实时数据请求
@@ -218,19 +293,27 @@ export default {
       this.isRun = true;
       getDeviceRealtime(id).then(response => {
         try {
-          // 使用Vue.set确保响应式更新
-          if (response.data && Array.isArray(response.data)) {
-            // 清空原数组并重新赋值，确保Vue检测到变化
-            this.deviceObj.splice(0, this.deviceObj.length, ...response.data)
+          let newData = response.data || [];
+
+          // 检查是否需要过滤数据
+          if (this.shouldFilterSensorData(newData)) {
+            console.log('传感器数据被过滤，不更新界面显示');
+            // 数据被过滤，不更新界面，但继续定时任务
           } else {
-            this.deviceObj = response.data || []
+            // 数据正常，更新界面
+            if (Array.isArray(newData)) {
+              // 清空原数组并重新赋值，确保Vue检测到变化
+              this.deviceObj.splice(0, this.deviceObj.length, ...newData)
+            } else {
+              this.deviceObj = newData
+            }
+
+            // 更新最后更新时间
+            this.lastUpdateTime = new Date().toISOString()
+
+            // 强制更新组件以确保UI刷新
+            this.$forceUpdate()
           }
-
-          // 更新最后更新时间
-          this.lastUpdateTime = new Date().toISOString()
-
-          // 强制更新组件以确保UI刷新
-          this.$forceUpdate()
         } catch (error) {
           console.error('Error processing device realtime data:', error);
           this.deviceObj = [];
