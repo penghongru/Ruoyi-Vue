@@ -11,6 +11,8 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.parser.ResponseParser;
 import com.ruoyi.iot.service.DeviceDataSimulationService;
+import com.ruoyi.iot.util.HardwareCollectionLogger;
+import com.ruoyi.iot.util.CollectionContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -55,6 +57,9 @@ public class DeviceDataCollector {
 
     @Resource
     private DeviceDataSimulationService deviceDataSimulationService;
+
+    @Resource
+    private HardwareCollectionLogger hardwareCollectionLogger;
 
     // 采集线程池配置
     @Value("${iot.collector.corePoolSize:10}")
@@ -141,33 +146,37 @@ public class DeviceDataCollector {
     
     /**
      * 采集单个设备的数据
-     * 
+     *
      * @param gateway 网关
      * @param device 设备
      * @return 采集到的设备数据列表
      */
     public List<BsDeviceData> collectDataFromDevice(BsGateway gateway, BsDevice device) {
+        // 开始硬件数据采集流程
+        CollectionContext context = hardwareCollectionLogger.startCollection();
+
         try {
             // 获取设备对应的硬件
             BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
             if (hardware == null) {
-                LOGGER.warn("设备[{}]未关联硬件", device.getName());
+                hardwareCollectionLogger.logException("设备验证", "设备未关联硬件", null);
                 return Collections.emptyList();
             }
-            
+
+            // 设置采集上下文
+            context.setGateway(gateway);
+            context.setDevice(device);
+            context.setHardware(hardware);
+
             // 生成批次号
             String batchNo = DateUtils.parseDateToStr("yyyyMMddHHmmssSSS", DateUtils.getNowDate());
-            
+
             // 解析读取命令
             List<String> commands = parseCommands(hardware);
             if (commands.isEmpty()) {
-                LOGGER.debug("设备[{}]没有配置数据读取指令", device.getName());
+                hardwareCollectionLogger.logException("命令解析", "设备没有配置数据读取指令", null);
                 return Collections.emptyList();
             }
-            
-            // 尝试合并命令（简单实现，实际可能需要根据具体协议进行更复杂的合并）
-            // 这里只是示例，实际代码可以根据需要实现
-            // List<String> mergedCommands = mergeCommands(commands, device);
             
             // 执行命令并解析响应
             List<BsDeviceData> deviceData = new ArrayList<>();
@@ -175,37 +184,54 @@ public class DeviceDataCollector {
 
             for (int index = 0; index < commands.size(); index++) {
                 try {
-                    String command = formatCmdCode(device, commands.get(index));
+                    String originalCommand = commands.get(index);
+                    String command = formatCmdCode(device, originalCommand);
+
+                    // 记录命令发送日志
+                    hardwareCollectionLogger.logCommandSend(originalCommand, command);
+
                     String response = commandExecutor.sendCommandWithRetry(gateway, command);
 
+                    // 记录响应接收日志
                     if (response != null) {
+                        hardwareCollectionLogger.logResponseReceived(response);
+
                         List<BsDeviceData> parsedData = responseParser.parseResponse(
-                                gateway, device, hardware, batchNo, command, response, index + 1);
+                                gateway, device, hardware, batchNo, command, response, index + 1, context);
                         if (parsedData != null && !parsedData.isEmpty()) {
                             deviceData.addAll(parsedData);
                             hasRealData = true;
                         }
+                    } else {
+                        hardwareCollectionLogger.logException("命令执行", "硬件无响应或响应为空", null);
                     }
                 } catch (Exception e) {
-                    LOGGER.error("向网关[{}]设备[{}]发送命令[{}]执行失败: {}",
-                              gateway.getName(), device.getName(), commands.get(index), e.getMessage());
+                    hardwareCollectionLogger.logException("命令执行",
+                        String.format("向网关[%s]设备[%s]发送命令[%s]执行失败: %s",
+                            gateway.getName(), device.getName(), commands.get(index), e.getMessage()), e);
                 }
             }
 
             // 如果没有获取到实际数据，且设备支持数据模拟，则生成模拟数据
             if (!hasRealData && deviceDataSimulationService.needsDataSimulation(device)) {
-                LOGGER.debug("设备[{}]无实际数据，开始生成模拟数据", device.getName());
                 List<BsDeviceData> simulatedData = deviceDataSimulationService.simulateCompressorData(device, batchNo);
                 if (simulatedData != null && !simulatedData.isEmpty()) {
                     deviceData.addAll(simulatedData);
-                    LOGGER.debug("为设备[{}]生成了{}条模拟数据", device.getName(), simulatedData.size());
+                    hardwareCollectionLogger.logDataSimulation(simulatedData.size());
                 }
             }
-            
+
+            // 记录采集完成
+            hardwareCollectionLogger.logCollectionCompleted();
+
             return deviceData;
         } catch (Exception e) {
-            LOGGER.error("采集设备[{}]数据异常: {}", device.getName(), e.getMessage(), e);
+            hardwareCollectionLogger.logException("数据采集",
+                String.format("采集设备[%s]数据异常: %s", device.getName(), e.getMessage()), e);
             return Collections.emptyList();
+        } finally {
+            // 结束采集流程并输出完整日志
+            hardwareCollectionLogger.endCollection();
         }
     }
     

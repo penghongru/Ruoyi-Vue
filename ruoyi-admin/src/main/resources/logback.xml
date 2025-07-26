@@ -93,6 +93,21 @@
         </filter>
     </appender>
 
+	<!-- 硬件数据采集专用日志输出 -->
+    <appender name="iot-hardware-collection" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${log.path}/iot-hardware-collection.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- 按天回滚 daily -->
+            <fileNamePattern>${log.path}/iot-hardware-collection.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!-- 日志最大的历史 7天 -->
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <!-- 硬件采集专用格式：时间 [线程] 级别 - 消息 -->
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level - %msg%n</pattern>
+        </encoder>
+    </appender>
+
 	<!-- 系统模块日志级别控制  -->
 	<logger name="com.ruoyi" level="info" />
 
@@ -129,5 +144,10 @@
 	<!--IOT采集日志-->
     <logger name="iot-collector" level="info">
         <appender-ref ref="iot-collector"/>
+    </logger>
+
+	<!--硬件数据采集专用日志-->
+    <logger name="iot-hardware-collection" level="info">
+        <appender-ref ref="iot-hardware-collection"/>
     </logger>
 </configuration>

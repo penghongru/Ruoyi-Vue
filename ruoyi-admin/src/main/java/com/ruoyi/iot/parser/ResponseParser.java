@@ -11,6 +11,8 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.alert.AlertService;
 import com.ruoyi.iot.util.ModbusRtuUtils;
+import com.ruoyi.iot.util.CollectionContext;
+import com.ruoyi.iot.util.HardwareCollectionLogger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -43,10 +45,13 @@ public class ResponseParser {
     
     @Resource
     private AlertService alertService;
+
+    @Resource
+    private HardwareCollectionLogger hardwareCollectionLogger;
     
     /**
-     * 解析设备返回的数据
-     * 
+     * 解析设备返回的数据（兼容原有方法）
+     *
      * @param gateway 网关
      * @param device 设备
      * @param hardware 硬件
@@ -56,13 +61,34 @@ public class ResponseParser {
      * @param index 指令索引
      * @return 解析后的设备数据列表
      */
-    public List<BsDeviceData> parseResponse(BsGateway gateway, BsDevice device, BsHardware hardware, 
+    public List<BsDeviceData> parseResponse(BsGateway gateway, BsDevice device, BsHardware hardware,
                                            String batchNo, String command, String response, int index) {
+        return parseResponse(gateway, device, hardware, batchNo, command, response, index, null);
+    }
+
+    /**
+     * 解析设备返回的数据
+     *
+     * @param gateway 网关
+     * @param device 设备
+     * @param hardware 硬件
+     * @param batchNo 批次号
+     * @param command 命令
+     * @param response 响应
+     * @param index 指令索引
+     * @param context 采集上下文
+     * @return 解析后的设备数据列表
+     */
+    public List<BsDeviceData> parseResponse(BsGateway gateway, BsDevice device, BsHardware hardware,
+                                           String batchNo, String command, String response, int index, CollectionContext context) {
         if (StringUtils.isEmpty(response)) {
             LOGGER.debug("设备响应为空: 网关={}, 设备={}, 命令={}", gateway.getName(), device.getName(), command);
             return Collections.emptyList();
         }
-        
+
+        // 记录解析开始
+        hardwareCollectionLogger.logParsingStarted();
+
         return Optional.ofNullable(hardware)
                 .map(BsHardware::getBsHardwarePropertyList)
                 .orElse(Collections.emptyList())
@@ -98,10 +124,29 @@ public class ResponseParser {
                     if ("1".equals(property.getIsLittleEnd())) {
                         dataStr = ModbusRtuUtils.reactLittleEnd(originValue);
                     }
-                    
-                    return createDeviceData(gateway, device, hardware, property, batchNo, dataStr, originValue);
+
+                    // 创建设备数据对象并获取转换后的值
+                    BsDeviceData deviceData = createDeviceData(gateway, device, hardware, property, batchNo, dataStr, originValue);
+
+                    // 记录解析的属性信息（如果有上下文）
+                    if (context != null && deviceData != null) {
+                        CollectionContext.ParsedProperty parsedProperty = new CollectionContext.ParsedProperty();
+                        parsedProperty.setPropertyCode(property.getCode());
+                        parsedProperty.setPropertyName(property.getName());
+                        parsedProperty.setValue(deviceData.getValue()); // 使用转换后的值
+                        parsedProperty.setOriginalValue(originValue);
+                        context.addParsedProperty(parsedProperty);
+                    }
+
+                    return deviceData;
                 })
                 .filter(Objects::nonNull)
+                .peek(deviceData -> {
+                    // 记录解析完成（如果有上下文）
+                    if (context != null) {
+                        hardwareCollectionLogger.logParsingCompleted(context.getParsedProperties().size());
+                    }
+                })
                 .collect(Collectors.toList());
     }
     

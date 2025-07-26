@@ -6,6 +6,7 @@ import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
 import com.ruoyi.iot.handler.BaseHandler;
 import com.ruoyi.iot.handler.NettyServerHandler;
+import com.ruoyi.iot.util.HardwareCollectionLogger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -26,6 +27,9 @@ public class CommandExecutor {
 
     @Resource
     private GatewayCacheManager gatewayCacheManager;
+
+    @Resource
+    private HardwareCollectionLogger hardwareCollectionLogger;
 
     // 命令结果缓存，避免短时间内重复发送相同命令
     private final Cache<String, String> commandResultCache = CacheBuilder.newBuilder()
@@ -57,6 +61,9 @@ public class CommandExecutor {
 
         while (retryCount < maxRetries) {
             try {
+                // 记录命令发送完成
+                hardwareCollectionLogger.logCommandSent();
+
                 String response = NettyServerHandler.sendCommandAndWait(gateway, command);
                 if (response != null && !response.isEmpty()) {
                     // 缓存结果
