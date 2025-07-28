@@ -22,6 +22,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -394,11 +396,24 @@ public class IotMonitor {
             case "时间戳":
                 return DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", new Date(Long.parseLong(data, 16)));
             case "无符号整数":
-                return String.valueOf(Integer.parseUnsignedInt(data, 16) * expandFactor);
+                // 使用BigDecimal避免浮点数精度问题
+                BigDecimal unsignedResult = new BigDecimal(Integer.parseUnsignedInt(data, 16))
+                    .multiply(new BigDecimal(String.valueOf(expandFactor)))
+                    .setScale(4, RoundingMode.HALF_UP);
+                return unsignedResult.stripTrailingZeros().toPlainString();
             case "有符号整数":
-                return String.valueOf(Integer.parseInt(data, 16) * expandFactor);
+                // 使用BigDecimal避免浮点数精度问题
+                BigDecimal signedResult = new BigDecimal(Integer.parseInt(data, 16))
+                    .multiply(new BigDecimal(String.valueOf(expandFactor)))
+                    .setScale(4, RoundingMode.HALF_UP);
+                return signedResult.stripTrailingZeros().toPlainString();
             case "浮点值":
-                return String.format("%.6f", Float.intBitsToFloat(Integer.parseUnsignedInt(data, 16)) * expandFactor);
+                // 使用BigDecimal避免浮点数精度问题
+                float floatValue = Float.intBitsToFloat(Integer.parseUnsignedInt(data, 16));
+                BigDecimal result = new BigDecimal(String.valueOf(floatValue))
+                    .multiply(new BigDecimal(String.valueOf(expandFactor)))
+                    .setScale(4, RoundingMode.HALF_UP);
+                return result.stripTrailingZeros().toPlainString();
             case "位序值":
                 StringBuilder builder = new StringBuilder(data);
                 return builder.reverse().charAt(serialNumber) + "";

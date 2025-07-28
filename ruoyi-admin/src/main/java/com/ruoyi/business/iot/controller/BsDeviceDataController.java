@@ -14,14 +14,17 @@ import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.business.iot.service.RealTimeDataCollectionService;
 import com.ruoyi.business.iot.util.TDengineBizJdbcUtil;
 import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.constant.CacheConstants;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.common.utils.redis.RedisDistributedLock;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
 import com.ruoyi.iot.handler.BaseHandler;
 import io.swagger.annotations.*;
@@ -69,6 +72,10 @@ public class BsDeviceDataController extends BaseController {
     private GatewayCacheManager gatewayCacheManager;
     @Resource
     private RealTimeDataCollectionService realTimeDataCollectionService;
+    @Resource
+    private RedisCache redisCache;
+    @Resource
+    private RedisDistributedLock distributedLock;
 
 
     @ApiOperation("手动录入设备数据")
@@ -208,22 +215,103 @@ public class BsDeviceDataController extends BaseController {
             return AjaxResult.error("设备ID不能为空");
         }
 
-        try {
-            // 直接使用实时数据采集服务获取数据
-            List<PropertyHistory> realTimeData = realTimeDataCollectionService.collectRealTimeData(deviceId);
+        // 构建缓存key和锁key
+        String cacheKey = CacheConstants.DEVICE_REALTIME_DATA_KEY + deviceId;
+        String lockKey = CacheConstants.DEVICE_DATA_COLLECTION_LOCK_KEY + deviceId;
 
-            if (realTimeData != null && !realTimeData.isEmpty()) {
-                log.debug("设备{}实时数据获取成功，数据条数: {}", deviceId, realTimeData.size());
-                return AjaxResult.success(realTimeData);
+        try {
+            // 第一步：先从Redis缓存中获取数据
+            List<PropertyHistory> cachedData = redisCache.getCacheObject(cacheKey);
+            if (cachedData != null) {
+                log.debug("设备{}实时数据缓存命中，数据条数: {}", deviceId, cachedData.size());
+                return AjaxResult.success(cachedData);
+            }
+
+            // 第二步：尝试获取分布式锁
+            String lockValue = distributedLock.tryLock(lockKey, 10);
+
+            if (lockValue != null) {
+                // 获取锁成功，执行数据采集
+                try {
+                    log.debug("设备{}获取数据采集锁成功，开始执行数据采集", deviceId);
+
+                    // 双重检查：再次检查缓存，防止在等待锁期间其他线程已更新缓存
+                    List<PropertyHistory> doubleCheckData = redisCache.getCacheObject(cacheKey);
+                    if (doubleCheckData != null) {
+                        log.debug("设备{}双重检查缓存命中，数据条数: {}", deviceId, doubleCheckData.size());
+                        return AjaxResult.success(doubleCheckData);
+                    }
+
+                    // 执行实际的数据采集
+                    List<PropertyHistory> realTimeData = realTimeDataCollectionService.collectRealTimeData(deviceId);
+
+                    if (realTimeData != null && !realTimeData.isEmpty()) {
+                        // 将数据存入Redis缓存，缓存3秒
+                        redisCache.setCacheObject(cacheKey, realTimeData, 3, TimeUnit.SECONDS);
+                        log.debug("设备{}实时数据采集成功，数据条数: {}，已缓存3秒", deviceId, realTimeData.size());
+                        return AjaxResult.success(realTimeData);
+                    } else {
+                        // 即使是空数据也缓存，避免频繁查询
+                        redisCache.setCacheObject(cacheKey, Collections.emptyList(), 3, TimeUnit.SECONDS);
+                        log.debug("设备{}实时数据为空，已缓存空结果3秒", deviceId);
+                        return AjaxResult.success(Collections.emptyList());
+                    }
+
+                } finally {
+                    // 释放锁
+                    distributedLock.unlock(lockKey, lockValue);
+                    log.debug("设备{}释放数据采集锁", deviceId);
+                }
+
             } else {
-                log.debug("设备{}实时数据为空", deviceId);
-                return AjaxResult.success(Collections.emptyList());
+                // 获取锁失败，等待其他请求完成并检查缓存
+                log.debug("设备{}获取数据采集锁失败，等待其他请求完成", deviceId);
+                return waitForCacheUpdate(deviceId, cacheKey);
             }
 
         } catch (Exception e) {
             log.error("获取设备{}实时数据异常", deviceId, e);
             return AjaxResult.error("获取实时数据失败: " + e.getMessage());
         }
+    }
+
+    /**
+     * 等待缓存更新
+     * 当获取分布式锁失败时，等待其他请求完成数据采集并更新缓存
+     *
+     * @param deviceId 设备ID
+     * @param cacheKey 缓存key
+     * @return 响应结果
+     */
+    private AjaxResult waitForCacheUpdate(Long deviceId, String cacheKey) {
+        int maxRetries = 10; // 最大重试次数
+        int retryInterval = 200; // 重试间隔（毫秒）
+
+        for (int i = 0; i < maxRetries; i++) {
+            try {
+                // 等待一段时间
+                Thread.sleep(retryInterval);
+
+                // 检查缓存是否已更新
+                List<PropertyHistory> cachedData = redisCache.getCacheObject(cacheKey);
+                if (cachedData != null) {
+                    log.debug("设备{}等待期间缓存更新，第{}次检查成功，数据条数: {}",
+                            deviceId, i + 1, cachedData.size());
+                    return AjaxResult.success(cachedData);
+                }
+
+                log.debug("设备{}等待期间第{}次检查缓存未命中，继续等待", deviceId, i + 1);
+
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                log.warn("设备{}等待缓存更新被中断", deviceId);
+                break;
+            }
+        }
+
+        // 等待超时，返回错误
+        log.warn("设备{}等待缓存更新超时，{}次检查均未获取到数据", deviceId, maxRetries);
+        return AjaxResult.error("获取实时数据超时，请稍后重试");
     }
 
     @ApiOperation("获取参数的历史数据")

@@ -5,6 +5,8 @@ import com.google.common.collect.Lists;
 import com.ruoyi.common.utils.DateUtils;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -50,13 +52,26 @@ public class DataTypeConverter {
                 return DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", new Date(Long.parseLong(data, 16)));
                 
             case "无符号整数":
-                return String.valueOf(Long.parseUnsignedLong(data, 16) * expandFactor);
-                
+                // 使用BigDecimal避免浮点数精度问题
+                BigDecimal unsignedResult = new BigDecimal(Long.parseUnsignedLong(data, 16))
+                    .multiply(new BigDecimal(String.valueOf(expandFactor)))
+                    .setScale(4, RoundingMode.HALF_UP);
+                return unsignedResult.stripTrailingZeros().toPlainString();
+
             case "有符号整数":
-                return String.valueOf(((short)Integer.parseUnsignedInt(data, 16)) * expandFactor);
+                // 使用BigDecimal避免浮点数精度问题
+                BigDecimal signedResult = new BigDecimal((short)Integer.parseUnsignedInt(data, 16))
+                    .multiply(new BigDecimal(String.valueOf(expandFactor)))
+                    .setScale(4, RoundingMode.HALF_UP);
+                return signedResult.stripTrailingZeros().toPlainString();
                 
             case "浮点值":
-                return String.format("%.6f", Float.intBitsToFloat(Integer.parseUnsignedInt(data, 16)) * expandFactor);
+                // 使用BigDecimal避免浮点数精度问题
+                float floatValue = Float.intBitsToFloat(Integer.parseUnsignedInt(data, 16));
+                BigDecimal result = new BigDecimal(String.valueOf(floatValue))
+                    .multiply(new BigDecimal(String.valueOf(expandFactor)))
+                    .setScale(4, RoundingMode.HALF_UP);
+                return result.stripTrailingZeros().toPlainString();
                 
             case "位序值":
                 StringBuilder builder = new StringBuilder(data);
