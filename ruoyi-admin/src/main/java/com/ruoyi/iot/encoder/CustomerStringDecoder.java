@@ -33,34 +33,51 @@ public class CustomerStringDecoder extends ByteToMessageDecoder {
             return;
         }
 
-        // 读取数据的前几个字节来判断是否是Modbus协议数据
-        byte firstByte = in.getByte(in.readerIndex());
-        
-        // 尝试检测数据类型
-        // 01: 读线圈 03: 读寄存器 05: 写单个线圈 06: 写单个寄存器 10: 写多个寄存器 
-        // 81: 异常响应(读线圈) 83: 异常响应(读寄存器) 等
-        boolean isModbusData = (firstByte == 0x01 || firstByte == 0x03 || 
-                                firstByte == 0x05 || firstByte == 0x06 || 
-                                firstByte == 0x10 || firstByte == (byte)0x81 || 
-                                firstByte == (byte)0x83 || firstByte == (byte)0x85 || 
-                                firstByte == (byte)0x86 || firstByte == (byte)0x90);
+        // 检查是否有足够的数据来判断Modbus协议（至少需要2个字节：站号+功能码）
+        if (in.readableBytes() < 2) {
+            return; // 数据不足，等待更多数据
+        }
+
+        // 读取前两个字节来判断是否是Modbus协议数据
+        byte slaveAddress = in.getByte(in.readerIndex());     // 第1个字节：站号
+        byte functionCode = in.getByte(in.readerIndex() + 1); // 第2个字节：功能码
+
+        // 转换为无符号整数便于调试和比较
+        int slaveAddr = slaveAddress & 0xFF;
+        int funcCode = functionCode & 0xFF;
+
+        // 输出原始数据用于调试
+        StringBuilder hexDebug = new StringBuilder();
+        int debugLen = Math.min(in.readableBytes(), 16); // 只显示前16个字节
+        for (int i = 0; i < debugLen; i++) {
+            hexDebug.append(String.format("%02X", in.getByte(in.readerIndex() + i) & 0xFF));
+        }
+
+        // Modbus RTU 协议检测逻辑：
+        // 1. 站号范围：1-247（0x01-0xF7），0为广播地址
+        boolean isValidSlaveAddress = (slaveAddr >= 0x01 && slaveAddr <= 0xF7) || slaveAddr == 0x00;
+
+        // 2. 功能码检测：标准功能码和异常响应码
+        // 标准功能码：01, 02, 03, 04, 05, 06, 0F, 10
+        // 异常响应码：81, 82, 83, 84, 85, 86, 8F, 90
+        boolean isValidFunctionCode = (funcCode == 0x01 || funcCode == 0x02 || funcCode == 0x03 || funcCode == 0x04 ||
+                                      funcCode == 0x05 || funcCode == 0x06 || funcCode == 0x0F || funcCode == 0x10 ||
+                                      funcCode == 0x81 || funcCode == 0x82 || funcCode == 0x83 || funcCode == 0x84 ||
+                                      funcCode == 0x85 || funcCode == 0x86 || funcCode == 0x8F || funcCode == 0x90);
+
+        boolean isModbusData = isValidSlaveAddress && isValidFunctionCode;
         
         if (isModbusData) {
-            // 作为Modbus数据处理 - 直接返回ByteBuf
-            LOGGER.debug("检测到Modbus数据，作为ByteBuf传递");
-            
-            // 关键优化：使用copy()而不是duplicate()来创建一个全新的ByteBuf
-            // copy()创建一个全新的ByteBuf，不共享底层内存，引用计数独立管理
-            // 这避免了原始ByteBuf的释放对复制出的ByteBuf的影响
+
+            // 创建ByteBuf副本
             ByteBuf modbusData = in.copy();
-            
+
             // 消费输入缓冲区的所有数据
             in.skipBytes(in.readableBytes());
-            
-            // 将ByteBuf添加到输出列表中，只有一个引用计数，后续处理器使用完毕后会自动释放
+
+            // 将ByteBuf添加到输出列表
             out.add(modbusData);
         } else {
-            // 作为普通字符串处理
             String str = in.toString(in.readerIndex(), in.readableBytes(), charset);
             out.add(str);
             // 消费输入缓冲区的所有数据
