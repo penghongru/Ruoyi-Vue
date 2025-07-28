@@ -18,6 +18,9 @@
           <el-button @click="getMonitorDeviceList" slot="append" icon="el-icon-search"></el-button>
         </el-input>
 
+        <div v-if="deviceList.length === 0">
+          <el-empty></el-empty>
+        </div>
         <el-row :gutter="10" class="device-monitor-list">
           <el-col :span="12" v-for="(device, idx) in deviceList" :key="'device-' + idx">
             <div @click="active = idx" class="box-card-xs m-t f12 pointer" :style="active === idx ? 'border: 2px solid #0086e1; height: 95px;' : 'border: 2px solid #0086e100; height: 95px;'">
@@ -120,6 +123,9 @@
           </el-tab-pane>
         </el-tabs>
       </div>
+    </div>
+    <div class="right" v-else>
+      <el-empty description="请选择设备"></el-empty>
     </div>
   </div>
 </template>
