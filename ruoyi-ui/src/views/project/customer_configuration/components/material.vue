@@ -16,17 +16,17 @@
     <div class="pos-a box-card-xs m-b p-0" style="width: 180px; left: 100%; top: 0; margin-left: 10px;" v-if="obj.type === 'device' && !hideBox">
       <div class="f16 b-blue c-white p-l p-t-xs p-b-xs l-h-30">{{ obj.name }}</div>
       <div class="p-10">
-        进气温度：{{ obj.temperature }}℃<br />
-        进气压力：{{ obj.pressure }}kPa<br />
-        排气温度：{{ obj.outTemperature }}℃<br />
-        排气压力：{{ obj.outPressure }}kPa<br />
-        运行时间：{{ obj.runTime }}小时<br />
+        <div v-for="(item, idx) in propertiesList" :key="'properties-' + idx">
+          {{ item.name }}：
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import { getProduct } from "@/api/business/product";
+
 export default {
   props: {
     obj: {
@@ -53,6 +53,7 @@ export default {
       offsetY: 0,
       left: 0,
       top: 0,
+      propertiesList: []
     };
   },
   methods: {
@@ -153,7 +154,21 @@ export default {
         this.isDragging = false;
       }
     },
+    getProduct () {
+      getProduct(this.obj.productId).then(response => {
+        console.log(response.data)
+        this.propertiesList = []
+        for (var idx in response.data.properties) {
+          if (response.data.properties[idx].isGroup) {
+            this.propertiesList.push(response.data.properties[idx])
+          }
+        }
+      })
+    }
   },
+  mounted () {
+    this.getProduct()
+  }
 };
 </script>
 

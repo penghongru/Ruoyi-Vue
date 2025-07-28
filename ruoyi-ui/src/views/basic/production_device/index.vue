@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="生产设备编号" prop="code">
         <el-input
           v-model="queryParams.code"
@@ -117,6 +117,9 @@
           v-hasPermi="['basic:production_device:export']"
         >导出
         </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <ImportData data-type="production_device" />
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -252,9 +255,13 @@ import {
   listProduction_device,
   updateProduction_device
 } from "@/api/basic/production_device";
+import ImportData from '@/components/Common/importData.vue'
 
 export default {
   name: "Production_device",
+  components: {
+    ImportData
+  },
   props: {
     // 数量限制
     singleSelect: {

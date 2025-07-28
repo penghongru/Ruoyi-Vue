@@ -28,7 +28,6 @@
       </div>
       <div class="title p-10 b-b l-h-32">
         <el-button icon="el-icon-plus" circle type="primary" size="small" @click="handleAdd" class="pull-right"></el-button>
-
         素材管理
       </div>
       <div class="project-monitor-box">
@@ -281,6 +280,7 @@ export default {
         item[key] = material[key]
       }
       if (type === 'device') {
+        item.productId = material.productId
         item.img = this.getDeviceImg(material)
       } else {
         item.img = this.baseUrl + material.img

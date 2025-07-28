@@ -111,6 +111,9 @@
         >导出
         </el-button>
       </el-col>
+      <el-col :span="1.5">
+        <ImportData data-type="material" />
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -225,9 +228,13 @@ import {
   listMaterial_config,
   updateMaterial_config
 } from "@/api/basic/material_config";
+import ImportData from '@/components/Common/importData.vue'
 
 export default {
   name: "Material_config",
+  components: {
+    ImportData
+  },
   props: {
     // 数量限制
     singleSelect: {
