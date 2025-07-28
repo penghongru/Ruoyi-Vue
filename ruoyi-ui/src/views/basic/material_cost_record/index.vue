@@ -49,14 +49,14 @@
             @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="物料价格" prop="price">
+      <!-- <el-form-item label="物料价格" prop="price">
         <el-input
             v-model="queryParams.price"
             placeholder="请输入物料价格"
             clearable
             @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="损耗数量" prop="count">
         <el-input
             v-model="queryParams.count"
@@ -144,7 +144,7 @@
 <!--      <el-table-column label="代理商编号" align="center" prop="agentId" />-->
 <!--      <el-table-column label="代理商名称" align="center" prop="agentName" />-->
       <el-table-column label="物料名称" align="center" prop="name" />
-      <el-table-column label="物料价格" align="center" prop="price" />
+      <!-- <el-table-column label="物料价格" align="center" prop="price" /> -->
       <el-table-column label="损耗数量" align="center" prop="count" />
       <el-table-column label="损耗原因" align="center" prop="reason">
         <template slot-scope="scope">
@@ -218,14 +218,14 @@
 <!--          </el-col>-->
           <el-col :span="12">
             <el-form-item label="物料名称" prop="name">
-              <el-input v-model="form.name" placeholder="请输入物料名称" />
+              <ChoiceMaterialConfig v-model="form.name" :obj="form" p-key="price" placeholder="请选择物料名称" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <!-- <el-col :span="12">
             <el-form-item label="物料价格" prop="price">
               <el-input v-model="form.price" placeholder="请输入物料价格" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="12">
             <el-form-item label="损耗数量" prop="count">
               <el-input v-model="form.count" placeholder="请输入损耗数量" />
@@ -264,9 +264,13 @@
 
 <script>
   import { listMaterial_cost_record, getMaterial_cost_record, delMaterial_cost_record, addMaterial_cost_record, updateMaterial_cost_record } from "@/api/basic/material_cost_record";
+  import { ChoiceMaterialConfig } from '@/components/MaterialManage'
 
   export default {
     name: "Material_cost_record",
+    components: {
+      ChoiceMaterialConfig
+    },
     props: {
       // 数量限制
       singleSelect: {

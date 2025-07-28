@@ -40,6 +40,9 @@
             </div>
           </el-col>
         </el-row>
+        <div v-if="deviceList.length === 0">
+          <el-empty></el-empty>
+        </div>11
 
         <!-- <pagination
           v-if="total > 0"
