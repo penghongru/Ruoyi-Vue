@@ -159,7 +159,7 @@ export default {
         console.log(response.data)
         this.propertiesList = []
         for (var idx in response.data.properties) {
-          if (response.data.properties[idx].isGroup) {
+          if (response.data.properties[idx].isGroup === '1') {
             this.propertiesList.push(response.data.properties[idx])
           }
         }

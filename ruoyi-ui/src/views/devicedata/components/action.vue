@@ -66,7 +66,7 @@ export default {
       this.$refs.history.handleShow(this.obj.id)
     },
     clickMore () {
-      this.$refs.more.handleShow(this.obj.id)
+      this.$refs.more.handleShow(this.obj.id, this.obj.productId)
     },
     clickGatewayInfo () {
       this.$refs.gatewayEdit.handleShow(this.obj.gatewayId)
