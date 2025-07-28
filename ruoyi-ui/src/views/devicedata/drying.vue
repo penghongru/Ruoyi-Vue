@@ -229,12 +229,15 @@ export default {
       this.isRun = true;
       getDeviceRealtime(id).then(response => {
         try {
-          // 使用Vue.set确保响应式更新
-          if (response.data && Array.isArray(response.data)) {
+          let newData = response.data || [];
+
+          // 智能合并数据，空值属性不刷新
+          if (Array.isArray(newData)) {
+            const mergedData = this.mergeDeviceData(this.deviceObj, newData);
             // 清空原数组并重新赋值，确保Vue检测到变化
-            this.deviceObj.splice(0, this.deviceObj.length, ...response.data)
+            this.deviceObj.splice(0, this.deviceObj.length, ...mergedData)
           } else {
-            this.deviceObj = response.data || []
+            this.deviceObj = newData
           }
 
           // 更新最后更新时间
@@ -270,6 +273,54 @@ export default {
         clearTimeout(this.realtimeTimer)
         this.realtimeTimer = null
       }
+    },
+
+    // 判断属性值是否为空
+    isPropertyValueEmpty(propertyHistory) {
+      if (!propertyHistory || !propertyHistory.history || propertyHistory.history.length === 0) {
+        return true;
+      }
+
+      const value = propertyHistory.history[0].value;
+      return value === null || value === undefined || value === '' || (typeof value === 'string' && value.trim() === '');
+    },
+
+    // 智能合并设备实时数据
+    mergeDeviceData(oldData, newData) {
+      if (!oldData || oldData.length === 0) {
+        return newData || [];
+      }
+
+      if (!newData || newData.length === 0) {
+        return oldData;
+      }
+
+      // 创建旧数据的映射，以属性code为key
+      const oldDataMap = {};
+      oldData.forEach(item => {
+        if (item.code) {
+          oldDataMap[item.code] = item;
+        }
+      });
+
+      // 处理新数据
+      const mergedData = newData.map(newItem => {
+        const oldItem = oldDataMap[newItem.code];
+
+        // 如果新数据的属性值为空，且旧数据中有该属性，则使用旧数据的值
+        if (this.isPropertyValueEmpty(newItem) && oldItem && !this.isPropertyValueEmpty(oldItem)) {
+          return {
+            ...newItem,
+            history: oldItem.history,
+            loadDate: oldItem.loadDate
+          };
+        }
+
+        // 否则使用新数据
+        return newItem;
+      });
+
+      return mergedData;
     },
     // 格式化日期
     formatDate(dateStr) {
