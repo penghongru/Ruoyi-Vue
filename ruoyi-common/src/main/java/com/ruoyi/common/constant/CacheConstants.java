@@ -46,4 +46,9 @@ public class CacheConstants
      * 首页统计接口缓存 redis key
      */
     public static final String INDEX_CACHE_KEY = "index_cache:";
+
+    /**
+     * 设备实时数据缓存 redis key
+     */
+    public static final String DEVICE_REALTIME_DATA_KEY = "device_realtime_data:";
 }
