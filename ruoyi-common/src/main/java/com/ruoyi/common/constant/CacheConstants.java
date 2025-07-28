@@ -51,4 +51,9 @@ public class CacheConstants
      * 设备实时数据缓存 redis key
      */
     public static final String DEVICE_REALTIME_DATA_KEY = "device_realtime_data:";
+
+    /**
+     * 设备数据采集锁 redis key
+     */
+    public static final String DEVICE_DATA_COLLECTION_LOCK_KEY = "device_data_collection_lock:";
 }

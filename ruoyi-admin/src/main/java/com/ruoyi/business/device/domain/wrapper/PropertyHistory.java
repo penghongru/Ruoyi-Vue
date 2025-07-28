@@ -19,6 +19,9 @@ public class PropertyHistory extends BsHardwareProperty {
     private Date loadDate;
 
     public PropertyHistory(BsHardwareProperty hardwareProperty) {
+        if (hardwareProperty == null) {
+            return;
+        }
         BeanUtils.copyBeanProp(this, hardwareProperty);
     }
 
