@@ -15,6 +15,7 @@ import com.ruoyi.business.device.service.IBsDeviceAlertService;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
+import com.ruoyi.business.statistic.service.DataAnalysisCacheService;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
@@ -31,6 +32,8 @@ import com.ruoyi.utils.TimeRangeUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -41,10 +44,14 @@ import java.util.stream.Collectors;
 @RequestMapping("/index")
 @RestController
 public class IndexController {
+
+    private static final Logger log = LoggerFactory.getLogger(IndexController.class);
     @Resource
     private BelongUtil belongUtil;
     @Resource
     private TDEngineDeviceDataServiceImpl deviceDataService;
+    @Resource
+    private DataAnalysisCacheService dataAnalysisCacheService;
     @Resource
     private IBsProductionRecordService productionRecordService;
     @Resource
@@ -248,6 +255,7 @@ public class IndexController {
     @ApiOperation("获取数据钻取数据")
     @PostMapping("/data/analysis")
     public AjaxResult getDataAnalysis(@RequestBody Map<String, String> params) {
+        long startTime = System.currentTimeMillis();
         String timeStartParam = params.get("timeStart");
         if (StringUtils.isBlank(timeStartParam)) {
             return AjaxResult.error("开始时间 timeStart 不能为空");
@@ -272,12 +280,16 @@ public class IndexController {
             return AjaxResult.error("数据标识 dataFlags 不能为空");
         }
 
-        // 添加缓存逻辑
+        // 优化后的缓存逻辑 - 使用多层级缓存策略
         Long deptId = SecurityUtils.getDeptId();
         HashMap<String, Object> result = deptCacheUtils.getOrSet(deptId, "getDataAnalysis", params, () -> {
             Set<String> flagSet = ImmutableSet.copyOf(dataFlags.split(","));
-            List<Long> deviceIds = Optional.ofNullable(belongUtil.getBelongDeviceIds())
-                    .orElse(Collections.emptyList());
+
+            // 使用缓存获取设备ID列表，减少重复查询
+            List<Long> deviceIds = dataAnalysisCacheService.getCachedDeviceIds(deptId);
+            if (deviceIds == null || deviceIds.isEmpty()) {
+                return new HashMap<>();
+            }
 
             Long customerId = null;
             Long agentId = null;
@@ -292,19 +304,33 @@ public class IndexController {
                         .orElse(null);
             }
 
+            // 使用并行查询获取基础数据类型，提升查询效率
             HashMap<String, Object> cacheResult = new HashMap<>();
-            if (flagSet.contains("用水量")) {
+
+            // 检查是否包含基础数据类型，如果包含则使用并行查询
+            String[] basicDataTypes = {"用水量", "用电量", "用气量", "压力露点"};
+            boolean hasBasicDataTypes = Arrays.stream(basicDataTypes).anyMatch(flagSet::contains);
+
+            if (hasBasicDataTypes) {
+                // 使用并行查询获取基础数据类型
+                Map<String, Object> parallelResult = dataAnalysisCacheService.getParallelAnalysisData(
+                    deptId, deviceIds, dataFlags, startDate, endDate, groupOption);
+                cacheResult.putAll(parallelResult);
+            }
+
+            // 处理传统的串行查询逻辑（保持兼容性）
+            if (flagSet.contains("用水量") && !cacheResult.containsKey("waterUse")) {
                 cacheResult.put("waterUse", getWaterCostByGroup(deviceIds, startDate, endDate, groupOption));
             }
-            if (flagSet.contains("用电量")) {
+            if (flagSet.contains("用电量") && !cacheResult.containsKey("electricityUse")) {
                 cacheResult.put("electricityUse", getElectricityCostByGroup(deviceIds, startDate, endDate, groupOption));
             }
-            if (flagSet.contains("用气量")) {
+            if (flagSet.contains("用气量") && !cacheResult.containsKey("gasUse")) {
                 cacheResult.put("gasUse", Optional.ofNullable(
                                 deviceDataService.getPropertyDiffByDevice("累积流量", deviceIds, startDate, endDate, groupOption))
                         .orElse(Collections.emptyList()));
             }
-            if (flagSet.contains("压力露点")) {
+            if (flagSet.contains("压力露点") && !cacheResult.containsKey("airPress")) {
                 cacheResult.put("airPress", Optional.ofNullable(
                                 deviceDataService.getPropertyAvg("压力露点", deviceIds, startDate, endDate, groupOption))
                         .orElse(Collections.emptyList()));
@@ -527,6 +553,15 @@ public class IndexController {
             }
             return cacheResult;
         });
+
+        long endTime = System.currentTimeMillis();
+        long responseTime = endTime - startTime;
+        if (responseTime > 3000) {
+            log.warn("数据分析接口响应时间过长: {}ms", responseTime);
+        } else if (responseTime > 1000) {
+            log.info("数据分析接口响应时间: {}ms", responseTime);
+        }
+
         return AjaxResult.success(result);
     }
 
