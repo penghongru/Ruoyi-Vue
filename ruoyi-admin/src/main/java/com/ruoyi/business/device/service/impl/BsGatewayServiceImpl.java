@@ -293,7 +293,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         Optional.ofNullable(bsGateway.getId())
                 .map(deviceService::countGateWayDevice)
                 .ifPresent(bsGateway::setDeviceCount);
-        bsGateway.setGatewayStatus(BaseHandler.gatewayChannelMap.containsKey(Long.parseLong(bsGateway.getId())) ? GatewayStatus.RUNNING: GatewayStatus.OFFLINE);
+        bsGateway.setGatewayStatus(BaseHandler.isGatewayOnline(bsGateway.getId()) ? GatewayStatus.RUNNING : GatewayStatus.OFFLINE);
 
         Optional.ofNullable(bsGateway.getId())
                 .ifPresent(id -> {

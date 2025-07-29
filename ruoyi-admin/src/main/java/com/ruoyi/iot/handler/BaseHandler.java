@@ -13,6 +13,7 @@ import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 public abstract class BaseHandler<T> extends SimpleChannelInboundHandler<T> {
@@ -31,6 +32,13 @@ public abstract class BaseHandler<T> extends SimpleChannelInboundHandler<T> {
 
     public static Long getGatewayId(Channel channel) {
         return channel.attr(GATEWAY_ID).get();
+    }
+
+    public static boolean isGatewayOnline(String gatewayId) {
+        return Optional.ofNullable(gatewayId)
+                .map(Long::parseLong)
+                .map(gatewayChannelMap::containsKey)
+                .orElse(false);
     }
 
     // 字符串 → 十六进制（性能优化）
