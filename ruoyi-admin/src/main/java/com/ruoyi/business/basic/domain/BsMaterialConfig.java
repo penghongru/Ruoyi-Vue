@@ -39,6 +39,7 @@ public class BsMaterialConfig extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "代理商名称")
     private String agentName;
 
+    @Excel(name = "物料名称")
     @ApiModelProperty(value = "物料名称")
     private String name;
 
