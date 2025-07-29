@@ -22,6 +22,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.DeptCacheUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.TimeSeriesUtils;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.constants.ElectricityType;
 import com.ruoyi.constants.UserDashboardFlag;
@@ -112,6 +113,9 @@ public class IndexController {
                         deviceDataService.getPropertyDiffByDevice("总用水量", deviceIds, timeStart, timeEnd, groupOption))
                 .orElse(Collections.emptyList());
 
+        // 补全缺失的时间点，保持设备数据结构完整
+        wasterCostMap = TimeSeriesUtils.fillMissingTimePointsWithCompleteDeviceData(wasterCostMap, timeStart, timeEnd, groupOption);
+
         Long customerId = null;
         Long agentId = null;
         Belong belong = belongUtil.getBelong();
@@ -191,6 +195,9 @@ public class IndexController {
         List<Map<String, Object>> electricityCostMap = Optional.ofNullable(
                         deviceDataService.getPropertyDiffByDevice("当前总有功电能", deviceIds, timeStart, timeEnd, groupOption))
                 .orElse(Collections.emptyList());
+
+        // 补全缺失的时间点，保持设备数据结构完整
+        electricityCostMap = TimeSeriesUtils.fillMissingTimePointsWithCompleteDeviceData(electricityCostMap, timeStart, timeEnd, groupOption);
 
         Long customerId = null;
         Long agentId = null;
@@ -326,14 +333,20 @@ public class IndexController {
                 cacheResult.put("electricityUse", getElectricityCostByGroup(deviceIds, startDate, endDate, groupOption));
             }
             if (flagSet.contains("用气量") && !cacheResult.containsKey("gasUse")) {
-                cacheResult.put("gasUse", Optional.ofNullable(
+                List<Map<String, Object>> gasData = Optional.ofNullable(
                                 deviceDataService.getPropertyDiffByDevice("累积流量", deviceIds, startDate, endDate, groupOption))
-                        .orElse(Collections.emptyList()));
+                        .orElse(Collections.emptyList());
+                // 补全缺失的时间点，保持设备数据结构完整
+                gasData = TimeSeriesUtils.fillMissingTimePointsWithCompleteDeviceData(gasData, startDate, endDate, groupOption);
+                cacheResult.put("gasUse", gasData);
             }
             if (flagSet.contains("压力露点") && !cacheResult.containsKey("airPress")) {
-                cacheResult.put("airPress", Optional.ofNullable(
+                List<Map<String, Object>> airPressData = Optional.ofNullable(
                                 deviceDataService.getPropertyAvg("压力露点", deviceIds, startDate, endDate, groupOption))
-                        .orElse(Collections.emptyList()));
+                        .orElse(Collections.emptyList());
+                // 补全缺失的时间点
+                airPressData = TimeSeriesUtils.fillMissingTimePoints(airPressData, startDate, endDate, groupOption);
+                cacheResult.put("airPress", airPressData);
 
             }
             if (flagSet.contains("供气压力")) {

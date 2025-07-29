@@ -2,6 +2,7 @@ package com.ruoyi.business.statistic.service;
 
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
 import com.ruoyi.common.utils.DeptCacheUtils;
+import com.ruoyi.common.utils.TimeSeriesUtils;
 import com.ruoyi.utils.BelongUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -67,7 +68,9 @@ public class DataAnalysisCacheService {
                                                            Date timeStart, Date timeEnd, String groupOption) {
         return deptCacheUtils.getOrSetDataType(deptId, "用水量", timeStart, timeEnd, groupOption, () -> {
             log.debug("从数据库查询部门{}的用水量数据，时间范围：{} - {}", deptId, timeStart, timeEnd);
-            return deviceDataService.getPropertyDiffByDevice("总用水量", deviceIds, timeStart, timeEnd, groupOption);
+            List<Map<String, Object>> rawData = deviceDataService.getPropertyDiffByDevice("总用水量", deviceIds, timeStart, timeEnd, groupOption);
+            // 补全缺失的时间点，保持设备数据结构完整
+            return TimeSeriesUtils.fillMissingTimePointsWithCompleteDeviceData(rawData, timeStart, timeEnd, groupOption);
         });
     }
 
@@ -85,7 +88,9 @@ public class DataAnalysisCacheService {
                                                                 Date timeStart, Date timeEnd, String groupOption) {
         return deptCacheUtils.getOrSetDataType(deptId, "用电量", timeStart, timeEnd, groupOption, () -> {
             log.debug("从数据库查询部门{}的用电量数据，时间范围：{} - {}", deptId, timeStart, timeEnd);
-            return deviceDataService.getPropertyDiffByDevice("当前总有功电能", deviceIds, timeStart, timeEnd, groupOption);
+            List<Map<String, Object>> rawData = deviceDataService.getPropertyDiffByDevice("当前总有功电能", deviceIds, timeStart, timeEnd, groupOption);
+            // 补全缺失的时间点，保持设备数据结构完整
+            return TimeSeriesUtils.fillMissingTimePointsWithCompleteDeviceData(rawData, timeStart, timeEnd, groupOption);
         });
     }
 
@@ -103,7 +108,9 @@ public class DataAnalysisCacheService {
                                                          Date timeStart, Date timeEnd, String groupOption) {
         return deptCacheUtils.getOrSetDataType(deptId, "用气量", timeStart, timeEnd, groupOption, () -> {
             log.debug("从数据库查询部门{}的用气量数据，时间范围：{} - {}", deptId, timeStart, timeEnd);
-            return deviceDataService.getPropertyDiffByDevice("累积流量", deviceIds, timeStart, timeEnd, groupOption);
+            List<Map<String, Object>> rawData = deviceDataService.getPropertyDiffByDevice("累积流量", deviceIds, timeStart, timeEnd, groupOption);
+            // 补全缺失的时间点，保持设备数据结构完整
+            return TimeSeriesUtils.fillMissingTimePointsWithCompleteDeviceData(rawData, timeStart, timeEnd, groupOption);
         });
     }
 
@@ -121,7 +128,9 @@ public class DataAnalysisCacheService {
                                                            Date timeStart, Date timeEnd, String groupOption) {
         return deptCacheUtils.getOrSetDataType(deptId, "压力露点", timeStart, timeEnd, groupOption, () -> {
             log.debug("从数据库查询部门{}的压力露点数据，时间范围：{} - {}", deptId, timeStart, timeEnd);
-            return deviceDataService.getPropertyAvg("压力露点", deviceIds, timeStart, timeEnd, groupOption);
+            List<Map<String, Object>> rawData = deviceDataService.getPropertyAvg("压力露点", deviceIds, timeStart, timeEnd, groupOption);
+            // 补全缺失的时间点
+            return TimeSeriesUtils.fillMissingTimePoints(rawData, timeStart, timeEnd, groupOption);
         });
     }
     
