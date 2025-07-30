@@ -350,12 +350,19 @@ public class IndexController {
 
             }
             if (flagSet.contains("供气压力")) {
-                cacheResult.put("airWork", Optional.ofNullable(
+                List<Map<String, Object>> airWorkData = Optional.ofNullable(
                                 deviceDataService.getPropertyAvg("工作压力", deviceIds, startDate, endDate, groupOption))
-                        .orElse(Collections.emptyList()));
-                cacheResult.put("airSupplier", Optional.ofNullable(
+                        .orElse(Collections.emptyList());
+                // 补全缺失的时间点
+                airWorkData = TimeSeriesUtils.fillMissingTimePoints(airWorkData, startDate, endDate, groupOption);
+                cacheResult.put("airWork", airWorkData);
+
+                List<Map<String, Object>> airSupplierData = Optional.ofNullable(
                                 deviceDataService.getPropertyAvg("供气压力", deviceIds, startDate, endDate, groupOption))
-                        .orElse(Collections.emptyList()));
+                        .orElse(Collections.emptyList());
+                // 补全缺失的时间点
+                airSupplierData = TimeSeriesUtils.fillMissingTimePoints(airSupplierData, startDate, endDate, groupOption);
+                cacheResult.put("airSupplier", airSupplierData);
             }
             if (flagSet.contains("产值") || flagSet.contains("单位产值能耗") || flagSet.contains("材料损耗率")) {
                 BsProductionRecord query = new BsProductionRecord();
@@ -365,17 +372,21 @@ public class IndexController {
                         "endRecordDay", timeEnd
                 ));
                 query.setApprovalStatus("审批通过");
-                cacheResult.put("production", Optional.ofNullable(productionRecordService.selectBsProductionRecordList(query))
+                List<Map<String, Object>> productionData = Optional.ofNullable(productionRecordService.selectBsProductionRecordList(query))
                         .orElse(Collections.emptyList())
                         .stream()
                         .map(record -> {
-                            return ImmutableMap.of(
-                                    "data", record,
-                                    "time", DateUtils.parseDateToStr("yyyy-MM-dd", record.getRecordDay()),
-                                    "value", record.getProductionValue()
-                            );
+                            Map<String, Object> item = new HashMap<>();
+                            item.put("data", record);
+                            item.put("time", DateUtils.parseDateToStr("yyyy-MM-dd", record.getRecordDay()));
+                            item.put("value", record.getProductionValue());
+                            return item;
                         })
-                        .collect(Collectors.toList()));
+                        .collect(Collectors.toList());
+
+                // 补全缺失的时间点，确保返回完整的时间序列
+                productionData = TimeSeriesUtils.fillMissingTimePoints(productionData, startDate, endDate, groupOption);
+                cacheResult.put("production", productionData);
             }
             if (flagSet.contains("总用水量") || flagSet.contains("水费") || flagSet.contains("总能耗费用")) {
                 cacheResult.put("totalWaterUse", getWaterCostByGroup(deviceIds, startDate, endDate, groupOption));
@@ -550,19 +561,39 @@ public class IndexController {
                         "beginRecordDay", timeStart,
                         "endRecordDay", timeEnd
                 ));
-                cacheResult.put("materialLossAnalysis", Optional.ofNullable(
+                List<BsMaterialCostRecord> materialLossAnalysisData = Optional.ofNullable(
                                 materialCostRecordService.selectBsMaterialCostRecordList(query))
-                        .orElse(Collections.emptyList()));
+                        .orElse(Collections.emptyList());
+                // 注意：损耗分析数据是BsMaterialCostRecord对象列表，不是时间序列数据
+                // 这里不需要进行时间序列补全，因为它是原始记录数据
+                cacheResult.put("materialLossAnalysis", materialLossAnalysisData);
             }
             if (flagSet.contains("非计划停机时间")) {
-                cacheResult.put("deviceStopTime", Optional.ofNullable(
+                List<Map<String, String>> rawDeviceStopTimeData = Optional.ofNullable(
                                 deviceStopRecordService.selectBsDeviceStopRecordByTimeRange(deviceIds, timeStart, timeEnd))
-                        .orElse(Collections.emptyList()));
+                        .orElse(Collections.emptyList());
+
+                // 转换数据格式为Map<String, Object>以便使用时间序列补全工具
+                List<Map<String, Object>> deviceStopTimeData = rawDeviceStopTimeData.stream()
+                        .map(item -> {
+                            Map<String, Object> convertedItem = new HashMap<>();
+                            convertedItem.put("time", item.get("time"));
+                            convertedItem.put("value", item.get("value"));
+                            return convertedItem;
+                        })
+                        .collect(Collectors.toList());
+
+                // 补全缺失的时间点，确保返回完整的时间序列
+                deviceStopTimeData = TimeSeriesUtils.fillMissingTimePoints(deviceStopTimeData, startDate, endDate, groupOption);
+                cacheResult.put("deviceStopTime", deviceStopTimeData);
             }
             if (flagSet.contains("报警数据")) {
-                cacheResult.put("alarmTrend", Optional.ofNullable(
+                List<Map<String, Object>> alarmTrendData = Optional.ofNullable(
                                 deviceAlertService.getAlarmTrend(deviceIds, timeStart, timeEnd))
-                        .orElse(Collections.emptyList()));
+                        .orElse(Collections.emptyList());
+                // 补全缺失的时间点，确保返回完整的时间序列
+                alarmTrendData = TimeSeriesUtils.fillMissingTimePoints(alarmTrendData, startDate, endDate, groupOption);
+                cacheResult.put("alarmTrend", alarmTrendData);
             }
             return cacheResult;
         });
