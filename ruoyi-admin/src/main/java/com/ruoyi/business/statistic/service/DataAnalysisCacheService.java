@@ -67,10 +67,15 @@ public class DataAnalysisCacheService {
     public List<Map<String, Object>> getCachedWaterUseData(Long deptId, List<Long> deviceIds,
                                                            Date timeStart, Date timeEnd, String groupOption) {
         return deptCacheUtils.getOrSetDataType(deptId, "用水量", timeStart, timeEnd, groupOption, () -> {
-            log.debug("从数据库查询部门{}的用水量数据，时间范围：{} - {}", deptId, timeStart, timeEnd);
+            log.debug("从数据库查询部门{}的用水量数据，时间范围：{} - {}，设备ID：{}", deptId, timeStart, timeEnd, deviceIds);
             List<Map<String, Object>> rawData = deviceDataService.getPropertyDiffByDevice("总用水量", deviceIds, timeStart, timeEnd, groupOption);
+            log.debug("查询到的原始用水量数据：{}", rawData);
+
             // 补全缺失的时间点，保持设备数据结构完整
-            return TimeSeriesUtils.fillMissingTimePointsWithCompleteDeviceData(rawData, timeStart, timeEnd, groupOption);
+            List<Map<String, Object>> result = TimeSeriesUtils.fillMissingTimePointsWithCompleteDeviceDataAndDeviceList(
+                    rawData, timeStart, timeEnd, groupOption, deviceIds);
+            log.debug("补全后的用水量数据：{}", result);
+            return result;
         });
     }
 
@@ -87,10 +92,11 @@ public class DataAnalysisCacheService {
     public List<Map<String, Object>> getCachedElectricityUseData(Long deptId, List<Long> deviceIds,
                                                                 Date timeStart, Date timeEnd, String groupOption) {
         return deptCacheUtils.getOrSetDataType(deptId, "用电量", timeStart, timeEnd, groupOption, () -> {
-            log.debug("从数据库查询部门{}的用电量数据，时间范围：{} - {}", deptId, timeStart, timeEnd);
+            log.debug("从数据库查询部门{}的用电量数据，时间范围：{} - {}，设备ID：{}", deptId, timeStart, timeEnd, deviceIds);
             List<Map<String, Object>> rawData = deviceDataService.getPropertyDiffByDevice("当前总有功电能", deviceIds, timeStart, timeEnd, groupOption);
             // 补全缺失的时间点，保持设备数据结构完整
-            return TimeSeriesUtils.fillMissingTimePointsWithCompleteDeviceData(rawData, timeStart, timeEnd, groupOption);
+            return TimeSeriesUtils.fillMissingTimePointsWithCompleteDeviceDataAndDeviceList(
+                    rawData, timeStart, timeEnd, groupOption, deviceIds);
         });
     }
 
@@ -107,10 +113,11 @@ public class DataAnalysisCacheService {
     public List<Map<String, Object>> getCachedGasUseData(Long deptId, List<Long> deviceIds,
                                                          Date timeStart, Date timeEnd, String groupOption) {
         return deptCacheUtils.getOrSetDataType(deptId, "用气量", timeStart, timeEnd, groupOption, () -> {
-            log.debug("从数据库查询部门{}的用气量数据，时间范围：{} - {}", deptId, timeStart, timeEnd);
+            log.debug("从数据库查询部门{}的用气量数据，时间范围：{} - {}，设备ID：{}", deptId, timeStart, timeEnd, deviceIds);
             List<Map<String, Object>> rawData = deviceDataService.getPropertyDiffByDevice("累积流量", deviceIds, timeStart, timeEnd, groupOption);
             // 补全缺失的时间点，保持设备数据结构完整
-            return TimeSeriesUtils.fillMissingTimePointsWithCompleteDeviceData(rawData, timeStart, timeEnd, groupOption);
+            return TimeSeriesUtils.fillMissingTimePointsWithCompleteDeviceDataAndDeviceList(
+                    rawData, timeStart, timeEnd, groupOption, deviceIds);
         });
     }
 
