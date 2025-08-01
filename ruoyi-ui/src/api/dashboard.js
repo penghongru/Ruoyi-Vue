@@ -8,7 +8,7 @@ export const energyConsumption = () => {
   })
 }
 
-// 获取首页能源分析 
+// 获取首页能源分析
 export const energyAnalysisSeason = () => {
   return request({
     url: '/index/energy/total/analysis/season',
@@ -91,7 +91,7 @@ export const mapStatistic = () => {
 // 获取数据钻取数据
 export const indexDataAnalysis = (data) => {
   return request({
-    url: '/index/data/analysis',
+    url: '/index/v2/simple/data/analysis',
     data: data,
     method: 'POST'
   })
