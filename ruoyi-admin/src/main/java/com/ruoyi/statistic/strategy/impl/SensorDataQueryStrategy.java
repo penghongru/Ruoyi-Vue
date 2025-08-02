@@ -2,6 +2,7 @@ package com.ruoyi.statistic.strategy.impl;
 
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.NumberFormatUtils;
 import com.ruoyi.statistic.domain.DataAnalysisRequest;
 import com.ruoyi.statistic.domain.TimeSeriesData;
 import com.ruoyi.statistic.strategy.DataQueryStrategy;
@@ -195,15 +196,10 @@ public class SensorDataQueryStrategy implements DataQueryStrategy {
     }
     
     /**
-     * 安全解析Double值
+     * 安全解析Double值并保留2位小数
      */
     private Double parseDouble(Object value) {
-        if (value == null) return 0.0;
-        try {
-            return Double.parseDouble(String.valueOf(value));
-        } catch (NumberFormatException e) {
-            return 0.0;
-        }
+        return NumberFormatUtils.parseAndFormatDouble(value);
     }
     
     @Override

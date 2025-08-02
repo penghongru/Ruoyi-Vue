@@ -3,6 +3,7 @@ package com.ruoyi.statistic.strategy.impl;
 import com.ruoyi.business.basic.domain.BsProductionRecord;
 import com.ruoyi.business.basic.service.IBsProductionRecordService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.NumberFormatUtils;
 import com.ruoyi.statistic.domain.DataAnalysisRequest;
 import com.ruoyi.statistic.domain.TimeSeriesData;
 import com.ruoyi.statistic.strategy.DataQueryStrategy;
@@ -80,6 +81,8 @@ public class ProductionDataQueryStrategy implements DataQueryStrategy {
                 Double value = Optional.ofNullable(record.getProductionValue())
                     .map(Number::doubleValue)
                     .orElse(0.0);
+                // 使用工具类格式化数值（保留2位小数）
+                value = NumberFormatUtils.formatDouble(value);
                 productionMap.put(timeKey, value);
             }
         }
@@ -88,12 +91,14 @@ public class ProductionDataQueryStrategy implements DataQueryStrategy {
         return timePoints.stream()
             .map(timePoint -> {
                 Double value = productionMap.getOrDefault(timePoint, 0.0);
-                
+                // 使用工具类确保返回值保留2位小数
+                value = NumberFormatUtils.formatDouble(value);
+
                 // 创建包含原始数据的时间序列
                 Map<String, Object> metadata = new HashMap<>();
                 metadata.put("dataType", "production");
                 metadata.put("unit", "元");
-                
+
                 return TimeSeriesData.withMetadata(timePoint, value, metadata);
             })
             .collect(Collectors.toList());

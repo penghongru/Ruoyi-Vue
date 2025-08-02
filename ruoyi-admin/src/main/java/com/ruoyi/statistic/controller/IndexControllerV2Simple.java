@@ -3,6 +3,7 @@ package com.ruoyi.statistic.controller;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.NumberFormatUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import io.swagger.annotations.Api;
@@ -211,7 +212,9 @@ public class IndexControllerV2Simple extends BaseController {
                 Map<String, Object> deviceData = new HashMap<>();
                 deviceData.put("deviceId", String.valueOf(i));
                 deviceData.put("deviceName", "设备" + i);
-                deviceData.put("value", Math.random() * 100); // 随机值用于演示
+                // 使用工具类保留2位小数
+                double randomValue = Math.random() * 100;
+                deviceData.put("value", NumberFormatUtils.formatDouble(randomValue));
                 deviceDataList.add(deviceData);
             }
             
@@ -231,7 +234,9 @@ public class IndexControllerV2Simple extends BaseController {
         for (String timePoint : timePoints) {
             Map<String, Object> timeData = new HashMap<>();
             timeData.put("time", timePoint);
-            timeData.put("value", Math.random() * 100); // 随机值用于演示
+            // 使用工具类保留2位小数
+            double randomValue = Math.random() * 100;
+            timeData.put("value", NumberFormatUtils.formatDouble(randomValue));
             result.add(timeData);
         }
         
