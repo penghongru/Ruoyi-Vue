@@ -42,6 +42,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="readLocation"    column="sub_read_location"    />
         <result property="readLength"    column="sub_read_length"    />
         <result property="expandFactor"    column="sub_expand_factor"    />
+        <result property="offsetValue"    column="sub_offset_value"    />
         <result property="isLittleEnd"    column="sub_is_little_end"    />
         <result property="type"    column="sub_type"    />
         <result property="serialNumber"    column="sub_serial_number"    />
@@ -62,6 +63,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="readLocation"    column="read_location"    />
         <result property="readLength"    column="read_length"    />
         <result property="expandFactor"    column="expand_factor"    />
+        <result property="offsetValue"    column="offset_value"    />
         <result property="isLittleEnd"    column="is_little_end"    />
         <result property="type"    column="type"    />
         <result property="serialNumber"    column="serial_number"    />
@@ -99,14 +101,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectBsHardwareById" parameterType="Long" resultMap="BsHardwareBsHardwarePropertyResult">
         select a.id, a.code, a.name, a.product_id, a.product_name, a.factory_id, a.factory_name, a.description, a.hardware_img, a.online_img, a.offline_img, a.alarm_img, a.running_img, a.read_command, a.check_method, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
-               b.id as sub_id, b.hardware_id as sub_hardware_id, b.code as sub_code, b.name as sub_name, b.unit as sub_unit, b.settle_address as sub_settle_address, b.instruct_num as sub_instruct_num, b.read_location as sub_read_location, b.read_length as sub_read_length, b.expand_factor as sub_expand_factor, b.is_little_end as sub_is_little_end, b.type as sub_type, b.serial_number as sub_serial_number, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
+               b.id as sub_id, b.hardware_id as sub_hardware_id, b.code as sub_code, b.name as sub_name, b.unit as sub_unit, b.settle_address as sub_settle_address, b.instruct_num as sub_instruct_num, b.read_location as sub_read_location, b.read_length as sub_read_length, b.expand_factor as sub_expand_factor, b.offset_value as sub_offset_value, b.is_little_end as sub_is_little_end, b.type as sub_type, b.serial_number as sub_serial_number, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
         from bs_hardware a
                  left join bs_hardware_property b on b.hardware_id = a.id
         where a.id = #{id}
     </select>
     <select id="selectBsHardwareByCode" parameterType="string" resultMap="BsHardwareBsHardwarePropertyResult">
         select a.id, a.code, a.name, a.product_id, a.product_name, a.factory_id, a.factory_name, a.description, a.hardware_img, a.online_img, a.offline_img, a.alarm_img, a.running_img, a.read_command, a.check_method, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
-               b.id as sub_id, b.hardware_id as sub_hardware_id, b.code as sub_code, b.name as sub_name, b.unit as sub_unit, b.settle_address as sub_settle_address, b.instruct_num as sub_instruct_num, b.read_location as sub_read_location, b.read_length as sub_read_length, b.expand_factor as sub_expand_factor, b.is_little_end as sub_is_little_end, b.type as sub_type, b.serial_number as sub_serial_number, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
+               b.id as sub_id, b.hardware_id as sub_hardware_id, b.code as sub_code, b.name as sub_name, b.unit as sub_unit, b.settle_address as sub_settle_address, b.instruct_num as sub_instruct_num, b.read_location as sub_read_location, b.read_length as sub_read_length, b.expand_factor as sub_expand_factor, b.offset_value as sub_offset_value, b.is_little_end as sub_is_little_end, b.type as sub_type, b.serial_number as sub_serial_number, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
         from bs_hardware a
                  left join bs_hardware_property b on b.hardware_id = a.id
         where a.code = #{code}
@@ -210,9 +212,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <insert id="batchBsHardwareProperty">
-        insert into bs_hardware_property( id, hardware_id, code, name, unit, settle_address, instruct_num, read_location, read_length, expand_factor, is_little_end, type, serial_number, del_flag, create_by, create_time, update_by, update_time) values
+        insert into bs_hardware_property( id, hardware_id, code, name, unit, settle_address, instruct_num, read_location, read_length, expand_factor, offset_value, is_little_end, type, serial_number, del_flag, create_by, create_time, update_by, update_time) values
         <foreach item="item" index="index" collection="list" separator=",">
-            ( #{item.id}, #{item.hardwareId}, #{item.code}, #{item.name}, #{item.unit}, #{item.settleAddress}, #{item.instructNum}, #{item.readLocation}, #{item.readLength}, #{item.expandFactor}, #{item.isLittleEnd}, #{item.type}, #{item.serialNumber}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+            ( #{item.id}, #{item.hardwareId}, #{item.code}, #{item.name}, #{item.unit}, #{item.settleAddress}, #{item.instructNum}, #{item.readLocation}, #{item.readLength}, #{item.expandFactor}, #{item.offsetValue}, #{item.isLittleEnd}, #{item.type}, #{item.serialNumber}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
         </foreach>
     </insert>
 </mapper>

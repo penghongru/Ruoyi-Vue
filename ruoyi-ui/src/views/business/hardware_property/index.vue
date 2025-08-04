@@ -151,6 +151,7 @@
       <el-table-column align="center" label="读取位置" prop="readLocation"/>
       <el-table-column align="center" label="读取长度" prop="readLength"/>
       <el-table-column align="center" label="扩大系数" prop="expandFactor"/>
+      <el-table-column align="center" label="偏移量" prop="offsetValue"/>
       <el-table-column align="center" label="是否小端" prop="isLittleEnd"/>
       <el-table-column align="center" label="数据类型" prop="type">
         <template slot-scope="scope">
@@ -234,9 +235,14 @@
               <el-input v-model="form.readLength" placeholder="请输入读取长度"/>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
+          <el-col :span="12">
             <el-form-item label="扩大系数" prop="expandFactor">
-              <el-input v-model="form.expandFactor" placeholder="请输入内容" type="textarea"/>
+              <el-input v-model="form.expandFactor" placeholder="请输入扩大系数" type="number" step="0.01"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="偏移量" prop="offsetValue">
+              <el-input v-model="form.offsetValue" placeholder="请输入偏移量，默认为0.0" type="number" step="0.01"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -332,6 +338,7 @@ export default {
         readLocation: null,
         readLength: null,
         expandFactor: null,
+        offsetValue: 0.0,
         isLittleEnd: null,
         type: null,
         serialNumber: null,
@@ -372,6 +379,7 @@ export default {
         readLocation: null,
         readLength: null,
         expandFactor: null,
+        offsetValue: 0.0,
         isLittleEnd: null,
         type: null,
         serialNumber: null,

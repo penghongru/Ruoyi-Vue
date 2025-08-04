@@ -1,12 +1,12 @@
 package com.ruoyi.business.device.controller;
 
 import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.domain.BsDeviceOperationLog;
 import com.ruoyi.business.device.domain.BsProduct;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
+import com.ruoyi.business.device.service.IBsDeviceOperationLogService;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsProductService;
-import com.ruoyi.business.device.service.IBsDeviceOperationLogService;
-import com.ruoyi.business.device.domain.BsDeviceOperationLog;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -34,7 +34,7 @@ import java.util.stream.Collectors;
 
 /**
  * 设备管理Controller
- * 
+ *
  * @author hongru
  * @date 2025-06-21
  */
@@ -70,7 +70,7 @@ public class BsDeviceController extends BaseController {
             return AjaxResult.success("该网关未开启实时读取模式");
         }
     }
-    
+
     @ApiOperation("获取实时读取状态")
     @GetMapping("/realtime/status")
     public AjaxResult getRealTimeStatus() {
@@ -151,12 +151,12 @@ public class BsDeviceController extends BaseController {
     @GetMapping("/run/stop/{deviceId}")
     public AjaxResult runStop(@PathVariable("deviceId") Long deviceId) {
         AjaxResult result = AjaxResult.success(bsDeviceService.sendDeviceCommand(deviceId, CommandConstant.SET_DEVICE_STOP));
-        
+
         // 记录设备停止操作日志
         String operationResult = result.isSuccess() ? "SUCCESS" : "FAILURE";
         String operationMessage = "设备停止操作" + (result.isSuccess() ? "成功" : "失败");
         deviceOperationLogService.recordDeviceOperation(deviceId, "STOP", operationResult, operationMessage);
-        
+
         return result;
     }
 
@@ -166,12 +166,12 @@ public class BsDeviceController extends BaseController {
     @GetMapping("/run/start/{deviceId}")
     public AjaxResult runStart(@PathVariable("deviceId") Long deviceId) {
         AjaxResult result = AjaxResult.success(bsDeviceService.sendDeviceCommand(deviceId, CommandConstant.SET_DEVICE_RUN));
-        
+
         // 记录设备启动操作日志
         String operationResult = result.isSuccess() ? "SUCCESS" : "FAILURE";
         String operationMessage = "设备启动操作" + (result.isSuccess() ? "成功" : "失败");
         deviceOperationLogService.recordDeviceOperation(deviceId, "START", operationResult, operationMessage);
-        
+
         return result;
     }
 
@@ -229,7 +229,7 @@ public class BsDeviceController extends BaseController {
         return getDataTable(Optional.ofNullable(list)
                 .orElse(Collections.emptyList())
                 .stream()
-                .peek(device -> device.setGatewayStatus(BaseHandler.gatewayChannelMap.containsKey(Long.parseLong(device.getGatewayId())) ? "运行": "离线"))
+                .peek(device -> device.setGatewayStatus(BaseHandler.isGatewayOnline(device.getGatewayId()) ? "运行" : "离线"))
                 .collect(Collectors.toList()));
     }
 
@@ -319,7 +319,7 @@ public class BsDeviceController extends BaseController {
     @ApiOperation("删除设备管理")
     @PreAuthorize("@ss.hasPermi('business:device:remove')")
     @Log(title = "设备管理", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsDeviceService.deleteBsDeviceByIds(ids));
     }
@@ -332,11 +332,11 @@ public class BsDeviceController extends BaseController {
         if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
             BelongUtil.belongSet(operationLog, belongUtil.getBelong());
         }
-        
+
         // 分页查询
         startPage();
         List<BsDeviceOperationLog> list = deviceOperationLogService.selectBsDeviceOperationLogList(operationLog);
-        
+
         return getDataTable(list);
     }
 
@@ -346,16 +346,16 @@ public class BsDeviceController extends BaseController {
     public TableDataInfo getDeviceOperationLogsByDeviceId(@PathVariable("deviceId") Long deviceId) {
         BsDeviceOperationLog query = new BsDeviceOperationLog();
         query.setDeviceId(deviceId);
-        
+
         // 应用数据权限过滤
         if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
             BelongUtil.belongSet(query, belongUtil.getBelong());
         }
-        
+
         // 分页查询
         startPage();
         List<BsDeviceOperationLog> list = deviceOperationLogService.selectBsDeviceOperationLogList(query);
-        
+
         return getDataTable(list);
     }
 }

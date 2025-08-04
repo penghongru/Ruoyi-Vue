@@ -28,6 +28,21 @@ public class DeptCacheUtils {
     private static final int CACHE_EXPIRE_SECONDS = 3 * 60;
 
     /**
+     * 设备列表缓存过期时间（秒）- 10分钟
+     */
+    private static final int DEVICE_LIST_CACHE_EXPIRE_SECONDS = 10 * 60;
+
+    /**
+     * 单个数据类型缓存过期时间（秒）- 5分钟
+     */
+    private static final int DATA_TYPE_CACHE_EXPIRE_SECONDS = 5 * 60;
+
+    /**
+     * 时间范围基础数据缓存过期时间（秒）- 8分钟
+     */
+    private static final int TIME_RANGE_CACHE_EXPIRE_SECONDS = 8 * 60;
+
+    /**
      * 获取缓存数据，如果不存在则执行supplier并缓存结果
      *
      * @param deptId 部门ID
@@ -39,20 +54,20 @@ public class DeptCacheUtils {
      */
     public <T> T getOrSet(Long deptId, String methodName, Object params, Supplier<T> supplier) {
         String cacheKey = generateCacheKey(deptId, methodName, params);
-        
+
         // 尝试从缓存获取数据
         T cachedData = redisCache.getCacheObject(cacheKey);
         if (cachedData != null) {
             return cachedData;
         }
-        
+
         // 缓存不存在，执行supplier获取数据
         T data = supplier.get();
         if (data != null) {
-            // 将数据存入缓存，设置8秒过期时间
+            // 将数据存入缓存，设置3分钟过期时间
             redisCache.setCacheObject(cacheKey, data, CACHE_EXPIRE_SECONDS, TimeUnit.SECONDS);
         }
-        
+
         return data;
     }
 
@@ -67,6 +82,96 @@ public class DeptCacheUtils {
      */
     public <T> T getOrSet(Long deptId, String methodName, Supplier<T> supplier) {
         return getOrSet(deptId, methodName, "", supplier);
+    }
+
+    /**
+     * 获取设备列表缓存数据，如果不存在则执行supplier并缓存结果
+     *
+     * @param deptId 部门ID
+     * @param methodName 方法名
+     * @param params 参数（用于生成缓存键）
+     * @param supplier 数据提供者
+     * @param <T> 返回数据类型
+     * @return 缓存的数据或新计算的数据
+     */
+    public <T> T getOrSetDeviceList(Long deptId, String methodName, Object params, Supplier<T> supplier) {
+        String cacheKey = generateCacheKey(deptId, methodName, params);
+
+        // 尝试从缓存获取数据
+        T cachedData = redisCache.getCacheObject(cacheKey);
+        if (cachedData != null) {
+            return cachedData;
+        }
+
+        // 缓存不存在，执行supplier获取数据
+        T data = supplier.get();
+        if (data != null) {
+            // 将数据存入缓存，设置10分钟过期时间
+            redisCache.setCacheObject(cacheKey, data, DEVICE_LIST_CACHE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+        }
+
+        return data;
+    }
+
+    /**
+     * 获取单个数据类型缓存数据，如果不存在则执行supplier并缓存结果
+     *
+     * @param deptId 部门ID
+     * @param dataType 数据类型（如：用水量、用电量等）
+     * @param timeStart 开始时间
+     * @param timeEnd 结束时间
+     * @param groupOption 分组选项
+     * @param supplier 数据提供者
+     * @param <T> 返回数据类型
+     * @return 缓存的数据或新计算的数据
+     */
+    public <T> T getOrSetDataType(Long deptId, String dataType, Object timeStart, Object timeEnd, String groupOption, Supplier<T> supplier) {
+        String cacheKey = generateDataTypeCacheKey(deptId, dataType, timeStart, timeEnd, groupOption);
+
+        // 尝试从缓存获取数据
+        T cachedData = redisCache.getCacheObject(cacheKey);
+        if (cachedData != null) {
+            return cachedData;
+        }
+
+        // 缓存不存在，执行supplier获取数据
+        T data = supplier.get();
+        if (data != null) {
+            // 将数据存入缓存，设置5分钟过期时间
+            redisCache.setCacheObject(cacheKey, data, DATA_TYPE_CACHE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+        }
+
+        return data;
+    }
+
+    /**
+     * 获取时间范围基础数据缓存，如果不存在则执行supplier并缓存结果
+     *
+     * @param deptId 部门ID
+     * @param methodName 方法名
+     * @param timeStart 开始时间
+     * @param timeEnd 结束时间
+     * @param supplier 数据提供者
+     * @param <T> 返回数据类型
+     * @return 缓存的数据或新计算的数据
+     */
+    public <T> T getOrSetTimeRange(Long deptId, String methodName, Object timeStart, Object timeEnd, Supplier<T> supplier) {
+        String cacheKey = generateTimeRangeCacheKey(deptId, methodName, timeStart, timeEnd);
+
+        // 尝试从缓存获取数据
+        T cachedData = redisCache.getCacheObject(cacheKey);
+        if (cachedData != null) {
+            return cachedData;
+        }
+
+        // 缓存不存在，执行supplier获取数据
+        T data = supplier.get();
+        if (data != null) {
+            // 将数据存入缓存，设置8分钟过期时间
+            redisCache.setCacheObject(cacheKey, data, TIME_RANGE_CACHE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+        }
+
+        return data;
     }
 
     /**
@@ -89,6 +194,33 @@ public class DeptCacheUtils {
      */
     public void evict(Long deptId, String methodName) {
         evict(deptId, methodName, "");
+    }
+
+    /**
+     * 清除指定部门的数据类型缓存
+     *
+     * @param deptId 部门ID
+     * @param dataType 数据类型
+     * @param timeStart 开始时间
+     * @param timeEnd 结束时间
+     * @param groupOption 分组选项
+     */
+    public void evictDataType(Long deptId, String dataType, Object timeStart, Object timeEnd, String groupOption) {
+        String cacheKey = generateDataTypeCacheKey(deptId, dataType, timeStart, timeEnd, groupOption);
+        redisCache.deleteObject(cacheKey);
+    }
+
+    /**
+     * 清除指定部门的时间范围缓存
+     *
+     * @param deptId 部门ID
+     * @param methodName 方法名
+     * @param timeStart 开始时间
+     * @param timeEnd 结束时间
+     */
+    public void evictTimeRange(Long deptId, String methodName, Object timeStart, Object timeEnd) {
+        String cacheKey = generateTimeRangeCacheKey(deptId, methodName, timeStart, timeEnd);
+        redisCache.deleteObject(cacheKey);
     }
 
     /**
@@ -115,6 +247,35 @@ public class DeptCacheUtils {
     }
 
     /**
+     * 生成数据类型缓存键
+     *
+     * @param deptId 部门ID
+     * @param dataType 数据类型
+     * @param timeStart 开始时间
+     * @param timeEnd 结束时间
+     * @param groupOption 分组选项
+     * @return 缓存键
+     */
+    private String generateDataTypeCacheKey(Long deptId, String dataType, Object timeStart, Object timeEnd, String groupOption) {
+        String timeRangeHash = generateParamHash(timeStart + "-" + timeEnd + "-" + groupOption);
+        return CacheConstants.INDEX_CACHE_KEY + deptId + ":dataType:" + dataType + ":" + timeRangeHash;
+    }
+
+    /**
+     * 生成时间范围缓存键
+     *
+     * @param deptId 部门ID
+     * @param methodName 方法名
+     * @param timeStart 开始时间
+     * @param timeEnd 结束时间
+     * @return 缓存键
+     */
+    private String generateTimeRangeCacheKey(Long deptId, String methodName, Object timeStart, Object timeEnd) {
+        String timeRangeHash = generateParamHash(timeStart + "-" + timeEnd);
+        return CacheConstants.INDEX_CACHE_KEY + deptId + ":timeRange:" + methodName + ":" + timeRangeHash;
+    }
+
+    /**
      * 生成参数哈希值
      *
      * @param params 参数对象
@@ -124,7 +285,7 @@ public class DeptCacheUtils {
         if (params == null) {
             return "null";
         }
-        
+
         try {
             String paramStr = params.toString();
             MessageDigest md = MessageDigest.getInstance("MD5");

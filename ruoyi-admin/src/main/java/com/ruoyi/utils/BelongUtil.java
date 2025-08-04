@@ -6,7 +6,6 @@ import com.ruoyi.business.basic.service.IBsAgentService;
 import com.ruoyi.business.basic.service.IBsEndCustomerService;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.service.IBsDeviceService;
-import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
