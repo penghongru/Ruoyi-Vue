@@ -356,15 +356,20 @@
                   <el-input v-model="scope.row.readLength" placeholder="请输入读取长度"/>
                 </template>
               </el-table-column>
-              <el-table-column label="扩大系数" prop="type" width="130">
+              <el-table-column label="扩大系数" prop="expandFactor" width="130">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.expandFactor" placeholder="请输入扩大系数"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="偏移量" prop="offsetValue" width="130">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.offsetValue" placeholder="请输入偏移量，默认0.0" type="number" step="0.01"/>
                 </template>
               </el-table-column>
               <el-table-column label="是否小端" prop="isLittleEnd" width="90">
                 <template slot-scope="scope">
                   <el-switch v-model="scope.row.isLittleEnd" active-value="1" inactive-value="0">
-                  </el-switch> 
+                  </el-switch>
                 </template>
               </el-table-column>
               <el-table-column label="数据类型" prop="type" width="150">
@@ -484,7 +489,7 @@ export default {
   methods: {
     refBbsHardwarePropertyList () {
       if (!this.form.productId) {
-        return 
+        return
       }
       var bsHardwarePropertyObj = {}
       for (var idx in this.bsHardwarePropertyList) {
@@ -503,6 +508,7 @@ export default {
             obj.readLocation = bsHardwarePropertyObj[obj.code].readLocation;
             obj.readLength = bsHardwarePropertyObj[obj.code].readLength
             obj.expandFactor = bsHardwarePropertyObj[obj.code].expandFactor
+            obj.offsetValue = bsHardwarePropertyObj[obj.code].offsetValue || 0.0;
             obj.isLittleEnd = bsHardwarePropertyObj[obj.code].isLittleEnd
             obj.type = bsHardwarePropertyObj[obj.code].type;
             obj.serialNumber = bsHardwarePropertyObj[obj.code].serialNumber;
@@ -511,6 +517,7 @@ export default {
             obj.readLocation = "";
             obj.readLength = "";
             obj.expandFactor = "";
+            obj.offsetValue = 0.0;
             obj.isLittleEnd = 0;
             obj.type = response.data.properties[idx].type;
             obj.serialNumber = "";
@@ -663,6 +670,7 @@ export default {
       obj.readLocation = "";
       obj.readLength = "";
       obj.expandFactor = "";
+      obj.offsetValue = 0.0;
       obj.isLittleEnd = "";
       obj.type = "";
       obj.serialNumber = "";

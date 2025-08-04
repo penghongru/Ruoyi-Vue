@@ -171,6 +171,7 @@ public class ResponseParser {
             String convertedValue = dataTypeConverter.convertData(
                     property.getType(),
                     Optional.of(property).map(BsHardwareProperty::getExpandFactor).orElse(1.0),
+                    Optional.of(property).map(BsHardwareProperty::getOffsetValue).orElse(0.0),
                     property.getSerialNumber().intValue(),
                     data);
             

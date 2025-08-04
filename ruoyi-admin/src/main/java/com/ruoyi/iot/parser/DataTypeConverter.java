@@ -25,7 +25,7 @@ public class DataTypeConverter {
     };
     
     /**
-     * 根据数据类型进行转换
+     * 根据数据类型进行转换（兼容旧版本，不使用偏移量）
      * @param type 数据类型
      * @param expandFactor 扩展因子
      * @param serialNumber 序列号
@@ -33,6 +33,19 @@ public class DataTypeConverter {
      * @return 转换后的数据
      */
     public String convertData(String type, Double expandFactor, int serialNumber, String data) {
+        return convertData(type, expandFactor, 0.0, serialNumber, data);
+    }
+
+    /**
+     * 根据数据类型进行转换
+     * @param type 数据类型
+     * @param expandFactor 扩展因子
+     * @param offsetValue 偏移量
+     * @param serialNumber 序列号
+     * @param data 数据
+     * @return 转换后的数据
+     */
+    public String convertData(String type, Double expandFactor, Double offsetValue, int serialNumber, String data) {
         switch (type) {
             case "BCD码":
                 return Lists.newArrayList(Splitter.fixedLength(4).split(this.hexToBinary(data)))
@@ -55,6 +68,7 @@ public class DataTypeConverter {
                 // 使用BigDecimal避免浮点数精度问题
                 BigDecimal unsignedResult = new BigDecimal(Long.parseUnsignedLong(data, 16))
                     .multiply(new BigDecimal(String.valueOf(expandFactor)))
+                    .add(new BigDecimal(String.valueOf(offsetValue != null ? offsetValue : 0.0)))
                     .setScale(4, RoundingMode.HALF_UP);
                 return unsignedResult.stripTrailingZeros().toPlainString();
 
@@ -62,6 +76,7 @@ public class DataTypeConverter {
                 // 使用BigDecimal避免浮点数精度问题
                 BigDecimal signedResult = new BigDecimal((short)Integer.parseUnsignedInt(data, 16))
                     .multiply(new BigDecimal(String.valueOf(expandFactor)))
+                    .add(new BigDecimal(String.valueOf(offsetValue != null ? offsetValue : 0.0)))
                     .setScale(4, RoundingMode.HALF_UP);
                 return signedResult.stripTrailingZeros().toPlainString();
                 
@@ -70,6 +85,7 @@ public class DataTypeConverter {
                 float floatValue = Float.intBitsToFloat(Integer.parseUnsignedInt(data, 16));
                 BigDecimal result = new BigDecimal(String.valueOf(floatValue))
                     .multiply(new BigDecimal(String.valueOf(expandFactor)))
+                    .add(new BigDecimal(String.valueOf(offsetValue != null ? offsetValue : 0.0)))
                     .setScale(4, RoundingMode.HALF_UP);
                 return result.stripTrailingZeros().toPlainString();
                 

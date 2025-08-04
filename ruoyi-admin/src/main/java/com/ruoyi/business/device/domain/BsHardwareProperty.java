@@ -53,6 +53,10 @@ public class BsHardwareProperty extends BaseEntity {
     @Excel(name = "扩大系数")
     private Double expandFactor;
 
+    /** 偏移量 */
+    @Excel(name = "偏移量")
+    private Double offsetValue;
+
     /** 是否小端 */
     @Excel(name = "是否小端")
     private String isLittleEnd;
@@ -138,6 +142,13 @@ public class BsHardwareProperty extends BaseEntity {
     public Double getExpandFactor() {
         return expandFactor;
     }
+    public void setOffsetValue(Double offsetValue) {
+        this.offsetValue = offsetValue;
+    }
+
+    public Double getOffsetValue() {
+        return offsetValue;
+    }
     public void setIsLittleEnd(String isLittleEnd) {
         this.isLittleEnd = isLittleEnd;
     }
@@ -180,6 +191,7 @@ public class BsHardwareProperty extends BaseEntity {
                 .append("readLocation", getReadLocation())
                 .append("readLength", getReadLength())
                 .append("expandFactor", getExpandFactor())
+                .append("offsetValue", getOffsetValue())
                 .append("isLittleEnd", getIsLittleEnd())
                 .append("type", getType())
                 .append("serialNumber", getSerialNumber())
