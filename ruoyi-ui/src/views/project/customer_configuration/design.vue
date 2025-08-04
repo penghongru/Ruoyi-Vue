@@ -4,21 +4,39 @@
       <div class="title p-10 b-b">
         设备列表
       </div>
-      <div class="project-monitor-box">
+
+      <div class="p-l p-r">
+        <el-input placeholder="按编号客户名称进行搜索" v-model="queryParams.name" class="m-t" size="mini">
+          <el-button @click="getDeviceList" slot="append" icon="el-icon-search"></el-button>
+        </el-input>
+      </div>
+      
+      <div class="project-monitor-box b-t m-t p-10">
         <div v-if="deviceLoading" style="height: 100%;" class="df-c">
           <i class="el-icon-loading" size="60"></i>
         </div>
         <div v-else>
-          <el-row class="p-10">
+          <el-row>
             <el-col :span="8" v-for="(device, idx) in deviceList" :key="'device-' + idx">
               <div class="t-c p-5" @click="addMaterial('device', device)">
                 <div class="b-all p-10 def-br pointer">
                   <div :style="'width: 100%; height: 66px; background-image: url(' + getDeviceImg(device) + '); background-size: 80%; background-position: center; background-repeat: no-repeat;'">
-
                   </div>
-                  <div class="f11 ws-n" style="overflow: hidden;">
-                    {{ device.name }}
-                  </div>
+                  <el-tooltip effect="dark" :content="device.name" placement="top">
+                    <div class="f11 ws-n t-c" style="overflow: hidden;">
+                      {{ device.name }}
+                    </div>
+                  </el-tooltip>
+                  <el-tooltip effect="dark" :content="device.customerName" placement="top">
+                    <div class="f11 ws-n t-c" style="overflow: hidden;">
+                      {{ device.customerName }}
+                    </div>
+                  </el-tooltip>
+                  <el-tooltip effect="dark" :content="device.code" placement="top">
+                    <div class="f11 ws-n t-c" style="overflow: hidden;">
+                      {{ device.code }}
+                    </div>
+                  </el-tooltip>
                 </div>
               </div>
             </el-col>
@@ -26,7 +44,7 @@
           <el-empty v-if="deviceList.length === 0" description="暂无设备" :image-size="160"></el-empty>
         </div>
       </div>
-      <div class="title p-10 b-b l-h-32">
+      <div class="title p-10 b-b b-t l-h-32">
         <el-button icon="el-icon-plus" circle type="primary" size="small" @click="handleAdd" class="pull-right"></el-button>
         素材管理
       </div>
@@ -122,6 +140,9 @@ export default {
       rules: {
       },
       baseUrl: process.env.VUE_APP_BASE_API,
+      queryParams: {
+        name: ''
+      },
       deviceLoading: false,
       deviceList: [],
       monitorLoading: false,
@@ -164,6 +185,7 @@ export default {
       queryParams.pageNum = 1;
       queryParams.pageSize = 500;
       queryParams.delFlag = 0;
+      queryParams.name = this.queryParams.name
       this.deviceLoading = true;
       listMonitorDevice(queryParams).then(response => {
         this.deviceList = response.rows;
@@ -276,6 +298,7 @@ export default {
       item.height = 100
       item.rotate = 0
       item.zIndex = 1
+      item.position = '右'
       for (var key in material)  {
         item[key] = material[key]
       }

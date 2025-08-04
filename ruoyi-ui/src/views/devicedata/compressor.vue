@@ -6,7 +6,7 @@
           <i class="el-icon-refresh"></i>
           刷新
         </el-link>
-
+        
         <el-checkbox-group v-model="queryParams.gatewayStatus" size="mini">
           <el-checkbox label="离线"></el-checkbox>
           <el-checkbox label="运行"></el-checkbox>

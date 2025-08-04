@@ -4,6 +4,10 @@
       <label v-if="obj.type === 'material'">
           素材
       </label>
+      
+      <label v-if="obj.type === 'device'">
+          设备
+      </label>
       <div>
         {{ obj.name  }}
       </div>
@@ -20,7 +24,7 @@
     </div>
 
     <div class="m-t-lg">
-      <label v-if="obj.type === 'monitor'">
+      <label>
           尺寸
       </label>
       <div class="m-t-xs">
@@ -34,7 +38,7 @@
     </div>
 
     <div class="m-t-lg">
-      <label v-if="obj.type === 'monitor'">
+      <label>
           位置
       </label>
       <div class="m-t-xs">
@@ -44,6 +48,18 @@
         <el-input class="w-100" v-model="obj.top" size="mini">
           <template slot="append">Y</template>
         </el-input>
+      </div>
+    </div>
+
+    <div class="m-t-lg" v-if="obj.type === 'device'">
+      <label>
+          数据框位置
+      </label>
+      <div class="m-t-xs">
+        <el-radio-group v-model="obj.position" size="mini">
+          <el-radio-button label="左"></el-radio-button>
+          <el-radio-button label="右"></el-radio-button>
+        </el-radio-group>
       </div>
     </div>
   </div>
