@@ -25,6 +25,7 @@ import com.ruoyi.common.utils.DeptCacheUtils;
 import com.ruoyi.common.cache.DataDrillCacheManager;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.utils.TimeSeriesUtils;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.constants.ElectricityType;
@@ -77,6 +78,8 @@ public class IndexController {
     private IBsRepairBillService repairBillService;
     @Resource
     private ISysUserService sysUserService;
+    @Resource
+    private RedisCache redisCache;
     @Resource
     private IBsDeviceAlertService deviceAlertService;
     @Resource
@@ -1918,33 +1921,95 @@ public class IndexController {
                     .orElse(null);
         }
 
+        // 生成缓存key
+        String cacheKey = String.format("realtime_statistics:%s:%s:%s", deptId, customerId, agentId);
+
         try {
-            Map<String, Object> statistics = new HashMap<>();
-
-            // 获取当前用户的设备列表
-            List<Long> deviceIds = getUserDeviceIds(deptId, customerId, agentId);
-
-            if (deviceIds.isEmpty()) {
-                return AjaxResult.success(createEmptyStatistics());
+            // 先尝试从缓存获取
+            Object cachedData = redisCache.getCacheObject(cacheKey);
+            if (cachedData != null) {
+                log.debug("从缓存获取实时统计数据");
+                return AjaxResult.success(cachedData);
             }
 
-            // 实时用水
-            statistics.put("实时用水", getRealtimeWaterData(deviceIds));
+            long startTime = System.currentTimeMillis();
 
-            // 实时用电
-            statistics.put("实时用电", getRealtimeElectricityData(deviceIds));
+            // 使用优化后的批量查询方法
+            Map<String, Object> statistics = getRealtimeStatisticsOptimized(deptId, customerId, agentId);
 
-            // 实时用气
-            statistics.put("实时用气", getRealtimeGasData(deviceIds, deptId, customerId));
+            // 缓存结果30秒
+            redisCache.setCacheObject(cacheKey, statistics, 30, TimeUnit.SECONDS);
 
-            // 实时露点
-            statistics.put("实时露点", getRealtimeDewPointData(deviceIds));
+            long endTime = System.currentTimeMillis();
+            log.info("实时统计数据查询耗时: {}ms", endTime - startTime);
 
             return AjaxResult.success(statistics);
 
         } catch (Exception e) {
             log.error("获取首页实时统计数据失败", e);
             return AjaxResult.error("获取实时统计数据失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 优化后的实时统计数据获取方法
+     */
+    private Map<String, Object> getRealtimeStatisticsOptimized(Long deptId, Long customerId, Long agentId) {
+        try {
+            // 1. 批量获取所有设备信息
+            List<BsDevice> allDevices = getUserDevices(deptId, customerId, agentId);
+
+            if (allDevices.isEmpty()) {
+                return createEmptyStatistics();
+            }
+
+            // 2. 按设备类型分组
+            Map<String, List<BsDevice>> devicesByType = categorizeDevices(allDevices);
+
+            // 3. 批量获取设备实时数据
+            Map<Long, Map<String, Object>> deviceDataMap = batchGetDeviceData(allDevices);
+
+            // 4. 并行处理各类型数据
+            Map<String, Object> statistics = new HashMap<>();
+
+            // 实时用水
+            statistics.put("实时用水", processWaterData(devicesByType.get("water"), deviceDataMap));
+
+            // 实时用电
+            statistics.put("实时用电", processElectricityData(devicesByType.get("electricity"), deviceDataMap));
+
+            // 实时用气
+            statistics.put("实时用气", processGasData(devicesByType, deviceDataMap));
+
+            // 实时露点
+            statistics.put("实时露点", processDewPointData(devicesByType.get("dewpoint"), deviceDataMap));
+
+            return statistics;
+
+        } catch (Exception e) {
+            log.error("优化查询实时统计数据失败", e);
+            return createEmptyStatistics();
+        }
+    }
+
+    /**
+     * 获取用户设备列表（完整设备信息）
+     */
+    private List<BsDevice> getUserDevices(Long deptId, Long customerId, Long agentId) {
+        try {
+            BsDevice queryDevice = new BsDevice();
+            if (customerId != null) {
+                queryDevice.setCustomerId(customerId);
+            }
+            if (agentId != null) {
+                queryDevice.setAgentId(agentId);
+            }
+
+            return deviceService.selectBsDeviceList(queryDevice);
+
+        } catch (Exception e) {
+            log.error("获取用户设备列表失败", e);
+            return new ArrayList<>();
         }
     }
 
@@ -1986,6 +2051,230 @@ public class IndexController {
         empty.put("实时用气", gasMap);
         empty.put("实时露点", new ArrayList<>());
         return empty;
+    }
+
+    /**
+     * 按设备类型分组
+     */
+    private Map<String, List<BsDevice>> categorizeDevices(List<BsDevice> devices) {
+        Map<String, List<BsDevice>> categorized = new HashMap<>();
+        categorized.put("water", new ArrayList<>());
+        categorized.put("electricity", new ArrayList<>());
+        categorized.put("flow", new ArrayList<>());
+        categorized.put("exhaust", new ArrayList<>());
+        categorized.put("terminal", new ArrayList<>());
+        categorized.put("dewpoint", new ArrayList<>());
+
+        for (BsDevice device : devices) {
+            if (isWaterMeterDevice(device)) {
+                categorized.get("water").add(device);
+            }
+            if (isElectricityMeterDevice(device)) {
+                categorized.get("electricity").add(device);
+            }
+            if (isFlowMeterDevice(device)) {
+                categorized.get("flow").add(device);
+            }
+            if (isDryerDevice(device) && "1".equals(device.getIsExhaustPressure())) {
+                categorized.get("exhaust").add(device);
+            }
+            if (isPressureSensorDevice(device) && "1".equals(device.getIsTerminalPressure())) {
+                categorized.get("terminal").add(device);
+            }
+            if (isDewPointDevice(device)) {
+                categorized.get("dewpoint").add(device);
+            }
+        }
+
+        return categorized;
+    }
+
+    /**
+     * 批量获取设备实时数据（高性能版）
+     */
+    private Map<Long, Map<String, Object>> batchGetDeviceData(List<BsDevice> devices) {
+        Map<Long, Map<String, Object>> deviceDataMap = new HashMap<>();
+
+        if (devices.isEmpty()) {
+            return deviceDataMap;
+        }
+
+        log.debug("开始批量获取{}个设备的实时数据", devices.size());
+        long batchStartTime = System.currentTimeMillis();
+
+        // 使用并行流处理，提高效率
+        devices.parallelStream().forEach(device -> {
+            try {
+                Map<String, Object> deviceData = getLatestDeviceDataMap(device.getId());
+                if (deviceData != null) {
+                    synchronized (deviceDataMap) {
+                        deviceDataMap.put(device.getId(), deviceData);
+                    }
+                }
+            } catch (Exception e) {
+                log.warn("获取设备{}数据失败: {}", device.getId(), e.getMessage());
+            }
+        });
+
+        long batchEndTime = System.currentTimeMillis();
+        log.debug("批量获取设备数据完成，耗时: {}ms，成功获取: {}/{}个设备",
+                 batchEndTime - batchStartTime, deviceDataMap.size(), devices.size());
+
+        return deviceDataMap;
+    }
+
+    /**
+     * 处理用水数据（优化版）
+     */
+    private List<Map<String, Object>> processWaterData(List<BsDevice> waterDevices, Map<Long, Map<String, Object>> deviceDataMap) {
+        List<Map<String, Object>> waterData = new ArrayList<>();
+
+        if (waterDevices == null) return waterData;
+
+        for (BsDevice device : waterDevices) {
+            Map<String, Object> latestData = deviceDataMap.get(device.getId());
+            if (latestData != null) {
+                Object totalWaterUse = latestData.get("总用水量");
+                if (totalWaterUse != null) {
+                    Map<String, Object> waterItem = new HashMap<>();
+                    waterItem.put("设备名称", device.getName());
+                    waterItem.put("总用水量", totalWaterUse);
+                    waterData.add(waterItem);
+                }
+            }
+        }
+
+        return waterData;
+    }
+
+    /**
+     * 处理用电数据（优化版）
+     */
+    private List<Map<String, Object>> processElectricityData(List<BsDevice> electricityDevices, Map<Long, Map<String, Object>> deviceDataMap) {
+        List<Map<String, Object>> electricityData = new ArrayList<>();
+
+        if (electricityDevices == null) return electricityData;
+
+        for (BsDevice device : electricityDevices) {
+            Map<String, Object> latestData = deviceDataMap.get(device.getId());
+            if (latestData != null) {
+                Map<String, Object> electricityItem = new HashMap<>();
+                electricityItem.put("设备名称", device.getName());
+
+                // 电压 - 优先级：A相电压 > B相电压 > C相电压 > 电压
+                Object voltage = getFirstAvailableValue(latestData, "A相电压", "B相电压", "C相电压", "电压");
+                electricityItem.put("电压", voltage != null ? voltage : 0);
+
+                // 总有功功率 - 优先级：总有功功率 > 有功功率
+                Object totalPower = getFirstAvailableValue(latestData, "总有功功率", "有功功率");
+                electricityItem.put("总有功功率", totalPower != null ? totalPower : 0);
+
+                // 总有功电能 - 优先级：总有功电能 > 当前总有功电能
+                Object totalEnergy = getFirstAvailableValue(latestData, "总有功电能", "当前总有功电能");
+                electricityItem.put("总有功电能", totalEnergy != null ? totalEnergy : 0);
+
+                electricityData.add(electricityItem);
+            }
+        }
+
+        return electricityData;
+    }
+
+    /**
+     * 处理用气数据（优化版）
+     */
+    private Map<String, Object> processGasData(Map<String, List<BsDevice>> devicesByType, Map<Long, Map<String, Object>> deviceDataMap) {
+        Map<String, Object> gasData = new HashMap<>();
+
+        // 流量计数据
+        List<Map<String, Object>> flowMeterData = new ArrayList<>();
+        List<BsDevice> flowDevices = devicesByType.get("flow");
+        if (flowDevices != null) {
+            for (BsDevice device : flowDevices) {
+                Map<String, Object> latestData = deviceDataMap.get(device.getId());
+                if (latestData != null) {
+                    Map<String, Object> flowItem = new HashMap<>();
+                    flowItem.put("设备名称", device.getName());
+
+                    Object cumulativeFlow = latestData.get("累计流量");
+                    flowItem.put("累计流量", cumulativeFlow != null ? cumulativeFlow : 0);
+
+                    Object instantFlow = latestData.get("瞬时流量");
+                    flowItem.put("瞬时流量", instantFlow != null ? instantFlow : 0);
+
+                    flowMeterData.add(flowItem);
+                }
+            }
+        }
+
+        // 排气压力数据
+        List<Map<String, Object>> exhaustData = new ArrayList<>();
+        List<BsDevice> exhaustDevices = devicesByType.get("exhaust");
+        if (exhaustDevices != null) {
+            for (BsDevice device : exhaustDevices) {
+                Map<String, Object> latestData = deviceDataMap.get(device.getId());
+                if (latestData != null) {
+                    Map<String, Object> exhaustItem = new HashMap<>();
+                    exhaustItem.put("设备名称", device.getName());
+
+                    Object workPressure = latestData.get("工作压力");
+                    exhaustItem.put("排气压力", workPressure != null ? workPressure : 0);
+
+                    exhaustData.add(exhaustItem);
+                }
+            }
+        }
+
+        // 末端压力数据
+        List<Map<String, Object>> terminalData = new ArrayList<>();
+        List<BsDevice> terminalDevices = devicesByType.get("terminal");
+        if (terminalDevices != null) {
+            for (BsDevice device : terminalDevices) {
+                Map<String, Object> latestData = deviceDataMap.get(device.getId());
+                if (latestData != null) {
+                    Map<String, Object> terminalItem = new HashMap<>();
+                    terminalItem.put("设备名称", device.getName());
+
+                    Object terminalPressure = latestData.get("末端压力");
+                    terminalItem.put("末端压力", terminalPressure != null ? terminalPressure : 0);
+
+                    terminalData.add(terminalItem);
+                }
+            }
+        }
+
+        gasData.put("流量计", flowMeterData);
+        gasData.put("排气", exhaustData);
+        gasData.put("末端", terminalData);
+
+        return gasData;
+    }
+
+    /**
+     * 处理露点数据（优化版）
+     */
+    private List<Map<String, Object>> processDewPointData(List<BsDevice> dewPointDevices, Map<Long, Map<String, Object>> deviceDataMap) {
+        List<Map<String, Object>> dewPointData = new ArrayList<>();
+
+        if (dewPointDevices == null) return dewPointData;
+
+        for (BsDevice device : dewPointDevices) {
+            Map<String, Object> latestData = deviceDataMap.get(device.getId());
+            if (latestData != null) {
+                Map<String, Object> dewPointItem = new HashMap<>();
+                dewPointItem.put("设备名称", device.getName());
+
+                Object inletTemp = latestData.get("进气温度");
+                dewPointItem.put("进气温度", inletTemp != null ? inletTemp : 0);
+
+                Object pressureDewPoint = latestData.get("压力露点");
+                dewPointItem.put("压力露点", pressureDewPoint != null ? pressureDewPoint : 0);
+
+                dewPointData.add(dewPointItem);
+            }
+        }
+
+        return dewPointData;
     }
 
     /**
@@ -2212,10 +2501,19 @@ public class IndexController {
     }
 
     /**
-     * 获取设备最新数据并转换为Map格式
+     * 获取设备最新数据并转换为Map格式（优化版，带缓存）
      */
     private Map<String, Object> getLatestDeviceDataMap(Long deviceId) {
+        // 设备数据缓存key
+        String deviceCacheKey = "device_realtime_data:" + deviceId;
+
         try {
+            // 先尝试从缓存获取
+            Object cachedDeviceData = redisCache.getCacheObject(deviceCacheKey);
+            if (cachedDeviceData != null) {
+                return (Map<String, Object>) cachedDeviceData;
+            }
+
             List<PropertyHistory> realTimeData = deviceDataService.getRealTimeData(deviceId);
             if (realTimeData == null || realTimeData.isEmpty()) {
                 return null;
@@ -2236,6 +2534,11 @@ public class IndexController {
                         }
                     }
                 }
+            }
+
+            if (!dataMap.isEmpty()) {
+                // 缓存设备数据15秒
+                redisCache.setCacheObject(deviceCacheKey, dataMap, 15, TimeUnit.SECONDS);
             }
 
             return dataMap.isEmpty() ? null : dataMap;
