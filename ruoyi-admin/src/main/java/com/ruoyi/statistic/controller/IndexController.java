@@ -1937,8 +1937,8 @@ public class IndexController {
             // 使用优化后的批量查询方法
             Map<String, Object> statistics = getRealtimeStatisticsOptimized(deptId, customerId, agentId);
 
-            // 缓存结果30秒
-            redisCache.setCacheObject(cacheKey, statistics, 30, TimeUnit.SECONDS);
+            // 缓存结果1分钟
+            redisCache.setCacheObject(cacheKey, statistics, 60, TimeUnit.SECONDS);
 
             long endTime = System.currentTimeMillis();
             log.info("实时统计数据查询耗时: {}ms", endTime - startTime);
@@ -2537,8 +2537,8 @@ public class IndexController {
             }
 
             if (!dataMap.isEmpty()) {
-                // 缓存设备数据15秒
-                redisCache.setCacheObject(deviceCacheKey, dataMap, 15, TimeUnit.SECONDS);
+                // 缓存设备数据30秒
+                redisCache.setCacheObject(deviceCacheKey, dataMap, 30, TimeUnit.SECONDS);
             }
 
             return dataMap.isEmpty() ? null : dataMap;
