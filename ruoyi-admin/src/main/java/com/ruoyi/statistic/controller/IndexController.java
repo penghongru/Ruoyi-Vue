@@ -733,8 +733,9 @@ public class IndexController {
 
     /**
      * 获取损耗分析数据（独立实现）
+     * 当没有数据时，为时间范围内的每一天创建空的记录结构
      */
-    private List<BsMaterialCostRecord> getMaterialLossAnalysisData(Long customerId, Long agentId, String timeStart, String timeEnd) {
+    private List<Map<String, Object>> getMaterialLossAnalysisData(Long customerId, Long agentId, String timeStart, String timeEnd) {
         BsMaterialCostRecord query = new BsMaterialCostRecord();
         query.setAgentId(agentId);
         query.setCustomerId(customerId);
@@ -742,8 +743,62 @@ public class IndexController {
                 "beginRecordDay", timeStart,
                 "endRecordDay", timeEnd
         ));
-        return Optional.ofNullable(materialCostRecordService.selectBsMaterialCostRecordList(query))
+        List<BsMaterialCostRecord> rawData = Optional.ofNullable(materialCostRecordService.selectBsMaterialCostRecordList(query))
                 .orElse(Collections.emptyList());
+
+        // 如果有数据，转换为Map格式并返回
+        if (!rawData.isEmpty()) {
+            return rawData.stream()
+                    .map(record -> {
+                        Map<String, Object> item = new HashMap<>();
+                        item.put("id", record.getId());
+                        item.put("code", record.getCode());
+                        item.put("customerId", record.getCustomerId());
+                        item.put("customerName", record.getCustomerName());
+                        item.put("agentId", record.getAgentId());
+                        item.put("agentName", record.getAgentName());
+                        item.put("name", record.getName());
+                        item.put("price", record.getPrice());
+                        item.put("count", record.getCount());
+                        item.put("reason", record.getReason());
+                        item.put("day", record.getDay());
+                        item.put("time", DateUtils.parseDateToStr("yyyy-MM-dd", record.getDay()));
+                        item.put("value", record.getPrice() != null && record.getCount() != null ?
+                                record.getPrice().doubleValue() * record.getCount() : 0.0);
+                        return item;
+                    })
+                    .collect(Collectors.toList());
+        }
+
+        // 如果没有数据，创建空的时间序列结构
+        Date startDate = DateUtils.parseDate(timeStart);
+        Date endDate = DateUtils.parseDate(timeEnd);
+        List<Map<String, Object>> emptyData = new ArrayList<>();
+
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(startDate);
+
+        while (!cal.getTime().after(endDate)) {
+            Map<String, Object> emptyRecord = new HashMap<>();
+            emptyRecord.put("id", null);
+            emptyRecord.put("code", null);
+            emptyRecord.put("customerId", customerId);
+            emptyRecord.put("customerName", null);
+            emptyRecord.put("agentId", agentId);
+            emptyRecord.put("agentName", null);
+            emptyRecord.put("name", "无损耗记录");
+            emptyRecord.put("price", 0.0);
+            emptyRecord.put("count", 0L);
+            emptyRecord.put("reason", "无损耗");
+            emptyRecord.put("day", cal.getTime());
+            emptyRecord.put("time", DateUtils.parseDateToStr("yyyy-MM-dd", cal.getTime()));
+            emptyRecord.put("value", 0.0);
+            emptyData.add(emptyRecord);
+
+            cal.add(Calendar.DAY_OF_MONTH, 1);
+        }
+
+        return emptyData;
     }
 
     /**
@@ -898,7 +953,31 @@ public class IndexController {
                 emptyResult.put("materialLossRate", emptyTimeSeriesData);
                 break;
             case "损耗分析":
-                emptyResult.put("materialLossAnalysis", Collections.emptyList());
+                // 为损耗分析创建补全的空数据结构
+                List<Map<String, Object>> emptyMaterialLossData = new ArrayList<>();
+                Calendar cal = Calendar.getInstance();
+                cal.setTime(startDate);
+
+                while (!cal.getTime().after(endDate)) {
+                    Map<String, Object> emptyRecord = new HashMap<>();
+                    emptyRecord.put("id", null);
+                    emptyRecord.put("code", null);
+                    emptyRecord.put("customerId", null);
+                    emptyRecord.put("customerName", null);
+                    emptyRecord.put("agentId", null);
+                    emptyRecord.put("agentName", null);
+                    emptyRecord.put("name", "无损耗记录");
+                    emptyRecord.put("price", 0.0);
+                    emptyRecord.put("count", 0L);
+                    emptyRecord.put("reason", "无损耗");
+                    emptyRecord.put("day", cal.getTime());
+                    emptyRecord.put("time", DateUtils.parseDateToStr("yyyy-MM-dd", cal.getTime()));
+                    emptyRecord.put("value", 0.0);
+                    emptyMaterialLossData.add(emptyRecord);
+
+                    cal.add(Calendar.DAY_OF_MONTH, 1);
+                }
+                emptyResult.put("materialLossAnalysis", emptyMaterialLossData);
                 break;
             case "非计划停机时间":
                 emptyResult.put("deviceStopTime", emptyTimeSeriesData);
