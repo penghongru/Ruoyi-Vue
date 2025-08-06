@@ -39,6 +39,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Api(tags = "首页统计")
@@ -339,6 +340,18 @@ public class IndexController {
                     .map(BsAgent::getId)
                     .orElse(null);
         }
+
+        // 检查时间范围，对于大时间范围进行优化
+        long diffInMillies = endDate.getTime() - startDate.getTime();
+        long diffInDays = TimeUnit.DAYS.convert(diffInMillies, TimeUnit.MILLISECONDS);
+
+        // 对于30天以上的查询，强制使用天级聚合
+        if (diffInDays > 30 && "hour".equals(groupOption)) {
+            log.warn("时间范围超过30天（{}天），自动调整聚合粒度从小时改为天", diffInDays);
+            groupOption = "day";
+        }
+
+        log.info("数据钻取查询：时间范围{}天，聚合粒度：{}", diffInDays, groupOption);
 
         // 解析数据标识并独立处理每个数据类型
         Set<String> flagSet = ImmutableSet.copyOf(dataFlags.split(","));

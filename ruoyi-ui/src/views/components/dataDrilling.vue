@@ -22,9 +22,11 @@
         </el-col>
         <el-col :span="19">
           <div>
-            <el-button size="mini" type="primary" @click="exportTable" class="pull-right m-l">导出表格</el-button>
-            <el-button size="mini" type="primary" @click="exportPicture" class="pull-right">导出图片</el-button>
-            <el-button size="mini" type="primary" @click="indexDataAnalysis" class="pull-right">查询</el-button>
+            <el-button size="mini" type="primary" @click="exportTable" class="pull-right m-l" :disabled="loading">导出表格</el-button>
+            <el-button size="mini" type="primary" @click="exportPicture" class="pull-right" :disabled="loading">导出图片</el-button>
+            <el-button size="mini" type="primary" @click="indexDataAnalysis" class="pull-right" :loading="loading">
+              {{ loading ? '查询中...' : '查询' }}
+            </el-button>
             <el-date-picker
               v-model="daterange"
               type="daterange"
@@ -47,7 +49,18 @@
             </el-select>
           </div>
 
-          <LineChart ref="lineChart" :chart-data="chartData" height="70vh" class="m-t-lg2" />
+          <!-- 图表区域，带加载状态 -->
+          <div class="chart-container m-t-lg2" style="position: relative; height: 70vh;">
+            <LineChart ref="lineChart" :chart-data="chartData" height="70vh" />
+
+            <!-- 加载状态覆盖层 -->
+            <div v-if="loading" class="loading-overlay">
+              <div class="loading-content">
+                <i class="el-icon-loading loading-icon"></i>
+                <p class="loading-text">正在获取数据钻取结果...</p>
+              </div>
+            </div>
+          </div>
         </el-col>
       </el-row>
     </el-dialog>
@@ -89,6 +102,7 @@ export default {
       daterange: [],
       groupOption: 'day',
       isManualDateChange: false, // 标识是否为手动修改时间范围
+      loading: false, // 加载状态
       list: [
         {
           is_show: false,
@@ -282,7 +296,6 @@ export default {
       // 验证必要参数
       if (this.lables.length === 0) {
         this.$message.warning('请至少选择一个数据标识');
-        this.refLineChart();
         return false;
       }
 
@@ -290,6 +303,12 @@ export default {
         this.$message.warning('请选择时间范围');
         return false;
       }
+
+      // 开始加载状态
+      this.loading = true;
+
+      // 重置图表数据
+      this.resetChart();
 
       // 构建请求参数
       var postData = {};
@@ -302,10 +321,37 @@ export default {
       indexDataAnalysis(postData).then(res => {
         this.indexDataAnalysisData = res.data;
         this.refLineChart();
+        this.$message.success('数据获取成功');
       }).catch(error => {
         console.error('数据钻取请求失败:', error);
         this.$message.error('数据获取失败，请重试');
+        // 请求失败时也要重置图表，显示空状态
+        this.indexDataAnalysisData = {};
+        this.refLineChart();
+      }).finally(() => {
+        // 结束加载状态
+        this.loading = false;
       });
+    },
+    /**
+     * 重置图表数据
+     * 在开始新的查询前清空之前的数据
+     */
+    resetChart() {
+      this.indexDataAnalysisData = {};
+      this.chartData = {
+        tooltip: { trigger: 'axis' },
+        legend: { data: [] },
+        grid: { left: 50, right: 30, top: 40, bottom: 30 },
+        xAxis: {
+          type: 'category',
+          data: []
+        },
+        yAxis: {
+          type: 'value'
+        },
+        series: []
+      };
     },
     energyConsumption () {
       energyConsumption().then(res => {
@@ -338,11 +384,32 @@ export default {
       }
     },
     refLineChart () {
-      console.log(this.lables)
+      console.log('重新构建图表数据，当前选中标签:', this.lables)
+
       var xAxis = []
       var series = []
+
+      // 如果没有数据，显示空图表
+      if (!this.indexDataAnalysisData || Object.keys(this.indexDataAnalysisData).length === 0) {
+        this.chartData = {
+          tooltip: { trigger: 'axis' },
+          legend: { data: [] },
+          grid: { left: 50, right: 30, top: 40, bottom: 30 },
+          xAxis: {
+            type: 'category',
+            data: []
+          },
+          yAxis: {
+            type: 'value'
+          },
+          series: []
+        };
+        return;
+      }
+
+      // 收集所有时间点
       for (var key in this.indexDataAnalysisData) {
-        if (this.indexDataAnalysisData[key].length > 0) {
+        if (this.indexDataAnalysisData[key] && this.indexDataAnalysisData[key].length > 0) {
           for (var i = 0; i < this.indexDataAnalysisData[key].length; i++) {
             var date = this.indexDataAnalysisData[key][i].time
             if (!xAxis.includes(date)) {
@@ -352,49 +419,89 @@ export default {
         }
       }
 
-      var idx = 0;
+      // 对时间轴进行排序
+      xAxis.sort();
+
+      // 构建系列数据
       for (var key in this.indexDataAnalysisData) {
-        idx++;
         var item = this.getItemByKey(key)
-        if (this.indexDataAnalysisData[key].length > 0) {
-          var list = []
+        if (!item) continue; // 如果找不到对应的配置项，跳过
+
+        var list = []
+        if (this.indexDataAnalysisData[key] && this.indexDataAnalysisData[key].length > 0) {
+          // 创建时间到值的映射
+          var timeValueMap = {}
           for (var i = 0; i < this.indexDataAnalysisData[key].length; i++) {
-            var value = this.indexDataAnalysisData[key][i].value ? this.indexDataAnalysisData[key][i].value : (this.indexDataAnalysisData[key][i].data ? this.indexDataAnalysisData[key][i].data[0].value : 0)
-            list.push(value)
+            var dataItem = this.indexDataAnalysisData[key][i]
+            var value = dataItem.value !== undefined ? dataItem.value :
+                       (dataItem.data && dataItem.data[0] ? dataItem.data[0].value : 0)
+            timeValueMap[dataItem.time] = parseFloat(value) || 0
           }
-          var serie = { name: item.name, type: item.show_type === '线' ? 'line' : 'bar', data: list, barWidth: 14 }
-          series.push(serie)
+
+          // 按照xAxis的顺序填充数据
+          for (var j = 0; j < xAxis.length; j++) {
+            list.push(timeValueMap[xAxis[j]] || 0)
+          }
         } else {
-          var list = []
-          for (var i = 0; i < xAxis.length; i++) {
+          // 如果没有数据，填充0
+          for (var k = 0; k < xAxis.length; k++) {
             list.push(0)
           }
-          var serie = { name: item.name, type: item.show_type === '线' ? 'line' : 'bar', data: list, barWidth: 14 }
-          series.push(serie)
         }
-      }
-      console.log(series)
 
+        var serie = {
+          name: item.name,
+          type: item.show_type === '线' ? 'line' : 'bar',
+          data: list,
+          barWidth: 14,
+          smooth: item.show_type === '线' // 线图启用平滑
+        }
+        series.push(serie)
+      }
+
+      console.log('图表系列数据:', series)
+
+      // 更新图表配置
       this.chartData = {
-        tooltip: { trigger: 'axis' },
-        legend: {
-            data: this.lables,
-            // textStyle: { color: '#b8d9ff' }
+        tooltip: {
+          trigger: 'axis',
+          formatter: function (params) {
+            var result = params[0].name + '<br/>'
+            params.forEach(function (item) {
+              result += item.marker + ' ' + item.seriesName + ': ' + item.value + '<br/>'
+            })
+            return result
+          }
         },
-        grid: { left: 50, right: 30, top: 40, bottom: 30 },
+        legend: {
+          data: this.lables,
+          type: 'scroll',
+          orient: 'horizontal',
+          top: 10
+        },
+        grid: { left: 50, right: 30, top: 50, bottom: 30 },
         xAxis: {
-            type: 'category',
-            data: xAxis,
-            // axisLine: { lineStyle: { color: '#1ed6ff' } },
-            // axisLabel: { color: '#b8d9ff' }
+          type: 'category',
+          data: xAxis,
+          axisLabel: {
+            rotate: xAxis.length > 10 ? 45 : 0 // 数据点多时旋转标签
+          }
         },
         yAxis: {
-            type: 'value',
-            // axisLine: { lineStyle: { color: '#1ed6ff' } },
-            // axisLabel: { color: '#b8d9ff' }
+          type: 'value',
+          axisLabel: {
+            formatter: '{value}'
+          }
         },
         series: series
       }
+
+      // 强制触发图表更新
+      this.$nextTick(() => {
+        if (this.$refs.lineChart && this.$refs.lineChart.chart) {
+          this.$refs.lineChart.chart.resize();
+        }
+      });
     }
   },
   created() {
@@ -408,3 +515,54 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+.chart-container {
+  position: relative;
+}
+
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  border-radius: 4px;
+}
+
+.loading-content {
+  text-align: center;
+  color: #409EFF;
+}
+
+.loading-icon {
+  font-size: 32px;
+  margin-bottom: 16px;
+  animation: rotate 2s linear infinite;
+}
+
+.loading-text {
+  margin: 0;
+  font-size: 14px;
+  color: #666;
+}
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 禁用状态下的按钮样式优化 */
+.el-button:disabled {
+  opacity: 0.6;
+}
+</style>

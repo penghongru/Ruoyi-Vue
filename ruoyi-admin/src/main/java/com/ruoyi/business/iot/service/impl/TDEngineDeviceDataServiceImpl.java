@@ -868,29 +868,36 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         List<Map<String, Object>> result = new ArrayList<>();
         Map<String, List<Map<String, Object>>> timeGroupMap = new LinkedHashMap<>();
 
-        try {
-            ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
-            while (resultSet.next()) {
-                String timeWindow = resultSet.getString("time_window");
-                String deviceId = resultSet.getString("device_id");
-                String deviceName = resultSet.getString("device_name");
-                Double diffValue = resultSet.getDouble("diff_value");
+        // 使用新的executeQuery方法，确保资源正确关闭
+        Map<String, List<Map<String, Object>>> queryResult = tdengineJdbcUtil.executeQuery(sql, rs -> {
+            Map<String, List<Map<String, Object>>> tempTimeGroupMap = new LinkedHashMap<>();
+            try {
+                while (rs.next()) {
+                    String timeWindow = rs.getString("time_window");
+                    String deviceId = rs.getString("device_id");
+                    String deviceName = rs.getString("device_name");
+                    Double diffValue = rs.getDouble("diff_value");
 
-                // 格式化时间
-                String formattedTime = formatTimeByOption(timeWindow, groupOption);
+                    // 格式化时间
+                    String formattedTime = formatTimeByOption(timeWindow, groupOption);
 
-                // 构建设备数据
-                Map<String, Object> deviceData = new HashMap<>();
-                deviceData.put("deviceId", deviceId);
-                deviceData.put("deviceName", deviceName);
-                deviceData.put("value", diffValue);
+                    // 构建设备数据
+                    Map<String, Object> deviceData = new HashMap<>();
+                    deviceData.put("deviceId", deviceId);
+                    deviceData.put("deviceName", deviceName);
+                    deviceData.put("value", diffValue);
 
-                // 按时间分组
-                timeGroupMap.computeIfAbsent(formattedTime, k -> new ArrayList<>()).add(deviceData);
+                    // 按时间分组
+                    tempTimeGroupMap.computeIfAbsent(formattedTime, k -> new ArrayList<>()).add(deviceData);
+                }
+            } catch (SQLException e) {
+                log.error("处理查询结果失败", e);
             }
-        } catch (SQLException e) {
-            log.error("查询设备属性差值数据失败", e);
-            return Collections.emptyList();
+            return tempTimeGroupMap;
+        });
+
+        if (queryResult != null) {
+            timeGroupMap = queryResult;
         }
 
         // 转换为最终格式
@@ -1000,29 +1007,36 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         List<Map<String, Object>> result = new ArrayList<>();
         Map<String, List<Map<String, Object>>> timeGroupMap = new LinkedHashMap<>();
 
-        try {
-            ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
-            while (resultSet.next()) {
-                String timeWindow = resultSet.getString("time_window");
-                String deviceId = resultSet.getString("device_id");
-                String deviceName = resultSet.getString("device_name");
-                Double avgValue = resultSet.getDouble("avg_value");
+        // 使用新的executeQuery方法，确保资源正确关闭
+        Map<String, List<Map<String, Object>>> queryResult = tdengineJdbcUtil.executeQuery(sql, rs -> {
+            Map<String, List<Map<String, Object>>> tempTimeGroupMap = new LinkedHashMap<>();
+            try {
+                while (rs.next()) {
+                    String timeWindow = rs.getString("time_window");
+                    String deviceId = rs.getString("device_id");
+                    String deviceName = rs.getString("device_name");
+                    Double avgValue = rs.getDouble("avg_value");
 
-                // 格式化时间
-                String formattedTime = formatTimeByOption(timeWindow, groupOption);
+                    // 格式化时间
+                    String formattedTime = formatTimeByOption(timeWindow, groupOption);
 
-                // 构建设备数据
-                Map<String, Object> deviceData = new HashMap<>();
-                deviceData.put("deviceId", deviceId);
-                deviceData.put("deviceName", deviceName);
-                deviceData.put("value", avgValue);
+                    // 构建设备数据
+                    Map<String, Object> deviceData = new HashMap<>();
+                    deviceData.put("deviceId", deviceId);
+                    deviceData.put("deviceName", deviceName);
+                    deviceData.put("value", avgValue);
 
-                // 按时间分组
-                timeGroupMap.computeIfAbsent(formattedTime, k -> new ArrayList<>()).add(deviceData);
+                    // 按时间分组
+                    tempTimeGroupMap.computeIfAbsent(formattedTime, k -> new ArrayList<>()).add(deviceData);
+                }
+            } catch (SQLException e) {
+                log.error("处理查询结果失败", e);
             }
-        } catch (SQLException e) {
-            log.error("查询设备属性平均值数据失败", e);
-            return Collections.emptyList();
+            return tempTimeGroupMap;
+        });
+
+        if (queryResult != null) {
+            timeGroupMap = queryResult;
         }
 
         // 转换为最终格式
@@ -1172,29 +1186,30 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 intervalStr
         );
 
-        List<Map<String, Object>> result = new ArrayList<>();
+        // 使用新的executeQuery方法，确保资源正确关闭
+        List<Map<String, Object>> result = tdengineJdbcUtil.executeQuery(sql, rs -> {
+            List<Map<String, Object>> tempResult = new ArrayList<>();
+            try {
+                while (rs.next()) {
+                    String timeWindow = rs.getString("time_window");
+                    Double diffValue = rs.getDouble("diff_value");
 
-        try {
-            ResultSet resultSet = tdengineJdbcUtil.executeQuerySql(sql);
-            while (resultSet.next()) {
-                String timeWindow = resultSet.getString("time_window");
-                Double diffValue = resultSet.getDouble("diff_value");
+                    // 格式化时间
+                    String formattedTime = formatTimeByOption(timeWindow, groupOption);
 
-                // 格式化时间
-                String formattedTime = formatTimeByOption(timeWindow, groupOption);
+                    // 构建数据项
+                    Map<String, Object> timeData = new HashMap<>();
+                    timeData.put("time", formattedTime);
+                    timeData.put("value", diffValue);
 
-                // 构建数据项
-                Map<String, Object> timeData = new HashMap<>();
-                timeData.put("time", formattedTime);
-                timeData.put("value", diffValue);
-
-                result.add(timeData);
+                    tempResult.add(timeData);
+                }
+            } catch (SQLException e) {
+                log.error("处理查询结果失败", e);
             }
-        } catch (SQLException e) {
-            log.error("查询属性差值数据失败", e);
-            return Collections.emptyList();
-        }
+            return tempResult;
+        });
 
-        return result;
+        return result != null ? result : Collections.emptyList();
     }
 }
