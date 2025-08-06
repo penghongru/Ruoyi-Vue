@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Collection;
 import java.util.Set;
 
 /**
@@ -307,7 +308,7 @@ public class DataDrillCacheTask {
 
     /**
      * 检查缓存降级状态
-     * 建议每5分钟执行：0 */5 * * * ?
+     * 建议每5分钟执行
      */
     public void checkFallbackStatus() {
         log.debug("开始检查缓存降级状态");

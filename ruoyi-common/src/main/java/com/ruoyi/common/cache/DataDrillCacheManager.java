@@ -3,6 +3,7 @@ package com.ruoyi.common.cache;
 import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.utils.TimePointUtils;
 import com.ruoyi.common.utils.TimeRangeOptimizer;
+import com.alibaba.fastjson2.JSON;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -97,11 +98,12 @@ public class DataDrillCacheManager {
                 log.debug("查询结果示例：{}", freshData.get(0));
             }
 
-            // 缓存新查询的数据
-            cacheFreshDataWithFallback(deptId, dataFlag, groupOption, freshData);
+            // 标准化数据格式并缓存
+            List<Map<String, Object>> normalizedData = normalizeDataFormat(freshData, dataFlag);
+            cacheFreshDataWithFallback(deptId, dataFlag, groupOption, normalizedData);
 
             // 合并到结果中
-            mergeFreshDataToCached(cachedData, freshData, timePoints);
+            mergeFreshDataToCached(cachedData, normalizedData, timePoints);
 
             log.debug("数据合并完成：缓存数据包含{}个时间点", cachedData.size());
         }
@@ -135,10 +137,32 @@ public class DataDrillCacheManager {
     private Map<String, Object> getCachedTimePointData(String cacheKey) {
         return fallbackStrategy.executeWithFallback(
             () -> {
-                Map<String, Object> cachedData = redisCache.getCacheObject(cacheKey);
+                Object cachedObject = redisCache.getCacheObject(cacheKey);
+
+                if (cachedObject == null) {
+                    return null;
+                }
+
+                Map<String, Object> cachedData;
+
+                // 如果是字符串，说明是JSON序列化的数据，需要反序列化
+                if (cachedObject instanceof String) {
+                    try {
+                        cachedData = JSON.parseObject((String) cachedObject, Map.class);
+                    } catch (Exception e) {
+                        log.warn("JSON反序列化失败，缓存键：{}，错误：{}", cacheKey, e.getMessage());
+                        return null;
+                    }
+                } else if (cachedObject instanceof Map) {
+                    // 如果是Map，说明是旧格式的缓存数据
+                    cachedData = (Map<String, Object>) cachedObject;
+                } else {
+                    log.warn("未知的缓存数据类型：{}，缓存键：{}", cachedObject.getClass(), cacheKey);
+                    return null;
+                }
 
                 // 检查是否为预热的占位符数据
-                if (cachedData != null && Boolean.TRUE.equals(cachedData.get("isPlaceholder"))) {
+                if (Boolean.TRUE.equals(cachedData.get("isPlaceholder"))) {
                     log.debug("发现预热占位符数据，视为缓存未命中：{}", cacheKey);
                     return null; // 占位符数据视为缓存未命中
                 }
@@ -176,8 +200,9 @@ public class DataDrillCacheManager {
             if (expiration > 0) {
                 boolean cached = fallbackStrategy.executeWithFallback(
                     () -> {
-                        // 直接缓存原始数据，不进行简化
-                        redisCache.setCacheObject(cacheKey, dataItem, Integer.valueOf(expiration), TimeUnit.SECONDS);
+                        // 使用JSON序列化确保数据一致性
+                        String jsonData = JSON.toJSONString(dataItem);
+                        redisCache.setCacheObject(cacheKey, jsonData, Integer.valueOf(expiration), TimeUnit.SECONDS);
                         return true;
                     },
                     () -> false, // 降级时不缓存
@@ -301,6 +326,133 @@ public class DataDrillCacheManager {
             cachedData.put(timePoint, emptyData);
         }
         log.debug("为{}个缺失时间点创建了空数据", missingTimePoints.size());
+    }
+
+    /**
+     * 标准化数据格式，确保所有数据都有统一的value字段
+     *
+     * @param freshData 原始数据
+     * @param dataFlag 数据标识
+     * @return 标准化后的数据
+     */
+    private List<Map<String, Object>> normalizeDataFormat(List<Map<String, Object>> freshData, String dataFlag) {
+        if (freshData == null || freshData.isEmpty()) {
+            return freshData;
+        }
+
+        List<Map<String, Object>> normalizedData = new ArrayList<>();
+
+        for (Map<String, Object> dataItem : freshData) {
+            Map<String, Object> normalized = new HashMap<>(dataItem);
+
+            // 如果没有value字段，根据数据类型计算value
+            if (!normalized.containsKey("value") || normalized.get("value") == null) {
+                Object calculatedValue = calculateValueFromData(dataItem, dataFlag);
+                normalized.put("value", calculatedValue);
+                log.debug("为数据类型{}计算value字段：{}", dataFlag, calculatedValue);
+            }
+
+            normalizedData.add(normalized);
+        }
+
+        return normalizedData;
+    }
+
+    /**
+     * 根据数据类型和data字段计算value值
+     */
+    private Object calculateValueFromData(Map<String, Object> dataItem, String dataFlag) {
+        Object dataField = dataItem.get("data");
+
+        if (dataField == null) {
+            return 0.0;
+        }
+
+        // 根据不同的数据类型计算value
+        switch (dataFlag) {
+            case "用气量":
+            case "用水量":
+            case "用电量":
+                return calculateSumFromDeviceData(dataField);
+            case "压力露点":
+            case "供气压力":
+                return calculateAverageFromDeviceData(dataField);
+            default:
+                // 对于其他数据类型，尝试从data中提取数值
+                return extractValueFromData(dataField);
+        }
+    }
+
+    /**
+     * 从设备数据中计算总和
+     */
+    private double calculateSumFromDeviceData(Object dataField) {
+        if (!(dataField instanceof List)) {
+            return 0.0;
+        }
+
+        List<?> deviceList = (List<?>) dataField;
+        double sum = 0.0;
+
+        for (Object device : deviceList) {
+            if (device instanceof Map) {
+                Map<?, ?> deviceMap = (Map<?, ?>) device;
+                Object value = deviceMap.get("value");
+                if (value instanceof Number) {
+                    sum += ((Number) value).doubleValue();
+                }
+            }
+        }
+
+        return sum;
+    }
+
+    /**
+     * 从设备数据中计算平均值
+     */
+    private double calculateAverageFromDeviceData(Object dataField) {
+        if (!(dataField instanceof List)) {
+            return 0.0;
+        }
+
+        List<?> deviceList = (List<?>) dataField;
+        double sum = 0.0;
+        int count = 0;
+
+        for (Object device : deviceList) {
+            if (device instanceof Map) {
+                Map<?, ?> deviceMap = (Map<?, ?>) device;
+                Object value = deviceMap.get("value");
+                if (value instanceof Number) {
+                    sum += ((Number) value).doubleValue();
+                    count++;
+                }
+            }
+        }
+
+        return count > 0 ? sum / count : 0.0;
+    }
+
+    /**
+     * 从复杂数据结构中提取数值
+     */
+    private Object extractValueFromData(Object dataField) {
+        if (dataField instanceof Number) {
+            return dataField;
+        }
+
+        if (dataField instanceof Map) {
+            Map<?, ?> dataMap = (Map<?, ?>) dataField;
+            // 尝试从常见的字段名中提取数值
+            for (String key : new String[]{"value", "amount", "total", "sum", "avg", "average"}) {
+                Object value = dataMap.get(key);
+                if (value instanceof Number) {
+                    return value;
+                }
+            }
+        }
+
+        return 0.0;
     }
     
     /**
