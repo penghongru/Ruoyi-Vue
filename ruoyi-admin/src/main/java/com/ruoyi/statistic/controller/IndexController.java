@@ -11,9 +11,11 @@ import com.ruoyi.business.basic.domain.BsProductionRecord;
 import com.ruoyi.business.basic.service.*;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
+import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.device.service.IBsDeviceAlertService;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
 import com.ruoyi.business.statistic.service.DataAnalysisCacheService;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -1894,6 +1896,423 @@ public class IndexController {
                         "carbonEmission", carbonEmission * yesterdayProduction
                 )
         );
+    }
+
+    /**
+     * 获取首页实时数据统计
+     */
+    @ApiOperation("获取首页实时数据统计")
+    @GetMapping("/realtimeStatistics")
+    public AjaxResult getRealtimeStatistics() {
+        Long deptId = SecurityUtils.getDeptId();
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = Optional.ofNullable(belong.getEndCustomer())
+                    .map(BsEndCustomer::getId)
+                    .orElse(null);
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = Optional.ofNullable(belong.getAgent())
+                    .map(BsAgent::getId)
+                    .orElse(null);
+        }
+
+        try {
+            Map<String, Object> statistics = new HashMap<>();
+
+            // 获取当前用户的设备列表
+            List<Long> deviceIds = getUserDeviceIds(deptId, customerId, agentId);
+
+            if (deviceIds.isEmpty()) {
+                return AjaxResult.success(createEmptyStatistics());
+            }
+
+            // 实时用水
+            statistics.put("实时用水", getRealtimeWaterData(deviceIds));
+
+            // 实时用电
+            statistics.put("实时用电", getRealtimeElectricityData(deviceIds));
+
+            // 实时用气
+            statistics.put("实时用气", getRealtimeGasData(deviceIds, deptId, customerId));
+
+            // 实时露点
+            statistics.put("实时露点", getRealtimeDewPointData(deviceIds));
+
+            return AjaxResult.success(statistics);
+
+        } catch (Exception e) {
+            log.error("获取首页实时统计数据失败", e);
+            return AjaxResult.error("获取实时统计数据失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取用户设备ID列表
+     */
+    private List<Long> getUserDeviceIds(Long deptId, Long customerId, Long agentId) {
+        try {
+            BsDevice queryDevice = new BsDevice();
+            if (customerId != null) {
+                queryDevice.setCustomerId(customerId);
+            }
+            if (agentId != null) {
+                queryDevice.setAgentId(agentId);
+            }
+
+            List<BsDevice> devices = deviceService.selectBsDeviceList(queryDevice);
+            return devices.stream()
+                    .map(BsDevice::getId)
+                    .collect(Collectors.toList());
+
+        } catch (Exception e) {
+            log.error("获取用户设备列表失败", e);
+            return new ArrayList<>();
+        }
+    }
+
+    /**
+     * 创建空的统计数据
+     */
+    private Map<String, Object> createEmptyStatistics() {
+        Map<String, Object> empty = new HashMap<>();
+        empty.put("实时用水", new ArrayList<>());
+        empty.put("实时用电", new ArrayList<>());
+        Map<String, Object> gasMap = new HashMap<>();
+        gasMap.put("流量计", new ArrayList<>());
+        gasMap.put("排气", new ArrayList<>());
+        gasMap.put("末端", new ArrayList<>());
+        empty.put("实时用气", gasMap);
+        empty.put("实时露点", new ArrayList<>());
+        return empty;
+    }
+
+    /**
+     * 获取实时用水数据
+     */
+    private List<Map<String, Object>> getRealtimeWaterData(List<Long> deviceIds) {
+        List<Map<String, Object>> waterData = new ArrayList<>();
+
+        try {
+            // 获取水表设备的最新数据
+            for (Long deviceId : deviceIds) {
+                BsDevice device = deviceService.selectBsDeviceById(deviceId);
+                if (device != null && isWaterMeterDevice(device)) {
+                    Map<String, Object> latestData = getLatestDeviceDataMap(device.getId());
+
+                    if (latestData != null) {
+                        Object totalWaterUse = latestData.get("总用水量");
+                        if (totalWaterUse != null) {
+                            Map<String, Object> waterItem = new HashMap<>();
+                            waterItem.put("设备名称", device.getName());
+                            waterItem.put("总用水量", totalWaterUse);
+                            waterData.add(waterItem);
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.error("获取实时用水数据失败", e);
+        }
+
+        return waterData;
+    }
+
+    /**
+     * 获取实时用电数据
+     */
+    private List<Map<String, Object>> getRealtimeElectricityData(List<Long> deviceIds) {
+        List<Map<String, Object>> electricityData = new ArrayList<>();
+
+        try {
+            // 获取电表设备的最新数据
+            for (Long deviceId : deviceIds) {
+                BsDevice device = deviceService.selectBsDeviceById(deviceId);
+                if (device != null && isElectricityMeterDevice(device)) {
+                    Map<String, Object> latestData = getLatestDeviceDataMap(device.getId());
+
+                    if (latestData != null) {
+                        Map<String, Object> electricityItem = new HashMap<>();
+                        electricityItem.put("设备名称", device.getName());
+
+                        // 电压 - 优先级：A相电压 > B相电压 > C相电压 > 电压
+                        Object voltage = getFirstAvailableValue(latestData, "A相电压", "B相电压", "C相电压", "电压");
+                        electricityItem.put("电压", voltage != null ? voltage : 0);
+
+                        // 总有功功率 - 优先级：总有功功率 > 有功功率
+                        Object totalPower = getFirstAvailableValue(latestData, "总有功功率", "有功功率");
+                        electricityItem.put("总有功功率", totalPower != null ? totalPower : 0);
+
+                        // 总有功电能 - 优先级：总有功电能 > 当前总有功电能
+                        Object totalEnergy = getFirstAvailableValue(latestData, "总有功电能", "当前总有功电能");
+                        electricityItem.put("总有功电能", totalEnergy != null ? totalEnergy : 0);
+
+                        electricityData.add(electricityItem);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.error("获取实时用电数据失败", e);
+        }
+
+        return electricityData;
+    }
+
+    /**
+     * 获取实时用气数据
+     */
+    private Map<String, Object> getRealtimeGasData(List<Long> deviceIds, Long deptId, Long customerId) {
+        Map<String, Object> gasData = new HashMap<>();
+        List<Map<String, Object>> flowMeterData = new ArrayList<>();
+        List<Map<String, Object>> exhaustData = new ArrayList<>();
+        List<Map<String, Object>> terminalData = new ArrayList<>();
+
+        try {
+            // 获取流量计数据
+            for (Long deviceId : deviceIds) {
+                BsDevice device = deviceService.selectBsDeviceById(deviceId);
+                if (device != null && isFlowMeterDevice(device)) {
+                    Map<String, Object> latestData = getLatestDeviceDataMap(device.getId());
+
+                    if (latestData != null) {
+                        Map<String, Object> flowItem = new HashMap<>();
+                        flowItem.put("设备名称", device.getName());
+
+                        Object cumulativeFlow = latestData.get("累积流量");
+                        flowItem.put("累积流量", cumulativeFlow != null ? cumulativeFlow : 0);
+
+                        Object instantFlow = latestData.get("瞬时流量");
+                        flowItem.put("瞬时流量", instantFlow != null ? instantFlow : 0);
+
+                        flowMeterData.add(flowItem);
+                    }
+                }
+            }
+
+            // 获取排气压力数据（干燥机设备，勾选了是否排气压力）
+            List<BsDevice> exhaustDevices = getExhaustPressureDevices(deptId, customerId);
+            for (BsDevice device : exhaustDevices) {
+                Map<String, Object> latestData = getLatestDeviceDataMap(device.getId());
+
+                if (latestData != null) {
+                    Map<String, Object> exhaustItem = new HashMap<>();
+                    exhaustItem.put("设备名称", device.getName());
+
+                    Object workPressure = latestData.get("工作压力");
+                    exhaustItem.put("排气压力", workPressure != null ? workPressure : 0);
+
+                    exhaustData.add(exhaustItem);
+                }
+            }
+
+            // 获取末端压力数据（压力传感器，勾选了是否末端压力）
+            List<BsDevice> terminalDevices = getTerminalPressureDevices(deptId, customerId);
+            for (BsDevice device : terminalDevices) {
+                Map<String, Object> latestData = getLatestDeviceDataMap(device.getId());
+
+                if (latestData != null) {
+                    Map<String, Object> terminalItem = new HashMap<>();
+                    terminalItem.put("设备名称", device.getName());
+
+                    Object terminalPressure = latestData.get("末端压力");
+                    terminalItem.put("末端压力", terminalPressure != null ? terminalPressure : 0);
+
+                    terminalData.add(terminalItem);
+                }
+            }
+
+        } catch (Exception e) {
+            log.error("获取实时用气数据失败", e);
+        }
+
+        gasData.put("流量计", flowMeterData);
+        gasData.put("排气", exhaustData);
+        gasData.put("末端", terminalData);
+
+        return gasData;
+    }
+
+    /**
+     * 获取实时露点数据
+     */
+    private List<Map<String, Object>> getRealtimeDewPointData(List<Long> deviceIds) {
+        List<Map<String, Object>> dewPointData = new ArrayList<>();
+
+        try {
+            // 获取露点设备的最新数据
+            for (Long deviceId : deviceIds) {
+                BsDevice device = deviceService.selectBsDeviceById(deviceId);
+                if (device != null && isDewPointDevice(device)) {
+                    Map<String, Object> latestData = getLatestDeviceDataMap(device.getId());
+
+                    if (latestData != null) {
+                        Map<String, Object> dewPointItem = new HashMap<>();
+                        dewPointItem.put("设备名称", device.getName());
+
+                        Object inletTemp = latestData.get("进气温度");
+                        dewPointItem.put("进气温度", inletTemp != null ? inletTemp : 0);
+
+                        Object pressureDewPoint = latestData.get("压力露点");
+                        dewPointItem.put("压力露点", pressureDewPoint != null ? pressureDewPoint : 0);
+
+                        dewPointData.add(dewPointItem);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.error("获取实时露点数据失败", e);
+        }
+
+        return dewPointData;
+    }
+
+    /**
+     * 获取排气压力设备列表（干燥机设备且勾选了是否排气压力）
+     */
+    private List<BsDevice> getExhaustPressureDevices(Long deptId, Long customerId) {
+        try {
+            BsDevice queryDevice = new BsDevice();
+            queryDevice.setCustomerId(customerId);
+            queryDevice.setIsExhaustPressure("1"); // 勾选了排气压力
+
+            List<BsDevice> allDevices = deviceService.selectBsDeviceList(queryDevice);
+
+            // 过滤出干燥机设备
+            return allDevices.stream()
+                    .filter(this::isDryerDevice)
+                    .collect(Collectors.toList());
+
+        } catch (Exception e) {
+            log.error("获取排气压力设备失败", e);
+            return new ArrayList<>();
+        }
+    }
+
+    /**
+     * 获取末端压力设备列表（压力传感器且勾选了是否末端压力）
+     */
+    private List<BsDevice> getTerminalPressureDevices(Long deptId, Long customerId) {
+        try {
+            BsDevice queryDevice = new BsDevice();
+            queryDevice.setCustomerId(customerId);
+            queryDevice.setIsTerminalPressure("1"); // 勾选了末端压力
+
+            List<BsDevice> allDevices = deviceService.selectBsDeviceList(queryDevice);
+
+            // 过滤出压力传感器设备
+            return allDevices.stream()
+                    .filter(this::isPressureSensorDevice)
+                    .collect(Collectors.toList());
+
+        } catch (Exception e) {
+            log.error("获取末端压力设备失败", e);
+            return new ArrayList<>();
+        }
+    }
+
+    /**
+     * 获取设备最新数据并转换为Map格式
+     */
+    private Map<String, Object> getLatestDeviceDataMap(Long deviceId) {
+        try {
+            List<PropertyHistory> realTimeData = deviceDataService.getRealTimeData(deviceId);
+            if (realTimeData == null || realTimeData.isEmpty()) {
+                return null;
+            }
+
+            Map<String, Object> dataMap = new HashMap<>();
+            for (PropertyHistory propertyHistory : realTimeData) {
+                if (propertyHistory.getConfig() != null) {
+                    String propertyName = propertyHistory.getConfig().getName();
+
+                    // 获取最新的历史数据
+                    List<BsDeviceData> history = propertyHistory.getHistory();
+                    if (history != null && !history.isEmpty()) {
+                        BsDeviceData latestData = history.get(history.size() - 1);
+                        Object value = latestData.getValue();
+                        if (value != null) {
+                            dataMap.put(propertyName, value);
+                        }
+                    }
+                }
+            }
+
+            return dataMap.isEmpty() ? null : dataMap;
+
+        } catch (Exception e) {
+            log.error("获取设备{}最新数据失败", deviceId, e);
+            return null;
+        }
+    }
+
+    /**
+     * 获取第一个可用的值
+     */
+    private Object getFirstAvailableValue(Map<String, Object> data, String... keys) {
+        for (String key : keys) {
+            Object value = data.get(key);
+            if (value != null) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 判断是否为水表设备
+     */
+    private boolean isWaterMeterDevice(BsDevice device) {
+        if (device.getProductName() == null) return false;
+        String productName = device.getProductName().toLowerCase();
+        return productName.contains("水表") || productName.contains("water");
+    }
+
+    /**
+     * 判断是否为电表设备
+     */
+    private boolean isElectricityMeterDevice(BsDevice device) {
+        if (device.getProductName() == null) return false;
+        String productName = device.getProductName().toLowerCase();
+        return productName.contains("电表") || productName.contains("电能") ||
+               productName.contains("electricity") || productName.contains("power");
+    }
+
+    /**
+     * 判断是否为流量计设备
+     */
+    private boolean isFlowMeterDevice(BsDevice device) {
+        if (device.getProductName() == null) return false;
+        String productName = device.getProductName().toLowerCase();
+        return productName.contains("流量") || productName.contains("flow");
+    }
+
+    /**
+     * 判断是否为干燥机设备
+     */
+    private boolean isDryerDevice(BsDevice device) {
+        if (device.getProductName() == null) return false;
+        String productName = device.getProductName().toLowerCase();
+        return productName.contains("干燥机") || productName.contains("dryer");
+    }
+
+    /**
+     * 判断是否为压力传感器设备
+     */
+    private boolean isPressureSensorDevice(BsDevice device) {
+        if (device.getProductName() == null) return false;
+        String productName = device.getProductName().toLowerCase();
+        return productName.contains("压力") || productName.contains("pressure");
+    }
+
+    /**
+     * 判断是否为露点设备
+     */
+    private boolean isDewPointDevice(BsDevice device) {
+        if (device.getProductName() == null) return false;
+        String productName = device.getProductName().toLowerCase();
+        return productName.contains("露点") || productName.contains("dewpoint") ||
+               productName.contains("dew point");
     }
 
 }
