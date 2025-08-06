@@ -139,7 +139,8 @@ export function download(url, params, filename, config) {
       const resText = await data.text();
       const rspObj = JSON.parse(resText);
       const errMsg = errorCode[rspObj.code] || rspObj.msg || errorCode['default']
-      Message.error(errMsg);
+      console.error(errMsg)
+      // Message.error(errMsg);
     }
     downloadLoadingInstance.close();
   }).catch((r) => {

@@ -7,7 +7,7 @@
           {{ getUnit('A001003') }}
         </div>
         <div class="b-black-1">
-          {{ getValue('A001003') }}
+          {{ getValueZero('A001003') }}
         </div>
       </el-col>
       <el-col :span="6">
@@ -16,13 +16,13 @@
           {{ getUnit('A001004') }}
         </div>
         <div class="b-black-1">
-          {{ getValue('A001004') }}
+          {{ getValueZero('A001004') }}
         </div>
       </el-col>
       <el-col :span="6">
         <div>工作压力</div>
         <div class="b-black-1">
-          {{ getValue('A001010') }}
+          {{ getValueZero('A001010') }}
         </div>
       </el-col>
       <el-col :span="6">
@@ -31,7 +31,7 @@
           {{ getUnit('A001005') }}
         </div>
         <div class="b-black-1">
-          {{ getValue('A001005') }}
+          {{ getValueZero('A001005') }}
         </div>
       </el-col>
       <el-col :span="6">
@@ -40,7 +40,7 @@
           {{ getUnit('A001006') }}
         </div>
         <div class="b-black-1">
-          {{ getValue('A001006') }}
+          {{ getValueZero('A001006') }}
         </div>
       </el-col>
     </el-row>
@@ -119,7 +119,7 @@
           </div>
           {{ getName('A001042') }}
           <div class="m-t-xs">
-            <el-progress :percentage="0" status="exception" :show-text="false"></el-progress>
+            <el-progress :percentage="getValuePercentage('A001042')" status="exception" :show-text="false"></el-progress>
           </div>
         </div>
 
@@ -129,7 +129,7 @@
           </div>
           {{ getName('A001043') }}
           <div class="m-t-xs">
-            <el-progress :percentage="0" status="exception" :show-text="false"></el-progress>
+            <el-progress :percentage="getValuePercentage('A001043')" status="exception" :show-text="false"></el-progress>
           </div>
         </div>
 
@@ -139,7 +139,7 @@
           </div>
           {{ getName('A001044') }}
           <div class="m-t-xs">
-            <el-progress :percentage="0" status="exception" :show-text="false"></el-progress>
+            <el-progress :percentage="getValuePercentage('A001044')" status="exception" :show-text="false"></el-progress>
           </div>
         </div>
       </el-col>
@@ -228,6 +228,19 @@ export default {
     confirmOpenClose () {
       this.$emit('confirmOpenClose')
     },
+    getValuePercentage (key) {
+      for (let i = 0; i < this.deviceObj.length; i++) {
+        if (this.deviceObj[i].code.indexOf(key) !== -1) {
+          if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
+            var ret = parseFloat(parseFloat(this.deviceObj[i].history[0].value).toFixed(2))
+            if (ret) {
+              return ret / 100
+            }
+          }
+        }
+      }
+      return 0
+    },
     getName (key) {
       for (let i = 0; i < this.deviceObj.length; i++) {
         if (this.deviceObj[i].code.indexOf(key) !== -1) {
@@ -237,6 +250,19 @@ export default {
         }
       }
       return '--'
+    },
+    getValueZero (key) {
+      for (let i = 0; i < this.deviceObj.length; i++) {
+        if (this.deviceObj[i].code.indexOf(key) !== -1) {
+          if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
+            var ret = parseFloat(parseFloat(this.deviceObj[i].history[0].value).toFixed(2))
+            if (ret) {
+              return ret
+            }
+          }
+        }
+      }
+      return '0'
     },
     getValue (key) {
       for (let i = 0; i < this.deviceObj.length; i++) {

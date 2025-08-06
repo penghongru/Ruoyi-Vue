@@ -4,28 +4,28 @@
       <el-col :span="6">
         <div>A组 bar</div>
         <div class="b-black-1">
-          {{ getHistoryValue(0) }}
+          {{ getHistoryValueZ(0) }}
           {{ getHistoryUnit(0) }}
         </div>
       </el-col>
       <el-col :span="6">
         <div>A1组 bar</div>
         <div class="b-black-1">
-          {{ getHistoryValue(1) }}
+          {{ getHistoryValueZ(1) }}
           {{ getHistoryUnit(1) }}
         </div>
       </el-col>
       <el-col :span="6">
         <div>工作压力</div>
         <div class="b-black-1">
-          {{ getHistoryValue(2) }}
+          {{ getHistoryValueZ(2) }}
           {{ getHistoryUnit(2) }}
         </div>
       </el-col>
       <el-col :span="6">
         <div>B组 bar</div>
         <div class="b-black-1">
-          {{ getHistoryValue(3) }}
+          {{ getHistoryValueZ(3) }}
           {{ getHistoryUnit(3) }}
         </div>
       </el-col>
@@ -185,6 +185,15 @@ export default {
   methods: {
     confirmOpenClose () {
       this.$emit('confirmOpenClose')
+    },
+    getHistoryValueZ (idx) {
+      if (this.deviceObj.length > 0 && this.deviceObj[idx].history) {
+        if (this.deviceObj[idx].history[0].value) {
+          return parseFloat(this.deviceObj[idx].history[0].value).toFixed(2)
+        }
+        return this.deviceObj[idx].history[0].value
+      }
+      return '0'
     },
     getHistoryValue (idx) {
       if (this.deviceObj.length > 0 && this.deviceObj[idx].history) {
