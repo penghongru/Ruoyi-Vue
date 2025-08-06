@@ -60,12 +60,15 @@
       <el-col :span="12">
         <div class="p-20">
           <LineChart :chart-data="chartData" height="375px" />
+          <!-- {{ list }} -->
         </div>
       </el-col>
     </el-row>
   </div>
 </template>
 <script>
+import { getProduct } from "@/api/business/product";
+import { getDeviceHistory } from '@/api/business/device'
 import LineChart from '../../dashboard/LineChart.vue'
 import Mia from './mi/a.vue'
 import Mib from './mi/b.vue'
@@ -92,19 +95,23 @@ export default {
   data() {
     return {
       modelKey: '',
-      chartData: {}
+      chartData: {},
+      list: []
     }
   },
   watch: {
     device: function () {
       var modelArr = this.device.model.split('-')
       this.modelKey = modelArr[1]
+      if (this.device && this.device.id) {
+        this.getProduct()
+      }
     },
     deviceObj: {
       handler: function (newVal, oldVal) {
         // 当deviceObj发生变化时，更新图表数据
         if (newVal && newVal.length > 0) {
-          this.refChartData()
+          this.getProduct()
         }
       },
       deep: true, // 深度监听数组变化
@@ -112,6 +119,12 @@ export default {
     }
   },
   methods: {
+    getDeviceHistory() {
+      getDeviceHistory(this.device.id).then(response => {
+        this.list = response.data
+        this.refChartData()
+      })
+    },
     confirmOpenClose() {
       if (this.device.gatewayStatus === '离线') {
         this.$confirm('确定要关闭设备开关吗').then(_ => {
@@ -124,6 +137,26 @@ export default {
       }
     },
     refChartData () {
+
+      var xAxisData = []
+      var legendData = []
+      var seriesList = []
+      for (var idx in this.list) {
+        if (this.isShow(this.list[idx].code)) {
+          legendData.push(this.list[idx].name)
+          var series = {}
+          series.name = this.list[idx].name
+          series.type = 'line'
+          series.data = []
+          xAxisData = []
+          for (var i in this.list[idx].history) {
+            series.data.push(this.list[idx].history[i].value)
+            xAxisData.push(this.list[idx].history[i].loadDate)
+          }
+          seriesList.push(series)
+        }
+      }
+
       this.chartData = {
         grid: {
           left: 10,
@@ -132,17 +165,23 @@ export default {
           top: 30,
           containLabel: true
         },
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: {
+            type: 'cross'
+          }
+        },
         xAxis: {
-          data: ['10:24:00', '10:24:00'], // 时间轴数据
+          data: xAxisData, // 时间轴数据
           boundaryGap: false,
           axisTick: {
             show: false
           }
         },
-        tooltip: {
-          trigger: 'item',
-          formatter: '{a} <br/>{b} : {c} ({d}%)'
-        },
+        // tooltip: {
+        //   trigger: 'item',
+        //   formatter: '{a} <br/>{b} : {c}'
+        // },
         yAxis: {
           axisTick: {
             show: false
@@ -151,67 +190,36 @@ export default {
         legend: {
           orient: 'horizontal', // 水平排列
           bottom: '0', // 距离底部 5%
-          data: ['气量(万m³)', '电量(kw.h)', '进气温度(℃)', '压差(bar)', '压力露点(℃td)', '瞬时流量(m³/min)', '工作压力(bar)', '再生气耗(%)']
+          data: legendData
         },
-        series: [
-          {
-            name: '气量(万m³)',
-            type: 'line',
-            symbol: 'triangle', // 三角形标记
-            data: [1, 1]
-          },
-          {
-            name: '电量(kw.h)',
-            type: 'line',
-            symbol: 'diamond', // 菱形标记
-            data: [1, 1]
-          },
-          {
-            name: '进气温度(℃)',
-            type: 'line',
-            symbol: 'circle', // 圆形标记
-            data: [33, 33] // 示例数据，按图中进气温度值
-          },
-          {
-            name: '压差(bar)',
-            type: 'line',
-            symbol: 'diamond', // 菱形标记
-            data: [1, 1]
-          },
-          {
-            name: '压力露点(℃td)',
-            type: 'line',
-            symbol: 'triangle', // 三角形标记
-            data: [-80, -80] // 示例数据
-          },
-          {
-            name: '瞬时流量(m³/min)',
-            type: 'line',
-            symbol: 'rect', // 矩形标记
-            data: [1, 1]
-          },
-          {
-            name: '工作压力(bar)',
-            type: 'line',
-            symbol: 'roundRect', // 圆角矩形标记
-            data: [7, 7] // 示例数据
-          },
-          {
-            name: '再生气耗(%)',
-            type: 'line',
-            symbol: 'rect', // 矩形标记
-            data: [1, 1]
-          }
-        ]
+        series: seriesList
       };
 
       // 完整使用时需补充各系列的 data 数据，最终结合 ECharts 实例：
       // const chart = echarts.init(document.getElementById('chart'));
       // chart.setOption(chartData);
+    },
+    isShow (code) {
+      // properties
+      for (var idx in this.product.properties) {
+        if (this.product.properties[idx].code === code) {
+          return this.product.properties[idx].isChart === '1'
+        }
+      }
+      return false
+    },
+    getProduct () {
+      if (this.device && this.device.productId) {
+        getProduct(this.device.productId).then(response => {
+          this.product = response.data
+          this.getDeviceHistory()
+        })
+      }
     }
   },
   created() {
-    this.refChartData()
+    this.getProduct()
+    // this.refChartData()
     var modelArr = this.device.model.split('-')
     this.modelKey = modelArr[1]
   }

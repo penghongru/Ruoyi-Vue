@@ -14,20 +14,26 @@
             </div>
           </div>
           <div class="pos-a" style="right: 20px; bottom: 10px;">
-            <el-link type="primary" class="f12">
+            <el-link @click="handleClick(item)" type="primary" class="f12">
               查看详情
             </el-link>
           </div>
         </div>
       </el-col>
     </el-row>
+
+    <DeviceHistory ref="deviceHistory" />
   </div>
 </template>
 <script>
 import { getProduct } from "@/api/business/product";
+import DeviceHistory from './dialog.vue'
 
 export default {
   name: "CompressorInfo",
+  components: {
+    DeviceHistory
+  },
   props: {
     device: {
       type: Object
@@ -48,6 +54,9 @@ export default {
     // 完全移除历史数据请求，使用父组件传递的实时数据
   },
   methods: {
+    handleClick (item) {
+      this.$refs.deviceHistory.handleShow(item.name, item.history[0].deviceId, item.history[0].propertyId)
+    },
     getDisplayValue(item) {
       try {
         if (item && item.history && item.history.length > 0 && item.history[0] && item.history[0].value !== undefined) {

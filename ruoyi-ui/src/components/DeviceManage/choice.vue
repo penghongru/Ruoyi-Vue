@@ -34,12 +34,12 @@
         v-loading="loading"
         :data="dataList"
       >
-        <el-table-column align="center" label="编号" prop="id" width="70"/>
-        <el-table-column align="center" label="设备编号" prop="code"/>
+        <el-table-column align="center" label="编号" prop="id" width="170"/>
+        <el-table-column align="center" label="设备编号" prop="code" width="190"/>
         <el-table-column align="center" label="设备名称" prop="name"/>
         <el-table-column align="center" label="显示名称" prop="displayName"/>
-        <el-table-column align="center" label="铭牌型号" prop="nameplate"/>
-        <el-table-column align="center" label="状态" prop="status" width="110">
+        <el-table-column align="center" label="铭牌型号" prop="nameplate" width="110"/>
+        <!-- <el-table-column align="center" label="状态" prop="status" width="110">
           <template slot-scope="scope">
             <dict-tag :options="dict.type.beta_device_status" :value="scope.row.status"/>
           </template>
@@ -63,9 +63,10 @@
           <template slot-scope="scope">
             <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isFix"/>
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column
           label="操作"
+          fixed="right"
           align="center"
           width="80"
           class-name="small-padding fixed-width"

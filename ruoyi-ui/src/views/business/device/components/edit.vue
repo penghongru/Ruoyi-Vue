@@ -125,9 +125,37 @@
               </el-col>
             </el-row>
           </el-tab-pane>
-          <!-- <el-tab-pane label="关联设备">
-            2
-          </el-tab-pane> -->
+
+          <el-tab-pane label="关联设备" v-if="form.name && form.name.indexOf('空压机')">
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item label="关联电表" prop="relatedMeterId">
+                  <ChoiceDevice v-model="form.relatedMeterId"/>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="关联干燥机" prop="relatedDryerId">
+                  <ChoiceDevice v-model="form.relatedDryerId" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="24">
+                <el-form-item label="关联工作压力系数" prop="workPressureCoefficient">
+                  <el-input-number v-model="form.workPressureCoefficient" placeholder="请输入关联工作压力系数"/>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="关联进气温度系数" prop="inletTempCoefficient">
+                  <el-input-number v-model="form.inletTempCoefficient" placeholder="请输入关联进气温度系数"/>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="关联油温系数" prop="oilTempCoefficient">
+                  <el-input-number v-model="form.oilTempCoefficient" placeholder="请输入关联油温系数"/>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-tab-pane>
+
           <el-tab-pane label="更换信息">
             <el-row :gutter="20">
               <el-col :span="12">
@@ -473,12 +501,14 @@
 
 <script>
 import {addDevice, delDevice, getDevice, listDevice, updateDevice} from "@/api/business/device";
+import { ChoiceDevice } from "@/components/DeviceManage";
 import { ChoiceHardware } from "@/components/HardwareManage";
 import { ChoiceGateway } from "@/components/GatewayManage";
 
 export default {
   name: "Device",
   components: {
+    ChoiceDevice,
     ChoiceHardware,
     ChoiceGateway
   },

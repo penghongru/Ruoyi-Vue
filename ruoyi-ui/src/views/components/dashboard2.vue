@@ -350,9 +350,41 @@ export default {
     };
   },
   methods: {
+    formatLargeNumber(num) {
+      // 中文大数单位体系 (每级相差10^4)
+      const units = [
+        { value: 1e32, name: '垓' },
+        { value: 1e28, name: '秭' },
+        { value: 1e24, name: '穰' },
+        { value: 1e20, name: '沟' },
+        { value: 1e16, name: '涧' },
+        { value: 1e12, name: '正' },
+        { value: 1e8,  name: '亿' },
+        { value: 1e4,  name: '万' },
+        { value: 1,    name: '' }
+      ];
+      
+      // 处理负数
+      if (num < 0) {
+        return '-' + this.formatLargeNumber(Math.abs(num));
+      }
+      
+      // 找到最合适的单位
+      for (const unit of units) {
+        if (num >= unit.value) {
+          // 只保留1位小数，进一步缩短长度
+          return (num / unit.value).toFixed(1) + unit.name;
+        }
+      }
+      
+      return num.toString();
+    },
     toFixed(value, number) {
       if (!value) {
         return value;
+      }
+      if (value.toString().indexOf('e+') !== -1) {
+        return this.formatLargeNumber(value);
       }
       if (parseInt(value) === value) {
         return value;
