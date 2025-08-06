@@ -91,7 +91,13 @@ public class DataDrillCacheWarmup {
             
             // 检查缓存是否已存在
             if (redisCache.hasKey(cacheKey)) {
-                continue;
+                // 如果已存在，检查是否为真实数据
+                Map<String, Object> existingData = redisCache.getCacheObject(cacheKey);
+                if (existingData != null && !Boolean.TRUE.equals(existingData.get("isPlaceholder"))) {
+                    // 如果是真实数据，不覆盖
+                    continue;
+                }
+                // 如果是占位符数据，可以继续预热（更新占位符）
             }
             
             // 只预热历史数据

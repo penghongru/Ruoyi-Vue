@@ -424,7 +424,6 @@ public class IndexController {
                 flagResult.put("airPress", airPressData);
                 break;
             case "供气压力":
-                // 供气压力包含两个数据系列，需要特殊处理
                 Map<String, Object> airPressureData = getAirPressureDataWithCache(deptId, deviceIds, startDate, endDate, groupOption);
                 flagResult.putAll(airPressureData);
                 break;

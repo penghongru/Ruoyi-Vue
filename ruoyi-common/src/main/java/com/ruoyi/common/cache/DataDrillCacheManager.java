@@ -57,7 +57,8 @@ public class DataDrillCacheManager {
         
         // 1. 生成时间点列表
         List<String> timePoints = TimePointUtils.generateTimePoints(startDate, endDate, groupOption);
-        log.debug("数据钻取缓存查询：部门{}，数据类型{}，时间点数量{}", deptId, dataFlag, timePoints.size());
+        log.info("数据钻取缓存查询开始：部门{}，数据类型{}，时间点数量{}，时间范围{}-{}",
+                deptId, dataFlag, timePoints.size(), startDate, endDate);
         
         // 2. 检查缓存，分离已缓存和未缓存的时间点
         Map<String, Map<String, Object>> cachedData = new LinkedHashMap<>();
@@ -67,12 +68,14 @@ public class DataDrillCacheManager {
         for (String timePoint : timePoints) {
             String cacheKey = TimePointUtils.generateCacheKey(deptId, dataFlag, groupOption, timePoint);
             Map<String, Object> cached = getCachedTimePointData(cacheKey);
-            
+
             if (cached != null) {
                 cachedData.put(timePoint, cached);
                 cacheHits++;
+                log.debug("缓存命中：{} -> {}", cacheKey, cached.get("value"));
             } else {
                 missingTimePoints.add(timePoint);
+                log.debug("缓存未命中：{}", cacheKey);
             }
         }
         
@@ -83,32 +86,24 @@ public class DataDrillCacheManager {
         // 4. 智能查询缺失的数据
         int dbQueryCount = 0;
         if (!missingTimePoints.isEmpty()) {
-            log.debug("需要查询{}个缺失的时间点", missingTimePoints.size());
+            log.debug("缓存未命中，执行数据库查询：数据类型{}，缺失{}个时间点", dataFlag, missingTimePoints.size());
 
-            // 检查是否值得进行时间范围优化
-            if (TimeRangeOptimizer.isWorthOptimizing(missingTimePoints, groupOption)) {
-                // 使用优化的范围查询
-                List<Map<String, Object>> freshData = queryMissingDataOptimized(
-                    deptId, dataFlag, missingTimePoints, groupOption, dataSupplier);
-                dbQueryCount = calculateDbQueryCount(missingTimePoints, groupOption);
+            // 直接执行数据库查询
+            List<Map<String, Object>> freshData = dataSupplier.get();
+            dbQueryCount = 1;
 
-                // 缓存新查询的数据
-                cacheFreshDataWithFallback(deptId, dataFlag, groupOption, freshData);
-
-                // 合并到结果中
-                mergeFreshDataToCached(cachedData, freshData, timePoints);
-            } else {
-                // 使用传统的完整查询
-                List<Map<String, Object>> freshData = executeQueryWithFallback(dataSupplier,
-                    "查询数据-" + dataFlag);
-                dbQueryCount = 1;
-
-                // 缓存新查询的数据
-                cacheFreshDataWithFallback(deptId, dataFlag, groupOption, freshData);
-
-                // 合并到结果中
-                mergeFreshDataToCached(cachedData, freshData, timePoints);
+            log.debug("数据库查询完成：数据类型{}，返回{}条记录", dataFlag, freshData != null ? freshData.size() : 0);
+            if (freshData != null && !freshData.isEmpty()) {
+                log.debug("查询结果示例：{}", freshData.get(0));
             }
+
+            // 缓存新查询的数据
+            cacheFreshDataWithFallback(deptId, dataFlag, groupOption, freshData);
+
+            // 合并到结果中
+            mergeFreshDataToCached(cachedData, freshData, timePoints);
+
+            log.debug("数据合并完成：缓存数据包含{}个时间点", cachedData.size());
         }
         
         // 7. 按时间顺序返回完整结果
@@ -139,59 +134,23 @@ public class DataDrillCacheManager {
     @SuppressWarnings("unchecked")
     private Map<String, Object> getCachedTimePointData(String cacheKey) {
         return fallbackStrategy.executeWithFallback(
-            () -> redisCache.getCacheObject(cacheKey),
+            () -> {
+                Map<String, Object> cachedData = redisCache.getCacheObject(cacheKey);
+
+                // 检查是否为预热的占位符数据
+                if (cachedData != null && Boolean.TRUE.equals(cachedData.get("isPlaceholder"))) {
+                    log.debug("发现预热占位符数据，视为缓存未命中：{}", cacheKey);
+                    return null; // 占位符数据视为缓存未命中
+                }
+
+                return cachedData;
+            },
             () -> null, // 降级时返回null，表示缓存未命中
             "获取缓存-" + cacheKey
         );
     }
 
-    /**
-     * 智能查询缺失的数据（优化版）
-     */
-    private List<Map<String, Object>> queryMissingDataOptimized(Long deptId, String dataFlag,
-                                                               List<String> missingTimePoints,
-                                                               String groupOption,
-                                                               Supplier<List<Map<String, Object>>> dataSupplier) {
 
-        // 将缺失的时间点合并为时间范围
-        List<TimeRangeOptimizer.TimeRange> ranges = TimeRangeOptimizer.mergeToTimeRanges(missingTimePoints, groupOption);
-
-        log.debug("时间范围优化：{}个时间点合并为{}个范围，优化比例{:.1f}%",
-                 missingTimePoints.size(), ranges.size(),
-                 TimeRangeOptimizer.calculateOptimizationRatio(missingTimePoints.size(), ranges.size()));
-
-        // 这里可以根据实际需求实现分段查询
-        // 目前先使用完整查询，后续可以优化为真正的分段查询
-        return executeQueryWithFallback(dataSupplier, "优化查询-" + dataFlag);
-    }
-
-    /**
-     * 带降级策略的查询执行
-     */
-    private List<Map<String, Object>> executeQueryWithFallback(Supplier<List<Map<String, Object>>> dataSupplier,
-                                                              String operationName) {
-        return fallbackStrategy.executeWithFallback(
-            dataSupplier,
-            Collections::emptyList, // 降级时返回空列表
-            operationName
-        );
-    }
-
-    /**
-     * 计算数据库查询次数
-     */
-    private int calculateDbQueryCount(List<String> missingTimePoints, String groupOption) {
-        if (missingTimePoints.isEmpty()) {
-            return 0;
-        }
-
-        if (TimeRangeOptimizer.isWorthOptimizing(missingTimePoints, groupOption)) {
-            List<TimeRangeOptimizer.TimeRange> ranges = TimeRangeOptimizer.mergeToTimeRanges(missingTimePoints, groupOption);
-            return ranges.size();
-        } else {
-            return 1; // 完整查询
-        }
-    }
     
     /**
      * 缓存新查询的数据（带降级策略）
@@ -217,6 +176,7 @@ public class DataDrillCacheManager {
             if (expiration > 0) {
                 boolean cached = fallbackStrategy.executeWithFallback(
                     () -> {
+                        // 直接缓存原始数据，不进行简化
                         redisCache.setCacheObject(cacheKey, dataItem, Integer.valueOf(expiration), TimeUnit.SECONDS);
                         return true;
                     },
@@ -238,6 +198,109 @@ public class DataDrillCacheManager {
      */
     private void cacheFreshData(Long deptId, String dataFlag, String groupOption, List<Map<String, Object>> freshData) {
         cacheFreshDataWithFallback(deptId, dataFlag, groupOption, freshData);
+    }
+
+    /**
+     * 简化数据结构用于缓存，避免复杂对象序列化问题
+     *
+     * @param dataItem 原始数据项
+     * @return 简化后的数据项
+     */
+    private Map<String, Object> simplifyDataForCache(Map<String, Object> dataItem) {
+        Map<String, Object> simplified = new HashMap<>();
+
+        // 保留基本字段
+        simplified.put("time", dataItem.get("time"));
+        simplified.put("value", dataItem.get("value"));
+
+        // 如果有data字段且是复杂对象，提取关键信息
+        Object dataField = dataItem.get("data");
+        if (dataField != null) {
+            // 不直接存储复杂对象，而是提取关键信息
+            Map<String, Object> dataInfo = new HashMap<>();
+
+            // 使用反射或类型判断来提取关键字段
+            if (dataField instanceof Map) {
+                Map<?, ?> dataMap = (Map<?, ?>) dataField;
+                // 只保留基本类型的字段
+                for (Map.Entry<?, ?> entry : dataMap.entrySet()) {
+                    Object key = entry.getKey();
+                    Object value = entry.getValue();
+
+                    // 只保留基本类型和字符串类型的字段
+                    if (key instanceof String && isSimpleType(value)) {
+                        dataInfo.put((String) key, value);
+                    }
+                }
+            }
+
+            simplified.put("dataInfo", dataInfo);
+        }
+
+        // 添加缓存元数据
+        simplified.put("cachedAt", System.currentTimeMillis());
+        simplified.put("simplified", true);
+
+        return simplified;
+    }
+
+    /**
+     * 判断是否为简单类型
+     */
+    private boolean isSimpleType(Object value) {
+        if (value == null) {
+            return true;
+        }
+
+        return value instanceof String ||
+               value instanceof Number ||
+               value instanceof Boolean ||
+               value instanceof Character;
+    }
+
+    /**
+     * 从简化的缓存数据恢复原始结构
+     *
+     * @param simplifiedData 简化的缓存数据
+     * @return 恢复后的数据结构
+     */
+    private Map<String, Object> restoreDataFromCache(Map<String, Object> simplifiedData) {
+        Map<String, Object> restored = new HashMap<>();
+
+        // 恢复基本字段
+        restored.put("time", simplifiedData.get("time"));
+        restored.put("value", simplifiedData.get("value"));
+
+        // 恢复data字段（如果存在dataInfo）
+        Object dataInfo = simplifiedData.get("dataInfo");
+        if (dataInfo instanceof Map) {
+            restored.put("data", dataInfo);
+        }
+
+        // 确保value字段存在
+        if (!restored.containsKey("value")) {
+            restored.put("value", 0.0);
+        }
+
+        log.debug("从简化缓存数据恢复：time={}, value={}",
+                 restored.get("time"), restored.get("value"));
+
+        return restored;
+    }
+
+    /**
+     * 为缺失的时间点创建空数据
+     * 当数据库查询失败时使用
+     */
+    private void createEmptyDataForMissingPoints(Map<String, Map<String, Object>> cachedData,
+                                               List<String> missingTimePoints) {
+        for (String timePoint : missingTimePoints) {
+            Map<String, Object> emptyData = new HashMap<>();
+            emptyData.put("time", timePoint);
+            emptyData.put("value", 0.0);
+            cachedData.put(timePoint, emptyData);
+        }
+        log.debug("为{}个缺失时间点创建了空数据", missingTimePoints.size());
     }
     
     /**
@@ -270,23 +333,28 @@ public class DataDrillCacheManager {
     /**
      * 按时间顺序构建最终结果
      */
-    private List<Map<String, Object>> buildOrderedResult(Map<String, Map<String, Object>> cachedData, 
+    private List<Map<String, Object>> buildOrderedResult(Map<String, Map<String, Object>> cachedData,
                                                          List<String> timePoints) {
         List<Map<String, Object>> result = new ArrayList<>();
-        
+        int emptyCount = 0;
+
         for (String timePoint : timePoints) {
             Map<String, Object> dataItem = cachedData.get(timePoint);
             if (dataItem != null) {
                 result.add(dataItem);
+                log.debug("时间点{}有数据：{}", timePoint, dataItem.get("value"));
             } else {
                 // 如果某个时间点没有数据，创建一个空的数据项
                 Map<String, Object> emptyItem = new HashMap<>();
                 emptyItem.put("time", timePoint);
                 emptyItem.put("value", 0.0);
                 result.add(emptyItem);
+                emptyCount++;
+                log.debug("时间点{}无数据，创建空数据项", timePoint);
             }
         }
-        
+
+        log.debug("构建结果完成：总{}个时间点，{}个有数据，{}个空数据", timePoints.size(), timePoints.size() - emptyCount, emptyCount);
         return result;
     }
     
@@ -308,7 +376,7 @@ public class DataDrillCacheManager {
     
     /**
      * 清除指定部门的所有数据钻取缓存
-     * 
+     *
      * @param deptId 部门ID
      */
     public void evictDeptCache(Long deptId) {
@@ -319,5 +387,183 @@ public class DataDrillCacheManager {
         } catch (Exception e) {
             log.error("清除部门缓存失败：{}", e.getMessage(), e);
         }
+    }
+
+    /**
+     * 调试缓存数据 - 检查指定时间点的缓存状态
+     *
+     * @param deptId 部门ID
+     * @param dataFlag 数据标识
+     * @param groupOption 聚合选项
+     * @param timePoint 时间点
+     * @return 缓存调试信息
+     */
+    public Map<String, Object> debugCacheData(Long deptId, String dataFlag, String groupOption, String timePoint) {
+        Map<String, Object> debugInfo = new HashMap<>();
+
+        try {
+            String cacheKey = TimePointUtils.generateCacheKey(deptId, dataFlag, groupOption, timePoint);
+            debugInfo.put("cacheKey", cacheKey);
+
+            // 检查缓存是否存在
+            boolean exists = redisCache.hasKey(cacheKey);
+            debugInfo.put("exists", exists);
+
+            if (exists) {
+                // 获取原始缓存数据
+                Map<String, Object> rawData = redisCache.getCacheObject(cacheKey);
+                debugInfo.put("rawData", rawData);
+
+                // 检查是否为占位符
+                boolean isPlaceholder = rawData != null && Boolean.TRUE.equals(rawData.get("isPlaceholder"));
+                debugInfo.put("isPlaceholder", isPlaceholder);
+
+                // 获取处理后的数据
+                Map<String, Object> processedData = getCachedTimePointData(cacheKey);
+                debugInfo.put("processedData", processedData);
+
+                // 检查数据值
+                if (rawData != null) {
+                    debugInfo.put("rawValue", rawData.get("value"));
+                    debugInfo.put("rawTime", rawData.get("time"));
+                }
+
+                if (processedData != null) {
+                    debugInfo.put("processedValue", processedData.get("value"));
+                    debugInfo.put("processedTime", processedData.get("time"));
+                }
+            }
+
+            // 检查过期策略
+            int expiration = expirationStrategy.getCacheExpirationByDataType(dataFlag, timePoint, groupOption);
+            debugInfo.put("expectedExpiration", expiration);
+
+            // 检查时间点类型
+            debugInfo.put("isHistoricalData", TimePointUtils.isHistoricalData(timePoint, groupOption));
+            debugInfo.put("isTodayData", TimePointUtils.isTodayData(timePoint, groupOption));
+
+        } catch (Exception e) {
+            debugInfo.put("error", e.getMessage());
+            log.error("调试缓存数据失败", e);
+        }
+
+        return debugInfo;
+    }
+
+    /**
+     * 批量调试缓存数据
+     *
+     * @param deptId 部门ID
+     * @param dataFlag 数据标识
+     * @param startDate 开始时间
+     * @param endDate 结束时间
+     * @param groupOption 聚合选项
+     * @return 批量调试信息
+     */
+    public Map<String, Object> debugCacheDataBatch(Long deptId, String dataFlag, Date startDate, Date endDate, String groupOption) {
+        Map<String, Object> batchDebugInfo = new HashMap<>();
+
+        try {
+            List<String> timePoints = TimePointUtils.generateTimePoints(startDate, endDate, groupOption);
+            batchDebugInfo.put("totalTimePoints", timePoints.size());
+
+            Map<String, Map<String, Object>> timePointDebugInfo = new HashMap<>();
+            int existsCount = 0;
+            int placeholderCount = 0;
+            int realDataCount = 0;
+
+            for (String timePoint : timePoints) {
+                Map<String, Object> debugInfo = debugCacheData(deptId, dataFlag, groupOption, timePoint);
+                timePointDebugInfo.put(timePoint, debugInfo);
+
+                if (Boolean.TRUE.equals(debugInfo.get("exists"))) {
+                    existsCount++;
+                    if (Boolean.TRUE.equals(debugInfo.get("isPlaceholder"))) {
+                        placeholderCount++;
+                    } else {
+                        realDataCount++;
+                    }
+                }
+            }
+
+            batchDebugInfo.put("existsCount", existsCount);
+            batchDebugInfo.put("placeholderCount", placeholderCount);
+            batchDebugInfo.put("realDataCount", realDataCount);
+            batchDebugInfo.put("cacheHitRate", timePoints.size() > 0 ? (double) realDataCount / timePoints.size() * 100 : 0);
+            batchDebugInfo.put("timePointDetails", timePointDebugInfo);
+
+        } catch (Exception e) {
+            batchDebugInfo.put("error", e.getMessage());
+            log.error("批量调试缓存数据失败", e);
+        }
+
+        return batchDebugInfo;
+    }
+
+    /**
+     * 清理有问题的缓存数据
+     * 清理所有现有缓存，让系统重新生成正确的缓存
+     *
+     * @param deptId 部门ID
+     * @return 清理统计信息
+     */
+    public Map<String, Object> cleanComplexCacheData(Long deptId) {
+        Map<String, Object> cleanStats = new HashMap<>();
+        int totalChecked = 0;
+        int cleanedCount = 0;
+
+        try {
+            String pattern = String.format("data_drill:%d:*", deptId);
+            Collection<String> keys = redisCache.keys(pattern);
+
+            if (keys != null) {
+                totalChecked = keys.size();
+
+                for (String key : keys) {
+                    try {
+                        // 删除所有现有缓存，让系统重新生成
+                        redisCache.deleteObject(key);
+                        cleanedCount++;
+                        log.debug("清理缓存数据：{}", key);
+
+                    } catch (Exception e) {
+                        log.warn("删除缓存项{}时出错：{}", key, e.getMessage());
+                    }
+                }
+            }
+
+        } catch (Exception e) {
+            log.error("清理缓存数据失败", e);
+            cleanStats.put("error", e.getMessage());
+        }
+
+        cleanStats.put("totalChecked", totalChecked);
+        cleanStats.put("cleanedCount", cleanedCount);
+
+        log.info("清理缓存数据完成：检查{}个，清理{}个", totalChecked, cleanedCount);
+
+        return cleanStats;
+    }
+
+    /**
+     * 检查数据是否包含复杂对象
+     */
+    private boolean containsComplexObject(Map<String, Object> data) {
+        // 检查是否包含@type字段（FastJson序列化标识）
+        if (data.containsKey("@type")) {
+            return true;
+        }
+
+        // 检查data字段是否为复杂对象
+        Object dataField = data.get("data");
+        if (dataField instanceof Map) {
+            Map<?, ?> dataMap = (Map<?, ?>) dataField;
+            // 如果data字段包含@type，说明是复杂对象
+            if (dataMap.containsKey("@type")) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -386,5 +387,63 @@ public class DataDrillCacheController extends BaseController {
         result.put("status", healthy ? "健康" : "异常");
         result.put("checkTime", new Date());
         return AjaxResult.success(result);
+    }
+
+    // ==================== 缓存调试 API ====================
+
+    /**
+     * 调试单个时间点的缓存数据
+     */
+    @ApiOperation("调试缓存数据")
+    @PreAuthorize("@ss.hasPermi('system:cache:query')")
+    @GetMapping("/debug/timePoint")
+    public AjaxResult debugCacheData(
+            @ApiParam("数据标识") @RequestParam String dataFlag,
+            @ApiParam("聚合选项") @RequestParam String groupOption,
+            @ApiParam("时间点") @RequestParam String timePoint) {
+
+        Long deptId = SecurityUtils.getDeptId();
+        Map<String, Object> debugInfo = cacheManager.debugCacheData(deptId, dataFlag, groupOption, timePoint);
+        return AjaxResult.success(debugInfo);
+    }
+
+    /**
+     * 批量调试时间范围的缓存数据
+     */
+    @ApiOperation("批量调试缓存数据")
+    @PreAuthorize("@ss.hasPermi('system:cache:query')")
+    @GetMapping("/debug/timeRange")
+    public AjaxResult debugCacheDataBatch(
+            @ApiParam("数据标识") @RequestParam String dataFlag,
+            @ApiParam("聚合选项") @RequestParam String groupOption,
+            @ApiParam("开始日期") @RequestParam String startDate,
+            @ApiParam("结束日期") @RequestParam String endDate) {
+
+        try {
+            Long deptId = SecurityUtils.getDeptId();
+
+            // 解析日期
+            Date start = new SimpleDateFormat("yyyy-MM-dd").parse(startDate);
+            Date end = new SimpleDateFormat("yyyy-MM-dd").parse(endDate);
+
+            Map<String, Object> debugInfo = cacheManager.debugCacheDataBatch(deptId, dataFlag, start, end, groupOption);
+            return AjaxResult.success(debugInfo);
+
+        } catch (Exception e) {
+            return AjaxResult.error("日期格式错误，请使用yyyy-MM-dd格式");
+        }
+    }
+
+    /**
+     * 清理包含复杂对象的缓存数据
+     */
+    @ApiOperation("清理复杂缓存数据")
+    @PreAuthorize("@ss.hasPermi('system:cache:remove')")
+    @Log(title = "数据钻取缓存", businessType = BusinessType.DELETE)
+    @DeleteMapping("/clean/complex")
+    public AjaxResult cleanComplexCacheData() {
+        Long deptId = SecurityUtils.getDeptId();
+        Map<String, Object> cleanStats = cacheManager.cleanComplexCacheData(deptId);
+        return AjaxResult.success("清理完成", cleanStats);
     }
 }
