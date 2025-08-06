@@ -572,8 +572,8 @@ export default {
         isTotalFlow: null,
         isAirPowerCost: null,
         isDryerFlow: null,
-        isExhaustPressure: "0",
-        isTerminalPressure: "0",
+        isExhaustPressure: null,
+        isTerminalPressure: null,
         delFlag: null,
         createBy: null,
         createTime: null,
@@ -595,13 +595,6 @@ export default {
       this.reset();
       getDevice(id).then(response => {
         this.form = response.data;
-        // 确保新字段有默认值
-        if (this.form.isExhaustPressure === null || this.form.isExhaustPressure === undefined) {
-          this.form.isExhaustPressure = "0";
-        }
-        if (this.form.isTerminalPressure === null || this.form.isTerminalPressure === undefined) {
-          this.form.isTerminalPressure = "0";
-        }
         this.open = true;
         this.title = "修改设备管理";
       });
@@ -611,13 +604,6 @@ export default {
       this.reset();
       getDevice(id).then(response => {
         this.form = response.data;
-        // 确保新字段有默认值
-        if (this.form.isExhaustPressure === null || this.form.isExhaustPressure === undefined) {
-          this.form.isExhaustPressure = "0";
-        }
-        if (this.form.isTerminalPressure === null || this.form.isTerminalPressure === undefined) {
-          this.form.isTerminalPressure = "0";
-        }
         this.open = true;
         this.title = "设备管理信息";
       });
