@@ -21,7 +21,7 @@ export default {
   },
   props: {
     gatewayId: {
-      type: Number,
+      type: [Number, String],
       default: 0
     }
   },

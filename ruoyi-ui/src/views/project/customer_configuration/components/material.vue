@@ -13,7 +13,7 @@
     <template v-else>
       <img :src="obj.img" class="w100" draggable="false" />
     </template>
-    <div class="pos-a box-card-xs m-b p-0" style="width: 180px; left: 100%; top: 0; margin-left: 10px;" v-if="obj.type === 'device' && !hideBox">
+    <div class="pos-a box-card-xs m-b p-0" :style="obj.position === '右' ? 'width: 180px; left: 100%; top: 0; margin-left: 10px;' : 'width: 180px; left: -190px; top: 0; margin-right: 10px;'" v-if="obj.type === 'device' && !hideBox">
       <div class="f16 b-blue c-white p-l p-t-xs p-b-xs l-h-30">{{ obj.name }}</div>
       <div class="p-10">
         <div v-for="(item, idx) in propertiesList" :key="'properties-' + idx">

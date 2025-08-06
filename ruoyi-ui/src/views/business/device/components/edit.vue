@@ -36,6 +36,11 @@
                   <el-input v-model="form.model" placeholder="请输入设备型号"/>
                 </el-form-item>
               </el-col>
+              <!-- <el-col :span="12">
+                <el-form-item label="设备类型" prop="model">
+                  <el-input v-model="form.model" placeholder="请输入设备类型"/>
+                </el-form-item>
+              </el-col> -->
               <el-col :span="12">
                 <el-form-item label="硬件编号" prop="hardwareId">
                   <ChoiceHardware v-model="form.hardwareId"/>
@@ -120,6 +125,9 @@
               </el-col>
             </el-row>
           </el-tab-pane>
+          <!-- <el-tab-pane label="关联设备">
+            2
+          </el-tab-pane> -->
           <el-tab-pane label="更换信息">
             <el-row :gutter="20">
               <el-col :span="12">

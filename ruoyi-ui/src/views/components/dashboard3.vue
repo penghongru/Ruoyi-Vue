@@ -198,7 +198,7 @@
             </div>
             <div class="p-l-lg p-r-lg">
               <el-row class="t-c m-t-lg" :gutter="20">
-                <el-col :span="12" v-for="(number, name) in billStatusObj.partApprovalStatusStatistic" :key="'pass-' + name" class="m-b-lg">
+                <el-col :span="12" v-for="(number, name) in billStatusObj.partApprovalStatusStatistic" :key="'pass-' + name" class="m-b-lg" v-show="name !== '@type'">
                   <div class="quan">
                     <div class="f12">
                       {{ name }}
@@ -217,7 +217,7 @@
             </div>
             <div class="p-l-lg p-r-lg">
               <el-row class="t-c m-t-lg" :gutter="20" v-if="billStatusObj.repairStatusStatistic">
-                <el-col :span="12" v-for="(number, name) in billStatusObj.repairStatusStatistic" :key="'rss-' + name" class="m-b-lg">
+                <el-col :span="12" v-for="(number, name) in billStatusObj.repairStatusStatistic" :key="'rss-' + name" class="m-b-lg" v-show="name !== '@type'">
                   <div class="button2">
                     <div class="f18">
                       {{ number }}
