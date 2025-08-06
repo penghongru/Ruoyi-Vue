@@ -30,8 +30,6 @@ import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.utils.Belong;
 import com.ruoyi.utils.BelongUtil;
 import com.ruoyi.utils.TimeRangeUtil;
-import com.ruoyi.common.utils.JsonUtils;
-import com.alibaba.fastjson2.JSON;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -370,9 +368,7 @@ public class IndexController {
             log.info("数据分析接口响应时间: {}ms", responseTime);
         }
 
-        // 清理返回数据中的类型信息
-        Map<String, Object> cleanResult = JsonUtils.cleanMapTypeInfo(result);
-        return AjaxResult.success(cleanResult);
+        return AjaxResult.success(result);
     }
 
     /**
@@ -1114,9 +1110,7 @@ public class IndexController {
         Map<String, Map<String, Object>> result = deptCacheUtils.getOrSet(deptId, "getEnergyCostByIndustry", () -> {
             return getEnergyCostByIndustryInternal();
         });
-        // 清理返回数据中的类型信息
-        Map<String, Object> cleanResult = cleanNestedMapTypeInfo(result);
-        return AjaxResult.success(cleanResult);
+        return AjaxResult.success(result);
     }
 
     private Map<String, Map<String, Object>> getEnergyCostByIndustryInternal() {
@@ -1244,33 +1238,10 @@ public class IndexController {
         Map<String, Map<String, Object>> result = deptCacheUtils.getOrSet(deptId, "getEnergyCostByProvince", () -> {
             return getEnergyCostByProvinceInternal();
         });
-        // 清理返回数据中的类型信息
-        Map<String, Object> cleanResult = cleanNestedMapTypeInfo(result);
-        return AjaxResult.success(cleanResult);
+        return AjaxResult.success(result);
     }
 
-    /**
-     * 清理嵌套Map中的类型信息
-     */
-    private Map<String, Object> cleanNestedMapTypeInfo(Map<String, Map<String, Object>> nestedMap) {
-        if (nestedMap == null) {
-            return null;
-        }
 
-        try {
-            // 通过JSON序列化和反序列化来清理类型信息
-            String jsonString = JSON.toJSONString(nestedMap);
-            return JSON.parseObject(jsonString, Map.class);
-        } catch (Exception e) {
-            log.warn("清理嵌套Map类型信息失败，返回原Map: {}", e.getMessage());
-            // 如果清理失败，手动转换
-            Map<String, Object> result = new HashMap<>();
-            for (Map.Entry<String, Map<String, Object>> entry : nestedMap.entrySet()) {
-                result.put(entry.getKey(), JsonUtils.cleanMapTypeInfo(entry.getValue()));
-            }
-            return result;
-        }
-    }
 
     private Map<String, Map<String, Object>> getEnergyCostByProvinceInternal() {
         Long customerId = null;
@@ -1589,9 +1560,7 @@ public class IndexController {
         Map<String, Object> result = deptCacheUtils.getOrSet(deptId, "totalEnergyAnalysis", range, () -> {
             return totalEnergyAnalysisInternal(range);
         });
-        // 清理返回数据中的类型信息
-        Map<String, Object> cleanResult = JsonUtils.cleanMapTypeInfo(result);
-        return AjaxResult.success(cleanResult);
+        return AjaxResult.success(result);
     }
 
     private Map<String, Object> totalEnergyAnalysisInternal(String range) {
@@ -1739,9 +1708,7 @@ public class IndexController {
         Map<String, Object> result = deptCacheUtils.getOrSet(deptId, "energyConsumption", () -> {
             return energyConsumptionInternal();
         });
-        // 清理返回数据中的类型信息
-        Map<String, Object> cleanResult = JsonUtils.cleanMapTypeInfo(result);
-        return AjaxResult.success(cleanResult);
+        return AjaxResult.success(result);
     }
 
     private Map<String, Object> energyConsumptionInternal() {

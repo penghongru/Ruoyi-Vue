@@ -15,20 +15,26 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 import java.util.Map;
 
 /**
- * 全局响应处理器
- * 用于清理返回数据中的类型信息，避免@type字段泄露
- * 
+ * 首页统计接口响应处理器
+ * 专门用于清理首页统计接口返回数据中的类型信息，避免@type字段泄露
+ *
  * @author system
  */
 @ControllerAdvice
 public class JsonResponseAdvice implements ResponseBodyAdvice<Object> {
-    
+
     private static final Logger log = LoggerFactory.getLogger(JsonResponseAdvice.class);
-    
+
     @Override
     public boolean supports(MethodParameter returnType, Class<? extends HttpMessageConverter<?>> converterType) {
         // 只处理返回AjaxResult的接口
-        return AjaxResult.class.isAssignableFrom(returnType.getParameterType());
+        if (!AjaxResult.class.isAssignableFrom(returnType.getParameterType())) {
+            return false;
+        }
+
+        // 只处理首页统计相关的接口
+        String className = returnType.getDeclaringClass().getName();
+        return className.contains("IndexController") || className.contains("statistic");
     }
     
     @Override
