@@ -262,7 +262,7 @@
                 <div class="m-t el-input el-input-group el-input-group--prepend">
                   <div class="el-input-group__prepend">是否显示再生气耗</div>
                   <div class="el-input__inner">
-                    <el-radio-group v-model="form.isGasRegenerate"> 
+                    <el-radio-group v-model="form.isGasRegenerate">
                       <el-radio
                         v-for="dict in dict.type.sys_int_yes_no"
                         :key="dict.value"
@@ -289,7 +289,7 @@
               <el-col :span="8">
                 <div class="m-t el-input el-input-group el-input-group--prepend">
                   <div class="el-input-group__prepend">是否总流量统计</div>
-                  <div class="el-input__inner"> 
+                  <div class="el-input__inner">
                     <el-radio-group v-model="form.isTotalFlow">
                       <el-radio
                         v-for="dict in dict.type.sys_int_yes_no"
@@ -319,6 +319,34 @@
                   <div class="el-input-group__prepend">是否干燥机电耗统计</div>
                   <div class="el-input__inner">
                     <el-radio-group v-model="form.isDryerFlow">
+                      <el-radio
+                        v-for="dict in dict.type.sys_int_yes_no"
+                        :key="dict.value"
+                        :label="dict.value"
+                      >{{ dict.label }} </el-radio>
+                    </el-radio-group>
+                  </div>
+                </div>
+              </el-col>
+              <el-col :span="8">
+                <div class="m-t el-input el-input-group el-input-group--prepend">
+                  <div class="el-input-group__prepend">是否排气压力</div>
+                  <div class="el-input__inner">
+                    <el-radio-group v-model="form.isExhaustPressure">
+                      <el-radio
+                        v-for="dict in dict.type.sys_int_yes_no"
+                        :key="dict.value"
+                        :label="dict.value"
+                      >{{ dict.label }} </el-radio>
+                    </el-radio-group>
+                  </div>
+                </div>
+              </el-col>
+              <el-col :span="8">
+                <div class="m-t el-input el-input-group el-input-group--prepend">
+                  <div class="el-input-group__prepend">是否末端压力</div>
+                  <div class="el-input__inner">
+                    <el-radio-group v-model="form.isTerminalPressure">
                       <el-radio
                         v-for="dict in dict.type.sys_int_yes_no"
                         :key="dict.value"
@@ -544,6 +572,8 @@ export default {
         isTotalFlow: null,
         isAirPowerCost: null,
         isDryerFlow: null,
+        isExhaustPressure: null,
+        isTerminalPressure: null,
         delFlag: null,
         createBy: null,
         createTime: null,

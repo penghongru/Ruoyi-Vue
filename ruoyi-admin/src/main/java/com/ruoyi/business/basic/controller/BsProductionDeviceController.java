@@ -8,7 +8,6 @@ import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
-import com.ruoyi.business.basic.domain.BsMaterialConfig;
 import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.utils.Belong;
 import com.ruoyi.utils.BelongUtil;

@@ -622,16 +622,24 @@ public class TDengineBizJdbcUtil {
         Connection conn = null;
         Statement stmt = null;
         ResultSet rs = null;
-        
+
         try {
             log.debug("执行TDengine查询SQL: {}", sql);
             conn = tdengineDataSource.getConnection();
             stmt = conn.createStatement();
+
+            // 设置查询超时时间为5分钟，适应大数据量查询
+            stmt.setQueryTimeout(300);
+
             rs = stmt.executeQuery(sql);
-            
+
             return resultHandler.handle(rs);
         } catch (SQLException e) {
             log.error("执行查询失败: {}, 错误: {}", sql, e.getMessage(), e);
+            // 如果是超时错误，给出更明确的提示
+            if (e.getMessage().contains("timeout") || e.getMessage().contains("超时")) {
+                log.warn("查询超时，可能是数据量过大，建议缩小时间范围或增加聚合粒度");
+            }
             return null;
         } finally {
             closeResources(rs, stmt, conn);

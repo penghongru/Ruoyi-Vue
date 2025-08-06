@@ -43,6 +43,11 @@ public class DeptCacheUtils {
     private static final int TIME_RANGE_CACHE_EXPIRE_SECONDS = 8 * 60;
 
     /**
+     * 数据钻取专用缓存过期时间（秒）- 1分钟
+     */
+    private static final int DATA_ANALYSIS_CACHE_EXPIRE_SECONDS = 60;
+
+    /**
      * 获取缓存数据，如果不存在则执行supplier并缓存结果
      *
      * @param deptId 部门ID
@@ -175,6 +180,38 @@ public class DeptCacheUtils {
     }
 
     /**
+     * 获取数据钻取专用缓存，如果不存在则执行supplier并缓存结果
+     * 专门用于数据钻取接口，缓存时间为1分钟
+     *
+     * @param deptId 部门ID
+     * @param dataFlag 数据标识（如：用水量、用电量等）
+     * @param timeStart 开始时间
+     * @param timeEnd 结束时间
+     * @param groupOption 分组选项
+     * @param supplier 数据提供者
+     * @param <T> 返回数据类型
+     * @return 缓存的数据或新计算的数据
+     */
+    public <T> T getOrSetDataAnalysis(Long deptId, String dataFlag, Object timeStart, Object timeEnd, String groupOption, Supplier<T> supplier) {
+        String cacheKey = generateDataAnalysisCacheKey(deptId, dataFlag, timeStart, timeEnd, groupOption);
+
+        // 尝试从缓存获取数据
+        T cachedData = redisCache.getCacheObject(cacheKey);
+        if (cachedData != null) {
+            return cachedData;
+        }
+
+        // 缓存不存在，执行supplier获取数据
+        T data = supplier.get();
+        if (data != null) {
+            // 将数据存入缓存，设置1分钟过期时间
+            redisCache.setCacheObject(cacheKey, data, DATA_ANALYSIS_CACHE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+        }
+
+        return data;
+    }
+
+    /**
      * 清除指定部门的指定方法缓存
      *
      * @param deptId 部门ID
@@ -220,6 +257,20 @@ public class DeptCacheUtils {
      */
     public void evictTimeRange(Long deptId, String methodName, Object timeStart, Object timeEnd) {
         String cacheKey = generateTimeRangeCacheKey(deptId, methodName, timeStart, timeEnd);
+        redisCache.deleteObject(cacheKey);
+    }
+
+    /**
+     * 清除指定部门的数据钻取缓存
+     *
+     * @param deptId 部门ID
+     * @param dataFlag 数据标识
+     * @param timeStart 开始时间
+     * @param timeEnd 结束时间
+     * @param groupOption 分组选项
+     */
+    public void evictDataAnalysis(Long deptId, String dataFlag, Object timeStart, Object timeEnd, String groupOption) {
+        String cacheKey = generateDataAnalysisCacheKey(deptId, dataFlag, timeStart, timeEnd, groupOption);
         redisCache.deleteObject(cacheKey);
     }
 
@@ -273,6 +324,21 @@ public class DeptCacheUtils {
     private String generateTimeRangeCacheKey(Long deptId, String methodName, Object timeStart, Object timeEnd) {
         String timeRangeHash = generateParamHash(timeStart + "-" + timeEnd);
         return CacheConstants.INDEX_CACHE_KEY + deptId + ":timeRange:" + methodName + ":" + timeRangeHash;
+    }
+
+    /**
+     * 生成数据钻取缓存键
+     *
+     * @param deptId 部门ID
+     * @param dataFlag 数据标识
+     * @param timeStart 开始时间
+     * @param timeEnd 结束时间
+     * @param groupOption 分组选项
+     * @return 缓存键
+     */
+    private String generateDataAnalysisCacheKey(Long deptId, String dataFlag, Object timeStart, Object timeEnd, String groupOption) {
+        String paramHash = generateParamHash(timeStart + "-" + timeEnd + "-" + groupOption);
+        return CacheConstants.INDEX_CACHE_KEY + deptId + ":dataAnalysis:" + dataFlag + ":" + paramHash;
     }
 
     /**
