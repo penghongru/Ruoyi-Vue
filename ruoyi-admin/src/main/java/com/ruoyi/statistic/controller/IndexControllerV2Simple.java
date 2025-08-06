@@ -8,6 +8,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.NumberFormatUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.JsonUtils;
 import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -78,7 +79,9 @@ public class IndexControllerV2Simple extends BaseController {
             log.info("数据钻取完成（简化版），总耗时: {}ms, 数据类型: {}", 
                 endTime - startTime, dataFlags);
             
-            return AjaxResult.success(responseData);
+            // 清理返回数据中的类型信息
+            Map<String, Object> cleanResult = JsonUtils.cleanMapTypeInfo(responseData);
+            return AjaxResult.success(cleanResult);
             
         } catch (IllegalArgumentException e) {
             log.warn("参数验证失败: {}", e.getMessage());
@@ -480,6 +483,8 @@ public class IndexControllerV2Simple extends BaseController {
         status.put("supportedGroupOptions", SUPPORTED_GROUP_OPTIONS);
         status.put("timestamp", System.currentTimeMillis());
         
-        return AjaxResult.success(status);
+        // 清理返回数据中的类型信息
+        Map<String, Object> cleanStatus = JsonUtils.cleanMapTypeInfo(status);
+        return AjaxResult.success(cleanStatus);
     }
 }
