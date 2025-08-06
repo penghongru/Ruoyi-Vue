@@ -275,7 +275,7 @@ public class RedisCache
         if (change == null) {
             return;
         }
-        setCacheObject(key, change,timeout,timeUnit);
+        setCacheObject(key, change, Integer.valueOf(timeout), timeUnit);
     }
     public <T> void getAndSetCacheObject(String key, ValueChange<T> valueSet) {
         T value = getCacheObject(key);
@@ -287,6 +287,20 @@ public class RedisCache
             return;
         }
         setCacheObject(key, change);
+    }
+
+    /**
+     * 根据模式删除缓存
+     *
+     * @param pattern 匹配模式，支持通配符*
+     * @return 删除的键数量
+     */
+    public long deleteByPattern(String pattern) {
+        Set<String> keys = redisTemplate.keys(pattern);
+        if (keys != null && !keys.isEmpty()) {
+            return redisTemplate.delete(keys);
+        }
+        return 0;
     }
 
     @FunctionalInterface
