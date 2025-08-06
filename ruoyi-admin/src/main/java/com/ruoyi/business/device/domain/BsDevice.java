@@ -285,6 +285,14 @@ public class BsDevice extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "是否关联设备(0否 1是)")
     private String isDeviceRelated;
 
+    @Excel(name = "是否排气压力")
+    @ApiModelProperty(value = "是否排气压力(0否 1是)")
+    private String isExhaustPressure;
+
+    @Excel(name = "是否末端压力")
+    @ApiModelProperty(value = "是否末端压力(0否 1是)")
+    private String isTerminalPressure;
+
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
@@ -755,6 +763,22 @@ public class BsDevice extends BaseEntity implements IDataBelong {
         return isDeviceRelated;
     }
 
+    public void setIsExhaustPressure(String isExhaustPressure) {
+        this.isExhaustPressure = isExhaustPressure;
+    }
+
+    public String getIsExhaustPressure() {
+        return isExhaustPressure;
+    }
+
+    public void setIsTerminalPressure(String isTerminalPressure) {
+        this.isTerminalPressure = isTerminalPressure;
+    }
+
+    public String getIsTerminalPressure() {
+        return isTerminalPressure;
+    }
+
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -831,6 +855,9 @@ public class BsDevice extends BaseEntity implements IDataBelong {
             .append("isTotalFlow", getIsTotalFlow())
             .append("isAirPowerCost", getIsAirPowerCost())
             .append("isDryerFlow", getIsDryerFlow())
+            .append("isDeviceRelated", getIsDeviceRelated())
+            .append("isExhaustPressure", getIsExhaustPressure())
+            .append("isTerminalPressure", getIsTerminalPressure())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())

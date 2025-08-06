@@ -864,6 +864,8 @@ export default {
         isTotalFlow: null,
         isAirPowerCost: null,
         isDryerFlow: null,
+        isExhaustPressure: null,
+        isTerminalPressure: null,
         delFlag: null,
         createBy: null,
         createTime: null,

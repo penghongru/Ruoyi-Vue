@@ -70,6 +70,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="inletTempCoefficient"    column="inlet_temp_coefficient"    />
         <result property="oilTempCoefficient"    column="oil_temp_coefficient"    />
         <result property="isDeviceRelated"    column="is_device_related"    />
+        <result property="isExhaustPressure"    column="is_exhaust_pressure"    />
+        <result property="isTerminalPressure"    column="is_terminal_pressure"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -207,7 +209,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsDeviceVo">
-        select id, code, name, display_name, nameplate, root_company_name, model, hardware_id, hardware_name, gateway_id, gateway_name, product_id, product_name, sub_gateway_code, customer_id, customer_name, industry, agent_id, agent_name, project_id, project_name, charger_name, charger_phone, description, cmd_code, replace_date, replace_company, replacer_name, replacer_phone, device_img, rate_flow, area_data, coordinate, detail_address, sales_id, sales_name, sales_phone, sales_order_code, sales_type, read_date, active_date, sales_date, authorize_user, electricity_type, direct_relate_count, status, is_test, is_alarm, is_maintain, is_fix, is_pressure_point, is_pressure_diff, is_gas_regenerate, is_total_power_cost, is_total_flow, is_air_power_cost, is_dryer_flow, related_meter_id, related_meter_code, related_dryer_id, related_dryer_code, work_pressure_coefficient, inlet_temp_coefficient, oil_temp_coefficient, is_device_related, del_flag, create_by, create_time, update_by, update_time from bs_device
+        select id, code, name, display_name, nameplate, root_company_name, model, hardware_id, hardware_name, gateway_id, gateway_name, product_id, product_name, sub_gateway_code, customer_id, customer_name, industry, agent_id, agent_name, project_id, project_name, charger_name, charger_phone, description, cmd_code, replace_date, replace_company, replacer_name, replacer_phone, device_img, rate_flow, area_data, coordinate, detail_address, sales_id, sales_name, sales_phone, sales_order_code, sales_type, read_date, active_date, sales_date, authorize_user, electricity_type, direct_relate_count, status, is_test, is_alarm, is_maintain, is_fix, is_pressure_point, is_pressure_diff, is_gas_regenerate, is_total_power_cost, is_total_flow, is_air_power_cost, is_dryer_flow, related_meter_id, related_meter_code, related_dryer_id, related_dryer_code, work_pressure_coefficient, inlet_temp_coefficient, oil_temp_coefficient, is_device_related, is_exhaust_pressure, is_terminal_pressure, del_flag, create_by, create_time, update_by, update_time from bs_device
     </sql>
 
     <select id="selectBsDeviceList" parameterType="BsDevice" resultMap="BsDeviceResult">
@@ -357,6 +359,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="inletTempCoefficient != null">inlet_temp_coefficient,</if>
             <if test="oilTempCoefficient != null">oil_temp_coefficient,</if>
             <if test="isDeviceRelated != null">is_device_related,</if>
+            <if test="isExhaustPressure != null">is_exhaust_pressure,</if>
+            <if test="isTerminalPressure != null">is_terminal_pressure,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -428,6 +432,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="inletTempCoefficient != null">#{inletTempCoefficient},</if>
             <if test="oilTempCoefficient != null">#{oilTempCoefficient},</if>
             <if test="isDeviceRelated != null">#{isDeviceRelated},</if>
+            <if test="isExhaustPressure != null">#{isExhaustPressure},</if>
+            <if test="isTerminalPressure != null">#{isTerminalPressure},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -503,6 +509,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="inletTempCoefficient != null">inlet_temp_coefficient = #{inletTempCoefficient},</if>
             <if test="oilTempCoefficient != null">oil_temp_coefficient = #{oilTempCoefficient},</if>
             <if test="isDeviceRelated != null">is_device_related = #{isDeviceRelated},</if>
+            <if test="isExhaustPressure != null">is_exhaust_pressure = #{isExhaustPressure},</if>
+            <if test="isTerminalPressure != null">is_terminal_pressure = #{isTerminalPressure},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
