@@ -65,7 +65,7 @@
             @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <!-- <el-form-item label="损耗原因" prop="reason">
+      <el-form-item label="损耗原因" prop="reason">
         <el-select v-model="queryParams.reason" placeholder="请选择损耗原因" clearable>
           <el-option
               v-for="dict in dict.type.beta_material_cost_reason"
@@ -75,14 +75,17 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="日期" prop="day">
-        <el-input
-            v-model="queryParams.day"
-            placeholder="请输入日期"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item> -->
+      <el-form-item label="日期">
+        <el-date-picker
+          v-model="dateRangeDay"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -245,7 +248,7 @@
           <el-col :span="12">
             <el-form-item label="日期" prop="day">
               <el-date-picker
-                v-model="form.recordDay"
+                v-model="form.day"
                 type="date"
                 value-format="yyyy-MM-dd"
                 placeholder="选择日期">
@@ -304,6 +307,8 @@
         title: "",
         // 是否显示弹出层
         open: false,
+        // 日期范围
+        dateRangeDay: [],
         // 查询参数
         queryParams: {
           pageNum: 1,
@@ -333,6 +338,11 @@
       /** 查询物料损耗列表 */
       getList() {
         this.loading = true;
+        this.queryParams.params = {};
+        if (null != this.dateRangeDay && '' != this.dateRangeDay) {
+          this.queryParams.params["beginRecordDay"] = this.dateRangeDay[0];
+          this.queryParams.params["endRecordDay"] = this.dateRangeDay[1];
+        }
         listMaterial_cost_record(this.queryParams).then(response => {
           this.material_cost_recordList = response.rows;
           this.total = response.total;
