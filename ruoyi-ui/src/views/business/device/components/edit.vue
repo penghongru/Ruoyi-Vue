@@ -63,7 +63,7 @@
               </el-col> -->
               <el-col :span="12">
                 <el-form-item label="客户编号" prop="customerId">
-                  <el-input v-model="form.customerId" placeholder="请输入客户编号"/>
+                  <ChoiceCustomer v-model="form.customerId" placeholder="请输入客户编号"/>
                 </el-form-item>
               </el-col>
               <!-- <el-col :span="12">
@@ -85,7 +85,7 @@
               </el-col>
               <el-col :span="12">
                 <el-form-item label="代理商编号" prop="agentId">
-                  <el-input v-model="form.agentId" placeholder="请输入代理商编号"/>
+                  <ChoiceAgent v-model="form.agentId" placeholder="请输入代理商编号"/>
                 </el-form-item>
               </el-col>
               <!-- <el-col :span="12">
@@ -501,6 +501,8 @@
 
 <script>
 import {addDevice, delDevice, getDevice, listDevice, updateDevice} from "@/api/business/device";
+import { ChoiceCustomer } from "@/components/CustomerManage";
+import { ChoiceAgent } from "@/components/AgentManage";
 import { ChoiceDevice } from "@/components/DeviceManage";
 import { ChoiceHardware } from "@/components/HardwareManage";
 import { ChoiceGateway } from "@/components/GatewayManage";
@@ -508,6 +510,8 @@ import { ChoiceGateway } from "@/components/GatewayManage";
 export default {
   name: "Device",
   components: {
+    ChoiceCustomer,
+    ChoiceAgent,
     ChoiceDevice,
     ChoiceHardware,
     ChoiceGateway

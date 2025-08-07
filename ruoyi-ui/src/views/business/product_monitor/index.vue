@@ -128,8 +128,11 @@
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="编号" prop="id" width="75"/>
-      <!-- <el-table-column align="center" label="客户编号" prop="customerId"/> -->
-      <el-table-column align="center" label="客户名称" prop="customerName"/>
+      <el-table-column align="center" label="客户名称" prop="customerId">
+        <template slot-scope="scope">
+          <CustomerInfo :customer-id="scope.row.customerId" />
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="生产日期" prop="productionDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.productionDate, '{y}-{m}-{d}') }}</span>
@@ -139,7 +142,6 @@
         <template slot-scope="scope">
           <ProductInfo :product-id="scope.row.productId" />
         </template>
-        
       </el-table-column>
       <el-table-column align="center" label="产品单位" prop="productUnit" width="75"/>
       <el-table-column align="center" label="合格数量" prop="qualifiedCount" width="115"/>
@@ -191,7 +193,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="客户" prop="customerId">
-              <el-input v-model="form.customerId" placeholder="请输入客户"/>
+              <ChoiceCustomer v-model="form.customerId" placeholder="请输入客户"/>
             </el-form-item>
           </el-col>
           <!-- <el-col :span="12">
@@ -258,10 +260,13 @@ import {
   updateProduct_monitor
 } from "@/api/business/product_monitor";
 import { ProductInfo, ChoiceProduct } from "@/components/ProductManage";
+import { ChoiceCustomer, CustomerInfo } from "@/components/CustomerManage";
 
 export default {
   name: "Product_monitor",
   components: {
+    CustomerInfo,
+    ChoiceCustomer,
     ProductInfo,
     ChoiceProduct
   },

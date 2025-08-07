@@ -105,128 +105,97 @@
             <div class="w100 m-t" style="padding-left: 20px; padding-right: 20px;">
               <el-row class="m-t-lg w100" :gutter="10" style="margin: auto;">
                 <el-col :span="6">
-                  <div class="main-k" style="max-width: 195px; height: 144.34px; width: 100%;">
+                  <div class="main-k" style="max-width: 195px; height: 170px; width: 100%;">
                     <div class="mk-title">
                       实时用水
                     </div>
-                    <div class="p-15 t-l f" style="color: rgb(194 194 194);">
-                      <el-row>
-                        <el-col :span="14">
-                          <span class="dian-l"></span>
-                          <span class="f12">总用水量</span>
-                        </el-col>
-                        <el-col :span="10">
-                          {{ toFixed(energyConsumptionData.today.waterUse, 3) }} m³
-                        </el-col>
-                      </el-row>
+                    <div class="p-5 t-l m-t-lg" style="color: rgb(194 194 194);">
+                      <el-carousel height="105px" :interval="5000" direction="vertical">
+                        <el-carousel-item v-for="(list, idx) in realtimeStatisticsData['实时用水']" :key="'rs-ys-' + idx">
+                          <el-row v-for="(v, t) in list" :key="t" :class="'' + (t === '设备名称' ? 'm-b-xs t-c' : 'm-t-xs')" v-if="t !== '@type'">
+                            <el-col :span="14" v-if="t !== '设备名称'">
+                              <!-- <span class="dian-h"></span> -->
+                              <span class="f12">{{ t }}</span>
+                            </el-col>
+                            <el-col :span="t === '设备名称' ? 24 : 10">
+                              {{ v }}
+                            </el-col>
+                          </el-row>
+                        </el-carousel-item>
+                      </el-carousel>
                     </div>
                   </div>
                 </el-col>
+
                 <el-col :span="6">
-                  <div class="main-k" style="max-width: 195px; height: 144.34px; width: 100%;">
-                    <div class="mk-title">
-                      实时用电
-                    </div>
-                    <div class="p-15 t-l f" style="color: rgb(194 194 194);">
-                      <el-row>
-                        <el-col :span="14">
-                          <span class="dian-h"></span>
-                          <span class="f12">总有功功率</span>
-                        </el-col>
-                        <el-col :span="10">
-                          0
-                        </el-col>
-                      </el-row>
-                      <el-row>
-                        <el-col :span="14">
-                          <span class="dian-l"></span>
-                          <span class="f12">A相电压</span>
-                        </el-col>
-                        <el-col :span="10">
-                          0
-                        </el-col>
-                      </el-row>
-                      <el-row>
-                        <el-col :span="14">
-                          <span class="dian-l"></span>
-                          <span class="f12">A相电流</span>
-                        </el-col>
-                        <el-col :span="10">
-                          0
-                        </el-col>
-                      </el-row>
-                    </div>
-                  </div>
-                </el-col>
-                <el-col :span="6">
-                  <div class="main-k" style="max-width: 195px; height: 144.34px; width: 100%;">
+                  <div class="main-k" style="max-width: 195px; height: 170px; width: 100%;">
                     <div class="mk-title">
                       实时用气
                     </div>
                     <div class="p-15 t-l f" style="color: rgb(194 194 194);">
-                      <el-row>
-                        <el-col :span="14">
-                          <span class="dian-l"></span>
-                          <span class="f12">瞬时流量</span>
-                        </el-col>
-                        <el-col :span="10">
-                          0
-                        </el-col>
-                      </el-row>
-                      <el-row>
-                        <el-col :span="14">
-                          <span class="dian-l"></span>
-                          <span class="f12">瞬时流速</span>
-                        </el-col>
-                        <el-col :span="10">
-                          0
-                        </el-col>
-                      </el-row>
-                      <el-row>
-                        <el-col :span="14">
-                          <span class="dian-l"></span>
-                          <span class="f12">介质温度</span>
-                        </el-col>
-                        <el-col :span="10">
-                          0
-                        </el-col>
-                      </el-row>
+                      
+                      <el-carousel height="105px" :interval="5000" direction="vertical">
+                        <el-carousel-item v-for="(list, idx) in realtimeStatisticsData['实时用气']" :key="'rs-ld-' + idx">
+                          <div class="p-5 t-c">{{ list['设备名称'] }}</div>
+
+                          <el-row v-for="(v, t) in list" :key="t" :class="'' + (t === '设备名称' ? 'm-b-xs t-c' : 'm-t-xs')" v-if="t !== '@type' && t !== '设备名称'">
+                            <el-col :span="14" v-if="t !== '设备名称'">
+                              <!-- <span class="dian-h"></span> -->
+                              <span class="f12">{{ t }}</span>
+                            </el-col>
+                            <el-col :span="t === '设备名称' ? 24 : 10">
+                              {{ v }}
+                            </el-col>
+                          </el-row>
+                        </el-carousel-item>
+                      </el-carousel>
+
                     </div>
                   </div>
                 </el-col>
+
                 <el-col :span="6">
-                  <div class="main-k" style="max-width: 195px; height: 144.34px; width: 100%;">
+                  <div class="main-k" style="max-width: 195px; height: 170px; width: 100%;">
+                    <div class="mk-title">
+                      实时用电
+                    </div>
+                    <div class="p-5 t-l m-t-xs" style="color: rgb(194 194 194);">
+                      <el-carousel height="105px" :interval="5000" direction="vertical">
+                        <el-carousel-item v-for="(list, idx) in realtimeStatisticsData['实时用电']" :key="'rs-dy-' + idx">
+                          <el-row v-for="(v, t) in list" :key="t" :class="'' + (t === '设备名称' ? 'm-b-xs t-c' : 'm-t-xs')" v-if="t !== '@type'">
+                            <el-col :span="14" v-if="t !== '设备名称'">
+                              <!-- <span class="dian-h"></span> -->
+                              <span class="f12">{{ t }}</span>
+                            </el-col>
+                            <el-col :span="t === '设备名称' ? 24 : 10">
+                              {{ v }}
+                            </el-col>
+                          </el-row>
+                        </el-carousel-item>
+                      </el-carousel>
+                    </div>
+                  </div>
+                </el-col>
+
+                <el-col :span="6">
+                  <div class="main-k" style="max-width: 195px; height: 170px; width: 100%;">
                     <div class="mk-title">
                       实时露点
                     </div>
-                    <div class="p-15 t-l f" style="color: rgb(194 194 194);">
-                      <el-row>
-                        <el-col :span="14">
-                          <span class="dian-l"></span>
-                          <span class="f12">温度</span>
-                        </el-col>
-                        <el-col :span="10">
-                          0
-                        </el-col>
-                      </el-row>
-                      <el-row>
-                        <el-col :span="14">
-                          <span class="dian-h"></span>
-                          <span class="f12">压力露点</span>
-                        </el-col>
-                        <el-col :span="10">
-                          0
-                        </el-col>
-                      </el-row>
-                      <el-row>
-                        <el-col :span="14">
-                          <span class="dian-l"></span>
-                          <span class="f12">绝对湿度</span>
-                        </el-col>
-                        <el-col :span="10">
-                          0
-                        </el-col>
-                      </el-row>
+                    <div class="p-5 t-l m-t" style="color: rgb(194 194 194);">
+                      <el-carousel height="105px" :interval="5000" direction="vertical">
+                        <el-carousel-item v-for="(list, idx) in realtimeStatisticsData['实时露点']" :key="'rs-ld-' + idx">
+                          <el-row v-for="(v, t) in list" :key="t" :class="'' + (t === '设备名称' ? 'm-b-xs t-c' : 'm-t-xs')" v-if="t !== '@type'">
+                            <el-col :span="14" v-if="t !== '设备名称'">
+                              <!-- <span class="dian-h"></span> -->
+                              <span class="f12">{{ t }}</span>
+                            </el-col>
+                            <el-col :span="t === '设备名称' ? 24 : 10">
+                              {{ v }}
+                            </el-col>
+                          </el-row>
+                        </el-carousel-item>
+                      </el-carousel>
                     </div>
                   </div>
                 </el-col>
@@ -410,7 +379,7 @@
 </template>
 
 <script>
-import { energyConsumption, energyAnalysisSeason, energyCostTrend } from '@/api/dashboard'
+import { energyConsumption, energyAnalysisSeason, energyCostTrend, realtimeStatistics } from '@/api/dashboard'
 import { listMonitorDevice } from '@/api/business/device'
 import DataDrilling from './dataDrilling.vue'
 import DeviceItem from './deviceItem.vue'
@@ -443,6 +412,12 @@ export default {
         line1: {},
         line2: {},
         line3: {},
+      },
+      realtimeStatisticsData: {
+        '实时用水':  [],
+        '实时用气':  [],
+        '实时用电':  [],
+        '实时露点':  []
       },
       deviceObj: {},
       deviceList: []
@@ -483,6 +458,9 @@ export default {
         return value;
       }
       if (value.toString().indexOf('e+') !== -1) {
+        return this.formatLargeNumber(value);
+      }
+      if (value > 10000) {
         return this.formatLargeNumber(value);
       }
       if (parseInt(value) === value) {
@@ -677,6 +655,24 @@ export default {
         this.energyCostTrendData.line3 = line3;
       })
     },
+    realtimeStatistics () {
+      realtimeStatistics().then(res => {
+        var yqList = []
+        for (var title in res.data['实时用气']) {
+          if (title !== '@type') {
+            var list = res.data['实时用气'][title];
+            for (var idx in list) {
+              // list[idx].title = title
+              yqList.push(list[idx])
+            }
+          }
+        }
+
+        res.data['实时用气'] = yqList
+
+        this.realtimeStatisticsData = res.data;
+      })
+    },
     getMonitorDeviceList () {
       this.active = null;
       var queryParams = {
@@ -701,6 +697,12 @@ export default {
     this.energyAnalysisSeason();
     this.energyCostTrend();
     this.getMonitorDeviceList();
+    this.realtimeStatistics();
   }
 };
 </script>
+<style>
+.el-carousel__indicator--vertical {
+  padding: 4px 0px;
+}
+</style>
