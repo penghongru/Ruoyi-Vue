@@ -143,7 +143,11 @@
 <!--      <el-table-column label="客户名称" align="center" prop="customerName" />-->
 <!--      <el-table-column label="代理商编号" align="center" prop="agentId" />-->
 <!--      <el-table-column label="代理商名称" align="center" prop="agentName" />-->
-      <el-table-column label="物料名称" align="center" prop="name" />
+      <el-table-column label="物料名称" align="center" prop="name">
+        <template slot-scope="scope">
+          <MaterialConfigInfo :material-id="scope.row.name" :value="scope.row.reason"/>
+        </template>
+      </el-table-column>
       <!-- <el-table-column label="物料价格" align="center" prop="price" /> -->
       <el-table-column label="损耗数量" align="center" prop="count" />
       <el-table-column label="损耗原因" align="center" prop="reason">
@@ -264,12 +268,13 @@
 
 <script>
   import { listMaterial_cost_record, getMaterial_cost_record, delMaterial_cost_record, addMaterial_cost_record, updateMaterial_cost_record } from "@/api/basic/material_cost_record";
-  import { ChoiceMaterialConfig } from '@/components/MaterialManage'
+  import { ChoiceMaterialConfig, MaterialConfigInfo } from '@/components/MaterialManage'
 
   export default {
     name: "Material_cost_record",
     components: {
-      ChoiceMaterialConfig
+      ChoiceMaterialConfig,
+      MaterialConfigInfo
     },
     props: {
       // 数量限制
