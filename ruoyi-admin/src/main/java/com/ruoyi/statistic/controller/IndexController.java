@@ -11,10 +11,13 @@ import com.ruoyi.business.basic.domain.BsProductionRecord;
 import com.ruoyi.business.basic.service.*;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
+import com.ruoyi.business.device.domain.BsHardware;
+import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.device.service.IBsDeviceAlertService;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
 import com.ruoyi.business.statistic.service.DataAnalysisCacheService;
@@ -93,6 +96,8 @@ public class IndexController {
 
     @Resource
     private DataDrillCacheManager dataDrillCacheManager;
+    @Resource
+    private IBsHardwareService hardwareService;
 
     private final Set<String> groupOptionSet = ImmutableSet.of("hour", "day", "month");
 
@@ -1938,7 +1943,7 @@ public class IndexController {
             Map<String, Object> statistics = getRealtimeStatisticsOptimized(deptId, customerId, agentId);
 
             // 缓存结果1分钟
-            redisCache.setCacheObject(cacheKey, statistics, 60, TimeUnit.SECONDS);
+            redisCache.setCacheObject(cacheKey, statistics, 30, TimeUnit.SECONDS);
 
             long endTime = System.currentTimeMillis();
             log.info("实时统计数据查询耗时: {}ms", endTime - startTime);
@@ -2196,7 +2201,8 @@ public class IndexController {
                     Map<String, Object> flowItem = new HashMap<>();
                     flowItem.put("设备名称", device.getName());
 
-                    Object cumulativeFlow = latestData.get("累计流量");
+                    // 累计流量 - 优先级：累计流量 > 累积流量
+                    Object cumulativeFlow = getFirstAvailableValue(latestData, "累计流量", "累积流量");
                     flowItem.put("累计流量", cumulativeFlow != null ? cumulativeFlow : 0);
 
                     Object instantFlow = latestData.get("瞬时流量");
@@ -2368,8 +2374,9 @@ public class IndexController {
                         Map<String, Object> flowItem = new HashMap<>();
                         flowItem.put("设备名称", device.getName());
 
-                        Object cumulativeFlow = latestData.get("累积流量");
-                        flowItem.put("累积流量", cumulativeFlow != null ? cumulativeFlow : 0);
+                        // 累计流量 - 优先级：累计流量 > 累积流量
+                        Object cumulativeFlow = getFirstAvailableValue(latestData, "累计流量", "累积流量");
+                        flowItem.put("累计流量", cumulativeFlow != null ? cumulativeFlow : 0);
 
                         Object instantFlow = latestData.get("瞬时流量");
                         flowItem.put("瞬时流量", instantFlow != null ? instantFlow : 0);
@@ -2501,6 +2508,46 @@ public class IndexController {
     }
 
     /**
+     * 获取设备硬件属性名称集合（带缓存）
+     */
+    private Set<String> getDevicePropertyNames(BsDevice device) {
+        if (device == null || device.getHardwareId() == null) {
+            return Collections.emptySet();
+        }
+
+        String cacheKey = "device_property_names:" + device.getHardwareId();
+
+        try {
+            // 先尝试从缓存获取
+            Object cachedPropertyNames = redisCache.getCacheObject(cacheKey);
+            if (cachedPropertyNames != null) {
+                return (Set<String>) cachedPropertyNames;
+            }
+
+            // 从数据库获取硬件属性
+            BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
+            Set<String> propertyNames = new HashSet<>();
+
+            if (hardware != null && hardware.getBsHardwarePropertyList() != null) {
+                for (BsHardwareProperty property : hardware.getBsHardwarePropertyList()) {
+                    if (property.getName() != null) {
+                        propertyNames.add(property.getName());
+                    }
+                }
+            }
+
+            // 缓存5分钟（硬件属性变化不频繁）
+            redisCache.setCacheObject(cacheKey, propertyNames, 5, TimeUnit.MINUTES);
+
+            return propertyNames;
+
+        } catch (Exception e) {
+            log.error("获取设备{}硬件属性名称失败", device.getId(), e);
+            return Collections.emptySet();
+        }
+    }
+
+    /**
      * 获取设备最新数据并转换为Map格式（优化版，带缓存）
      */
     private Map<String, Object> getLatestDeviceDataMap(Long deviceId) {
@@ -2563,59 +2610,64 @@ public class IndexController {
     }
 
     /**
-     * 判断是否为水表设备
+     * 判断是否为水表设备（基于硬件属性）
      */
     private boolean isWaterMeterDevice(BsDevice device) {
-        if (device.getProductName() == null) return false;
-        String productName = device.getProductName().toLowerCase();
-        return productName.contains("水表") || productName.contains("water");
+        Set<String> propertyNames = getDevicePropertyNames(device);
+        return propertyNames.contains("总用水量");
     }
 
     /**
-     * 判断是否为电表设备
+     * 判断是否为电表设备（基于硬件属性）
      */
     private boolean isElectricityMeterDevice(BsDevice device) {
-        if (device.getProductName() == null) return false;
-        String productName = device.getProductName().toLowerCase();
-        return productName.contains("电表") || productName.contains("电能") ||
-               productName.contains("electricity") || productName.contains("power");
+        Set<String> propertyNames = getDevicePropertyNames(device);
+        return propertyNames.contains("A相电压") ||
+               propertyNames.contains("B相电压") ||
+               propertyNames.contains("C相电压") ||
+               propertyNames.contains("电压") ||
+               propertyNames.contains("总有功功率") ||
+               propertyNames.contains("有功功率") ||
+               propertyNames.contains("总有功电能") ||
+               propertyNames.contains("当前总有功电能");
     }
 
     /**
-     * 判断是否为流量计设备
+     * 判断是否为流量计设备（基于硬件属性）
      */
     private boolean isFlowMeterDevice(BsDevice device) {
-        if (device.getProductName() == null) return false;
-        String productName = device.getProductName().toLowerCase();
-        return productName.contains("流量") || productName.contains("flow");
+        Set<String> propertyNames = getDevicePropertyNames(device);
+        return propertyNames.contains("累计流量") ||
+               propertyNames.contains("累积流量") ||
+               propertyNames.contains("瞬时流量");
     }
 
     /**
-     * 判断是否为干燥机设备
+     * 判断是否为干燥机设备（基于硬件属性）
      */
     private boolean isDryerDevice(BsDevice device) {
-        if (device.getProductName() == null) return false;
-        String productName = device.getProductName().toLowerCase();
-        return productName.contains("干燥机") || productName.contains("dryer");
+        Set<String> propertyNames = getDevicePropertyNames(device);
+        return propertyNames.contains("工作压力") ||
+               propertyNames.contains("进气温度") ||
+               propertyNames.contains("油温");
     }
 
     /**
-     * 判断是否为压力传感器设备
+     * 判断是否为压力传感器设备（基于硬件属性）
      */
     private boolean isPressureSensorDevice(BsDevice device) {
-        if (device.getProductName() == null) return false;
-        String productName = device.getProductName().toLowerCase();
-        return productName.contains("压力") || productName.contains("pressure");
+        Set<String> propertyNames = getDevicePropertyNames(device);
+        return propertyNames.contains("末端压力") ||
+               propertyNames.contains("工作压力");
     }
 
     /**
-     * 判断是否为露点设备
+     * 判断是否为露点设备（基于硬件属性）
      */
     private boolean isDewPointDevice(BsDevice device) {
-        if (device.getProductName() == null) return false;
-        String productName = device.getProductName().toLowerCase();
-        return productName.contains("露点") || productName.contains("dewpoint") ||
-               productName.contains("dew point");
+        Set<String> propertyNames = getDevicePropertyNames(device);
+        return propertyNames.contains("进气温度") ||
+               propertyNames.contains("压力露点");
     }
 
 }
