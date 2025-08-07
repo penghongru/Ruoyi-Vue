@@ -2167,7 +2167,7 @@ public class IndexController {
                 electricityItem.put("设备名称", device.getName());
 
                 // 电压 - 优先级：A相电压 > B相电压 > C相电压 > 电压
-                Object voltage = getFirstAvailableValue(latestData, "A相电压", "B相电压", "C相电压", "电压");
+                Object voltage = getFirstAvailableValue(latestData,  "电压","A相电压", "B相电压", "C相电压");
                 electricityItem.put("电压", voltage != null ? voltage : 0);
 
                 // 总有功功率 - 优先级：总有功功率 > 有功功率
