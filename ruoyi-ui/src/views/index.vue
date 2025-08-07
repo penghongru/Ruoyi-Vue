@@ -1,6 +1,6 @@
 <template>
   <div class="dashboard-box">
-    <el-tabs v-model="activeName">
+    <el-tabs v-model="activeName" v-if="isAdmin">
       <el-tab-pane label="图表1">
         <Dashboard1 v-if="activeName === '0'" />
       </el-tab-pane>
@@ -17,10 +17,18 @@
         <img src="@/assets/dashboard/mf.jpg" class="w100" style="" />
       </el-tab-pane>
     </el-tabs>
+    <div v-else>
+      <Dashboard1 v-if="rolesKey === 't1'" />
+      <Dashboard2 v-if="rolesKey === 't2'" />
+      <Dashboard3 v-if="rolesKey === 't3'" />
+      <Dashboard4 v-if="rolesKey === 't4'" />
+      <img src="@/assets/dashboard/mf.jpg" class="w100" v-if="rolesKey === 't5'" />
+    </div>
   </div>
 </template>
 
 <script>
+import { mapGetters } from 'vuex'
 import Dashboard1 from "./components/dashboard1.vue";
 import Dashboard2 from "./components/dashboard2.vue";
 import Dashboard3 from "./components/dashboard3.vue";
@@ -37,14 +45,48 @@ export default {
   data() {
     return {
       // 版本号
+      isAdmin: false,
+      rolesKey: 't5',
       activeName: '',
       version: "3.8.7"
     };
   },
+  computed: {
+    ...mapGetters([
+      'roles'
+    ]),
+  },
+  watch: {
+    roles(newVal, oldVal) {
+      this.refRolet()
+    }
+  },
   methods: {
+    refRolet () {
+      for (var idx in this.roles) {
+        if (this.roles[idx] === 'admin') {
+          this.isAdmin = true
+        }
+        if (this.roles[idx] === 'end_customers_basics') {
+          this.rolesKey = 't1'
+        }
+        if (this.roles[idx] === 'end_customers_exclusive') {
+          this.rolesKey = 't2'
+        }
+        if (this.roles[idx] === 'end_customer_advanced') {
+          this.rolesKey = 't3'
+        }
+        if (this.roles[idx] === 'beiteng_after_sales_engineer') {
+          this.rolesKey = 't4'
+        }
+      }
+    },
     goTarget(href) {
       window.open(href, "_blank");
     }
+  },
+  mounted() {
+    this.refRolet()
   }
 };
 </script>

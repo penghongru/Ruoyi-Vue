@@ -514,6 +514,9 @@ export default {
       if (value.toString().indexOf('e+') !== -1) {
         return this.formatLargeNumber(value);
       }
+      if (value > 10000) {
+        return this.formatLargeNumber(value);
+      }
       if (parseInt(value) === value) {
         return value;
       }

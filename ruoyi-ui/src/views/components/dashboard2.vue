@@ -66,7 +66,7 @@
                       实时用气
                     </div>
                     <div class="f14 m-t-xs">
-                      {{ energyConsumptionData.today.gasUse }} m³
+                      {{ toFixed(energyConsumptionData.today.gasUse, 3) }} m³
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
@@ -132,7 +132,7 @@
                         {{ toFixed(energyAnalysisSeasonData.current.waterUse, 3) }}
                       </td>
                       <td>
-                        {{ energyAnalysisSeasonData.current.unitEnergyCost }}
+                        {{ toFixed(energyAnalysisSeasonData.current.unitEnergyCost, 3) }}
                       </td>
                     </tr>
                     <tr style="border-bottom: 1px solid #48382778;">
@@ -384,6 +384,9 @@ export default {
         return value;
       }
       if (value.toString().indexOf('e+') !== -1) {
+        return this.formatLargeNumber(value);
+      }
+      if (value > 10000) {
         return this.formatLargeNumber(value);
       }
       if (parseInt(value) === value) {

@@ -187,38 +187,38 @@
 
     <el-table v-loading="loading" :data="end_customerList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="终端客户编码" align="center" prop="code" />
-              <el-table-column label="终端客户名称" align="center" prop="name" />
-              <el-table-column label="用户名称" align="center" prop="userName" />
-              <el-table-column label="负责人名称" align="center" prop="chargerName" />
-              <el-table-column label="联系电话" align="center" prop="phone" />
-              <el-table-column label="空压机数量" align="center" prop="airCompressCount" />
-              <el-table-column label="干燥机数量" align="center" prop="dryCompressCount" />
-              <el-table-column label="其他件数量" align="center" prop="extCount" />
-              <el-table-column label="代理商名称" align="center" prop="agentName" />
-              <el-table-column label="销售人员编号" align="center" prop="salesId" />
-              <el-table-column label="销售人员名称" align="center" prop="salesName" />
-              <el-table-column label="行业" align="center" prop="industry">
-                <template slot-scope="scope">
-                      <dict-tag :options="dict.type.beta_custoemr_industry" :value="scope.row.industry"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="联系地址" align="center" prop="address" />
-              <el-table-column label="描述" align="center" prop="description" />
-              <el-table-column label="级别" align="center" prop="level">
-                <template slot-scope="scope">
-                      <dict-tag :options="dict.type.beta_end_customer_leve" :value="scope.row.level"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="客户标识" align="center" prop="flag" />
-              <el-table-column label="组态图片" align="center" prop="materialImg" width="100">
-                <template slot-scope="scope">
-                  <image-preview :src="scope.row.materialImg" :width="50" :height="50"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="组态链接" align="center" prop="materialLink" />
-              <el-table-column label="坐标" align="center" prop="coordinate" />
+      <el-table-column label="编号" align="center" prop="id" />
+      <el-table-column label="终端客户编码" align="center" prop="code" />
+      <el-table-column label="终端客户名称" align="center" prop="name" />
+      <el-table-column label="用户名称" align="center" prop="userName" />
+      <el-table-column label="负责人名称" align="center" prop="chargerName" />
+      <el-table-column label="联系电话" align="center" prop="phone" />
+      <el-table-column label="空压机数量" align="center" prop="airCompressCount" />
+      <el-table-column label="干燥机数量" align="center" prop="dryCompressCount" />
+      <el-table-column label="其他件数量" align="center" prop="extCount" />
+      <el-table-column label="代理商名称" align="center" prop="agentName" />
+      <el-table-column label="销售人员编号" align="center" prop="salesId" />
+      <el-table-column label="销售人员名称" align="center" prop="salesName" />
+      <el-table-column label="行业" align="center" prop="industry">
+        <template slot-scope="scope">
+              <dict-tag :options="dict.type.beta_custoemr_industry" :value="scope.row.industry"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="联系地址" align="center" prop="address" />
+      <el-table-column label="描述" align="center" prop="description" />
+      <el-table-column label="级别" align="center" prop="level">
+        <template slot-scope="scope">
+              <dict-tag :options="dict.type.beta_end_customer_leve" :value="scope.row.level"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="客户标识" align="center" prop="flag" />
+      <el-table-column label="组态图片" align="center" prop="materialImg" width="100">
+        <template slot-scope="scope">
+          <image-preview :src="scope.row.materialImg" :width="50" :height="50"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="组态链接" align="center" prop="materialLink" />
+      <el-table-column label="坐标" align="center" prop="coordinate" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button

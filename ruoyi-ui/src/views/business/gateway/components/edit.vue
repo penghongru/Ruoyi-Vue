@@ -18,12 +18,12 @@
               </el-col>
               <el-col :span="12">
                 <el-form-item label="客户" prop="customerId">
-                  <el-input v-model="form.customerId" placeholder="请输入客户编号"/>
+                  <ChoiceCustomer v-model="form.customerId" placeholder="请输入客户编号"/>
                 </el-form-item>
               </el-col>
               <el-col :span="12">
                 <el-form-item label="代理商" prop="agentId">
-                  <el-input v-model="form.agentId" placeholder="请输入代理商编号"/>
+                  <ChoiceAgent v-model="form.agentId" placeholder="请输入代理商编号"/>
                 </el-form-item>
               </el-col>
               <el-col :span="12">
@@ -243,6 +243,8 @@
 <script>
 import {addGateway, delGateway, getGateway, listGateway, updateGateway} from "@/api/business/gateway";
 import { ChoiceDevice } from "@/components/DeviceManage";
+import { ChoiceCustomer } from "@/components/CustomerManage";
+import { ChoiceAgent } from "@/components/AgentManage";
 import { ChoiceHardware } from "@/components/HardwareManage";
 import { pcaTextArr } from "element-china-area-data";
 import { sendCommand } from '@/api/device/alert'
@@ -251,6 +253,8 @@ export default {
   name: "Gateway",
   components: {
     ChoiceDevice,
+    ChoiceCustomer,
+    ChoiceAgent,
     ChoiceHardware
   },
   props: {

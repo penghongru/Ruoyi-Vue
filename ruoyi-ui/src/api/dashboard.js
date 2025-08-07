@@ -96,3 +96,11 @@ export const indexDataAnalysis = (data) => {
     method: 'POST'
   })
 }
+
+// /index/realtimeStatistics
+export const realtimeStatistics = () => {
+  return request({
+    url: '/index/realtimeStatistics',
+    method: 'get'
+  })
+}
