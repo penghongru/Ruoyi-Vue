@@ -2,6 +2,8 @@ package com.ruoyi.business.device.service.impl;
 
 import com.ruoyi.business.basic.domain.BsAgent;
 import com.ruoyi.business.basic.domain.BsEndCustomer;
+import com.ruoyi.business.basic.service.IBsAgentService;
+import com.ruoyi.business.basic.service.IBsEndCustomerService;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.domain.BsHardware;
@@ -18,6 +20,8 @@ import com.ruoyi.iot.handler.NettyServerHandler;
 import com.ruoyi.iot.util.GatewayStatus;
 import com.ruoyi.utils.Belong;
 import com.ruoyi.utils.BelongUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +38,7 @@ import java.util.stream.Stream;
  */
 @Service
 public class BsGatewayServiceImpl implements IBsGatewayService {
+    private static final Logger log = LoggerFactory.getLogger(BsGatewayServiceImpl.class);
     @Resource
     private BsGatewayMapper bsGatewayMapper;
     @Resource
@@ -44,6 +49,10 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     private IBsHardwareService hardwareService;
     @Resource
     private BelongUtil belongUtil;
+    @Resource
+    private IBsAgentService agentService;
+    @Resource
+    private IBsEndCustomerService endCustomerService;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -96,6 +105,10 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         if (checkCodeExist(bsGateway.getCode())) {
             throw new ServiceException("网关编码已存在");
         }
+
+        // 根据客户ID和代理商ID同步更新对应的名称
+        syncCustomerAndAgentNames(bsGateway);
+
         int affect = bsGatewayMapper.insertBsGateway(bsGateway);
         Belong belong = belongUtil.getBelong();
         Optional.of(bsGateway)
@@ -124,6 +137,9 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
      */
     @Override
     public int updateBsGateway(BsGateway bsGateway) {
+        // 根据客户ID和代理商ID同步更新对应的名称
+        syncCustomerAndAgentNames(bsGateway);
+
         Belong belong = belongUtil.getBelong();
         int affect = bsGatewayMapper.updateBsGateway(bsGateway);
         Map<Long, BsDevice> oldDeviceMap = Optional.ofNullable(bsGateway)
@@ -278,6 +294,9 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
 
     @Override
     public int updateBsGatewayOrigin(BsGateway gateway) {
+        // 根据客户ID和代理商ID同步更新对应的名称
+        syncCustomerAndAgentNames(gateway);
+
         int affect = bsGatewayMapper.updateBsGateway(gateway);
         gatewayCacheManager.getGatewayCache().put(gateway.getCode(), gateway);
         return affect;
@@ -317,6 +336,42 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
 
     @Override
     public int insertBsGatewayOrigin(BsGateway gateway) {
+        // 根据客户ID和代理商ID同步更新对应的名称
+        syncCustomerAndAgentNames(gateway);
+
         return bsGatewayMapper.insertBsGateway(gateway);
+    }
+
+    /**
+     * 根据客户ID和代理商ID同步更新对应的名称
+     *
+     * @param bsGateway 网关对象
+     */
+    private void syncCustomerAndAgentNames(BsGateway bsGateway) {
+        // 同步客户名称
+        if (bsGateway.getCustomerId() != null) {
+            try {
+                BsEndCustomer customer = endCustomerService.selectBsEndCustomerById(bsGateway.getCustomerId());
+                if (customer != null) {
+                    bsGateway.setCustomerName(customer.getName());
+                }
+            } catch (Exception e) {
+                // 如果查询客户失败，记录日志但不影响主流程
+                log.warn("查询客户信息失败，客户ID: {}, 错误: {}", bsGateway.getCustomerId(), e.getMessage());
+            }
+        }
+
+        // 同步代理商名称
+        if (bsGateway.getAgentId() != null) {
+            try {
+                BsAgent agent = agentService.selectBsAgentById(bsGateway.getAgentId());
+                if (agent != null) {
+                    bsGateway.setAgentName(agent.getName());
+                }
+            } catch (Exception e) {
+                // 如果查询代理商失败，记录日志但不影响主流程
+                log.warn("查询代理商信息失败，代理商ID: {}, 错误: {}", bsGateway.getAgentId(), e.getMessage());
+            }
+        }
     }
 }
