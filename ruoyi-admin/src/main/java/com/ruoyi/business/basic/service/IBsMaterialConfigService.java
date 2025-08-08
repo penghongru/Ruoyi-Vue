@@ -20,11 +20,19 @@ public interface IBsMaterialConfigService {
 
     /**
      * 查询物料配置列表
-     * 
+     *
      * @param bsMaterialConfig 物料配置
      * @return 物料配置集合
      */
     List<BsMaterialConfig> selectBsMaterialConfigList(BsMaterialConfig bsMaterialConfig);
+
+    /**
+     * 根据ID数组查询物料配置列表
+     *
+     * @param ids 物料配置主键数组
+     * @return 物料配置集合
+     */
+    List<BsMaterialConfig> selectBsMaterialConfigByIds(Long[] ids);
 
     /**
      * 新增物料配置

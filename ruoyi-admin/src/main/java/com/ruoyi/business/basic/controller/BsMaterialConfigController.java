@@ -52,12 +52,25 @@ public class BsMaterialConfigController extends BaseController {
     }
 
     @ApiOperation("导出物料配置列表")
-    @PreAuthorize("@ss.hasPermi('basic:material_config:export')")
+    @PreAuthorize("@ss.hasPermi('basic:material_config:export:admin')")
     @Log(title = "物料配置", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, BsMaterialConfig bsMaterialConfig) {
+    public void export(HttpServletResponse response, BsMaterialConfig bsMaterialConfig, @RequestParam(required = false) String ids) {
         BelongUtil.belongSet(bsMaterialConfig, belongUtil.getBelong());
-        List<BsMaterialConfig> list = bsMaterialConfigService.selectBsMaterialConfigList(bsMaterialConfig);
+        List<BsMaterialConfig> list;
+
+        // 如果传入了ids参数，则只导出选中的数据
+        if (ids != null && !ids.trim().isEmpty()) {
+            String[] idArray = ids.split(",");
+            Long[] longIds = new Long[idArray.length];
+            for (int i = 0; i < idArray.length; i++) {
+                longIds[i] = Long.parseLong(idArray[i].trim());
+            }
+            list = bsMaterialConfigService.selectBsMaterialConfigByIds(longIds);
+        } else {
+            list = bsMaterialConfigService.selectBsMaterialConfigList(bsMaterialConfig);
+        }
+
         ExcelUtil<BsMaterialConfig> util = new ExcelUtil<BsMaterialConfig>(BsMaterialConfig.class);
         util.exportExcel(response, list, "物料配置数据");
     }

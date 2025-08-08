@@ -106,8 +106,9 @@
           plain
           icon="el-icon-download"
           size="mini"
+          :disabled="multiple"
           @click="handleExport"
-          v-hasPermi="['basic:material_config:export']"
+          v-hasPermi="['basic:material_config:export:admin']"
         >导出
         </el-button>
       </el-col>
@@ -401,9 +402,19 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('basic/material_config/export', {
-        ...this.queryParams
-      }, `material_config_${new Date().getTime()}.xlsx`)
+      // 只导出选中的数据
+      if (this.ids.length === 0) {
+        this.$modal.msgError("请选择要导出的数据");
+        return;
+      }
+
+      // 构建导出参数，包含选中的ID
+      const exportParams = {
+        ...this.queryParams,
+        ids: this.ids.join(',')
+      };
+
+      this.download('basic/material_config/export', exportParams, `material_config_${new Date().getTime()}.xlsx`)
     }
   }
 };

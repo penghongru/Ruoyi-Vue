@@ -51,6 +51,17 @@ public class BsMaterialConfigServiceImpl implements IBsMaterialConfigService {
     }
 
     /**
+     * 根据ID数组查询物料配置列表
+     *
+     * @param ids 物料配置主键数组
+     * @return 物料配置集合
+     */
+    @Override
+    public List<BsMaterialConfig> selectBsMaterialConfigByIds(Long[] ids) {
+        return bsMaterialConfigMapper.selectBsMaterialConfigByIds(ids);
+    }
+
+    /**
      * 新增物料配置
      *
      * @param bsMaterialConfig 物料配置

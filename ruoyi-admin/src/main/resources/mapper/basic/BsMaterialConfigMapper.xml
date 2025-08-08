@@ -45,6 +45,15 @@
         where id = #{id}
     </select>
 
+    <select id="selectBsMaterialConfigByIds" parameterType="Long" resultMap="BsMaterialConfigResult">
+        <include refid="selectBsMaterialConfigVo"/>
+        where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by create_time desc
+    </select>
+
     <insert id="insertBsMaterialConfig" parameterType="BsMaterialConfig" useGeneratedKeys="true" keyProperty="id">
         insert into bs_material_config
         <trim prefix="(" suffix=")" suffixOverrides=",">
