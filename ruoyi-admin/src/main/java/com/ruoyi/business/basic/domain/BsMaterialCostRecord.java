@@ -60,7 +60,7 @@ public class BsMaterialCostRecord extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "损耗原因")
     private String reason;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
     @Excel(name = "日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "日期")
     private Date day;

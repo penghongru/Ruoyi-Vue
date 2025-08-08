@@ -158,7 +158,11 @@
               <dict-tag :options="dict.type.beta_material_cost_reason" :value="scope.row.reason"/>
         </template>
       </el-table-column>
-      <el-table-column label="日期" align="center" prop="day" />
+      <el-table-column label="日期" align="center" prop="day" width="120">
+        <template slot-scope="scope">
+          {{ parseTime(scope.row.day, '{y}-{m}-{d}') }}
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -272,6 +276,7 @@
 <script>
   import { listMaterial_cost_record, getMaterial_cost_record, delMaterial_cost_record, addMaterial_cost_record, updateMaterial_cost_record } from "@/api/basic/material_cost_record";
   import { ChoiceMaterialConfig, MaterialConfigInfo } from '@/components/MaterialManage'
+  import { parseTime } from "@/utils/ruoyi";
 
   export default {
     name: "Material_cost_record",
@@ -333,6 +338,18 @@
         form: {},
         // 表单校验
         rules: {
+          name: [
+            { required: true, message: "物料名称不能为空", trigger: "change" }
+          ],
+          count: [
+            { required: true, message: "损耗数量不能为空", trigger: "blur" }
+          ],
+          reason: [
+            { required: true, message: "损耗原因不能为空", trigger: "change" }
+          ],
+          day: [
+            { required: true, message: "日期不能为空", trigger: "change" }
+          ]
         }
       };
     },
@@ -388,6 +405,7 @@
       },
       /** 重置按钮操作 */
       resetQuery() {
+        this.dateRangeDay = [];
         this.resetForm("queryForm");
         this.handleQuery();
       },
