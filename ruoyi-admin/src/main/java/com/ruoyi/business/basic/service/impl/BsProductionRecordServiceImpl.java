@@ -1,8 +1,10 @@
 package com.ruoyi.business.basic.service.impl;
 
 import com.ruoyi.business.basic.domain.BsProductionRecord;
+import com.ruoyi.business.basic.domain.BsProductionRecordItem;
 import com.ruoyi.business.basic.mapper.BsProductionRecordMapper;
 import com.ruoyi.business.basic.service.IBsProductionRecordService;
+import com.ruoyi.business.basic.service.IBsProductionRecordItemService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.uuid.Seq;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.util.*;
 
 /**
@@ -26,6 +29,8 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
     @Resource
     private BsProductionRecordMapper bsProductionRecordMapper;
     @Resource
+    private IBsProductionRecordItemService bsProductionRecordItemService;
+    @Resource
     private BelongUtil belongUtil;
 
     /**
@@ -36,7 +41,13 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
      */
     @Override
     public BsProductionRecord selectBsProductionRecordById(Long id) {
-        return bsProductionRecordMapper.selectBsProductionRecordById(id);
+        BsProductionRecord record = bsProductionRecordMapper.selectBsProductionRecordById(id);
+        if (record != null) {
+            // 查询子表数据
+            List<BsProductionRecordItem> itemList = bsProductionRecordItemService.selectBsProductionRecordItemByRecordId(id);
+            record.setItemList(itemList);
+        }
+        return record;
     }
 
     /**
@@ -57,6 +68,7 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
      * @return 结果
      */
     @Override
+    @Transactional
     public int insertBsProductionRecord(BsProductionRecord bsProductionRecord) {
         bsProductionRecord.setParams(new HashMap<>());
         Date nowDate = DateUtils.getNowDate();
@@ -76,7 +88,30 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
         bsProductionRecord.setCustomerId(customerId);
         bsProductionRecord.setAgentId(agentId);
         bsProductionRecord.setCode(Seq.getId());
-        return bsProductionRecordMapper.insertBsProductionRecord(bsProductionRecord);
+
+        // 如果没有子表数据，产值设为0
+        if (bsProductionRecord.getItemList() == null || bsProductionRecord.getItemList().isEmpty()) {
+            bsProductionRecord.setProductionValue(BigDecimal.ZERO);
+        } else {
+            // 根据子表数据计算产值
+            bsProductionRecord.calculateProductionValue();
+        }
+
+        int result = bsProductionRecordMapper.insertBsProductionRecord(bsProductionRecord);
+
+        // 保存子表数据
+        if (bsProductionRecord.getItemList() != null && !bsProductionRecord.getItemList().isEmpty()) {
+            bsProductionRecordItemService.saveProductionRecordItems(
+                bsProductionRecord.getId(),
+                bsProductionRecord.getItemList(),
+                bsProductionRecord.getCreateBy()
+            );
+
+            // 重新计算并更新产值
+            updateProductionValue(bsProductionRecord.getId());
+        }
+
+        return result;
     }
 
     @Transactional
@@ -94,7 +129,26 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
      * @return 结果
      */
     @Override
+    @Transactional
     public int updateBsProductionRecord(BsProductionRecord bsProductionRecord) {
+        // 如果有子表数据，先保存子表数据
+        if (bsProductionRecord.getItemList() != null) {
+            // 删除原有子表数据
+            bsProductionRecordItemService.deleteBsProductionRecordItemByRecordId(bsProductionRecord.getId());
+
+            if (!bsProductionRecord.getItemList().isEmpty()) {
+                // 保存新的子表数据
+                bsProductionRecordItemService.saveProductionRecordItems(
+                    bsProductionRecord.getId(),
+                    bsProductionRecord.getItemList(),
+                    bsProductionRecord.getUpdateBy()
+                );
+            }
+
+            // 重新计算产值
+            updateProductionValue(bsProductionRecord.getId());
+        }
+
         return bsProductionRecordMapper.updateBsProductionRecord(bsProductionRecord);
     }
 
@@ -136,5 +190,18 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
     @Override
     public Double getSumProductionByTimeRange(Long agentId, Long customerId, String currentStart, String currentEnd) {
         return Optional.ofNullable(bsProductionRecordMapper.getSumProductionByTimeRange(agentId, customerId, currentStart, currentEnd)).orElse(1.0);
+    }
+
+    /**
+     * 更新产值记录的产值字段（基于子表数据计算）
+     *
+     * @param productionRecordId 产值记录ID
+     */
+    private void updateProductionValue(Long productionRecordId) {
+        Double totalValue = bsProductionRecordItemService.calculateTotalValue(productionRecordId);
+        BsProductionRecord record = new BsProductionRecord();
+        record.setId(productionRecordId);
+        record.setProductionValue(BigDecimal.valueOf(totalValue != null ? totalValue : 0.0));
+        bsProductionRecordMapper.updateBsProductionRecord(record);
     }
 }

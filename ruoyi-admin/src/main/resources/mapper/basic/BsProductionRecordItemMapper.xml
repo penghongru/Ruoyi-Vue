@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.basic.mapper.BsProductionRecordItemMapper">
+    
+    <resultMap type="BsProductionRecordItem" id="BsProductionRecordItemResult">
+        <result property="id"    column="id"    />
+        <result property="productionRecordId"    column="production_record_id"    />
+        <result property="finishedProductId"    column="finished_product_id"    />
+        <result property="finishedProductCode"    column="finished_product_code"    />
+        <result property="finishedProductName"    column="finished_product_name"    />
+        <result property="spec"    column="spec"    />
+        <result property="marketPrice"    column="market_price"    />
+        <result property="quantity"    column="quantity"    />
+        <result property="totalValue"    column="total_value"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsProductionRecordItemVo">
+        select id, production_record_id, finished_product_id, finished_product_code, finished_product_name, spec, market_price, quantity, total_value, del_flag, create_by, create_time, update_by, update_time from bs_production_record_item
+    </sql>
+
+    <select id="selectBsProductionRecordItemList" parameterType="BsProductionRecordItem" resultMap="BsProductionRecordItemResult">
+        <include refid="selectBsProductionRecordItemVo"/>
+        <where>  
+            <if test="productionRecordId != null "> and production_record_id = #{productionRecordId}</if>
+            <if test="finishedProductId != null "> and finished_product_id = #{finishedProductId}</if>
+            <if test="finishedProductCode != null  and finishedProductCode != ''"> and finished_product_code like concat('%', #{finishedProductCode}, '%')</if>
+            <if test="finishedProductName != null  and finishedProductName != ''"> and finished_product_name like concat('%', #{finishedProductName}, '%')</if>
+            and del_flag = '0'
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectBsProductionRecordItemById" parameterType="Long" resultMap="BsProductionRecordItemResult">
+        <include refid="selectBsProductionRecordItemVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectBsProductionRecordItemByRecordId" parameterType="Long" resultMap="BsProductionRecordItemResult">
+        <include refid="selectBsProductionRecordItemVo"/>
+        where production_record_id = #{productionRecordId} and del_flag = '0'
+        order by create_time desc
+    </select>
+
+    <select id="checkProductExists" resultType="int">
+        select count(1) from bs_production_record_item 
+        where production_record_id = #{productionRecordId} 
+        and finished_product_id = #{finishedProductId} 
+        and del_flag = '0'
+    </select>
+
+    <select id="selectByRecordIdAndProductId" resultMap="BsProductionRecordItemResult">
+        <include refid="selectBsProductionRecordItemVo"/>
+        where production_record_id = #{productionRecordId} 
+        and finished_product_id = #{finishedProductId} 
+        and del_flag = '0'
+    </select>
+
+    <select id="calculateTotalValue" parameterType="Long" resultType="Double">
+        select COALESCE(SUM(total_value), 0) from bs_production_record_item 
+        where production_record_id = #{productionRecordId} and del_flag = '0'
+    </select>
+        
+    <insert id="insertBsProductionRecordItem" parameterType="BsProductionRecordItem" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_production_record_item
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="productionRecordId != null">production_record_id,</if>
+            <if test="finishedProductId != null">finished_product_id,</if>
+            <if test="finishedProductCode != null and finishedProductCode != ''">finished_product_code,</if>
+            <if test="finishedProductName != null and finishedProductName != ''">finished_product_name,</if>
+            <if test="spec != null">spec,</if>
+            <if test="marketPrice != null">market_price,</if>
+            <if test="quantity != null">quantity,</if>
+            <if test="totalValue != null">total_value,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="productionRecordId != null">#{productionRecordId},</if>
+            <if test="finishedProductId != null">#{finishedProductId},</if>
+            <if test="finishedProductCode != null and finishedProductCode != ''">#{finishedProductCode},</if>
+            <if test="finishedProductName != null and finishedProductName != ''">#{finishedProductName},</if>
+            <if test="spec != null">#{spec},</if>
+            <if test="marketPrice != null">#{marketPrice},</if>
+            <if test="quantity != null">#{quantity},</if>
+            <if test="totalValue != null">#{totalValue},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <insert id="insertBsProductionRecordItemBatch" parameterType="java.util.List">
+        insert into bs_production_record_item (production_record_id, finished_product_id, finished_product_code, finished_product_name, spec, market_price, quantity, total_value, del_flag, create_by, create_time, update_by, update_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.productionRecordId}, #{item.finishedProductId}, #{item.finishedProductCode}, #{item.finishedProductName}, #{item.spec}, #{item.marketPrice}, #{item.quantity}, #{item.totalValue}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+        </foreach>
+    </insert>
+
+    <update id="updateBsProductionRecordItem" parameterType="BsProductionRecordItem">
+        update bs_production_record_item
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="productionRecordId != null">production_record_id = #{productionRecordId},</if>
+            <if test="finishedProductId != null">finished_product_id = #{finishedProductId},</if>
+            <if test="finishedProductCode != null and finishedProductCode != ''">finished_product_code = #{finishedProductCode},</if>
+            <if test="finishedProductName != null and finishedProductName != ''">finished_product_name = #{finishedProductName},</if>
+            <if test="spec != null">spec = #{spec},</if>
+            <if test="marketPrice != null">market_price = #{marketPrice},</if>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="totalValue != null">total_value = #{totalValue},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsProductionRecordItemById" parameterType="Long">
+        update bs_production_record_item set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteBsProductionRecordItemByIds" parameterType="String">
+        update bs_production_record_item set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteBsProductionRecordItemByRecordId" parameterType="Long">
+        update bs_production_record_item set del_flag = '2' where production_record_id = #{productionRecordId}
+    </delete>
+
+</mapper>

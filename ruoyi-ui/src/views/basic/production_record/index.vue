@@ -231,8 +231,14 @@
             </el-form-item>
           </el-col> -->
           <el-col :span="24">
+            <el-form-item label="产成品选择" prop="itemList">
+              <finished-product-selector v-model="form.itemList" @change="handleProductChange" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
             <el-form-item label="产值" prop="productionValue">
-              <el-input v-model="form.productionValue" placeholder="请输入产值" />
+              <el-input v-model="form.productionValue" placeholder="系统自动计算" readonly />
+              <div class="el-form-item__help">产值将根据选择的产成品自动计算</div>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -273,9 +279,13 @@
 
 <script>
 import { listProduction_record, getProduction_record, delProduction_record, addProduction_record, updateProduction_record } from "@/api/basic/production_record";
+import FinishedProductSelector from "@/components/FinishedProductSelector";
 
 export default {
   name: "Production_record",
+  components: {
+    FinishedProductSelector
+  },
   props: {
     // 数量限制
     singleSelect: {
@@ -358,6 +368,7 @@ export default {
         agentId: null,
         agentName: null,
         productionValue: null,
+        itemList: [],
         recordDay: null,
         approvalStatus: '审批中',
         delFlag: null,
@@ -459,7 +470,24 @@ export default {
       this.download('basic/production_record/export', {
         ...this.queryParams
       }, `production_record_${new Date().getTime()}.xlsx`)
+    },
+
+    /** 产成品选择变化处理 */
+    handleProductChange(itemList) {
+      // 计算总产值
+      const totalValue = itemList.reduce((sum, item) => {
+        return sum + (parseFloat(item.totalValue) || 0);
+      }, 0);
+      this.form.productionValue = totalValue.toFixed(2);
     }
   }
 };
 </script>
+
+<style scoped>
+.el-form-item__help {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 4px;
+}
+</style>

@@ -1,0 +1,263 @@
+package com.ruoyi.business.basic.service.impl;
+
+import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+import javax.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.utils.BelongUtil;
+import com.ruoyi.business.basic.mapper.BsFinishedProductMapper;
+import com.ruoyi.business.basic.domain.BsFinishedProduct;
+import com.ruoyi.business.basic.service.IBsFinishedProductService;
+
+/**
+ * 产成品库Service业务层处理
+ *
+ * @author hongru
+ * @date 2025-08-09
+ */
+@Service
+public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
+    @Resource
+    private BsFinishedProductMapper bsFinishedProductMapper;
+    @Resource
+    private BelongUtil belongUtil;
+
+    /**
+     * 查询产成品库
+     *
+     * @param id 产成品库主键
+     * @return 产成品库
+     */
+    @Override
+    public BsFinishedProduct selectBsFinishedProductById(Long id) {
+        return bsFinishedProductMapper.selectBsFinishedProductById(id);
+    }
+
+    /**
+     * 查询产成品库列表
+     *
+     * @param bsFinishedProduct 产成品库
+     * @return 产成品库
+     */
+    @Override
+    public List<BsFinishedProduct> selectBsFinishedProductList(BsFinishedProduct bsFinishedProduct) {
+        return bsFinishedProductMapper.selectBsFinishedProductList(bsFinishedProduct);
+    }
+
+    /**
+     * 新增产成品库
+     *
+     * @param bsFinishedProduct 产成品库
+     * @return 结果
+     */
+    @Override
+    public int insertBsFinishedProduct(BsFinishedProduct bsFinishedProduct) {
+        // 检查编号是否已存在
+        if (checkCodeExists(bsFinishedProduct.getCode())) {
+            throw new RuntimeException("产成品编号已存在：" + bsFinishedProduct.getCode());
+        }
+        
+        Date nowDate = DateUtils.getNowDate();
+        bsFinishedProduct.setCreateTime(nowDate);
+        bsFinishedProduct.setUpdateTime(nowDate);
+        bsFinishedProduct.setDelFlag("0");
+        
+        return bsFinishedProductMapper.insertBsFinishedProduct(bsFinishedProduct);
+    }
+
+    /**
+     * 批量新增产成品库
+     *
+     * @param bsFinishedProductList 产成品库集合
+     * @return 结果
+     */
+    @Override
+    @Transactional
+    public int insertBsFinishedProductBatch(List<BsFinishedProduct> bsFinishedProductList) {
+        Date nowDate = DateUtils.getNowDate();
+        for (BsFinishedProduct product : bsFinishedProductList) {
+            product.setCreateTime(nowDate);
+            product.setUpdateTime(nowDate);
+            product.setDelFlag("0");
+        }
+        return bsFinishedProductMapper.insertBsFinishedProductBatch(bsFinishedProductList);
+    }
+
+    /**
+     * 修改产成品库
+     *
+     * @param bsFinishedProduct 产成品库
+     * @return 结果
+     */
+    @Override
+    public int updateBsFinishedProduct(BsFinishedProduct bsFinishedProduct) {
+        // 检查编号是否已存在（排除自己）
+        BsFinishedProduct existProduct = bsFinishedProductMapper.selectBsFinishedProductByCode(bsFinishedProduct.getCode());
+        if (existProduct != null && !existProduct.getId().equals(bsFinishedProduct.getId())) {
+            throw new RuntimeException("产成品编号已存在：" + bsFinishedProduct.getCode());
+        }
+        
+        bsFinishedProduct.setUpdateTime(DateUtils.getNowDate());
+        return bsFinishedProductMapper.updateBsFinishedProduct(bsFinishedProduct);
+    }
+
+    /**
+     * 批量修改产成品库
+     *
+     * @param bsFinishedProductList 产成品库集合
+     * @return 结果
+     */
+    @Override
+    @Transactional
+    public int updateBsFinishedProductBatch(List<BsFinishedProduct> bsFinishedProductList) {
+        return StreamUtil.of(bsFinishedProductList)
+                .mapToInt(this::updateBsFinishedProduct)
+                .sum();
+    }
+
+    /**
+     * 批量删除产成品库
+     *
+     * @param ids 需要删除的产成品库主键
+     * @return 结果
+     */
+    @Override
+    public int deleteBsFinishedProductByIds(Long[] ids) {
+        return bsFinishedProductMapper.deleteBsFinishedProductByIds(ids);
+    }
+
+    /**
+     * 删除产成品库信息
+     *
+     * @param id 产成品库主键
+     * @return 结果
+     */
+    @Override
+    public int deleteBsFinishedProductById(Long id) {
+        return bsFinishedProductMapper.deleteBsFinishedProductById(id);
+    }
+
+    /**
+     * 检查产成品编号是否存在
+     *
+     * @param code 产成品编号
+     * @return 结果
+     */
+    @Override
+    public boolean checkCodeExists(String code) {
+        return bsFinishedProductMapper.checkCodeExists(code) > 0;
+    }
+
+    /**
+     * 根据编号查询产成品
+     *
+     * @param code 产成品编号
+     * @return 产成品库
+     */
+    @Override
+    public BsFinishedProduct selectBsFinishedProductByCode(String code) {
+        return bsFinishedProductMapper.selectBsFinishedProductByCode(code);
+    }
+
+    /**
+     * 根据客户ID查询产成品列表
+     *
+     * @param customerId 客户ID
+     * @return 产成品库集合
+     */
+    @Override
+    public List<BsFinishedProduct> selectBsFinishedProductByCustomerId(Long customerId) {
+        return bsFinishedProductMapper.selectBsFinishedProductByCustomerId(customerId);
+    }
+
+    /**
+     * 根据代理商ID查询产成品列表
+     *
+     * @param agentId 代理商ID
+     * @return 产成品库集合
+     */
+    @Override
+    public List<BsFinishedProduct> selectBsFinishedProductByAgentId(Long agentId) {
+        return bsFinishedProductMapper.selectBsFinishedProductByAgentId(agentId);
+    }
+
+    /**
+     * 导入产成品数据
+     *
+     * @param finishedProductList 产成品数据列表
+     * @param isUpdateSupport 是否更新支持，如果已存在，则进行更新数据
+     * @param operName 操作用户
+     * @return 结果
+     */
+    @Override
+    @Transactional
+    public String importFinishedProduct(List<BsFinishedProduct> finishedProductList, Boolean isUpdateSupport, String operName) {
+        if (StringUtils.isNull(finishedProductList) || finishedProductList.size() == 0) {
+            throw new RuntimeException("导入产成品数据不能为空！");
+        }
+        
+        int successNum = 0;
+        int failureNum = 0;
+        StringBuilder successMsg = new StringBuilder();
+        StringBuilder failureMsg = new StringBuilder();
+        
+        for (BsFinishedProduct finishedProduct : finishedProductList) {
+            try {
+                // 验证必填字段
+                if (StringUtils.isEmpty(finishedProduct.getCode())) {
+                    failureNum++;
+                    failureMsg.append("<br/>").append(failureNum).append("、产成品编号不能为空");
+                    continue;
+                }
+                if (StringUtils.isEmpty(finishedProduct.getName())) {
+                    failureNum++;
+                    failureMsg.append("<br/>").append(failureNum).append("、产成品名称不能为空");
+                    continue;
+                }
+                if (finishedProduct.getMarketPrice() == null) {
+                    failureNum++;
+                    failureMsg.append("<br/>").append(failureNum).append("、市场价不能为空");
+                    continue;
+                }
+                
+                // 检查是否存在这个产成品
+                BsFinishedProduct existProduct = selectBsFinishedProductByCode(finishedProduct.getCode());
+                if (StringUtils.isNull(existProduct)) {
+                    // 新增
+                    finishedProduct.setCreateBy(operName);
+                    finishedProduct.setUpdateBy(operName);
+                    this.insertBsFinishedProduct(finishedProduct);
+                    successNum++;
+                    successMsg.append("<br/>").append(successNum).append("、产成品 ").append(finishedProduct.getCode()).append(" 导入成功");
+                } else if (isUpdateSupport) {
+                    // 更新
+                    finishedProduct.setId(existProduct.getId());
+                    finishedProduct.setUpdateBy(operName);
+                    this.updateBsFinishedProduct(finishedProduct);
+                    successNum++;
+                    successMsg.append("<br/>").append(successNum).append("、产成品 ").append(finishedProduct.getCode()).append(" 更新成功");
+                } else {
+                    failureNum++;
+                    failureMsg.append("<br/>").append(failureNum).append("、产成品 ").append(finishedProduct.getCode()).append(" 已存在");
+                }
+            } catch (Exception e) {
+                failureNum++;
+                String msg = "<br/>" + failureNum + "、产成品 " + finishedProduct.getCode() + " 导入失败：";
+                failureMsg.append(msg).append(e.getMessage());
+            }
+        }
+        
+        if (failureNum > 0) {
+            failureMsg.insert(0, "很抱歉，导入失败！共 " + failureNum + " 条数据格式不正确，错误如下：");
+            throw new RuntimeException(failureMsg.toString());
+        } else {
+            successMsg.insert(0, "恭喜您，数据已全部导入成功！共 " + successNum + " 条，数据如下：");
+        }
+        return successMsg.toString();
+    }
+}

@@ -1,7 +1,9 @@
 package com.ruoyi.business.basic.controller;
 
 import com.ruoyi.business.basic.domain.BsProductionRecord;
+import com.ruoyi.business.basic.domain.BsProductionRecordItem;
 import com.ruoyi.business.basic.service.IBsProductionRecordService;
+import com.ruoyi.business.basic.service.IBsProductionRecordItemService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -37,6 +39,8 @@ import java.util.Optional;
 public class BsProductionRecordController extends BaseController {
     @Resource
     private IBsProductionRecordService bsProductionRecordService;
+    @Resource
+    private IBsProductionRecordItemService bsProductionRecordItemService;
     @Resource
     private BelongUtil belongUtil;
 
@@ -159,5 +163,65 @@ public class BsProductionRecordController extends BaseController {
     @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsProductionRecordService.deleteBsProductionRecordByIds(ids));
+    }
+
+    @ApiOperation("查询产值记录子表列表")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:query')")
+    @GetMapping("/items/{recordId}")
+    public AjaxResult getItems(@PathVariable("recordId") Long recordId) {
+        List<BsProductionRecordItem> itemList = bsProductionRecordItemService.selectBsProductionRecordItemByRecordId(recordId);
+        return success(itemList);
+    }
+
+    @ApiOperation("新增产值记录子表")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:edit')")
+    @Log(title = "产值记录子表", businessType = BusinessType.INSERT)
+    @PostMapping("/items")
+    public AjaxResult addItem(@RequestBody BsProductionRecordItem item) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        item.setCreateBy(username);
+        item.setUpdateBy(username);
+        item.setCreateTime(nowDate);
+        item.setUpdateTime(nowDate);
+        return toAjax(bsProductionRecordItemService.insertBsProductionRecordItem(item));
+    }
+
+    @ApiOperation("修改产值记录子表")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:edit')")
+    @Log(title = "产值记录子表", businessType = BusinessType.UPDATE)
+    @PutMapping("/items")
+    public AjaxResult editItem(@RequestBody BsProductionRecordItem item) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        item.setUpdateBy(username);
+        item.setUpdateTime(nowDate);
+        return toAjax(bsProductionRecordItemService.updateBsProductionRecordItem(item));
+    }
+
+    @ApiOperation("删除产值记录子表")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:edit')")
+    @Log(title = "产值记录子表", businessType = BusinessType.DELETE)
+    @DeleteMapping("/items/{ids}")
+    public AjaxResult removeItems(@PathVariable Long[] ids) {
+        return toAjax(bsProductionRecordItemService.deleteBsProductionRecordItemByIds(ids));
+    }
+
+    @ApiOperation("批量保存产值记录子表（支持重复数据合并）")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:edit')")
+    @Log(title = "产值记录子表", businessType = BusinessType.UPDATE)
+    @PostMapping("/items/batch/{recordId}")
+    public AjaxResult saveItemsBatch(@PathVariable("recordId") Long recordId, @RequestBody List<BsProductionRecordItem> itemList) {
+        String username = getUsername();
+        int result = bsProductionRecordItemService.saveProductionRecordItems(recordId, itemList, username);
+        return toAjax(result);
+    }
+
+    @ApiOperation("计算产值记录总金额")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:query')")
+    @GetMapping("/calculate/{recordId}")
+    public AjaxResult calculateTotalValue(@PathVariable("recordId") Long recordId) {
+        Double totalValue = bsProductionRecordItemService.calculateTotalValue(recordId);
+        return success(totalValue);
     }
 }

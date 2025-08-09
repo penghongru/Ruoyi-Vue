@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.basic.mapper.BsFinishedProductMapper">
+    
+    <resultMap type="BsFinishedProduct" id="BsFinishedProductResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="name"    column="name"    />
+        <result property="spec"    column="spec"    />
+        <result property="marketPrice"    column="market_price"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectBsFinishedProductVo">
+        select id, code, name, spec, market_price, customer_id, customer_name, agent_id, agent_name, del_flag, create_by, create_time, update_by, update_time, remark from bs_finished_product
+    </sql>
+
+    <select id="selectBsFinishedProductList" parameterType="BsFinishedProduct" resultMap="BsFinishedProductResult">
+        <include refid="selectBsFinishedProductVo"/>
+        <where>  
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="spec != null  and spec != ''"> and spec like concat('%', #{spec}, '%')</if>
+            <if test="marketPrice != null "> and market_price = #{marketPrice}</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="agentId != null "> and agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            and del_flag = '0'
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectBsFinishedProductById" parameterType="Long" resultMap="BsFinishedProductResult">
+        <include refid="selectBsFinishedProductVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectBsFinishedProductByCode" parameterType="String" resultMap="BsFinishedProductResult">
+        <include refid="selectBsFinishedProductVo"/>
+        where code = #{code} and del_flag = '0'
+    </select>
+
+    <select id="checkCodeExists" parameterType="String" resultType="int">
+        select count(1) from bs_finished_product where code = #{code} and del_flag = '0'
+    </select>
+
+    <select id="selectBsFinishedProductByCustomerId" parameterType="Long" resultMap="BsFinishedProductResult">
+        <include refid="selectBsFinishedProductVo"/>
+        where customer_id = #{customerId} and del_flag = '0'
+        order by create_time desc
+    </select>
+
+    <select id="selectBsFinishedProductByAgentId" parameterType="Long" resultMap="BsFinishedProductResult">
+        <include refid="selectBsFinishedProductVo"/>
+        where agent_id = #{agentId} and del_flag = '0'
+        order by create_time desc
+    </select>
+        
+    <insert id="insertBsFinishedProduct" parameterType="BsFinishedProduct" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_finished_product
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">code,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="spec != null">spec,</if>
+            <if test="marketPrice != null">market_price,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null">customer_name,</if>
+            <if test="agentId != null">agent_id,</if>
+            <if test="agentName != null">agent_name,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">#{code},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="spec != null">#{spec},</if>
+            <if test="marketPrice != null">#{marketPrice},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null">#{customerName},</if>
+            <if test="agentId != null">#{agentId},</if>
+            <if test="agentName != null">#{agentName},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsFinishedProduct" parameterType="BsFinishedProduct">
+        update bs_finished_product
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null and code != ''">code = #{code},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="spec != null">spec = #{spec},</if>
+            <if test="marketPrice != null">market_price = #{marketPrice},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="agentName != null">agent_name = #{agentName},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsFinishedProductById" parameterType="Long">
+        update bs_finished_product set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteBsFinishedProductByIds" parameterType="String">
+        update bs_finished_product set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 批量插入 -->
+    <insert id="insertBsFinishedProductBatch" parameterType="java.util.List">
+        insert into bs_finished_product (code, name, spec, market_price, customer_id, customer_name, agent_id, agent_name, del_flag, create_by, create_time, update_by, update_time, remark)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.code}, #{item.name}, #{item.spec}, #{item.marketPrice}, #{item.customerId}, #{item.customerName}, #{item.agentId}, #{item.agentName}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
+        </foreach>
+    </insert>
+
+</mapper>

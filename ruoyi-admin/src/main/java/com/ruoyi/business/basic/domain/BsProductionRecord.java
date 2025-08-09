@@ -2,6 +2,7 @@ package com.ruoyi.business.basic.domain;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.utils.IDataBelong;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -59,6 +60,9 @@ public class BsProductionRecord extends BaseEntity implements IDataBelong {
 
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
+
+    @ApiModelProperty(value = "产值记录子表列表")
+    private List<BsProductionRecordItem> itemList;
 
     public void setId(Long id) {
         this.id = id;
@@ -129,6 +133,31 @@ public class BsProductionRecord extends BaseEntity implements IDataBelong {
 
     public String getDelFlag() {
         return delFlag;
+    }
+
+    public void setItemList(List<BsProductionRecordItem> itemList) {
+        this.itemList = itemList;
+    }
+
+    public List<BsProductionRecordItem> getItemList() {
+        return itemList;
+    }
+
+    /**
+     * 计算产值总额（基于子表数据）
+     */
+    public void calculateProductionValue() {
+        if (this.itemList != null && !this.itemList.isEmpty()) {
+            BigDecimal total = BigDecimal.ZERO;
+            for (BsProductionRecordItem item : this.itemList) {
+                if (item.getTotalValue() != null) {
+                    total = total.add(item.getTotalValue());
+                }
+            }
+            this.productionValue = total;
+        } else {
+            this.productionValue = BigDecimal.ZERO;
+        }
     }
 
     @Override
