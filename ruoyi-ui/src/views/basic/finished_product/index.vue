@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="120px">
       <el-form-item label="产成品编号" prop="code">
         <el-input
           v-model="queryParams.code"
@@ -25,14 +25,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="客户名称" prop="customerName">
-        <el-input
-          v-model="queryParams.customerName"
-          placeholder="请输入客户名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
+
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -105,8 +98,7 @@
           <span>¥{{ parseFloat(scope.row.marketPrice).toFixed(2) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="客户名称" align="center" prop="customerName" show-overflow-tooltip />
-      <el-table-column label="代理商名称" align="center" prop="agentName" show-overflow-tooltip />
+
       <el-table-column label="创建时间" align="center" prop="createTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
@@ -131,7 +123,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -142,7 +134,7 @@
 
     <!-- 添加或修改产成品库对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="产成品编号" prop="code">
           <el-input v-model="form.code" placeholder="请输入产成品编号" />
         </el-form-item>
@@ -187,6 +179,9 @@
           </div>
           <span>仅允许导入xls、xlsx格式文件。</span>
           <el-link type="primary" :underline="false" style="font-size:12px;vertical-align: baseline;" @click="importTemplate">下载模板</el-link>
+          <div style="color: #909399; font-size: 12px; margin-top: 5px;">
+            注意：导入的产成品将自动归属于当前用户，无需在Excel中填写客户/代理商信息
+          </div>
         </div>
       </el-upload>
       <div slot="footer" class="dialog-footer">
@@ -230,7 +225,6 @@ export default {
         code: null,
         name: null,
         spec: null,
-        customerName: null,
       },
       // 表单参数
       form: {},

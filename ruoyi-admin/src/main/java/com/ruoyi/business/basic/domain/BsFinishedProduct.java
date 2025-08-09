@@ -40,19 +40,15 @@ public class BsFinishedProduct extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "市场价")
     private BigDecimal marketPrice;
 
-    @Excel(name = "客户编号")
     @ApiModelProperty(value = "客户编号")
     private Long customerId;
 
-    @Excel(name = "客户名称")
     @ApiModelProperty(value = "客户名称")
     private String customerName;
 
-    @Excel(name = "代理商编号")
     @ApiModelProperty(value = "代理商编号")
     private Long agentId;
 
-    @Excel(name = "代理商名称")
     @ApiModelProperty(value = "代理商名称")
     private String agentName;
 

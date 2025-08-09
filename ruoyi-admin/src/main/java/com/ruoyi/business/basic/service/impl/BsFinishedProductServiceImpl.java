@@ -10,6 +10,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.utils.BelongUtil;
+import com.ruoyi.utils.Belong;
 import com.ruoyi.business.basic.mapper.BsFinishedProductMapper;
 import com.ruoyi.business.basic.domain.BsFinishedProduct;
 import com.ruoyi.business.basic.service.IBsFinishedProductService;
@@ -61,12 +62,18 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
         if (checkCodeExists(bsFinishedProduct.getCode())) {
             throw new RuntimeException("产成品编号已存在：" + bsFinishedProduct.getCode());
         }
-        
+
+        // 自动设置归属信息
+        Belong belong = belongUtil.getBelong();
+        if (belong != null) {
+            BelongUtil.belongSet(bsFinishedProduct, belong);
+        }
+
         Date nowDate = DateUtils.getNowDate();
         bsFinishedProduct.setCreateTime(nowDate);
         bsFinishedProduct.setUpdateTime(nowDate);
         bsFinishedProduct.setDelFlag("0");
-        
+
         return bsFinishedProductMapper.insertBsFinishedProduct(bsFinishedProduct);
     }
 
@@ -200,12 +207,15 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
         if (StringUtils.isNull(finishedProductList) || finishedProductList.size() == 0) {
             throw new RuntimeException("导入产成品数据不能为空！");
         }
-        
+
+        // 获取当前用户归属信息
+        Belong belong = belongUtil.getBelong();
+
         int successNum = 0;
         int failureNum = 0;
         StringBuilder successMsg = new StringBuilder();
         StringBuilder failureMsg = new StringBuilder();
-        
+
         for (BsFinishedProduct finishedProduct : finishedProductList) {
             try {
                 // 验证必填字段
@@ -224,9 +234,21 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
                     failureMsg.append("<br/>").append(failureNum).append("、市场价不能为空");
                     continue;
                 }
-                
-                // 检查是否存在这个产成品
-                BsFinishedProduct existProduct = selectBsFinishedProductByCode(finishedProduct.getCode());
+
+                // 自动设置归属信息（导入的数据都归属于当前用户）
+                if (belong != null) {
+                    BelongUtil.belongSet(finishedProduct, belong);
+                }
+
+                // 检查是否存在这个产成品（只在当前用户归属范围内检查）
+                BsFinishedProduct queryProduct = new BsFinishedProduct();
+                queryProduct.setCode(finishedProduct.getCode());
+                if (belong != null) {
+                    BelongUtil.belongSet(queryProduct, belong);
+                }
+                List<BsFinishedProduct> existProducts = selectBsFinishedProductList(queryProduct);
+                BsFinishedProduct existProduct = existProducts.isEmpty() ? null : existProducts.get(0);
+
                 if (StringUtils.isNull(existProduct)) {
                     // 新增
                     finishedProduct.setCreateBy(operName);
@@ -235,9 +257,14 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
                     successNum++;
                     successMsg.append("<br/>").append(successNum).append("、产成品 ").append(finishedProduct.getCode()).append(" 导入成功");
                 } else if (isUpdateSupport) {
-                    // 更新
+                    // 更新（只能更新属于当前用户的产成品）
                     finishedProduct.setId(existProduct.getId());
                     finishedProduct.setUpdateBy(operName);
+                    // 保持原有的归属信息
+                    finishedProduct.setCustomerId(existProduct.getCustomerId());
+                    finishedProduct.setCustomerName(existProduct.getCustomerName());
+                    finishedProduct.setAgentId(existProduct.getAgentId());
+                    finishedProduct.setAgentName(existProduct.getAgentName());
                     this.updateBsFinishedProduct(finishedProduct);
                     successNum++;
                     successMsg.append("<br/>").append(successNum).append("、产成品 ").append(finishedProduct.getCode()).append(" 更新成功");
@@ -251,7 +278,7 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
                 failureMsg.append(msg).append(e.getMessage());
             }
         }
-        
+
         if (failureNum > 0) {
             failureMsg.insert(0, "很抱歉，导入失败！共 " + failureNum + " 条数据格式不正确，错误如下：");
             throw new RuntimeException(failureMsg.toString());

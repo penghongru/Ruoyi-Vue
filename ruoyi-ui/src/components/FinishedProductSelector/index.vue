@@ -1,44 +1,47 @@
 <template>
   <div class="finished-product-selector">
     <el-button type="primary" icon="el-icon-plus" @click="openSelector">选择产成品</el-button>
-    
+
     <!-- 已选择的产成品列表 -->
-    <el-table 
-      v-if="selectedProducts.length > 0" 
-      :data="selectedProducts" 
+    <el-table
+      v-if="selectedProducts.length > 0"
+      :data="selectedProducts"
       style="margin-top: 15px;"
       border
+      max-height="300"
     >
-      <el-table-column label="产成品编号" prop="finishedProductCode" width="120" />
-      <el-table-column label="产成品名称" prop="finishedProductName" show-overflow-tooltip />
-      <el-table-column label="规格" prop="spec" width="100" show-overflow-tooltip />
-      <el-table-column label="市场价" prop="marketPrice" width="100">
+      <el-table-column label="产成品编号" prop="finishedProductCode" width="140" />
+      <el-table-column label="产成品名称" prop="finishedProductName" min-width="200" show-overflow-tooltip />
+      <el-table-column label="规格" prop="spec" width="120" show-overflow-tooltip />
+      <el-table-column label="市场价" prop="marketPrice" width="120" align="right">
         <template slot-scope="scope">
           <span>¥{{ parseFloat(scope.row.marketPrice).toFixed(2) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="数量" width="120">
+      <el-table-column label="数量" width="140" align="center">
         <template slot-scope="scope">
-          <el-input-number 
-            v-model="scope.row.quantity" 
-            :min="0.01" 
-            :precision="2" 
+          <el-input-number
+            v-model="scope.row.quantity"
+            :min="0.01"
+            :precision="2"
             size="mini"
+            style="width: 120px"
             @change="handleQuantityChange(scope.row)"
           />
         </template>
       </el-table-column>
-      <el-table-column label="小计" prop="totalValue" width="100">
+      <el-table-column label="小计" prop="totalValue" width="120" align="right">
         <template slot-scope="scope">
-          <span>¥{{ parseFloat(scope.row.totalValue || 0).toFixed(2) }}</span>
+          <span style="color: #E6A23C; font-weight: bold;">¥{{ parseFloat(scope.row.totalValue || 0).toFixed(2) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="80">
+      <el-table-column label="操作" width="80" align="center">
         <template slot-scope="scope">
-          <el-button 
-            type="text" 
-            size="mini" 
-            icon="el-icon-delete" 
+          <el-button
+            type="text"
+            size="mini"
+            icon="el-icon-delete"
+            style="color: #F56C6C"
             @click="removeProduct(scope.$index)"
           >删除</el-button>
         </template>
@@ -46,20 +49,24 @@
     </el-table>
 
     <!-- 总计显示 -->
-    <div v-if="selectedProducts.length > 0" class="total-summary" style="margin-top: 10px; text-align: right;">
-      <el-tag type="success" size="medium">
-        总计：¥{{ totalAmount.toFixed(2) }}
-      </el-tag>
+    <div v-if="selectedProducts.length > 0" class="total-summary">
+      <div class="total-info">
+        <span class="total-label">已选择 {{ selectedProducts.length }} 种产成品</span>
+        <el-tag type="success" size="large" class="total-amount">
+          总计：¥{{ totalAmount.toFixed(2) }}
+        </el-tag>
+      </div>
     </div>
 
     <!-- 产成品选择对话框 -->
-    <el-dialog 
-      title="选择产成品" 
-      :visible.sync="selectorVisible" 
-      width="80%" 
+    <el-dialog
+      title="选择产成品"
+      :visible.sync="selectorVisible"
+      width="90%"
       append-to-body
+      :close-on-click-modal="false"
     >
-      <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
+      <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="120px">
         <el-form-item label="产成品编号" prop="code">
           <el-input
             v-model="queryParams.code"
@@ -82,9 +89,9 @@
         </el-form-item>
       </el-form>
 
-      <el-table 
-        v-loading="loading" 
-        :data="productList" 
+      <el-table
+        v-loading="loading"
+        :data="productList"
         @selection-change="handleSelectionChange"
         ref="productTable"
       >
@@ -97,9 +104,9 @@
             <span>¥{{ parseFloat(scope.row.marketPrice).toFixed(2) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="客户名称" prop="customerName" show-overflow-tooltip />
+
       </el-table>
-      
+
       <pagination
         v-show="total > 0"
         :total="total"
@@ -171,18 +178,18 @@ export default {
       this.selectorVisible = true;
       this.getProductList();
     },
-    
+
     getProductList() {
       this.loading = true;
       listFinishedProduct(this.queryParams).then(response => {
         this.productList = response.rows;
         this.total = response.total;
         this.loading = false;
-        
+
         // 设置已选中的产成品
         this.$nextTick(() => {
           this.productList.forEach(product => {
-            const isSelected = this.selectedProducts.some(selected => 
+            const isSelected = this.selectedProducts.some(selected =>
               selected.finishedProductId === product.id
             );
             if (isSelected) {
@@ -192,7 +199,7 @@ export default {
         });
       });
     },
-    
+
     resetQuery() {
       this.queryParams = {
         pageNum: 1,
@@ -202,18 +209,18 @@ export default {
       };
       this.getProductList();
     },
-    
+
     handleSelectionChange(selection) {
       this.tempSelectedProducts = selection;
     },
-    
+
     confirmSelection() {
       // 处理新选择的产成品
       this.tempSelectedProducts.forEach(product => {
-        const existingIndex = this.selectedProducts.findIndex(item => 
+        const existingIndex = this.selectedProducts.findIndex(item =>
           item.finishedProductId === product.id
         );
-        
+
         if (existingIndex === -1) {
           // 新增产成品
           this.selectedProducts.push({
@@ -227,22 +234,22 @@ export default {
           });
         }
       });
-      
+
       // 移除未选中的产成品
       const selectedIds = this.tempSelectedProducts.map(item => item.id);
-      this.selectedProducts = this.selectedProducts.filter(item => 
+      this.selectedProducts = this.selectedProducts.filter(item =>
         selectedIds.includes(item.finishedProductId)
       );
-      
+
       this.selectorVisible = false;
     },
-    
+
     handleQuantityChange(row) {
       if (row.quantity && row.marketPrice) {
         row.totalValue = (parseFloat(row.quantity) * parseFloat(row.marketPrice)).toFixed(2);
       }
     },
-    
+
     removeProduct(index) {
       this.selectedProducts.splice(index, 1);
     }
@@ -256,7 +263,26 @@ export default {
 }
 
 .total-summary {
-  padding: 10px 0;
+  padding: 15px 0;
   border-top: 1px solid #ebeef5;
+  background-color: #fafafa;
+  margin-top: 10px;
+}
+
+.total-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 15px;
+}
+
+.total-label {
+  color: #606266;
+  font-size: 14px;
+}
+
+.total-amount {
+  font-size: 16px;
+  font-weight: bold;
 }
 </style>

@@ -21,6 +21,8 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.utils.BelongUtil;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.constants.BelongType;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.basic.domain.BsFinishedProduct;
@@ -125,6 +127,13 @@ public class BsFinishedProductController extends BaseController {
     @PreAuthorize("@ss.hasPermi('basic:finished_product:list')")
     @GetMapping("/customer/{customerId}")
     public AjaxResult listByCustomerId(@PathVariable("customerId") Long customerId) {
+        // 验证客户ID是否属于当前用户归属
+        Belong belong = belongUtil.getBelong();
+        if (belong != null && BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            if (!customerId.equals(belong.getEndCustomer().getId())) {
+                return error("无权访问该客户的产成品数据");
+            }
+        }
         List<BsFinishedProduct> list = bsFinishedProductService.selectBsFinishedProductByCustomerId(customerId);
         return success(list);
     }
@@ -133,6 +142,13 @@ public class BsFinishedProductController extends BaseController {
     @PreAuthorize("@ss.hasPermi('basic:finished_product:list')")
     @GetMapping("/agent/{agentId}")
     public AjaxResult listByAgentId(@PathVariable("agentId") Long agentId) {
+        // 验证代理商ID是否属于当前用户归属
+        Belong belong = belongUtil.getBelong();
+        if (belong != null && BelongType.AGENT.equals(belong.getBelongType())) {
+            if (!agentId.equals(belong.getAgent().getId())) {
+                return error("无权访问该代理商的产成品数据");
+            }
+        }
         List<BsFinishedProduct> list = bsFinishedProductService.selectBsFinishedProductByAgentId(agentId);
         return success(list);
     }
@@ -151,6 +167,12 @@ public class BsFinishedProductController extends BaseController {
     public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception {
         ExcelUtil<BsFinishedProduct> util = new ExcelUtil<BsFinishedProduct>(BsFinishedProduct.class);
         List<BsFinishedProduct> finishedProductList = util.importExcel(file.getInputStream());
+
+        // 验证导入数据不为空
+        if (finishedProductList == null || finishedProductList.isEmpty()) {
+            return error("导入文件为空或格式不正确");
+        }
+
         String operName = getUsername();
         String message = bsFinishedProductService.importFinishedProduct(finishedProductList, updateSupport, operName);
         return success(message);
