@@ -28,11 +28,27 @@ public interface BsProductionDeviceMapper {
 
     /**
      * 新增生产设备
-     * 
+     *
      * @param bsProductionDevice 生产设备
      * @return 结果
      */
     int insertBsProductionDevice(BsProductionDevice bsProductionDevice);
+
+    /**
+     * 批量新增生产设备
+     *
+     * @param bsProductionDeviceList 生产设备集合
+     * @return 结果
+     */
+    int insertBsProductionDeviceBatch(List<BsProductionDevice> bsProductionDeviceList);
+
+    /**
+     * 根据编码列表查询生产设备列表
+     *
+     * @param codes 生产设备编码列表
+     * @return 生产设备集合
+     */
+    List<BsProductionDevice> selectBsProductionDeviceByCodes(List<String> codes);
 
     /**
      * 修改生产设备

@@ -65,11 +65,19 @@ public class BsProductionDeviceController extends BaseController {
         File file = new File(fileUrl);
         ExcelUtil<BsProductionDevice> util = new ExcelUtil<>(BsProductionDevice.class);
         List<BsProductionDevice> importList = util.importExcel(Files.newInputStream(file.toPath()));
+
+        // 验证导入数据不为空
+        if (importList == null || importList.isEmpty()) {
+            return AjaxResult.error("导入文件为空或格式不正确");
+        }
+
         Belong belong = belongUtil.getBelong();
-        StreamUtil.of(importList).forEach(material -> {
-            BelongUtil.belongSet(material, belong);
+        StreamUtil.of(importList).forEach(device -> {
+            BelongUtil.belongSet(device, belong);
         });
-        return AjaxResult.success(bsProductionDeviceService.insertBsProductionDeviceBatch(importList));
+
+        int insertCount = bsProductionDeviceService.insertBsProductionDeviceBatch(importList);
+        return AjaxResult.success("成功导入 " + insertCount + " 条生产设备数据");
     }
 
     @ApiOperation("导出生产设备列表")

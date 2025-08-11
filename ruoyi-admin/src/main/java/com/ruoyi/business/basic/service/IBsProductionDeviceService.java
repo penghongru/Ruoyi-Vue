@@ -68,7 +68,7 @@ public interface IBsProductionDeviceService {
 
     /**
      * 删除生产设备信息
-     * 
+     *
      * @param id 生产设备主键
      * @return 结果
      */
