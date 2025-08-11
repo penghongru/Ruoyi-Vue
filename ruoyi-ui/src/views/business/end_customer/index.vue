@@ -258,94 +258,94 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-                          <el-col :span="6">
-                            <el-form-item label="终端客户名称" prop="name">
-                              <el-input v-model="form.name" placeholder="请输入终端客户名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="用户名称" prop="userName">
-                              <el-input v-model="form.userName" placeholder="请输入用户名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="负责人名称" prop="chargerName">
-                              <el-input v-model="form.chargerName" placeholder="请输入负责人名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="联系电话" prop="phone">
-                              <el-input v-model="form.phone" placeholder="请输入联系电话" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="代理商名称" prop="agentName">
-                              <el-input v-model="form.agentName" placeholder="请输入代理商名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="销售人员编号" prop="salesId">
-                              <el-input v-model="form.salesId" placeholder="请输入销售人员编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="销售人员名称" prop="salesName">
-                              <el-input v-model="form.salesName" placeholder="请输入销售人员名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="行业" prop="industry">
-                              <el-select v-model="form.industry" placeholder="请选择行业">
-                                <el-option
-                                    v-for="dict in dict.type.beta_custoemr_industry"
-                                    :key="dict.value"
-                                    :label="dict.label"
-                                    :value="dict.value"
-                                ></el-option>
-                              </el-select>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="联系地址" prop="address">
-                              <el-input v-model="form.address" placeholder="请输入联系地址" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="24">
-                            <el-form-item label="描述" prop="description">
-                              <el-input v-model="form.description" type="textarea" placeholder="请输入内容" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="级别" prop="level">
-                              <el-radio-group v-model="form.level">
-                                <el-radio
-                                    v-for="dict in dict.type.beta_end_customer_leve"
-                                    :key="dict.value"
-                                    :label="dict.value"
-                                >{{dict.label}}</el-radio>
-                              </el-radio-group>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="客户标识" prop="flag">
-                              <el-input v-model="form.flag" placeholder="请输入客户标识" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="24">
-                            <el-form-item label="组态图片" prop="materialImg">
-                              <image-upload v-model="form.materialImg"/>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="组态链接" prop="materialLink">
-                              <el-input v-model="form.materialLink" placeholder="请输入组态链接" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="坐标" prop="coordinate">
-                              <el-input v-model="form.coordinate" placeholder="请输入坐标" />
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="12">
+            <el-form-item label="终端客户名称" prop="name">
+              <el-input v-model="form.name" placeholder="请输入终端客户名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="用户名称" prop="userName">
+              <el-input v-model="form.userName" placeholder="请输入用户名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="负责人名称" prop="chargerName">
+              <el-input v-model="form.chargerName" placeholder="请输入负责人名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="联系电话" prop="phone">
+              <el-input v-model="form.phone" placeholder="请输入联系电话" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="代理商名称" prop="agentName">
+              <ChoiceAgentName v-model="form.agentName" placeholder="请输入代理商名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="销售人员" prop="salesId">
+              <ChoiceSales v-model="form.salesId" :obj="form" obj-key="salesName" item-key="nickName" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
+            <el-form-item label="销售人员名称" prop="salesName">
+              <el-input v-model="form.salesName" placeholder="请输入销售人员名称" />
+            </el-form-item>
+          </el-col> -->
+          <el-col :span="12">
+            <el-form-item label="行业" prop="industry">
+              <el-select v-model="form.industry" placeholder="请选择行业">
+                <el-option
+                    v-for="dict in dict.type.beta_custoemr_industry"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="联系地址" prop="address">
+              <el-input v-model="form.address" placeholder="请输入联系地址" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="描述" prop="description">
+              <el-input v-model="form.description" type="textarea" placeholder="请输入内容" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="级别" prop="level">
+              <el-radio-group v-model="form.level">
+                <el-radio
+                    v-for="dict in dict.type.beta_end_customer_leve"
+                    :key="dict.value"
+                    :label="dict.value"
+                >{{dict.label}}</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="客户标识" prop="flag">
+              <el-input v-model="form.flag" placeholder="请输入客户标识" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="组态图片" prop="materialImg">
+              <image-upload v-model="form.materialImg"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="组态链接" prop="materialLink">
+              <el-input v-model="form.materialLink" placeholder="请输入组态链接" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="坐标" prop="coordinate">
+              <el-input v-model="form.coordinate" placeholder="请输入坐标" />
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -358,9 +358,16 @@
 
 <script>
   import { listEnd_customer, getEnd_customer, delEnd_customer, addEnd_customer, updateEnd_customer } from "@/api/business/end_customer";
+  import { ChoiceAgentName } from "@/components/AgentManage";
+  import { ChoiceSales } from "@/components/SalesManage";
+
 
   export default {
     name: "End_customer",
+    components: {
+      ChoiceAgentName,
+      ChoiceSales
+    },
     props: {
       // 数量限制
       singleSelect: {
