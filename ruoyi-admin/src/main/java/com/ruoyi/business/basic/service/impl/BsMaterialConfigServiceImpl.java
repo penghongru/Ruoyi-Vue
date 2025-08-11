@@ -3,6 +3,7 @@ package com.ruoyi.business.basic.service.impl;
 import java.util.List;
 
 import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.common.utils.uuid.IdUtils;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.utils.Belong;
 import com.ruoyi.utils.BelongUtil;
@@ -86,9 +87,44 @@ public class BsMaterialConfigServiceImpl implements IBsMaterialConfigService {
     @Transactional
     @Override
     public int insertBsMaterialConfigBatch(List<BsMaterialConfig> bsMaterialConfigList) {
-        return StreamUtil.of(bsMaterialConfigList)
-                .mapToInt(this::insertBsMaterialConfig)
-                .sum();
+        if (bsMaterialConfigList == null || bsMaterialConfigList.isEmpty()) {
+            return 0;
+        }
+
+        // 统一处理 belong 信息和生成 code
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+
+        // 为每个物料配置设置统一的 belong 信息和生成唯一 code
+        // 批量插入时，为避免Seq.getId()在短时间内生成重复code，使用UUID确保唯一性
+        for (BsMaterialConfig config : bsMaterialConfigList) {
+            config.setCustomerId(customerId);
+            config.setAgentId(agentId);
+
+            // 批量插入时使用UUID确保code的绝对唯一性
+            // 格式：时间戳 + 简化UUID（8位）
+            String timePrefix = com.ruoyi.common.utils.DateUtils.dateTimeNow();
+            String uuidSuffix = IdUtils.fastSimpleUUID().substring(0, 8).toUpperCase();
+            config.setCode(timePrefix + uuidSuffix);
+        }
+
+        // 分批处理，避免SQL过长，每批最多500条记录
+        int batchSize = 500;
+        int totalInserted = 0;
+
+        for (int i = 0; i < bsMaterialConfigList.size(); i += batchSize) {
+            int endIndex = Math.min(i + batchSize, bsMaterialConfigList.size());
+            List<BsMaterialConfig> batch = bsMaterialConfigList.subList(i, endIndex);
+            totalInserted += bsMaterialConfigMapper.insertBsMaterialConfigBatch(batch);
+        }
+
+        return totalInserted;
     }
 
     /**

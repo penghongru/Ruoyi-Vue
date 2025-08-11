@@ -36,11 +36,19 @@ public interface BsMaterialConfigMapper {
 
     /**
      * 新增物料配置
-     * 
+     *
      * @param bsMaterialConfig 物料配置
      * @return 结果
      */
     int insertBsMaterialConfig(BsMaterialConfig bsMaterialConfig);
+
+    /**
+     * 批量新增物料配置
+     *
+     * @param bsMaterialConfigList 物料配置集合
+     * @return 结果
+     */
+    int insertBsMaterialConfigBatch(List<BsMaterialConfig> bsMaterialConfigList);
 
     /**
      * 修改物料配置
