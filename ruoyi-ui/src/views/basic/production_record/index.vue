@@ -202,47 +202,29 @@
 
 
     <!-- 添加或修改产值记录对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="620px" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="1200px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="m-t-lg p-r-lg">
         <el-row :gutter="20">
-          <!-- <el-col :span="12">
-            <el-form-item label="产值记录编号" prop="code">
-              <el-input v-model="form.code" placeholder="请输入产值记录编号" />
-            </el-form-item>
-          </el-col>
           <el-col :span="12">
-            <el-form-item label="客户编号" prop="customerId">
-              <el-input v-model="form.customerId" placeholder="请输入客户编号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="客户名称" prop="customerName">
-              <el-input v-model="form.customerName" placeholder="请输入客户名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="代理商编号" prop="agentId">
-              <el-input v-model="form.agentId" placeholder="请输入代理商编号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="代理商名称" prop="agentName">
-              <el-input v-model="form.agentName" placeholder="请输入代理商名称" />
-            </el-form-item>
-          </el-col> -->
-          <el-col :span="24">
-            <el-form-item label="产值" prop="productionValue">
-              <el-input v-model="form.productionValue" placeholder="请输入产值" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
             <el-form-item label="日期" prop="recordDay">
               <el-date-picker
                 v-model="form.recordDay"
                 type="date"
                 value-format="yyyy-MM-dd"
-                placeholder="选择日期">
+                placeholder="选择日期"
+                style="width: 100%">
               </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="产值" prop="productionValue">
+              <el-input v-model="form.productionValue" placeholder="系统自动计算" readonly />
+              <div class="el-form-item__help">产值将根据选择的产成品自动计算</div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="产成品选择" prop="itemList">
+              <finished-product-selector v-model="form.itemList" @change="handleProductChange" />
             </el-form-item>
           </el-col>
           <!-- <el-col :span="12">
@@ -273,9 +255,13 @@
 
 <script>
 import { listProduction_record, getProduction_record, delProduction_record, addProduction_record, updateProduction_record } from "@/api/basic/production_record";
+import FinishedProductSelector from "@/components/FinishedProductSelector";
 
 export default {
   name: "Production_record",
+  components: {
+    FinishedProductSelector
+  },
   props: {
     // 数量限制
     singleSelect: {
@@ -358,6 +344,7 @@ export default {
         agentId: null,
         agentName: null,
         productionValue: null,
+        itemList: [],
         recordDay: null,
         approvalStatus: '审批中',
         delFlag: null,
@@ -459,7 +446,24 @@ export default {
       this.download('basic/production_record/export', {
         ...this.queryParams
       }, `production_record_${new Date().getTime()}.xlsx`)
+    },
+
+    /** 产成品选择变化处理 */
+    handleProductChange(itemList) {
+      // 计算总产值
+      const totalValue = itemList.reduce((sum, item) => {
+        return sum + (parseFloat(item.totalValue) || 0);
+      }, 0);
+      this.form.productionValue = totalValue.toFixed(2);
     }
   }
 };
 </script>
+
+<style scoped>
+.el-form-item__help {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 4px;
+}
+</style>
