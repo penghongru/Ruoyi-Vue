@@ -119,7 +119,7 @@
         </el-button>
       </el-col>
       <el-col :span="1.5">
-        <ImportData data-type="production_device" />
+        <ImportData data-type="production_device" @import-success="handleImportSuccess" />
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -434,6 +434,11 @@ export default {
       this.download('basic/production_device/export', {
         ...this.queryParams
       }, `production_device_${new Date().getTime()}.xlsx`)
+    },
+    /** 导入成功处理 */
+    handleImportSuccess(response) {
+      // 刷新列表数据
+      this.getList();
     }
   }
 };

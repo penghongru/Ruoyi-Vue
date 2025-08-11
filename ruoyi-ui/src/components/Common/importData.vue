@@ -87,10 +87,13 @@ export default {
           }
           importData(data.uri, file).then((res) => {
             if (res.code === 200) {
-              this.$modal.msgSuccess("提交成功");
+              this.$modal.msgSuccess(res.msg || "导入成功");
 
               this.importDialog.open = false;
               this.importDialog.fileUrl = '';
+
+              // 触发导入成功事件，通知父组件刷新列表
+              this.$emit('import-success', res);
             }
           })
         } catch (e) {
