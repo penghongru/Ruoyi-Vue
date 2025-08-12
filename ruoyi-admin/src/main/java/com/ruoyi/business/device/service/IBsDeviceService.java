@@ -109,4 +109,19 @@ public interface IBsDeviceService {
     List<Long> getBelongDeviceIds(BsDevice deviceQuery);
 
     List<Long> getBelongBIDeviceIds(Long agentId);
+
+    /**
+     * 根据网关ID批量更新设备归属信息
+     *
+     * @param gatewayId 网关ID
+     * @param customerId 客户ID
+     * @param customerName 客户名称
+     * @param agentId 代理商ID
+     * @param agentName 代理商名称
+     * @param updateBy 更新人
+     * @param updateTime 更新时间
+     * @return 更新结果
+     */
+    int updateDeviceBelongByGatewayId(String gatewayId, Long customerId, String customerName,
+                                     Long agentId, String agentName, String updateBy, java.util.Date updateTime);
 }

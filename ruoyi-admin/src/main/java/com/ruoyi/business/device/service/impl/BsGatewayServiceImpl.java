@@ -12,6 +12,8 @@ import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
@@ -137,11 +139,19 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
      */
     @Override
     public int updateBsGateway(BsGateway bsGateway) {
+        // 先获取修改前的网关信息，用于比较归属是否发生变化
+        BsGateway oldGateway = selectBsGatewayById(bsGateway.getId());
+
         // 根据客户ID和代理商ID同步更新对应的名称
         syncCustomerAndAgentNames(bsGateway);
 
         Belong belong = belongUtil.getBelong();
         int affect = bsGatewayMapper.updateBsGateway(bsGateway);
+
+        // 检查网关归属是否发生变化，如果变化则同步更新关联设备的归属
+        if (oldGateway != null && isGatewayBelongChanged(oldGateway, bsGateway)) {
+            syncDeviceBelongWithGateway(bsGateway);
+        }
         Map<Long, BsDevice> oldDeviceMap = Optional.ofNullable(bsGateway)
                 .map(BsGateway::getId)
                 .map(this::selectBsGatewayById)
@@ -372,6 +382,54 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                 // 如果查询代理商失败，记录日志但不影响主流程
                 log.warn("查询代理商信息失败，代理商ID: {}, 错误: {}", bsGateway.getAgentId(), e.getMessage());
             }
+        }
+    }
+
+    /**
+     * 判断网关归属是否发生变化
+     *
+     * @param oldGateway 修改前的网关信息
+     * @param newGateway 修改后的网关信息
+     * @return 是否发生变化
+     */
+    private boolean isGatewayBelongChanged(BsGateway oldGateway, BsGateway newGateway) {
+        // 检查客户ID是否变化
+        boolean customerChanged = !Objects.equals(oldGateway.getCustomerId(), newGateway.getCustomerId());
+
+        // 检查代理商ID是否变化
+        boolean agentChanged = !Objects.equals(oldGateway.getAgentId(), newGateway.getAgentId());
+
+        return customerChanged || agentChanged;
+    }
+
+    /**
+     * 同步网关下设备的归属信息
+     *
+     * @param gateway 网关信息
+     */
+    private void syncDeviceBelongWithGateway(BsGateway gateway) {
+        try {
+            // 获取当前用户和时间
+            String updateBy = SecurityUtils.getUsername();
+            Date updateTime = DateUtils.getNowDate();
+
+            // 批量更新该网关下所有设备的归属信息
+            int updatedCount = deviceService.updateDeviceBelongByGatewayId(
+                gateway.getId(),
+                gateway.getCustomerId(),
+                gateway.getCustomerName(),
+                gateway.getAgentId(),
+                gateway.getAgentName(),
+                updateBy,
+                updateTime
+            );
+
+            log.info("网关[{}]归属变更，同步更新了{}个关联设备的归属信息", gateway.getCode(), updatedCount);
+
+        } catch (Exception e) {
+            log.error("同步网关[{}]下设备归属信息失败: {}", gateway.getCode(), e.getMessage(), e);
+            // 这里可以选择抛出异常或者只记录日志，根据业务需求决定
+            // throw new ServiceException("同步设备归属信息失败: " + e.getMessage());
         }
     }
 }

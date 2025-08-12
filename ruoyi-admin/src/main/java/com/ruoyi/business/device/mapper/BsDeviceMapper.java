@@ -109,4 +109,24 @@ public interface BsDeviceMapper {
 
     List<Long> getBelongBIDeviceIds(@Param("agentId") Long agentId);
 
+    /**
+     * 根据网关ID批量更新设备归属信息
+     *
+     * @param gatewayId 网关ID
+     * @param customerId 客户ID
+     * @param customerName 客户名称
+     * @param agentId 代理商ID
+     * @param agentName 代理商名称
+     * @param updateBy 更新人
+     * @param updateTime 更新时间
+     * @return 更新结果
+     */
+    int updateDeviceBelongByGatewayId(@Param("gatewayId") String gatewayId,
+                                     @Param("customerId") Long customerId,
+                                     @Param("customerName") String customerName,
+                                     @Param("agentId") Long agentId,
+                                     @Param("agentName") String agentName,
+                                     @Param("updateBy") String updateBy,
+                                     @Param("updateTime") java.util.Date updateTime);
+
 }
