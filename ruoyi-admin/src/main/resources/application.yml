@@ -211,7 +211,7 @@ wx:
 adapter:
   sd:
     urlMap: {
-      reportWeight: http://117.73.252.128:8124/iot/weight,
+      weight: http://117.73.252.128:8124/iot/weight,
       cancelWeight: http://117.73.252.128:8124/iot/cancelweight,
       printLabel: http://117.73.252.128:8124/iot/package/label
     }
