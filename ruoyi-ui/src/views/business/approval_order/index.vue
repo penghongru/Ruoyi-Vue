@@ -419,15 +419,6 @@
       </el-col>
     </el-row>
 
-    <pagination
-        v-if="!multipleSelect"
-        v-show="total>0"
-        :total="total"
-        :page.sync="queryParams.pageNum"
-        :limit.sync="queryParams.pageSize"
-        @pagination="getList"
-    />
-
     <!-- 添加或修改审批单对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="90vw" top="5vh" append-to-body class="approval-order-dialog">
       <el-form ref="form" :model="form" :rules="rules" label-width="140px" class="approval-order-form">
