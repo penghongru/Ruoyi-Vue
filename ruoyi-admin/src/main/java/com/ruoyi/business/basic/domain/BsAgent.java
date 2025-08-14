@@ -6,6 +6,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.utils.IDataBelong;
 
 /**
  * 代理商对象 bs_agent
@@ -14,7 +15,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * @date 2025-05-25
  */
 @ApiModel(value = "代理商")
-public class BsAgent extends BaseEntity {
+public class BsAgent extends BaseEntity implements IDataBelong {
     private static final long serialVersionUID = 1L;
 
     @ApiModelProperty(value = "编号")
@@ -289,6 +290,53 @@ public class BsAgent extends BaseEntity {
 
     public String getDelFlag() {
         return delFlag;
+    }
+
+    // 实现IDataBelong接口方法
+    @Override
+    public void setCustomerId(Long customerId) {
+        // 代理商不需要客户ID，留空实现
+    }
+
+    @Override
+    public Long getCustomerId() {
+        // 代理商不需要客户ID，返回null
+        return null;
+    }
+
+    @Override
+    public void setCustomerName(String customerName) {
+        // 代理商不需要客户名称，留空实现
+    }
+
+    @Override
+    public String getCustomerName() {
+        // 代理商不需要客户名称，返回null
+        return null;
+    }
+
+    @Override
+    public void setAgentId(Long agentId) {
+        // 使用自身的id作为agentId
+        this.id = agentId;
+    }
+
+    @Override
+    public Long getAgentId() {
+        // 返回自身的id作为agentId
+        return this.id;
+    }
+
+    @Override
+    public void setAgentName(String agentName) {
+        // 使用自身的name作为agentName
+        this.name = agentName;
+    }
+
+    @Override
+    public String getAgentName() {
+        // 返回自身的name作为agentName
+        return this.name;
     }
 
     @Override
