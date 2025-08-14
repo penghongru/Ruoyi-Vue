@@ -91,4 +91,12 @@ public interface BsApprovalMapper {
      * @return 最大编号
      */
     String selectMaxCodeByPrefix(String prefix);
+
+    /**
+     * 获取审批配置的步骤数量
+     *
+     * @param approvalId 审批配置ID
+     * @return 步骤数量
+     */
+    int selectStepCountByApprovalId(Long approvalId);
 }

@@ -629,7 +629,7 @@
 </template>
 
 <script>
-import {addApproval, delApproval, getApproval, listApproval, updateApproval} from "@/api/business/approval";
+import {addApproval, delApproval, getApproval, listApproval, updateApproval, updateApprovalStatus} from "@/api/business/approval";
 import UserSelector from './components/UserSelector.vue'
 import draggable from 'vuedraggable'
 
@@ -747,22 +747,36 @@ export default {
         this.approvalList = response.rows;
         this.total = response.total;
         this.loading = false;
+
+        // 临时调试：打印第一条数据看看结构
+        if (response.rows && response.rows.length > 0) {
+          console.log('第一条审批配置数据:', response.rows[0]);
+        }
       });
     },
 
     /** 获取步骤数量 */
     getStepCount(approvalId) {
-      // 这里应该从后端获取，暂时返回随机数
-      return Math.floor(Math.random() * 5) + 1;
+      // 从审批配置数据中查找对应的步骤数量
+      const approval = this.approvalList.find(item => item.id === approvalId);
+      if (approval && approval.stepCount !== undefined) {
+        return approval.stepCount;
+      }
+      return 0;
     },
 
     /** 处理状态变更 */
     handleStatusChange(row) {
       const text = row.status === '1' ? '启用' : '禁用';
       this.$modal.confirm(`确认要${text}"${row.name}"吗？`).then(() => {
-        // 这里调用状态更新接口
-        this.$modal.msgSuccess(`${text}成功`);
+        updateApprovalStatus(row.id, row.status).then(() => {
+          this.$modal.msgSuccess(`${text}成功`);
+        }).catch(() => {
+          // 如果更新失败，恢复原状态
+          row.status = row.status === '1' ? '0' : '1';
+        });
       }).catch(() => {
+        // 如果取消操作，恢复原状态
         row.status = row.status === '1' ? '0' : '1';
       });
     },
@@ -863,6 +877,7 @@ export default {
         id: null,
         code: null, // 编号由后端自动生成
         name: null,
+        status: "1", // 默认启用状态
         delFlag: "0", // 默认为正常状态
         createBy: null,
         createTime: null,

@@ -60,3 +60,11 @@ export function delApproval(id) {
     method: 'delete'
   })
 }
+
+// 更新审批配置状态
+export function updateApprovalStatus(id, status) {
+  return request({
+    url: `/business/approval/status/${id}/${status}`,
+    method: 'put'
+  })
+}

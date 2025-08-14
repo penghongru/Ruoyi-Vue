@@ -68,9 +68,18 @@ public interface IBsApprovalService {
 
     /**
      * 删除审批配置信息
-     * 
+     *
      * @param id 审批配置主键
      * @return 结果
      */
     int deleteBsApprovalById(Long id);
+
+    /**
+     * 更新审批配置状态
+     *
+     * @param id 审批配置主键
+     * @param status 状态
+     * @return 结果
+     */
+    int updateBsApprovalStatus(Long id, String status);
 }

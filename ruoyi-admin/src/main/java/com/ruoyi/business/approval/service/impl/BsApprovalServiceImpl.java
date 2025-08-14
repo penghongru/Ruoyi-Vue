@@ -176,4 +176,19 @@ public class BsApprovalServiceImpl implements IBsApprovalService {
         // 格式化序号为3位数字
         return prefix + String.format("%03d", sequence);
     }
+
+    /**
+     * 更新审批配置状态
+     *
+     * @param id 审批配置主键
+     * @param status 状态
+     * @return 结果
+     */
+    @Override
+    public int updateBsApprovalStatus(Long id, String status) {
+        BsApproval approval = new BsApproval();
+        approval.setId(id);
+        approval.setStatus(status);
+        return bsApprovalMapper.updateBsApproval(approval);
+    }
 }

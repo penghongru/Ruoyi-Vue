@@ -129,4 +129,12 @@ public class BsApprovalController extends BaseController {
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsApprovalService.deleteBsApprovalByIds(ids));
     }
+
+    @ApiOperation("更新审批配置状态")
+    @PreAuthorize("@ss.hasPermi('business:approval:edit')")
+    @Log(title = "审批配置", businessType = BusinessType.UPDATE)
+    @PutMapping("/status/{id}/{status}")
+    public AjaxResult updateStatus(@PathVariable Long id, @PathVariable String status) {
+        return toAjax(bsApprovalService.updateBsApprovalStatus(id, status));
+    }
 }
