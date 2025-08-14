@@ -783,6 +783,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     </select>
 
-
+    <!-- 根据网关ID批量更新设备归属信息 -->
+    <update id="updateDeviceBelongByGatewayId">
+        UPDATE bs_device
+        SET customer_id = #{customerId},
+            customer_name = #{customerName},
+            agent_id = #{agentId},
+            agent_name = #{agentName},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE gateway_id = #{gatewayId}
+    </update>
 
 </mapper>

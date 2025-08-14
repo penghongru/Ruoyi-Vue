@@ -52,6 +52,18 @@ public class BsDeviceAlertServiceImpl implements IBsDeviceAlertService {
     }
 
     /**
+     * 查询设备报警记录列表（带设备权限筛选）
+     *
+     * @param bsDeviceAlert 设备报警记录
+     * @param deviceIds 用户有权限访问的设备ID列表，null表示管理员权限
+     * @return 设备报警记录
+     */
+    @Override
+    public List<BsDeviceAlert> selectBsDeviceAlertList(BsDeviceAlert bsDeviceAlert, List<Long> deviceIds) {
+        return bsDeviceAlertMapper.selectBsDeviceAlertListWithDeviceFilter(bsDeviceAlert, deviceIds);
+    }
+
+    /**
      * 新增设备报警记录
      *
      * @param bsDeviceAlert 设备报警记录
@@ -118,6 +130,24 @@ public class BsDeviceAlertServiceImpl implements IBsDeviceAlertService {
                 .stream()
                 .map(BsDevice::getId)
                 .collect(Collectors.toList());
+        if (deviceIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return bsDeviceAlertMapper.getCurrentAlertList(deviceIds);
+    }
+
+    /**
+     * 获取当前告警列表（带设备权限筛选）
+     *
+     * @param deviceIds 用户有权限访问的设备ID列表，null表示管理员权限
+     * @return 当前告警列表
+     */
+    @Override
+    public List<BsDeviceAlert> getCurrentAlertList(List<Long> deviceIds) {
+        if (deviceIds == null) {
+            // 管理员权限，获取所有设备的告警
+            return bsDeviceAlertMapper.getCurrentAlertListForAdmin();
+        }
         if (deviceIds.isEmpty()) {
             return Collections.emptyList();
         }

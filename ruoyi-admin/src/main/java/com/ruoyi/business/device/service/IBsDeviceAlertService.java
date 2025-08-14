@@ -20,11 +20,20 @@ public interface IBsDeviceAlertService {
 
     /**
      * 查询设备报警记录列表
-     * 
+     *
      * @param bsDeviceAlert 设备报警记录
      * @return 设备报警记录集合
      */
     List<BsDeviceAlert> selectBsDeviceAlertList(BsDeviceAlert bsDeviceAlert);
+
+    /**
+     * 查询设备报警记录列表（带设备权限筛选）
+     *
+     * @param bsDeviceAlert 设备报警记录
+     * @param deviceIds 用户有权限访问的设备ID列表，null表示管理员权限
+     * @return 设备报警记录集合
+     */
+    List<BsDeviceAlert> selectBsDeviceAlertList(BsDeviceAlert bsDeviceAlert, List<Long> deviceIds);
 
     /**
      * 新增设备报警记录
@@ -75,6 +84,14 @@ public interface IBsDeviceAlertService {
     int deleteBsDeviceAlertById(Long id);
 
     List<BsDeviceAlert> getCurrentAlertList();
+
+    /**
+     * 获取当前告警列表（带设备权限筛选）
+     *
+     * @param deviceIds 用户有权限访问的设备ID列表，null表示管理员权限
+     * @return 当前告警列表
+     */
+    List<BsDeviceAlert> getCurrentAlertList(List<Long> deviceIds);
 
     /**
      * 获取设备报警趋势数据

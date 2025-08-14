@@ -28,6 +28,16 @@ public interface BsDeviceAlertMapper {
     List<BsDeviceAlert> selectBsDeviceAlertList(BsDeviceAlert bsDeviceAlert);
 
     /**
+     * 查询设备报警记录列表（带设备权限筛选）
+     *
+     * @param bsDeviceAlert 设备报警记录
+     * @param deviceIds 用户有权限访问的设备ID列表，null表示管理员权限
+     * @return 设备报警记录集合
+     */
+    List<BsDeviceAlert> selectBsDeviceAlertListWithDeviceFilter(@Param("bsDeviceAlert") BsDeviceAlert bsDeviceAlert,
+                                                                @Param("deviceIds") List<Long> deviceIds);
+
+    /**
      * 新增设备报警记录
      * 
      * @param bsDeviceAlert 设备报警记录
@@ -60,6 +70,13 @@ public interface BsDeviceAlertMapper {
     int deleteBsDeviceAlertByIds(Long[] ids);
 
     List<BsDeviceAlert> getCurrentAlertList(@Param("deviceIds") List<Long> deviceIds);
+
+    /**
+     * 获取当前告警列表（管理员权限，查看所有设备）
+     *
+     * @return 当前告警列表
+     */
+    List<BsDeviceAlert> getCurrentAlertListForAdmin();
 
     /**
      * 获取设备报警趋势数据

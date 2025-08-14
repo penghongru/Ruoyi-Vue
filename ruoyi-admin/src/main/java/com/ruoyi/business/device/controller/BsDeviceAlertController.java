@@ -19,6 +19,9 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.constants.SpecialUser;
+import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.device.domain.BsDeviceAlert;
@@ -38,19 +41,31 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsDeviceAlertController extends BaseController {
     @Resource
     private IBsDeviceAlertService bsDeviceAlertService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @ApiOperation("获取当前告警列表")
     @GetMapping("/list/current")
     public AjaxResult getCurrentAlertList() {
-        return AjaxResult.success(bsDeviceAlertService.getCurrentAlertList());
+        // 获取用户有权限访问的设备ID列表
+        List<Long> deviceIds = null;
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            deviceIds = belongUtil.getBelongDeviceIds();
+        }
+        return AjaxResult.success(bsDeviceAlertService.getCurrentAlertList(deviceIds));
     }
 
     @ApiOperation("查询设备报警记录列表")
     @PreAuthorize("@ss.hasPermi('device:alert:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsDeviceAlert bsDeviceAlert) {
+        // 获取用户有权限访问的设备ID列表
+        List<Long> deviceIds = null;
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            deviceIds = belongUtil.getBelongDeviceIds();
+        }
         startPage();
-        List<BsDeviceAlert> list = bsDeviceAlertService.selectBsDeviceAlertList(bsDeviceAlert);
+        List<BsDeviceAlert> list = bsDeviceAlertService.selectBsDeviceAlertList(bsDeviceAlert, deviceIds);
         return getDataTable(list);
     }
 
@@ -59,7 +74,12 @@ public class BsDeviceAlertController extends BaseController {
     @Log(title = "设备报警记录", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsDeviceAlert bsDeviceAlert) {
-        List<BsDeviceAlert> list = bsDeviceAlertService.selectBsDeviceAlertList(bsDeviceAlert);
+        // 获取用户有权限访问的设备ID列表
+        List<Long> deviceIds = null;
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            deviceIds = belongUtil.getBelongDeviceIds();
+        }
+        List<BsDeviceAlert> list = bsDeviceAlertService.selectBsDeviceAlertList(bsDeviceAlert, deviceIds);
         ExcelUtil<BsDeviceAlert> util = new ExcelUtil<BsDeviceAlert>(BsDeviceAlert.class);
         util.exportExcel(response, list, "设备报警记录数据");
     }

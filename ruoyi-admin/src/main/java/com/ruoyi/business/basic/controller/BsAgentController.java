@@ -19,6 +19,9 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.constants.SpecialUser;
+import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.basic.domain.BsAgent;
@@ -38,11 +41,16 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsAgentController extends BaseController {
     @Resource
     private IBsAgentService bsAgentService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @ApiOperation("查询代理商列表")
     @PreAuthorize("@ss.hasPermi('business:agent:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsAgent bsAgent) {
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsAgent, belongUtil.getBelong());
+        }
         startPage();
         List<BsAgent> list = bsAgentService.selectBsAgentList(bsAgent);
         return getDataTable(list);
@@ -53,6 +61,9 @@ public class BsAgentController extends BaseController {
     @Log(title = "代理商", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsAgent bsAgent) {
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsAgent, belongUtil.getBelong());
+        }
         List<BsAgent> list = bsAgentService.selectBsAgentList(bsAgent);
         ExcelUtil<BsAgent> util = new ExcelUtil<BsAgent>(BsAgent.class);
         util.exportExcel(response, list, "代理商数据");

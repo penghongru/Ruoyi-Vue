@@ -54,6 +54,15 @@
         order by create_time desc
     </select>
 
+    <select id="selectBsMaterialConfigByCodes" parameterType="java.util.List" resultMap="BsMaterialConfigResult">
+        <include refid="selectBsMaterialConfigVo"/>
+        where code in
+        <foreach item="code" collection="list" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+        order by create_time desc
+    </select>
+
     <insert id="insertBsMaterialConfig" parameterType="BsMaterialConfig" useGeneratedKeys="true" keyProperty="id">
         insert into bs_material_config
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -86,6 +95,14 @@
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
         </trim>
+    </insert>
+
+    <insert id="insertBsMaterialConfigBatch" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_material_config (code, customer_id, customer_name, agent_id, agent_name, name, spec, price, del_flag, create_by, create_time, update_by, update_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.code}, #{item.customerId}, #{item.customerName}, #{item.agentId}, #{item.agentName}, #{item.name}, #{item.spec}, #{item.price}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+        </foreach>
     </insert>
 
     <update id="updateBsMaterialConfig" parameterType="BsMaterialConfig">

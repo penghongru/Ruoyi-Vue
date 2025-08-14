@@ -76,6 +76,7 @@ public class BsApprovalController extends BaseController {
         bsApproval.setCreateTime(nowDate);
         bsApproval.setUpdateBy(username);
         bsApproval.setUpdateTime(nowDate);
+        // 审批编号由Service层自动生成，前端传入的code值将被忽略
         return toAjax(bsApprovalService.insertBsApproval(bsApproval));
     }
 
@@ -127,5 +128,13 @@ public class BsApprovalController extends BaseController {
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsApprovalService.deleteBsApprovalByIds(ids));
+    }
+
+    @ApiOperation("更新审批配置状态")
+    @PreAuthorize("@ss.hasPermi('business:approval:edit')")
+    @Log(title = "审批配置", businessType = BusinessType.UPDATE)
+    @PutMapping("/status/{id}/{status}")
+    public AjaxResult updateStatus(@PathVariable Long id, @PathVariable String status) {
+        return toAjax(bsApprovalService.updateBsApprovalStatus(id, status));
     }
 }

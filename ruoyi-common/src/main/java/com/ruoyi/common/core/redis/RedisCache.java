@@ -6,12 +6,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.BoundSetOperations;
 import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.stereotype.Component;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
 
 /**
  * spring redis 工具类
@@ -22,6 +26,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class RedisCache
 {
+    private static final Logger log = LoggerFactory.getLogger(RedisCache.class);
+
     @Autowired
     public RedisTemplate redisTemplate;
 
@@ -105,7 +111,61 @@ public class RedisCache
     public <T> T getCacheObject(final String key)
     {
         ValueOperations<String, T> operation = redisTemplate.opsForValue();
-        return operation.get(key);
+        T result = operation.get(key);
+
+        // 处理 FastJson2 序列化导致的类型转换问题
+        if (result != null) {
+            result = handleTypeConversion(result, key);
+        }
+
+        return result;
+    }
+
+    /**
+     * 处理缓存对象的类型转换问题
+     * 主要解决 FastJson2 序列化 List 后反序列化为 JSONObject 的问题
+     *
+     * @param result 从缓存获取的原始对象
+     * @param key 缓存键，用于日志记录
+     * @return 转换后的对象
+     */
+    @SuppressWarnings("unchecked")
+    private <T> T handleTypeConversion(T result, String key) {
+        try {
+            // 如果结果是 JSONObject，检查是否需要转换
+            if (result instanceof JSONObject) {
+                JSONObject jsonObject = (JSONObject) result;
+
+                // 检查是否包含类型信息
+                if (jsonObject.containsKey("@type")) {
+                    String typeInfo = jsonObject.getString("@type");
+
+                    // 如果类型信息表明这是一个 List，尝试转换
+                    if (typeInfo != null && (typeInfo.contains("List") || typeInfo.contains("ArrayList"))) {
+                        String jsonString = JSON.toJSONString(result);
+                        result = (T) JSON.parseArray(jsonString);
+                        log.debug("成功将 JSONObject 转换为 List 类型，缓存键: {}", key);
+                    }
+                    // 如果是其他已知类型，可以在这里添加更多转换逻辑
+                    else {
+                        // 尝试根据类型信息进行转换
+                        try {
+                            Class<?> targetClass = Class.forName(typeInfo);
+                            String jsonString = JSON.toJSONString(result);
+                            result = (T) JSON.parseObject(jsonString, targetClass);
+                            log.debug("成功将 JSONObject 转换为 {} 类型，缓存键: {}", targetClass.getSimpleName(), key);
+                        } catch (ClassNotFoundException e) {
+                            log.debug("无法找到类型 {}，保持原始 JSONObject，缓存键: {}", typeInfo, key);
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.warn("缓存对象类型转换失败，缓存键: {}，错误: {}", key, e.getMessage());
+            // 转换失败时返回原始结果
+        }
+
+        return result;
     }
 
     /**

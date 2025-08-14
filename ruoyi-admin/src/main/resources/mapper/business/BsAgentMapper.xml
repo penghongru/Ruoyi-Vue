@@ -66,6 +66,9 @@
             <if test="areaType != null  and areaType != ''"> and area_type = #{areaType}</if>
             <if test="airCompressRatio != null  and airCompressRatio != ''"> and air_compress_ratio = #{airCompressRatio}</if>
             <if test="coordinate != null  and coordinate != ''"> and coordinate = #{coordinate}</if>
+            <!-- 数据筛选逻辑：agentId对应id，agentName对应name -->
+            <if test="agentId != null "> and id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and name like concat('%', #{agentName}, '%')</if>
         </where>
         order by create_time desc
     </select>

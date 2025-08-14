@@ -35,12 +35,28 @@ public interface BsMaterialConfigMapper {
     List<BsMaterialConfig> selectBsMaterialConfigByIds(Long[] ids);
 
     /**
+     * 根据编码列表查询物料配置列表
+     *
+     * @param codes 物料配置编码列表
+     * @return 物料配置集合
+     */
+    List<BsMaterialConfig> selectBsMaterialConfigByCodes(List<String> codes);
+
+    /**
      * 新增物料配置
-     * 
+     *
      * @param bsMaterialConfig 物料配置
      * @return 结果
      */
     int insertBsMaterialConfig(BsMaterialConfig bsMaterialConfig);
+
+    /**
+     * 批量新增物料配置
+     *
+     * @param bsMaterialConfigList 物料配置集合
+     * @return 结果
+     */
+    int insertBsMaterialConfigBatch(List<BsMaterialConfig> bsMaterialConfigList);
 
     /**
      * 修改物料配置

@@ -12,6 +12,8 @@ import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
@@ -142,6 +144,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
 
         Belong belong = belongUtil.getBelong();
         int affect = bsGatewayMapper.updateBsGateway(bsGateway);
+
         Map<Long, BsDevice> oldDeviceMap = Optional.ofNullable(bsGateway)
                 .map(BsGateway::getId)
                 .map(this::selectBsGatewayById)
@@ -184,6 +187,10 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                     device.setGatewayName(null);
                 })
                 .forEach(deviceService::releaseGateway);
+
+        // 强制同步网关下所有设备的归属信息（移到最后执行，避免被其他设备更新操作覆盖）
+        syncDeviceBelongWithGateway(bsGateway);
+
         Optional.ofNullable(bsGateway)
                 .map(BsGateway::getCode)
                 .ifPresent(code -> gatewayCacheManager.getGatewayCache().put(code, bsGateway));
@@ -197,17 +204,12 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                     device.setGatewayName(gateway.getName());
                 });
 
-        BsEndCustomer customer = null;
-        BsAgent agent = null;
-        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
-            customer = belong.getEndCustomer();
-        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
-            agent = belong.getAgent();
-        }
-        Optional.ofNullable(customer).map(BsEndCustomer::getId).ifPresent(device::setCustomerId);
-        Optional.ofNullable(customer).map(BsEndCustomer::getName).ifPresent(device::setCustomerName);
-        Optional.ofNullable(agent).map(BsAgent::getId).ifPresent(device::setAgentId);
-        Optional.ofNullable(agent).map(BsAgent::getName).ifPresent(device::setAgentName);
+        // 直接使用网关的归属信息，确保设备与网关归属一致
+        device.setCustomerId(gateway.getCustomerId());
+        device.setCustomerName(gateway.getCustomerName());
+        device.setAgentId(gateway.getAgentId());
+        device.setAgentName(gateway.getAgentName());
+
         Optional.of(device)
                 .map(BsDevice::getHardwareId)
                 .map(hardwareService::selectBsHardwareById)
@@ -298,6 +300,10 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         syncCustomerAndAgentNames(gateway);
 
         int affect = bsGatewayMapper.updateBsGateway(gateway);
+
+        // 强制同步网关下所有设备的归属信息
+        syncDeviceBelongWithGateway(gateway);
+
         gatewayCacheManager.getGatewayCache().put(gateway.getCode(), gateway);
         return affect;
     }
@@ -372,6 +378,50 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                 // 如果查询代理商失败，记录日志但不影响主流程
                 log.warn("查询代理商信息失败，代理商ID: {}, 错误: {}", bsGateway.getAgentId(), e.getMessage());
             }
+        }
+    }
+
+
+
+    /**
+     * 同步网关下设备的归属信息
+     * 强制同步网关的归属信息到所有关联设备，不进行新旧数据对比
+     *
+     * @param gateway 网关信息
+     */
+    private void syncDeviceBelongWithGateway(BsGateway gateway) {
+        long startTime = System.currentTimeMillis();
+
+        try {
+            log.info("开始同步网关[{}]下设备归属信息，网关归属：客户ID={}, 客户名称={}, 代理商ID={}, 代理商名称={}",
+                    gateway.getCode(), gateway.getCustomerId(), gateway.getCustomerName(),
+                    gateway.getAgentId(), gateway.getAgentName());
+
+            // 获取当前用户和时间
+            String updateBy = SecurityUtils.getUsername();
+            Date updateTime = DateUtils.getNowDate();
+
+            // 批量更新该网关下所有设备的归属信息
+            int updatedCount = deviceService.updateDeviceBelongByGatewayId(
+                String.valueOf(gateway.getId()),
+                gateway.getCustomerId(),
+                gateway.getCustomerName(),
+                gateway.getAgentId(),
+                gateway.getAgentName(),
+                updateBy,
+                updateTime
+            );
+
+            long endTime = System.currentTimeMillis();
+            log.info("网关[{}]设备归属同步完成，共更新{}个关联设备，耗时{}ms",
+                    gateway.getCode(), updatedCount, (endTime - startTime));
+
+        } catch (Exception e) {
+            long endTime = System.currentTimeMillis();
+            log.error("同步网关[{}]下设备归属信息失败，耗时{}ms，错误信息: {}",
+                    gateway.getCode(), (endTime - startTime), e.getMessage(), e);
+            // 抛出异常以确保事务回滚
+            throw new ServiceException("同步设备归属信息失败: " + e.getMessage());
         }
     }
 }

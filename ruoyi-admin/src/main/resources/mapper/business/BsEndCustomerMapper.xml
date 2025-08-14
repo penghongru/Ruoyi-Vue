@@ -70,6 +70,9 @@
             <if test="materialLink != null  and materialLink != ''"> and material_link = #{materialLink}</if>
             <if test="coordinate != null  and coordinate != ''"> and coordinate = #{coordinate}</if>
             <if test="isBi != null  and isBi != ''"> and is_bi = #{isBi}</if>
+            <!-- 数据筛选逻辑：customerId对应id，customerName对应name -->
+            <if test="customerId != null "> and id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and name like concat('%', #{customerName}, '%')</if>
         </where>
         order by create_time desc
     </select>

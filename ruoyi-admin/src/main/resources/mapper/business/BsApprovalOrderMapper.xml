@@ -71,6 +71,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectBsApprovalOrderList" parameterType="BsApprovalOrder" resultMap="BsApprovalOrderResult">
         <include refid="selectBsApprovalOrderVo"/>
         <where>
+            <!-- 权限筛选：用户只能看到申请人为自己、当前审批人为自己或曾经审批过的审批单 -->
+            <if test="params.currentUserId != null">
+                and (
+                    applier_id = #{params.currentUserId}
+                    or current_approval_people_id = #{params.currentUserId}
+                    or exists (
+                        select 1 from bs_approval_order_process p
+                        where p.order_id = id
+                        and p.approval_people_id = #{params.currentUserId}
+                        and p.status in ('已通过', '已拒绝')
+                    )
+                )
+            </if>
             <if test="approvalId != null "> and approval_id = #{approvalId}</if>
             <if test="approvalName != null  and approvalName != ''"> and approval_name like concat('%', #{approvalName}, '%')</if>
             <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>

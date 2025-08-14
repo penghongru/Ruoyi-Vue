@@ -41,6 +41,29 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         order by create_time desc
     </select>
 
+    <!-- 查询设备报警记录列表（带设备权限筛选） -->
+    <select id="selectBsDeviceAlertListWithDeviceFilter" resultMap="BsDeviceAlertResult">
+        <include refid="selectBsDeviceAlertVo"/>
+        <where>
+            <if test="bsDeviceAlert.name != null and bsDeviceAlert.name != ''"> and name like concat('%', #{bsDeviceAlert.name}, '%')</if>
+            <if test="bsDeviceAlert.deviceId != null "> and device_id = #{bsDeviceAlert.deviceId}</if>
+            <if test="bsDeviceAlert.deviceName != null and bsDeviceAlert.deviceName != ''"> and device_name like concat('%', #{bsDeviceAlert.deviceName}, '%')</if>
+            <if test="bsDeviceAlert.alertNo != null and bsDeviceAlert.alertNo != ''"> and alert_no = #{bsDeviceAlert.alertNo}</if>
+            <if test="bsDeviceAlert.alertType != null and bsDeviceAlert.alertType != ''"> and alert_type = #{bsDeviceAlert.alertType}</if>
+            <if test="bsDeviceAlert.alertDesc != null and bsDeviceAlert.alertDesc != ''"> and alert_desc = #{bsDeviceAlert.alertDesc}</if>
+            <if test="bsDeviceAlert.alertLevel != null and bsDeviceAlert.alertLevel != ''"> and alert_level = #{bsDeviceAlert.alertLevel}</if>
+            <if test="bsDeviceAlert.alertTime != null "> and alert_time = #{bsDeviceAlert.alertTime}</if>
+            <!-- 设备权限筛选：只查询用户有权限访问的设备的报警记录 -->
+            <if test="deviceIds != null and deviceIds.size() > 0">
+                and device_id in
+                <foreach collection="deviceIds" item="deviceId" open="(" separator="," close=")">
+                    #{deviceId}
+                </foreach>
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
     <select id="selectBsDeviceAlertById" parameterType="Long" resultMap="BsDeviceAlertResult">
         <include refid="selectBsDeviceAlertVo"/>
         where id = #{id}
@@ -62,6 +85,25 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <foreach collection="deviceIds" item="deviceId" open="(" close=")" separator=",">
             #{deviceId}
         </foreach>
+        ORDER BY device_id, alert_no, alert_time DESC
+        ) AS ranked_alerts
+        WHERE rn = 1;
+    </select>
+
+    <!-- 获取当前告警列表（管理员权限，查看所有设备） -->
+    <select id="getCurrentAlertListForAdmin" resultMap="BsDeviceAlertResult">
+        SELECT
+        id, code, name, device_id, device_name,
+        alert_no, alert_type, alert_desc, alert_level, alert_time
+        FROM (
+        SELECT
+        *,
+        @row_num := IF(@current_device = device_id AND @current_alert = alert_no, @row_num + 1, 1) AS rn,
+        @current_device := device_id,
+        @current_alert := alert_no
+        FROM bs_device_alert, (SELECT @row_num := 0, @current_device := NULL, @current_alert := NULL) AS vars
+        WHERE alert_time >= NOW() - INTERVAL 10 MINUTE
+        AND del_flag = '0'
         ORDER BY device_id, alert_no, alert_time DESC
         ) AS ranked_alerts
         WHERE rn = 1;

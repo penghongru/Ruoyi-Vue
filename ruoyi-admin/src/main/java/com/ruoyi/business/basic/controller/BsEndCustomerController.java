@@ -19,6 +19,9 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.constants.SpecialUser;
+import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.basic.domain.BsEndCustomer;
@@ -38,11 +41,16 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsEndCustomerController extends BaseController {
     @Resource
     private IBsEndCustomerService bsEndCustomerService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @ApiOperation("查询终端客户列表")
     @PreAuthorize("@ss.hasPermi('business:end_customer:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsEndCustomer bsEndCustomer) {
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsEndCustomer, belongUtil.getBelong());
+        }
         startPage();
         List<BsEndCustomer> list = bsEndCustomerService.selectBsEndCustomerList(bsEndCustomer);
         return getDataTable(list);
@@ -53,6 +61,9 @@ public class BsEndCustomerController extends BaseController {
     @Log(title = "终端客户", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsEndCustomer bsEndCustomer) {
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsEndCustomer, belongUtil.getBelong());
+        }
         List<BsEndCustomer> list = bsEndCustomerService.selectBsEndCustomerList(bsEndCustomer);
         ExcelUtil<BsEndCustomer> util = new ExcelUtil<BsEndCustomer>(BsEndCustomer.class);
         util.exportExcel(response, list, "终端客户数据");

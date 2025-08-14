@@ -29,11 +29,18 @@ public class BsApproval extends BaseEntity {
     @ApiModelProperty(value = "审批名称")
     private String name;
 
+    @Excel(name = "状态", readConverterExp = "0=禁用,1=启用")
+    @ApiModelProperty(value = "状态（0禁用 1启用）")
+    private String status;
+
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
     @ApiModelProperty(value = "审批配置步骤")
     private List<BsApprovalStep> bsApprovalStepList;
+
+    @ApiModelProperty(value = "步骤数量")
+    private Integer stepCount;
 
     public void setId(Long id) {
         this.id = id;
@@ -56,6 +63,13 @@ public class BsApproval extends BaseEntity {
     public String getName() {
         return name;
     }
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getStatus() {
+        return status;
+    }
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -72,12 +86,21 @@ public class BsApproval extends BaseEntity {
         this.bsApprovalStepList = bsApprovalStepList;
     }
 
+    public Integer getStepCount() {
+        return stepCount;
+    }
+
+    public void setStepCount(Integer stepCount) {
+        this.stepCount = stepCount;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
             .append("code", getCode())
             .append("name", getName())
+            .append("status", getStatus())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())

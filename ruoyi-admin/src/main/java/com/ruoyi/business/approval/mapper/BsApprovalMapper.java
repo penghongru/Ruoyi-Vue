@@ -78,9 +78,25 @@ public interface BsApprovalMapper {
 
     /**
      * 通过审批配置主键删除审批配置步骤信息
-     * 
+     *
      * @param id 审批配置ID
      * @return 结果
      */
     int deleteBsApprovalStepByApprovalId(Long id);
+
+    /**
+     * 根据前缀查询最大编号
+     *
+     * @param prefix 编号前缀
+     * @return 最大编号
+     */
+    String selectMaxCodeByPrefix(String prefix);
+
+    /**
+     * 获取审批配置的步骤数量
+     *
+     * @param approvalId 审批配置ID
+     * @return 步骤数量
+     */
+    int selectStepCountByApprovalId(Long approvalId);
 }

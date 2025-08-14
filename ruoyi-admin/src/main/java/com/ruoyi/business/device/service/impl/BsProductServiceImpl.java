@@ -51,7 +51,7 @@ public class BsProductServiceImpl implements IBsProductService {
         BsProductAlarm alarmQuery = new BsProductAlarm();
         alarmQuery.setProductId(product.getId());
         wrapper.setAlarms(bsProductAlarmMapper.selectBsProductAlarmList(alarmQuery));
-        Optional.ofNullable(wrapper.getProperties()).orElse(new ArrayList<>()).sort(Comparator.comparing(BsProductProperty::getCode));
+        Optional.ofNullable(wrapper.getProperties()).orElse(new ArrayList<>()).sort(Comparator.comparing(BsProductProperty::getCode, Comparator.nullsLast(String::compareTo)));
         return wrapper;
     }
 

@@ -89,11 +89,19 @@ public class BsMaterialConfigController extends BaseController {
         File file = new File(fileUrl);
         ExcelUtil<BsMaterialConfig> util = new ExcelUtil<>(BsMaterialConfig.class);
         List<BsMaterialConfig> importList = util.importExcel(Files.newInputStream(file.toPath()));
+
+        // 验证导入数据不为空
+        if (importList == null || importList.isEmpty()) {
+            return AjaxResult.error("导入文件为空或格式不正确");
+        }
+
         Belong belong = belongUtil.getBelong();
         StreamUtil.of(importList).forEach(material -> {
             BelongUtil.belongSet(material, belong);
         });
-        return AjaxResult.success(bsMaterialConfigService.insertBsMaterialConfigBatch(importList));
+
+        int insertCount = bsMaterialConfigService.insertBsMaterialConfigBatch(importList);
+        return AjaxResult.success("成功导入 " + insertCount + " 条物料配置数据");
     }
 
     @ApiOperation("获取物料配置详细信息")

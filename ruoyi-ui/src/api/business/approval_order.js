@@ -60,3 +60,19 @@ export function delApproval_order(id) {
     method: 'delete'
   })
 }
+
+// 审批通过
+export function approveOrder(approvalOrderId) {
+  return request({
+    url: `/business/approval_order/agree/${approvalOrderId}`,
+    method: 'post'
+  })
+}
+
+// 审批驳回
+export function rejectOrder(approvalOrderId) {
+  return request({
+    url: `/business/approval_order/reject/${approvalOrderId}`,
+    method: 'post'
+  })
+}

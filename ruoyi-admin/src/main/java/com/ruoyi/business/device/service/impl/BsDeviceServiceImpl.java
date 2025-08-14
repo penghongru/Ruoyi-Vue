@@ -17,6 +17,7 @@ import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.Map;
 
 import com.ruoyi.common.utils.StringUtils;
@@ -396,6 +397,13 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Override
     public List<Long> getBelongBIDeviceIds(Long agentId) {
         return bsDeviceMapper.getBelongBIDeviceIds(agentId);
+    }
+
+    @Override
+    public int updateDeviceBelongByGatewayId(String gatewayId, Long customerId, String customerName,
+                                           Long agentId, String agentName, String updateBy, Date updateTime) {
+        return bsDeviceMapper.updateDeviceBelongByGatewayId(gatewayId, customerId, customerName,
+                                                           agentId, agentName, updateBy, updateTime);
     }
 
     /**
