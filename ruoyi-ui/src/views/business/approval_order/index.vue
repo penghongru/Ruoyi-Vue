@@ -125,9 +125,10 @@
             plain
             icon="el-icon-edit"
             size="mini"
-            :disabled="single"
+            :disabled="single || !canEditSelected()"
             @click="handleUpdate"
             v-hasPermi="['business:approval_order:edit']"
+            :title="getEditSelectedTooltip()"
         >修改</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -160,7 +161,6 @@
       <el-table-column label="审批配置名称" align="center" prop="approvalName" />
       <el-table-column label="审核单编号" align="center" prop="code" />
       <el-table-column label="审批内容" align="center" prop="content" />
-      <el-table-column label="审批数据" align="center" prop="data" />
       <el-table-column label="审批状态" align="center" prop="status" width="120">
         <template slot-scope="scope">
           <el-tag
@@ -219,6 +219,8 @@
               icon="el-icon-edit"
               @click="handleUpdate(scope.row)"
               v-hasPermi="['business:approval_order:edit']"
+              :disabled="!canEdit(scope.row)"
+              :title="getEditTooltip(scope.row)"
           >修改</el-button>
 
           <el-button
@@ -353,18 +355,6 @@
                 />
               </el-form-item>
             </el-col>
-            <el-col :span="24">
-              <el-form-item label="审批数据" prop="data">
-                <el-input
-                  v-model="form.data"
-                  type="textarea"
-                  :rows="3"
-                  placeholder="请输入相关数据（可选），如金额、数量等"
-                  maxlength="200"
-                  show-word-limit
-                />
-              </el-form-item>
-            </el-col>
           </el-row>
         </el-card>
         <!-- 当前审批信息 -->
@@ -433,27 +423,19 @@
               v-for="(step, index) in selectedApprovalSteps"
               :key="step.id || index"
               class="step-item"
-              :class="{ 'current-step': index === 0 && !form.id }"
+              :class="getFormStepClass(step, index)"
             >
               <div class="step-header">
                 <div class="step-number">
-                  <span class="step-index">{{ index + 1 }}</span>
+                  <span class="step-index" :class="getFormStepIndexClass(step, index)">{{ index + 1 }}</span>
                   <span class="step-name">{{ step.name }}</span>
                 </div>
                 <div class="step-status">
                   <el-tag
-                    v-if="index === 0 && !form.id"
-                    type="warning"
+                    :type="getFormStepTagType(step, index)"
                     size="small"
                   >
-                    当前步骤
-                  </el-tag>
-                  <el-tag
-                    v-else
-                    type="info"
-                    size="small"
-                  >
-                    待审批
+                    {{ getFormStepStatusText(step, index) }}
                   </el-tag>
                 </div>
               </div>
@@ -489,7 +471,14 @@
         </el-card>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button
+          type="primary"
+          @click="submitForm"
+          :disabled="form.id && !canEdit(form)"
+          :title="form.id && !canEdit(form) ? getEditTooltip(form) : ''"
+        >
+          {{ form.id ? '确认修改' : '确认新增' }}
+        </el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -561,6 +550,61 @@
             <div class="content-text">{{ detailData.data }}</div>
           </div>
         </el-card>
+
+        <!-- 审批步骤状态 -->
+        <el-card shadow="never" class="detail-card" v-if="detailData.bsApprovalOrderProcessList && detailData.bsApprovalOrderProcessList.length > 0">
+          <div slot="header" class="card-header">
+            <span>审批步骤</span>
+          </div>
+
+          <div class="approval-timeline">
+            <div
+              v-for="(process, index) in detailData.bsApprovalOrderProcessList"
+              :key="process.id || index"
+              class="timeline-item"
+              :class="getProcessStatusClass(process, index)"
+            >
+              <div class="timeline-dot">
+                <i :class="getProcessIcon(process)"></i>
+              </div>
+
+              <div class="timeline-content">
+                <div class="timeline-header">
+                  <div class="step-info">
+                    <span class="step-name">{{ process.name }}</span>
+                    <el-tag
+                      :type="getProcessTagType(process)"
+                      size="small"
+                      class="step-status"
+                    >
+                      {{ getProcessStatusText(process) }}
+                    </el-tag>
+                  </div>
+                  <div class="step-time" v-if="process.approvalDate">
+                    {{ parseTime(process.approvalDate, '{y}-{m}-{d} {h}:{i}:{s}') }}
+                  </div>
+                </div>
+
+                <div class="timeline-body">
+                  <div class="approver-info">
+                    <i class="el-icon-user"></i>
+                    <span>审批人：{{ process.approvalPeopleName }}</span>
+                  </div>
+                  <div v-if="process.amount" class="amount-info">
+                    <i class="el-icon-money"></i>
+                    <span>审批金额：{{ process.amount }}元</span>
+                  </div>
+                  <div v-if="process.remark" class="remark-info">
+                    <i class="el-icon-chat-line-square"></i>
+                    <span>审批意见：{{ process.remark }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="index < detailData.bsApprovalOrderProcessList.length - 1" class="timeline-line"></div>
+            </div>
+          </div>
+        </el-card>
       </div>
     </el-dialog>
   </div>
@@ -570,6 +614,7 @@
   import { listApproval_order, getApproval_order, delApproval_order, addApproval_order, updateApproval_order, approveOrder, rejectOrder } from "@/api/business/approval_order";
   import { getApproval } from "@/api/business/approval";
   import ApprovalConfigSelector from './components/ApprovalConfigSelector.vue';
+  import { mapGetters } from 'vuex';
 
   export default {
     name: "Approval_order",
@@ -587,7 +632,10 @@
         default: false,
       },
     },
-        dicts: ['beta_approval_status'],
+    dicts: ['beta_approval_status'],
+    computed: {
+      ...mapGetters(['userId', 'name'])
+    },
     data() {
       return {
         selection: [],
@@ -741,31 +789,83 @@
       },
       /** 修改按钮操作 */
       handleUpdate(row) {
+        // 如果传入了row参数，检查该行的编辑权限
+        if (row && !this.canEdit(row)) {
+          this.$modal.msgError(this.getEditTooltip(row));
+          return;
+        }
+
+        // 如果没有传入row参数，检查选中行的权限
+        if (!row && !this.canEditSelected()) {
+          this.$modal.msgError(this.getEditSelectedTooltip());
+          return;
+        }
+
         this.reset();
-        const id = row.id || this.ids
+        const id = row ? row.id : this.ids[0];
+
         getApproval_order(id).then(response => {
-          this.form = response.data;
-          this.bsApprovalOrderProcessList = response.data.bsApprovalOrderProcessList;
+          const data = response.data;
+
+          // 再次检查权限（基于最新数据）
+          if (!this.canEdit(data)) {
+            this.$modal.msgError("您没有权限编辑此审批单，只有当前审批人才能编辑");
+            return;
+          }
+
+          this.form = data;
+          this.bsApprovalOrderProcessList = data.bsApprovalOrderProcessList || [];
+
+          // 如果有审批配置ID，加载对应的审批步骤
+          if (data.approvalId) {
+            // 先加载审批配置的步骤
+            this.handleConfigChange({
+              configId: data.approvalId,
+              config: { id: data.approvalId, name: data.approvalName }
+            });
+          } else {
+            // 如果没有审批配置，清空步骤
+            this.selectedApprovalSteps = [];
+          }
+
           this.open = true;
           this.title = "修改审批单";
+        }).catch(error => {
+          console.error('获取审批单详情失败:', error);
+          this.$modal.msgError("获取审批单详情失败");
         });
       },
       /** 提交按钮 */
       submitForm() {
         this.$refs["form"].validate(valid => {
           if (valid) {
+            // 如果是修改操作，需要验证权限
+            if (this.form.id != null) {
+              // 检查是否有编辑权限
+              if (!this.canEdit(this.form)) {
+                this.$modal.msgError("您没有权限编辑此审批单，只有当前审批人才能编辑");
+                return;
+              }
+            }
+
             this.form.bsApprovalOrderProcessList = this.bsApprovalOrderProcessList;
             if (this.form.id != null) {
               updateApproval_order(this.form).then(response => {
                 this.$modal.msgSuccess("修改成功");
                 this.open = false;
                 this.getList();
+              }).catch(error => {
+                console.error('修改失败:', error);
+                this.$modal.msgError("修改失败，请检查您的权限");
               });
             } else {
               addApproval_order(this.form).then(response => {
                 this.$modal.msgSuccess("新增成功");
                 this.open = false;
                 this.getList();
+              }).catch(error => {
+                console.error('新增失败:', error);
+                this.$modal.msgError("新增失败");
               });
             }
           }
@@ -867,15 +967,197 @@
     return statusMap[status] || 'info'
   },
 
-  /** 获取状态类型 */
-  getStatusType(status) {
-    const statusMap = {
-      '审批中': 'warning',
-      '已通过': 'success',
-      '已拒绝': 'danger',
-      '草稿': 'info'
+  /** 检查是否可以编辑审批单 */
+  canEdit(row) {
+    // 只有当前审批人可以编辑
+    // 并且审批状态必须是"审批中"
+    if (row.status !== '审批中') {
+      return false;
     }
-    return statusMap[status] || 'info'
+
+    // 检查当前用户是否是当前审批人
+    const currentUserId = this.userId || this.currentUserId;
+    return row.currentApprovalPeopleId &&
+           (row.currentApprovalPeopleId == currentUserId ||
+            row.currentApprovalPeopleId === currentUserId);
+  },
+
+  /** 获取编辑按钮的提示信息 */
+  getEditTooltip(row) {
+    if (row.status !== '审批中') {
+      return `审批状态为"${row.status}"，无法编辑`;
+    }
+
+    const currentUserId = this.userId || this.currentUserId;
+    if (!row.currentApprovalPeopleId) {
+      return '当前审批人未设置，无法编辑';
+    }
+
+    if (row.currentApprovalPeopleId != currentUserId &&
+        row.currentApprovalPeopleId !== currentUserId) {
+      return `只有当前审批人"${row.currentApprovalPeopleName}"可以编辑`;
+    }
+
+    return '编辑审批单';
+  },
+
+  /** 检查选中的审批单是否可以编辑 */
+  canEditSelected() {
+    if (this.ids.length !== 1) {
+      return false;
+    }
+
+    const selectedRow = this.approval_orderList.find(item => item.id === this.ids[0]);
+    return selectedRow ? this.canEdit(selectedRow) : false;
+  },
+
+  /** 获取选中编辑按钮的提示信息 */
+  getEditSelectedTooltip() {
+    if (this.ids.length === 0) {
+      return '请选择要编辑的审批单';
+    }
+
+    if (this.ids.length > 1) {
+      return '只能选择一个审批单进行编辑';
+    }
+
+    const selectedRow = this.approval_orderList.find(item => item.id === this.ids[0]);
+    return selectedRow ? this.getEditTooltip(selectedRow) : '请选择有效的审批单';
+  },
+
+  /** 获取审批步骤状态类名 */
+  getProcessStatusClass(process, index) {
+    const status = this.getProcessStatus(process, index);
+    return {
+      'timeline-completed': status === 'completed',
+      'timeline-current': status === 'current',
+      'timeline-pending': status === 'pending',
+      'timeline-rejected': status === 'rejected'
+    };
+  },
+
+  /** 获取审批步骤图标 */
+  getProcessIcon(process) {
+    const status = process.status;
+    if (status === '已通过') {
+      return 'el-icon-check';
+    } else if (status === '已拒绝') {
+      return 'el-icon-close';
+    } else if (status === '审批中') {
+      return 'el-icon-time';
+    } else {
+      return 'el-icon-minus';
+    }
+  },
+
+  /** 获取审批步骤标签类型 */
+  getProcessTagType(process) {
+    const status = process.status;
+    if (status === '已通过') {
+      return 'success';
+    } else if (status === '已拒绝') {
+      return 'danger';
+    } else if (status === '审批中') {
+      return 'warning';
+    } else {
+      return 'info';
+    }
+  },
+
+  /** 获取审批步骤状态文本 */
+  getProcessStatusText(process) {
+    return process.status || '待审批';
+  },
+
+  /** 获取审批步骤状态 */
+  getProcessStatus(process, index) {
+    const status = process.status;
+    if (status === '已通过') {
+      return 'completed';
+    } else if (status === '已拒绝') {
+      return 'rejected';
+    } else if (status === '审批中') {
+      return 'current';
+    } else {
+      return 'pending';
+    }
+  },
+
+  /** 获取表单中审批步骤的状态 */
+  getFormStepStatus(step, index) {
+    if (!this.form.id) {
+      // 新增时，第一个步骤为当前步骤
+      return index === 0 ? 'current' : 'pending';
+    }
+
+    // 编辑时，根据审批流程数据判断状态
+    const processData = this.bsApprovalOrderProcessList.find(p => p.stepId === step.id);
+    if (processData) {
+      if (processData.status === '已通过') {
+        return 'completed';
+      } else if (processData.status === '已拒绝') {
+        return 'rejected';
+      } else if (processData.status === '审批中') {
+        return 'current';
+      }
+    }
+
+    // 根据当前审批流程ID判断
+    if (this.form.currentProcessId && step.id === this.form.currentProcessId) {
+      return 'current';
+    }
+
+    // 根据排序权重判断是否已完成
+    const currentStep = this.selectedApprovalSteps.find(s => s.id === this.form.currentProcessId);
+    if (currentStep && step.sortWeight < currentStep.sortWeight) {
+      return 'completed';
+    }
+
+    return 'pending';
+  },
+
+  /** 获取表单步骤的CSS类 */
+  getFormStepClass(step, index) {
+    const status = this.getFormStepStatus(step, index);
+    return {
+      'current-step': status === 'current',
+      'completed-step': status === 'completed',
+      'rejected-step': status === 'rejected',
+      'pending-step': status === 'pending'
+    };
+  },
+
+  /** 获取表单步骤序号的CSS类 */
+  getFormStepIndexClass(step, index) {
+    const status = this.getFormStepStatus(step, index);
+    return {
+      'index-current': status === 'current',
+      'index-completed': status === 'completed',
+      'index-rejected': status === 'rejected',
+      'index-pending': status === 'pending'
+    };
+  },
+
+  /** 获取表单步骤标签类型 */
+  getFormStepTagType(step, index) {
+    const status = this.getFormStepStatus(step, index);
+    switch (status) {
+      case 'completed': return 'success';
+      case 'current': return 'warning';
+      case 'rejected': return 'danger';
+      default: return 'info';
+    }
+  },
+
+  /** 获取表单步骤状态文本 */
+  getFormStepStatusText(step, index) {
+    const status = this.getFormStepStatus(step, index);
+    switch (status) {
+      case 'completed': return '已完成';
+      case 'current': return '进行中';
+      case 'rejected': return '已拒绝';
+      default: return '待审批';
+    }
   },
 
   /** 查看详情 */
@@ -1122,5 +1404,189 @@
   border-radius: 4px;
   line-height: 1.6;
   white-space: pre-wrap;
+}
+
+/* 权限控制样式 */
+.el-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.el-button[disabled]:hover {
+  background-color: #f5f7fa;
+  border-color: #e4e7ed;
+  color: #c0c4cc;
+}
+
+/* 权限提示 */
+.permission-tip {
+  color: #f56c6c;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* 审批时间线样式 */
+.approval-timeline {
+  padding: 20px 0;
+}
+
+.timeline-item {
+  position: relative;
+  padding-left: 40px;
+  padding-bottom: 30px;
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: white;
+  background: #c0c4cc;
+  border: 2px solid #e4e7ed;
+}
+
+.timeline-completed .timeline-dot {
+  background: #67c23a;
+  border-color: #67c23a;
+}
+
+.timeline-current .timeline-dot {
+  background: #e6a23c;
+  border-color: #e6a23c;
+  animation: pulse 2s infinite;
+}
+
+.timeline-rejected .timeline-dot {
+  background: #f56c6c;
+  border-color: #f56c6c;
+}
+
+.timeline-pending .timeline-dot {
+  background: #909399;
+  border-color: #909399;
+}
+
+.timeline-line {
+  position: absolute;
+  left: 11px;
+  top: 24px;
+  bottom: -6px;
+  width: 2px;
+  background: #e4e7ed;
+}
+
+.timeline-completed .timeline-line {
+  background: #67c23a;
+}
+
+.timeline-content {
+  margin-left: 16px;
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.step-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.step-name {
+  font-weight: 600;
+  font-size: 16px;
+  color: #303133;
+}
+
+.step-status {
+  margin-left: 8px;
+}
+
+.step-time {
+  font-size: 14px;
+  color: #909399;
+}
+
+.timeline-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  color: #606266;
+}
+
+.approver-info,
+.amount-info,
+.remark-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.approver-info i,
+.amount-info i,
+.remark-info i {
+  color: #909399;
+}
+
+/* 表单中步骤状态样式 */
+.completed-step {
+  border-color: #67c23a !important;
+  background: #f0f9ff !important;
+}
+
+.completed-step .step-index {
+  background: #67c23a !important;
+}
+
+.rejected-step {
+  border-color: #f56c6c !important;
+  background: #fef0f0 !important;
+}
+
+.rejected-step .step-index {
+  background: #f56c6c !important;
+}
+
+.pending-step {
+  border-color: #e4e7ed !important;
+  background: #f5f7fa !important;
+}
+
+.pending-step .step-index {
+  background: #909399 !important;
+}
+
+/* 步骤序号样式 */
+.index-completed {
+  background: #67c23a !important;
+}
+
+.index-current {
+  background: #67c23a !important;
+  animation: pulse 2s infinite;
+}
+
+.index-rejected {
+  background: #f56c6c !important;
+}
+
+.index-pending {
+  background: #909399 !important;
 }
 </style>
