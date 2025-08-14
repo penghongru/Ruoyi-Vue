@@ -59,7 +59,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                (select count(*) from bs_approval_step s where s.approval_id = a.id) as step_count
         from bs_approval a
         <where>
-            a.del_flag = '0'
             <if test="code != null  and code != ''"> and a.code like concat('%', #{code}, '%')</if>
             <if test="name != null  and name != ''"> and a.name like concat('%', #{name}, '%')</if>
             <if test="status != null  and status != ''"> and a.status = #{status}</if>
@@ -71,7 +70,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select a.id, a.code, a.name, a.status, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
  b.id as sub_id, b.approval_id as sub_approval_id, b.name as sub_name, b.amount as sub_amount, b.approval_people_id as sub_approval_people_id, b.approval_people_name as sub_approval_people_name, b.sort_weight as sub_sort_weight, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
         from bs_approval a
-        left join bs_approval_step b on b.approval_id = a.id and b.del_flag = '0'
+        left join bs_approval_step b on b.approval_id = a.id
         where a.id = #{id}
     </select>
 
