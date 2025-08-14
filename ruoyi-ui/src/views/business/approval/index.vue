@@ -345,20 +345,7 @@
       </div>
     </el-card>
 
-    <el-row v-if="multipleSelect" :gutter="20">
-      <el-col :offset="22" :span="1.5" style="margin-top: 20px">
-        <el-button type="primary" @click="onMultipleSelectSure">确定</el-button>
-      </el-col>
-    </el-row>
 
-    <pagination
-      v-if="!multipleSelect"
-      v-show="total>0"
-      :limit.sync="queryParams.pageSize"
-      :page.sync="queryParams.pageNum"
-      :total="total"
-      @pagination="getList"
-    />
 
     <!-- 添加或修改审批配置对话框 -->
     <!-- 表单对话框 -->
