@@ -8,6 +8,17 @@
           <div class="header-text">
             <h2 class="page-title">审批单管理</h2>
             <p class="page-description">管理和处理审批单据的全生命周期</p>
+            <div class="permission-notice" v-if="!isAdmin()">
+              <i class="el-icon-info"></i>
+              <span>您可以查看：我申请的、待我审批的、我审批过的审批单</span>
+              <el-tooltip content="包括您作为申请人提交的审批单、当前需要您审批的审批单，以及您曾经审批过的审批单（无论通过或拒绝）" placement="bottom">
+                <i class="el-icon-question" style="margin-left: 6px; cursor: help; opacity: 0.7;"></i>
+              </el-tooltip>
+            </div>
+            <div class="permission-notice" v-else>
+              <i class="el-icon-s-custom"></i>
+              <span>管理员权限：可查看所有审批单</span>
+            </div>
           </div>
         </div>
         <div class="header-right">
@@ -101,6 +112,34 @@
             </el-form-item>
           </el-col>
         </el-row>
+
+        <!-- 权限筛选说明 -->
+        <el-row v-if="!isAdmin()">
+          <el-col :span="24">
+            <div class="filter-notice">
+              <el-alert
+                title="数据筛选范围"
+                type="info"
+                :closable="false"
+                show-icon
+              >
+                <template slot="default">
+                  <div class="filter-categories">
+                    <el-tag size="small" type="primary" style="margin-right: 8px;">
+                      <i class="el-icon-user"></i> 我申请的
+                    </el-tag>
+                    <el-tag size="small" type="warning" style="margin-right: 8px;">
+                      <i class="el-icon-s-check"></i> 待我审批的
+                    </el-tag>
+                    <el-tag size="small" type="success">
+                      <i class="el-icon-finished"></i> 我审批过的
+                    </el-tag>
+                  </div>
+                </template>
+              </el-alert>
+            </div>
+          </el-col>
+        </el-row>
       </el-form>
     </el-card>
 
@@ -177,6 +216,16 @@
           <span>审批单列表</span>
           <el-tag size="small" type="info" style="margin-left: 8px">
             共 {{ total }} 条
+          </el-tag>
+          <el-tooltip :content="getFilterInfo()" placement="top" v-if="!isAdmin()">
+            <el-tag size="small" type="warning" style="margin-left: 8px">
+              <i class="el-icon-view"></i>
+              显示相关审批单
+            </el-tag>
+          </el-tooltip>
+          <el-tag size="small" type="success" style="margin-left: 8px" v-else>
+            <i class="el-icon-s-custom"></i>
+            管理员视图
           </el-tag>
         </div>
         <div class="table-actions">
@@ -912,10 +961,23 @@
       getList() {
         this.loading = true;
         this.queryParams.params = {};
+
+        // 添加日期范围筛选
         if (null != this.dateRangeApplyTime && '' != this.dateRangeApplyTime) {
           this.queryParams.params["beginApplyTime"] = this.dateRangeApplyTime[0];
           this.queryParams.params["endApplyTime"] = this.dateRangeApplyTime[1];
         }
+
+        // 添加当前用户权限筛选：用户可以看到三类审批单
+        // 1. 申请人为自己的审批单
+        // 2. 当前审批人为自己的审批单
+        // 3. 曾经审批过的审批单（在审批流程中作为审批人处理过的）
+        // 注意：管理员可以查看所有审批单，不受此限制
+        const currentUserId = this.userId || this.currentUserId;
+        if (currentUserId && !this.isAdmin()) {
+          this.queryParams.params["currentUserId"] = currentUserId;
+        }
+
         listApproval_order(this.queryParams).then(response => {
           this.approval_orderList = response.rows;
           this.total = response.total;
@@ -1412,6 +1474,43 @@
     this.getList();
   },
 
+  /** 获取当前用户相关的审批单数量信息 */
+  getFilterInfo() {
+    const currentUserId = this.userId || this.currentUserId;
+    if (!currentUserId) {
+      return '无权限信息';
+    }
+
+    // 统计申请人为自己的审批单
+    const myApplications = this.approval_orderList.filter(item =>
+      item.applierId == currentUserId || item.applierId === currentUserId
+    ).length;
+
+    // 统计当前审批人为自己的审批单
+    const myApprovals = this.approval_orderList.filter(item =>
+      item.currentApprovalPeopleId == currentUserId || item.currentApprovalPeopleId === currentUserId
+    ).length;
+
+    // 统计其他相关的审批单（包括我审批过的）
+    const otherRelated = this.approval_orderList.length - myApplications - myApprovals;
+
+    return `我申请的: ${myApplications} 条，待我审批: ${myApprovals} 条，我审批过的: ${otherRelated} 条`;
+  },
+
+  /** 检查是否为管理员 */
+  isAdmin() {
+    // 检查当前用户是否为管理员
+    // 这里可以根据实际的权限系统进行判断
+    const userInfo = this.$store.getters.userInfo || {};
+    const roles = this.$store.getters.roles || [];
+
+    // 检查是否有管理员角色或特定权限
+    return roles.includes('admin') ||
+           roles.includes('super_admin') ||
+           userInfo.userName === 'admin' ||
+           this.$auth.hasPermi('system:user:list'); // 如果有用户管理权限，认为是管理员
+  },
+
   /** 查看详情 */
   handleDetail(row) {
     // 获取详情数据并在对话框中显示
@@ -1886,6 +1985,40 @@
   margin: 0;
   opacity: 0.8;
   font-size: 14px;
+}
+
+.permission-notice {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.permission-notice i {
+  margin-right: 6px;
+  font-size: 14px;
+}
+
+/* 筛选说明样式 */
+.filter-notice {
+  margin-top: 16px;
+}
+
+.filter-categories {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-categories .el-tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .add-btn {
