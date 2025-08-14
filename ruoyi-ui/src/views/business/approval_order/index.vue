@@ -161,9 +161,20 @@
       <el-table-column label="审核单编号" align="center" prop="code" />
       <el-table-column label="审批内容" align="center" prop="content" />
       <el-table-column label="审批数据" align="center" prop="data" />
-      <el-table-column label="审批状态" align="center" prop="status">
+      <el-table-column label="审批状态" align="center" prop="status" width="120">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.beta_approval_status" :value="scope.row.status"/>
+          <el-tag
+            :type="getStatusType(scope.row.status)"
+            size="small"
+          >
+            {{ scope.row.status }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="当前审批人" align="center" prop="currentApprovalPeopleName" width="120">
+        <template slot-scope="scope">
+          <span v-if="scope.row.status === '审批中'">{{ scope.row.currentApprovalPeopleName }}</span>
+          <span v-else style="color: #999;">-</span>
         </template>
       </el-table-column>
       <el-table-column label="申请人名称" align="center" prop="applierName" />
@@ -175,8 +186,33 @@
       <!-- <el-table-column label="当前审批流程名称" align="center" prop="currentProcessName" />
       <el-table-column label="当前审批人员名称" align="center" prop="currentApprovalPeopleName" />
       <el-table-column label="待审批人数" align="center" prop="preApprovalCount" /> -->
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="120">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="200">
         <template slot-scope="scope">
+          <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-view"
+              @click="handleDetail(scope.row)"
+          >详情</el-button>
+
+          <el-button
+              v-if="scope.row.status === '审批中' && scope.row.currentApprovalPeopleId == currentUserId"
+              size="mini"
+              type="text"
+              icon="el-icon-check"
+              style="color: #67C23A"
+              @click="handleApprove(scope.row)"
+          >通过</el-button>
+
+          <el-button
+              v-if="scope.row.status === '审批中' && scope.row.currentApprovalPeopleId == currentUserId"
+              size="mini"
+              type="text"
+              icon="el-icon-close"
+              style="color: #F56C6C"
+              @click="handleReject(scope.row)"
+          >驳回</el-button>
+
           <el-button
               size="mini"
               type="text"
@@ -184,6 +220,7 @@
               @click="handleUpdate(scope.row)"
               v-hasPermi="['business:approval_order:edit']"
           >修改</el-button>
+
           <el-button
               size="mini"
               type="text"
@@ -345,7 +382,7 @@
 </template>
 
 <script>
-  import { listApproval_order, getApproval_order, delApproval_order, addApproval_order, updateApproval_order } from "@/api/business/approval_order";
+  import { listApproval_order, getApproval_order, delApproval_order, addApproval_order, updateApproval_order, approveOrder, rejectOrder } from "@/api/business/approval_order";
 
   export default {
     name: "Approval_order",
@@ -364,6 +401,8 @@
     data() {
       return {
         selection: [],
+        // 当前用户ID
+        currentUserId: this.$store.state.user.id,
         // 遮罩层
         loading: true,
         // 选中数组
@@ -604,6 +643,55 @@
     this.download('business/approval_order/export', {
       ...this.queryParams
     }, `approval_order_${new Date().getTime()}.xlsx`)
+  },
+
+  /** 获取状态类型 */
+  getStatusType(status) {
+    const statusMap = {
+      '审批中': 'warning',
+      '已通过': 'success',
+      '已拒绝': 'danger',
+      '草稿': 'info'
+    }
+    return statusMap[status] || 'info'
+  },
+
+  /** 查看详情 */
+  handleDetail(row) {
+    this.$router.push({
+      path: '/business/approval_order/detail',
+      query: { id: row.id }
+    })
+  },
+
+  /** 审批通过 */
+  async handleApprove(row) {
+    try {
+      await this.$modal.confirm(`确定要通过审批单"${row.code}"吗？`)
+      await approveOrder(row.id)
+      this.$modal.msgSuccess('审批通过成功')
+      this.getList()
+    } catch (error) {
+      if (error !== 'cancel') {
+        console.error('审批通过失败:', error)
+        this.$modal.msgError(error.message || '审批通过失败')
+      }
+    }
+  },
+
+  /** 审批驳回 */
+  async handleReject(row) {
+    try {
+      await this.$modal.confirm(`确定要驳回审批单"${row.code}"吗？`)
+      await rejectOrder(row.id)
+      this.$modal.msgSuccess('审批驳回成功')
+      this.getList()
+    } catch (error) {
+      if (error !== 'cancel') {
+        console.error('审批驳回失败:', error)
+        this.$modal.msgError(error.message || '审批驳回失败')
+      }
+    }
   }
   }
   };

@@ -160,14 +160,13 @@
               <el-input v-model="scope.row.amount" placeholder="请输入审批金额"/>
             </template>
           </el-table-column>
-          <el-table-column label="审批人员编号" prop="approvalPeopleId" width="150">
+          <el-table-column label="审批人员" prop="approvalPeopleId" width="200">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.approvalPeopleId" placeholder="请输入审批人员编号"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="审批人员名称" prop="approvalPeopleName" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.approvalPeopleName" placeholder="请输入审批人员名称"/>
+              <user-selector
+                v-model="scope.row.approvalPeopleId"
+                :user-name="scope.row.approvalPeopleName"
+                @user-change="handleUserChange(scope.row, $event)"
+              />
             </template>
           </el-table-column>
           <el-table-column label="排序" prop="sortWeight" width="150">
@@ -187,9 +186,13 @@
 
 <script>
 import {addApproval, delApproval, getApproval, listApproval, updateApproval} from "@/api/business/approval";
+import UserSelector from './components/UserSelector.vue'
 
 export default {
   name: "Approval",
+  components: {
+    UserSelector
+  },
   props: {
     // 数量限制
     singleSelect: {
@@ -361,7 +364,11 @@ export default {
       obj.amount = "";
       obj.approvalPeopleId = "";
       obj.approvalPeopleName = "";
-      obj.sortWeight = "";
+      // 自动设置排序权重
+      const maxSortWeight = this.bsApprovalStepList.length > 0
+        ? Math.max(...this.bsApprovalStepList.map(item => parseInt(item.sortWeight) || 0))
+        : 0;
+      obj.sortWeight = maxSortWeight + 1;
       this.bsApprovalStepList.push(obj);
     },
     /** 审批配置步骤删除按钮操作 */
@@ -385,6 +392,11 @@ export default {
       this.download('business/approval/export', {
         ...this.queryParams
       }, `approval_${new Date().getTime()}.xlsx`)
+    },
+    /** 处理用户选择 */
+    handleUserChange(row, userInfo) {
+      row.approvalPeopleId = userInfo.userId
+      row.approvalPeopleName = userInfo.userName
     }
   }
 };
