@@ -67,16 +67,29 @@ export default {
         if (this.roles[idx] === 'admin') {
           this.isAdmin = true
         }
-        if (this.roles[idx] === 'end_customers_basics') {
+        if (this.roles[idx] === 'end_customer_advanced') {
           this.rolesKey = 't1'
         }
         if (this.roles[idx] === 'end_customers_exclusive') {
           this.rolesKey = 't2'
         }
-        if (this.roles[idx] === 'end_customer_advanced') {
+        var t3Arr = {
+          beiteng_channel_management_personnel: true,
+          beiteng_big_screen_information_and_communication_institute: true,
+          beiteng_iot_management_specialist: true,
+          beiteng_direct_sales_and_after_sales_engineer: true,
+          beiteng_system_management_personnel: true,
+          beiteng_sales_personnel: true,
+          beiteng_senior_management_personnel: true,
+          beiteng_after_sales_engineer: true,
+          beiteng_after_sales_management_personnel: true,
+          beiteng_ordinary_management_personnel: true,
+          beiteng_channel_technical_support: true,
+        }
+        if (t3Arr[this.roles[idx]]) {
           this.rolesKey = 't3'
         }
-        if (this.roles[idx] === 'beiteng_after_sales_engineer') {
+        if (this.roles[idx] === 'end_customers_basics') {
           this.rolesKey = 't4'
         }
       }
