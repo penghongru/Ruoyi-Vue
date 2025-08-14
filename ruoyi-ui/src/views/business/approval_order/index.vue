@@ -248,130 +248,245 @@
     />
 
     <!-- 添加或修改审批单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="140px">
-        <el-row :gutter="20">
-          <el-col :span="8">
-            <el-form-item label="审批配置编号" prop="approvalId">
-              <el-input v-model="form.approvalId" placeholder="请输入审批配置编号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="审批配置名称" prop="approvalName">
-              <el-input v-model="form.approvalName" placeholder="请输入审批配置名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="审核单编号" prop="code">
-              <el-input v-model="form.code" placeholder="请输入审核单编号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="审批内容" prop="content">
-              <el-input v-model="form.content" type="textarea" placeholder="请输入内容" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="审批数据" prop="data">
-              <el-input v-model="form.data" type="textarea" placeholder="请输入内容" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="申请人编号" prop="applierId">
-              <el-input v-model="form.applierId" placeholder="请输入申请人编号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="申请人名称" prop="applierName">
-              <el-input v-model="form.applierName" placeholder="请输入申请人名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="申请时间" prop="applyTime">
-              <el-date-picker clearable
-                              v-model="form.applyTime"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择申请时间">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="当前审批流程编号" prop="currentProcessId">
-              <el-input v-model="form.currentProcessId" placeholder="请输入当前审批流程编号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="当前审批流程名称" prop="currentProcessName">
-              <el-input v-model="form.currentProcessName" placeholder="请输入当前审批流程名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="当前审批人员编号" prop="currentApprovalPeopleId">
-              <el-input v-model="form.currentApprovalPeopleId" placeholder="请输入当前审批人员编号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="当前审批人员名称" prop="currentApprovalPeopleName">
-              <el-input v-model="form.currentApprovalPeopleName" placeholder="请输入当前审批人员名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="待审批人数" prop="preApprovalCount">
-              <el-input v-model="form.preApprovalCount" placeholder="请输入待审批人数" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-            <el-divider content-position="center">审批单流程信息</el-divider>
-            <el-row :gutter="10" class="mb8">
-              <el-col :span="1.5">
-                <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddBsApprovalOrderProcess">添加</el-button>
-              </el-col>
-              <el-col :span="1.5">
-                <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteBsApprovalOrderProcess">删除</el-button>
-              </el-col>
-            </el-row>
-            <el-table :data="bsApprovalOrderProcessList" :row-class-name="rowBsApprovalOrderProcessIndex" @selection-change="handleBsApprovalOrderProcessSelectionChange" ref="bsApprovalOrderProcess">
-              <el-table-column type="selection" width="50" align="center" />
-              <el-table-column label="序号" align="center" prop="index" width="50"/>
-              <el-table-column label="审批步骤编号" prop="stepId" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.stepId" placeholder="请输入审批步骤编号" />
-                </template>
-              </el-table-column>
-              <el-table-column label="步骤名称" prop="name" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.name" placeholder="请输入步骤名称" />
-                </template>
-              </el-table-column>
-              <el-table-column label="审批金额" prop="amount" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.amount" placeholder="请输入审批金额" />
-                </template>
-              </el-table-column>
-              <el-table-column label="审批人员编号" prop="approvalPeopleId" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.approvalPeopleId" placeholder="请输入审批人员编号" />
-                </template>
-              </el-table-column>
-              <el-table-column label="审批人员名称" prop="approvalPeopleName" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.approvalPeopleName" placeholder="请输入审批人员名称" />
-                </template>
-              </el-table-column>
-              <el-table-column label="审批状态" prop="status" width="150">
-                <template slot-scope="scope">
-                  <el-select v-model="scope.row.status" placeholder="请选择审批状态">
-                    <el-option label="请选择字典生成" value="" />
-                  </el-select>
-                </template>
-              </el-table-column>
-              <el-table-column label="审批时间" prop="approvalDate" width="240">
-                <template slot-scope="scope">
-                  <el-date-picker clearable v-model="scope.row.approvalDate" type="date" value-format="yyyy-MM-dd" placeholder="请选择审批时间" />
-                </template>
-              </el-table-column>
-            </el-table>
+    <el-dialog :title="title" :visible.sync="open" width="90vw" top="5vh" append-to-body class="approval-order-dialog">
+      <el-form ref="form" :model="form" :rules="rules" label-width="140px" class="approval-order-form">
+        <!-- 基本信息 -->
+        <el-card shadow="never" class="form-section">
+          <div slot="header" class="section-header">
+            <i class="el-icon-info section-icon"></i>
+            <span>基本信息</span>
+          </div>
+          <el-row :gutter="24">
+            <el-col :span="12">
+              <el-form-item label="审批配置" prop="approvalId">
+                <approval-config-selector
+                  v-model="form.approvalId"
+                  @config-change="handleConfigChange"
+                  :disabled="form.id != null"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="审批单编号" prop="code">
+                <el-input
+                  v-model="form.code"
+                  placeholder="系统自动生成"
+                  :disabled="true"
+                  style="background-color: #f5f7fa;"
+                >
+                  <template slot="prepend">
+                    <i class="el-icon-lock"></i>
+                  </template>
+                </el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-card>
+        <!-- 申请信息 -->
+        <el-card shadow="never" class="form-section">
+          <div slot="header" class="section-header">
+            <i class="el-icon-user section-icon"></i>
+            <span>申请信息</span>
+          </div>
+          <el-row :gutter="24">
+            <el-col :span="8">
+              <el-form-item label="申请人" prop="applierName">
+                <el-input
+                  v-model="form.applierName"
+                  placeholder="系统自动填入"
+                  :disabled="true"
+                  style="background-color: #f5f7fa;"
+                >
+                  <template slot="prepend">
+                    <i class="el-icon-user"></i>
+                  </template>
+                </el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="申请时间" prop="applyTime">
+                <el-input
+                  v-model="form.applyTime"
+                  placeholder="系统自动填入"
+                  :disabled="true"
+                  style="background-color: #f5f7fa;"
+                >
+                  <template slot="prepend">
+                    <i class="el-icon-time"></i>
+                  </template>
+                </el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="审批状态" prop="status">
+                <el-input
+                  v-model="form.status"
+                  placeholder="系统自动设置"
+                  :disabled="true"
+                  style="background-color: #f5f7fa;"
+                >
+                  <template slot="prepend">
+                    <i class="el-icon-s-check"></i>
+                  </template>
+                </el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-card>
+
+        <!-- 审批内容 -->
+        <el-card shadow="never" class="form-section">
+          <div slot="header" class="section-header">
+            <i class="el-icon-document section-icon"></i>
+            <span>审批内容</span>
+          </div>
+          <el-row :gutter="24">
+            <el-col :span="24">
+              <el-form-item label="审批内容" prop="content">
+                <el-input
+                  v-model="form.content"
+                  type="textarea"
+                  :rows="4"
+                  placeholder="请输入审批内容，详细描述需要审批的事项"
+                  maxlength="500"
+                  show-word-limit
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="审批数据" prop="data">
+                <el-input
+                  v-model="form.data"
+                  type="textarea"
+                  :rows="3"
+                  placeholder="请输入相关数据（可选），如金额、数量等"
+                  maxlength="200"
+                  show-word-limit
+                />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-card>
+        <!-- 当前审批信息 -->
+        <el-card shadow="never" class="form-section" v-if="form.id || selectedApprovalSteps.length > 0">
+          <div slot="header" class="section-header">
+            <i class="el-icon-s-operation section-icon"></i>
+            <span>当前审批信息</span>
+          </div>
+          <el-row :gutter="24">
+            <el-col :span="8">
+              <el-form-item label="当前审批步骤" prop="currentProcessName">
+                <el-input
+                  v-model="form.currentProcessName"
+                  placeholder="系统自动设置"
+                  :disabled="true"
+                  style="background-color: #f5f7fa;"
+                >
+                  <template slot="prepend">
+                    <i class="el-icon-s-operation"></i>
+                  </template>
+                </el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="当前审批人" prop="currentApprovalPeopleName">
+                <el-input
+                  v-model="form.currentApprovalPeopleName"
+                  placeholder="系统自动设置"
+                  :disabled="true"
+                  style="background-color: #f5f7fa;"
+                >
+                  <template slot="prepend">
+                    <i class="el-icon-user"></i>
+                  </template>
+                </el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="待审批步骤数" prop="preApprovalCount">
+                <el-input
+                  v-model="form.preApprovalCount"
+                  placeholder="系统自动计算"
+                  :disabled="true"
+                  style="background-color: #f5f7fa;"
+                >
+                  <template slot="prepend">
+                    <i class="el-icon-s-data"></i>
+                  </template>
+                </el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-card>
+        <!-- 审批步骤 -->
+        <el-card shadow="never" class="form-section" v-if="selectedApprovalSteps.length > 0">
+          <div slot="header" class="section-header">
+            <i class="el-icon-s-operation section-icon"></i>
+            <span>审批步骤</span>
+            <div class="section-tip">
+              <el-tag size="small" type="info">审批步骤由所选审批配置自动生成，不可编辑</el-tag>
+            </div>
+          </div>
+
+          <div class="approval-steps">
+            <div
+              v-for="(step, index) in selectedApprovalSteps"
+              :key="step.id || index"
+              class="step-item"
+              :class="{ 'current-step': index === 0 && !form.id }"
+            >
+              <div class="step-header">
+                <div class="step-number">
+                  <span class="step-index">{{ index + 1 }}</span>
+                  <span class="step-name">{{ step.name }}</span>
+                </div>
+                <div class="step-status">
+                  <el-tag
+                    v-if="index === 0 && !form.id"
+                    type="warning"
+                    size="small"
+                  >
+                    当前步骤
+                  </el-tag>
+                  <el-tag
+                    v-else
+                    type="info"
+                    size="small"
+                  >
+                    待审批
+                  </el-tag>
+                </div>
+              </div>
+
+              <div class="step-content">
+                <div class="step-info">
+                  <div class="info-item">
+                    <span class="label">审批人员：</span>
+                    <span class="value">{{ step.approvalPeopleName }}</span>
+                  </div>
+                  <div class="info-item" v-if="step.amount">
+                    <span class="label">审批金额：</span>
+                    <span class="value">{{ step.amount }}元</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="label">排序权重：</span>
+                    <span class="value">{{ step.sortWeight }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="index < selectedApprovalSteps.length - 1" class="step-arrow">
+                <i class="el-icon-arrow-down"></i>
+              </div>
+            </div>
+          </div>
+
+          <el-empty v-if="selectedApprovalSteps.length === 0" description="请先选择审批配置">
+            <el-button type="primary" @click="$refs.form.$refs.approvalId.focus()">
+              选择审批配置
+            </el-button>
+          </el-empty>
+        </el-card>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -383,9 +498,14 @@
 
 <script>
   import { listApproval_order, getApproval_order, delApproval_order, addApproval_order, updateApproval_order, approveOrder, rejectOrder } from "@/api/business/approval_order";
+  import { getApproval } from "@/api/business/approval";
+  import ApprovalConfigSelector from './components/ApprovalConfigSelector.vue';
 
   export default {
     name: "Approval_order",
+    components: {
+      ApprovalConfigSelector
+    },
     props: {
       // 数量限制
       singleSelect: {
@@ -421,6 +541,8 @@
         approval_orderList: [],
         // 审批单流程表格数据
         bsApprovalOrderProcessList: [],
+        // 选中的审批配置步骤
+        selectedApprovalSteps: [],
         // 弹出层标题
         title: "",
         // 是否显示弹出层
@@ -448,33 +570,12 @@
         form: {},
         // 表单校验
         rules: {
-                        approvalId: [
-                    { required: true, message: "审批配置编号不能为空", trigger: "blur" }
-                  ],
-                        approvalName: [
-                    { required: true, message: "审批配置名称不能为空", trigger: "blur" }
-                  ],
-                        content: [
-                    { required: true, message: "审批内容不能为空", trigger: "blur" }
-                  ],
-                        status: [
-                    { required: true, message: "审批状态不能为空", trigger: "change" }
-                  ],
-                        applierId: [
-                    { required: true, message: "申请人编号不能为空", trigger: "blur" }
-                  ],
-                        applierName: [
-                    { required: true, message: "申请人名称不能为空", trigger: "blur" }
-                  ],
-                        currentProcessId: [
-                    { required: true, message: "当前审批流程编号不能为空", trigger: "blur" }
-                  ],
-                        currentApprovalPeopleId: [
-                    { required: true, message: "当前审批人员编号不能为空", trigger: "blur" }
-                  ],
-                        currentApprovalPeopleName: [
-                    { required: true, message: "当前审批人员名称不能为空", trigger: "blur" }
-                  ],
+          approvalId: [
+            { required: true, message: "请选择审批配置", trigger: "change" }
+          ],
+          content: [
+            { required: true, message: "审批内容不能为空", trigger: "blur" }
+          ]
         }
       };
     },
@@ -504,28 +605,29 @@
       // 表单重置
       reset() {
         this.form = {
-                        id: null,
-                        approvalId: null,
-                        approvalName: null,
-                        code: null,
-                        content: null,
-                        data: null,
-                        status: null,
-                        applierId: null,
-                        applierName: null,
-                        applyTime: null,
-                        currentProcessId: null,
-                        currentProcessName: null,
-                        currentApprovalPeopleId: null,
-                        currentApprovalPeopleName: null,
-                        preApprovalCount: null,
-                        delFlag: null,
-                        createBy: null,
-                        createTime: null,
-                        updateBy: null,
-                        updateTime: null
+          id: null,
+          approvalId: null,
+          approvalName: null,
+          code: null, // 系统自动生成
+          content: null,
+          data: null,
+          status: "审批中", // 默认状态
+          applierId: null, // 系统自动填入
+          applierName: null, // 系统自动填入
+          applyTime: null, // 系统自动填入
+          currentProcessId: null, // 系统自动设置
+          currentProcessName: null, // 系统自动设置
+          currentApprovalPeopleId: null, // 系统自动设置
+          currentApprovalPeopleName: null, // 系统自动设置
+          preApprovalCount: null, // 系统自动计算
+          delFlag: "0",
+          createBy: null,
+          createTime: null,
+          updateBy: null,
+          updateTime: null
         };
-            this.bsApprovalOrderProcessList = [];
+        this.bsApprovalOrderProcessList = [];
+        this.selectedApprovalSteps = [];
         this.resetForm("form");
       },
       /** 搜索按钮操作 */
@@ -645,6 +747,42 @@
     }, `approval_order_${new Date().getTime()}.xlsx`)
   },
 
+  /** 处理审批配置变更 */
+  async handleConfigChange(configData) {
+    if (!configData.configId) {
+      this.selectedApprovalSteps = [];
+      this.form.approvalName = null;
+      return;
+    }
+
+    try {
+      // 获取审批配置的详细信息，包括步骤
+      const response = await getApproval(configData.configId);
+      const approvalConfig = response.data;
+
+      // 更新表单数据
+      this.form.approvalName = approvalConfig.name;
+
+      // 设置审批步骤
+      this.selectedApprovalSteps = approvalConfig.bsApprovalStepList || [];
+
+      // 如果是新增，设置当前审批信息
+      if (!this.form.id && this.selectedApprovalSteps.length > 0) {
+        const firstStep = this.selectedApprovalSteps[0];
+        this.form.currentProcessId = firstStep.id;
+        this.form.currentProcessName = firstStep.name;
+        this.form.currentApprovalPeopleId = firstStep.approvalPeopleId;
+        this.form.currentApprovalPeopleName = firstStep.approvalPeopleName;
+        this.form.preApprovalCount = this.selectedApprovalSteps.length;
+      }
+
+    } catch (error) {
+      console.error('获取审批配置详情失败:', error);
+      this.$message.error('获取审批配置详情失败');
+      this.selectedApprovalSteps = [];
+    }
+  },
+
   /** 获取状态类型 */
   getStatusType(status) {
     const statusMap = {
@@ -696,3 +834,156 @@
   }
   };
 </script>
+
+<style scoped>
+/* 审批单表单样式 */
+.approval-order-dialog .el-dialog__header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 12px 12px 0 0;
+  padding: 20px 24px;
+}
+
+.approval-order-dialog .el-dialog__title {
+  color: white;
+  font-weight: 600;
+}
+
+.approval-order-dialog .el-dialog__headerbtn .el-dialog__close {
+  color: white;
+}
+
+.approval-order-form {
+  padding: 24px;
+}
+
+.form-section {
+  margin-bottom: 24px;
+  border-radius: 8px;
+  border: 1px solid #ebeef5;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.section-icon {
+  margin-right: 8px;
+  color: #409eff;
+}
+
+.section-tip {
+  font-size: 12px;
+  font-weight: normal;
+}
+
+/* 审批步骤样式 */
+.approval-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.step-item {
+  background: #fafbfc;
+  border: 2px solid #ebeef5;
+  border-radius: 12px;
+  padding: 20px;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.step-item.current-step {
+  border-color: #409eff;
+  background: #ecf5ff;
+}
+
+.step-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.step-number {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.step-index {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #409eff;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.step-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.step-content {
+  margin-left: 44px;
+}
+
+.step-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+
+.info-item .label {
+  color: #909399;
+  margin-right: 4px;
+}
+
+.info-item .value {
+  color: #303133;
+  font-weight: 500;
+}
+
+.step-arrow {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0;
+  color: #c0c4cc;
+  font-size: 18px;
+}
+
+/* 当前步骤特殊样式 */
+.current-step .step-index {
+  background: #67c23a;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(103, 194, 58, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(103, 194, 58, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(103, 194, 58, 0);
+  }
+}
+</style>
