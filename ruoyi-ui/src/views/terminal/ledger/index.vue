@@ -554,7 +554,7 @@ export default {
       this.printObj.row = row
       const id = row.id || this.ids
 
-      if (this.configObj.flag === '安徽') {
+      if (this.configObj.flag === '安徽' || this.configObj.flag === '山东') {
         labelPrint(id).then(response => {
           response.data = JSON.parse(response.data)
           response.data.data.weight = parseFloat(response.data.data.amount)
@@ -591,6 +591,8 @@ export default {
         for (var idx in this.wasteList) {
           if (this.wasteList[idx].id === this.printObj.data.wasteId) {
             isIn = true
+            console.log(this.configObj)
+            console.log(this.printObj)
             var image = generateImages(this.configObj.flag, this.printObj.printType, this.printObj.data, this.wasteList[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
             this.printObj.image = image
           }

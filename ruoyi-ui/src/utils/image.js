@@ -32,7 +32,7 @@ export function mmToPx (mm) {
 export function generateImages (flag, printType, data, waste, enterprise, user) {
   printType = '3'
   var uploadInfo = null
-  if (flag === '安徽') {
+  if (flag === '安徽' || flag === '山东') {
     if (typeof data.uploadInfo === 'string') {
       uploadInfo = JSON.parse(data.uploadInfo)
     } else {
@@ -46,6 +46,21 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
     }
     uploadInfo = JSON.parse(data.uploadInfo)
   }
+  if (flag === '湖北') {
+    var patternArr = {
+      'G': '气态',
+      'S': '固态',
+      'L': '液态',
+      'SS': '半固态'
+    }
+    if (patternArr[waste.pattern]) {
+      waste.pattern = patternArr[waste.pattern]
+    }
+    var dangerous = waste.dangerous
+    waste.dangerous = waste.dangerFeature
+    waste.dangerFeature = dangerous
+  }
+
   console.log(' - data ', data);
   console.log(' - uploadInfo ', uploadInfo);
 
@@ -91,6 +106,9 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   }
   if (uploadInfo.qrCode) {
     qrCode = uploadInfo.qrCode
+  }
+  if (uploadInfo.qrcode) {
+    qrCode = uploadInfo.qrcode
   }
   if (uploadInfo.data && uploadInfo.data.qrCode) {
     qrCode = uploadInfo.data.qrCode
@@ -153,7 +171,11 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   if (uploadInfo.wlerNumberCode) {
     numberNs = uploadInfo.wlerNumberCode
   }
-
+  if (uploadInfo.identifyCode) {
+    numberNs = uploadInfo.identifyCode
+  }
+  
+  console.log(waste)
 
   ctx.fillText(data.wasteName, w1, h1 + 15);
   if (flag === '浙江') {
