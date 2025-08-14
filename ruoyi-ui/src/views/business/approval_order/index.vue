@@ -493,6 +493,76 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 详情对话框 -->
+    <el-dialog
+      title="审批单详情"
+      :visible.sync="detailVisible"
+      width="80vw"
+      append-to-body
+      class="detail-dialog"
+    >
+      <div class="detail-content" v-if="detailData.id">
+        <!-- 基本信息 -->
+        <el-card shadow="never" class="detail-card">
+          <div slot="header" class="card-header">
+            <span>基本信息</span>
+          </div>
+          <el-row :gutter="20">
+            <el-col :span="8">
+              <div class="info-item">
+                <label>审批单编号：</label>
+                <span>{{ detailData.code }}</span>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-item">
+                <label>审批配置：</label>
+                <span>{{ detailData.approvalName }}</span>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-item">
+                <label>申请人：</label>
+                <span>{{ detailData.applierName }}</span>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-item">
+                <label>申请时间：</label>
+                <span>{{ parseTime(detailData.applyTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-item">
+                <label>当前审批人：</label>
+                <span>{{ detailData.currentApprovalPeopleName || '-' }}</span>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-item">
+                <label>审批状态：</label>
+                <el-tag :type="getStatusType(detailData.status)">
+                  {{ detailData.status }}
+                </el-tag>
+              </div>
+            </el-col>
+          </el-row>
+
+          <el-divider></el-divider>
+
+          <div class="info-item">
+            <label>审批内容：</label>
+            <div class="content-text">{{ detailData.content }}</div>
+          </div>
+
+          <div v-if="detailData.data" class="info-item">
+            <label>审批数据：</label>
+            <div class="content-text">{{ detailData.data }}</div>
+          </div>
+        </el-card>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -543,6 +613,9 @@
         bsApprovalOrderProcessList: [],
         // 选中的审批配置步骤
         selectedApprovalSteps: [],
+        // 详情对话框
+        detailVisible: false,
+        detailData: {},
         // 弹出层标题
         title: "",
         // 是否显示弹出层
@@ -794,12 +867,27 @@
     return statusMap[status] || 'info'
   },
 
+  /** 获取状态类型 */
+  getStatusType(status) {
+    const statusMap = {
+      '审批中': 'warning',
+      '已通过': 'success',
+      '已拒绝': 'danger',
+      '草稿': 'info'
+    }
+    return statusMap[status] || 'info'
+  },
+
   /** 查看详情 */
   handleDetail(row) {
-    this.$router.push({
-      path: '/business/approval_order/detail',
-      query: { id: row.id }
-    })
+    // 获取详情数据并在对话框中显示
+    getApproval_order(row.id).then(response => {
+      this.detailData = response.data;
+      this.detailVisible = true;
+    }).catch(error => {
+      console.error('获取审批单详情失败:', error);
+      this.$modal.msgError('获取审批单详情失败');
+    });
   },
 
   /** 审批通过 */
@@ -985,5 +1073,54 @@
   100% {
     box-shadow: 0 0 0 0 rgba(103, 194, 58, 0);
   }
+}
+
+/* 详情对话框样式 */
+.detail-dialog .el-dialog__header {
+  background: linear-gradient(135deg, #409eff 0%, #36cfc9 100%);
+  color: white;
+  border-radius: 12px 12px 0 0;
+  padding: 20px 24px;
+}
+
+.detail-dialog .el-dialog__title {
+  color: white;
+  font-weight: 600;
+}
+
+.detail-dialog .el-dialog__headerbtn .el-dialog__close {
+  color: white;
+}
+
+.detail-content {
+  padding: 20px;
+}
+
+.detail-card {
+  margin-bottom: 20px;
+}
+
+.card-header {
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.info-item {
+  margin-bottom: 16px;
+}
+
+.info-item label {
+  font-weight: 500;
+  color: #606266;
+  margin-right: 8px;
+}
+
+.content-text {
+  margin-top: 8px;
+  padding: 12px;
+  background: #f5f7fa;
+  border-radius: 4px;
+  line-height: 1.6;
+  white-space: pre-wrap;
 }
 </style>
