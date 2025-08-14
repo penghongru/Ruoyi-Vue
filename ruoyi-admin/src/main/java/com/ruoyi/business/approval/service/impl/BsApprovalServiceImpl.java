@@ -5,7 +5,10 @@ import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import java.util.ArrayList;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.DateUtils;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import com.ruoyi.business.approval.domain.BsApprovalStep;
 import com.ruoyi.business.approval.mapper.BsApprovalMapper;
 import com.ruoyi.business.approval.domain.BsApproval;
@@ -55,6 +58,10 @@ public class BsApprovalServiceImpl implements IBsApprovalService {
     @Transactional
     @Override
     public int insertBsApproval(BsApproval bsApproval) {
+        // 自动生成审批编号
+        if (StringUtils.isEmpty(bsApproval.getCode())) {
+            bsApproval.setCode(generateApprovalCode());
+        }
         int rows = bsApprovalMapper.insertBsApproval(bsApproval);
         insertBsApprovalStep(bsApproval);
         return rows;
@@ -138,5 +145,35 @@ public class BsApprovalServiceImpl implements IBsApprovalService {
                 bsApprovalMapper.batchBsApprovalStep(list);
             }
         }
+    }
+
+    /**
+     * 生成审批编号
+     * 格式：SP + yyyyMMdd + 3位序号
+     * 例如：SP20250814001
+     *
+     * @return 审批编号
+     */
+    private String generateApprovalCode() {
+        // 获取当前日期
+        String dateStr = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+        String prefix = "SP" + dateStr;
+
+        // 查询当天已有的最大序号
+        String maxCode = bsApprovalMapper.selectMaxCodeByPrefix(prefix);
+
+        int sequence = 1;
+        if (StringUtils.isNotEmpty(maxCode) && maxCode.length() >= prefix.length() + 3) {
+            try {
+                String sequenceStr = maxCode.substring(prefix.length());
+                sequence = Integer.parseInt(sequenceStr) + 1;
+            } catch (NumberFormatException e) {
+                // 如果解析失败，使用默认序号1
+                sequence = 1;
+            }
+        }
+
+        // 格式化序号为3位数字
+        return prefix + String.format("%03d", sequence);
     }
 }

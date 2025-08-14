@@ -76,6 +76,7 @@ public class BsApprovalController extends BaseController {
         bsApproval.setCreateTime(nowDate);
         bsApproval.setUpdateBy(username);
         bsApproval.setUpdateTime(nowDate);
+        // 审批编号由Service层自动生成，前端传入的code值将被忽略
         return toAjax(bsApprovalService.insertBsApproval(bsApproval));
     }
 

@@ -133,4 +133,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             ( #{item.id}, #{item.approvalId}, #{item.name}, #{item.amount}, #{item.approvalPeopleId}, #{item.approvalPeopleName}, #{item.sortWeight}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
         </foreach>
     </insert>
+
+    <!-- 根据前缀查询最大编号 -->
+    <select id="selectMaxCodeByPrefix" parameterType="String" resultType="String">
+        SELECT code
+        FROM bs_approval
+        WHERE code LIKE CONCAT(#{prefix}, '%')
+        AND del_flag = '0'
+        ORDER BY code DESC
+        LIMIT 1
+    </select>
 </mapper>
