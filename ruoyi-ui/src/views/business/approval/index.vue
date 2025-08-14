@@ -814,12 +814,18 @@ export default {
 
     /** 预览配置 */
     handlePreview(row) {
-      this.previewData = {
-        name: row.name,
-        code: row.code,
-        steps: this.bsApprovalStepList || []
-      };
-      this.previewVisible = true;
+      // 获取该审批配置的详细信息，包括步骤数据
+      getApproval(row.id).then(response => {
+        this.previewData = {
+          name: response.data.name,
+          code: response.data.code,
+          steps: response.data.bsApprovalStepList || []
+        };
+        this.previewVisible = true;
+      }).catch(error => {
+        console.error('获取审批配置详情失败:', error);
+        this.$modal.msgError('获取审批配置详情失败');
+      });
     },
 
     /** 复制配置 */
