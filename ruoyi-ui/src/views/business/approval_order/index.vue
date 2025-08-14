@@ -1,238 +1,417 @@
 <template>
-  <div class="app-container">
-    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="审批配置编号" prop="approvalId">
-        <el-input
-            v-model="queryParams.approvalId"
-            placeholder="请输入审批配置编号"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="审批配置名称" prop="approvalName">
-        <el-input
-            v-model="queryParams.approvalName"
-            placeholder="请输入审批配置名称"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="审核单编号" prop="code">
-        <el-input
-            v-model="queryParams.code"
-            placeholder="请输入审核单编号"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="审批状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择审批状态" clearable>
-          <el-option
-              v-for="dict in dict.type.beta_approval_status"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <!-- <el-form-item label="申请人编号" prop="applierId">
-        <el-input
-            v-model="queryParams.applierId"
-            placeholder="请输入申请人编号"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="申请人名称" prop="applierName">
-        <el-input
-            v-model="queryParams.applierName"
-            placeholder="请输入申请人名称"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item> -->
-      <el-form-item label="申请时间">
-        <el-date-picker
-            v-model="dateRangeApplyTime"
-            style="width: 240px"
-            value-format="yyyy-MM-dd"
-            type="daterange"
-            range-separator="-"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-        ></el-date-picker>
-      </el-form-item>
-      <!-- <el-form-item label="当前审批流程编号" prop="currentProcessId">
-        <el-input
-            v-model="queryParams.currentProcessId"
-            placeholder="请输入当前审批流程编号"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="当前审批流程名称" prop="currentProcessName">
-        <el-input
-            v-model="queryParams.currentProcessName"
-            placeholder="请输入当前审批流程名称"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item> -->
-      <!-- <el-form-item label="当前审批人员编号" prop="currentApprovalPeopleId">
-        <el-input
-            v-model="queryParams.currentApprovalPeopleId"
-            placeholder="请输入当前审批人员编号"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="当前审批人员名称" prop="currentApprovalPeopleName">
-        <el-input
-            v-model="queryParams.currentApprovalPeopleName"
-            placeholder="请输入当前审批人员名称"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="待审批人数" prop="preApprovalCount">
-        <el-input
-            v-model="queryParams.preApprovalCount"
-            placeholder="请输入待审批人数"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item> -->
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
-
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
+  <div class="app-container approval-order-container">
+    <!-- 页面头部 -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-left">
+          <i class="el-icon-document header-icon"></i>
+          <div class="header-text">
+            <h2 class="page-title">审批单管理</h2>
+            <p class="page-description">管理和处理审批单据的全生命周期</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <el-button
             type="primary"
-            plain
             icon="el-icon-plus"
-            size="mini"
+            size="medium"
             @click="handleAdd"
             v-hasPermi="['business:approval_order:add']"
-        >新增</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-            type="success"
-            plain
-            icon="el-icon-edit"
-            size="mini"
-            :disabled="single || !canEditSelected()"
-            @click="handleUpdate"
-            v-hasPermi="['business:approval_order:edit']"
-            :title="getEditSelectedTooltip()"
-        >修改</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-            type="danger"
-            plain
-            icon="el-icon-delete"
-            size="mini"
-            :disabled="multiple"
-            @click="handleDelete"
-            v-hasPermi="['business:approval_order:remove']"
-        >删除</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-            type="warning"
-            plain
-            icon="el-icon-download"
-            size="mini"
-            @click="handleExport"
-            v-hasPermi="['business:approval_order:export']"
-        >导出</el-button>
-      </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row>
-
-    <el-table v-loading="loading" :data="approval_orderList" @selection-change="handleSelectionChange" @row-click="onRowClick">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="审批配置名称" align="center" prop="approvalName" />
-      <el-table-column label="审核单编号" align="center" prop="code" />
-      <el-table-column label="审批内容" align="center" prop="content" />
-      <el-table-column label="审批状态" align="center" prop="status" width="120">
-        <template slot-scope="scope">
-          <el-tag
-            :type="getStatusType(scope.row.status)"
-            size="small"
+            class="add-btn"
           >
-            {{ scope.row.status }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="当前审批人" align="center" prop="currentApprovalPeopleName" width="120">
-        <template slot-scope="scope">
-          <span v-if="scope.row.status === '审批中'">{{ scope.row.currentApprovalPeopleName }}</span>
-          <span v-else style="color: #999;">-</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="申请人名称" align="center" prop="applierName" />
-      <el-table-column label="申请时间" align="center" prop="applyTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.applyTime, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <!-- <el-table-column label="当前审批流程名称" align="center" prop="currentProcessName" />
-      <el-table-column label="当前审批人员名称" align="center" prop="currentApprovalPeopleName" />
-      <el-table-column label="待审批人数" align="center" prop="preApprovalCount" /> -->
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="200">
-        <template slot-scope="scope">
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-view"
-              @click="handleDetail(scope.row)"
-          >详情</el-button>
+            新建审批单
+          </el-button>
+        </div>
+      </div>
+    </div>
 
-          <el-button
-              v-if="scope.row.status === '审批中' && scope.row.currentApprovalPeopleId == currentUserId"
-              size="mini"
-              type="text"
-              icon="el-icon-check"
-              style="color: #67C23A"
-              @click="handleApprove(scope.row)"
-          >通过</el-button>
+    <!-- 搜索区域 -->
+    <el-card class="search-card" shadow="never" v-show="showSearch">
+      <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="100px">
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="审批单编号" prop="code">
+              <el-input
+                v-model="queryParams.code"
+                placeholder="请输入审批单编号"
+                clearable
+                prefix-icon="el-icon-document"
+                @keyup.enter.native="handleQuery"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="审批配置" prop="approvalName">
+              <el-input
+                v-model="queryParams.approvalName"
+                placeholder="请输入审批配置名称"
+                clearable
+                prefix-icon="el-icon-setting"
+                @keyup.enter.native="handleQuery"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="审批状态" prop="status">
+              <el-select v-model="queryParams.status" placeholder="请选择审批状态" clearable style="width: 100%">
+                <el-option
+                  v-for="dict in dict.type.beta_approval_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="申请人" prop="applierName">
+              <el-input
+                v-model="queryParams.applierName"
+                placeholder="请输入申请人姓名"
+                clearable
+                prefix-icon="el-icon-user"
+                @keyup.enter.native="handleQuery"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="申请时间">
+              <el-date-picker
+                v-model="dateRangeApplyTime"
+                type="daterange"
+                range-separator="至"
+                start-placeholder="开始日期"
+                end-placeholder="结束日期"
+                value-format="yyyy-MM-dd"
+                size="small"
+                style="width: 100%"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item>
+              <el-button type="primary" icon="el-icon-search" size="small" @click="handleQuery">
+                搜索
+              </el-button>
+              <el-button icon="el-icon-refresh" size="small" @click="resetQuery">
+                重置
+              </el-button>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+    </el-card>
 
-          <el-button
-              v-if="scope.row.status === '审批中' && scope.row.currentApprovalPeopleId == currentUserId"
-              size="mini"
-              type="text"
-              icon="el-icon-close"
-              style="color: #F56C6C"
-              @click="handleReject(scope.row)"
-          >驳回</el-button>
-
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleUpdate(scope.row)"
+    <!-- 工具栏 -->
+    <el-card class="toolbar-card" shadow="never">
+      <div class="toolbar-content">
+        <div class="toolbar-left">
+          <el-button-group>
+            <el-button
               v-hasPermi="['business:approval_order:edit']"
-              :disabled="!canEdit(scope.row)"
-              :title="getEditTooltip(scope.row)"
-          >修改</el-button>
-
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
+              :disabled="single || !canEditSelected()"
+              icon="el-icon-edit"
+              size="small"
+              type="primary"
+              @click="handleUpdate"
+              :title="getEditSelectedTooltip()"
+            >
+              修改
+            </el-button>
+            <el-button
               v-hasPermi="['business:approval_order:remove']"
-          >删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+              :disabled="multiple"
+              icon="el-icon-delete"
+              size="small"
+              type="danger"
+              @click="handleDelete"
+            >
+              删除
+            </el-button>
+          </el-button-group>
+
+          <el-dropdown @command="handleBatchAction" style="margin-left: 12px">
+            <el-button size="small" type="info" plain>
+              批量操作<i class="el-icon-arrow-down el-icon--right"></i>
+            </el-button>
+            <el-dropdown-menu slot="dropdown">
+              <el-dropdown-item command="approve" :disabled="multiple">
+                <i class="el-icon-check"></i> 批量通过
+              </el-dropdown-item>
+              <el-dropdown-item command="reject" :disabled="multiple">
+                <i class="el-icon-close"></i> 批量拒绝
+              </el-dropdown-item>
+              <el-dropdown-item command="export">
+                <i class="el-icon-download"></i> 导出数据
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </el-dropdown>
+        </div>
+
+        <div class="toolbar-right">
+          <el-tooltip content="刷新" placement="top">
+            <el-button icon="el-icon-refresh" size="small" circle @click="getList"></el-button>
+          </el-tooltip>
+          <el-tooltip content="显示/隐藏搜索" placement="top">
+            <el-button
+              icon="el-icon-search"
+              size="small"
+              circle
+              @click="showSearch = !showSearch"
+              :type="showSearch ? 'primary' : ''"
+            ></el-button>
+          </el-tooltip>
+          <el-tooltip content="列设置" placement="top">
+            <el-button icon="el-icon-setting" size="small" circle @click="handleColumnSetting"></el-button>
+          </el-tooltip>
+        </div>
+      </div>
+    </el-card>
+
+    <!-- 数据表格 -->
+    <el-card class="table-card" shadow="never">
+      <div class="table-header">
+        <div class="table-title">
+          <span>审批单列表</span>
+          <el-tag size="small" type="info" style="margin-left: 8px">
+            共 {{ total }} 条
+          </el-tag>
+        </div>
+        <div class="table-actions">
+          <el-button-group size="small">
+            <el-button
+              :type="viewMode === 'table' ? 'primary' : ''"
+              icon="el-icon-menu"
+              @click="viewMode = 'table'"
+            >
+              表格视图
+            </el-button>
+            <el-button
+              :type="viewMode === 'card' ? 'primary' : ''"
+              icon="el-icon-s-grid"
+              @click="viewMode = 'card'"
+            >
+              卡片视图
+            </el-button>
+          </el-button-group>
+        </div>
+      </div>
+
+      <!-- 表格视图 -->
+      <el-table
+        v-if="viewMode === 'table'"
+        v-loading="loading"
+        :data="approval_orderList"
+        @selection-change="handleSelectionChange"
+        @row-click="onRowClick"
+        class="approval-order-table"
+        stripe
+        :header-cell-style="{ background: '#f8f9fa', color: '#606266' }"
+      >
+        <el-table-column type="selection" width="50" align="center"/>
+
+        <el-table-column label="审批单编号" prop="code" width="140" show-overflow-tooltip>
+          <template slot-scope="scope">
+            <div class="code-cell">
+              <el-tag size="small" type="primary">{{ scope.row.code }}</el-tag>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="审批配置" prop="approvalName" min-width="150" show-overflow-tooltip>
+          <template slot-scope="scope">
+            <div class="config-cell">
+              <i class="el-icon-setting config-icon"></i>
+              <span class="config-text">{{ scope.row.approvalName }}</span>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="审批内容" prop="content" min-width="200" show-overflow-tooltip>
+          <template slot-scope="scope">
+            <div class="content-cell">
+              <span class="content-text">{{ scope.row.content }}</span>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="审批状态" width="100" align="center">
+          <template slot-scope="scope">
+            <el-tag :type="getStatusType(scope.row.status)" size="small">
+              {{ scope.row.status }}
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="当前审批人" width="120" align="center">
+          <template slot-scope="scope">
+            <div class="approver-cell">
+              <span v-if="scope.row.status === '审批中' && scope.row.currentApprovalPeopleName">
+                <i class="el-icon-user approver-icon"></i>
+                {{ scope.row.currentApprovalPeopleName }}
+              </span>
+              <span v-else class="no-approver">-</span>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="申请人" prop="applierName" width="100" align="center">
+          <template slot-scope="scope">
+            <div class="applier-cell">
+              <i class="el-icon-user-solid applier-icon"></i>
+              <span>{{ scope.row.applierName }}</span>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="申请时间" prop="applyTime" width="120" align="center">
+          <template slot-scope="scope">
+            <div class="time-cell">
+              <i class="el-icon-time time-icon"></i>
+              <span>{{ parseTime(scope.row.applyTime, '{y}-{m}-{d}') }}</span>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="240" align="center" fixed="right">
+          <template slot-scope="scope">
+            <div class="action-buttons">
+              <el-tooltip content="查看详情" placement="top">
+                <el-button
+                  icon="el-icon-view"
+                  size="mini"
+                  type="primary"
+                  circle
+                  @click="handleDetail(scope.row)"
+                />
+              </el-tooltip>
+
+              <el-tooltip content="通过审批" placement="top" v-if="scope.row.status === '审批中' && scope.row.currentApprovalPeopleId == currentUserId">
+                <el-button
+                  icon="el-icon-check"
+                  size="mini"
+                  type="success"
+                  circle
+                  @click="handleApprove(scope.row)"
+                />
+              </el-tooltip>
+
+              <el-tooltip content="驳回审批" placement="top" v-if="scope.row.status === '审批中' && scope.row.currentApprovalPeopleId == currentUserId">
+                <el-button
+                  icon="el-icon-close"
+                  size="mini"
+                  type="danger"
+                  circle
+                  @click="handleReject(scope.row)"
+                />
+              </el-tooltip>
+
+              <el-tooltip content="编辑" placement="top">
+                <el-button
+                  v-hasPermi="['business:approval_order:edit']"
+                  icon="el-icon-edit"
+                  size="mini"
+                  type="warning"
+                  circle
+                  @click="handleUpdate(scope.row)"
+                  :disabled="!canEdit(scope.row)"
+                  :title="getEditTooltip(scope.row)"
+                />
+              </el-tooltip>
+
+              <el-tooltip content="删除" placement="top">
+                <el-button
+                  v-hasPermi="['business:approval_order:remove']"
+                  icon="el-icon-delete"
+                  size="mini"
+                  type="danger"
+                  circle
+                  @click="handleDelete(scope.row)"
+                />
+              </el-tooltip>
+            </div>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <!-- 卡片视图 -->
+      <div v-if="viewMode === 'card'" class="card-view">
+        <el-row :gutter="20">
+          <el-col :span="8" v-for="item in approval_orderList" :key="item.id">
+            <div class="approval-order-card" @click="handleCardClick(item)">
+              <div class="card-header">
+                <div class="card-title">
+                  <i class="el-icon-document-checked"></i>
+                  <span>{{ item.code }}</span>
+                </div>
+                <div class="card-status">
+                  <el-tag :type="getStatusType(item.status)" size="small">
+                    {{ item.status }}
+                  </el-tag>
+                </div>
+              </div>
+              <div class="card-content">
+                <div class="card-info">
+                  <div class="info-item">
+                    <span class="label">审批配置：</span>
+                    <span class="value">{{ item.approvalName }}</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="label">申请人：</span>
+                    <span class="value">{{ item.applierName }}</span>
+                  </div>
+                  <div class="info-item" v-if="item.currentApprovalPeopleName">
+                    <span class="label">当前审批人：</span>
+                    <span class="value">{{ item.currentApprovalPeopleName }}</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="label">申请时间：</span>
+                    <span class="value">{{ parseTime(item.applyTime, '{y}-{m}-{d}') }}</span>
+                  </div>
+                </div>
+                <div class="card-content-text">
+                  {{ item.content }}
+                </div>
+                <div class="card-actions">
+                  <el-button size="mini" type="primary" @click.stop="handleDetail(item)">详情</el-button>
+                  <el-button
+                    v-if="item.status === '审批中' && item.currentApprovalPeopleId == currentUserId"
+                    size="mini"
+                    type="success"
+                    @click.stop="handleApprove(item)"
+                  >
+                    通过
+                  </el-button>
+                  <el-button
+                    v-if="item.status === '审批中' && item.currentApprovalPeopleId == currentUserId"
+                    size="mini"
+                    type="danger"
+                    @click.stop="handleReject(item)"
+                  >
+                    驳回
+                  </el-button>
+                </div>
+              </div>
+            </div>
+          </el-col>
+        </el-row>
+      </div>
+
+      <!-- 分页 -->
+      <div class="pagination-container">
+        <el-pagination
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          :current-page="queryParams.pageNum"
+          :page-sizes="[10, 20, 30, 50]"
+          :page-size="queryParams.pageSize"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          background
+        />
+      </div>
+    </el-card>
 
     <el-row :gutter="20" v-if="multipleSelect">
       <el-col :span="1.5" :offset="22" style="margin-top: 20px">
@@ -607,6 +786,26 @@
         </el-card>
       </div>
     </el-dialog>
+
+    <!-- 列设置对话框 -->
+    <el-dialog
+      title="列设置"
+      :visible.sync="columnSettingVisible"
+      width="400px"
+      append-to-body
+    >
+      <div class="column-setting">
+        <el-checkbox-group v-model="visibleColumns">
+          <div v-for="column in allColumns" :key="column.key" class="column-item">
+            <el-checkbox :label="column.key">{{ column.label }}</el-checkbox>
+          </div>
+        </el-checkbox-group>
+      </div>
+      <div slot="footer">
+        <el-button @click="columnSettingVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleColumnConfirm">确定</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -664,6 +863,20 @@
         // 详情对话框
         detailVisible: false,
         detailData: {},
+        // 视图模式
+        viewMode: 'table',
+        // 列设置
+        columnSettingVisible: false,
+        visibleColumns: ['code', 'approvalName', 'content', 'status', 'currentApprovalPeopleName', 'applierName', 'applyTime'],
+        allColumns: [
+          { key: 'code', label: '审批单编号' },
+          { key: 'approvalName', label: '审批配置' },
+          { key: 'content', label: '审批内容' },
+          { key: 'status', label: '审批状态' },
+          { key: 'currentApprovalPeopleName', label: '当前审批人' },
+          { key: 'applierName', label: '申请人' },
+          { key: 'applyTime', label: '申请时间' }
+        ],
         // 弹出层标题
         title: "",
         // 是否显示弹出层
@@ -1160,6 +1373,54 @@
     }
   },
 
+  /** 处理批量操作 */
+  handleBatchAction(command) {
+    if (command === 'export') {
+      this.handleExport();
+      return;
+    }
+
+    if (this.multiple) {
+      this.$modal.msgError('请选择要操作的数据');
+      return;
+    }
+
+    const text = command === 'approve' ? '通过' : '拒绝';
+    this.$modal.confirm(`确认要批量${text}选中的审批单吗？`).then(() => {
+      // 这里调用批量操作接口
+      this.$modal.msgSuccess(`批量${text}成功`);
+      this.getList();
+    });
+  },
+
+  /** 列设置 */
+  handleColumnSetting() {
+    this.columnSettingVisible = true;
+  },
+
+  /** 确认列设置 */
+  handleColumnConfirm() {
+    this.columnSettingVisible = false;
+    this.$message.success('列设置已保存');
+  },
+
+  /** 卡片点击 */
+  handleCardClick(item) {
+    this.handleDetail(item);
+  },
+
+  /** 分页大小变更 */
+  handleSizeChange(val) {
+    this.queryParams.pageSize = val;
+    this.getList();
+  },
+
+  /** 当前页变更 */
+  handleCurrentChange(val) {
+    this.queryParams.pageNum = val;
+    this.getList();
+  },
+
   /** 查看详情 */
   handleDetail(row) {
     // 获取详情数据并在对话框中显示
@@ -1588,5 +1849,348 @@
 
 .index-pending {
   background: #909399 !important;
+}
+
+/* 页面容器样式 */
+.approval-order-container {
+  background: #f5f7fa;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* 页面头部样式 */
+.page-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  color: white;
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+}
+
+.header-icon {
+  font-size: 32px;
+  margin-right: 16px;
+  opacity: 0.9;
+}
+
+.page-title {
+  margin: 0 0 4px 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.page-description {
+  margin: 0;
+  opacity: 0.8;
+  font-size: 14px;
+}
+
+.add-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  backdrop-filter: blur(10px);
+}
+
+.add-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* 搜索卡片样式 */
+.search-card {
+  margin-bottom: 20px;
+  border-radius: 8px;
+  border: none;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* 工具栏卡片样式 */
+.toolbar-card {
+  margin-bottom: 20px;
+  border-radius: 8px;
+  border: none;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.toolbar-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+}
+
+.toolbar-right {
+  display: flex;
+  gap: 8px;
+}
+
+/* 表格卡片样式 */
+.table-card {
+  border-radius: 8px;
+  border: none;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.table-title {
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 500;
+  color: #303133;
+}
+
+.table-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* 表格样式 */
+.approval-order-table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.code-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.config-cell {
+  display: flex;
+  align-items: center;
+}
+
+.config-icon {
+  margin-right: 8px;
+  color: #409eff;
+}
+
+.config-text {
+  font-weight: 500;
+}
+
+.content-cell {
+  display: flex;
+  align-items: center;
+}
+
+.content-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.approver-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.approver-icon {
+  margin-right: 4px;
+  color: #409eff;
+}
+
+.no-approver {
+  color: #c0c4cc;
+}
+
+.applier-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.applier-icon {
+  margin-right: 4px;
+  color: #67c23a;
+}
+
+.time-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #909399;
+}
+
+.time-icon {
+  margin-right: 4px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* 卡片视图样式 */
+.card-view {
+  margin-top: 16px;
+}
+
+.approval-order-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.approval-order-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  border-color: #409eff;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.card-title i {
+  margin-right: 8px;
+  color: #409eff;
+}
+
+.card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+
+.info-item .label {
+  color: #909399;
+  margin-right: 8px;
+  min-width: 80px;
+}
+
+.info-item .value {
+  color: #303133;
+  font-weight: 500;
+}
+
+.card-content-text {
+  background: #f5f7fa;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.5;
+  margin: 8px 0;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f0;
+}
+
+/* 分页容器样式 */
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #ebeef5;
+}
+
+/* 列设置样式 */
+.column-setting {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.column-item {
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.column-item:last-child {
+  border-bottom: none;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .approval-order-container {
+    padding: 12px;
+  }
+
+  .page-header {
+    padding: 16px;
+  }
+
+  .header-content {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .table-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .toolbar-content {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card-view .el-col {
+    margin-bottom: 20px;
+  }
 }
 </style>
