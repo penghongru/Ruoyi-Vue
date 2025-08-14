@@ -831,13 +831,47 @@ export default {
     /** 复制配置 */
     handleCopy(row) {
       this.$modal.confirm(`确认要复制审批配置"${row.name}"吗？`).then(() => {
-        const newRow = { ...row };
-        newRow.id = null;
-        newRow.code = null;
-        newRow.name = `${row.name}_副本`;
-        this.form = newRow;
-        this.title = "复制审批配置";
-        this.open = true;
+        // 获取完整的审批配置数据，包括步骤信息
+        getApproval(row.id).then(response => {
+          const originalData = response.data;
+
+          // 复制基本信息
+          this.form = {
+            id: null,
+            code: null, // 编号由系统自动生成
+            name: `${originalData.name}_副本`,
+            status: originalData.status || "1",
+            delFlag: "0",
+            createBy: null,
+            createTime: null,
+            updateBy: null,
+            updateTime: null
+          };
+
+          // 复制审批步骤，清除ID和关联ID
+          this.bsApprovalStepList = (originalData.bsApprovalStepList || []).map((step, index) => ({
+            id: null, // 清除原ID
+            tempId: `temp_${this.tempIdCounter++}`, // 添加临时ID
+            approvalId: null, // 清除关联ID
+            name: step.name,
+            amount: step.amount,
+            approvalPeopleId: step.approvalPeopleId,
+            approvalPeopleName: step.approvalPeopleName,
+            sortWeight: index + 1, // 重新设置排序权重
+            selected: false,
+            delFlag: "0",
+            createBy: null,
+            createTime: null,
+            updateBy: null,
+            updateTime: null
+          }));
+
+          this.title = "复制审批配置";
+          this.open = true;
+        }).catch(error => {
+          console.error('获取审批配置详情失败:', error);
+          this.$modal.msgError('获取审批配置详情失败，无法复制');
+        });
       });
     },
 
