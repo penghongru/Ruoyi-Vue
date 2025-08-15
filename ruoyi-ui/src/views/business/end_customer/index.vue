@@ -221,20 +221,34 @@
       <el-table-column label="坐标" align="center" prop="coordinate" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleUpdate(scope.row)"
-              v-hasPermi="['business:end_customer:edit']"
-          >修改</el-button>
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
-              v-hasPermi="['business:end_customer:remove']"
-          >删除</el-button>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleEmployee(scope.row)"
+                v-hasPermi="['business:agent:edit']"
+            >账户管理
+            </el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['business:end_customer:edit']"
+            >修改</el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['business:end_customer:remove']"
+            >删除</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -353,6 +367,66 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <user-single-select ref="userSingleSelect"/>
+    <user-form ref="userForm"/>
+    <el-dialog title="员工管理" :visible.sync="employeeDialog.open" width="80vw" append-to-body>
+      <el-row :gutter="10" class="mb8">
+        <el-col :span="1.5">
+          <el-button
+            type="primary"
+            plain
+            icon="el-icon-plus"
+            size="mini"
+            @click="createEmployee(form)"
+            v-hasPermi="['system:user:add']"
+          >新增员工</el-button>
+        </el-col>
+      </el-row>
+      <el-table v-loading="loading" :data="employeeDialog.userList">
+        <el-table-column label="用户名称" align="center" key="userName" prop="userName"  :show-overflow-tooltip="true" />
+        <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName"  :show-overflow-tooltip="true" />
+        <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber"  width="120" />
+        <el-table-column label="状态" align="center" key="status" >
+          <template slot-scope="scope">
+            <el-switch
+              v-model="scope.row.status"
+              active-value="0"
+              inactive-value="1"
+              @change="handleStatusChange(scope.row)"
+            ></el-switch>
+          </template>
+        </el-table-column>
+        <el-table-column label="创建时间" align="center" prop="createTime"  width="160">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.createTime) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="操作"
+          align="center"
+          width="160"
+          class-name="small-padding fixed-width"
+        >
+          <template slot-scope="scope" v-if="scope.row.userId !== 1">
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-edit"
+              @click="handleEmployeeUpdate(scope.row)"
+              v-hasPermi="['system:user:edit']"
+            >修改</el-button>
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-delete"
+              @click="handleEmployeeDelete(scope.row)"
+              v-hasPermi="['system:user:remove']"
+            >删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-dialog>
   </div>
 </template>
 
@@ -360,13 +434,18 @@
   import { listEnd_customer, getEnd_customer, delEnd_customer, addEnd_customer, updateEnd_customer } from "@/api/business/end_customer";
   import { ChoiceAgentName } from "@/components/AgentManage";
   import { ChoiceSales } from "@/components/SalesManage";
-
+  import UserSingleSelect from "@/views/system/user/user-single-select.vue";
+  import UserForm from "@/views/system/user/user-form.vue";
+  import {changeUserStatus, delUser, listUser} from "@/api/system/user";
+  import {getDept, addDept} from "@/api/system/dept";
 
   export default {
     name: "End_customer",
     components: {
       ChoiceAgentName,
-      ChoiceSales
+      ChoiceSales,
+      UserSingleSelect,
+      UserForm,
     },
     props: {
       // 数量限制
@@ -379,7 +458,7 @@
         default: false,
       },
     },
-        dicts: ['beta_custoemr_industry', 'beta_end_customer_leve'],
+    dicts: ['beta_custoemr_industry', 'beta_end_customer_leve'],
     data() {
       return {
         selection: [],
@@ -405,27 +484,30 @@
         queryParams: {
           pageNum: 1,
           pageSize: 10,
-                        code: null,
-                        name: null,
-                        deptId: null,
-                        deptName: null,
-                        userId: null,
-                        userName: null,
-                        chargerId: null,
-                        chargerName: null,
-                        phone: null,
-                        agentId: null,
-                        agentName: null,
-                        salesId: null,
-                        salesName: null,
-                        industry: null,
-                        level: null,
-                        flag: null,
+          code: null,
+          name: null,
+          deptId: null,
+          deptName: null,
+          userId: null,
+          userName: null,
+          chargerId: null,
+          chargerName: null,
+          phone: null,
+          agentId: null,
+          agentName: null,
+          salesId: null,
+          salesName: null,
+          industry: null,
+          level: null,
+          flag: null,
         },
         // 表单参数
         form: {},
         // 表单校验
-        rules: {
+        rules: {},
+        employeeDialog: {
+          userList: [],
+          open:false,
         }
       };
     },
@@ -433,6 +515,82 @@
       this.getList();
     },
     methods: {
+      handleEmployeeDelete(row) {
+        const userIds = row.userId || this.ids;
+        this.$modal.confirm('是否确认删除用户编号为"' + userIds + '"的数据项？').then(function() {
+          return delUser(userIds);
+        }).then(() => {
+          listUser({
+            deptId: row.deptId
+          }).then(res => {
+            this.employeeDialog.userList = res.rows;
+            this.total = res.total;
+            this.employeeDialog.open = true;
+          })
+          this.$modal.msgSuccess("删除成功");
+        }).catch(() => {});
+
+      },
+      handleEmployeeUpdate(row){
+        this.$refs.userForm.handleUpdate(row.userId,res => {
+          listUser({
+            deptId: row.deptId
+          }).then(res => {
+            this.employeeDialog.userList = res.rows;
+            this.total = res.total;
+            this.employeeDialog.open = true;
+          })
+        })
+      },
+      createEmployee(form) {
+        // 先保存代理商信息，确保有deptId
+        if (!form.id) {
+          this.$modal.msgError("请先保存代理商信息，再添加员工");
+          return;
+        }
+        console.log(form)
+
+        // 查询部门信息
+        this.getDeptInfo(form.id).then(dept => {
+          if (dept) {
+            // 调用用户表单
+            this.$refs.userForm.handleAdd(defForm => {
+              defForm.deptId = dept.id;
+              defForm.deptName = dept.name;
+            }, res => {
+              console.log(res.data);
+              // 刷新员工列表
+              this.handleEmployee(form);
+            });
+          } else {
+            this.$modal.msgError("获取部门信息失败，请检查代理商关联的部门是否存在");
+          }
+        });
+      },
+      // 用户状态修改
+      handleStatusChange(row) {
+        let text = row.status === "0" ? "启用" : "停用";
+        this.$modal.confirm('确认要"' + text + '""' + row.userName + '"用户吗？').then(function() {
+          return changeUserStatus(row.userId, row.status);
+        }).then(() => {
+          this.$modal.msgSuccess(text + "成功");
+        }).catch(function() {
+          row.status = row.status === "0" ? "1" : "0";
+        });
+      },
+      handleEmployee(row) {
+        listUser({
+          deptId: row.id
+        }).then(res => {
+          this.employeeDialog.userList = res.rows;
+          this.total = res.total;
+          this.employeeDialog.open = true;
+        })
+        getEnd_customer(row.id).then(response => {
+          this.form = response.data;
+        });
+      },
+
       /** 查询终端客户列表 */
       getList() {
         this.loading = true;
@@ -558,12 +716,71 @@
           this.$modal.msgSuccess("删除成功");
         }).catch(() => {});
       },
-  /** 导出按钮操作 */
-  handleExport() {
-    this.download('business/end_customer/export', {
-      ...this.queryParams
-    }, `end_customer_${new Date().getTime()}.xlsx`)
-  }
-  }
+      /** 导出按钮操作 */
+      handleExport() {
+        this.download('business/end_customer/export', {
+          ...this.queryParams
+        }, `end_customer_${new Date().getTime()}.xlsx`)
+      },
+
+      // 获取部门详细信息
+      getDeptInfo(deptId) {
+        return new Promise((resolve, reject) => {
+          if (!deptId) {
+            this.$modal.msgError("部门ID不能为空");
+            resolve(null);
+            return;
+          }
+
+          // 使用部门API获取部门详情
+          getDept(deptId).then(res => {
+            if (res.data) {
+              resolve(res.data);
+            } else {
+              this.$modal.msgError("获取部门信息失败: " + res.msg);
+              resolve(null);
+            }
+          }).catch(err => {
+            console.error("获取部门信息异常:", err);
+            this.$modal.msgError("获取部门信息异常");
+            resolve(null);
+          });
+        });
+      },
+      // 为代理商创建对应的部门
+      createDeptForAgent(agentData) {
+        const dept = {
+          parentId: 100, // 默认父部门ID，可以根据实际情况修改
+          deptName: agentData.name + '部门', // 部门名称
+          orderNum: 1, // 显示顺序
+          leader: agentData.chargerName || '', // 负责人
+          phone: agentData.phone || '', // 联系电话
+          email: '', // 邮箱
+          status: "0" // 状态：0正常 1停用
+        };
+
+        // 使用部门API创建部门
+        addDept(dept).then(res => {
+          if (res.code === 200) {
+            // 更新代理商关联的部门ID
+            const updateData = {
+              id: agentData.id,
+              deptId: res.data.deptId,
+              deptName: res.data.deptName
+            };
+
+            updateAgent(updateData).then(() => {
+              // 刷新代理商数据
+              this.getList();
+            });
+          } else {
+            this.$modal.msgError("创建部门失败: " + res.msg);
+          }
+        }).catch(err => {
+          console.error("创建部门异常:", err);
+          this.$modal.msgError("创建部门异常");
+        });
+      }
+    }
   };
 </script>

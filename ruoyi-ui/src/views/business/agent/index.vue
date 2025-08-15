@@ -388,6 +388,7 @@ export default {
         this.$modal.msgError("请先保存代理商信息，再添加员工");
         return;
       }
+      console.log(form)
 
       // 查询部门信息
       this.getDeptInfo(form.deptId).then(dept => {
@@ -425,6 +426,10 @@ export default {
         this.total = res.total;
         this.employeeDialog.open = true;
       })
+
+      getAgent(row.id).then(response => {
+        this.form = response.data;
+      });
     },
     createSysUser(form) {
       // 先保存代理商信息，确保有deptId

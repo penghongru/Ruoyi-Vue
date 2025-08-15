@@ -13,7 +13,7 @@
             style="margin-bottom: 20px"
           />
         </div>
-        <div class="head-container">
+        <div class="head-container-body">
           <el-tree
             :data="deptOptions"
             :props="defaultProps"
@@ -570,3 +570,9 @@ export default {
   }
 };
 </script>
+<style scoped lang="scss">
+.head-container-body {
+  height: calc(100vh - 160px);
+  overflow: auto;
+}
+</style>
