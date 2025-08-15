@@ -1,6 +1,5 @@
 package com.ruoyi.business.basic.service.impl;
 
-import com.ruoyi.constants.SysDeptConstant;
 import com.ruoyi.business.basic.domain.BsAgent;
 import com.ruoyi.business.basic.mapper.BsAgentMapper;
 import com.ruoyi.business.basic.service.IBsAgentService;
@@ -9,9 +8,10 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.constants.SysDeptConstant;
+import com.ruoyi.system.service.ISysConfigService;
 import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysUserService;
-import com.ruoyi.system.service.ISysConfigService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -148,7 +148,7 @@ public class BsAgentServiceImpl implements IBsAgentService {
         Optional.ofNullable(agent)
                 .filter(a -> a.getDeptId() != null)
                 .ifPresent(a -> {
-                    SysDept dept = new SysDept();
+                    SysDept dept = sysDeptService.selectDeptById(a.getDeptId());
                     dept.setDeptId(a.getDeptId());
                     dept.setDeptName(a.getName()); // 同步代理商名称到部门名称
                     sysDeptService.updateDept(dept);

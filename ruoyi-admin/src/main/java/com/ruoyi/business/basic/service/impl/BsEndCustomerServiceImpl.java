@@ -158,7 +158,7 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
         Optional.ofNullable(customer)
                 .filter(c -> c.getDeptId() != null)
                 .ifPresent(c -> {
-                    SysDept dept = new SysDept();
+                    SysDept dept = sysDeptService.selectDeptById(c.getDeptId());
                     dept.setDeptId(c.getDeptId());
                     dept.setDeptName(c.getName()); // 同步终端客户名称到部门名称
                     sysDeptService.updateDept(dept);
