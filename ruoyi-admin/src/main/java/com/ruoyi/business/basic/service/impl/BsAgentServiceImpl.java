@@ -5,10 +5,13 @@ import com.ruoyi.business.basic.domain.BsAgent;
 import com.ruoyi.business.basic.mapper.BsAgentMapper;
 import com.ruoyi.business.basic.service.IBsAgentService;
 import com.ruoyi.common.core.domain.entity.SysDept;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.uuid.Seq;
 import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.system.service.ISysConfigService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +33,8 @@ public class BsAgentServiceImpl implements IBsAgentService {
     private ISysDeptService sysDeptService;
     @Resource
     private ISysUserService sysUserService;
+    @Resource
+    private ISysConfigService configService;
 
     /**
      * 查询代理商
@@ -62,8 +67,16 @@ public class BsAgentServiceImpl implements IBsAgentService {
     @Override
     public int insertBsAgent(BsAgent bsAgent) {
         bsAgent.setCode(Seq.getId());
-        createDept(bsAgent);
-        return bsAgentMapper.insertBsAgent(bsAgent);
+        // 先插入代理商获取ID
+        int result = bsAgentMapper.insertBsAgent(bsAgent);
+        // 然后创建关联部门和系统用户
+        if (result > 0) {
+            createDept(bsAgent);
+            createUser(bsAgent);
+            // 更新代理商的部门和用户信息
+            bsAgentMapper.updateBsAgent(bsAgent);
+        }
+        return result;
     }
 
     public void createDept(BsAgent agent) {
@@ -75,6 +88,37 @@ public class BsAgentServiceImpl implements IBsAgentService {
         sysDeptService.insertDept(dept);
         agent.setDeptId(dept.getDeptId());
         agent.setDeptName(dept.getDeptName());
+    }
+
+    public void createUser(BsAgent agent) {
+        if (agent.getId() == null) {
+            throw new RuntimeException("代理商ID不能为空");
+        }
+
+        if (agent.getDeptId() == null) {
+            throw new RuntimeException("代理商部门ID不能为空");
+        }
+
+        SysUser user = new SysUser();
+        user.setUserId(agent.getId()); // 用户ID使用代理商ID
+        user.setUserName(agent.getName()); // 用户名使用代理商名称
+        user.setNickName(agent.getName()); // 昵称使用代理商名称
+        user.setDeptId(agent.getDeptId()); // 关联部门
+        user.setEmail(""); // 邮箱为空
+        user.setPhonenumber(agent.getPhone() != null ? agent.getPhone() : ""); // 手机号
+        user.setSex("0"); // 性别：0男 1女 2未知
+        user.setStatus("0"); // 状态：0正常 1停用
+
+        // 获取系统默认密码
+        String defaultPassword = configService.selectConfigByKey("sys.user.initPassword");
+        user.setPassword(SecurityUtils.encryptPassword(defaultPassword));
+
+        // 插入用户
+        sysUserService.insertUser(user);
+
+        // 设置代理商的用户信息
+        agent.setUserId(user.getUserId()); // 使用创建后的用户ID
+        agent.setUserName(user.getUserName()); // 使用创建后的用户名
     }
 
     public void updateDept(BsAgent agent) {

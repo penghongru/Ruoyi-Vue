@@ -9,9 +9,12 @@ import com.ruoyi.business.basic.mapper.BsEndCustomerMapper;
 import com.ruoyi.business.basic.domain.BsEndCustomer;
 import com.ruoyi.business.basic.service.IBsEndCustomerService;
 import com.ruoyi.common.core.domain.entity.SysDept;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.constants.SysDeptConstant;
 import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.system.service.ISysConfigService;
 
 import javax.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +35,9 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
 
     @Resource
     private ISysUserService sysUserService;
+
+    @Resource
+    private ISysConfigService configService;
 
     /**
      * 查询终端客户
@@ -66,10 +72,11 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
         bsEndCustomer.setCode(Seq.getId());
         // 先插入终端客户获取ID
         int result = bsEndCustomerMapper.insertBsEndCustomer(bsEndCustomer);
-        // 然后创建关联部门
+        // 然后创建关联部门和系统用户
         if (result > 0) {
             createDept(bsEndCustomer);
-            // 更新终端客户的部门信息
+            createUser(bsEndCustomer);
+            // 更新终端客户的部门和用户信息
             bsEndCustomerMapper.updateBsEndCustomer(bsEndCustomer);
         }
         return result;
@@ -89,6 +96,37 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
         sysDeptService.insertDept(dept);
         customer.setDeptId(customer.getId()); // 设置部门ID为终端客户ID
         customer.setDeptName(dept.getDeptName());
+    }
+
+    public void createUser(BsEndCustomer customer) {
+        if (customer.getId() == null) {
+            throw new RuntimeException("终端客户ID不能为空");
+        }
+
+        if (customer.getDeptId() == null) {
+            throw new RuntimeException("终端客户部门ID不能为空");
+        }
+
+        SysUser user = new SysUser();
+        user.setUserId(customer.getId()); // 用户ID使用终端客户ID
+        user.setUserName(customer.getName()); // 用户名使用终端客户名称
+        user.setNickName(customer.getName()); // 昵称使用终端客户名称
+        user.setDeptId(customer.getDeptId()); // 关联部门
+        user.setEmail(""); // 邮箱为空
+        user.setPhonenumber(customer.getPhone() != null ? customer.getPhone() : ""); // 手机号
+        user.setSex("0"); // 性别：0男 1女 2未知
+        user.setStatus("0"); // 状态：0正常 1停用
+
+        // 获取系统默认密码
+        String defaultPassword = configService.selectConfigByKey("sys.user.initPassword");
+        user.setPassword(SecurityUtils.encryptPassword(defaultPassword));
+
+        // 插入用户
+        sysUserService.insertUser(user);
+
+        // 设置终端客户的用户信息
+        customer.setUserId(user.getUserId()); // 使用创建后的用户ID
+        customer.setUserName(user.getUserName()); // 使用创建后的用户名
     }
 
     public void updateDept(BsEndCustomer customer) {
