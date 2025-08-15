@@ -2,6 +2,7 @@ package com.ruoyi.business.basic.mapper;
 
 import java.util.List;
 import com.ruoyi.business.basic.domain.BsEndCustomer;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 终端客户Mapper接口
@@ -52,9 +53,18 @@ public interface BsEndCustomerMapper {
 
     /**
      * 批量删除终端客户
-     * 
+     *
      * @param ids 需要删除的数据主键集合
      * @return 结果
      */
     int deleteBsEndCustomerByIds(Long[] ids);
+
+    /**
+     * 查询指定范围内终端客户的最大ID
+     *
+     * @param minId 最小ID
+     * @param maxId 最大ID
+     * @return 最大ID
+     */
+    Long selectMaxCustomerIdInRange(@Param("minId") Long minId, @Param("maxId") Long maxId);
 }

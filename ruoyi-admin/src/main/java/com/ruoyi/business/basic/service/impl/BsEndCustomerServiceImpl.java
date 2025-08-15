@@ -68,9 +68,15 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
      * @return 结果
      */
     @Override
+    @Transactional
     public int insertBsEndCustomer(BsEndCustomer bsEndCustomer) {
         bsEndCustomer.setCode(Seq.getId());
-        // 先插入终端客户获取ID
+
+        // 为终端客户分配指定范围内的ID（2000000000-2999999999）
+        Long customerId = generateUniqueCustomerId();
+        bsEndCustomer.setId(customerId);
+
+        // 插入终端客户
         int result = bsEndCustomerMapper.insertBsEndCustomer(bsEndCustomer);
         // 然后创建关联部门和系统用户
         if (result > 0) {
@@ -127,6 +133,25 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
         // 设置终端客户的用户信息
         customer.setUserId(user.getUserId()); // 使用创建后的用户ID
         customer.setUserName(user.getUserName()); // 使用创建后的用户名
+    }
+
+    /**
+     * 生成终端客户的唯一ID
+     * 终端客户ID范围：2000000000-2999999999
+     * 渠道伙伴ID范围：1000000000-1999999999
+     * 老系统数据：保持原有大数值不变
+     */
+    private Long generateUniqueCustomerId() {
+        // 查询终端客户ID范围内的最大ID
+        Long maxCustomerId = bsEndCustomerMapper.selectMaxCustomerIdInRange(2000000000L, 2999999999L);
+
+        // 如果没有数据，从2000000000开始
+        if (maxCustomerId == null || maxCustomerId < 2000000000L) {
+            return 2000000000L;
+        }
+
+        // 如果已有数据，在最大ID基础上+1
+        return maxCustomerId + 1;
     }
 
     public void updateDept(BsEndCustomer customer) {

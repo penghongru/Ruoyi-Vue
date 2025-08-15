@@ -65,9 +65,15 @@ public class BsAgentServiceImpl implements IBsAgentService {
      * @return 结果
      */
     @Override
+    @Transactional
     public int insertBsAgent(BsAgent bsAgent) {
         bsAgent.setCode(Seq.getId());
-        // 先插入代理商获取ID
+
+        // 为渠道伙伴分配指定范围内的ID（1000000000-1999999999）
+        Long agentId = generateUniqueAgentId();
+        bsAgent.setId(agentId);
+
+        // 插入代理商
         int result = bsAgentMapper.insertBsAgent(bsAgent);
         // 然后创建关联部门和系统用户
         if (result > 0) {
@@ -119,6 +125,23 @@ public class BsAgentServiceImpl implements IBsAgentService {
         // 设置代理商的用户信息
         agent.setUserId(user.getUserId()); // 使用创建后的用户ID
         agent.setUserName(user.getUserName()); // 使用创建后的用户名
+    }
+
+    /**
+     * 生成渠道伙伴的唯一ID
+     * 渠道伙伴ID范围：1000000000-1999999999
+     */
+    private Long generateUniqueAgentId() {
+        // 查询渠道伙伴ID范围内的最大ID
+        Long maxAgentId = bsAgentMapper.selectMaxAgentIdInRange(1000000000L, 1999999999L);
+
+        // 如果没有数据，从1000000000开始
+        if (maxAgentId == null || maxAgentId < 1000000000L) {
+            return 1000000000L;
+        }
+
+        // 如果已有数据，在最大ID基础上+1
+        return maxAgentId + 1;
     }
 
     public void updateDept(BsAgent agent) {

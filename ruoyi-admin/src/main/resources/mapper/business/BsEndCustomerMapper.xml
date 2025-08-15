@@ -82,9 +82,10 @@
         where id = #{id}
     </select>
 
-    <insert id="insertBsEndCustomer" parameterType="BsEndCustomer" useGeneratedKeys="true" keyProperty="id">
+    <insert id="insertBsEndCustomer" parameterType="BsEndCustomer">
         insert into bs_end_customer
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
             <if test="code != null">code,</if>
             <if test="name != null">name,</if>
             <if test="deptId != null">dept_id,</if>
@@ -117,6 +118,7 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
             <if test="code != null">#{code},</if>
             <if test="name != null">#{name},</if>
             <if test="deptId != null">#{deptId},</if>
@@ -197,4 +199,8 @@
             #{id}
         </foreach>
     </delete>
+
+    <select id="selectMaxCustomerIdInRange" resultType="Long">
+        select max(id) from bs_end_customer where id between #{minId} and #{maxId}
+    </select>
 </mapper>
