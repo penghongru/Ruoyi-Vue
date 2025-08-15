@@ -149,11 +149,12 @@ public class BsAgentServiceImpl implements IBsAgentService {
                 .filter(a -> a.getDeptId() != null)
                 .ifPresent(a -> {
                     SysDept dept = sysDeptService.selectDeptById(a.getDeptId());
-                    dept.setDeptId(a.getDeptId());
-                    dept.setDeptName(a.getName()); // 同步代理商名称到部门名称
-                    sysDeptService.updateDept(dept);
-                    // 更新代理商的部门名称字段
-                    a.setDeptName(a.getName());
+                    if (dept != null) {
+                        dept.setDeptName(a.getName()); // 同步代理商名称到部门名称
+                        sysDeptService.updateDept(dept);
+                        // 更新代理商的部门名称字段
+                        a.setDeptName(a.getName());
+                    }
                 });
     }
 
@@ -225,9 +226,16 @@ public class BsAgentServiceImpl implements IBsAgentService {
     @Override
     @Transactional
     public int updateBsAgent(BsAgent bsAgent) {
-        updateDept(bsAgent); // 同步更新部门信息
-        updateUser(bsAgent); // 同步更新用户信息
-        return bsAgentMapper.updateBsAgent(bsAgent);
+        // 先更新代理商基本信息
+        int result = bsAgentMapper.updateBsAgent(bsAgent);
+
+        // 然后同步更新部门和用户信息
+        if (result > 0) {
+            updateDept(bsAgent); // 同步更新部门信息
+            updateUser(bsAgent); // 同步更新用户信息
+        }
+
+        return result;
     }
 
     @Transactional

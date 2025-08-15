@@ -159,11 +159,12 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
                 .filter(c -> c.getDeptId() != null)
                 .ifPresent(c -> {
                     SysDept dept = sysDeptService.selectDeptById(c.getDeptId());
-                    dept.setDeptId(c.getDeptId());
-                    dept.setDeptName(c.getName()); // 同步终端客户名称到部门名称
-                    sysDeptService.updateDept(dept);
-                    // 更新终端客户的部门名称字段
-                    c.setDeptName(c.getName());
+                    if (dept != null) {
+                        dept.setDeptName(c.getName()); // 同步终端客户名称到部门名称
+                        sysDeptService.updateDept(dept);
+                        // 更新终端客户的部门名称字段
+                        c.setDeptName(c.getName());
+                    }
                 });
     }
 
@@ -234,9 +235,16 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
     @Override
     @Transactional
     public int updateBsEndCustomer(BsEndCustomer bsEndCustomer) {
-        updateDept(bsEndCustomer); // 同步更新部门信息
-        updateUser(bsEndCustomer); // 同步更新用户信息
-        return bsEndCustomerMapper.updateBsEndCustomer(bsEndCustomer);
+        // 先更新终端客户基本信息
+        int result = bsEndCustomerMapper.updateBsEndCustomer(bsEndCustomer);
+
+        // 然后同步更新部门和用户信息
+        if (result > 0) {
+            updateDept(bsEndCustomer); // 同步更新部门信息
+            updateUser(bsEndCustomer); // 同步更新用户信息
+        }
+
+        return result;
     }
 
     @Transactional
