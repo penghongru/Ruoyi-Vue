@@ -1,11 +1,17 @@
 package com.ruoyi.business.basic.service.impl;
 
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.uuid.Seq;
 import com.ruoyi.business.basic.mapper.BsEndCustomerMapper;
 import com.ruoyi.business.basic.domain.BsEndCustomer;
 import com.ruoyi.business.basic.service.IBsEndCustomerService;
+import com.ruoyi.common.core.domain.entity.SysDept;
+import com.ruoyi.constants.SysDeptConstant;
+import com.ruoyi.system.service.ISysDeptService;
+import com.ruoyi.system.service.ISysUserService;
 
 import javax.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +26,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
     @Resource
     private BsEndCustomerMapper bsEndCustomerMapper;
+
+    @Resource
+    private ISysDeptService sysDeptService;
+
+    @Resource
+    private ISysUserService sysUserService;
 
     /**
      * 查询终端客户
@@ -51,7 +63,59 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
      */
     @Override
     public int insertBsEndCustomer(BsEndCustomer bsEndCustomer) {
-        return bsEndCustomerMapper.insertBsEndCustomer(bsEndCustomer);
+        bsEndCustomer.setCode(Seq.getId());
+        // 先插入终端客户获取ID
+        int result = bsEndCustomerMapper.insertBsEndCustomer(bsEndCustomer);
+        // 然后创建关联部门
+        if (result > 0) {
+            createDept(bsEndCustomer);
+            // 更新终端客户的部门信息
+            bsEndCustomerMapper.updateBsEndCustomer(bsEndCustomer);
+        }
+        return result;
+    }
+
+    public void createDept(BsEndCustomer customer) {
+        if (customer.getId() == null) {
+            throw new RuntimeException("终端客户ID不能为空");
+        }
+
+        SysDept dept = new SysDept();
+        dept.setDeptId(customer.getId()); // 关键：部门ID使用终端客户ID
+        dept.setParentId(SysDeptConstant.ROOT_DEPT_ID);
+        dept.setDeptName(customer.getName());
+        dept.setStatus("0");
+        dept.setOrderNum(1);
+        sysDeptService.insertDept(dept);
+        customer.setDeptId(customer.getId()); // 设置部门ID为终端客户ID
+        customer.setDeptName(dept.getDeptName());
+    }
+
+    public void updateDept(BsEndCustomer customer) {
+        Optional.ofNullable(customer)
+                .filter(c -> c.getDeptId() != null)
+                .ifPresent(c -> {
+                    SysDept dept = new SysDept();
+                    dept.setDeptId(c.getDeptId());
+                    dept.setDeptName(c.getName());
+                    sysDeptService.updateDept(dept);
+                });
+    }
+
+    public void deleteDept(BsEndCustomer customer) {
+        Optional.ofNullable(customer)
+                .map(BsEndCustomer::getDeptId)
+                .ifPresent(deptId -> {
+                    SysDept dept = new SysDept();
+                    dept.setDeptId(deptId);
+                    sysDeptService.deleteDeptById(deptId);
+                });
+    }
+
+    public void deleteUser(BsEndCustomer customer) {
+        Optional.ofNullable(customer)
+                .map(BsEndCustomer::getUserId)
+                .ifPresent(sysUserService::deleteUserById);
     }
 
     @Transactional
@@ -70,6 +134,7 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
      */
     @Override
     public int updateBsEndCustomer(BsEndCustomer bsEndCustomer) {
+        updateDept(bsEndCustomer);
         return bsEndCustomerMapper.updateBsEndCustomer(bsEndCustomer);
     }
 
@@ -89,6 +154,13 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
      */
     @Override
     public int deleteBsEndCustomerByIds(Long[] ids) {
+        for (Long id : ids) {
+            Optional.ofNullable(selectBsEndCustomerById(id))
+                    .ifPresent(bsEndCustomer -> {
+                        deleteDept(bsEndCustomer);
+                        deleteUser(bsEndCustomer);
+                    });
+        }
         return bsEndCustomerMapper.deleteBsEndCustomerByIds(ids);
     }
 
@@ -100,6 +172,11 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
      */
     @Override
     public int deleteBsEndCustomerById(Long id) {
+        Optional.ofNullable(selectBsEndCustomerById(id))
+                .ifPresent(bsEndCustomer -> {
+                    deleteDept(bsEndCustomer);
+                    deleteUser(bsEndCustomer);
+                });
         return bsEndCustomerMapper.deleteBsEndCustomerById(id);
     }
 }

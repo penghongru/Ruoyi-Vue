@@ -893,54 +893,6 @@
           console.error("补全关联部门异常:", err);
           this.$modal.msgError("补全关联部门异常");
         });
-      },
-
-      // 在员工管理弹窗中为终端客户创建关联部门（部门ID与终端用户ID一致）
-      createDeptForCustomerInDialog(customerData) {
-        if (!customerData.id) {
-          this.$modal.msgError("终端客户ID不能为空");
-          return;
-        }
-
-        const dept = {
-          deptId: customerData.id, // 关键：部门ID与终端用户ID一致
-          parentId: 100, // 默认父部门ID
-          deptName: customerData.name + '部门', // 部门名称
-          orderNum: 1, // 显示顺序
-          leader: customerData.chargerName || '', // 负责人
-          phone: customerData.phone || '', // 联系电话
-          email: '', // 邮箱
-          status: "0" // 状态：0正常 1停用
-        };
-
-        // 使用部门API创建部门
-        addDept(dept).then(res => {
-          if (res.code === 200) {
-            // 更新当前表单的部门信息
-            this.form.deptId = customerData.id; // 使用终端用户ID作为部门ID
-            this.form.deptName = dept.deptName;
-
-            // 更新终端客户关联的部门ID
-            const updateData = {
-              id: customerData.id,
-              deptId: customerData.id, // 使用终端用户ID作为部门ID
-              deptName: dept.deptName
-            };
-
-            updateEnd_customer(updateData).then(() => {
-              this.$modal.msgSuccess("创建关联部门成功");
-              // 刷新终端客户数据
-              this.getList();
-              // 重新加载员工列表（现在应该为空，因为刚创建的部门）
-              this.employeeDialog.userList = [];
-            });
-          } else {
-            this.$modal.msgError("创建部门失败: " + (res.msg || '未知错误'));
-          }
-        }).catch(err => {
-          console.error("创建部门异常:", err);
-          this.$modal.msgError("创建部门异常");
-        });
       }
     }
   };
