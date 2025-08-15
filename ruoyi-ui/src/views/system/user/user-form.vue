@@ -12,13 +12,25 @@
         <el-col :span="12">
           <el-form-item label="归属部门" prop="deptId">
             <treeselect
+              v-if="!deptDisabled"
               ref="deptTreeSelect"
-              v-model="form.deptId" 
-              :options="deptOptions" 
+              v-model="form.deptId"
+              :options="deptOptions"
               :normalizer="normalizer"
-              :show-count="true" 
+              :show-count="true"
               placeholder="请选择归属部门"/>
-            <div v-if="deptLoadFailed" style="color: #f56c6c; font-size: 12px;">部门加载异常，请重试</div>
+            <el-input
+              v-else
+              v-model="form.deptName"
+              placeholder="归属部门"
+              :disabled="true"
+              style="background-color: #f5f7fa;"
+            >
+              <template slot="prepend">
+                <i class="el-icon-office-building"></i>
+              </template>
+            </el-input>
+            <div v-if="deptLoadFailed && !deptDisabled" style="color: #f56c6c; font-size: 12px;">部门加载异常，请重试</div>
           </el-form-item>
         </el-col>
       </el-row>
@@ -166,7 +178,9 @@ export default {
       roleOptions: [],
       // 回调函数
       callback:() => {},
-      deptLoadFailed: false
+      deptLoadFailed: false,
+      // 部门是否禁用编辑
+      deptDisabled: false
     }
   },
   created() {
@@ -201,11 +215,13 @@ export default {
       });
     },
     /** 新增按钮操作 */
-    handleAdd(formInit, callback) {
+    handleAdd(formInit, callback, options = {}) {
       this.callback = callback;
       this.reset();
       this.deptLoadFailed = false;
-      
+      // 设置部门是否禁用编辑
+      this.deptDisabled = options.deptDisabled || false;
+
       // 先获取部门树数据
       const loadDeptTree = new Promise((resolve) => {
         deptTreeSelect().then(response => {
@@ -216,7 +232,7 @@ export default {
           resolve(false);
         });
       });
-      
+
       // 获取用户基础数据
       const loadUserData = new Promise((resolve) => {
         getUser().then(response => {
@@ -227,17 +243,17 @@ export default {
           resolve(false);
         });
       });
-      
+
       // 同时加载部门树和用户数据
       Promise.all([loadDeptTree, loadUserData]).then(([deptLoaded]) => {
         this.open = true;
         this.title = "添加用户";
         this.form.password = this.initPassword;
-        
+
         // 初始化表单
         if (formInit) {
           formInit(this.form);
-          
+
           // 确保部门数据已加载且有效
           if (deptLoaded && this.form.deptId) {
             // 验证部门ID是否存在于部门树中
@@ -246,7 +262,7 @@ export default {
               // 如果部门ID无效但有部门名称，可以尝试手动查找对应部门
               this.findDeptByName(this.form.deptName);
             }
-            
+
             // 延迟更新组件，确保值正确设置
             this.$nextTick(() => {
               if (this.$refs.deptTreeSelect) {
@@ -257,7 +273,7 @@ export default {
         }
       });
     },
-    
+
     // 验证部门ID是否有效
     validateDeptId(deptId) {
       const validateDept = (tree) => {
@@ -273,10 +289,10 @@ export default {
         }
         return false;
       };
-      
+
       return validateDept(this.deptOptions || []);
     },
-    
+
     // 根据部门名称查找部门
     findDeptByName(deptName) {
       const findByName = (tree) => {
@@ -293,7 +309,7 @@ export default {
         }
         return false;
       };
-      
+
       return findByName(this.deptOptions || []);
     },
     /** 提交按钮 */
@@ -332,6 +348,7 @@ export default {
         postIds: [],
         roleIds: []
       };
+      this.deptDisabled = false;
       this.resetForm("form");
     },
     /** 查询部门下拉树结构 */

@@ -393,7 +393,7 @@ export default {
       // 查询部门信息
       this.getDeptInfo(form.deptId).then(dept => {
         if (dept) {
-          // 调用用户表单
+          // 调用用户表单，设置部门不可修改
           this.$refs.userForm.handleAdd(defForm => {
             defForm.deptId = dept.deptId;
             defForm.deptName = dept.deptName;
@@ -401,6 +401,8 @@ export default {
             console.log(res.data);
             // 刷新员工列表
             this.handleEmployee(form);
+          }, {
+            deptDisabled: true // 设置部门字段不可修改
           });
         } else {
           this.$modal.msgError("获取部门信息失败，请检查代理商关联的部门是否存在");
@@ -445,13 +447,15 @@ export default {
           form.deptId = dept.deptId;
           form.deptName = dept.deptName;
 
-          // 调用用户表单
+          // 调用用户表单，设置部门不可修改
           this.$refs.userForm.handleAdd(defForm => {
             defForm.deptId = dept.deptId;
             defForm.deptName = dept.deptName;
           }, res => {
             form.userId = res.data.userId;
             form.userName = res.data.userName;
+          }, {
+            deptDisabled: true // 设置部门字段不可修改
           });
         } else {
           this.$modal.msgError("获取部门信息失败，请检查代理商关联的部门是否存在");
