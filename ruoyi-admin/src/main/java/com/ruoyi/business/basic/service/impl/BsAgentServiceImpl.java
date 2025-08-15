@@ -150,8 +150,26 @@ public class BsAgentServiceImpl implements IBsAgentService {
                 .ifPresent(a -> {
                     SysDept dept = new SysDept();
                     dept.setDeptId(a.getDeptId());
-                    dept.setDeptName(a.getName());
+                    dept.setDeptName(a.getName()); // 同步代理商名称到部门名称
                     sysDeptService.updateDept(dept);
+                    // 更新代理商的部门名称字段
+                    a.setDeptName(a.getName());
+                });
+    }
+
+    public void updateUser(BsAgent agent) {
+        Optional.ofNullable(agent)
+                .filter(a -> a.getUserId() != null)
+                .ifPresent(a -> {
+                    SysUser user = sysUserService.selectUserById(a.getUserId());
+                    if (user != null) {
+                        user.setUserName(a.getName()); // 同步代理商名称到用户名
+                        user.setNickName(a.getName()); // 同步代理商名称到昵称
+                        user.setPhonenumber(a.getPhone() != null ? a.getPhone() : ""); // 同步手机号
+                        sysUserService.updateUser(user);
+                        // 更新代理商的用户名称字段
+                        a.setUserName(a.getName());
+                    }
                 });
     }
 
@@ -159,8 +177,9 @@ public class BsAgentServiceImpl implements IBsAgentService {
         Optional.ofNullable(agent)
                 .map(BsAgent::getDeptId)
                 .ifPresent(deptId -> {
-                    SysDept dept = new SysDept();
-                    dept.setDeptId(deptId);
+                    // 先删除部门下的所有用户
+                    deleteDeptUsers(deptId);
+                    // 再删除部门
                     sysDeptService.deleteDeptById(deptId);
                 });
     }
@@ -169,6 +188,23 @@ public class BsAgentServiceImpl implements IBsAgentService {
         Optional.ofNullable(agent)
                 .map(BsAgent::getUserId)
                 .ifPresent(sysUserService::deleteUserById);
+    }
+
+    /**
+     * 删除部门下的所有用户
+     */
+    private void deleteDeptUsers(Long deptId) {
+        if (deptId != null) {
+            // 查询部门下的所有用户
+            SysUser userQuery = new SysUser();
+            userQuery.setDeptId(deptId);
+            List<SysUser> users = sysUserService.selectUserList(userQuery);
+
+            // 删除所有用户
+            for (SysUser user : users) {
+                sysUserService.deleteUserById(user.getUserId());
+            }
+        }
     }
 
 
@@ -187,8 +223,10 @@ public class BsAgentServiceImpl implements IBsAgentService {
      * @return 结果
      */
     @Override
+    @Transactional
     public int updateBsAgent(BsAgent bsAgent) {
-        updateDept(bsAgent);
+        updateDept(bsAgent); // 同步更新部门信息
+        updateUser(bsAgent); // 同步更新用户信息
         return bsAgentMapper.updateBsAgent(bsAgent);
     }
 
@@ -207,12 +245,13 @@ public class BsAgentServiceImpl implements IBsAgentService {
      * @return 结果
      */
     @Override
+    @Transactional
     public int deleteBsAgentByIds(Long[] ids) {
         for (Long id : ids) {
             Optional.ofNullable(selectBsAgentById(id))
                     .ifPresent(bsAgent -> {
-                        deleteDept(bsAgent);
-                        deleteUser(bsAgent);
+                        deleteDept(bsAgent); // 删除部门及部门下所有用户
+                        deleteUser(bsAgent); // 删除关联的系统管理用户
                     });
         }
         return bsAgentMapper.deleteBsAgentByIds(ids);
@@ -225,11 +264,12 @@ public class BsAgentServiceImpl implements IBsAgentService {
      * @return 结果
      */
     @Override
+    @Transactional
     public int deleteBsAgentById(Long id) {
         Optional.ofNullable(selectBsAgentById(id))
                 .ifPresent(bsAgent -> {
-                    deleteDept(bsAgent);
-                    deleteUser(bsAgent);
+                    deleteDept(bsAgent); // 删除部门及部门下所有用户
+                    deleteUser(bsAgent); // 删除关联的系统管理用户
                 });
         return bsAgentMapper.deleteBsAgentById(id);
     }

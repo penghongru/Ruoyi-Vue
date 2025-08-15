@@ -160,8 +160,26 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
                 .ifPresent(c -> {
                     SysDept dept = new SysDept();
                     dept.setDeptId(c.getDeptId());
-                    dept.setDeptName(c.getName());
+                    dept.setDeptName(c.getName()); // 同步终端客户名称到部门名称
                     sysDeptService.updateDept(dept);
+                    // 更新终端客户的部门名称字段
+                    c.setDeptName(c.getName());
+                });
+    }
+
+    public void updateUser(BsEndCustomer customer) {
+        Optional.ofNullable(customer)
+                .filter(c -> c.getUserId() != null)
+                .ifPresent(c -> {
+                    SysUser user = sysUserService.selectUserById(c.getUserId());
+                    if (user != null) {
+                        user.setUserName(c.getName()); // 同步终端客户名称到用户名
+                        user.setNickName(c.getName()); // 同步终端客户名称到昵称
+                        user.setPhonenumber(c.getPhone() != null ? c.getPhone() : ""); // 同步手机号
+                        sysUserService.updateUser(user);
+                        // 更新终端客户的用户名称字段
+                        c.setUserName(c.getName());
+                    }
                 });
     }
 
@@ -169,8 +187,9 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
         Optional.ofNullable(customer)
                 .map(BsEndCustomer::getDeptId)
                 .ifPresent(deptId -> {
-                    SysDept dept = new SysDept();
-                    dept.setDeptId(deptId);
+                    // 先删除部门下的所有用户
+                    deleteDeptUsers(deptId);
+                    // 再删除部门
                     sysDeptService.deleteDeptById(deptId);
                 });
     }
@@ -179,6 +198,23 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
         Optional.ofNullable(customer)
                 .map(BsEndCustomer::getUserId)
                 .ifPresent(sysUserService::deleteUserById);
+    }
+
+    /**
+     * 删除部门下的所有用户
+     */
+    private void deleteDeptUsers(Long deptId) {
+        if (deptId != null) {
+            // 查询部门下的所有用户
+            SysUser userQuery = new SysUser();
+            userQuery.setDeptId(deptId);
+            List<SysUser> users = sysUserService.selectUserList(userQuery);
+
+            // 删除所有用户
+            for (SysUser user : users) {
+                sysUserService.deleteUserById(user.getUserId());
+            }
+        }
     }
 
     @Transactional
@@ -196,8 +232,10 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
      * @return 结果
      */
     @Override
+    @Transactional
     public int updateBsEndCustomer(BsEndCustomer bsEndCustomer) {
-        updateDept(bsEndCustomer);
+        updateDept(bsEndCustomer); // 同步更新部门信息
+        updateUser(bsEndCustomer); // 同步更新用户信息
         return bsEndCustomerMapper.updateBsEndCustomer(bsEndCustomer);
     }
 
@@ -216,12 +254,13 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
      * @return 结果
      */
     @Override
+    @Transactional
     public int deleteBsEndCustomerByIds(Long[] ids) {
         for (Long id : ids) {
             Optional.ofNullable(selectBsEndCustomerById(id))
                     .ifPresent(bsEndCustomer -> {
-                        deleteDept(bsEndCustomer);
-                        deleteUser(bsEndCustomer);
+                        deleteDept(bsEndCustomer); // 删除部门及部门下所有用户
+                        deleteUser(bsEndCustomer); // 删除关联的系统管理用户
                     });
         }
         return bsEndCustomerMapper.deleteBsEndCustomerByIds(ids);
@@ -234,11 +273,12 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
      * @return 结果
      */
     @Override
+    @Transactional
     public int deleteBsEndCustomerById(Long id) {
         Optional.ofNullable(selectBsEndCustomerById(id))
                 .ifPresent(bsEndCustomer -> {
-                    deleteDept(bsEndCustomer);
-                    deleteUser(bsEndCustomer);
+                    deleteDept(bsEndCustomer); // 删除部门及部门下所有用户
+                    deleteUser(bsEndCustomer); // 删除关联的系统管理用户
                 });
         return bsEndCustomerMapper.deleteBsEndCustomerById(id);
     }
