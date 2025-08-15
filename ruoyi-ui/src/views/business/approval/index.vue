@@ -30,7 +30,7 @@
       <el-form ref="queryForm" :model="queryParams" :inline="true" label-width="80px" size="small">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="审批编号" prop="code">
+            <el-form-item label="审批编号">
               <el-input
                 v-model="queryParams.code"
                 placeholder="请输入审批编号"
@@ -41,7 +41,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="审批名称" prop="name">
+            <el-form-item label="审批名称">
               <el-input
                 v-model="queryParams.name"
                 placeholder="请输入审批名称"
@@ -367,7 +367,7 @@
           </div>
           <el-row :gutter="24">
             <el-col :span="8">
-              <el-form-item label="审批编号" prop="code">
+              <el-form-item label="审批编号">
                 <el-input
                   v-model="form.code"
                   :placeholder="form.id ? '系统生成的编号' : '系统自动生成'"
@@ -832,7 +832,8 @@ export default {
             createBy: null,
             createTime: null,
             updateBy: null,
-            updateTime: null
+            updateTime: null,
+            bsApprovalStepList: [] // 初始化步骤列表
           };
 
           // 复制审批步骤，清除ID和关联ID
@@ -852,6 +853,9 @@ export default {
             updateBy: null,
             updateTime: null
           }));
+
+          // 同步更新表单数据中的步骤列表
+          this.form.bsApprovalStepList = [...this.bsApprovalStepList];
 
           this.title = "复制审批配置";
           this.open = true;
@@ -909,7 +913,8 @@ export default {
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
+        bsApprovalStepList: [] // 初始化步骤列表
       };
       this.bsApprovalStepList = [];
       this.resetForm("form");
@@ -957,7 +962,9 @@ export default {
       const id = row.id || this.ids
       getApproval(id).then(response => {
         this.form = response.data;
-        this.bsApprovalStepList = response.data.bsApprovalStepList;
+        this.bsApprovalStepList = response.data.bsApprovalStepList || [];
+        // 同步设置表单数据中的步骤列表
+        this.form.bsApprovalStepList = [...this.bsApprovalStepList];
         this.open = true;
         this.title = "修改审批配置";
       });
@@ -1028,6 +1035,8 @@ export default {
     removeStep(index) {
       this.$modal.confirm('确认要删除这个审批步骤吗？').then(() => {
         this.bsApprovalStepList.splice(index, 1);
+        // 同步更新表单数据
+        this.form.bsApprovalStepList = [...this.bsApprovalStepList];
         this.$modal.msgSuccess('删除成功');
       });
     },
@@ -1073,6 +1082,8 @@ export default {
         sortWeight: this.bsApprovalStepList.length + 1
       };
       this.bsApprovalStepList.push(obj);
+      // 同步更新表单数据
+      this.form.bsApprovalStepList = [...this.bsApprovalStepList];
 
       // 滚动到新添加的步骤
       this.$nextTick(() => {
@@ -1097,6 +1108,8 @@ export default {
         this.bsApprovalStepList.forEach((step, index) => {
           step.sortWeight = index + 1;
         });
+        // 同步更新表单数据
+        this.form.bsApprovalStepList = [...this.bsApprovalStepList];
         this.$modal.msgSuccess("删除成功");
       });
     },
