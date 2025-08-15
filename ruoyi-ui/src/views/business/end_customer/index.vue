@@ -369,17 +369,17 @@
           <el-col :span="24" v-if="form.id !== null && (!form.deptId || !form.deptName)">
             <el-form-item>
               <el-alert
-                title="提示：该终端客户尚未关联部门，需要创建部门后才能进行账户管理"
+                title="提示：该终端客户尚未关联部门，需要补全关联部门后才能进行账户管理"
                 type="warning"
                 :closable="false"
                 show-icon>
               </el-alert>
               <el-button
                 type="primary"
-                icon="el-icon-plus"
-                @click="createDeptForCustomer(form)"
+                icon="el-icon-link"
+                @click="completeRelatedDept(form)"
                 style="margin-top: 10px;">
-                创建部门
+                补全关联部门
               </el-button>
             </el-form-item>
           </el-col>
@@ -394,7 +394,25 @@
     <user-single-select ref="userSingleSelect"/>
     <user-form ref="userForm"/>
     <el-dialog title="员工管理" :visible.sync="employeeDialog.open" width="80vw" append-to-body>
-      <el-row :gutter="10" class="mb8">
+      <!-- 没有部门时显示补全关联部门提示 -->
+      <el-alert
+        v-if="!form.deptId"
+        title="该终端客户尚未关联部门，需要先补全关联部门才能进行员工管理"
+        type="warning"
+        :closable="false"
+        show-icon
+        style="margin-bottom: 15px;">
+        <el-button
+          type="primary"
+          icon="el-icon-link"
+          size="small"
+          @click="completeRelatedDept(form)"
+          style="margin-top: 10px;">
+          补全关联部门
+        </el-button>
+      </el-alert>
+
+      <el-row :gutter="10" class="mb8" v-if="form.deptId">
         <el-col :span="1.5">
           <el-button
             type="primary"
@@ -406,7 +424,7 @@
           >新增员工</el-button>
         </el-col>
       </el-row>
-      <el-table v-loading="loading" :data="employeeDialog.userList">
+      <el-table v-if="form.deptId" v-loading="loading" :data="employeeDialog.userList">
         <el-table-column label="用户名称" align="center" key="userName" prop="userName"  :show-overflow-tooltip="true" />
         <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName"  :show-overflow-tooltip="true" />
         <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber"  width="120" />
@@ -818,10 +836,75 @@
           });
         });
       },
-      // 为终端客户创建对应的部门
-      createDeptForCustomer(customerData) {
+      // 补全终端客户的关联部门
+      completeRelatedDept(customerData) {
+        if (!customerData.id) {
+          this.$modal.msgError("终端客户ID不能为空");
+          return;
+        }
+
+        if (!customerData.name) {
+          this.$modal.msgError("终端客户名称不能为空");
+          return;
+        }
+
+        // 直接根据终端客户信息创建关联部门
         const dept = {
-          parentId: 100, // 默认父部门ID，可以根据实际情况修改
+          deptId: customerData.id, // 部门ID使用终端客户ID
+          parentId: 100, // 部门层级在root下
+          deptName: customerData.name, // 部门名称使用终端客户名称
+          orderNum: 1, // 显示顺序
+          leader: customerData.chargerName || '', // 负责人
+          phone: customerData.phone || '', // 联系电话
+          email: '', // 邮箱
+          status: "0" // 状态：0正常 1停用
+        };
+
+        // 使用部门API创建部门
+        addDept(dept).then(res => {
+          if (res.code === 200) {
+            // 更新当前表单的部门信息
+            this.form.deptId = customerData.id;
+            this.form.deptName = customerData.name;
+
+            // 更新终端客户关联的部门信息
+            const updateData = {
+              id: customerData.id,
+              deptId: customerData.id, // 部门ID使用终端客户ID
+              deptName: customerData.name // 部门名称使用终端客户名称
+            };
+
+            updateEnd_customer(updateData).then(() => {
+              this.$modal.msgSuccess("补全关联部门成功");
+              // 刷新终端客户数据
+              this.getList();
+              // 如果员工管理弹窗是打开的，初始化员工列表为空
+              if (this.employeeDialog.open) {
+                this.employeeDialog.userList = [];
+              }
+            }).catch(err => {
+              console.error("更新终端客户信息异常:", err);
+              this.$modal.msgError("更新终端客户信息失败");
+            });
+          } else {
+            this.$modal.msgError("补全关联部门失败: " + (res.msg || '未知错误'));
+          }
+        }).catch(err => {
+          console.error("补全关联部门异常:", err);
+          this.$modal.msgError("补全关联部门异常");
+        });
+      },
+
+      // 在员工管理弹窗中为终端客户创建关联部门（部门ID与终端用户ID一致）
+      createDeptForCustomerInDialog(customerData) {
+        if (!customerData.id) {
+          this.$modal.msgError("终端客户ID不能为空");
+          return;
+        }
+
+        const dept = {
+          deptId: customerData.id, // 关键：部门ID与终端用户ID一致
+          parentId: 100, // 默认父部门ID
           deptName: customerData.name + '部门', // 部门名称
           orderNum: 1, // 显示顺序
           leader: customerData.chargerName || '', // 负责人
@@ -833,19 +916,26 @@
         // 使用部门API创建部门
         addDept(dept).then(res => {
           if (res.code === 200) {
+            // 更新当前表单的部门信息
+            this.form.deptId = customerData.id; // 使用终端用户ID作为部门ID
+            this.form.deptName = dept.deptName;
+
             // 更新终端客户关联的部门ID
             const updateData = {
               id: customerData.id,
-              deptId: res.data.deptId,
-              deptName: res.data.deptName
+              deptId: customerData.id, // 使用终端用户ID作为部门ID
+              deptName: dept.deptName
             };
 
             updateEnd_customer(updateData).then(() => {
+              this.$modal.msgSuccess("创建关联部门成功");
               // 刷新终端客户数据
               this.getList();
+              // 重新加载员工列表（现在应该为空，因为刚创建的部门）
+              this.employeeDialog.userList = [];
             });
           } else {
-            this.$modal.msgError("创建部门失败: " + res.msg);
+            this.$modal.msgError("创建部门失败: " + (res.msg || '未知错误'));
           }
         }).catch(err => {
           console.error("创建部门异常:", err);
