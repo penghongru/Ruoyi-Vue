@@ -277,14 +277,20 @@
               <el-input v-model="form.name" placeholder="请输入终端客户名称" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item label="用户名称" prop="userName">
-              <el-input v-model="form.userName" placeholder="请输入用户名称" />
+          <el-col :span="12" v-if="form.id !== null">
+            <el-form-item label="系统用户" prop="userName">
+              <el-tag v-if="form.userName !== null && form.userName !== undefined && form.userName !== ''">{{form.userName}}</el-tag>
+              <el-button
+                @click="createSysUser(form)"
+                type="info"
+                v-if="form.userName === null || form.userName === undefined || form.userName === ''">创建系统用户</el-button>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="负责人名称" prop="chargerName">
-              <el-input v-model="form.chargerName" placeholder="请输入负责人名称" />
+              <el-input v-model="form.chargerName" placeholder="请输入负责人名称">
+                <el-button slot="append" icon="el-icon-search" @click="selectCharger(form)"></el-button>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -358,6 +364,23 @@
           <el-col :span="12">
             <el-form-item label="坐标" prop="coordinate">
               <el-input v-model="form.coordinate" placeholder="请输入坐标" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24" v-if="form.id !== null && (!form.deptId || !form.deptName)">
+            <el-form-item>
+              <el-alert
+                title="提示：该终端客户尚未关联部门，需要创建部门后才能进行账户管理"
+                type="warning"
+                :closable="false"
+                show-icon>
+              </el-alert>
+              <el-button
+                type="primary"
+                icon="el-icon-plus"
+                @click="createDeptForCustomer(form)"
+                style="margin-top: 10px;">
+                创建部门
+              </el-button>
             </el-form-item>
           </el-col>
         </el-row>
@@ -520,8 +543,9 @@
         this.$modal.confirm('是否确认删除用户编号为"' + userIds + '"的数据项？').then(function() {
           return delUser(userIds);
         }).then(() => {
+          // 使用当前表单的部门ID刷新员工列表
           listUser({
-            deptId: row.deptId
+            deptId: this.form.deptId
           }).then(res => {
             this.employeeDialog.userList = res.rows;
             this.total = res.total;
@@ -533,8 +557,9 @@
       },
       handleEmployeeUpdate(row){
         this.$refs.userForm.handleUpdate(row.userId,res => {
+          // 使用当前表单的部门ID刷新员工列表
           listUser({
-            deptId: row.deptId
+            deptId: this.form.deptId
           }).then(res => {
             this.employeeDialog.userList = res.rows;
             this.total = res.total;
@@ -543,29 +568,66 @@
         })
       },
       createEmployee(form) {
-        // 先保存代理商信息，确保有deptId
+        // 先保存终端客户信息，确保有deptId
         if (!form.id) {
-          this.$modal.msgError("请先保存代理商信息，再添加员工");
+          this.$modal.msgError("请先保存终端客户信息，再添加员工");
           return;
         }
         console.log(form)
 
         // 查询部门信息
-        this.getDeptInfo(form.id).then(dept => {
+        this.getDeptInfo(form.deptId).then(dept => {
           if (dept) {
-            // 调用用户表单
+            // 调用用户表单，设置部门不可修改
             this.$refs.userForm.handleAdd(defForm => {
-              defForm.deptId = dept.id;
-              defForm.deptName = dept.name;
+              defForm.deptId = dept.deptId;
+              defForm.deptName = dept.deptName;
             }, res => {
               console.log(res.data);
               // 刷新员工列表
               this.handleEmployee(form);
+            }, {
+              deptDisabled: true // 设置部门字段不可修改
             });
           } else {
-            this.$modal.msgError("获取部门信息失败，请检查代理商关联的部门是否存在");
+            this.$modal.msgError("获取部门信息失败，请检查终端客户关联的部门是否存在");
           }
         });
+      },
+      createSysUser(form) {
+        // 先保存终端客户信息，确保有deptId
+        if (!form.id) {
+          this.$modal.msgError("请先保存终端客户信息，再创建系统用户");
+          return;
+        }
+
+        // 查询部门信息
+        this.getDeptInfo(form.deptId).then(dept => {
+          if (dept) {
+            // 确保部门信息完整
+            form.deptId = dept.deptId;
+            form.deptName = dept.deptName;
+
+            // 调用用户表单，设置部门不可修改
+            this.$refs.userForm.handleAdd(defForm => {
+              defForm.deptId = dept.deptId;
+              defForm.deptName = dept.deptName;
+            }, res => {
+              form.userId = res.data.userId;
+              form.userName = res.data.userName;
+            }, {
+              deptDisabled: true // 设置部门字段不可修改
+            });
+          } else {
+            this.$modal.msgError("获取部门信息失败，请检查终端客户关联的部门是否存在");
+          }
+        });
+      },
+      selectCharger(from) {
+        this.$refs.userSingleSelect.startSelectUser(res => {
+          from.chargerId = res.userId;
+          from.chargerName = res.nickName;
+        })
       },
       // 用户状态修改
       handleStatusChange(row) {
@@ -579,15 +641,24 @@
         });
       },
       handleEmployee(row) {
-        listUser({
-          deptId: row.id
-        }).then(res => {
-          this.employeeDialog.userList = res.rows;
-          this.total = res.total;
-          this.employeeDialog.open = true;
-        })
+        // 先获取终端客户详细信息
         getEnd_customer(row.id).then(response => {
           this.form = response.data;
+
+          // 确保有部门ID才查询员工列表
+          if (this.form.deptId) {
+            listUser({
+              deptId: this.form.deptId
+            }).then(res => {
+              this.employeeDialog.userList = res.rows;
+              this.total = res.total;
+              this.employeeDialog.open = true;
+            });
+          } else {
+            this.$modal.msgWarning("该终端客户尚未关联部门，请先创建部门");
+            this.employeeDialog.userList = [];
+            this.employeeDialog.open = true;
+          }
         });
       },
 
@@ -734,10 +805,10 @@
 
           // 使用部门API获取部门详情
           getDept(deptId).then(res => {
-            if (res.data) {
+            if (res.code === 200 && res.data) {
               resolve(res.data);
             } else {
-              this.$modal.msgError("获取部门信息失败: " + res.msg);
+              this.$modal.msgError("获取部门信息失败: " + (res.msg || '未知错误'));
               resolve(null);
             }
           }).catch(err => {
@@ -747,14 +818,14 @@
           });
         });
       },
-      // 为代理商创建对应的部门
-      createDeptForAgent(agentData) {
+      // 为终端客户创建对应的部门
+      createDeptForCustomer(customerData) {
         const dept = {
           parentId: 100, // 默认父部门ID，可以根据实际情况修改
-          deptName: agentData.name + '部门', // 部门名称
+          deptName: customerData.name + '部门', // 部门名称
           orderNum: 1, // 显示顺序
-          leader: agentData.chargerName || '', // 负责人
-          phone: agentData.phone || '', // 联系电话
+          leader: customerData.chargerName || '', // 负责人
+          phone: customerData.phone || '', // 联系电话
           email: '', // 邮箱
           status: "0" // 状态：0正常 1停用
         };
@@ -762,15 +833,15 @@
         // 使用部门API创建部门
         addDept(dept).then(res => {
           if (res.code === 200) {
-            // 更新代理商关联的部门ID
+            // 更新终端客户关联的部门ID
             const updateData = {
-              id: agentData.id,
+              id: customerData.id,
               deptId: res.data.deptId,
               deptName: res.data.deptName
             };
 
-            updateAgent(updateData).then(() => {
-              // 刷新代理商数据
+            updateEnd_customer(updateData).then(() => {
+              // 刷新终端客户数据
               this.getList();
             });
           } else {
