@@ -154,13 +154,6 @@
       <el-table-column label="角色名称" prop="roleName" :show-overflow-tooltip="true" />
       <el-table-column label="权限字符" prop="roleKey" :show-overflow-tooltip="true" />
       <el-table-column label="显示顺序" prop="roleSort" width="100" />
-      <el-table-column label="归属" align="center" width="120">
-        <template slot-scope="scope">
-          <el-tag v-if="scope.row.customerId" type="success">{{ scope.row.customerName }}</el-tag>
-          <el-tag v-else-if="scope.row.agentId" type="warning">{{ scope.row.agentName }}</el-tag>
-          <el-tag v-else type="info">系统角色</el-tag>
-        </template>
-      </el-table-column>
       <el-table-column label="状态" align="center" width="100">
         <template slot-scope="scope">
           <el-switch
