@@ -107,7 +107,7 @@ public class BsAgentServiceImpl implements IBsAgentService {
 
         SysUser user = new SysUser();
         user.setUserId(agent.getId()); // 用户ID使用代理商ID
-        user.setUserName(agent.getName()); // 用户名使用代理商名称
+        user.setUserName(agent.getPhone()); // 用户名使用联系电话
         user.setNickName(agent.getName()); // 昵称使用代理商名称
         user.setDeptId(agent.getDeptId()); // 关联部门
         user.setEmail(""); // 邮箱为空
@@ -164,12 +164,12 @@ public class BsAgentServiceImpl implements IBsAgentService {
                 .ifPresent(a -> {
                     SysUser user = sysUserService.selectUserById(a.getUserId());
                     if (user != null) {
-                        user.setUserName(a.getName()); // 同步代理商名称到用户名
+                        user.setUserName(a.getPhone()); // 同步联系电话到用户名
                         user.setNickName(a.getName()); // 同步代理商名称到昵称
                         user.setPhonenumber(a.getPhone() != null ? a.getPhone() : ""); // 同步手机号
                         sysUserService.updateUser(user);
                         // 更新代理商的用户名称字段
-                        a.setUserName(a.getName());
+                        a.setUserName(a.getPhone());
                     }
                 });
     }

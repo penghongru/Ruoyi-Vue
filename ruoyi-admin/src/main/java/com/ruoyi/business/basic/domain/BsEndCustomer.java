@@ -7,6 +7,8 @@ import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.utils.IDataBelong;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Pattern;
 
 /**
  * 终端客户对象 bs_end_customer
@@ -27,6 +29,7 @@ public class BsEndCustomer extends BaseEntity implements IDataBelong {
 
     @Excel(name = "终端客户名称")
     @ApiModelProperty(value = "终端客户名称")
+    @NotBlank(message = "终端客户名称不能为空")
     private String name;
 
     @Excel(name = "部门编号")
@@ -55,6 +58,8 @@ public class BsEndCustomer extends BaseEntity implements IDataBelong {
 
     @Excel(name = "联系电话")
     @ApiModelProperty(value = "联系电话")
+    @NotBlank(message = "联系电话不能为空")
+    @Pattern(regexp = "^1[3-9]\\d{9}$", message = "请输入正确的手机号码")
     private String phone;
 
     @Excel(name = "空压机数量")

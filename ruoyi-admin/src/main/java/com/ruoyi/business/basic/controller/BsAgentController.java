@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import javax.validation.Valid;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -80,7 +81,7 @@ public class BsAgentController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:agent:add')")
     @Log(title = "代理商", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody BsAgent bsAgent) {
+    public AjaxResult add(@Valid @RequestBody BsAgent bsAgent) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         bsAgent.setCreateBy(username);
@@ -110,7 +111,7 @@ public class BsAgentController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:agent:edit')")
     @Log(title = "代理商", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody BsAgent bsAgent) {
+    public AjaxResult edit(@Valid @RequestBody BsAgent bsAgent) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         bsAgent.setUpdateBy(username);

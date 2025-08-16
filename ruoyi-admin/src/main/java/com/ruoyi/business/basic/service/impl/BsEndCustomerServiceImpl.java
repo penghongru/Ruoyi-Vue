@@ -115,7 +115,7 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
 
         SysUser user = new SysUser();
         user.setUserId(customer.getId()); // 用户ID使用终端客户ID
-        user.setUserName(customer.getName()); // 用户名使用终端客户名称
+        user.setUserName(customer.getPhone()); // 用户名使用联系电话
         user.setNickName(customer.getName()); // 昵称使用终端客户名称
         user.setDeptId(customer.getDeptId()); // 关联部门
         user.setEmail(""); // 邮箱为空
@@ -174,12 +174,12 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
                 .ifPresent(c -> {
                     SysUser user = sysUserService.selectUserById(c.getUserId());
                     if (user != null) {
-                        user.setUserName(c.getName()); // 同步终端客户名称到用户名
+                        user.setUserName(c.getPhone()); // 同步联系电话到用户名
                         user.setNickName(c.getName()); // 同步终端客户名称到昵称
                         user.setPhonenumber(c.getPhone() != null ? c.getPhone() : ""); // 同步手机号
                         sysUserService.updateUser(user);
                         // 更新终端客户的用户名称字段
-                        c.setUserName(c.getName());
+                        c.setUserName(c.getPhone());
                     }
                 });
     }
