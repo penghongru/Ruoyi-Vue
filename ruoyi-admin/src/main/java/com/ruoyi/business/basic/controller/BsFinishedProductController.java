@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import com.ruoyi.common.annotation.Log;
@@ -160,28 +161,9 @@ public class BsFinishedProductController extends BaseController {
         util.importTemplateExcel(response, "产成品库数据");
     }
 
-    @ApiOperation("产成品库数据导入")
     @Log(title = "产成品库", businessType = BusinessType.IMPORT)
     @PreAuthorize("@ss.hasPermi('basic:finished_product:import')")
     @PostMapping("/importData")
-    public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception {
-        ExcelUtil<BsFinishedProduct> util = new ExcelUtil<BsFinishedProduct>(BsFinishedProduct.class);
-        List<BsFinishedProduct> finishedProductList = util.importExcel(file.getInputStream());
-
-        // 验证导入数据不为空
-        if (finishedProductList == null || finishedProductList.isEmpty()) {
-            return error("导入文件为空或格式不正确");
-        }
-
-        String operName = getUsername();
-        String message = bsFinishedProductService.importFinishedProduct(finishedProductList, updateSupport, operName);
-        return success(message);
-    }
-
-    @ApiOperation("产成品库数据批量导入（优化版）")
-    @Log(title = "产成品库", businessType = BusinessType.IMPORT)
-    @PreAuthorize("@ss.hasPermi('basic:finished_product:import')")
-    @PostMapping("/importDataBatch")
     public AjaxResult importDataBatch(MultipartFile file) throws Exception {
         ExcelUtil<BsFinishedProduct> util = new ExcelUtil<BsFinishedProduct>(BsFinishedProduct.class);
         List<BsFinishedProduct> finishedProductList = util.importExcel(file.getInputStream());
