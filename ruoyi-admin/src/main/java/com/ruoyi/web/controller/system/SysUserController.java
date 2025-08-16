@@ -90,9 +90,28 @@ public class SysUserController extends BaseController {
     @PreAuthorize("@ss.hasPermi('system:user:query')")
     @GetMapping(value = {"/", "/{userId}"})
     public AjaxResult getInfo(@PathVariable(value = "userId", required = false) Long userId) {
-        userService.checkUserDataScope(userId);
+        // 只有在userId不为null时才进行数据权限检查
+        if (StringUtils.isNotNull(userId)) {
+            userService.checkUserDataScope(userId);
+        }
+
         AjaxResult ajax = AjaxResult.success();
         List<SysRole> roles = roleService.selectRoleAll();
+
+        // 检查是否为多租户用户，过滤角色列表
+        Long currentDeptId = SecurityUtils.getDeptId();
+        if (currentDeptId != null && !SysUser.isAdmin(SecurityUtils.getUserId())) {
+            // 多租户用户：只显示属于自己租户的角色
+            roles = roles.stream()
+                .filter(role -> {
+                    // 系统角色或属于当前租户的角色
+                    return role.getRoleId() == 1L || // 超级管理员角色
+                           (role.getCustomerId() != null && role.getCustomerId().equals(currentDeptId)) ||
+                           (role.getAgentId() != null && role.getAgentId().equals(currentDeptId));
+                })
+                .collect(Collectors.toList());
+        }
+
         ajax.put("roles", SysUser.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList()));
         ajax.put("posts", postService.selectPostAll());
         if (StringUtils.isNotNull(userId)) {
@@ -233,5 +252,23 @@ public class SysUserController extends BaseController {
 
         // 系统用户：返回完整的部门树
         return success(deptService.selectDeptTreeList(dept));
+    }
+
+    /**
+     * 获取当前用户租户信息（调试用）
+     */
+    @PreAuthorize("@ss.hasPermi('system:user:list')")
+    @GetMapping("/tenantInfo")
+    public AjaxResult getTenantInfo() {
+        AjaxResult ajax = AjaxResult.success();
+        Long currentDeptId = SecurityUtils.getDeptId();
+        Long currentUserId = SecurityUtils.getUserId();
+
+        ajax.put("currentUserId", currentUserId);
+        ajax.put("currentDeptId", currentDeptId);
+        ajax.put("isAdmin", SysUser.isAdmin(currentUserId));
+        ajax.put("isTenantUser", currentDeptId != null && !SysUser.isAdmin(currentUserId));
+
+        return ajax;
     }
 }

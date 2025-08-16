@@ -253,7 +253,13 @@ public class SysUserServiceImpl implements ISysUserService
             Long currentDeptId = SecurityUtils.getDeptId();
             if (currentDeptId != null)
             {
-                // 多租户用户：检查目标用户是否属于同一部门
+                // 多租户用户：如果userId为null（新增用户场景），直接跳过检查
+                if (userId == null)
+                {
+                    return;
+                }
+
+                // 检查目标用户是否属于同一部门
                 SysUser targetUser = userMapper.selectUserById(userId);
                 if (targetUser != null && currentDeptId.equals(targetUser.getDeptId()))
                 {
@@ -267,12 +273,15 @@ public class SysUserServiceImpl implements ISysUserService
             }
 
             // 系统用户或其他情况：使用原有的数据权限检查逻辑
-            SysUser user = new SysUser();
-            user.setUserId(userId);
-            List<SysUser> users = SpringUtils.getAopProxy(this).selectUserList(user);
-            if (StringUtils.isEmpty(users))
+            if (userId != null)
             {
-                throw new ServiceException("没有权限访问用户数据！");
+                SysUser user = new SysUser();
+                user.setUserId(userId);
+                List<SysUser> users = SpringUtils.getAopProxy(this).selectUserList(user);
+                if (StringUtils.isEmpty(users))
+                {
+                    throw new ServiceException("没有权限访问用户数据！");
+                }
             }
         }
     }
