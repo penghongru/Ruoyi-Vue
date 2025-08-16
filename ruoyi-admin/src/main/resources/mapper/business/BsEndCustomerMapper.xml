@@ -203,4 +203,9 @@
     <select id="selectMaxCustomerIdInRange" resultType="Long">
         select max(id) from bs_end_customer where id between #{minId} and #{maxId}
     </select>
+
+    <select id="selectBsEndCustomerByUserId" parameterType="Long" resultMap="BsEndCustomerResult">
+        <include refid="selectBsEndCustomerVo"/>
+        where user_id = #{userId} and del_flag = '0'
+    </select>
 </mapper>

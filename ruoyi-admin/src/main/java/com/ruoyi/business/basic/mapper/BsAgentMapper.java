@@ -67,4 +67,12 @@ public interface BsAgentMapper {
      * @return 最大ID
      */
     Long selectMaxAgentIdInRange(@Param("minId") Long minId, @Param("maxId") Long maxId);
+
+    /**
+     * 根据用户ID查询代理商信息
+     *
+     * @param userId 用户ID
+     * @return 代理商信息
+     */
+    BsAgent selectBsAgentByUserId(@Param("userId") Long userId);
 }

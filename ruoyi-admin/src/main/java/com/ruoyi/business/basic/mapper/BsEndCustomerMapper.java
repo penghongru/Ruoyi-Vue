@@ -67,4 +67,12 @@ public interface BsEndCustomerMapper {
      * @return 最大ID
      */
     Long selectMaxCustomerIdInRange(@Param("minId") Long minId, @Param("maxId") Long maxId);
+
+    /**
+     * 根据用户ID查询终端客户信息
+     *
+     * @param userId 用户ID
+     * @return 终端客户信息
+     */
+    BsEndCustomer selectBsEndCustomerByUserId(@Param("userId") Long userId);
 }

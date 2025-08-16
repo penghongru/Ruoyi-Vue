@@ -52,6 +52,22 @@ public class SysRole extends BaseEntity
     /** 删除标志（0代表存在 2代表删除） */
     private String delFlag;
 
+    /** 终端客户ID（为空表示非终端客户角色） */
+    @Excel(name = "终端客户ID")
+    private Long customerId;
+
+    /** 终端客户名称（为空表示非终端客户角色） */
+    @Excel(name = "终端客户名称")
+    private String customerName;
+
+    /** 渠道伙伴ID（为空表示非渠道伙伴角色） */
+    @Excel(name = "渠道伙伴ID")
+    private Long agentId;
+
+    /** 渠道伙伴名称（为空表示非渠道伙伴角色） */
+    @Excel(name = "渠道伙伴名称")
+    private String agentName;
+
     /** 用户是否存在此角色标识 默认不存在 */
     private boolean flag = false;
 
@@ -219,6 +235,73 @@ public class SysRole extends BaseEntity
         this.permissions = permissions;
     }
 
+    public Long getCustomerId()
+    {
+        return customerId;
+    }
+
+    public void setCustomerId(Long customerId)
+    {
+        this.customerId = customerId;
+    }
+
+    public String getCustomerName()
+    {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName)
+    {
+        this.customerName = customerName;
+    }
+
+    public Long getAgentId()
+    {
+        return agentId;
+    }
+
+    public void setAgentId(Long agentId)
+    {
+        this.agentId = agentId;
+    }
+
+    public String getAgentName()
+    {
+        return agentName;
+    }
+
+    public void setAgentName(String agentName)
+    {
+        this.agentName = agentName;
+    }
+
+    /**
+     * 判断是否为系统角色
+     * @return true-系统角色，false-非系统角色
+     */
+    public boolean isSystemRole()
+    {
+        return this.customerId == null && this.agentId == null;
+    }
+
+    /**
+     * 判断是否为终端客户角色
+     * @return true-终端客户角色，false-非终端客户角色
+     */
+    public boolean isCustomerRole()
+    {
+        return this.customerId != null && this.agentId == null;
+    }
+
+    /**
+     * 判断是否为渠道伙伴角色
+     * @return true-渠道伙伴角色，false-非渠道伙伴角色
+     */
+    public boolean isAgentRole()
+    {
+        return this.agentId != null && this.customerId == null;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
@@ -231,6 +314,10 @@ public class SysRole extends BaseEntity
             .append("deptCheckStrictly", isDeptCheckStrictly())
             .append("status", getStatus())
             .append("delFlag", getDelFlag())
+            .append("customerId", getCustomerId())
+            .append("customerName", getCustomerName())
+            .append("agentId", getAgentId())
+            .append("agentName", getAgentName())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())
             .append("updateBy", getUpdateBy())

@@ -193,4 +193,9 @@
     <select id="selectMaxAgentIdInRange" resultType="Long">
         select max(id) from bs_agent where id between #{minId} and #{maxId}
     </select>
+
+    <select id="selectBsAgentByUserId" parameterType="Long" resultMap="BsAgentResult">
+        <include refid="selectBsAgentVo"/>
+        where user_id = #{userId} and del_flag = '0'
+    </select>
 </mapper>
