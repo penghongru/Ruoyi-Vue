@@ -618,7 +618,7 @@
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isDryerFlow"/>
         </template>
       </el-table-column> -->
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="110">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="150">
         <template slot-scope="scope">
           <div>
             <el-button
@@ -638,6 +638,16 @@
               type="text"
               @click="handleDelete(scope.row)"
             >删除设备
+            </el-button>
+          </div>
+          <div>
+            <el-button
+              v-hasPermi="['business:device:auth']"
+              icon="el-icon-setting"
+              size="mini"
+              type="text"
+              @click="handleEmployeeAuth(scope.row)"
+            >员工授权
             </el-button>
           </div>
         </template>
@@ -661,17 +671,22 @@
 
     <!-- 添加或修改设备管理对话框 -->
     <Edit ref="edit" @getList="getList" />
+
+    <!-- 设备授权弹窗 -->
+    <device-auth-dialog ref="deviceAuthDialog"/>
   </div>
 </template>
 
 <script>
 import {addDevice, delDevice, listDevice, updateDevice} from "@/api/business/device";
 import Edit from "./components/edit";
+import DeviceAuthDialog from "@/components/DeviceAuthDialog/index.vue";
 
 export default {
   name: "Device",
   components: {
-    Edit
+    Edit,
+    DeviceAuthDialog
   },
   props: {
     // 数量限制
@@ -954,6 +969,15 @@ export default {
         this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {
+      });
+    },
+    /** 员工授权按钮操作 */
+    handleEmployeeAuth(row) {
+      // 打开员工授权弹窗，设备授权模式
+      this.$refs.deviceAuthDialog.open('device', row.id, {
+        name: row.name,
+        displayName: row.displayName,
+        code: row.code
       });
     },
     /** 导出按钮操作 */

@@ -6,6 +6,7 @@ import java.util.Map;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsProductFit;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
+import com.ruoyi.common.core.domain.entity.SysUser;
 
 /**
  * 设备管理Service接口
@@ -86,11 +87,21 @@ public interface IBsDeviceService {
 
     List<DeviceMonitor> selectMonitorDeviceList(DeviceMonitor deviceMonitor);
 
+    List<DeviceMonitor> selectMonitorDeviceListWithAuth(DeviceMonitor deviceMonitor);
+
     int releaseGateway(BsDevice device);
 
     String toGrantAuthorization(Long userId, Long deviceId);
 
     String cancelAuthorization(Long userId, Long deviceId);
+
+    List<SysUser> getEmployeeList();
+
+    List<SysUser> getDeviceAuthorizedUsers(Long deviceId);
+
+    String batchGrantAuthorization(Long userId, List<Long> deviceIds);
+
+    String batchCancelAuthorization(Long userId, List<Long> deviceIds);
 
     String sendDeviceCommand(Long deviceId, String command);
 

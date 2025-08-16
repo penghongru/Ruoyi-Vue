@@ -100,3 +100,59 @@ export function delDevice(id) {
     method: 'delete'
   })
 }
+
+// 获取当前用户归属下的员工列表
+export function getEmployeeList() {
+  return request({
+    url: '/business/device/employees',
+    method: 'get'
+  })
+}
+
+// 获取设备的授权用户列表
+export function getDeviceAuthorizedUsers(deviceId) {
+  return request({
+    url: '/business/device/authorization/users/' + deviceId,
+    method: 'get'
+  })
+}
+
+// 设备授权
+export function grantDeviceAuthorization(userId, deviceId) {
+  return request({
+    url: '/business/device/grant/authorization/' + userId + '/' + deviceId,
+    method: 'post'
+  })
+}
+
+// 取消设备授权
+export function cancelDeviceAuthorization(userId, deviceId) {
+  return request({
+    url: '/business/device/cancel/authorization/' + userId + '/' + deviceId,
+    method: 'post'
+  })
+}
+
+// 批量设备授权
+export function batchGrantDeviceAuthorization(userId, deviceIds) {
+  return request({
+    url: '/business/device/batch/grant/authorization',
+    method: 'post',
+    data: {
+      userId: userId,
+      deviceIds: deviceIds
+    }
+  })
+}
+
+// 批量取消设备授权
+export function batchCancelDeviceAuthorization(userId, deviceIds) {
+  return request({
+    url: '/business/device/batch/cancel/authorization',
+    method: 'post',
+    data: {
+      userId: userId,
+      deviceIds: deviceIds
+    }
+  })
+}

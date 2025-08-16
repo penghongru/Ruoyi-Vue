@@ -16,9 +16,19 @@ import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.utils.BelongUtil;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.constants.SpecialUser;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.constants.CommandConstant;
@@ -58,6 +68,10 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     private IBsProductFitService productFitService;
     @Resource
     private IBsHardwareService hardwareService;
+    @Resource
+    private ISysUserService sysUserService;
+    @Resource
+    private BelongUtil belongUtil;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -253,6 +267,39 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     }
 
     @Override
+    public List<DeviceMonitor> selectMonitorDeviceListWithAuth(DeviceMonitor deviceMonitor) {
+        List<DeviceMonitor> allDevices = selectMonitorDeviceList(deviceMonitor);
+
+        // 如果是超级管理员，返回所有设备
+        if (SecurityUtils.getDeptId() == SpecialUser.ADMIN_ID) {
+            return allDevices;
+        }
+
+        // 获取当前用户ID
+        Long currentUserId;
+        try {
+            currentUserId = SecurityUtils.getUserId();
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+
+        // 筛选当前用户有权限访问的设备
+        return allDevices.stream()
+                .filter(device -> {
+                    // 检查设备是否授权给当前用户
+                    String authorizeUser = device.getAuthorizeUser();
+                    if (StringUtils.isNotEmpty(authorizeUser)) {
+                        Set<String> authorizedUserIds = Arrays.stream(authorizeUser.split(","))
+                                .map(String::trim)
+                                .collect(Collectors.toSet());
+                        return authorizedUserIds.contains(String.valueOf(currentUserId));
+                    }
+                    return false;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public int releaseGateway(BsDevice device) {
         return bsDeviceMapper.releaseGateway(device.getId());
     }
@@ -443,6 +490,91 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
                 bsDevice.setOilTempCoefficient(new java.math.BigDecimal("1.0000"));
             }
         }
+    }
+
+    @Override
+    public List<SysUser> getEmployeeList() {
+        // 获取当前用户的归属信息
+        Belong belong = belongUtil.getBelong();
+        if (belong == null) {
+            return Collections.emptyList();
+        }
+
+        SysUser userQuery = new SysUser();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            userQuery.setDeptId(belong.getEndCustomer().getDeptId());
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            userQuery.setDeptId(belong.getAgent().getDeptId());
+        }
+
+        return sysUserService.selectUserList(userQuery);
+    }
+
+    @Override
+    public List<SysUser> getDeviceAuthorizedUsers(Long deviceId) {
+        BsDevice device = selectBsDeviceById(deviceId);
+        if (device == null || StringUtils.isEmpty(device.getAuthorizeUser())) {
+            return Collections.emptyList();
+        }
+
+        String[] userIds = device.getAuthorizeUser().split(",");
+        List<SysUser> authorizedUsers = new ArrayList<>();
+
+        for (String userIdStr : userIds) {
+            if (StringUtils.isNotEmpty(userIdStr.trim())) {
+                try {
+                    Long userId = Long.valueOf(userIdStr.trim());
+                    SysUser user = sysUserService.selectUserById(userId);
+                    if (user != null) {
+                        authorizedUsers.add(user);
+                    }
+                } catch (NumberFormatException e) {
+                    // 忽略无效的用户ID
+                }
+            }
+        }
+
+        return authorizedUsers;
+    }
+
+    @Override
+    public String batchGrantAuthorization(Long userId, List<Long> deviceIds) {
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            return "设备列表不能为空";
+        }
+
+        int successCount = 0;
+        for (Long deviceId : deviceIds) {
+            try {
+                toGrantAuthorization(userId, deviceId);
+                successCount++;
+            } catch (Exception e) {
+                // 记录错误但继续处理其他设备
+                System.err.println("设备授权失败，设备ID: " + deviceId + ", 错误: " + e.getMessage());
+            }
+        }
+
+        return String.format("批量授权完成，成功: %d, 总数: %d", successCount, deviceIds.size());
+    }
+
+    @Override
+    public String batchCancelAuthorization(Long userId, List<Long> deviceIds) {
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            return "设备列表不能为空";
+        }
+
+        int successCount = 0;
+        for (Long deviceId : deviceIds) {
+            try {
+                cancelAuthorization(userId, deviceId);
+                successCount++;
+            } catch (Exception e) {
+                // 记录错误但继续处理其他设备
+                System.err.println("取消设备授权失败，设备ID: " + deviceId + ", 错误: " + e.getMessage());
+            }
+        }
+
+        return String.format("批量取消授权完成，成功: %d, 总数: %d", successCount, deviceIds.size());
     }
 
 }

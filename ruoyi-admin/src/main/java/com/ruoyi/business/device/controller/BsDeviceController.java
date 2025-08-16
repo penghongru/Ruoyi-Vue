@@ -193,6 +193,36 @@ public class BsDeviceController extends BaseController {
         return AjaxResult.success(bsDeviceService.toGrantAuthorization(userId, deviceId));
     }
 
+    @ApiOperation("获取当前用户归属下的员工列表")
+    @GetMapping("/employees")
+    public AjaxResult getEmployeeList() {
+        return AjaxResult.success(bsDeviceService.getEmployeeList());
+    }
+
+    @ApiOperation("获取设备的授权用户列表")
+    @GetMapping("/authorization/users/{deviceId}")
+    public AjaxResult getDeviceAuthorizedUsers(@PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceService.getDeviceAuthorizedUsers(deviceId));
+    }
+
+    @ApiOperation("批量设备授权")
+    @PostMapping("/batch/grant/authorization")
+    public AjaxResult batchGrantAuthorization(@RequestBody Map<String, Object> params) {
+        Long userId = Long.valueOf(params.get("userId").toString());
+        @SuppressWarnings("unchecked")
+        List<Long> deviceIds = (List<Long>) params.get("deviceIds");
+        return AjaxResult.success(bsDeviceService.batchGrantAuthorization(userId, deviceIds));
+    }
+
+    @ApiOperation("批量取消设备授权")
+    @PostMapping("/batch/cancel/authorization")
+    public AjaxResult batchCancelAuthorization(@RequestBody Map<String, Object> params) {
+        Long userId = Long.valueOf(params.get("userId").toString());
+        @SuppressWarnings("unchecked")
+        List<Long> deviceIds = (List<Long>) params.get("deviceIds");
+        return AjaxResult.success(bsDeviceService.batchCancelAuthorization(userId, deviceIds));
+    }
+
     @ApiOperation("检查设备编码是否存在")
     @GetMapping("/code/check/{code}")
     public AjaxResult checkCodeExist(@PathVariable("code") String code) {
@@ -225,7 +255,7 @@ public class BsDeviceController extends BaseController {
             BelongUtil.belongSet(deviceMonitor, belongUtil.getBelong());
         }
         startPage();
-        List<DeviceMonitor> list = bsDeviceService.selectMonitorDeviceList(deviceMonitor);
+        List<DeviceMonitor> list = bsDeviceService.selectMonitorDeviceListWithAuth(deviceMonitor);
         return getDataTable(Optional.ofNullable(list)
                 .orElse(Collections.emptyList())
                 .stream()

@@ -229,6 +229,7 @@
     </el-dialog>
     <user-single-select ref="userSingleSelect"/>
     <user-form ref="userForm"/>
+    <device-auth-dialog ref="deviceAuthDialog"/>
     <el-dialog title="员工管理" :visible.sync="employeeDialog.open" width="80vw" append-to-body>
       <el-row :gutter="10" class="mb8">
         <el-col :span="1.5">
@@ -264,7 +265,7 @@
         <el-table-column
           label="操作"
           align="center"
-          width="160"
+          width="200"
           class-name="small-padding fixed-width"
         >
           <template slot-scope="scope" v-if="scope.row.userId !== 1">
@@ -282,6 +283,13 @@
               @click="handleEmployeeDelete(scope.row)"
               v-hasPermi="['system:user:remove']"
             >删除</el-button>
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-setting"
+              @click="handleDeviceAuth(scope.row)"
+              v-hasPermi="['business:agent:device:auth']"
+            >设备授权</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -293,12 +301,13 @@
 import {addAgent, delAgent, getAgent, listAgent, updateAgent} from "@/api/business/agent";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import UserForm from "@/views/system/user/user-form.vue";
+import DeviceAuthDialog from "@/components/DeviceAuthDialog/index.vue";
 import {changeUserStatus, delUser, listUser} from "@/api/system/user";
 import {getDept, addDept} from "@/api/system/dept";
 
 export default {
   name: "Agent",
-  components: {UserForm, UserSingleSelect},
+  components: {UserForm, UserSingleSelect, DeviceAuthDialog},
   props: {
     // 数量限制
     singleSelect: {
@@ -439,6 +448,13 @@ export default {
 
       getAgent(row.id).then(response => {
         this.form = response.data;
+      });
+    },
+    handleDeviceAuth(row) {
+      // 打开设备授权弹窗，员工授权模式
+      this.$refs.deviceAuthDialog.open('employee', row.userId, {
+        userName: row.userName,
+        nickName: row.nickName
       });
     },
     createSysUser(form) {

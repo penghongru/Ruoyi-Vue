@@ -393,6 +393,7 @@
 
     <user-single-select ref="userSingleSelect"/>
     <user-form ref="userForm"/>
+    <device-auth-dialog ref="deviceAuthDialog"/>
     <el-dialog title="员工管理" :visible.sync="employeeDialog.open" width="80vw" append-to-body>
       <!-- 没有部门时显示补全关联部门提示 -->
       <el-alert
@@ -446,7 +447,7 @@
         <el-table-column
           label="操作"
           align="center"
-          width="160"
+          width="200"
           class-name="small-padding fixed-width"
         >
           <template slot-scope="scope" v-if="scope.row.userId !== 1">
@@ -464,6 +465,13 @@
               @click="handleEmployeeDelete(scope.row)"
               v-hasPermi="['system:user:remove']"
             >删除</el-button>
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-setting"
+              @click="handleDeviceAuth(scope.row)"
+              v-hasPermi="['business:customer:device:auth']"
+            >设备授权</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -477,6 +485,7 @@
   import { ChoiceSales } from "@/components/SalesManage";
   import UserSingleSelect from "@/views/system/user/user-single-select.vue";
   import UserForm from "@/views/system/user/user-form.vue";
+  import DeviceAuthDialog from "@/components/DeviceAuthDialog/index.vue";
   import {changeUserStatus, delUser, listUser} from "@/api/system/user";
   import {getDept, addDept} from "@/api/system/dept";
 
@@ -487,6 +496,7 @@
       ChoiceSales,
       UserSingleSelect,
       UserForm,
+      DeviceAuthDialog,
     },
     props: {
       // 数量限制
@@ -685,6 +695,13 @@
             this.employeeDialog.userList = [];
             this.employeeDialog.open = true;
           }
+        });
+      },
+      handleDeviceAuth(row) {
+        // 打开设备授权弹窗，员工授权模式
+        this.$refs.deviceAuthDialog.open('employee', row.userId, {
+          userName: row.userName,
+          nickName: row.nickName
         });
       },
 
