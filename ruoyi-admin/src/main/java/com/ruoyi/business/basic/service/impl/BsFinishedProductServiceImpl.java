@@ -1,8 +1,8 @@
 package com.ruoyi.business.basic.service.impl;
 
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
+import com.ruoyi.common.utils.uuid.IdUtils;
 import javax.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -286,5 +286,152 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
             successMsg.insert(0, "恭喜您，数据已全部导入成功！共 " + successNum + " 条，数据如下：");
         }
         return successMsg.toString();
+    }
+
+    /**
+     * 批量导入产成品数据（优化版，处理编码重复）
+     *
+     * @param finishedProductList 产成品数据列表
+     * @return 结果
+     */
+    @Override
+    @Transactional
+    public String importFinishedProductBatch(List<BsFinishedProduct> finishedProductList) {
+        if (finishedProductList == null || finishedProductList.isEmpty()) {
+            throw new RuntimeException("导入产成品数据不能为空！");
+        }
+
+        // 获取当前用户归属信息
+        Belong belong = belongUtil.getBelong();
+        String operName = "system"; // 可以从SecurityUtils获取当前用户
+
+        // 1. Excel文件内部编码重复检测和处理
+        Map<String, List<BsFinishedProduct>> duplicateMap = new HashMap<>();
+        List<BsFinishedProduct> processedList = new ArrayList<>();
+        Set<String> seenCodes = new HashSet<>();
+
+        for (int i = 0; i < finishedProductList.size(); i++) {
+            BsFinishedProduct product = finishedProductList.get(i);
+            String code = product.getCode();
+
+            if (StringUtils.isNotEmpty(code)) {
+                if (seenCodes.contains(code)) {
+                    // Excel内部重复编码
+                    duplicateMap.computeIfAbsent(code, k -> new ArrayList<>()).add(product);
+                } else {
+                    seenCodes.add(code);
+                    processedList.add(product);
+                }
+            } else {
+                // 没有编码的记录，自动生成唯一编码
+                String timePrefix = DateUtils.dateTimeNow();
+                String uuidSuffix = IdUtils.fastSimpleUUID().substring(0, 8).toUpperCase();
+                product.setCode(timePrefix + uuidSuffix);
+                processedList.add(product);
+            }
+        }
+
+        // 2. 与数据库现有数据编码重复检测
+        List<String> codes = processedList.stream()
+                .map(BsFinishedProduct::getCode)
+                .filter(StringUtils::isNotEmpty)
+                .collect(Collectors.toList());
+
+        Map<String, BsFinishedProduct> existingProductMap = new HashMap<>();
+        if (!codes.isEmpty()) {
+            List<BsFinishedProduct> existingProducts = bsFinishedProductMapper.selectBsFinishedProductByCodes(codes);
+            existingProductMap = existingProducts.stream()
+                    .collect(Collectors.toMap(BsFinishedProduct::getCode, p -> p));
+        }
+
+        // 3. 处理导入结果
+        int successNum = 0;
+        int failureNum = 0;
+        int duplicateNum = duplicateMap.values().stream().mapToInt(List::size).sum();
+        StringBuilder successMsg = new StringBuilder();
+        StringBuilder failureMsg = new StringBuilder();
+        StringBuilder duplicateMsg = new StringBuilder();
+
+        // 处理Excel内部重复的记录
+        if (!duplicateMap.isEmpty()) {
+            duplicateMsg.append("Excel文件内部编码重复，已跳过：");
+            for (Map.Entry<String, List<BsFinishedProduct>> entry : duplicateMap.entrySet()) {
+                String code = entry.getKey();
+                List<BsFinishedProduct> duplicates = entry.getValue();
+                duplicateMsg.append("<br/>编码 ").append(code).append(" 重复 ").append(duplicates.size()).append(" 次");
+            }
+        }
+
+        // 处理有效的记录
+        for (BsFinishedProduct product : processedList) {
+            try {
+                // 验证必填字段
+                if (StringUtils.isEmpty(product.getName())) {
+                    failureNum++;
+                    failureMsg.append("<br/>").append(failureNum).append("、产成品编号 ").append(product.getCode()).append(" 名称不能为空");
+                    continue;
+                }
+                if (product.getMarketPrice() == null) {
+                    failureNum++;
+                    failureMsg.append("<br/>").append(failureNum).append("、产成品编号 ").append(product.getCode()).append(" 市场价不能为空");
+                    continue;
+                }
+
+                // 设置归属信息
+                if (belong != null) {
+                    BelongUtil.belongSet(product, belong);
+                }
+                product.setCreateBy(operName);
+                product.setUpdateBy(operName);
+                product.setCreateTime(new Date());
+                product.setUpdateTime(new Date());
+
+                // 检查是否与数据库现有数据重复
+                if (existingProductMap.containsKey(product.getCode())) {
+                    failureNum++;
+                    failureMsg.append("<br/>").append(failureNum).append("、产成品编号 ").append(product.getCode()).append(" 已存在于数据库中");
+                } else {
+                    // 新增
+                    this.insertBsFinishedProduct(product);
+                    successNum++;
+                    successMsg.append("<br/>").append(successNum).append("、产成品 ").append(product.getCode()).append(" 导入成功");
+                }
+            } catch (Exception e) {
+                failureNum++;
+                String msg = "<br/>" + failureNum + "、产成品 " + product.getCode() + " 导入失败：";
+                failureMsg.append(msg).append(e.getMessage());
+            }
+        }
+
+        // 4. 构建返回消息
+        StringBuilder resultMsg = new StringBuilder();
+
+        if (successNum > 0) {
+            resultMsg.append("成功导入 ").append(successNum).append(" 条产成品数据");
+        }
+
+        if (duplicateNum > 0) {
+            if (resultMsg.length() > 0) resultMsg.append("；");
+            resultMsg.append("跳过Excel内部重复编码 ").append(duplicateNum).append(" 条");
+        }
+
+        if (failureNum > 0) {
+            if (resultMsg.length() > 0) resultMsg.append("；");
+            resultMsg.append("导入失败 ").append(failureNum).append(" 条");
+        }
+
+        // 详细信息
+        StringBuilder detailMsg = new StringBuilder();
+        if (successNum > 0) {
+            detailMsg.append("<br/><br/>成功导入的数据：").append(successMsg);
+        }
+        if (duplicateNum > 0) {
+            detailMsg.append("<br/><br/>").append(duplicateMsg);
+        }
+        if (failureNum > 0) {
+            detailMsg.append("<br/><br/>导入失败的数据：").append(failureMsg);
+        }
+
+        return resultMsg.toString() + detailMsg.toString();
     }
 }

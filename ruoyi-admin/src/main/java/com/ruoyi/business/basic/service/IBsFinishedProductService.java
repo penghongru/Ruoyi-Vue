@@ -108,11 +108,19 @@ public interface IBsFinishedProductService {
 
     /**
      * 导入产成品数据
-     * 
+     *
      * @param finishedProductList 产成品数据列表
      * @param isUpdateSupport 是否更新支持，如果已存在，则进行更新数据
      * @param operName 操作用户
      * @return 结果
      */
     String importFinishedProduct(List<BsFinishedProduct> finishedProductList, Boolean isUpdateSupport, String operName);
+
+    /**
+     * 批量导入产成品数据（优化版，处理编码重复）
+     *
+     * @param finishedProductList 产成品数据列表
+     * @return 结果
+     */
+    String importFinishedProductBatch(List<BsFinishedProduct> finishedProductList);
 }

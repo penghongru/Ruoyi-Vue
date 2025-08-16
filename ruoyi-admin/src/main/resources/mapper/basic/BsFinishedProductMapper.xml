@@ -145,4 +145,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach>
     </insert>
 
+    <!-- 根据编码列表批量查询 -->
+    <select id="selectBsFinishedProductByCodes" parameterType="java.util.List" resultMap="BsFinishedProductResult">
+        <include refid="selectBsFinishedProductVo"/>
+        where code in
+        <foreach item="code" collection="list" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+        and del_flag = '0'
+        order by create_time desc
+    </select>
+
 </mapper>

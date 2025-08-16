@@ -177,4 +177,25 @@ public class BsFinishedProductController extends BaseController {
         String message = bsFinishedProductService.importFinishedProduct(finishedProductList, updateSupport, operName);
         return success(message);
     }
+
+    @ApiOperation("产成品库数据批量导入（优化版）")
+    @Log(title = "产成品库", businessType = BusinessType.IMPORT)
+    @PreAuthorize("@ss.hasPermi('basic:finished_product:import')")
+    @PostMapping("/importDataBatch")
+    public AjaxResult importDataBatch(MultipartFile file) throws Exception {
+        ExcelUtil<BsFinishedProduct> util = new ExcelUtil<BsFinishedProduct>(BsFinishedProduct.class);
+        List<BsFinishedProduct> finishedProductList = util.importExcel(file.getInputStream());
+
+        // 验证导入数据不为空
+        if (finishedProductList == null || finishedProductList.isEmpty()) {
+            return error("导入文件为空或格式不正确");
+        }
+
+        try {
+            String message = bsFinishedProductService.importFinishedProductBatch(finishedProductList);
+            return success(message);
+        } catch (Exception e) {
+            return error("导入失败：" + e.getMessage());
+        }
+    }
 }
