@@ -37,7 +37,7 @@ public class SysDeptServiceImpl implements ISysDeptService
 
     /**
      * 查询部门管理数据
-     * 
+     *
      * @param dept 部门信息
      * @return 部门信息集合
      */
@@ -45,6 +45,14 @@ public class SysDeptServiceImpl implements ISysDeptService
     @DataScope(deptAlias = "d")
     public List<SysDept> selectDeptList(SysDept dept)
     {
+        // 检查是否为多租户用户（通过部门ID判断）
+        Long currentDeptId = SecurityUtils.getDeptId();
+        if (currentDeptId != null && !SysUser.isAdmin(SecurityUtils.getUserId()))
+        {
+            // 多租户用户：只能查询自己的部门
+            dept.setDeptId(currentDeptId);
+        }
+
         return deptMapper.selectDeptList(dept);
     }
 
@@ -184,7 +192,7 @@ public class SysDeptServiceImpl implements ISysDeptService
 
     /**
      * 校验部门是否有数据权限
-     * 
+     *
      * @param deptId 部门id
      */
     @Override
@@ -192,6 +200,23 @@ public class SysDeptServiceImpl implements ISysDeptService
     {
         if (!SysUser.isAdmin(SecurityUtils.getUserId()) && StringUtils.isNotNull(deptId))
         {
+            // 检查是否为多租户用户（通过部门ID判断）
+            Long currentDeptId = SecurityUtils.getDeptId();
+            if (currentDeptId != null)
+            {
+                // 多租户用户：检查是否为同一部门
+                if (currentDeptId.equals(deptId))
+                {
+                    // 是同一部门，跳过数据权限检查
+                    return;
+                }
+                else
+                {
+                    throw new ServiceException("没有权限访问部门数据！");
+                }
+            }
+
+            // 系统用户：使用原有的数据权限检查逻辑
             SysDept dept = new SysDept();
             dept.setDeptId(deptId);
             List<SysDept> depts = SpringUtils.getAopProxy(this).selectDeptList(dept);

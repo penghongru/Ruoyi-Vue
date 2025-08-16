@@ -221,6 +221,17 @@ public class SysUserController extends BaseController {
     @PreAuthorize("@ss.hasPermi('system:user:list')")
     @GetMapping("/deptTree")
     public AjaxResult deptTree(SysDept dept) {
+        // 检查是否为多租户用户（通过部门ID判断）
+        Long currentDeptId = SecurityUtils.getDeptId();
+        if (currentDeptId != null && !SysUser.isAdmin(SecurityUtils.getUserId()))
+        {
+            // 多租户用户：只返回自己的部门
+            dept.setDeptId(currentDeptId);
+            List<SysDept> deptList = deptService.selectDeptList(dept);
+            return success(deptService.buildDeptTreeSelect(deptList));
+        }
+
+        // 系统用户：返回完整的部门树
         return success(deptService.selectDeptTreeList(dept));
     }
 }

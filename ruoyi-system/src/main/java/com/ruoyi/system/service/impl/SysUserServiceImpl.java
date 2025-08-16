@@ -68,7 +68,7 @@ public class SysUserServiceImpl implements ISysUserService
 
     /**
      * 根据条件分页查询用户列表
-     * 
+     *
      * @param user 用户信息
      * @return 用户信息集合信息
      */
@@ -76,6 +76,14 @@ public class SysUserServiceImpl implements ISysUserService
     @DataScope(deptAlias = "d", userAlias = "u")
     public List<SysUser> selectUserList(SysUser user)
     {
+        // 检查是否为多租户用户（通过部门ID判断）
+        Long currentDeptId = SecurityUtils.getDeptId();
+        if (currentDeptId != null && !SysUser.isAdmin(SecurityUtils.getUserId()))
+        {
+            // 多租户用户：强制设置部门过滤条件
+            user.setDeptId(currentDeptId);
+        }
+
         return userMapper.selectUserList(user);
     }
 
@@ -233,7 +241,7 @@ public class SysUserServiceImpl implements ISysUserService
 
     /**
      * 校验用户是否有数据权限
-     * 
+     *
      * @param userId 用户id
      */
     @Override
@@ -241,6 +249,24 @@ public class SysUserServiceImpl implements ISysUserService
     {
         if (!SysUser.isAdmin(SecurityUtils.getUserId()))
         {
+            // 检查是否为多租户用户（通过部门ID判断）
+            Long currentDeptId = SecurityUtils.getDeptId();
+            if (currentDeptId != null)
+            {
+                // 多租户用户：检查目标用户是否属于同一部门
+                SysUser targetUser = userMapper.selectUserById(userId);
+                if (targetUser != null && currentDeptId.equals(targetUser.getDeptId()))
+                {
+                    // 属于同一部门，跳过数据权限检查
+                    return;
+                }
+                else if (targetUser == null || !currentDeptId.equals(targetUser.getDeptId()))
+                {
+                    throw new ServiceException("没有权限访问用户数据！");
+                }
+            }
+
+            // 系统用户或其他情况：使用原有的数据权限检查逻辑
             SysUser user = new SysUser();
             user.setUserId(userId);
             List<SysUser> users = SpringUtils.getAopProxy(this).selectUserList(user);
@@ -253,7 +279,7 @@ public class SysUserServiceImpl implements ISysUserService
 
     /**
      * 新增保存用户信息
-     * 
+     *
      * @param user 用户信息
      * @return 结果
      */
@@ -261,6 +287,14 @@ public class SysUserServiceImpl implements ISysUserService
     @Transactional
     public int insertUser(SysUser user)
     {
+        // 检查是否为多租户用户（通过部门ID判断）
+        Long currentDeptId = SecurityUtils.getDeptId();
+        if (currentDeptId != null && !SysUser.isAdmin(SecurityUtils.getUserId()))
+        {
+            // 多租户用户：强制设置为当前用户的部门
+            user.setDeptId(currentDeptId);
+        }
+
         // 新增用户信息
         int rows = userMapper.insertUser(user);
         // 新增用户岗位关联
