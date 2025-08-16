@@ -199,6 +199,12 @@ public class BsDeviceController extends BaseController {
         return AjaxResult.success(bsDeviceService.getEmployeeList());
     }
 
+    @ApiOperation("获取指定部门下的员工列表（业务专用，无数据权限过滤）")
+    @GetMapping("/employees/dept/{deptId}")
+    public AjaxResult getEmployeeListByDept(@PathVariable("deptId") Long deptId) {
+        return AjaxResult.success(bsDeviceService.getEmployeeListByDept(deptId));
+    }
+
     @ApiOperation("获取设备的授权用户列表")
     @GetMapping("/authorization/users/{deviceId}")
     public AjaxResult getDeviceAuthorizedUsers(@PathVariable("deviceId") Long deviceId) {

@@ -303,6 +303,7 @@ import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import UserForm from "@/views/system/user/user-form.vue";
 import DeviceAuthDialog from "@/components/DeviceAuthDialog/index.vue";
 import {changeUserStatus, delUser, listUser} from "@/api/system/user";
+import {getEmployeeListByDept} from "@/api/business/device";
 import {getDept, addDept} from "@/api/system/dept";
 
 export default {
@@ -438,13 +439,21 @@ export default {
       });
     },
     handleEmployee(row) {
-      listUser({
-        deptId: row.deptId
-      }).then(res => {
-        this.employeeDialog.userList = res.rows;
-        this.total = res.total;
+      // 使用业务专用接口，避免数据权限过滤
+      getEmployeeListByDept(row.deptId).then(res => {
+        this.employeeDialog.userList = res.data;
+        this.total = res.data ? res.data.length : 0;
         this.employeeDialog.open = true;
-      })
+      }).catch(() => {
+        // 如果新接口失败，回退到原接口
+        listUser({
+          deptId: row.deptId
+        }).then(res => {
+          this.employeeDialog.userList = res.rows;
+          this.total = res.total;
+          this.employeeDialog.open = true;
+        });
+      });
 
       getAgent(row.id).then(response => {
         this.form = response.data;

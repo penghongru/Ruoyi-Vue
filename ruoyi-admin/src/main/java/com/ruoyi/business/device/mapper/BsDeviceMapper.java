@@ -6,6 +6,7 @@ import java.util.Map;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsDeviceAlarm;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
 
@@ -128,5 +129,13 @@ public interface BsDeviceMapper {
                                      @Param("agentName") String agentName,
                                      @Param("updateBy") String updateBy,
                                      @Param("updateTime") java.util.Date updateTime);
+
+    /**
+     * 根据部门ID查询用户列表（无数据权限过滤）
+     *
+     * @param deptId 部门ID
+     * @return 用户列表
+     */
+    List<SysUser> selectUserListByDeptId(@Param("deptId") Long deptId);
 
 }

@@ -511,6 +511,12 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     }
 
     @Override
+    public List<SysUser> getEmployeeListByDept(Long deptId) {
+        // 直接通过Mapper查询，避免数据权限过滤
+        return bsDeviceMapper.selectUserListByDeptId(deptId);
+    }
+
+    @Override
     public List<SysUser> getDeviceAuthorizedUsers(Long deviceId) {
         BsDevice device = selectBsDeviceById(deviceId);
         if (device == null || StringUtils.isEmpty(device.getAuthorizeUser())) {

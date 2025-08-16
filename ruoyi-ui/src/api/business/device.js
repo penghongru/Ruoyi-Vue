@@ -109,6 +109,14 @@ export function getEmployeeList() {
   })
 }
 
+// 获取指定部门下的员工列表（业务专用，无数据权限过滤）
+export function getEmployeeListByDept(deptId) {
+  return request({
+    url: '/business/device/employees/dept/' + deptId,
+    method: 'get'
+  })
+}
+
 // 获取设备的授权用户列表
 export function getDeviceAuthorizedUsers(deviceId) {
   return request({

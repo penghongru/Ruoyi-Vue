@@ -487,6 +487,7 @@
   import UserForm from "@/views/system/user/user-form.vue";
   import DeviceAuthDialog from "@/components/DeviceAuthDialog/index.vue";
   import {changeUserStatus, delUser, listUser} from "@/api/system/user";
+import {getEmployeeListByDept} from "@/api/business/device";
   import {getDept, addDept} from "@/api/system/dept";
 
   export default {
@@ -683,12 +684,20 @@
 
           // 确保有部门ID才查询员工列表
           if (this.form.deptId) {
-            listUser({
-              deptId: this.form.deptId
-            }).then(res => {
-              this.employeeDialog.userList = res.rows;
-              this.total = res.total;
+            // 使用业务专用接口，避免数据权限过滤
+            getEmployeeListByDept(this.form.deptId).then(res => {
+              this.employeeDialog.userList = res.data;
+              this.total = res.data ? res.data.length : 0;
               this.employeeDialog.open = true;
+            }).catch(() => {
+              // 如果新接口失败，回退到原接口
+              listUser({
+                deptId: this.form.deptId
+              }).then(res => {
+                this.employeeDialog.userList = res.rows;
+                this.total = res.total;
+                this.employeeDialog.open = true;
+              });
             });
           } else {
             this.$modal.msgWarning("该终端客户尚未关联部门，请先创建部门");
