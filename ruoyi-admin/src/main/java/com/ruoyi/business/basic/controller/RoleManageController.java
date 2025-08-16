@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.business.basic.service.IRoleManageService;
 import com.ruoyi.business.basic.service.IRoleCascadeService;
 import com.ruoyi.business.basic.service.IPermissionInheritanceService;
+import com.ruoyi.business.basic.service.impl.RoleManageServiceImpl;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -304,5 +305,23 @@ public class RoleManageController extends BaseController
         // 这里需要调用缓存清除方法
         // roleCascadeService.clearAllCache();
         return success("缓存清除完成");
+    }
+
+    /**
+     * 调试接口：获取当前用户信息
+     */
+    @PreAuthorize("@ss.hasPermi('basic:roleManage:query')")
+    @GetMapping("/debugUserInfo")
+    public AjaxResult debugUserInfo()
+    {
+        try
+        {
+            String userInfo = ((RoleManageServiceImpl) roleManageService).debugCurrentUserInfo();
+            return success(userInfo);
+        }
+        catch (Exception e)
+        {
+            return error("获取用户信息失败: " + e.getMessage());
+        }
     }
 }

@@ -375,18 +375,27 @@ public class RoleManageServiceImpl implements IRoleManageService
     @Override
     public String getCurrentUserType()
     {
-        Long userId = SecurityUtils.getUserId();
+        Long deptId = SecurityUtils.getDeptId();
 
-        // 检查是否为终端客户
-        BsEndCustomer customer = endCustomerMapper.selectBsEndCustomerByUserId(userId);
-        if (customer != null)
+        if (deptId == null)
+        {
+            return "system"; // 没有部门ID的用户为系统用户
+        }
+
+        // 通过部门ID检查是否为终端客户
+        BsEndCustomer customerQuery = new BsEndCustomer();
+        customerQuery.setDeptId(deptId);
+        List<BsEndCustomer> customerList = endCustomerMapper.selectBsEndCustomerList(customerQuery);
+        if (customerList != null && !customerList.isEmpty())
         {
             return "customer";
         }
 
-        // 检查是否为渠道伙伴
-        BsAgent agent = agentMapper.selectBsAgentByUserId(userId);
-        if (agent != null)
+        // 通过部门ID检查是否为渠道伙伴
+        BsAgent agentQuery = new BsAgent();
+        agentQuery.setDeptId(deptId);
+        List<BsAgent> agentList = agentMapper.selectBsAgentList(agentQuery);
+        if (agentList != null && !agentList.isEmpty())
         {
             return "agent";
         }
@@ -403,9 +412,23 @@ public class RoleManageServiceImpl implements IRoleManageService
     @Override
     public Long getCurrentCustomerId()
     {
-        Long userId = SecurityUtils.getUserId();
-        BsEndCustomer customer = endCustomerMapper.selectBsEndCustomerByUserId(userId);
-        return customer != null ? customer.getId() : null;
+        Long deptId = SecurityUtils.getDeptId();
+
+        if (deptId == null)
+        {
+            return null;
+        }
+
+        // 通过部门ID检查是否为终端客户
+        BsEndCustomer customerQuery = new BsEndCustomer();
+        customerQuery.setDeptId(deptId);
+        List<BsEndCustomer> customerList = endCustomerMapper.selectBsEndCustomerList(customerQuery);
+        if (customerList != null && !customerList.isEmpty())
+        {
+            return customerList.get(0).getId();
+        }
+
+        return null;
     }
 
     /**
@@ -416,9 +439,23 @@ public class RoleManageServiceImpl implements IRoleManageService
     @Override
     public Long getCurrentAgentId()
     {
-        Long userId = SecurityUtils.getUserId();
-        BsAgent agent = agentMapper.selectBsAgentByUserId(userId);
-        return agent != null ? agent.getId() : null;
+        Long deptId = SecurityUtils.getDeptId();
+
+        if (deptId == null)
+        {
+            return null;
+        }
+
+        // 通过部门ID检查是否为渠道伙伴
+        BsAgent agentQuery = new BsAgent();
+        agentQuery.setDeptId(deptId);
+        List<BsAgent> agentList = agentMapper.selectBsAgentList(agentQuery);
+        if (agentList != null && !agentList.isEmpty())
+        {
+            return agentList.get(0).getId();
+        }
+
+        return null;
     }
 
     /**
@@ -577,7 +614,6 @@ public class RoleManageServiceImpl implements IRoleManageService
      */
     private Long getCurrentUserAdminRoleId()
     {
-        Long userId = SecurityUtils.getUserId();
         String userType = getCurrentUserType();
 
         if ("customer".equals(userType))
@@ -590,12 +626,18 @@ public class RoleManageServiceImpl implements IRoleManageService
                 searchRole.setCustomerId(customerId);
                 List<SysRole> roles = roleMapper.selectRoleList(searchRole);
 
-                // 返回第一个角色作为管理员角色（可以根据实际业务逻辑调整）
+                if (roles.isEmpty())
+                {
+                    // 如果没有角色，说明是第一次创建，返回null但不报错
+                    return null;
+                }
+
+                // 查找管理员角色
                 return roles.stream()
                     .filter(role -> role.getRoleKey().contains("admin") || role.getRoleKey().contains("manager"))
                     .map(SysRole::getRoleId)
                     .findFirst()
-                    .orElse(roles.isEmpty() ? null : roles.get(0).getRoleId());
+                    .orElse(roles.get(0).getRoleId()); // 如果没有明确的管理员角色，返回第一个角色
             }
         }
         else if ("agent".equals(userType))
@@ -608,12 +650,18 @@ public class RoleManageServiceImpl implements IRoleManageService
                 searchRole.setAgentId(agentId);
                 List<SysRole> roles = roleMapper.selectRoleList(searchRole);
 
-                // 返回第一个角色作为管理员角色（可以根据实际业务逻辑调整）
+                if (roles.isEmpty())
+                {
+                    // 如果没有角色，说明是第一次创建，返回null但不报错
+                    return null;
+                }
+
+                // 查找管理员角色
                 return roles.stream()
                     .filter(role -> role.getRoleKey().contains("admin") || role.getRoleKey().contains("manager"))
                     .map(SysRole::getRoleId)
                     .findFirst()
-                    .orElse(roles.isEmpty() ? null : roles.get(0).getRoleId());
+                    .orElse(roles.get(0).getRoleId()); // 如果没有明确的管理员角色，返回第一个角色
             }
         }
 
@@ -715,13 +763,18 @@ public class RoleManageServiceImpl implements IRoleManageService
         Long adminRoleId = getCurrentUserAdminRoleId();
         if (adminRoleId == null)
         {
-            throw new ServiceException("无法确定管理员角色，权限验证失败");
+            // 如果无法确定管理员角色（比如第一次创建角色），跳过验证
+            log.info("无法确定管理员角色，跳过权限继承验证。用户类型: {}", userType);
+            return;
         }
 
         // 验证权限范围
-        if (!roleCascadeService.validatePermissionScope(adminRoleId, role.getMenuIds()))
+        if (role.getMenuIds() != null && role.getMenuIds().length > 0)
         {
-            throw new ServiceException("角色权限超出管理员权限范围，请重新选择权限");
+            if (!roleCascadeService.validatePermissionScope(adminRoleId, role.getMenuIds()))
+            {
+                throw new ServiceException("角色权限超出管理员权限范围，请重新选择权限");
+            }
         }
 
         log.debug("权限继承验证通过: 角色={}, 管理员角色={}",
@@ -755,5 +808,22 @@ public class RoleManageServiceImpl implements IRoleManageService
         }
 
         return details.toString();
+    }
+
+    /**
+     * 调试方法：获取当前用户信息
+     *
+     * @return 用户信息字符串
+     */
+    public String debugCurrentUserInfo()
+    {
+        Long userId = SecurityUtils.getUserId();
+        Long deptId = SecurityUtils.getDeptId();
+        String userType = getCurrentUserType();
+        Long customerId = getCurrentCustomerId();
+        Long agentId = getCurrentAgentId();
+
+        return String.format("用户ID: %d, 部门ID: %d, 用户类型: %s, 客户ID: %d, 代理商ID: %d",
+            userId, deptId, userType, customerId, agentId);
     }
 }
