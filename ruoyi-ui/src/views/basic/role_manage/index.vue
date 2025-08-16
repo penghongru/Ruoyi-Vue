@@ -230,8 +230,8 @@
     />
 
     <!-- 添加或修改角色配置对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" style="padding: 0 20px;">
         <el-form-item label="角色名称" prop="roleName">
           <el-input v-model="form.roleName" placeholder="请输入角色名称" />
         </el-form-item>
@@ -257,51 +257,52 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="菜单权限">
-          <div class="permission-section">
-            <div class="permission-tips" v-if="isMultiTenantUser">
-              <el-alert
-                title="权限分配提示"
-                type="info"
-                :closable="false"
-                style="margin-bottom: 10px;">
-                <template slot="title">
-                  <i class="el-icon-info"></i>
-                  权限分配提示 - {{ userTypeDisplayText }}
-                </template>
-                <p style="margin: 5px 0;">{{ permissionScopeDescription }}</p>
-                <p style="margin: 5px 0;">
-                  当前可分配权限数量：
-                  <el-tag size="mini" :color="getPermissionLevelColor()" style="color: white;">
-                    {{ availablePermissionCount }}
-                  </el-tag>
-                </p>
-                <p style="margin: 5px 0; font-size: 12px; color: #666;">
-                  提示：只能分配您当前拥有的权限，超出范围的权限将被自动过滤
-                </p>
-              </el-alert>
-            </div>
+          <!-- 权限分配提示 -->
+          <div v-if="isMultiTenantUser" style="margin-bottom: 8px; padding: 8px; background: #f0f9ff; border-radius: 4px; border-left: 3px solid #409eff;">
+            <span style="font-size: 12px; color: #666;">
+              <i class="el-icon-info" style="color: #409eff;"></i>
+              {{ userTypeDisplayText }} - 可分配权限：
+              <el-tag size="mini" :color="getPermissionLevelColor()" style="color: white; margin-left: 5px;">
+                {{ availablePermissionCount }}
+              </el-tag>
+            </span>
+          </div>
 
-            <permission-tree
-              ref="permissionTree"
-              :tree-data="menuOptions"
-              :default-checked-keys="form.menuIds || []"
-              :inherited-permissions="inheritedMenuIds"
-              :validate-function="validatePermissions"
-              @change="handlePermissionChange"
-            />
+          <!-- 权限树操作栏 -->
+          <div style="margin-bottom: 8px; padding: 6px 8px; background: #fafafa; border-radius: 4px; font-size: 12px;">
+            <el-checkbox v-model="menuExpand" @change="handleCheckedTreeExpand($event, 'menu')" size="mini">展开/折叠</el-checkbox>
+            <el-checkbox v-model="menuNodeAll" @change="handleCheckedTreeNodeAll($event, 'menu')" size="mini" style="margin-left: 15px;">全选/全不选</el-checkbox>
+            <el-checkbox v-model="form.menuCheckStrictly" @change="handleCheckedTreeConnect($event, 'menu')" size="mini" style="margin-left: 15px;">父子联动</el-checkbox>
+          </div>
 
-            <!-- 权限验证结果 -->
-            <div class="permission-validation" v-if="permissionValidationResult">
-              <el-alert
-                :title="permissionValidationResult.message"
-                :type="permissionValidationResult.valid ? 'success' : 'error'"
-                :closable="false"
-                style="margin-top: 10px;">
-                <div v-if="!permissionValidationResult.valid">
-                  <p>请调整权限选择，确保在允许范围内</p>
-                  <el-button size="mini" type="primary" @click="autoFixPermissions">自动修复</el-button>
-                </div>
-              </el-alert>
+          <!-- 权限树 -->
+          <div class="tree-container">
+            <el-tree
+              class="tree-border"
+              :data="menuOptions"
+              show-checkbox
+              ref="menu"
+              node-key="id"
+              :check-strictly="!form.menuCheckStrictly"
+              empty-text="加载中，请稍候"
+              :props="defaultProps"
+              @check="handlePermissionChange"
+            ></el-tree>
+          </div>
+
+          <!-- 权限验证结果 -->
+          <div v-if="permissionValidationResult" style="margin-top: 8px;">
+            <div :class="['validation-result', permissionValidationResult.valid ? 'validation-success' : 'validation-error']">
+              <i :class="permissionValidationResult.valid ? 'el-icon-success' : 'el-icon-warning'" style="margin-right: 5px;"></i>
+              <span style="font-size: 12px;">{{ permissionValidationResult.message }}</span>
+              <el-button
+                v-if="!permissionValidationResult.valid"
+                size="mini"
+                type="primary"
+                @click="autoFixPermissions"
+                style="margin-left: 10px;">
+                自动修复
+              </el-button>
             </div>
           </div>
         </el-form-item>
@@ -355,7 +356,6 @@ import {
   menuTreeselectRoleManage,
   roleManageMenuTreeselect
 } from "@/api/basic/roleManage";
-import PermissionTree from "@/components/PermissionTree";
 import InheritanceVisualization from "@/components/InheritanceVisualization";
 import rolePermissionMixin from "@/mixins/rolePermissionMixin";
 
@@ -364,7 +364,6 @@ export default {
   dicts: ['sys_normal_disable'],
   mixins: [rolePermissionMixin],
   components: {
-    PermissionTree,
     InheritanceVisualization
   },
   data() {
@@ -405,6 +404,9 @@ export default {
       menuOptions: [],
       // 继承的菜单权限ID列表
       inheritedMenuIds: [],
+      // 菜单树选项
+      menuExpand: false,
+      menuNodeAll: false,
       // 日期范围
       dateRange: [],
       // 当前用户信息
@@ -500,9 +502,11 @@ export default {
     },
     // 表单重置
     reset() {
-      if (this.$refs.permissionTree) {
-        this.$refs.permissionTree.setCheckedKeys([]);
+      if (this.$refs.menu != undefined) {
+        this.$refs.menu.setCheckedKeys([]);
       }
+      this.menuExpand = false,
+      this.menuNodeAll = false,
       this.inheritedMenuIds = [];
       this.form = {
         roleId: undefined,
@@ -511,6 +515,7 @@ export default {
         roleSort: 0,
         status: "0",
         menuIds: [],
+        menuCheckStrictly: true,
         remark: undefined
       };
       this.resetForm("form");
@@ -546,10 +551,33 @@ export default {
       }
     },
     // 权限变更处理
-    handlePermissionChange(checkedKeys) {
+    handlePermissionChange(data, checked) {
+      // 获取当前选中的权限
+      const checkedKeys = this.getMenuAllCheckedKeys();
       this.form.menuIds = checkedKeys;
       // 实时验证权限
       this.validatePermissionsRealtime(checkedKeys);
+    },
+    // 树权限（展开/折叠）
+    handleCheckedTreeExpand(value, type) {
+      if (type == 'menu') {
+        let treeList = this.menuOptions;
+        for (let i = 0; i < treeList.length; i++) {
+          this.$refs.menu.store.nodesMap[treeList[i].id].expanded = value;
+        }
+      }
+    },
+    // 树权限（全选/全不选）
+    handleCheckedTreeNodeAll(value, type) {
+      if (type == 'menu') {
+        this.$refs.menu.setCheckedNodes(value ? this.menuOptions: []);
+      }
+    },
+    // 树权限（父子联动）
+    handleCheckedTreeConnect(value, type) {
+      if (type == 'menu') {
+        this.form.menuCheckStrictly = value ? true: false;
+      }
     },
     /** 实时权限验证 */
     validatePermissionsRealtime(menuIds) {
@@ -571,13 +599,13 @@ export default {
     },
     /** 自动修复权限 */
     autoFixPermissions() {
-      if (this.$refs.permissionTree) {
+      if (this.$refs.menu) {
         // 获取当前选中的权限
-        const checkedKeys = this.$refs.permissionTree.getCheckedKeys();
+        const checkedKeys = this.getMenuAllCheckedKeys();
 
         // 这里需要实现自动过滤超出范围的权限
         // 暂时清空选择，让用户重新选择
-        this.$refs.permissionTree.setCheckedKeys([]);
+        this.$refs.menu.setCheckedKeys([]);
         this.form.menuIds = [];
         this.permissionValidationResult = null;
 
@@ -612,7 +640,12 @@ export default {
         this.title = "修改角色";
         this.$nextTick(() => {
           roleManageMenuTreeselect(roleId).then(response => {
-            this.form.menuIds = response.checkedKeys || [];
+            let checkedKeys = response.checkedKeys
+            checkedKeys.forEach((v) => {
+              this.$nextTick(()=>{
+                this.$refs.menu.setChecked(v, true ,false);
+              })
+            })
             // 获取继承的权限
             this.getInheritedPermissions(roleId);
           });
@@ -624,7 +657,7 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           // 获取选中的权限
-          this.form.menuIds = this.$refs.permissionTree.getCheckedKeys();
+          this.form.menuIds = this.getMenuAllCheckedKeys();
 
           if (this.form.roleId != undefined) {
             // 验证权限范围
@@ -721,6 +754,15 @@ export default {
       // 这里可以调用API获取继承的权限
       // 暂时设置为空数组
       this.inheritedMenuIds = [];
+    },
+    /** 所有菜单节点数据 */
+    getMenuAllCheckedKeys() {
+      // 目前被选中的菜单节点
+      let checkedKeys = this.$refs.menu.getCheckedKeys();
+      // 半选中的菜单节点
+      let halfCheckedKeys = this.$refs.menu.getHalfCheckedKeys();
+      checkedKeys.unshift.apply(checkedKeys, halfCheckedKeys);
+      return checkedKeys;
     },
     /** 验证权限范围 */
     validatePermissions(menuIds) {
@@ -915,28 +957,41 @@ export default {
 </script>
 
 <style scoped>
-.tree-border {
-  margin-top: 5px;
+.tree-container {
+  max-height: 300px;
+  overflow-y: auto;
   border: 1px solid #e5e6e7;
-  background: #FFFFFF none;
   border-radius: 4px;
+  background: #FFFFFF;
+}
+
+.tree-border {
+  border: none;
+  background: transparent;
   width: 100%;
 }
 
-.permission-section {
-  border: 1px solid #e5e6e7;
+.validation-result {
+  padding: 8px 12px;
   border-radius: 4px;
-  padding: 15px;
-  background: #fafafa;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
 }
 
-.permission-tips {
-  margin-bottom: 15px;
+.validation-success {
+  background: #f0f9ff;
+  border: 1px solid #b3d8ff;
+  color: #1890ff;
 }
 
-.permission-validation {
-  margin-top: 15px;
+.validation-error {
+  background: #fff2f0;
+  border: 1px solid #ffccc7;
+  color: #ff4d4f;
 }
+
+/* 移除复杂的权限区域样式，保持简洁 */
 
 .role-actions {
   display: flex;
