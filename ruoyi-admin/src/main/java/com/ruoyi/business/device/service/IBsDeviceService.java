@@ -99,6 +99,8 @@ public interface IBsDeviceService {
 
     List<SysUser> getEmployeeListByDept(Long deptId);
 
+    List<SysUser> getEmployeeListByCustomer(Long customerId);
+
     List<SysUser> getDeviceAuthorizedUsers(Long deviceId);
 
     String batchGrantAuthorization(Long userId, List<Long> deviceIds);

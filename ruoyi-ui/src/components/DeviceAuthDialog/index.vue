@@ -107,6 +107,8 @@
 <script>
 import {
   getEmployeeList,
+  getEmployeeListByDept,
+  getEmployeeListByCustomer,
   getDeviceAuthorizedUsers,
   grantDeviceAuthorization,
   cancelDeviceAuthorization,
@@ -226,8 +228,14 @@ export default {
     /** 获取员工列表（设备授权模式） */
     async getEmployeeListData() {
       try {
-        // 获取员工列表
-        const employeeResponse = await getEmployeeList();
+        // 获取员工列表 - 根据设备的客户ID获取
+        let employeeResponse;
+        if (this.targetInfo && this.targetInfo.customerId) {
+          employeeResponse = await getEmployeeListByCustomer(this.targetInfo.customerId);
+        } else {
+          // 回退到原来的方法
+          employeeResponse = await getEmployeeList();
+        }
         const employees = employeeResponse.data || [];
 
         // 获取当前设备已授权的用户列表

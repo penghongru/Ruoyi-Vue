@@ -138,4 +138,12 @@ public interface BsDeviceMapper {
      */
     List<SysUser> selectUserListByDeptId(@Param("deptId") Long deptId);
 
+    /**
+     * 根据客户ID查询部门ID
+     *
+     * @param customerId 客户ID
+     * @return 部门ID
+     */
+    Long selectDeptIdByCustomerId(@Param("customerId") Long customerId);
+
 }

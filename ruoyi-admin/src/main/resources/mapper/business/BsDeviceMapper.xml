@@ -597,6 +597,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         bs_device.read_date as read_date,
         bs_device.active_date as active_date,
         bs_device.sales_date as sales_date,
+        bs_device.authorize_user as authorize_user,
         bs_device.electricity_type as electricity_type,
         bs_device.direct_relate_count as direct_relate_count,
         bs_device.status as status,
@@ -864,6 +865,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         AND u.user_type = '00'
         AND u.dept_id = #{deptId}
         ORDER BY u.user_id
+    </select>
+
+    <!-- 根据客户ID查询部门ID -->
+    <select id="selectDeptIdByCustomerId" resultType="java.lang.Long">
+        SELECT dept_id
+        FROM bs_end_customer
+        WHERE id = #{customerId}
+        AND flag = '0'
+        LIMIT 1
     </select>
 
 </mapper>

@@ -977,7 +977,9 @@ export default {
       this.$refs.deviceAuthDialog.open('device', row.id, {
         name: row.name,
         displayName: row.displayName,
-        code: row.code
+        code: row.code,
+        customerId: row.customerId,
+        customerName: row.customerName
       });
     },
     /** 导出按钮操作 */
