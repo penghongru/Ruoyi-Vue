@@ -136,8 +136,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach>
     </delete>
 
-    <!-- 批量插入 -->
-    <insert id="insertBsFinishedProductBatch" parameterType="java.util.List">
+    <!-- 高效批量插入 -->
+    <insert id="insertBsFinishedProductBatch" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
         insert into bs_finished_product (code, name, spec, market_price, customer_id, customer_name, agent_id, agent_name, del_flag, create_by, create_time, update_by, update_time, remark)
         values
         <foreach collection="list" item="item" separator=",">

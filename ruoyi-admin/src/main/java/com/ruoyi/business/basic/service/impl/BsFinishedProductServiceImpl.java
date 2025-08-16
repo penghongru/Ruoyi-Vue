@@ -3,7 +3,11 @@ package com.ruoyi.business.basic.service.impl;
 import java.util.*;
 import java.util.stream.Collectors;
 import com.ruoyi.common.utils.uuid.IdUtils;
+import com.ruoyi.common.utils.SecurityUtils;
+import java.math.BigDecimal;
 import javax.annotation.Resource;
+
+import com.ruoyi.constants.BelongType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.ruoyi.common.utils.DateUtils;
@@ -289,7 +293,7 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
     }
 
     /**
-     * 批量导入产成品数据（优化版，处理编码重复）
+     * 高效批量导入产成品数据（参考物料配置实现）
      *
      * @param finishedProductList 产成品数据列表
      * @return 结果
@@ -301,137 +305,221 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
             throw new RuntimeException("导入产成品数据不能为空！");
         }
 
-        // 获取当前用户归属信息
+        long startTime = System.currentTimeMillis();
+
+        // 1. 去重处理：对于编码重复的数据，只保留第一个
+        List<BsFinishedProduct> deduplicatedList = deduplicateByCode(finishedProductList);
+        int duplicateCount = finishedProductList.size() - deduplicatedList.size();
+
+        // 2. 统一处理 belong 信息
         Belong belong = belongUtil.getBelong();
-        String operName = "system"; // 可以从SecurityUtils获取当前用户
+        Long customerId = null;
+        Long agentId = null;
+        String customerName = null;
+        String agentName = null;
 
-        // 1. Excel文件内部编码重复检测和处理
-        Map<String, List<BsFinishedProduct>> duplicateMap = new HashMap<>();
-        List<BsFinishedProduct> processedList = new ArrayList<>();
-        Set<String> seenCodes = new HashSet<>();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+            customerName = belong.getEndCustomer().getName();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+            agentName = belong.getAgent().getName();
+        }
 
-        for (int i = 0; i < finishedProductList.size(); i++) {
-            BsFinishedProduct product = finishedProductList.get(i);
-            String code = product.getCode();
+        // 3. 为每个产成品设置 belong 信息和处理编码
+        String operName = SecurityUtils.getUsername();
+        Date currentTime = new Date();
 
-            if (StringUtils.isNotEmpty(code)) {
-                if (seenCodes.contains(code)) {
-                    // Excel内部重复编码
-                    duplicateMap.computeIfAbsent(code, k -> new ArrayList<>()).add(product);
-                } else {
-                    seenCodes.add(code);
-                    processedList.add(product);
-                }
-            } else {
-                // 没有编码的记录，自动生成唯一编码
+        for (BsFinishedProduct product : deduplicatedList) {
+            product.setCustomerId(customerId);
+            product.setCustomerName(customerName);
+            product.setAgentId(agentId);
+            product.setAgentName(agentName);
+            product.setCreateBy(operName);
+            product.setUpdateBy(operName);
+            product.setCreateTime(currentTime);
+            product.setUpdateTime(currentTime);
+            product.setDelFlag("0");
+
+            // 如果用户没有填写编码，则自动生成
+            if (StringUtils.isEmpty(product.getCode())) {
                 String timePrefix = DateUtils.dateTimeNow();
                 String uuidSuffix = IdUtils.fastSimpleUUID().substring(0, 8).toUpperCase();
                 product.setCode(timePrefix + uuidSuffix);
-                processedList.add(product);
             }
         }
 
-        // 2. 与数据库现有数据编码重复检测
-        List<String> codes = processedList.stream()
-                .map(BsFinishedProduct::getCode)
-                .filter(StringUtils::isNotEmpty)
-                .collect(Collectors.toList());
+        // 4. 过滤掉与数据库中已有数据重复的记录
+        List<BsFinishedProduct> finalList = filterExistingCodes(deduplicatedList);
+        int existingCount = deduplicatedList.size() - finalList.size();
 
-        Map<String, BsFinishedProduct> existingProductMap = new HashMap<>();
-        if (!codes.isEmpty()) {
-            List<BsFinishedProduct> existingProducts = bsFinishedProductMapper.selectBsFinishedProductByCodes(codes);
-            existingProductMap = existingProducts.stream()
-                    .collect(Collectors.toMap(BsFinishedProduct::getCode, p -> p));
-        }
+        // 5. 数据验证
+        List<BsFinishedProduct> validList = new ArrayList<>();
+        List<String> validationErrors = new ArrayList<>();
 
-        // 3. 处理导入结果
-        int successNum = 0;
-        int failureNum = 0;
-        int duplicateNum = duplicateMap.values().stream().mapToInt(List::size).sum();
-        StringBuilder successMsg = new StringBuilder();
-        StringBuilder failureMsg = new StringBuilder();
-        StringBuilder duplicateMsg = new StringBuilder();
-
-        // 处理Excel内部重复的记录
-        if (!duplicateMap.isEmpty()) {
-            duplicateMsg.append("Excel文件内部编码重复，已跳过：");
-            for (Map.Entry<String, List<BsFinishedProduct>> entry : duplicateMap.entrySet()) {
-                String code = entry.getKey();
-                List<BsFinishedProduct> duplicates = entry.getValue();
-                duplicateMsg.append("<br/>编码 ").append(code).append(" 重复 ").append(duplicates.size()).append(" 次");
+        for (int i = 0; i < finalList.size(); i++) {
+            BsFinishedProduct product = finalList.get(i);
+            List<String> errors = validateProduct(product, i + 1);
+            if (errors.isEmpty()) {
+                validList.add(product);
+            } else {
+                validationErrors.addAll(errors);
             }
         }
 
-        // 处理有效的记录
-        for (BsFinishedProduct product : processedList) {
-            try {
-                // 验证必填字段
-                if (StringUtils.isEmpty(product.getName())) {
-                    failureNum++;
-                    failureMsg.append("<br/>").append(failureNum).append("、产成品编号 ").append(product.getCode()).append(" 名称不能为空");
-                    continue;
-                }
-                if (product.getMarketPrice() == null) {
-                    failureNum++;
-                    failureMsg.append("<br/>").append(failureNum).append("、产成品编号 ").append(product.getCode()).append(" 市场价不能为空");
-                    continue;
-                }
+        // 6. 分批处理，避免SQL过长，每批最多500条记录
+        int totalInserted = 0;
+        if (!validList.isEmpty()) {
+            totalInserted = batchInsertProducts(validList);
+        }
 
-                // 设置归属信息
-                if (belong != null) {
-                    BelongUtil.belongSet(product, belong);
-                }
-                product.setCreateBy(operName);
-                product.setUpdateBy(operName);
-                product.setCreateTime(new Date());
-                product.setUpdateTime(new Date());
+        // 7. 构建返回消息
+        long endTime = System.currentTimeMillis();
+        return buildResultMessage(finishedProductList.size(), duplicateCount, existingCount,
+                                validationErrors.size(), totalInserted, endTime - startTime, validationErrors);
+    }
 
-                // 检查是否与数据库现有数据重复
-                if (existingProductMap.containsKey(product.getCode())) {
-                    failureNum++;
-                    failureMsg.append("<br/>").append(failureNum).append("、产成品编号 ").append(product.getCode()).append(" 已存在于数据库中");
-                } else {
-                    // 新增
-                    this.insertBsFinishedProduct(product);
-                    successNum++;
-                    successMsg.append("<br/>").append(successNum).append("、产成品 ").append(product.getCode()).append(" 导入成功");
+    /**
+     * 对导入数据按编码去重，保留第一个
+     *
+     * @param finishedProductList 产成品列表
+     * @return 去重后的列表
+     */
+    private List<BsFinishedProduct> deduplicateByCode(List<BsFinishedProduct> finishedProductList) {
+        Set<String> seenCodes = new HashSet<>();
+        List<BsFinishedProduct> deduplicatedList = new ArrayList<>();
+
+        for (BsFinishedProduct product : finishedProductList) {
+            String code = product.getCode();
+
+            // 对于有编码的记录，检查是否重复
+            if (StringUtils.isNotEmpty(code)) {
+                if (seenCodes.add(code)) {
+                    // 第一次出现，保留
+                    deduplicatedList.add(product);
                 }
-            } catch (Exception e) {
-                failureNum++;
-                String msg = "<br/>" + failureNum + "、产成品 " + product.getCode() + " 导入失败：";
-                failureMsg.append(msg).append(e.getMessage());
+                // 重复的直接忽略
+            } else {
+                // 没有编码的记录都保留（后续会自动生成唯一编码）
+                deduplicatedList.add(product);
             }
         }
 
-        // 4. 构建返回消息
-        StringBuilder resultMsg = new StringBuilder();
+        return deduplicatedList;
+    }
 
-        if (successNum > 0) {
-            resultMsg.append("成功导入 ").append(successNum).append(" 条产成品数据");
-        }
-
-        if (duplicateNum > 0) {
-            if (resultMsg.length() > 0) resultMsg.append("；");
-            resultMsg.append("跳过Excel内部重复编码 ").append(duplicateNum).append(" 条");
-        }
-
-        if (failureNum > 0) {
-            if (resultMsg.length() > 0) resultMsg.append("；");
-            resultMsg.append("导入失败 ").append(failureNum).append(" 条");
-        }
-
-        // 详细信息
-        StringBuilder detailMsg = new StringBuilder();
-        if (successNum > 0) {
-            detailMsg.append("<br/><br/>成功导入的数据：").append(successMsg);
-        }
-        if (duplicateNum > 0) {
-            detailMsg.append("<br/><br/>").append(duplicateMsg);
-        }
-        if (failureNum > 0) {
-            detailMsg.append("<br/><br/>导入失败的数据：").append(failureMsg);
+    /**
+     * 过滤掉与数据库中已有数据重复编码的记录
+     *
+     * @param finishedProductList 产成品列表
+     * @return 过滤后的列表
+     */
+    private List<BsFinishedProduct> filterExistingCodes(List<BsFinishedProduct> finishedProductList) {
+        List<String> codes = new ArrayList<>();
+        for (BsFinishedProduct product : finishedProductList) {
+            if (StringUtils.isNotEmpty(product.getCode())) {
+                codes.add(product.getCode());
+            }
         }
 
-        return resultMsg.toString() + detailMsg.toString();
+        if (codes.isEmpty()) {
+            return finishedProductList;
+        }
+
+        // 查询数据库中已存在的编码
+        List<BsFinishedProduct> existingProducts = bsFinishedProductMapper.selectBsFinishedProductByCodes(codes);
+        Set<String> existingCodes = new HashSet<>();
+        for (BsFinishedProduct existing : existingProducts) {
+            existingCodes.add(existing.getCode());
+        }
+
+        // 过滤掉重复的编码
+        List<BsFinishedProduct> filteredList = new ArrayList<>();
+        for (BsFinishedProduct product : finishedProductList) {
+            if (StringUtils.isEmpty(product.getCode()) || !existingCodes.contains(product.getCode())) {
+                filteredList.add(product);
+            }
+        }
+
+        return filteredList;
+    }
+
+    /**
+     * 验证产成品数据
+     *
+     * @param product 产成品
+     * @param rowNum 行号
+     * @return 错误信息列表
+     */
+    private List<String> validateProduct(BsFinishedProduct product, int rowNum) {
+        List<String> errors = new ArrayList<>();
+
+        if (StringUtils.isEmpty(product.getName())) {
+            errors.add("第" + rowNum + "行：产成品名称不能为空");
+        }
+
+        if (product.getMarketPrice() == null) {
+            errors.add("第" + rowNum + "行：市场价不能为空");
+        } else if (product.getMarketPrice().compareTo(BigDecimal.ZERO) < 0) {
+            errors.add("第" + rowNum + "行：市场价不能为负数");
+        }
+
+        return errors;
+    }
+
+    /**
+     * 分批插入产成品数据
+     *
+     * @param productList 产成品列表
+     * @return 插入成功的数量
+     */
+    private int batchInsertProducts(List<BsFinishedProduct> productList) {
+        int batchSize = 500;
+        int totalInserted = 0;
+
+        for (int i = 0; i < productList.size(); i += batchSize) {
+            int endIndex = Math.min(i + batchSize, productList.size());
+            List<BsFinishedProduct> batch = productList.subList(i, endIndex);
+            totalInserted += bsFinishedProductMapper.insertBsFinishedProductBatch(batch);
+        }
+
+        return totalInserted;
+    }
+
+    /**
+     * 构建结果消息
+     */
+    private String buildResultMessage(int totalCount, int duplicateCount, int existingCount,
+                                    int validationErrorCount, int successCount, long timeMs,
+                                    List<String> validationErrors) {
+        StringBuilder result = new StringBuilder();
+
+        // 主要结果
+        result.append("导入完成！总计处理 ").append(totalCount).append(" 条数据，");
+        result.append("成功导入 ").append(successCount).append(" 条");
+
+        if (duplicateCount > 0) {
+            result.append("，跳过Excel内部重复 ").append(duplicateCount).append(" 条");
+        }
+
+        if (existingCount > 0) {
+            result.append("，跳过数据库已存在 ").append(existingCount).append(" 条");
+        }
+
+        if (validationErrorCount > 0) {
+            result.append("，数据验证失败 ").append(validationErrorCount).append(" 条");
+        }
+
+        result.append("，耗时 ").append(timeMs).append(" 毫秒");
+
+        // 详细错误信息
+        if (!validationErrors.isEmpty()) {
+            result.append("<br/><br/>数据验证错误详情：");
+            for (String error : validationErrors) {
+                result.append("<br/>").append(error);
+            }
+        }
+
+        return result.toString();
     }
 }
