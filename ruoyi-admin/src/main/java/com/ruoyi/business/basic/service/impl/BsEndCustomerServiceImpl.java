@@ -122,6 +122,7 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
         user.setPhonenumber(customer.getPhone() != null ? customer.getPhone() : ""); // 手机号
         user.setSex("0"); // 性别：0男 1女 2未知
         user.setStatus("0"); // 状态：0正常 1停用
+        user.setUserType("00"); // 用户类型：00系统用户
 
         // 获取系统默认密码
         String defaultPassword = configService.selectConfigByKey("sys.user.initPassword");
