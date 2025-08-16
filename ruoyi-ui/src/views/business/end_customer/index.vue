@@ -227,7 +227,7 @@
                 type="text"
                 icon="el-icon-edit"
                 @click="handleEmployee(scope.row)"
-                v-hasPermi="['business:agent:edit']"
+                v-hasPermi="['business:customer:employee:manage']"
             >账户管理
             </el-button>
           </div>
@@ -421,7 +421,7 @@
             icon="el-icon-plus"
             size="mini"
             @click="createEmployee(form)"
-            v-hasPermi="['system:user:add']"
+            v-hasPermi="['business:customer:employee:manage']"
           >新增员工</el-button>
         </el-col>
       </el-row>
@@ -456,14 +456,14 @@
               type="text"
               icon="el-icon-edit"
               @click="handleEmployeeUpdate(scope.row)"
-              v-hasPermi="['system:user:edit']"
+              v-hasPermi="['business:customer:employee:manage']"
             >修改</el-button>
             <el-button
               size="mini"
               type="text"
               icon="el-icon-delete"
               @click="handleEmployeeDelete(scope.row)"
-              v-hasPermi="['system:user:remove']"
+              v-hasPermi="['business:customer:employee:manage']"
             >删除</el-button>
             <el-button
               size="mini"
