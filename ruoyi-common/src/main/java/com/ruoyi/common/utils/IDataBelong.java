@@ -1,4 +1,4 @@
-package com.ruoyi.utils;
+package com.ruoyi.common.utils;
 
 public interface IDataBelong {
     void setCustomerId(Long customerId);

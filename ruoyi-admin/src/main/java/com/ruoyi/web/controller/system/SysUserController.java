@@ -1,5 +1,6 @@
 package com.ruoyi.web.controller.system;
 
+import com.ruoyi.business.basic.service.IRoleManageService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -15,7 +16,7 @@ import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysPostService;
 import com.ruoyi.system.service.ISysRoleService;
 import com.ruoyi.system.service.ISysUserService;
-import io.swagger.annotations.ApiOperation;
+import com.ruoyi.utils.BelongUtil;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -23,6 +24,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -46,6 +48,10 @@ public class SysUserController extends BaseController {
 
     @Autowired
     private ISysPostService postService;
+    @Autowired
+    private IRoleManageService roleManageService;
+    @Resource
+    private BelongUtil belongUtil;
 
     /**
      * 获取用户列表
@@ -101,15 +107,9 @@ public class SysUserController extends BaseController {
         // 检查是否为多租户用户，过滤角色列表
         Long currentDeptId = SecurityUtils.getDeptId();
         if (currentDeptId != null && !SysUser.isAdmin(SecurityUtils.getUserId())) {
-            // 多租户用户：只显示属于自己租户的角色
-            roles = roles.stream()
-                .filter(role -> {
-                    // 系统角色或属于当前租户的角色
-                    return role.getRoleId() == 1L || // 超级管理员角色
-                           (role.getCustomerId() != null && role.getCustomerId().equals(currentDeptId)) ||
-                           (role.getAgentId() != null && role.getAgentId().equals(currentDeptId));
-                })
-                .collect(Collectors.toList());
+            SysRole role = new SysRole();
+            BelongUtil.belongSet(role, belongUtil.getBelong());
+            roles = roleManageService.selectRoleList(role);
         }
 
         ajax.put("roles", SysUser.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList()));
@@ -242,8 +242,7 @@ public class SysUserController extends BaseController {
     public AjaxResult deptTree(SysDept dept) {
         // 检查是否为多租户用户（通过部门ID判断）
         Long currentDeptId = SecurityUtils.getDeptId();
-        if (currentDeptId != null && !SysUser.isAdmin(SecurityUtils.getUserId()))
-        {
+        if (currentDeptId != null && !SysUser.isAdmin(SecurityUtils.getUserId())) {
             // 多租户用户：只返回自己的部门
             dept.setDeptId(currentDeptId);
             List<SysDept> deptList = deptService.selectDeptList(dept);

@@ -13,6 +13,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.constants.SpecialUser;
 import com.ruoyi.constants.UserDashboardFlag;
+import com.ruoyi.common.utils.IDataBelong;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;

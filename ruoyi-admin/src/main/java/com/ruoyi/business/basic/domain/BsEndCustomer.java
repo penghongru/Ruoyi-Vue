@@ -6,7 +6,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
-import com.ruoyi.utils.IDataBelong;
+import com.ruoyi.common.utils.IDataBelong;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Pattern;
 

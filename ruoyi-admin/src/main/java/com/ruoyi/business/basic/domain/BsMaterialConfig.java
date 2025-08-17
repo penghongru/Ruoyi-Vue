@@ -2,7 +2,7 @@ package com.ruoyi.business.basic.domain;
 
 import java.math.BigDecimal;
 
-import com.ruoyi.utils.IDataBelong;
+import com.ruoyi.common.utils.IDataBelong;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
