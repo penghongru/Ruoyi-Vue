@@ -253,6 +253,11 @@ export default {
         // 初始化表单
         if (formInit) {
           formInit(this.form);
+        }
+        
+        // 初始化表单
+        if (formInit) {
+          formInit(this.form);
 
           // 确保部门数据已加载且有效
           if (deptLoaded && this.form.deptId) {
@@ -311,6 +316,26 @@ export default {
       };
 
       return findByName(this.deptOptions || []);
+    },
+    
+    // 根据部门ID查找部门名称
+    findDeptNameById(deptId) {
+      const findById = (tree) => {
+        for (let i = 0; i < tree.length; i++) {
+          if (tree[i].id === deptId) {
+            this.form.deptName = tree[i].label;
+            return true;
+          }
+          if (tree[i].children && tree[i].children.length > 0) {
+            if (findById(tree[i].children)) {
+              return true;
+            }
+          }
+        }
+        return false;
+      };
+
+      return findById(this.deptOptions || []);
     },
     /** 提交按钮 */
     submitForm: function() {

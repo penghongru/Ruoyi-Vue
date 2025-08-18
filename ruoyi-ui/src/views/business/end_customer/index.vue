@@ -404,7 +404,7 @@
     </el-dialog>
 
     <user-single-select ref="userSingleSelect"/>
-    <user-form ref="userForm"/>
+    <employee-form ref="employeeForm"/>
     <device-auth-dialog ref="deviceAuthDialog"/>
     <el-dialog title="员工管理" :visible.sync="employeeDialog.open" width="80vw" append-to-body>
       <!-- 没有部门时显示补全关联部门提示 -->
@@ -506,7 +506,7 @@ import {
 import {ChoiceAgentName} from "@/components/AgentManage";
 import {ChoiceSales} from "@/components/SalesManage";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
-import UserForm from "@/views/system/user/user-form.vue";
+import EmployeeForm from "@/views/system/user/employee-form.vue";
 import DeviceAuthDialog from "@/components/DeviceAuthDialog/index.vue";
 import {changeUserStatus, delUser} from "@/api/system/user";
 import {getEmployeeListByDept} from "@/api/business/device";
@@ -518,7 +518,7 @@ export default {
     ChoiceAgentName,
     ChoiceSales,
     UserSingleSelect,
-    UserForm,
+    EmployeeForm,
     DeviceAuthDialog,
   },
   props: {
@@ -614,7 +614,7 @@ export default {
 
     },
     handleEmployeeUpdate(row) {
-      this.$refs.userForm.handleUpdate(row.userId, res => {
+      this.$refs.employeeForm.handleUpdate(row.userId, res => {
         // 使用当前表单的部门ID刷新员工列表
         getEmployeeListByDept(this.form.deptId).then(res => {
           this.employeeDialog.userList = res.data;
@@ -634,16 +634,14 @@ export default {
       // 查询部门信息
       this.getDeptInfo(form.deptId).then(dept => {
         if (dept) {
-          // 调用用户表单，设置部门不可修改
-          this.$refs.userForm.handleAdd(defForm => {
+          // 调用员工表单，设置部门ID
+          this.$refs.employeeForm.handleAdd(defForm => {
             defForm.deptId = dept.deptId;
             defForm.deptName = dept.deptName;
           }, res => {
             console.log(res.data);
             // 刷新员工列表
             this.handleEmployee(form);
-          }, {
-            deptDisabled: true // 设置部门字段不可修改
           });
         } else {
           this.$modal.msgError("获取部门信息失败，请检查终端客户关联的部门是否存在");
@@ -664,15 +662,13 @@ export default {
           form.deptId = dept.deptId;
           form.deptName = dept.deptName;
 
-          // 调用用户表单，设置部门不可修改
-          this.$refs.userForm.handleAdd(defForm => {
+          // 调用员工表单，设置部门ID
+          this.$refs.employeeForm.handleAdd(defForm => {
             defForm.deptId = dept.deptId;
             defForm.deptName = dept.deptName;
           }, res => {
             form.userId = res.data.userId;
             form.userName = res.data.userName;
-          }, {
-            deptDisabled: true // 设置部门字段不可修改
           });
         } else {
           this.$modal.msgError("获取部门信息失败，请检查终端客户关联的部门是否存在");
