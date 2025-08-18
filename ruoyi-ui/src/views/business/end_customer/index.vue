@@ -442,6 +442,12 @@
         <el-table-column label="用户名称" align="center" key="userName" prop="userName" :show-overflow-tooltip="true"/>
         <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" :show-overflow-tooltip="true"/>
         <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" width="120"/>
+        <el-table-column label="用户类型" align="center" width="100">
+          <template slot-scope="scope">
+            <el-tag v-if="scope.row.userId === form.userId" type="success" size="mini">管理员</el-tag>
+            <el-tag v-else type="info" size="mini">普通员工</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column label="状态" align="center" key="status">
           <template slot-scope="scope">
             <el-switch
@@ -614,6 +620,9 @@ export default {
 
     },
     handleEmployeeUpdate(row) {
+      // 确保有管理员用户ID，如果没有则从当前终端客户信息中获取
+      const adminUserId = this.form.userId || this.form.id;
+      
       this.$refs.employeeForm.handleUpdate(row.userId, res => {
         // 使用当前表单的部门ID刷新员工列表
         getEmployeeListByDept(this.form.deptId).then(res => {
@@ -621,7 +630,7 @@ export default {
           this.total = res.data ? res.data.length : 0;
           this.employeeDialog.open = true;
         })
-      })
+      }, adminUserId) // 传递管理员用户ID
     },
     createEmployee(form) {
       // 先保存终端客户信息，确保有deptId
