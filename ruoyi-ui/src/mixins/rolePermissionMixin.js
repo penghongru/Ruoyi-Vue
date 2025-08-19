@@ -105,8 +105,8 @@ export default {
     /**
      * 初始化权限控制
      */
-    initPermissionControl() {
-      this.loadCurrentUserPermissions();
+    async initPermissionControl() {
+      await this.loadCurrentUserPermissions();
       this.updateRoleManagePermissions();
     },
 
@@ -115,13 +115,19 @@ export default {
      */
     async loadCurrentUserPermissions() {
       try {
-        // 这里应该调用获取当前用户信息的API
-        const response = await this.getCurrentUserInfo();
-        if (response && response.data) {
-          this.permissionControl.userType = response.data.userType || 'system';
-          this.permissionControl.customerId = response.data.customerId;
-          this.permissionControl.agentId = response.data.agentId;
-          this.permissionControl.permissions = response.data.permissions || [];
+        // 检查组件是否提供了 getCurrentUserInfo 方法
+        if (typeof this.getCurrentUserInfo === 'function') {
+          const response = await this.getCurrentUserInfo();
+          if (response && response.data) {
+            this.permissionControl.userType = response.data.userType || 'system';
+            this.permissionControl.customerId = response.data.customerId;
+            this.permissionControl.agentId = response.data.agentId;
+            this.permissionControl.permissions = response.data.permissions || [];
+          }
+        } else {
+          console.warn('组件未提供 getCurrentUserInfo 方法，使用默认权限设置');
+          // 设置默认值
+          this.permissionControl.userType = 'system';
         }
       } catch (error) {
         console.warn('获取用户权限信息失败:', error);
@@ -135,7 +141,7 @@ export default {
      */
     updateRoleManagePermissions() {
       const permissions = this.permissionControl.permissions;
-      
+
       this.permissionControl.roleManagePermissions = {
         canAdd: this.hasPermission('basic:roleManage:add'),
         canEdit: this.hasPermission('basic:roleManage:edit'),
@@ -299,8 +305,8 @@ export default {
     }
   },
 
-  created() {
+  async created() {
     // 组件创建时初始化权限控制
-    this.initPermissionControl();
+    await this.initPermissionControl();
   }
 };
