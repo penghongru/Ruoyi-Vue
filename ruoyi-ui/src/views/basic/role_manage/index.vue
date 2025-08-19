@@ -619,24 +619,38 @@ export default {
       }
 
       this.reset();
-      const roleId = row.roleId || this.ids
+
+      // 修复：正确获取 roleId
+      const roleId = row ? row.roleId : (this.ids && this.ids.length > 0 ? this.ids[0] : null);
+
+      if (!roleId) {
+        this.$modal.msgError("请选择要修改的角色");
+        return;
+      }
+
       getRoleManage(roleId).then(response => {
-        this.form = response.data;
-        this.getMenuTreeselect();
-        this.open = true;
-        this.title = "修改角色";
-        this.$nextTick(() => {
-          roleManageMenuTreeselect(roleId).then(response => {
-            let checkedKeys = response.checkedKeys
-            checkedKeys.forEach((v) => {
-              this.$nextTick(()=>{
-                this.$refs.menu.setChecked(v, true ,false);
+        if (response && response.role) {
+          this.form = response.role;
+          this.getMenuTreeselect();
+          this.open = true;
+          this.title = "修改角色";
+          this.$nextTick(() => {
+            roleManageMenuTreeselect(roleId).then(response => {
+              let checkedKeys = response.checkedKeys
+              checkedKeys.forEach((v) => {
+                this.$nextTick(()=>{
+                  this.$refs.menu.setChecked(v, true ,false);
+                })
               })
-            })
-            // 获取继承的权限
-            this.getInheritedPermissions(roleId);
+              // 获取继承的权限
+              this.getInheritedPermissions(roleId);
+            });
           });
-        });
+        } else {
+          this.$modal.msgError("获取角色信息失败");
+        }
+      }).catch(error => {
+        this.$modal.msgError("获取角色信息失败：" + (error.msg || "未知错误"));
       });
     },
     /** 提交按钮 */
@@ -670,8 +684,18 @@ export default {
     },
     /** 删除按钮操作 */
     handleDelete(row) {
-      const roleIds = row.roleId || this.ids;
-      this.$modal.confirm('是否确认删除角色编号为"' + roleIds + '"的数据项？').then(function() {
+      const roleIds = row ? row.roleId : this.ids;
+
+      if (!roleIds || (Array.isArray(roleIds) && roleIds.length === 0)) {
+        this.$modal.msgError("请选择要删除的角色");
+        return;
+      }
+
+      const confirmText = Array.isArray(roleIds)
+        ? `是否确认删除选中的 ${roleIds.length} 个角色？`
+        : `是否确认删除角色编号为"${roleIds}"的数据项？`;
+
+      this.$modal.confirm(confirmText).then(function() {
         return delRoleManage(roleIds);
       }).then(() => {
         this.getList();
