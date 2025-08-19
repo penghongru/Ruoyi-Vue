@@ -473,10 +473,6 @@ export default {
         };
       });
     },
-    /** 获取当前用户信息API调用（供mixin使用） */
-    getCurrentUserInfo() {
-      return getCurrentUserInfo();
-    },
     /** 获取当前用户信息（重写混入方法） */
     async getCurrentUserInfo() {
       return getCurrentUserInfo();
