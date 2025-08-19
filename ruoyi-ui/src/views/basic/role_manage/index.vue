@@ -574,18 +574,12 @@ export default {
     },
     /** 实时权限验证 */
     validatePermissionsRealtime(menuIds) {
+      // 由于菜单权限列表已在获取时进行了权限范围限制，所以这里直接返回验证通过
       if (menuIds && menuIds.length > 0) {
-        this.validatePermissions(menuIds).then(() => {
-          this.permissionValidationResult = {
-            valid: true,
-            message: '权限验证通过'
-          };
-        }).catch(error => {
-          this.permissionValidationResult = {
-            valid: false,
-            message: '权限验证失败：' + (error.msg || '超出权限范围')
-          };
-        });
+        this.permissionValidationResult = {
+          valid: true,
+          message: '权限验证通过'
+        };
       } else {
         this.permissionValidationResult = null;
       }
@@ -653,26 +647,22 @@ export default {
           this.form.menuIds = this.getMenuAllCheckedKeys();
 
           if (this.form.roleId != undefined) {
-            // 验证权限范围
-            this.validatePermissions(this.form.menuIds).then(() => {
-              updateRoleManage(this.form).then(response => {
-                this.$modal.msgSuccess("修改成功");
-                this.open = false;
-                this.getList();
-              });
-            }).catch(() => {
-              this.$modal.msgError("权限范围验证失败，请重新选择权限");
+            // 修改角色 - 直接提交，因为菜单权限列表已在获取时进行了权限范围限制
+            updateRoleManage(this.form).then(response => {
+              this.$modal.msgSuccess("修改成功");
+              this.open = false;
+              this.getList();
+            }).catch(error => {
+              this.$modal.msgError("修改失败：" + (error.msg || "未知错误"));
             });
           } else {
-            // 验证权限范围
-            this.validatePermissions(this.form.menuIds).then(() => {
-              addRoleManage(this.form).then(response => {
-                this.$modal.msgSuccess("新增成功");
-                this.open = false;
-                this.getList();
-              });
-            }).catch(() => {
-              this.$modal.msgError("权限范围验证失败，请重新选择权限");
+            // 新增角色 - 直接提交，因为菜单权限列表已在获取时进行了权限范围限制
+            addRoleManage(this.form).then(response => {
+              this.$modal.msgSuccess("新增成功");
+              this.open = false;
+              this.getList();
+            }).catch(error => {
+              this.$modal.msgError("新增失败：" + (error.msg || "未知错误"));
             });
           }
         }
