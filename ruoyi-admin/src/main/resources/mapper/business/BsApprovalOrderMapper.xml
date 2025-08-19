@@ -78,7 +78,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                     or current_approval_people_id = #{params.currentUserId}
                     or exists (
                         select 1 from bs_approval_order_process p
-                        where p.order_id = id
+                        where p.approval_order_id = id
                         and p.approval_people_id = #{params.currentUserId}
                         and p.status in ('已通过', '已拒绝')
                     )
