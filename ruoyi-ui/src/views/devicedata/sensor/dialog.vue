@@ -9,6 +9,7 @@
             type="date"
             placeholder="选择日期"
             format="yyyy-MM-dd"
+            value-format="yyyy-MM-dd"
             size="mini">
           </el-date-picker>
         </div>
@@ -57,7 +58,7 @@ export default {
       let data = [];
       for (let i = 1; i < this.list.length; i++) {
         // let now = new Date((base += oneDay));
-        xAxis.push(this.list[i].loadDate);
+        xAxis.push(this.list[i].time);
         data.push(parseFloat(this.list[i].value));
       }
       console.log(data)
@@ -128,7 +129,7 @@ export default {
       this.loading = true
       getDeviceHistoryByPropertyId(this.deviceId, this.propertyId, { startTime: this.date }).then(response => {
         this.loading = false
-        this.list = response.data
+        this.list = response.data.data
         this.doLine()
       })
     }
