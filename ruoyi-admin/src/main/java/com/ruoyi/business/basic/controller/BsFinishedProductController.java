@@ -164,7 +164,7 @@ public class BsFinishedProductController extends BaseController {
     @Log(title = "产成品库", businessType = BusinessType.IMPORT)
     @PreAuthorize("@ss.hasPermi('basic:finished_product:import')")
     @PostMapping("/importData")
-    public AjaxResult importDataBatch(MultipartFile file) throws Exception {
+    public AjaxResult importDataBatch(MultipartFile file, Boolean updateSupport) throws Exception {
         ExcelUtil<BsFinishedProduct> util = new ExcelUtil<BsFinishedProduct>(BsFinishedProduct.class);
         List<BsFinishedProduct> finishedProductList = util.importExcel(file.getInputStream());
 
@@ -174,7 +174,9 @@ public class BsFinishedProductController extends BaseController {
         }
 
         try {
-            String message = bsFinishedProductService.importFinishedProductBatch(finishedProductList);
+            // 如果updateSupport为null，默认为false
+            Boolean isUpdateSupport = updateSupport != null ? updateSupport : false;
+            String message = bsFinishedProductService.importFinishedProductBatch(finishedProductList, isUpdateSupport);
             return success(message);
         } catch (Exception e) {
             return error("导入失败：" + e.getMessage());

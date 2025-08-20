@@ -120,7 +120,8 @@ public interface IBsFinishedProductService {
      * 批量导入产成品数据（优化版，处理编码重复）
      *
      * @param finishedProductList 产成品数据列表
+     * @param isUpdateSupport 是否更新已存在的产成品数据
      * @return 结果
      */
-    String importFinishedProductBatch(List<BsFinishedProduct> finishedProductList);
+    String importFinishedProductBatch(List<BsFinishedProduct> finishedProductList, Boolean isUpdateSupport);
 }

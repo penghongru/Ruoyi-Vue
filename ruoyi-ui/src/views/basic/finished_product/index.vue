@@ -378,6 +378,10 @@ export default {
     },
     // 提交上传文件
     submitFileForm() {
+      // 设置上传参数
+      this.$refs.upload.data = {
+        updateSupport: this.upload.updateSupport
+      };
       this.$refs.upload.submit();
     }
   }

@@ -296,11 +296,12 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
      * 高效批量导入产成品数据（参考物料配置实现）
      *
      * @param finishedProductList 产成品数据列表
+     * @param isUpdateSupport 是否更新已存在的产成品数据
      * @return 结果
      */
     @Override
     @Transactional
-    public String importFinishedProductBatch(List<BsFinishedProduct> finishedProductList) {
+    public String importFinishedProductBatch(List<BsFinishedProduct> finishedProductList, Boolean isUpdateSupport) {
         if (finishedProductList == null || finishedProductList.isEmpty()) {
             throw new RuntimeException("导入产成品数据不能为空！");
         }
@@ -326,7 +327,7 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
             agentName = belong.getAgent().getName();
         }
 
-        // 3. 为每个产成品设置 belong 信息和处理编码
+        // 3. 为每个产成品设置 belong 信息
         String operName = SecurityUtils.getUsername();
         Date currentTime = new Date();
 
@@ -340,28 +341,34 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
             product.setCreateTime(currentTime);
             product.setUpdateTime(currentTime);
             product.setDelFlag("0");
+        }
 
-            // 如果用户没有填写编码，则自动生成
-            if (StringUtils.isEmpty(product.getCode())) {
-                String timePrefix = DateUtils.dateTimeNow();
-                String uuidSuffix = IdUtils.fastSimpleUUID().substring(0, 8).toUpperCase();
-                product.setCode(timePrefix + uuidSuffix);
+        // 4. 处理与数据库中已有数据的关系（新增或更新）
+        // 注意：空编码的数据不参与编码相关判断，直接进入新增列表
+        ProcessResult processResult = processExistingData(deduplicatedList, isUpdateSupport);
+
+        // 5. 数据验证
+        List<BsFinishedProduct> validInsertList = new ArrayList<>();
+        List<BsFinishedProduct> validUpdateList = new ArrayList<>();
+        List<String> validationErrors = new ArrayList<>();
+
+        // 验证新增数据
+        for (int i = 0; i < processResult.insertList.size(); i++) {
+            BsFinishedProduct product = processResult.insertList.get(i);
+            List<String> errors = validateProduct(product, i + 1);
+            if (errors.isEmpty()) {
+                validInsertList.add(product);
+            } else {
+                validationErrors.addAll(errors);
             }
         }
 
-        // 4. 过滤掉与数据库中已有数据重复的记录
-        List<BsFinishedProduct> finalList = filterExistingCodes(deduplicatedList);
-        int existingCount = deduplicatedList.size() - finalList.size();
-
-        // 5. 数据验证
-        List<BsFinishedProduct> validList = new ArrayList<>();
-        List<String> validationErrors = new ArrayList<>();
-
-        for (int i = 0; i < finalList.size(); i++) {
-            BsFinishedProduct product = finalList.get(i);
+        // 验证更新数据
+        for (int i = 0; i < processResult.updateList.size(); i++) {
+            BsFinishedProduct product = processResult.updateList.get(i);
             List<String> errors = validateProduct(product, i + 1);
             if (errors.isEmpty()) {
-                validList.add(product);
+                validUpdateList.add(product);
             } else {
                 validationErrors.addAll(errors);
             }
@@ -369,14 +376,18 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
 
         // 6. 分批处理，避免SQL过长，每批最多500条记录
         int totalInserted = 0;
-        if (!validList.isEmpty()) {
-            totalInserted = batchInsertProducts(validList);
+        int totalUpdated = 0;
+        if (!validInsertList.isEmpty()) {
+            totalInserted = batchInsertProducts(validInsertList);
+        }
+        if (!validUpdateList.isEmpty()) {
+            totalUpdated = batchUpdateProducts(validUpdateList);
         }
 
         // 7. 构建返回消息
         long endTime = System.currentTimeMillis();
-        return buildResultMessage(finishedProductList.size(), duplicateCount, existingCount,
-                                validationErrors.size(), totalInserted, endTime - startTime, validationErrors);
+        return buildResultMessage(finishedProductList.size(), duplicateCount, processResult.ignoredCount,
+                                validationErrors.size(), totalInserted, totalUpdated, endTime - startTime, validationErrors);
     }
 
     /**
@@ -474,6 +485,15 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
      * @return 插入成功的数量
      */
     private int batchInsertProducts(List<BsFinishedProduct> productList) {
+        // 为空编码的数据生成编码
+        for (BsFinishedProduct product : productList) {
+            if (StringUtils.isEmpty(product.getCode())) {
+                String timePrefix = DateUtils.dateTimeNow();
+                String uuidSuffix = IdUtils.fastSimpleUUID().substring(0, 8).toUpperCase();
+                product.setCode(timePrefix + uuidSuffix);
+            }
+        }
+
         int batchSize = 500;
         int totalInserted = 0;
 
@@ -489,21 +509,28 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
     /**
      * 构建结果消息
      */
-    private String buildResultMessage(int totalCount, int duplicateCount, int existingCount,
-                                    int validationErrorCount, int successCount, long timeMs,
+    private String buildResultMessage(int totalCount, int duplicateCount, int ignoredCount,
+                                    int validationErrorCount, int insertedCount, int updatedCount, long timeMs,
                                     List<String> validationErrors) {
         StringBuilder result = new StringBuilder();
 
         // 主要结果
-        result.append("导入完成！总计处理 ").append(totalCount).append(" 条数据，");
-        result.append("成功导入 ").append(successCount).append(" 条");
+        result.append("导入完成！总计处理 ").append(totalCount).append(" 条数据");
+
+        if (insertedCount > 0) {
+            result.append("，新增 ").append(insertedCount).append(" 条");
+        }
+
+        if (updatedCount > 0) {
+            result.append("，更新 ").append(updatedCount).append(" 条");
+        }
 
         if (duplicateCount > 0) {
             result.append("，跳过Excel内部重复 ").append(duplicateCount).append(" 条");
         }
 
-        if (existingCount > 0) {
-            result.append("，跳过数据库已存在 ").append(existingCount).append(" 条");
+        if (ignoredCount > 0) {
+            result.append("，忽略已存在数据 ").append(ignoredCount).append(" 条");
         }
 
         if (validationErrorCount > 0) {
@@ -521,5 +548,93 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
         }
 
         return result.toString();
+    }
+
+    /**
+     * 处理结果内部类
+     */
+    private static class ProcessResult {
+        List<BsFinishedProduct> insertList = new ArrayList<>();
+        List<BsFinishedProduct> updateList = new ArrayList<>();
+        int ignoredCount = 0;
+    }
+
+    /**
+     * 处理与数据库中已有数据的关系
+     *
+     * @param finishedProductList 产成品列表
+     * @param isUpdateSupport 是否支持更新
+     * @return 处理结果
+     */
+    private ProcessResult processExistingData(List<BsFinishedProduct> finishedProductList, Boolean isUpdateSupport) {
+        ProcessResult result = new ProcessResult();
+
+        // 获取所有编码
+        List<String> codes = new ArrayList<>();
+        for (BsFinishedProduct product : finishedProductList) {
+            if (StringUtils.isNotEmpty(product.getCode())) {
+                codes.add(product.getCode());
+            }
+        }
+
+        // 查询数据库中已存在的产成品
+        Map<String, BsFinishedProduct> existingProductMap = new HashMap<>();
+        if (!codes.isEmpty()) {
+            List<BsFinishedProduct> existingProducts = bsFinishedProductMapper.selectBsFinishedProductByCodes(codes);
+            for (BsFinishedProduct existing : existingProducts) {
+                existingProductMap.put(existing.getCode(), existing);
+            }
+        }
+
+        // 分类处理
+        for (BsFinishedProduct product : finishedProductList) {
+            String code = product.getCode();
+
+            // 空编码的数据不参与编码相关判断，直接进入新增列表
+            if (StringUtils.isEmpty(code)) {
+                result.insertList.add(product);
+                continue;
+            }
+
+            BsFinishedProduct existingProduct = existingProductMap.get(code);
+
+            if (existingProduct == null) {
+                // 不存在，新增
+                result.insertList.add(product);
+            } else if (Boolean.TRUE.equals(isUpdateSupport)) {
+                // 存在且支持更新
+                product.setId(existingProduct.getId());
+                // 保持原有的归属信息
+                product.setCustomerId(existingProduct.getCustomerId());
+                product.setCustomerName(existingProduct.getCustomerName());
+                product.setAgentId(existingProduct.getAgentId());
+                product.setAgentName(existingProduct.getAgentName());
+                result.updateList.add(product);
+            } else {
+                // 存在但不支持更新，忽略
+                result.ignoredCount++;
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * 分批更新产成品数据
+     *
+     * @param productList 产成品列表
+     * @return 更新成功的数量
+     */
+    private int batchUpdateProducts(List<BsFinishedProduct> productList) {
+        int batchSize = 500;
+        int totalUpdated = 0;
+
+        for (int i = 0; i < productList.size(); i += batchSize) {
+            int endIndex = Math.min(i + batchSize, productList.size());
+            List<BsFinishedProduct> batch = productList.subList(i, endIndex);
+            totalUpdated += bsFinishedProductMapper.updateBsFinishedProductBatch(batch);
+        }
+
+        return totalUpdated;
     }
 }
