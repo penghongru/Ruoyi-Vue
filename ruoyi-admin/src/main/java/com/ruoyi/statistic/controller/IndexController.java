@@ -1670,7 +1670,15 @@ public class IndexController {
                     .orElse(0L);
 
             entry.getValue().put("deviceStopTime", deviceStopTime.doubleValue());
-            entry.getValue().put("deviceUsagePercent", 1.0 - deviceStopTime.doubleValue() / (24 * 60 * 60));
+
+            // 计算设备使用率（0-1之间的小数）
+            Double deviceUsagePercent = 1.0 - deviceStopTime.doubleValue() / (24 * 60 * 60);
+            entry.getValue().put("deviceUsagePercent", deviceUsagePercent);
+
+            // 计算非计划停机率，转换为百分比格式，保留1位小数
+            Double deviceStopPercent = (1.0 - deviceUsagePercent) * 100;
+            entry.getValue().put("deviceStopPercent", NumberFormatUtils.formatDouble(deviceStopPercent, 1));
+
             entry.getValue().put("energyUsagePercent", (energyCost == 0 ? 0 : production / energyCost));
             entry.getValue().put("materialLossRate", (production == 0 ? 0 : materialCost / production));
         }

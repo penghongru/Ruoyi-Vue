@@ -24,7 +24,7 @@
                   {{ toFixed(energyConsumptionData.today.energyCost, 3) }}万元
                 </div>
               </div>
-            
+
               <el-row class="t-c">
                 <el-col :span="12">
                   <div class="kuang">
@@ -363,12 +363,12 @@ export default {
         { value: 1e4,  name: '万' },
         { value: 1,    name: '' }
       ];
-      
+
       // 处理负数
       if (num < 0) {
         return '-' + this.formatLargeNumber(Math.abs(num));
       }
-      
+
       // 找到最合适的单位
       for (const unit of units) {
         if (num >= unit.value) {
@@ -376,7 +376,7 @@ export default {
           return (num / unit.value).toFixed(1) + unit.name;
         }
       }
-      
+
       return num.toString();
     },
     toFixed(value, number) {
@@ -479,7 +479,7 @@ export default {
 
           serieLossRate.push(res.data[date].materialCost / res.data[date].production)
           serieEnergyUtilization.push((res.data[date].energyCost + res.data[date].waterUse + res.data[date].gasUse) / res.data[date].production)
-          serieDeviceUtilization.push(res.data[date].production / res.data[date].dewPoint)
+          serieDeviceUtilization.push(res.data[date].deviceStopPercent)
         }
 
         var line1 = {

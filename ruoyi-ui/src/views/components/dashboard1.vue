@@ -27,7 +27,7 @@
                   {{ toFixed(energyConsumptionData.today.energyCost, 3) }}万元
                 </div>
               </div>
-            
+
               <el-row class="t-c">
                 <el-col :span="12">
                   <div class="kuang">
@@ -101,7 +101,7 @@
         </el-col>
         <el-col :span="12">
           <div class="dashboard-div df-c" style="height: 200px;">
-            
+
             <div class="w100 m-t" style="padding-left: 20px; padding-right: 20px;">
               <el-row class="m-t-lg w100" :gutter="10" style="margin: auto;">
                 <el-col :span="6">
@@ -133,7 +133,7 @@
                       实时用气
                     </div>
                     <div class="p-15 t-l f" style="color: rgb(194 194 194);">
-                      
+
                       <el-carousel height="105px" :interval="5000" direction="vertical">
                         <el-carousel-item v-for="(list, idx) in realtimeStatisticsData['实时用气']" :key="'rs-ld-' + idx">
                           <div class="p-5 t-c">{{ list['设备名称'] }}</div>
@@ -437,12 +437,12 @@ export default {
         { value: 1e4,  name: '万' },
         { value: 1,    name: '' }
       ];
-      
+
       // 处理负数
       if (num < 0) {
         return '-' + this.formatLargeNumber(Math.abs(num));
       }
-      
+
       // 找到最合适的单位
       for (const unit of units) {
         if (num >= unit.value) {
@@ -450,7 +450,7 @@ export default {
           return (num / unit.value).toFixed(1) + unit.name;
         }
       }
-      
+
       return num.toString();
     },
     toFixed(value, number) {
@@ -553,7 +553,7 @@ export default {
 
           serieLossRate.push(res.data[date].materialCost / res.data[date].production)
           serieEnergyUtilization.push((res.data[date].energyCost + res.data[date].waterUse + res.data[date].gasUse) / res.data[date].production)
-          serieDeviceUtilization.push(res.data[date].production / res.data[date].dewPoint)
+          serieDeviceUtilization.push(res.data[date].deviceStopPercent)
         }
 
         var line1 = {
