@@ -7,6 +7,8 @@ import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
@@ -17,6 +19,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
@@ -36,6 +39,8 @@ import java.util.List;
 @RestController
 @RequestMapping("/basic/material_config")
 public class BsMaterialConfigController extends BaseController {
+    private static final Logger logger = LoggerFactory.getLogger(BsMaterialConfigController.class);
+
     @Resource
     private IBsMaterialConfigService bsMaterialConfigService;
     @Resource
@@ -102,6 +107,43 @@ public class BsMaterialConfigController extends BaseController {
 
         int insertCount = bsMaterialConfigService.insertBsMaterialConfigBatch(importList);
         return AjaxResult.success("成功导入 " + insertCount + " 条物料配置数据");
+    }
+
+    @ApiOperation("导入物料配置数据（完整版）")
+    @Log(title = "物料配置", businessType = BusinessType.IMPORT)
+    @PreAuthorize("@ss.hasPermi('basic:material_config:import')")
+    @PostMapping("/importData")
+    public AjaxResult importDataBatch(MultipartFile file, @RequestParam(value = "updateSupport", defaultValue = "false") String updateSupport) throws Exception {
+        ExcelUtil<BsMaterialConfig> util = new ExcelUtil<BsMaterialConfig>(BsMaterialConfig.class);
+        List<BsMaterialConfig> materialConfigList = util.importExcel(file.getInputStream());
+
+        // 验证导入数据不为空
+        if (materialConfigList == null || materialConfigList.isEmpty()) {
+            return error("导入文件为空或格式不正确");
+        }
+
+        try {
+            // 处理updateSupport参数，支持多种格式
+            Boolean isUpdateSupport = parseUpdateSupport(updateSupport);
+            logger.info("导入物料配置 - updateSupport原始值: {}, 解析后值: {}", updateSupport, isUpdateSupport);
+            String message = bsMaterialConfigService.importMaterialConfigBatch(materialConfigList, isUpdateSupport);
+            return success(message);
+        } catch (Exception e) {
+            return error("导入失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 解析updateSupport参数
+     * 支持: true/false, 1/0, "true"/"false", "1"/"0"
+     */
+    private Boolean parseUpdateSupport(String updateSupport) {
+        if (updateSupport == null || updateSupport.trim().isEmpty()) {
+            return false;
+        }
+
+        String value = updateSupport.trim().toLowerCase();
+        return "true".equals(value) || "1".equals(value);
     }
 
     @ApiOperation("获取物料配置详细信息")

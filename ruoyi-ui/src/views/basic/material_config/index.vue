@@ -113,7 +113,15 @@
         </el-button>
       </el-col>
       <el-col :span="1.5">
-        <ImportData data-type="material" @import-success="handleImportSuccess" />
+        <el-button
+          type="info"
+          plain
+          icon="el-icon-upload2"
+          size="mini"
+          @click="handleImport"
+          v-hasPermi="['basic:material_config:import']"
+        >导入
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -218,6 +226,32 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 导入对话框 -->
+    <el-dialog :title="upload.title" :visible.sync="upload.open" width="400px" append-to-body>
+      <el-upload
+        ref="upload"
+        :limit="1"
+        accept=".xlsx, .xls"
+        :disabled="upload.isUploading"
+        :auto-upload="false"
+        drag
+      >
+        <i class="el-icon-upload"></i>
+        <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+        <div class="el-upload__tip text-center" slot="tip">
+          <div class="el-upload__tip" slot="tip">
+            <el-checkbox v-model="upload.updateSupport">是否更新已存在的物料配置数据</el-checkbox>
+          </div>
+          <span>仅允许导入xls、xlsx格式文件。</span>
+          <el-link type="primary" :underline="false" style="font-size:12px;vertical-align: baseline;" @click="importTemplate">下载模板</el-link>
+        </div>
+      </el-upload>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitFileForm">确 定</el-button>
+        <el-button @click="upload.open = false">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -229,12 +263,12 @@ import {
   listMaterial_config,
   updateMaterial_config
 } from "@/api/basic/material_config";
-import ImportData from '@/components/Common/importData.vue'
+import { getToken } from "@/utils/auth";
+import request from '@/utils/request';
 
 export default {
   name: "Material_config",
   components: {
-    ImportData
   },
   props: {
     // 数量限制
@@ -283,7 +317,22 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {},
+      // 物料配置导入参数
+      upload: {
+        // 是否显示弹出层（物料配置导入）
+        open: false,
+        // 弹出层标题（物料配置导入）
+        title: "物料配置数据导入",
+        // 是否禁用上传
+        isUploading: false,
+        // 是否更新已经存在的物料配置数据
+        updateSupport: false,
+        // 设置上传的请求头部
+        headers: { Authorization: "Bearer " + getToken() },
+        // 上传的地址
+        url: process.env.VUE_APP_BASE_API + "/basic/material_config/importData"
+      }
     };
   },
   created() {
@@ -416,10 +465,52 @@ export default {
 
       this.download('basic/material_config/export', exportParams, `material_config_${new Date().getTime()}.xlsx`)
     },
-    /** 导入成功处理 */
-    handleImportSuccess(response) {
-      // 刷新列表数据
-      this.getList();
+    /** 导入按钮操作 */
+    handleImport() {
+      this.upload.title = "物料配置数据导入";
+      this.upload.open = true;
+    },
+    /** 下载模板操作 */
+    importTemplate() {
+      this.download('basic/material_config/import/template', {}, `material_config_template_${new Date().getTime()}.xlsx`)
+    },
+    // 提交上传文件
+    submitFileForm() {
+      const fileList = this.$refs.upload.uploadFiles;
+      if (fileList.length === 0) {
+        this.$modal.msgError("请选择要上传的文件");
+        return;
+      }
+
+      const file = fileList[0].raw;
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const url = `/basic/material_config/importData?updateSupport=${this.upload.updateSupport}`;
+
+      this.upload.isUploading = true;
+      this.$modal.loading("正在上传文件，请稍候...");
+
+      request({
+        url: url,
+        method: 'post',
+        data: formData,
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      }).then(response => {
+        this.upload.isUploading = false;
+        this.$modal.closeLoading();
+        this.$refs.upload.clearFiles();
+        this.upload.open = false;
+
+        this.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
+        this.getList();
+      }).catch(error => {
+        this.upload.isUploading = false;
+        this.$modal.closeLoading();
+        this.$modal.msgError("导入失败：" + (error.msg || error.message || "未知错误"));
+      });
     }
   }
 };

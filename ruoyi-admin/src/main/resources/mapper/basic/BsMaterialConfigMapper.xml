@@ -60,6 +60,7 @@
         <foreach item="code" collection="list" open="(" separator="," close=")">
             #{code}
         </foreach>
+        and del_flag = '0'
         order by create_time desc
     </select>
 

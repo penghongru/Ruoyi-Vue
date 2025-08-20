@@ -76,9 +76,18 @@ public interface IBsMaterialConfigService {
 
     /**
      * 删除物料配置信息
-     * 
+     *
      * @param id 物料配置主键
      * @return 结果
      */
     int deleteBsMaterialConfigById(Long id);
+
+    /**
+     * 批量导入物料配置数据（完整版，支持更新已存在数据）
+     *
+     * @param materialConfigList 物料配置数据列表
+     * @param isUpdateSupport 是否更新已存在的物料配置数据
+     * @return 结果
+     */
+    String importMaterialConfigBatch(List<BsMaterialConfig> materialConfigList, Boolean isUpdateSupport);
 }
