@@ -30,7 +30,7 @@ public class NumberFormatUtils {
     
     /**
      * 格式化Double值，保留指定位数小数
-     * 
+     *
      * @param value 原始值
      * @param scale 小数位数
      * @return 格式化后的值
@@ -39,8 +39,19 @@ public class NumberFormatUtils {
         if (value == null) {
             return 0.0;
         }
-        
+
         try {
+            // 检查是否为异常数值
+            if (Double.isNaN(value) || Double.isInfinite(value)) {
+                return 0.0;
+            }
+
+            // 检查是否为极大数值（科学计数法指数 > 20，即大于1E20）
+            // 这样可以保留正常的业务数据，只过滤掉明显异常的极大数值
+            if (Math.abs(value) > 1E20) {
+                return 0.0;
+            }
+
             BigDecimal bd = new BigDecimal(value);
             bd = bd.setScale(scale, RoundingMode.HALF_UP);
             return bd.doubleValue();

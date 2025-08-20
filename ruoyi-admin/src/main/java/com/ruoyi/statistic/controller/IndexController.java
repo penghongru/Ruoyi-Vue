@@ -30,6 +30,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.utils.TimeSeriesUtils;
+import com.ruoyi.common.utils.NumberFormatUtils;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.constants.ElectricityType;
 import com.ruoyi.constants.UserDashboardFlag;
@@ -1673,6 +1674,16 @@ public class IndexController {
             entry.getValue().put("energyUsagePercent", (energyCost == 0 ? 0 : production / energyCost));
             entry.getValue().put("materialLossRate", (production == 0 ? 0 : materialCost / production));
         }
+
+        // 格式化所有Double值，保留最多4位小数
+        for (Map.Entry<String, Map<String, Double>> entry : trend.entrySet()) {
+            Map<String, Double> dayData = entry.getValue();
+            for (Map.Entry<String, Double> valueEntry : dayData.entrySet()) {
+                Double formattedValue = NumberFormatUtils.getSafeNumber(valueEntry.getValue());
+                valueEntry.setValue(formattedValue);
+            }
+        }
+
         return trend;
     }
 
@@ -1785,43 +1796,50 @@ public class IndexController {
         Double y2yUnitEnergyCost = y2yProduction > 0 ?
                 (y2yElectricityUse * electricityTariff + y2yWaterUse * waterFee) / y2yProduction : 0.0;
 
-        Map<String, Object> result = ImmutableMap.of(
-                "current", ImmutableMap.<String, Double>builder()
-                        .put("production", currentProduction)
-                        .put("dewPoint", Optional.ofNullable(
-                                        deviceDataService.getPropertyAvg("压力露点", deviceIds, currentStart, currentEnd))
-                                .orElse(0.0))
-                        .put("electricityUse", currentElectricityUse)
-                        .put("waterUse", currentWaterUse)
-                        .put("gasUse", currentGasUse)
-                        .put("unitEnergyCost", currentUnitEnergyCost)
-                        .build(),
-                "m2m", ImmutableMap.<String, Double>builder()
-                        .put("production", m2mProduction)
-                        .put("dewPoint", Optional.ofNullable(
-                                        deviceDataService.getPropertyAvg("压力露点", deviceIds, m2mStart, m2mEnd))
-                                .orElse(0.0))
-                        .put("electricityUse", m2mElectricityUse)
-                        .put("waterUse", m2mWaterUse)
-                        .put("gasUse", m2mGasUse)
-                        .put("unitEnergyCost", m2mUnitEnergyCost)
-                        .build(),
-                "y2y", ImmutableMap.<String, Double>builder()
-                        .put("production", y2yProduction)
-                        .put("dewPoint", Optional.ofNullable(
-                                        deviceDataService.getPropertyAvg("压力露点", deviceIds, y2yStart, y2yEnd))
-                                .orElse(0.0))
-                        .put("electricityUse", y2yElectricityUse)
-                        .put("waterUse", y2yWaterUse)
-                        .put("gasUse", y2yGasUse)
-                        .put("unitEnergyCost", y2yUnitEnergyCost)
-                        .build(),
-                "electricityAnalysis", ImmutableMap.of(
-                        "lifeUse", getElectricityCost(lifeDeviceIds, currentStart, currentEnd),
-                        "officeUse", getElectricityCost(officeDeviceIds, currentStart, currentEnd),
-                        "productionUse", getElectricityCost(productionDeviceIds, currentStart, currentEnd)
-                )
-        );
+        Map<String, Object> result = new HashMap<>();
+
+        Map<String, Object> currentData = new HashMap<>();
+        currentData.put("production", currentProduction);
+        currentData.put("dewPoint", Optional.ofNullable(
+                        deviceDataService.getPropertyAvg("压力露点", deviceIds, currentStart, currentEnd))
+                .orElse(0.0));
+        currentData.put("electricityUse", currentElectricityUse);
+        currentData.put("waterUse", currentWaterUse);
+        currentData.put("gasUse", currentGasUse);
+        currentData.put("unitEnergyCost", currentUnitEnergyCost);
+        result.put("current", currentData);
+
+        Map<String, Object> m2mData = new HashMap<>();
+        m2mData.put("production", m2mProduction);
+        m2mData.put("dewPoint", Optional.ofNullable(
+                        deviceDataService.getPropertyAvg("压力露点", deviceIds, m2mStart, m2mEnd))
+                .orElse(0.0));
+        m2mData.put("electricityUse", m2mElectricityUse);
+        m2mData.put("waterUse", m2mWaterUse);
+        m2mData.put("gasUse", m2mGasUse);
+        m2mData.put("unitEnergyCost", m2mUnitEnergyCost);
+        result.put("m2m", m2mData);
+
+        Map<String, Object> y2yData = new HashMap<>();
+        y2yData.put("production", y2yProduction);
+        y2yData.put("dewPoint", Optional.ofNullable(
+                        deviceDataService.getPropertyAvg("压力露点", deviceIds, y2yStart, y2yEnd))
+                .orElse(0.0));
+        y2yData.put("electricityUse", y2yElectricityUse);
+        y2yData.put("waterUse", y2yWaterUse);
+        y2yData.put("gasUse", y2yGasUse);
+        y2yData.put("unitEnergyCost", y2yUnitEnergyCost);
+        result.put("y2y", y2yData);
+
+        Map<String, Object> electricityAnalysisData = new HashMap<>();
+        electricityAnalysisData.put("lifeUse", getElectricityCost(lifeDeviceIds, currentStart, currentEnd));
+        electricityAnalysisData.put("officeUse", getElectricityCost(officeDeviceIds, currentStart, currentEnd));
+        electricityAnalysisData.put("productionUse", getElectricityCost(productionDeviceIds, currentStart, currentEnd));
+        result.put("electricityAnalysis", electricityAnalysisData);
+
+        // 格式化所有Double值，保留最多4位小数
+        formatResultDoubleValues(result);
+
         return result;
     }
 
@@ -1888,22 +1906,28 @@ public class IndexController {
                         carbonEmissionService.getCarbonEmissionConfig(customerId, agentId))
                 .orElse(0.374);
 
-        return ImmutableMap.of(
-                "today", ImmutableMap.of(
-                        "energyCost", todayProduction,
-                        "electricityUse", todayElectricityUse,
-                        "waterUse", todayWaterUse,
-                        "gasUse", todayGasUse,
-                        "carbonEmission", carbonEmission * todayProduction
-                ),
-                "yesterday", ImmutableMap.of(
-                        "energyCost", yesterdayProduction,
-                        "electricityUse", yesterdayElectricityUse,
-                        "waterUse", yesterdayWaterUse,
-                        "gasUse", yesterdayGasUse,
-                        "carbonEmission", carbonEmission * yesterdayProduction
-                )
-        );
+        Map<String, Object> result = new HashMap<>();
+
+        Map<String, Object> todayData = new HashMap<>();
+        todayData.put("energyCost", todayProduction);
+        todayData.put("electricityUse", todayElectricityUse);
+        todayData.put("waterUse", todayWaterUse);
+        todayData.put("gasUse", todayGasUse);
+        todayData.put("carbonEmission", carbonEmission * todayProduction);
+        result.put("today", todayData);
+
+        Map<String, Object> yesterdayData = new HashMap<>();
+        yesterdayData.put("energyCost", yesterdayProduction);
+        yesterdayData.put("electricityUse", yesterdayElectricityUse);
+        yesterdayData.put("waterUse", yesterdayWaterUse);
+        yesterdayData.put("gasUse", yesterdayGasUse);
+        yesterdayData.put("carbonEmission", carbonEmission * yesterdayProduction);
+        result.put("yesterday", yesterdayData);
+
+        // 格式化所有Double值，保留最多4位小数
+        formatResultDoubleValues(result);
+
+        return result;
     }
 
     /**
@@ -2668,6 +2692,52 @@ public class IndexController {
         Set<String> propertyNames = getDevicePropertyNames(device);
         return propertyNames.contains("进气温度") ||
                propertyNames.contains("压力露点");
+    }
+
+    /**
+     * 格式化Map中的所有Double值，保留最多4位小数
+     * 处理异常数值（无穷大、NaN、过大的科学计数法数值）
+     */
+    @SuppressWarnings("unchecked")
+    private void formatMapDoubleValues(Map<String, Object> map) {
+        if (map == null) {
+            return;
+        }
+
+        for (Map.Entry<String, Object> entry : map.entrySet()) {
+            Object value = entry.getValue();
+            if (value instanceof Double) {
+                // 使用NumberFormatUtils处理异常数值并格式化为最多4位小数
+                Double formattedValue = NumberFormatUtils.formatDouble((Double) value, 4);
+                // 进一步检查是否为安全数值
+                entry.setValue(NumberFormatUtils.getSafeNumber(formattedValue));
+            } else if (value instanceof Map) {
+                // 递归处理嵌套的Map
+                formatMapDoubleValues((Map<String, Object>) value);
+            }
+        }
+    }
+
+    /**
+     * 格式化包含多个Map的结果，保留最多4位小数
+     */
+    private void formatResultDoubleValues(Map<String, Object> result) {
+        if (result == null) {
+            return;
+        }
+
+        for (Map.Entry<String, Object> entry : result.entrySet()) {
+            Object value = entry.getValue();
+            if (value instanceof Map) {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> mapValue = (Map<String, Object>) value;
+                formatMapDoubleValues(mapValue);
+            } else if (value instanceof Double) {
+                // 直接处理Double值
+                Double formattedValue = NumberFormatUtils.formatDouble((Double) value, 4);
+                entry.setValue(NumberFormatUtils.getSafeNumber(formattedValue));
+            }
+        }
     }
 
 }
