@@ -73,4 +73,13 @@ public interface IBsProductionDeviceService {
      * @return 结果
      */
     int deleteBsProductionDeviceById(Long id);
+
+    /**
+     * 批量导入生产设备数据（完整版，支持更新已存在数据）
+     *
+     * @param productionDeviceList 生产设备数据列表
+     * @param isUpdateSupport 是否更新已存在的生产设备数据
+     * @return 结果
+     */
+    String importProductionDeviceBatch(List<BsProductionDevice> productionDeviceList, Boolean isUpdateSupport);
 }

@@ -25,6 +25,9 @@ import com.ruoyi.business.basic.domain.BsProductionDevice;
 import com.ruoyi.business.basic.service.IBsProductionDeviceService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 生产设备Controller
@@ -36,6 +39,8 @@ import com.ruoyi.common.core.page.TableDataInfo;
 @RestController
 @RequestMapping("/basic/production_device")
 public class BsProductionDeviceController extends BaseController {
+    private static final Logger logger = LoggerFactory.getLogger(BsProductionDeviceController.class);
+
     @Resource
     private IBsProductionDeviceService bsProductionDeviceService;
     @Resource
@@ -78,6 +83,43 @@ public class BsProductionDeviceController extends BaseController {
 
         int insertCount = bsProductionDeviceService.insertBsProductionDeviceBatch(importList);
         return AjaxResult.success("成功导入 " + insertCount + " 条生产设备数据");
+    }
+
+    @ApiOperation("导入生产设备数据（完整版）")
+    @Log(title = "生产设备", businessType = BusinessType.IMPORT)
+    @PreAuthorize("@ss.hasPermi('basic:production_device:import')")
+    @PostMapping("/importData")
+    public AjaxResult importDataBatch(MultipartFile file, @RequestParam(value = "updateSupport", defaultValue = "false") String updateSupport) throws Exception {
+        ExcelUtil<BsProductionDevice> util = new ExcelUtil<BsProductionDevice>(BsProductionDevice.class);
+        List<BsProductionDevice> productionDeviceList = util.importExcel(file.getInputStream());
+
+        // 验证导入数据不为空
+        if (productionDeviceList == null || productionDeviceList.isEmpty()) {
+            return error("导入文件为空或格式不正确");
+        }
+
+        try {
+            // 处理updateSupport参数，支持多种格式
+            Boolean isUpdateSupport = parseUpdateSupport(updateSupport);
+            logger.info("导入生产设备 - updateSupport原始值: {}, 解析后值: {}", updateSupport, isUpdateSupport);
+            String message = bsProductionDeviceService.importProductionDeviceBatch(productionDeviceList, isUpdateSupport);
+            return success(message);
+        } catch (Exception e) {
+            return error("导入失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 解析updateSupport参数
+     * 支持: true/false, 1/0, "true"/"false", "1"/"0"
+     */
+    private Boolean parseUpdateSupport(String updateSupport) {
+        if (updateSupport == null || updateSupport.trim().isEmpty()) {
+            return false;
+        }
+
+        String value = updateSupport.trim().toLowerCase();
+        return "true".equals(value) || "1".equals(value);
     }
 
     @ApiOperation("导出生产设备列表")
