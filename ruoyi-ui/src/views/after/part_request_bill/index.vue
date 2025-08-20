@@ -1,150 +1,150 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="配件申请单号" prop="code">
-                    <el-input
-                        v-model="queryParams.code"
-                        placeholder="请输入配件申请单号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="故障单编号" prop="faultBillId">
-                    <el-input
-                        v-model="queryParams.faultBillId"
-                        placeholder="请输入故障单编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="故障单号" prop="faultBillCode">
-                    <el-input
-                        v-model="queryParams.faultBillCode"
-                        placeholder="请输入故障单号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="维修单编号" prop="repairBillId">
-                    <el-input
-                        v-model="queryParams.repairBillId"
-                        placeholder="请输入维修单编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="维修单号" prop="repairBillCode">
-                    <el-input
-                        v-model="queryParams.repairBillCode"
-                        placeholder="请输入维修单号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="项目编号" prop="projectId">
-                    <el-input
-                        v-model="queryParams.projectId"
-                        placeholder="请输入项目编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="项目名称" prop="projectName">
-                    <el-input
-                        v-model="queryParams.projectName"
-                        placeholder="请输入项目名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="设备编号" prop="deviceId">
-                    <el-input
-                        v-model="queryParams.deviceId"
-                        placeholder="请输入设备编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="设备名称" prop="deviceName">
-                    <el-input
-                        v-model="queryParams.deviceName"
-                        placeholder="请输入设备名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="代理商编号" prop="agentId">
-                    <el-input
-                        v-model="queryParams.agentId"
-                        placeholder="请输入代理商编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="代理商名称" prop="agentName">
-                    <el-input
-                        v-model="queryParams.agentName"
-                        placeholder="请输入代理商名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="客户编号" prop="customerId">
-                    <el-input
-                        v-model="queryParams.customerId"
-                        placeholder="请输入客户编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="客户名称" prop="customerName">
-                    <el-input
-                        v-model="queryParams.customerName"
-                        placeholder="请输入客户名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="客户联系人" prop="customerContract">
-                    <el-input
-                        v-model="queryParams.customerContract"
-                        placeholder="请输入客户联系人"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="客户联系电话" prop="customerPhone">
-                    <el-input
-                        v-model="queryParams.customerPhone"
-                        placeholder="请输入客户联系电话"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="申请时间" prop="requestDate">
-                    <el-date-picker clearable
-                                    v-model="queryParams.requestDate"
-                                    type="date"
-                                    value-format="yyyy-MM-dd"
-                                    placeholder="请选择申请时间">
-                    </el-date-picker>
-                  </el-form-item>
-                  <el-form-item label="发货时间" prop="dispatchDate">
-                    <el-date-picker clearable
-                                    v-model="queryParams.dispatchDate"
-                                    type="date"
-                                    value-format="yyyy-MM-dd"
-                                    placeholder="请选择发货时间">
-                    </el-date-picker>
-                  </el-form-item>
-                  <el-form-item label="到货时间" prop="arriveDate">
-                    <el-date-picker clearable
-                                    v-model="queryParams.arriveDate"
-                                    type="date"
-                                    value-format="yyyy-MM-dd"
-                                    placeholder="请选择到货时间">
-                    </el-date-picker>
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <!-- <el-form-item label="配件申请单号" prop="code">
+        <el-input
+            v-model="queryParams.code"
+            placeholder="请输入配件申请单号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="故障单编号" prop="faultBillId">
+        <el-input
+            v-model="queryParams.faultBillId"
+            placeholder="请输入故障单编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="故障单号" prop="faultBillCode">
+        <el-input
+            v-model="queryParams.faultBillCode"
+            placeholder="请输入故障单号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="维修单编号" prop="repairBillId">
+        <el-input
+            v-model="queryParams.repairBillId"
+            placeholder="请输入维修单编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="维修单号" prop="repairBillCode">
+        <el-input
+            v-model="queryParams.repairBillCode"
+            placeholder="请输入维修单号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="项目编号" prop="projectId">
+        <el-input
+            v-model="queryParams.projectId"
+            placeholder="请输入项目编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="项目名称" prop="projectName">
+        <el-input
+            v-model="queryParams.projectName"
+            placeholder="请输入项目名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="设备编号" prop="deviceId">
+        <el-input
+            v-model="queryParams.deviceId"
+            placeholder="请输入设备编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="设备名称" prop="deviceName">
+        <el-input
+            v-model="queryParams.deviceName"
+            placeholder="请输入设备名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="代理商编号" prop="agentId">
+        <el-input
+            v-model="queryParams.agentId"
+            placeholder="请输入代理商编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="代理商名称" prop="agentName">
+        <el-input
+            v-model="queryParams.agentName"
+            placeholder="请输入代理商名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="客户编号" prop="customerId">
+        <el-input
+            v-model="queryParams.customerId"
+            placeholder="请输入客户编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="客户名称" prop="customerName">
+        <el-input
+            v-model="queryParams.customerName"
+            placeholder="请输入客户名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="客户联系人" prop="customerContract">
+        <el-input
+            v-model="queryParams.customerContract"
+            placeholder="请输入客户联系人"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="客户联系电话" prop="customerPhone">
+        <el-input
+            v-model="queryParams.customerPhone"
+            placeholder="请输入客户联系电话"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
+      <el-form-item label="申请时间" prop="requestDate">
+        <el-date-picker clearable
+                        v-model="queryParams.requestDate"
+                        type="date"
+                        value-format="yyyy-MM-dd"
+                        placeholder="请选择申请时间">
+        </el-date-picker>
+      </el-form-item>
+      <el-form-item label="发货时间" prop="dispatchDate">
+        <el-date-picker clearable
+                        v-model="queryParams.dispatchDate"
+                        type="date"
+                        value-format="yyyy-MM-dd"
+                        placeholder="请选择发货时间">
+        </el-date-picker>
+      </el-form-item>
+      <el-form-item label="到货时间" prop="arriveDate">
+        <el-date-picker clearable
+                        v-model="queryParams.arriveDate"
+                        type="date"
+                        value-format="yyyy-MM-dd"
+                        placeholder="请选择到货时间">
+        </el-date-picker>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -152,7 +152,7 @@
     </el-form>
 
     <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
+      <!-- <el-col :span="1.5">
         <el-button
             type="primary"
             plain
@@ -172,7 +172,7 @@
             @click="handleUpdate"
             v-hasPermi="['after:part_request_bill:edit']"
         >修改</el-button>
-      </el-col>
+      </el-col> -->
       <el-col :span="1.5">
         <el-button
             type="danger"
@@ -199,38 +199,38 @@
 
     <el-table v-loading="loading" :data="part_request_billList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="配件申请单号" align="center" prop="code" />
-              <el-table-column label="故障单编号" align="center" prop="faultBillId" />
-              <el-table-column label="故障单号" align="center" prop="faultBillCode" />
-              <el-table-column label="维修单编号" align="center" prop="repairBillId" />
-              <el-table-column label="维修单号" align="center" prop="repairBillCode" />
-              <el-table-column label="项目编号" align="center" prop="projectId" />
-              <el-table-column label="项目名称" align="center" prop="projectName" />
-              <el-table-column label="设备编号" align="center" prop="deviceId" />
-              <el-table-column label="设备名称" align="center" prop="deviceName" />
-              <el-table-column label="代理商编号" align="center" prop="agentId" />
-              <el-table-column label="代理商名称" align="center" prop="agentName" />
-              <el-table-column label="客户编号" align="center" prop="customerId" />
-              <el-table-column label="客户名称" align="center" prop="customerName" />
-              <el-table-column label="客户联系人" align="center" prop="customerContract" />
-              <el-table-column label="客户联系电话" align="center" prop="customerPhone" />
-              <el-table-column label="配件状态" align="center" prop="partStatus" />
-              <el-table-column label="申请时间" align="center" prop="requestDate" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.requestDate, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="发货时间" align="center" prop="dispatchDate" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.dispatchDate, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="到货时间" align="center" prop="arriveDate" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.arriveDate, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
+      <el-table-column label="编号" align="center" prop="id" />
+      <!-- <el-table-column label="配件申请单号" align="center" prop="code" /> -->
+      <!-- <el-table-column label="故障单编号" align="center" prop="faultBillId" /> -->
+      <el-table-column label="故障单号" align="center" prop="faultBillCode" />
+      <!-- <el-table-column label="维修单编号" align="center" prop="repairBillId" /> -->
+      <el-table-column label="维修单号" align="center" prop="repairBillCode" />
+      <!-- <el-table-column label="项目编号" align="center" prop="projectId" /> -->
+      <el-table-column label="项目名称" align="center" prop="projectName" />
+      <!-- <el-table-column label="设备编号" align="center" prop="deviceId" /> -->
+      <el-table-column label="设备名称" align="center" prop="deviceName" />
+      <!-- <el-table-column label="代理商编号" align="center" prop="agentId" /> -->
+      <el-table-column label="代理商名称" align="center" prop="agentName" />
+      <!-- <el-table-column label="客户编号" align="center" prop="customerId" /> -->
+      <el-table-column label="客户名称" align="center" prop="customerName" />
+      <el-table-column label="客户联系人" align="center" prop="customerContract" />
+      <el-table-column label="客户联系电话" align="center" prop="customerPhone" />
+      <!-- <el-table-column label="配件状态" align="center" prop="partStatus" /> -->
+      <!-- <el-table-column label="申请时间" align="center" prop="requestDate" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.requestDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="发货时间" align="center" prop="dispatchDate" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.dispatchDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="到货时间" align="center" prop="arriveDate" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.arriveDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column> -->
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
