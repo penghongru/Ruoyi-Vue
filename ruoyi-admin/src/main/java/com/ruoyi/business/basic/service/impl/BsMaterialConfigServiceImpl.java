@@ -429,9 +429,10 @@ public class BsMaterialConfigServiceImpl implements IBsMaterialConfigService {
     private List<String> validateMaterialConfig(BsMaterialConfig config, int rowNum) {
         List<String> errors = new ArrayList<>();
 
-        if (StringUtils.isEmpty(config.getName())) {
-            errors.add("第" + rowNum + "行：物料名称不能为空");
-        }
+        // 物料名称允许为空，不进行验证
+        // if (StringUtils.isEmpty(config.getName())) {
+        //     errors.add("第" + rowNum + "行：物料名称不能为空");
+        // }
 
         if (config.getPrice() == null) {
             errors.add("第" + rowNum + "行：物料价格不能为空");
