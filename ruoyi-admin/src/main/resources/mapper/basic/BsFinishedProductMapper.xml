@@ -156,22 +156,55 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         order by create_time desc
     </select>
 
-    <!-- 批量更新产成品库 -->
+    <!-- 批量更新产成品库 - 使用CASE WHEN语法 -->
     <update id="updateBsFinishedProductBatch" parameterType="java.util.List">
-        <foreach collection="list" item="item" separator=";">
-            update bs_finished_product
-            <set>
-                <if test="item.name != null and item.name != ''">name = #{item.name},</if>
-                <if test="item.spec != null">spec = #{item.spec},</if>
-                <if test="item.marketPrice != null">market_price = #{item.marketPrice},</if>
-                <if test="item.customerName != null">customer_name = #{item.customerName},</if>
-                <if test="item.agentName != null">agent_name = #{item.agentName},</if>
-                <if test="item.updateBy != null">update_by = #{item.updateBy},</if>
-                <if test="item.updateTime != null">update_time = #{item.updateTime},</if>
-                <if test="item.remark != null">remark = #{item.remark}</if>
-            </set>
-            where id = #{item.id} and del_flag = '0'
+        UPDATE bs_finished_product
+        SET
+            name = CASE id
+                <foreach collection="list" item="item">
+                    WHEN #{item.id} THEN #{item.name}
+                </foreach>
+            END,
+            spec = CASE id
+                <foreach collection="list" item="item">
+                    WHEN #{item.id} THEN #{item.spec}
+                </foreach>
+            END,
+            market_price = CASE id
+                <foreach collection="list" item="item">
+                    WHEN #{item.id} THEN #{item.marketPrice}
+                </foreach>
+            END,
+            customer_name = CASE id
+                <foreach collection="list" item="item">
+                    WHEN #{item.id} THEN #{item.customerName}
+                </foreach>
+            END,
+            agent_name = CASE id
+                <foreach collection="list" item="item">
+                    WHEN #{item.id} THEN #{item.agentName}
+                </foreach>
+            END,
+            update_by = CASE id
+                <foreach collection="list" item="item">
+                    WHEN #{item.id} THEN #{item.updateBy}
+                </foreach>
+            END,
+            update_time = CASE id
+                <foreach collection="list" item="item">
+                    WHEN #{item.id} THEN #{item.updateTime}
+                </foreach>
+            END,
+            remark = CASE id
+                <foreach collection="list" item="item">
+                    WHEN #{item.id} THEN #{item.remark}
+                </foreach>
+            END
+        WHERE id IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
         </foreach>
+        AND del_flag = '0'
     </update>
 
 </mapper>

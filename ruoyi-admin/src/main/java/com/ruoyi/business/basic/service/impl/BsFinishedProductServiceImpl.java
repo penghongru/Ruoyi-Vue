@@ -6,6 +6,9 @@ import com.ruoyi.common.utils.uuid.IdUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import java.math.BigDecimal;
 import javax.annotation.Resource;
+import org.apache.ibatis.session.ExecutorType;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionFactory;
 
 import com.ruoyi.constants.BelongType;
 import org.springframework.stereotype.Service;
@@ -31,6 +34,8 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
     private BsFinishedProductMapper bsFinishedProductMapper;
     @Resource
     private BelongUtil belongUtil;
+    @Resource
+    private SqlSessionFactory sqlSessionFactory;
 
     /**
      * 查询产成品库
@@ -620,19 +625,83 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
     }
 
     /**
-     * 分批更新产成品数据
+     * 分批更新产成品数据 - 使用MyBatis BatchExecutor
      *
      * @param productList 产成品列表
      * @return 更新成功的数量
      */
     private int batchUpdateProducts(List<BsFinishedProduct> productList) {
-        int batchSize = 500;
+        if (productList.isEmpty()) {
+            return 0;
+        }
+
         int totalUpdated = 0;
+        SqlSession batchSqlSession = null;
+
+        try {
+            // 创建批量执行的SqlSession
+            batchSqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH, false);
+            BsFinishedProductMapper batchMapper = batchSqlSession.getMapper(BsFinishedProductMapper.class);
+
+            // 分批处理，每批500条
+            int batchSize = 500;
+            for (int i = 0; i < productList.size(); i += batchSize) {
+                int endIndex = Math.min(i + batchSize, productList.size());
+                List<BsFinishedProduct> batch = productList.subList(i, endIndex);
+
+                // 批量执行更新
+                for (BsFinishedProduct product : batch) {
+                    batchMapper.updateBsFinishedProduct(product);
+                }
+
+                // 执行批量操作
+                batchSqlSession.flushStatements();
+                totalUpdated += batch.size();
+            }
+
+            // 提交事务
+            batchSqlSession.commit();
+
+        } catch (Exception e) {
+//            logger.error("批量更新产成品失败: {}", e.getMessage(), e);
+            if (batchSqlSession != null) {
+                batchSqlSession.rollback();
+            }
+            throw new RuntimeException("批量更新失败: " + e.getMessage());
+        } finally {
+            if (batchSqlSession != null) {
+                batchSqlSession.close();
+            }
+        }
+
+        return totalUpdated;
+    }
+
+    /**
+     * 使用CASE WHEN语法的批量更新（备选方案）
+     *
+     * @param productList 产成品列表
+     * @return 更新成功的数量
+     */
+    private int batchUpdateProductsWithCaseWhen(List<BsFinishedProduct> productList) {
+        if (productList.isEmpty()) {
+            return 0;
+        }
+
+        int totalUpdated = 0;
+        int batchSize = 100; // CASE WHEN方式建议较小的批次
 
         for (int i = 0; i < productList.size(); i += batchSize) {
             int endIndex = Math.min(i + batchSize, productList.size());
             List<BsFinishedProduct> batch = productList.subList(i, endIndex);
-            totalUpdated += bsFinishedProductMapper.updateBsFinishedProductBatch(batch);
+
+            try {
+                int result = bsFinishedProductMapper.updateBsFinishedProductBatch(batch);
+                totalUpdated += result;
+            } catch (Exception e) {
+//                logger.error("批量更新产成品失败，批次: {}-{}, 错误: {}", i, endIndex, e.getMessage());
+                throw new RuntimeException("批量更新失败: " + e.getMessage());
+            }
         }
 
         return totalUpdated;

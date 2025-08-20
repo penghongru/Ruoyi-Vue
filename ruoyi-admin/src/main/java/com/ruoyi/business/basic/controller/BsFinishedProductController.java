@@ -29,6 +29,8 @@ import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.basic.domain.BsFinishedProduct;
 import com.ruoyi.business.basic.service.IBsFinishedProductService;
 import com.ruoyi.common.core.page.TableDataInfo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 产成品库Controller
@@ -40,6 +42,8 @@ import com.ruoyi.common.core.page.TableDataInfo;
 @RestController
 @RequestMapping("/basic/finished_product")
 public class BsFinishedProductController extends BaseController {
+    private static final Logger logger = LoggerFactory.getLogger(BsFinishedProductController.class);
+
     @Resource
     private IBsFinishedProductService bsFinishedProductService;
     @Resource
@@ -164,7 +168,7 @@ public class BsFinishedProductController extends BaseController {
     @Log(title = "产成品库", businessType = BusinessType.IMPORT)
     @PreAuthorize("@ss.hasPermi('basic:finished_product:import')")
     @PostMapping("/importData")
-    public AjaxResult importDataBatch(MultipartFile file, Boolean updateSupport) throws Exception {
+    public AjaxResult importDataBatch(MultipartFile file, @RequestParam(value = "updateSupport", defaultValue = "false") String updateSupport) throws Exception {
         ExcelUtil<BsFinishedProduct> util = new ExcelUtil<BsFinishedProduct>(BsFinishedProduct.class);
         List<BsFinishedProduct> finishedProductList = util.importExcel(file.getInputStream());
 
@@ -174,12 +178,26 @@ public class BsFinishedProductController extends BaseController {
         }
 
         try {
-            // 如果updateSupport为null，默认为false
-            Boolean isUpdateSupport = updateSupport != null ? updateSupport : false;
+            // 处理updateSupport参数，支持多种格式
+            Boolean isUpdateSupport = parseUpdateSupport(updateSupport);
+            logger.info("导入产成品库 - updateSupport原始值: {}, 解析后值: {}", updateSupport, isUpdateSupport);
             String message = bsFinishedProductService.importFinishedProductBatch(finishedProductList, isUpdateSupport);
             return success(message);
         } catch (Exception e) {
             return error("导入失败：" + e.getMessage());
         }
+    }
+
+    /**
+     * 解析updateSupport参数
+     * 支持: true/false, 1/0, "true"/"false", "1"/"0"
+     */
+    private Boolean parseUpdateSupport(String updateSupport) {
+        if (updateSupport == null || updateSupport.trim().isEmpty()) {
+            return false;
+        }
+
+        String value = updateSupport.trim().toLowerCase();
+        return "true".equals(value) || "1".equals(value);
     }
 }

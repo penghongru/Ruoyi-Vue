@@ -163,11 +163,7 @@
         ref="upload"
         :limit="1"
         accept=".xlsx, .xls"
-        :headers="upload.headers"
-        :action="upload.url"
         :disabled="upload.isUploading"
-        :on-progress="handleFileUploadProgress"
-        :on-success="handleFileSuccess"
         :auto-upload="false"
         drag
       >
@@ -195,6 +191,7 @@
 <script>
 import { listFinishedProduct, getFinishedProduct, delFinishedProduct, addFinishedProduct, updateFinishedProduct } from "@/api/basic/finished_product";
 import { getToken } from "@/utils/auth";
+import request from '@/utils/request';
 
 export default {
   name: "FinishedProduct",
@@ -249,11 +246,13 @@ export default {
         // 是否禁用上传
         isUploading: false,
         // 是否更新已经存在的产成品库数据
-        updateSupport: 0,
+        updateSupport: false,
         // 设置上传的请求头部
         headers: { Authorization: "Bearer " + getToken() },
         // 上传的地址
-        url: process.env.VUE_APP_BASE_API + "/basic/finished_product/importData"
+        url: process.env.VUE_APP_BASE_API + "/basic/finished_product/importData",
+        // 上传时的额外参数
+        data: {}
       }
     };
   },
@@ -364,25 +363,49 @@ export default {
     importTemplate() {
       this.download('basic/finished_product/importTemplate', {}, `finished_product_template_${new Date().getTime()}.xlsx`)
     },
-    // 文件上传中处理
-    handleFileUploadProgress(event, file, fileList) {
-      this.upload.isUploading = true;
-    },
-    // 文件上传成功处理
-    handleFileSuccess(response, file, fileList) {
-      this.upload.open = false;
-      this.upload.isUploading = false;
-      this.$refs.upload.clearFiles();
-      this.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
-      this.getList();
-    },
+
     // 提交上传文件
     submitFileForm() {
-      // 设置上传参数
-      this.$refs.upload.data = {
-        updateSupport: this.upload.updateSupport
-      };
-      this.$refs.upload.submit();
+      console.log('submitFileForm 被调用');
+      const fileList = this.$refs.upload.uploadFiles;
+      console.log('文件列表:', fileList);
+
+      if (fileList.length === 0) {
+        this.$modal.msgError("请选择要上传的文件");
+        return;
+      }
+
+      const file = fileList[0].raw;
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const url = `/basic/finished_product/importData?updateSupport=${this.upload.updateSupport}`;
+      console.log('请求URL:', url);
+      console.log('updateSupport值:', this.upload.updateSupport);
+
+      this.upload.isUploading = true;
+      this.$modal.loading("正在上传文件，请稍候...");
+
+      request({
+        url: url,
+        method: 'post',
+        data: formData,
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      }).then(response => {
+        this.upload.isUploading = false;
+        this.$modal.closeLoading();
+        this.$refs.upload.clearFiles();
+        this.upload.open = false;
+
+        this.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
+        this.getList();
+      }).catch(error => {
+        this.upload.isUploading = false;
+        this.$modal.closeLoading();
+        this.$modal.msgError("导入失败：" + (error.msg || error.message || "未知错误"));
+      });
     }
   }
 };
