@@ -454,8 +454,8 @@ export default {
       return num.toString();
     },
     toFixed(value, number) {
-      if (!value) {
-        return value;
+      if (value === null || value === undefined) {
+        return '0';
       }
       if (value.toString().indexOf('e+') !== -1) {
         return this.formatLargeNumber(value);
@@ -467,6 +467,18 @@ export default {
         return value;
       }
       return value.toFixed(number);
+    },
+    // 格式化百分比数值，添加%单位
+    formatPercentage(value) {
+      if (value === null || value === undefined) {
+        return '0.0%';
+      }
+      // 确保数值有效
+      const numValue = parseFloat(value);
+      if (isNaN(numValue)) {
+        return '0.0%';
+      }
+      return numValue.toFixed(1) + '%';
     },
     runNowTime() {
       var date = new Date();
@@ -620,7 +632,21 @@ export default {
             ]
         }
         var line3 = {
-            tooltip: { trigger: 'axis' },
+            tooltip: {
+                trigger: 'axis',
+                formatter: function(params) {
+                    var result = params[0].name + '<br/>';
+                    params.forEach(function(item) {
+                        var value = item.value;
+                        // 为非计划停机率添加%单位
+                        if (item.seriesName === '非计划停机率') {
+                            value = (value === null || value === undefined || isNaN(value)) ? '0.0%' : value.toFixed(1) + '%';
+                        }
+                        result += item.marker + ' ' + item.seriesName + ': ' + value + '<br/>';
+                    });
+                    return result;
+                }
+            },
             legend: {
                 data: ['压力露点', '产值', '非计划停机率'],
                 textStyle: { color: '#b8d9ff' }
