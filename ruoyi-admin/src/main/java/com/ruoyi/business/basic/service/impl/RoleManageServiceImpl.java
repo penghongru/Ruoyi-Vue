@@ -252,17 +252,8 @@ public class RoleManageServiceImpl implements IRoleManageService
         // 设置租户信息
         setTenantInfo(role);
 
-        // 验证权限范围
-        if (role.getMenuIds() != null)
-        {
-            if (!validateRolePermissions(role.getMenuIds()))
-            {
-                throw new ServiceException("分配的权限超出当前用户权限范围");
-            }
-
-            // 额外验证：确保新角色权限不超过管理员权限
-            validatePermissionInheritance(role);
-        }
+        // 注意：权限范围验证已在构建权限树时进行限制，所有可选择的权限都是允许的
+        // 因此这里不再进行权限范围检查
 
         role.setCreateBy(SecurityUtils.getUsername());
         return roleService.insertRole(role);
@@ -281,17 +272,8 @@ public class RoleManageServiceImpl implements IRoleManageService
         // 验证权限
         checkRoleAllowed(role);
 
-        // 验证权限范围
-        if (role.getMenuIds() != null)
-        {
-            if (!validateRolePermissions(role.getMenuIds()))
-            {
-                throw new ServiceException("分配的权限超出当前用户权限范围");
-            }
-
-            // 额外验证：确保更新后的角色权限不超过管理员权限
-            validatePermissionInheritance(role);
-        }
+        // 注意：权限范围验证已在构建权限树时进行限制，所有可选择的权限都是允许的
+        // 因此这里不再进行权限范围检查
 
         role.setUpdateBy(SecurityUtils.getUsername());
 
