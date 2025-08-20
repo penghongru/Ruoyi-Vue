@@ -3,17 +3,16 @@ package com.ruoyi.business.iot.service;
 import com.google.common.collect.ImmutableList;
 import com.ruoyi.business.device.domain.*;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
+import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.collector.DeviceDataCollector;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -32,6 +31,11 @@ public class RealTimeDataCollectionService {
 
     @Resource
     private DeviceDataCollector deviceDataCollector;
+
+    @Resource
+    private IBsDeviceService deviceService;
+
+
 
     /**
      * 实时采集设备数据并返回格式化结果
@@ -86,8 +90,23 @@ public class RealTimeDataCollectionService {
 
             log.info("成功采集到设备数据: deviceId={}, dataCount={}", deviceId, freshData.size());
 
-            // 6. 构建返回结果
-            return buildPropertyHistoryList(hardware, propertyList, freshData);
+            // 6. 构建主设备返回结果
+            List<PropertyHistory> deviceData = buildPropertyHistoryList(hardware, propertyList, freshData);
+
+            // 7. 检查是否有关联电表，如果有则同时采集电表数据并合并
+            if (hasRelatedMeter(device)) {
+                List<PropertyHistory> meterData = collectRelatedMeterData(device);
+                if (meterData != null && !meterData.isEmpty()) {
+                    // 合并主设备数据和电表数据
+                    List<PropertyHistory> combinedData = new ArrayList<>(deviceData);
+                    combinedData.addAll(meterData);
+                    log.info("合并设备和关联电表数据: deviceId={}, 主设备数据条数={}, 电表数据条数={}",
+                             deviceId, deviceData.size(), meterData.size());
+                    return combinedData;
+                }
+            }
+
+            return deviceData;
 
         } catch (Exception e) {
             log.error("实时采集设备数据失败: deviceId={}", deviceId, e);
@@ -209,6 +228,107 @@ public class RealTimeDataCollectionService {
         } catch (Exception e) {
             log.error("构建设备{}的空PropertyHistory失败", device.getName(), e);
             return Collections.emptyList();
+        }
+    }
+
+    /**
+     * 检查设备是否有关联电表
+     *
+     * @param device 设备信息
+     * @return 是否有关联电表
+     */
+    private boolean hasRelatedMeter(BsDevice device) {
+        return (device.getRelatedMeterId() != null && device.getRelatedMeterId() > 0) ||
+               (StringUtils.isNotEmpty(device.getRelatedMeterCode()));
+    }
+
+    /**
+     * 采集关联电表的实时数据
+     *
+     * @param device 主设备信息
+     * @return 关联电表的实时数据列表
+     */
+    private List<PropertyHistory> collectRelatedMeterData(BsDevice device) {
+        try {
+            // 1. 根据关联信息查找电表设备
+            BsDevice meterDevice = findRelatedMeterDevice(device);
+            if (meterDevice == null) {
+                log.warn("未找到关联电表设备: deviceId={}, relatedMeterId={}, relatedMeterCode={}",
+                         device.getId(), device.getRelatedMeterId(), device.getRelatedMeterCode());
+                return Collections.emptyList();
+            }
+
+            // 2. 获取电表设备的网关信息
+            BsGateway meterGateway = cacheService.getGateway(meterDevice.getGatewayId());
+            if (meterGateway == null) {
+                log.warn("电表设备关联的网关不存在: meterId={}, gatewayId={}",
+                         meterDevice.getId(), meterDevice.getGatewayId());
+                return Collections.emptyList();
+            }
+
+            // 3. 获取电表设备的硬件信息
+            BsHardware meterHardware = cacheService.getHardware(meterDevice.getHardwareId());
+            if (meterHardware == null) {
+                log.warn("电表设备关联的硬件不存在: meterId={}, hardwareId={}",
+                         meterDevice.getId(), meterDevice.getHardwareId());
+                return Collections.emptyList();
+            }
+
+            // 4. 检查硬件属性列表
+            List<BsHardwareProperty> meterPropertyList = meterHardware.getBsHardwarePropertyList();
+            if (meterPropertyList == null || meterPropertyList.isEmpty()) {
+                log.warn("电表硬件没有配置属性: hardwareId={}", meterHardware.getId());
+                return Collections.emptyList();
+            }
+
+            // 5. 实时采集电表数据
+            log.info("开始采集关联电表数据: meterId={}, meterName={}", meterDevice.getId(), meterDevice.getName());
+            List<BsDeviceData> meterFreshData = deviceDataCollector.collectDataFromDevice(meterGateway, meterDevice);
+
+            if (meterFreshData == null || meterFreshData.isEmpty()) {
+                log.warn("未采集到电表数据: meterId={}", meterDevice.getId());
+                return Collections.emptyList();
+            }
+
+            log.info("成功采集到电表数据: meterId={}, dataCount={}", meterDevice.getId(), meterFreshData.size());
+
+            // 6. 构建电表数据返回结果
+            return buildPropertyHistoryList(meterHardware, meterPropertyList, meterFreshData);
+
+        } catch (Exception e) {
+            log.error("采集关联电表数据失败: deviceId={}, relatedMeterId={}, relatedMeterCode={}",
+                      device.getId(), device.getRelatedMeterId(), device.getRelatedMeterCode(), e);
+            return Collections.emptyList();
+        }
+    }
+
+    /**
+     * 根据关联信息查找电表设备
+     *
+     * @param device 主设备信息
+     * @return 关联的电表设备
+     */
+    private BsDevice findRelatedMeterDevice(BsDevice device) {
+        try {
+            // 直接使用relatedMeterId查找电表设备
+            if (device.getRelatedMeterId() != null && device.getRelatedMeterId() > 0) {
+                BsDevice meterDevice = cacheService.getDevice(device.getRelatedMeterId());
+                if (meterDevice != null) {
+                    log.debug("找到关联电表设备: deviceId={}, meterId={}, meterName={}",
+                             device.getId(), meterDevice.getId(), meterDevice.getName());
+                    return meterDevice;
+                } else {
+                    log.warn("关联电表设备不存在: deviceId={}, relatedMeterId={}",
+                            device.getId(), device.getRelatedMeterId());
+                }
+            }
+
+            return null;
+
+        } catch (Exception e) {
+            log.error("查找关联电表设备失败: deviceId={}, relatedMeterId={}",
+                      device.getId(), device.getRelatedMeterId(), e);
+            return null;
         }
     }
 }
