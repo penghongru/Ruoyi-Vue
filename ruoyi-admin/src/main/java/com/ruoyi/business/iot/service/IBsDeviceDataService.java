@@ -2,6 +2,7 @@ package com.ruoyi.business.iot.service;
 
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.iot.domain.BsDeviceData;
+import com.ruoyi.business.iot.domain.PropertyHistoryResponse;
 
 import java.util.Date;
 import java.util.List;
@@ -90,6 +91,16 @@ public interface IBsDeviceDataService {
      * @return 聚合后的设备属性历史数据
      */
     List<BsDeviceData> getPropertyHistoryWithTimeRange(Long deviceId, Long propertyId, Date startTime, Date endTime, String interval);
+
+    /**
+     * 获取指定日期的设备属性历史数据（按20分钟间隔采样）
+     *
+     * @param deviceId 设备ID
+     * @param propertyId 属性ID
+     * @param date 查询日期
+     * @return 包含数据和统计信息的响应
+     */
+    PropertyHistoryResponse getPropertyHistoryByDate(Long deviceId, Long propertyId, Date date);
 
     List<PropertyHistory> getTotalPropertyHistory(Long deviceId);
 

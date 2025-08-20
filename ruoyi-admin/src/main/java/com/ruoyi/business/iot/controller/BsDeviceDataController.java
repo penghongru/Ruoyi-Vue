@@ -10,6 +10,7 @@ import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
+import com.ruoyi.business.iot.domain.PropertyHistoryResponse;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.business.iot.service.RealTimeDataCollectionService;
 import com.ruoyi.business.iot.util.TDengineBizJdbcUtil;
@@ -314,41 +315,24 @@ public class BsDeviceDataController extends BaseController {
         return AjaxResult.error("获取实时数据超时，请稍后重试");
     }
 
-    @ApiOperation("获取参数的历史数据")
+    @ApiOperation("获取参数的历史数据（按20分钟间隔采样）")
     @GetMapping("/history/{deviceId}/{propertyId}")
     public AjaxResult getPropertyHistory(
             @ApiParam(value = "设备ID", required = true)
             @PathVariable("deviceId") Long deviceId,
             @ApiParam(value = "属性ID", required = true)
             @PathVariable("propertyId") Long propertyId,
-            @ApiParam(value = "开始时间", example = "2025-01-01 00:00:00")
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date startTime,
-            @ApiParam(value = "结束时间", example = "2025-01-31 23:59:59")
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date endTime) {
-        // 如果提供了时间范围，则根据范围获取聚合数据
-        AjaxResult result = AjaxResult.success();
-        // 计算时间范围天数
-        long diffInMillies = (endTime != null ? endTime.getTime() : System.currentTimeMillis()) - (startTime != null ? startTime.getTime() : 0);
-        long diffInDays = TimeUnit.DAYS.convert(diffInMillies, TimeUnit.MILLISECONDS);
-        // 添加聚合类型信息
-        String aggregationType;
-        String interval;
-        if (diffInDays <= 7) {
-            aggregationType = "hourly"; // 按小时聚合
-            interval = "1h";
-        } else if (diffInDays <= 90) {
-            aggregationType = "daily";  // 按天聚合
-            interval = "1d";
-        } else {
-            aggregationType = "monthly"; // 按月聚合
-            interval = "1n";
+            @ApiParam(value = "查询日期（YYYY-MM-DD格式）", example = "2025-08-20", required = true)
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startTime) {
+
+        try {
+            // 调用Service获取20分钟间隔的历史数据
+            PropertyHistoryResponse response = bsDeviceDataService.getPropertyHistoryByDate(deviceId, propertyId, startTime);
+            return AjaxResult.success(response);
+        } catch (Exception e) {
+            log.error("获取设备参数历史数据失败: deviceId={}, propertyId={}, date={}", deviceId, propertyId, startTime, e);
+            return AjaxResult.error("获取历史数据失败: " + e.getMessage());
         }
-        result.put("data", bsDeviceDataService.getPropertyHistoryWithTimeRange(deviceId, propertyId, startTime, endTime, interval));
-        result.put("aggregationType", aggregationType);
-        result.put("startTime", startTime);
-        result.put("endTime", endTime);
-        result.put("timeSpanDays", diffInDays);
-        return result;
     }
 
     @ApiOperation("获取设备所有参数历史数据, 取当月数据每日聚合")

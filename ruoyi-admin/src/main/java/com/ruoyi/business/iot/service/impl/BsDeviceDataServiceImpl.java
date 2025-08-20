@@ -2,6 +2,7 @@ package com.ruoyi.business.iot.service.impl;
 
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.iot.domain.BsDeviceData;
+import com.ruoyi.business.iot.domain.PropertyHistoryResponse;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
@@ -131,5 +132,10 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
     @Override
     public List<BsDeviceData> getPropertyHistoryWithTimeRange(Long deviceId, Long propertyId, Date startTime, Date endTime, String interval) {
         return tdengineDeviceDataService.getPropertyHistoryWithTimeRange(deviceId, propertyId, startTime, endTime, interval);
+    }
+
+    @Override
+    public PropertyHistoryResponse getPropertyHistoryByDate(Long deviceId, Long propertyId, Date date) {
+        return tdengineDeviceDataService.getPropertyHistoryByDate(deviceId, propertyId, date);
     }
 }

@@ -8,6 +8,7 @@ import com.ruoyi.business.device.domain.BsProductProperty;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.device.service.*;
 import com.ruoyi.business.iot.domain.BsDeviceData;
+import com.ruoyi.business.iot.domain.PropertyHistoryResponse;
 import com.ruoyi.business.iot.mapper.TDengineDeviceDataMapper;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.business.iot.util.TDengineBizJdbcUtil;
@@ -22,9 +23,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -1211,5 +1217,181 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         });
 
         return result != null ? result : Collections.emptyList();
+    }
+
+    /**
+     * 获取指定日期的设备属性历史数据（按20分钟间隔采样）
+     *
+     * @param deviceId 设备ID
+     * @param propertyId 属性ID
+     * @param date 查询日期
+     * @return 包含数据和统计信息的响应
+     */
+    @Override
+    public PropertyHistoryResponse getPropertyHistoryByDate(Long deviceId, Long propertyId, Date date) {
+        try {
+            // 1. 构建当天的时间范围
+            Calendar calendar = Calendar.getInstance();
+            calendar.setTime(date);
+            calendar.set(Calendar.HOUR_OF_DAY, 0);
+            calendar.set(Calendar.MINUTE, 0);
+            calendar.set(Calendar.SECOND, 0);
+            calendar.set(Calendar.MILLISECOND, 0);
+            Date startTime = calendar.getTime();
+
+            calendar.add(Calendar.DAY_OF_MONTH, 1);
+            calendar.add(Calendar.MILLISECOND, -1);
+            Date endTime = calendar.getTime();
+
+            log.info("查询设备{}属性{}的历史数据，日期：{}，时间范围：{} 至 {}",
+                     deviceId, propertyId, date, startTime, endTime);
+
+            // 2. 查询当天的所有原始数据
+            List<BsDeviceData> rawData = tdengineJdbcUtil.getPropertyHistoryWithTimeRange(
+                    deviceId, propertyId, startTime, endTime, "1m"); // 按分钟聚合获取更精确的数据
+
+            if (rawData == null || rawData.isEmpty()) {
+                log.warn("设备{}属性{}在{}没有历史数据", deviceId, propertyId, date);
+                return new PropertyHistoryResponse(Collections.emptyList(),
+                        new PropertyHistoryResponse.Statistics(null, null, null, 0));
+            }
+
+            // 3. 按20分钟间隔采样数据
+            List<PropertyHistoryResponse.PropertyHistoryData> sampledData = sampleDataBy20Minutes(rawData, date);
+
+            // 4. 计算统计信息
+            PropertyHistoryResponse.Statistics statistics = calculateStatistics(rawData);
+
+            return new PropertyHistoryResponse(sampledData, statistics);
+
+        } catch (Exception e) {
+            log.error("获取设备{}属性{}在{}的历史数据失败", deviceId, propertyId, date, e);
+            return new PropertyHistoryResponse(Collections.emptyList(),
+                    new PropertyHistoryResponse.Statistics(null, null, null, 0));
+        }
+    }
+
+    /**
+     * 按20分钟间隔采样数据
+     *
+     * @param rawData 原始数据
+     * @param date 查询日期
+     * @return 采样后的数据
+     */
+    private List<PropertyHistoryResponse.PropertyHistoryData> sampleDataBy20Minutes(List<BsDeviceData> rawData, Date date) {
+        List<PropertyHistoryResponse.PropertyHistoryData> sampledData = new ArrayList<>();
+
+        // 创建20分钟间隔的时间点：00:00, 00:20, 00:40, 01:00, 01:20, 01:40, ...
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(date);
+        calendar.set(Calendar.HOUR_OF_DAY, 0);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+
+        // 将原始数据按时间排序
+        rawData.sort(Comparator.comparing(BsDeviceData::getLoadDate));
+
+        // 生成72个时间点（24小时 × 3个点/小时）
+        for (int i = 0; i < 72; i++) {
+            Date targetTime = calendar.getTime();
+
+            // 查找最接近目标时间的数据点
+            BsDeviceData closestData = findClosestData(rawData, targetTime);
+
+            if (closestData != null) {
+                // 格式化时间为HH:mm
+                String timeStr = String.format("%02d:%02d",
+                        calendar.get(Calendar.HOUR_OF_DAY),
+                        calendar.get(Calendar.MINUTE));
+
+                // 格式化完整时间戳
+                LocalDateTime localDateTime = targetTime.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+                String timestamp = localDateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+
+                // 转换数值为BigDecimal
+                BigDecimal value = null;
+                if (closestData.getValue() != null) {
+                    try {
+                        value = new BigDecimal(closestData.getValue()).setScale(2, RoundingMode.HALF_UP);
+                    } catch (NumberFormatException e) {
+                        log.warn("数据值格式错误: {}", closestData.getValue());
+                    }
+                }
+
+                sampledData.add(new PropertyHistoryResponse.PropertyHistoryData(timeStr, value, timestamp));
+            }
+
+            // 移动到下一个20分钟间隔
+            calendar.add(Calendar.MINUTE, 20);
+        }
+
+        return sampledData;
+    }
+
+    /**
+     * 查找最接近目标时间的数据点
+     *
+     * @param rawData 原始数据
+     * @param targetTime 目标时间
+     * @return 最接近的数据点
+     */
+    private BsDeviceData findClosestData(List<BsDeviceData> rawData, Date targetTime) {
+        if (rawData.isEmpty()) {
+            return null;
+        }
+
+        BsDeviceData closest = null;
+        long minDiff = Long.MAX_VALUE;
+
+        for (BsDeviceData data : rawData) {
+            if (data.getLoadDate() != null) {
+                long diff = Math.abs(data.getLoadDate().getTime() - targetTime.getTime());
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    closest = data;
+                }
+            }
+        }
+
+        return closest;
+    }
+
+    /**
+     * 计算统计信息
+     *
+     * @param rawData 原始数据
+     * @return 统计信息
+     */
+    private PropertyHistoryResponse.Statistics calculateStatistics(List<BsDeviceData> rawData) {
+        if (rawData == null || rawData.isEmpty()) {
+            return new PropertyHistoryResponse.Statistics(null, null, null, 0);
+        }
+
+        List<BigDecimal> values = new ArrayList<>();
+        for (BsDeviceData data : rawData) {
+            if (data.getValue() != null) {
+                try {
+                    BigDecimal value = new BigDecimal(data.getValue());
+                    values.add(value);
+                } catch (NumberFormatException e) {
+                    log.warn("跳过无效数据值: {}", data.getValue());
+                }
+            }
+        }
+
+        if (values.isEmpty()) {
+            return new PropertyHistoryResponse.Statistics(null, null, null, 0);
+        }
+
+        // 计算最大值、最小值
+        BigDecimal max = values.stream().max(BigDecimal::compareTo).orElse(null);
+        BigDecimal min = values.stream().min(BigDecimal::compareTo).orElse(null);
+
+        // 计算平均值
+        BigDecimal sum = values.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal average = sum.divide(new BigDecimal(values.size()), 2, RoundingMode.HALF_UP);
+
+        return new PropertyHistoryResponse.Statistics(max, min, average, values.size());
     }
 }
