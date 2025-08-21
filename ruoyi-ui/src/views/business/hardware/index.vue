@@ -33,14 +33,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="厂商" prop="factoryId">
-        <el-input
-          v-model="queryParams.factoryId"
-          clearable
-          placeholder="请输入厂商"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="厂商名称" prop="factoryName">
         <el-input
           v-model="queryParams.factoryName"
@@ -49,6 +41,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <!-- <el-form-item label="厂商编号" prop="factoryId">
+        <el-input
+          v-model="queryParams.factoryId"
+          clearable
+          placeholder="请输入厂商编号"
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item> -->
       <el-form-item label="硬件描述" prop="description">
         <el-input
           v-model="queryParams.description"
@@ -137,8 +137,8 @@
       <el-table-column align="center" label="硬件名称" prop="name"/>
       <el-table-column align="center" label="产品" prop="productId"/>
       <!-- <el-table-column align="center" label="产品名称" prop="productName"/> -->
-      <el-table-column align="center" label="厂商" prop="factoryId"/>
-      <!-- <el-table-column align="center" label="厂商名称" prop="factoryName"/> -->
+      <el-table-column align="center" label="厂商名称" prop="factoryName"/>
+      <!-- <el-table-column align="center" label="厂商编号" prop="factoryId"/> -->
       <el-table-column align="center" label="硬件描述" prop="description"/>
       <!-- <el-table-column align="center" label="硬件图片" prop="hardwareImg" width="100">
         <template slot-scope="scope">
@@ -245,13 +245,13 @@
                 </el-form-item>
               </el-col> -->
               <el-col :span="12">
-                <el-form-item label="厂商" prop="factoryId">
-                  <el-input v-model="form.factoryId" placeholder="请输入厂商编号"/>
+                <el-form-item label="厂商名称" prop="factoryName">
+                  <el-input v-model="form.factoryName" placeholder="请输入厂商名称"/>
                 </el-form-item>
               </el-col>
               <!-- <el-col :span="12">
-                <el-form-item label="厂商名称" prop="factoryName">
-                  <el-input v-model="form.factoryName" placeholder="请输入厂商名称"/>
+                <el-form-item label="厂商编号" prop="factoryId">
+                  <el-input v-model="form.factoryId" placeholder="请输入厂商编号"/>
                 </el-form-item>
               </el-col> -->
               <el-col :span="12">

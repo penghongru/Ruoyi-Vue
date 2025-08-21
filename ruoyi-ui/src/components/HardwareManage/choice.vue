@@ -38,7 +38,7 @@
       <el-table-column align="center" label="硬件编号" prop="code"/>
       <el-table-column align="center" label="硬件名称" prop="name"/>
       <el-table-column align="center" label="产品" prop="productId"/>
-      <el-table-column align="center" label="厂商" prop="factoryId"/>
+      <el-table-column align="center" label="厂商名称" prop="factoryName"/>
       <el-table-column align="center" label="硬件描述" prop="description"/>
         <el-table-column
           label="操作"
