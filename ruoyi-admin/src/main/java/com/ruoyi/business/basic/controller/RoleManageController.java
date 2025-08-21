@@ -96,10 +96,16 @@ public class RoleManageController extends BaseController
         {
             return error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
         }
-        else if (!roleManageService.checkRoleKeyUnique(role))
+
+        // 基础数据模块自动生成权限字符
+        role = roleManageService.generateRoleKeyForBasicModule(role);
+
+        // 检查生成的权限字符是否唯一
+        if (!roleManageService.checkRoleKeyUnique(role))
         {
-            return error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
+            return error("新增角色'" + role.getRoleName() + "'失败，生成的角色权限已存在");
         }
+
         return toAjax(roleManageService.insertRole(role));
     }
 
@@ -116,10 +122,18 @@ public class RoleManageController extends BaseController
         {
             return error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
         }
-        else if (!roleManageService.checkRoleKeyUnique(role))
+
+        // 如果权限字符为空，自动生成权限字符
+        if (role.getRoleKey() == null || role.getRoleKey().trim().isEmpty()) {
+            role = roleManageService.generateRoleKeyForBasicModule(role);
+        }
+
+        // 检查权限字符是否唯一
+        if (!roleManageService.checkRoleKeyUnique(role))
         {
             return error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
         }
+
         return toAjax(roleManageService.updateRole(role));
     }
 

@@ -124,7 +124,6 @@ public class SysRole extends BaseEntity implements IDataBelong
         this.roleName = roleName;
     }
 
-    @NotBlank(message = "权限字符不能为空")
     @Size(min = 0, max = 100, message = "权限字符长度不能超过100个字符")
     public String getRoleKey()
     {

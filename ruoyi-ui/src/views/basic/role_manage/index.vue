@@ -50,15 +50,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="权限字符" prop="roleKey">
-        <el-input
-          v-model="queryParams.roleKey"
-          placeholder="请输入权限字符"
-          clearable
-          style="width: 240px"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
+
       <el-form-item label="状态" prop="status">
         <el-select
           v-model="queryParams.status"
@@ -152,7 +144,7 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="角色编号" prop="roleId" width="120" />
       <el-table-column label="角色名称" prop="roleName" :show-overflow-tooltip="true" />
-      <el-table-column label="权限字符" prop="roleKey" :show-overflow-tooltip="true" />
+
       <el-table-column label="显示顺序" prop="roleSort" width="100" />
       <el-table-column label="状态" align="center" width="100">
         <template slot-scope="scope">
@@ -227,15 +219,6 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px" style="padding: 0 20px;">
         <el-form-item label="角色名称" prop="roleName">
           <el-input v-model="form.roleName" placeholder="请输入角色名称" />
-        </el-form-item>
-        <el-form-item prop="roleKey">
-          <span slot="label">
-            <el-tooltip content="控制器中定义的权限字符，如：@PreAuthorize(`@ss.hasRole('admin')`)" placement="top">
-              <i class="el-icon-question"></i>
-            </el-tooltip>
-            权限字符
-          </span>
-          <el-input v-model="form.roleKey" placeholder="请输入权限字符" />
         </el-form-item>
         <el-form-item label="角色顺序" prop="roleSort">
           <el-input-number v-model="form.roleSort" controls-position="right" :min="0" />
@@ -413,7 +396,6 @@ export default {
         pageNum: 1,
         pageSize: 10,
         roleName: undefined,
-        roleKey: undefined,
         status: undefined
       },
       // 表单参数
@@ -427,9 +409,7 @@ export default {
         roleName: [
           { required: true, message: "角色名称不能为空", trigger: "blur" }
         ],
-        roleKey: [
-          { required: true, message: "权限字符不能为空", trigger: "blur" }
-        ],
+
         roleSort: [
           { required: true, message: "角色顺序不能为空", trigger: "blur" }
         ]
@@ -659,6 +639,9 @@ export default {
         if (valid) {
           // 获取选中的权限
           this.form.menuIds = this.getMenuAllCheckedKeys();
+
+          // 基础数据模块清空权限字符，由后端自动生成
+          this.form.roleKey = null;
 
           if (this.form.roleId != undefined) {
             // 修改角色 - 直接提交，因为菜单权限列表已在获取时进行了权限范围限制

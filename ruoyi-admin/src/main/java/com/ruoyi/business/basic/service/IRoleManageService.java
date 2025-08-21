@@ -54,10 +54,18 @@ public interface IRoleManageService
 
     /**
      * 校验角色是否允许操作（权限验证）
-     * 
+     *
      * @param role 角色信息
      */
     public void checkRoleAllowed(SysRole role);
+
+    /**
+     * 为基础数据模块生成唯一的权限字符
+     *
+     * @param role 角色信息
+     * @return 设置了权限字符的角色信息
+     */
+    public SysRole generateRoleKeyForBasicModule(SysRole role);
 
     /**
      * 校验角色是否有数据权限（多租户权限验证）

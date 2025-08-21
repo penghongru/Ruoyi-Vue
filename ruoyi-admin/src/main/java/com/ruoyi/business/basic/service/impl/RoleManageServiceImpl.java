@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -807,5 +808,70 @@ public class RoleManageServiceImpl implements IRoleManageService
 
         return String.format("用户ID: %d, 部门ID: %d, 用户类型: %s, 客户ID: %d, 代理商ID: %d",
             userId, deptId, userType, customerId, agentId);
+    }
+
+    /**
+     * 为基础数据模块生成唯一的权限字符
+     *
+     * @param role 角色信息
+     * @return 设置了权限字符的角色信息
+     */
+    @Override
+    public SysRole generateRoleKeyForBasicModule(SysRole role)
+    {
+        if (role == null) {
+            throw new ServiceException("角色信息不能为空");
+        }
+
+        // 如果已经有权限字符且不为空，则不重新生成
+        if (role.getRoleKey() != null && !role.getRoleKey().trim().isEmpty()) {
+            return role;
+        }
+
+        String baseKey;
+        String userType = getCurrentUserType();
+
+        // 根据用户类型生成不同前缀的权限字符
+        if ("customer".equals(userType)) {
+            Long customerId = getCurrentCustomerId();
+            baseKey = String.format("customer_%d_role", customerId != null ? customerId : 0);
+        } else if ("agent".equals(userType)) {
+            Long agentId = getCurrentAgentId();
+            baseKey = String.format("agent_%d_role", agentId != null ? agentId : 0);
+        } else {
+            // 系统用户或其他类型
+            baseKey = "basic_role";
+        }
+
+        // 生成唯一标识符
+        String uniqueId = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+        String generatedRoleKey = baseKey + "_" + uniqueId;
+
+        // 确保生成的权限字符不与现有角色冲突
+        int attempts = 0;
+        while (attempts < 10) { // 最多尝试10次
+            SysRole checkRole = new SysRole();
+            checkRole.setRoleKey(generatedRoleKey);
+
+            if (checkRoleKeyUnique(checkRole)) {
+                break; // 找到唯一的权限字符
+            }
+
+            // 重新生成
+            uniqueId = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+            generatedRoleKey = baseKey + "_" + uniqueId;
+            attempts++;
+        }
+
+        if (attempts >= 10) {
+            // 如果10次都没有生成唯一的权限字符，使用时间戳
+            long timestamp = System.currentTimeMillis();
+            generatedRoleKey = baseKey + "_" + timestamp;
+        }
+
+        role.setRoleKey(generatedRoleKey);
+        log.info("为基础数据模块角色 '{}' 自动生成权限字符: {}", role.getRoleName(), generatedRoleKey);
+
+        return role;
     }
 }
