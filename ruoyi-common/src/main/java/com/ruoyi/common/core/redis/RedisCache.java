@@ -161,12 +161,13 @@ public class RedisCache
                 }
             }
         } catch (Exception e) {
-            log.warn("缓存对象类型转换失败，缓存键: {}，错误: {}", key, e.getMessage());
-            // 转换失败时返回原始结果
+            log.warn("处理缓存对象类型转换时发生异常，缓存键: {}", key, e);
         }
 
         return result;
     }
+
+
 
     /**
      * 删除单个对象
