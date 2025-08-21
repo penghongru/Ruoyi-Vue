@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
-      <el-form-item label="设备编号" prop="deviceId">
+    <el-form class="search-box" v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
+      <!-- <el-form-item label="设备编号" prop="deviceId">
         <el-input
           v-model="queryParams.deviceId"
           clearable
@@ -48,7 +48,7 @@
           placeholder="请输入客户名称"
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="项目编号" prop="projectId">
         <el-input
           v-model="queryParams.projectId"
@@ -191,12 +191,12 @@
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="编号" prop="id"/>
-      <el-table-column align="center" label="设备编号" prop="deviceId"/>
+      <!-- <el-table-column align="center" label="设备编号" prop="deviceId"/>
       <el-table-column align="center" label="设备名称" prop="deviceName"/>
       <el-table-column align="center" label="代理商编号" prop="agentId"/>
       <el-table-column align="center" label="代理商名称" prop="agentName"/>
       <el-table-column align="center" label="客户编号" prop="customerId"/>
-      <el-table-column align="center" label="客户名称" prop="customerName"/>
+      <el-table-column align="center" label="客户名称" prop="customerName"/> -->
       <el-table-column align="center" label="项目编号" prop="projectId"/>
       <el-table-column align="center" label="项目名称" prop="projectName"/>
       <el-table-column align="center" label="故障描述" prop="description"/>
@@ -217,7 +217,7 @@
       </el-table-column>
       <el-table-column align="center" label="故障持续时间" prop="duration"/>
       <el-table-column align="center" label="故障类型" prop="type"/>
-      <el-table-column align="center" label="故障图片" prop="faultImg" width="100">
+      <!-- <el-table-column align="center" label="故障图片" prop="faultImg" width="100">
         <template slot-scope="scope">
           <image-preview :height="50" :src="scope.row.faultImg" :width="50"/>
         </template>
@@ -228,7 +228,7 @@
         <template slot-scope="scope">
           <dict-tag :options="dict.type.beta_fix_type" :value="scope.row.fixType"/>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
         <template slot-scope="scope">
           <el-button
@@ -267,45 +267,46 @@
     />
 
     <!-- 添加或修改故障管理对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="140px">
         <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="设备编号" prop="deviceId">
-              <el-input v-model="form.deviceId" placeholder="请输入设备编号"/>
+          <el-col :span="12">
+            <el-form-item label="设备" prop="deviceId">
+              <ChoiceDevice v-model="form.deviceId" placeholder="请输入设备编号" />
+              <!-- <el-input v-model="form.deviceId" placeholder="请输入设备编号"/> -->
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="12">
             <el-form-item label="设备名称" prop="deviceName">
               <el-input v-model="form.deviceName" placeholder="请输入设备名称"/>
             </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="代理商编号" prop="agentId">
-              <el-input v-model="form.agentId" placeholder="请输入代理商编号"/>
+          </el-col> -->
+          <el-col :span="12">
+            <el-form-item label="代理商" prop="agentId">
+              <ChoiceAgent v-model="form.agentId" placeholder="请输入代理商编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="12">
             <el-form-item label="代理商名称" prop="agentName">
               <el-input v-model="form.agentName" placeholder="请输入代理商名称"/>
             </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="客户编号" prop="customerId">
-              <el-input v-model="form.customerId" placeholder="请输入客户编号"/>
+          </el-col> -->
+          <el-col :span="12">
+            <el-form-item label="客户" prop="customerId">
+              <ChoiceCustomer v-model="form.customerId" placeholder="请输入客户编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="12">
             <el-form-item label="客户名称" prop="customerName">
               <el-input v-model="form.customerName" placeholder="请输入客户名称"/>
             </el-form-item>
-          </el-col>
-          <el-col :span="6">
+          </el-col> -->
+          <el-col :span="12">
             <el-form-item label="项目编号" prop="projectId">
               <el-input v-model="form.projectId" placeholder="请输入项目编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="项目名称" prop="projectName">
               <el-input v-model="form.projectName" placeholder="请输入项目名称"/>
             </el-form-item>
@@ -315,7 +316,7 @@
               <el-input v-model="form.description" placeholder="请输入内容" type="textarea"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="故障状态" prop="status">
               <el-select v-model="form.status" placeholder="请选择故障状态">
                 <el-option
@@ -327,7 +328,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="故障开始时间" prop="startTime">
               <el-date-picker v-model="form.startTime"
                               clearable
@@ -337,7 +338,7 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="故障结束时间" prop="endTime">
               <el-date-picker v-model="form.endTime"
                               clearable
@@ -347,7 +348,7 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="故障持续时间" prop="duration">
               <el-input v-model="form.duration" placeholder="请输入故障持续时间"/>
             </el-form-item>
@@ -357,17 +358,17 @@
               <image-upload v-model="form.faultImg"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="维修单编号" prop="fixId">
               <el-input v-model="form.fixId" placeholder="请输入维修单编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="维修单号" prop="fixCode">
               <el-input v-model="form.fixCode" placeholder="请输入维修单号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="维修类型" prop="fixType">
               <el-radio-group v-model="form.fixType">
                 <el-radio
@@ -379,11 +380,11 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="12">
             <el-form-item label="删除标志" prop="delFlag">
               <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -396,9 +397,17 @@
 
 <script>
 import {addFault_bill, delFault_bill, getFault_bill, listFault_bill, updateFault_bill} from "@/api/business/fault_bill";
+import { ChoiceDevice } from "@/components/DeviceManage";
+import { ChoiceAgent } from "@/components/AgentManage";
+import { ChoiceCustomer } from "@/components/CustomerManage";
 
 export default {
   name: "Fault_bill",
+  components: {
+    ChoiceDevice,
+    ChoiceAgent,
+    ChoiceCustomer
+  },
   props: {
     // 数量限制
     singleSelect: {
