@@ -224,7 +224,7 @@
 <!--          </el-col>-->
           <el-col :span="12">
             <el-form-item label="设备编号" prop="deviceId">
-              <ChoiceDevice v-model="form.deviceId" placeholder="请输入设备编号" />
+              <ChoiceProductionDevice v-model="form.deviceId" placeholder="请输入设备编号" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -274,12 +274,12 @@
 
 <script>
   import { listDevice_stop_record, getDevice_stop_record, delDevice_stop_record, addDevice_stop_record, updateDevice_stop_record } from "@/api/basic/device_stop_record";
-  import { ChoiceDevice } from "@/components/DeviceManage";
+  import { ChoiceProductionDevice } from "@/components/ProductionDeviceManage";
 
   export default {
     name: "Device_stop_record",
     components: {
-      ChoiceDevice
+      ChoiceProductionDevice
     },
     props: {
       // 数量限制

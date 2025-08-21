@@ -26,12 +26,14 @@
         <el-form-item prop="password">
           <el-input
             v-model="loginForm.password"
-            type="password"
+            :type="isShowPwd ? 'text' : 'password'"
             auto-complete="off"
             placeholder="密码"
             @keyup.enter.native="handleLogin"
           >
             <svg-icon slot="prefix" icon-class="password" class="el-input__icon input-icon" />
+            <svg-icon slot="suffix" :icon-class="isShowPwd ? 'eye-open' : 'eye'" @click="openEye" class="el-input__icon input-icon m-r-xs" />
+
           </el-input>
         </el-form-item>
         <el-form-item prop="code" v-if="captchaEnabled">
@@ -90,6 +92,7 @@ export default {
         code: "",
         uuid: ""
       },
+      isShowPwd: false,
       loginRules: {
         username: [
           { required: true, trigger: "blur", message: "请输入您的账号" }
@@ -120,6 +123,9 @@ export default {
     this.getCookie();
   },
   methods: {
+    openEye () {
+      this.isShowPwd = !this.isShowPwd
+    },
     getCode() {
       getCodeImg().then(res => {
         this.captchaEnabled = res.captchaEnabled === undefined ? true : res.captchaEnabled;

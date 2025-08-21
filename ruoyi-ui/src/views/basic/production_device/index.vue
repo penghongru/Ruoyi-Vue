@@ -190,32 +190,32 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-<!--          <el-col :span="6">-->
-<!--            <el-form-item label="生产设备编号" prop="code">-->
-<!--              <el-input v-model="form.code" placeholder="请输入生产设备编号"/>-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
-<!--          <el-col :span="6">-->
+         <el-col :span="12">
+           <el-form-item label="生产设备编号" prop="code">
+             <el-input v-model="form.code" placeholder="请输入生产设备编号"/>
+           </el-form-item>
+          </el-col>
+<!--          <el-col :span="12">-->
 <!--            <el-form-item label="客户编号" prop="customerId">-->
 <!--              <el-input v-model="form.customerId" placeholder="请输入客户编号"/>-->
 <!--            </el-form-item>-->
 <!--          </el-col>-->
-<!--          <el-col :span="6">-->
+<!--          <el-col :span="12">-->
 <!--            <el-form-item label="客户名称" prop="customerName">-->
 <!--              <el-input v-model="form.customerName" placeholder="请输入客户名称"/>-->
 <!--            </el-form-item>-->
 <!--          </el-col>-->
-<!--          <el-col :span="6">-->
+<!--          <el-col :span="12">-->
 <!--            <el-form-item label="代理商编号" prop="agentId">-->
 <!--              <el-input v-model="form.agentId" placeholder="请输入代理商编号"/>-->
 <!--            </el-form-item>-->
 <!--          </el-col>-->
-<!--          <el-col :span="6">-->
+<!--          <el-col :span="12">-->
 <!--            <el-form-item label="代理商名称" prop="agentName">-->
 <!--              <el-input v-model="form.agentName" placeholder="请输入代理商名称"/>-->
 <!--            </el-form-item>-->
 <!--          </el-col>-->
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="生产设备名称" prop="name">
               <el-input v-model="form.name" placeholder="请输入生产设备名称"/>
             </el-form-item>
@@ -225,7 +225,7 @@
               <el-input v-model="form.description" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="安装时间" prop="installDate">
               <el-date-picker clearable
                               v-model="form.installDate"
@@ -235,16 +235,16 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="影响设备数" prop="affectDeviceCount">
               <el-input v-model="form.affectDeviceCount" placeholder="请输入影响设备数"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="12">
             <el-form-item label="删除标志" prop="delFlag">
               <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
