@@ -244,12 +244,16 @@
           <!--          </el-col>-->
           <el-col :span="12">
             <el-form-item label="设备编号" prop="deviceId">
-              <ChoiceProductionDevice v-model="form.deviceId" placeholder="请输入设备编号"/>
+              <ChoiceProductionDevice v-model="form.deviceId" placeholder="请输入设备编号" @device-selected="handleDeviceSelected"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="关联影响设备数" prop="linkCount">
-              <el-input v-model="form.linkCount" placeholder="请输入关联影响设备数"/>
+              <el-input v-model="form.linkCount" placeholder="关联影响设备数" :disabled="true" style="background-color: #f5f7fa;">
+                <template slot="append">
+                  <span style="color: #909399;">自动获取</span>
+                </template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -532,6 +536,15 @@ export default {
       this.getList();
     },
 
+    /** 设备选择回调 */
+    handleDeviceSelected(device) {
+      if (device && device.affectDeviceCount !== undefined) {
+        this.form.linkCount = device.affectDeviceCount;
+      } else {
+        this.form.linkCount = 0;
+      }
+    },
+
     /** 表单记录时间变更处理 */
     handleFormRecordTimeChange() {
       if (this.form.recordTime) {
@@ -550,7 +563,7 @@ export default {
     },
 
     /** 停机开始时间（仅时分秒）变更处理 */
-    handleFormStartTimeOnlyChange() {
+    handleFormStartTimeOnlyChange(value) {
       this.updateFormDateTime();
       // 如果结束时间早于或等于开始时间，自动调整结束时间
       if (this.form.startTimeOnly && this.form.endTimeOnly && this.form.startTimeOnly >= this.form.endTimeOnly) {
@@ -559,10 +572,14 @@ export default {
         this.form.endTimeOnly = `${String(newHours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
         this.updateFormDateTime();
       }
+      // 强制更新视图
+      this.$nextTick(() => {
+        this.$forceUpdate();
+      });
     },
 
     /** 停机结束时间（仅时分秒）变更处理 */
-    handleFormEndTimeOnlyChange() {
+    handleFormEndTimeOnlyChange(value) {
       this.updateFormDateTime();
       // 如果结束时间早于或等于开始时间，自动调整开始时间
       if (this.form.startTimeOnly && this.form.endTimeOnly && this.form.startTimeOnly >= this.form.endTimeOnly) {
@@ -571,6 +588,10 @@ export default {
         this.form.startTimeOnly = `${String(newHours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
         this.updateFormDateTime();
       }
+      // 强制更新视图
+      this.$nextTick(() => {
+        this.$forceUpdate();
+      });
     },
 
     /** 更新表单的完整日期时间 */

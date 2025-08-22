@@ -2,6 +2,8 @@ package com.ruoyi.business.basic.domain;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.ruoyi.common.config.serializer.CustomDateDeserializer;
 import com.ruoyi.common.utils.IDataBelong;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -59,12 +61,14 @@ public class BsDeviceStopRecord extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "关联影响设备数")
     private Long linkCount;
 
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @JsonDeserialize(using = CustomDateDeserializer.class)
     @Excel(name = "停机开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "停机开始时间")
     private Date startTime;
 
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @JsonDeserialize(using = CustomDateDeserializer.class)
     @Excel(name = "停机结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "停机结束时间")
     private Date endTime;

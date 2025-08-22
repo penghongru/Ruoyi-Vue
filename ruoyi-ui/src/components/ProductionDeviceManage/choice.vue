@@ -76,7 +76,7 @@
               size="mini"
               type="text"
               icon="el-icon-product-solid"
-              @click="setValue(scope.row.id)"
+              @click="setValue(scope.row.id, scope.row)"
               >选择设备</el-button
             >
           </template>
@@ -134,8 +134,12 @@ export default {
       this.open = true
       this.getList()
     },
-    setValue (value) {
+    setValue (value, device) {
       this.$emit('input', value)
+      // 发出设备选择事件，传递完整的设备信息
+      if (device) {
+        this.$emit('device-selected', device)
+      }
       this.open = false
     },
     /** 搜索按钮操作 */
