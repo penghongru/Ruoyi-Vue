@@ -47,6 +47,10 @@ public class BsDeviceStopRecord extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "设备编号")
     private Long deviceId;
 
+    @Excel(name = "设备名称")
+    @ApiModelProperty(value = "设备名称")
+    private String deviceName;
+
     @Excel(name = "设备型号")
     @ApiModelProperty(value = "设备型号")
     private String model;
@@ -122,6 +126,13 @@ public class BsDeviceStopRecord extends BaseEntity implements IDataBelong {
     public Long getDeviceId() {
         return deviceId;
     }
+    public void setDeviceName(String deviceName) {
+        this.deviceName = deviceName;
+    }
+
+    public String getDeviceName() {
+        return deviceName;
+    }
     public void setModel(String model) {
         this.model = model;
     }
@@ -175,6 +186,7 @@ public class BsDeviceStopRecord extends BaseEntity implements IDataBelong {
                 .append("agentId", getAgentId())
                 .append("agentName", getAgentName())
                 .append("deviceId", getDeviceId())
+                .append("deviceName", getDeviceName())
                 .append("model", getModel())
                 .append("linkCount", getLinkCount())
                 .append("startTime", getStartTime())

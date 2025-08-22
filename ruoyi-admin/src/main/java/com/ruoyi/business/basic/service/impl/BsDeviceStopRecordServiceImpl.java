@@ -72,13 +72,36 @@ public class BsDeviceStopRecordServiceImpl implements IBsDeviceStopRecordService
         return bsDeviceStopRecordMapper.insertBsDeviceStopRecord(bsDeviceStopRecord);
     }
 
-    @Transactional
+    /**
+     * 批量新增设备停机记录
+     *
+     * @param bsDeviceStopRecordList 设备停机记录集合
+     * @return 结果
+     */
     @Override
     public int insertBsDeviceStopRecordBatch(List<BsDeviceStopRecord> bsDeviceStopRecordList) {
-        return StreamUtil.of(bsDeviceStopRecordList)
-                .mapToInt(this::insertBsDeviceStopRecord)
-                .sum();
+        // 批量处理，统一设置归属信息
+        Long customerId = null;
+        Long agentId = null;
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+        }
+
+        // 批量设置基础信息
+        int result = 0;
+        for (BsDeviceStopRecord bsDeviceStopRecord : bsDeviceStopRecordList) {
+            bsDeviceStopRecord.setCustomerId(customerId);
+            bsDeviceStopRecord.setAgentId(agentId);
+            bsDeviceStopRecord.setCode(Seq.getId());
+            result += bsDeviceStopRecordMapper.insertBsDeviceStopRecord(bsDeviceStopRecord);
+        }
+        return result;
     }
+
+
 
     /**
      * 修改设备停机记录

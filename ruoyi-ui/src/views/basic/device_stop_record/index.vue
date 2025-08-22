@@ -102,6 +102,16 @@
         <el-button
             type="success"
             plain
+            icon="el-icon-s-order"
+            size="mini"
+            @click="handleBatchAdd"
+            v-hasPermi="['basic:device_stop_record:add']"
+        >批量新增</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+            type="success"
+            plain
             icon="el-icon-edit"
             size="mini"
             :disabled="single"
@@ -269,17 +279,25 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 批量新增弹窗 -->
+    <BatchAddDeviceStopRecord
+      :visible.sync="batchAddVisible"
+      @success="handleBatchAddSuccess"
+    />
   </div>
 </template>
 
 <script>
   import { listDevice_stop_record, getDevice_stop_record, delDevice_stop_record, addDevice_stop_record, updateDevice_stop_record } from "@/api/basic/device_stop_record";
   import { ChoiceProductionDevice } from "@/components/ProductionDeviceManage";
+  import BatchAddDeviceStopRecord from './batchAdd.vue';
 
   export default {
     name: "Device_stop_record",
     components: {
-      ChoiceProductionDevice
+      ChoiceProductionDevice,
+      BatchAddDeviceStopRecord
     },
     props: {
       // 数量限制
@@ -313,6 +331,8 @@
         title: "",
         // 是否显示弹出层
         open: false,
+        // 批量新增弹窗显示状态
+        batchAddVisible: false,
         // 查询参数
         queryParams: {
           pageNum: 1,
@@ -455,6 +475,14 @@
     this.download('basic/device_stop_record/export', {
       ...this.queryParams
     }, `device_stop_record_${new Date().getTime()}.xlsx`)
+  },
+  /** 批量新增按钮操作 */
+  handleBatchAdd() {
+    this.batchAddVisible = true;
+  },
+  /** 批量新增成功回调 */
+  handleBatchAddSuccess() {
+    this.getList();
   }
   }
   };

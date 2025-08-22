@@ -30,7 +30,7 @@ public interface IBsDeviceStopRecordService {
 
     /**
      * 新增设备停机记录
-     * 
+     *
      * @param bsDeviceStopRecord 设备停机记录
      * @return 结果
      */

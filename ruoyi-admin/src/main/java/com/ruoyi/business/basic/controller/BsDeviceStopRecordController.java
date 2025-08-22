@@ -99,10 +99,12 @@ public class BsDeviceStopRecordController extends BaseController {
             bsDeviceStopRecord.setCreateTime(nowDate);
             bsDeviceStopRecord.setUpdateBy(username);
             bsDeviceStopRecord.setUpdateTime(nowDate);
-            BelongUtil.belongSet(bsDeviceStopRecord,belong);
+            BelongUtil.belongSet(bsDeviceStopRecord, belong);
         });
         return toAjax(bsDeviceStopRecordService.insertBsDeviceStopRecordBatch(bsDeviceStopRecordList));
     }
+
+
 
     @ApiOperation("修改设备停机记录")
     @PreAuthorize("@ss.hasPermi('basic:device_stop_record:edit')")

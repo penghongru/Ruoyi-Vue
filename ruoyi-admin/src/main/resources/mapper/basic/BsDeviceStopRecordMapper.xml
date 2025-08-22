@@ -12,6 +12,7 @@
         <result property="agentId"    column="agent_id"    />
         <result property="agentName"    column="agent_name"    />
         <result property="deviceId"    column="device_id"    />
+        <result property="deviceName"    column="device_name"    />
         <result property="model"    column="model"    />
         <result property="linkCount"    column="link_count"    />
         <result property="startTime"    column="start_time"    />
@@ -25,7 +26,7 @@
     </resultMap>
 
     <sql id="selectBsDeviceStopRecordVo">
-        select id, code, customer_id, customer_name, agent_id, agent_name, device_id, model, link_count, start_time, end_time, record_time, del_flag, create_by, create_time, update_by, update_time from bs_device_stop_record
+        select id, code, customer_id, customer_name, agent_id, agent_name, device_id, device_name, model, link_count, start_time, end_time, record_time, del_flag, create_by, create_time, update_by, update_time from bs_device_stop_record
     </sql>
 
     <select id="selectBsDeviceStopRecordList" parameterType="BsDeviceStopRecord" resultMap="BsDeviceStopRecordResult">
@@ -85,6 +86,7 @@
             <if test="agentId != null">agent_id,</if>
             <if test="agentName != null">agent_name,</if>
             <if test="deviceId != null">device_id,</if>
+            <if test="deviceName != null">device_name,</if>
             <if test="model != null">model,</if>
             <if test="linkCount != null">link_count,</if>
             <if test="startTime != null">start_time,</if>
@@ -103,6 +105,7 @@
             <if test="agentId != null">#{agentId},</if>
             <if test="agentName != null">#{agentName},</if>
             <if test="deviceId != null">#{deviceId},</if>
+            <if test="deviceName != null">#{deviceName},</if>
             <if test="model != null">#{model},</if>
             <if test="linkCount != null">#{linkCount},</if>
             <if test="startTime != null">#{startTime},</if>
@@ -125,6 +128,7 @@
             <if test="agentId != null">agent_id = #{agentId},</if>
             <if test="agentName != null">agent_name = #{agentName},</if>
             <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="deviceName != null">device_name = #{deviceName},</if>
             <if test="model != null">model = #{model},</if>
             <if test="linkCount != null">link_count = #{linkCount},</if>
             <if test="startTime != null">start_time = #{startTime},</if>
