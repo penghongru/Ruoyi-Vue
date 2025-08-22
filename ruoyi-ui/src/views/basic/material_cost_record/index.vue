@@ -112,7 +112,7 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="编号" align="center" prop="id" width="120" />
       <el-table-column label="物料损耗编号" align="center" prop="code" />
-      <el-table-column label="物料名称" align="center" prop="name" show-overflow-tooltip />
+      <el-table-column label="物料编码" align="center" prop="name" show-overflow-tooltip />
       <el-table-column label="损耗数量" align="center" prop="count" />
       <el-table-column label="损耗原因" align="center" prop="reason">
         <template slot-scope="scope">
@@ -164,8 +164,8 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="12">
-            <el-form-item label="物料名称" prop="name">
-              <ChoiceMaterialConfig v-model="form.name" :obj="form" p-key="price" placeholder="请选择物料名称" />
+            <el-form-item label="物料编码" prop="name">
+              <ChoiceMaterialConfig v-model="form.name" :obj="form" p-key="price" placeholder="请选择物料编码" />
             </el-form-item>
           </el-col>
           <el-col :span="12">

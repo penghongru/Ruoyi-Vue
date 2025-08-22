@@ -47,8 +47,8 @@ public class BsMaterialCostRecord extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "物料配置ID")
     private Long materialId;
 
-    @Excel(name = "物料名称")
-    @ApiModelProperty(value = "物料名称")
+    @Excel(name = "物料编码")
+    @ApiModelProperty(value = "物料编码")
     private String name;
 
     @Excel(name = "物料价格")

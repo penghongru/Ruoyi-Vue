@@ -1,7 +1,7 @@
 <template>
   <div>
     <div clearable class="user-select w100">
-      <div v-if="!model" class="pl5">请选择物料</div>
+      <div v-if="!model" class="pl5">请选择物料编码</div>
       <div v-else class="pl5" style="color: #606266;">{{ model }}</div>
       <el-button slot="append" icon="el-icon-search" @click="clickOpen" size="mini"></el-button>
     </div>
@@ -16,10 +16,10 @@
             @keyup.enter.native="handleQuery"
           />
         </el-form-item>
-        <el-form-item label="物料名称" prop="name">
+        <el-form-item label="物料编码" prop="code">
           <el-input
-            v-model="queryParams.name"
-            placeholder="请输入物料名称"
+            v-model="queryParams.code"
+            placeholder="请输入物料编码"
             clearable
             @keyup.enter.native="handleQuery"
           />
@@ -45,7 +45,7 @@
         <!-- <el-table-column align="center" type="selection" width="55"/> -->
           <el-table-column type="selection" width="55" align="center"/>
           <el-table-column label="编号" align="center" prop="id" width="120" />
-          <el-table-column label="物料配置编号" align="center" prop="code"/>
+          <el-table-column label="物料编码" align="center" prop="code"/>
           <el-table-column label="物料名称" align="center" prop="name"/>
           <!-- <el-table-column label="物料价格" align="center" prop="price"/> -->
           <el-table-column
@@ -60,7 +60,7 @@
                 type="text"
                 icon="el-icon-product-solid"
                 @click="setValue(scope.row)"
-                >选择物料</el-button
+                >选择</el-button
               >
             </template>
           </el-table-column>
@@ -119,8 +119,8 @@ export default {
       this.getList()
     },
     setValue (item) {
-      // 设置物料名称到name字段，而不是ID
-      this.$emit('input', item.name)
+      // 设置物料编码到name字段
+      this.$emit('input', item.code)
       // 同时设置物料ID到materialId字段（如果需要的话）
       if (this.obj) {
         this.obj.materialId = item.id

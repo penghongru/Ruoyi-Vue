@@ -40,8 +40,7 @@
     >
       <el-table-column type="selection" width="50" align="center" />
       <el-table-column label="序号" type="index" width="60" align="center" />
-      <el-table-column label="物料编号" align="center" prop="materialCode" min-width="130" show-overflow-tooltip />
-      <el-table-column label="物料名称" align="center" prop="materialName" min-width="160" show-overflow-tooltip />
+      <el-table-column label="物料编码" align="center" prop="materialCode" min-width="160" show-overflow-tooltip />
       <el-table-column label="物料规格" align="center" prop="materialSpec" min-width="120" show-overflow-tooltip />
       <el-table-column label="物料价格" align="center" prop="materialPrice" width="100">
         <template slot-scope="scope">
@@ -335,7 +334,7 @@ export default {
       // 构造提交数据
       const submitData = this.materialList.map(item => ({
         materialId: item.materialId,
-        name: item.materialName,
+        name: item.materialCode, // 使用物料编码而不是物料名称
         price: item.materialPrice,
         count: item.count,
         reason: item.reason,
