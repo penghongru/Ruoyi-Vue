@@ -246,6 +246,10 @@
             <el-form-item label="设备编号" prop="deviceId">
               <ChoiceProductionDevice v-model="form.deviceId" placeholder="请输入设备编号" @device-selected="handleDeviceSelected"/>
             </el-form-item>
+            <!-- 隐藏的设备名称字段 -->
+            <el-form-item style="display: none;">
+              <el-input v-model="form.deviceName" />
+            </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="关联影响设备数" prop="linkCount">
@@ -260,12 +264,14 @@
             <el-form-item label="停机开始时间" prop="startTime">
               <el-time-picker
                 v-model="form.startTimeOnly"
+                :key="'start-time-' + (form.id || 'new')"
                 placeholder="请选择停机开始时间"
                 value-format="HH:mm:ss"
                 format="HH:mm:ss"
                 style="width: 100%;"
                 @change="handleFormStartTimeOnlyChange"
-                :disabled="!form.recordTime">
+                :disabled="!form.recordTime"
+                clearable>
               </el-time-picker>
               <div v-if="!form.recordTime" style="color: #909399; font-size: 12px; margin-top: 4px;">
                 请先选择记录时间
@@ -276,12 +282,14 @@
             <el-form-item label="停机结束时间" prop="endTime">
               <el-time-picker
                 v-model="form.endTimeOnly"
+                :key="'end-time-' + (form.id || 'new')"
                 placeholder="请选择停机结束时间"
                 value-format="HH:mm:ss"
                 format="HH:mm:ss"
                 style="width: 100%;"
                 @change="handleFormEndTimeOnlyChange"
-                :disabled="!form.recordTime">
+                :disabled="!form.recordTime"
+                clearable>
               </el-time-picker>
               <div v-if="!form.recordTime" style="color: #909399; font-size: 12px; margin-top: 4px;">
                 请先选择记录时间
@@ -422,6 +430,7 @@ export default {
         agentId: null,
         agentName: null,
         deviceId: null,
+        deviceName: null, // 设备名称
         linkCount: null,
         startTime: null,
         endTime: null,
@@ -477,15 +486,23 @@ export default {
       const id = row.id || this.ids
       getDevice_stop_record(id).then(response => {
         this.form = response.data;
-        // 解析时间，分离日期和时分秒
-        if (this.form.startTime) {
-          const startDateTime = new Date(this.form.startTime);
-          this.form.startTimeOnly = this.parseTime(startDateTime, '{h}:{i}:{s}');
-        }
-        if (this.form.endTime) {
-          const endDateTime = new Date(this.form.endTime);
-          this.form.endTimeOnly = this.parseTime(endDateTime, '{h}:{i}:{s}');
-        }
+
+        // 使用 $nextTick 确保数据正确设置
+        this.$nextTick(() => {
+          // 解析时间，分离日期和时分秒
+          if (this.form.startTime) {
+            const startDateTime = new Date(this.form.startTime);
+            this.$set(this.form, 'startTimeOnly', this.parseTime(startDateTime, '{h}:{i}:{s}'));
+          }
+          if (this.form.endTime) {
+            const endDateTime = new Date(this.form.endTime);
+            this.$set(this.form, 'endTimeOnly', this.parseTime(endDateTime, '{h}:{i}:{s}'));
+          }
+
+          // 强制更新视图
+          this.$forceUpdate();
+        });
+
         this.open = true;
         this.title = "修改设备停机记录";
       });
@@ -538,10 +555,14 @@ export default {
 
     /** 设备选择回调 */
     handleDeviceSelected(device) {
-      if (device && device.affectDeviceCount !== undefined) {
-        this.form.linkCount = device.affectDeviceCount;
+      if (device) {
+        // 设置关联影响设备数
+        this.form.linkCount = device.affectDeviceCount || 0;
+        // 设置设备名称
+        this.form.deviceName = device.name || '';
       } else {
         this.form.linkCount = 0;
+        this.form.deviceName = '';
       }
     },
 
@@ -564,43 +585,45 @@ export default {
 
     /** 停机开始时间（仅时分秒）变更处理 */
     handleFormStartTimeOnlyChange(value) {
-      this.updateFormDateTime();
-      // 如果结束时间早于或等于开始时间，自动调整结束时间
-      if (this.form.startTimeOnly && this.form.endTimeOnly && this.form.startTimeOnly >= this.form.endTimeOnly) {
-        const [hours, minutes, seconds] = this.form.startTimeOnly.split(':').map(Number);
-        const newHours = hours + 1 > 23 ? 23 : hours + 1;
-        this.form.endTimeOnly = `${String(newHours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-        this.updateFormDateTime();
-      }
-      // 强制更新视图
+      // 使用 $nextTick 确保数据更新完成
       this.$nextTick(() => {
-        this.$forceUpdate();
+        this.updateFormDateTime();
+
+        // 如果结束时间早于或等于开始时间，自动调整结束时间
+        if (this.form.startTimeOnly && this.form.endTimeOnly && this.form.startTimeOnly >= this.form.endTimeOnly) {
+          const [hours, minutes, seconds] = this.form.startTimeOnly.split(':').map(Number);
+          const newHours = hours + 1 > 23 ? 23 : hours + 1;
+          const newEndTime = `${String(newHours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+          this.$set(this.form, 'endTimeOnly', newEndTime);
+          this.updateFormDateTime();
+        }
       });
     },
 
     /** 停机结束时间（仅时分秒）变更处理 */
     handleFormEndTimeOnlyChange(value) {
-      this.updateFormDateTime();
-      // 如果结束时间早于或等于开始时间，自动调整开始时间
-      if (this.form.startTimeOnly && this.form.endTimeOnly && this.form.startTimeOnly >= this.form.endTimeOnly) {
-        const [hours, minutes, seconds] = this.form.endTimeOnly.split(':').map(Number);
-        const newHours = hours - 1 < 0 ? 0 : hours - 1;
-        this.form.startTimeOnly = `${String(newHours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-        this.updateFormDateTime();
-      }
-      // 强制更新视图
+      // 使用 $nextTick 确保数据更新完成
       this.$nextTick(() => {
-        this.$forceUpdate();
+        this.updateFormDateTime();
+
+        // 如果结束时间早于或等于开始时间，自动调整开始时间
+        if (this.form.startTimeOnly && this.form.endTimeOnly && this.form.startTimeOnly >= this.form.endTimeOnly) {
+          const [hours, minutes, seconds] = this.form.endTimeOnly.split(':').map(Number);
+          const newHours = hours - 1 < 0 ? 0 : hours - 1;
+          const newStartTime = `${String(newHours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+          this.$set(this.form, 'startTimeOnly', newStartTime);
+          this.updateFormDateTime();
+        }
       });
     },
 
     /** 更新表单的完整日期时间 */
     updateFormDateTime() {
       if (this.form.recordTime && this.form.startTimeOnly) {
-        this.form.startTime = `${this.form.recordTime} ${this.form.startTimeOnly}`;
+        this.$set(this.form, 'startTime', `${this.form.recordTime} ${this.form.startTimeOnly}`);
       }
       if (this.form.recordTime && this.form.endTimeOnly) {
-        this.form.endTime = `${this.form.recordTime} ${this.form.endTimeOnly}`;
+        this.$set(this.form, 'endTime', `${this.form.recordTime} ${this.form.endTimeOnly}`);
       }
     },
 
