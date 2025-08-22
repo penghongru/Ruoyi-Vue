@@ -44,6 +44,9 @@ public class BsMaterialCostRecord extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "代理商名称")
     private String agentName;
 
+    @ApiModelProperty(value = "物料配置ID")
+    private Long materialId;
+
     @Excel(name = "物料名称")
     @ApiModelProperty(value = "物料名称")
     private String name;
@@ -110,6 +113,13 @@ public class BsMaterialCostRecord extends BaseEntity implements IDataBelong {
     public String getAgentName() {
         return agentName;
     }
+    public void setMaterialId(Long materialId) {
+        this.materialId = materialId;
+    }
+
+    public Long getMaterialId() {
+        return materialId;
+    }
     public void setName(String name) {
         this.name = name;
     }
@@ -162,6 +172,7 @@ public class BsMaterialCostRecord extends BaseEntity implements IDataBelong {
                 .append("customerName", getCustomerName())
                 .append("agentId", getAgentId())
                 .append("agentName", getAgentName())
+                .append("materialId", getMaterialId())
                 .append("name", getName())
                 .append("price", getPrice())
                 .append("count", getCount())

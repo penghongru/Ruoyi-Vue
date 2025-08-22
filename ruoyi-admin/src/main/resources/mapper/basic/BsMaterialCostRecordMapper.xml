@@ -11,6 +11,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="customerName"    column="customer_name"    />
         <result property="agentId"    column="agent_id"    />
         <result property="agentName"    column="agent_name"    />
+        <result property="materialId"    column="material_id"    />
         <result property="name"    column="name"    />
         <result property="price"    column="price"    />
         <result property="count"    column="count"    />
@@ -24,7 +25,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsMaterialCostRecordVo">
-        select id, code, customer_id, customer_name, agent_id, agent_name, name, price, count, reason, day, del_flag, create_by, create_time, update_by, update_time from bs_material_cost_record
+        select id, code, customer_id, customer_name, agent_id, agent_name, material_id, name, price, count, reason, day, del_flag, create_by, create_time, update_by, update_time from bs_material_cost_record
     </sql>
 
     <select id="selectBsMaterialCostRecordList" parameterType="BsMaterialCostRecord" resultMap="BsMaterialCostRecordResult">
@@ -68,6 +69,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="customerName != null">customer_name,</if>
             <if test="agentId != null">agent_id,</if>
             <if test="agentName != null">agent_name,</if>
+            <if test="materialId != null">material_id,</if>
             <if test="name != null">name,</if>
             <if test="price != null">price,</if>
             <if test="count != null">count,</if>
@@ -85,6 +87,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="customerName != null">#{customerName},</if>
             <if test="agentId != null">#{agentId},</if>
             <if test="agentName != null">#{agentName},</if>
+            <if test="materialId != null">#{materialId},</if>
             <if test="name != null">#{name},</if>
             <if test="price != null">#{price},</if>
             <if test="count != null">#{count},</if>
@@ -106,6 +109,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="customerName != null">customer_name = #{customerName},</if>
             <if test="agentId != null">agent_id = #{agentId},</if>
             <if test="agentName != null">agent_name = #{agentName},</if>
+            <if test="materialId != null">material_id = #{materialId},</if>
             <if test="name != null">name = #{name},</if>
             <if test="price != null">price = #{price},</if>
             <if test="count != null">count = #{count},</if>

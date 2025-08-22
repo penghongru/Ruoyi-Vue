@@ -1,0 +1,267 @@
+<template>
+  <el-dialog title="批量录入物料损耗" :visible.sync="open" width="90%" append-to-body>
+    <!-- 操作按钮区域 -->
+    <div class="batch-header">
+      <el-button type="primary" icon="el-icon-plus" size="small" @click="showMaterialSelector">
+        添加物料
+      </el-button>
+      <el-button type="danger" icon="el-icon-delete" size="small" :disabled="selectedRows.length === 0" @click="batchDelete">
+        批量删除
+      </el-button>
+    </div>
+
+    <!-- 批量录入表格 -->
+    <el-table
+      ref="batchTable"
+      v-loading="loading"
+      :data="materialList"
+      @selection-change="handleSelectionChange"
+      height="400"
+      style="margin-top: 10px;"
+    >
+      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="序号" type="index" width="60" align="center" />
+      <el-table-column label="物料编号" align="center" prop="materialCode" width="120" />
+      <el-table-column label="物料名称" align="center" prop="materialName" width="150" />
+      <el-table-column label="物料规格" align="center" prop="materialSpec" width="120" />
+      <el-table-column label="物料价格" align="center" prop="materialPrice" width="100">
+        <template slot-scope="scope">
+          ¥{{ scope.row.materialPrice }}
+        </template>
+      </el-table-column>
+      <el-table-column label="损耗数量" align="center" width="120">
+        <template slot-scope="scope">
+          <el-input-number
+            v-model="scope.row.count"
+            :min="0"
+            :precision="0"
+            size="small"
+            style="width: 100%;"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column label="损耗原因" align="center" width="150">
+        <template slot-scope="scope">
+          <el-select v-model="scope.row.reason" placeholder="请选择" size="small" style="width: 100%;">
+            <el-option
+              v-for="dict in dict.type.beta_material_cost_reason"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </template>
+      </el-table-column>
+      <el-table-column label="日期" align="center" width="150">
+        <template slot-scope="scope">
+          <el-date-picker
+            v-model="scope.row.day"
+            type="date"
+            placeholder="选择日期"
+            size="small"
+            style="width: 100%;"
+            value-format="yyyy-MM-dd"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" width="80" fixed="right">
+        <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="deleteMaterial(scope.$index)"
+          >删除</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <!-- 物料选择弹窗 -->
+    <MultiChoiceMaterialConfig
+      :visible.sync="materialSelectorVisible"
+      @confirm="handleMaterialSelected"
+    />
+
+    <!-- 底部按钮 -->
+    <div slot="footer" class="dialog-footer">
+      <el-button type="primary" @click="submitBatch" :disabled="materialList.length === 0">
+        确定提交
+      </el-button>
+      <el-button @click="cancel">取 消</el-button>
+    </div>
+  </el-dialog>
+</template>
+
+<script>
+import { addMaterial_cost_recordBatch } from "@/api/basic/material_cost_record";
+import { MultiChoiceMaterialConfig } from "@/components/MaterialManage";
+import { parseTime } from "@/utils/ruoyi";
+
+export default {
+  name: 'BatchAddMaterialCostRecord',
+  dicts: ['beta_material_cost_reason'],
+  components: {
+    MultiChoiceMaterialConfig
+  },
+  props: {
+    visible: {
+      type: Boolean,
+      default: false
+    }
+  },
+  data() {
+    return {
+      loading: false,
+      open: false,
+      materialSelectorVisible: false,
+      materialList: [], // 批量录入的物料损耗数据
+      selectedRows: [] // 选中的行
+    }
+  },
+  watch: {
+    visible(val) {
+      this.open = val;
+      if (val) {
+        this.reset();
+      }
+    },
+    open(val) {
+      if (!val) {
+        this.$emit('update:visible', false);
+      }
+    }
+  },
+  methods: {
+    /** 重置数据 */
+    reset() {
+      this.materialList = [];
+      this.selectedRows = [];
+    },
+
+    /** 显示物料选择器 */
+    showMaterialSelector() {
+      this.materialSelectorVisible = true;
+    },
+
+    /** 处理物料选择确认 */
+    handleMaterialSelected(selectedMaterials) {
+      const today = this.parseTime(new Date(), '{y}-{m}-{d}');
+
+      selectedMaterials.forEach(material => {
+        // 检查是否已存在相同的物料（根据物料ID和名称判断）
+        const exists = this.materialList.some(item =>
+          item.materialId === material.id && item.materialName === material.name
+        );
+
+        if (!exists) {
+          // 添加新的物料损耗记录
+          this.materialList.push({
+            materialId: material.id,
+            materialCode: material.code,
+            materialName: material.name,
+            materialSpec: material.spec || '',
+            materialPrice: material.price || 0,
+            count: 1, // 默认数量为1
+            reason: '', // 默认损耗原因为空
+            day: today // 默认日期为今天
+          });
+        }
+      });
+    },
+
+    /** 删除单个物料 */
+    deleteMaterial(index) {
+      this.materialList.splice(index, 1);
+    },
+
+    /** 多选框选中数据 */
+    handleSelectionChange(selection) {
+      this.selectedRows = selection;
+    },
+
+    /** 批量删除 */
+    batchDelete() {
+      if (this.selectedRows.length === 0) {
+        this.$modal.msgWarning("请选择要删除的数据");
+        return;
+      }
+
+      this.$modal.confirm('确认删除选中的物料损耗记录？').then(() => {
+        // 从materialList中移除选中的行
+        this.selectedRows.forEach(row => {
+          const index = this.materialList.indexOf(row);
+          if (index > -1) {
+            this.materialList.splice(index, 1);
+          }
+        });
+        this.selectedRows = [];
+        this.$modal.msgSuccess("删除成功");
+      }).catch(() => {});
+    },
+
+    /** 提交批量数据 */
+    submitBatch() {
+      if (this.materialList.length === 0) {
+        this.$modal.msgWarning("请至少添加一条物料损耗记录");
+        return;
+      }
+
+      // 验证必填字段
+      for (let i = 0; i < this.materialList.length; i++) {
+        const item = this.materialList[i];
+        if (!item.count || item.count <= 0) {
+          this.$modal.msgError(`第${i + 1}行的损耗数量不能为空或小于等于0`);
+          return;
+        }
+        if (!item.reason) {
+          this.$modal.msgError(`第${i + 1}行的损耗原因不能为空`);
+          return;
+        }
+        if (!item.day) {
+          this.$modal.msgError(`第${i + 1}行的日期不能为空`);
+          return;
+        }
+      }
+
+      // 构造提交数据
+      const submitData = this.materialList.map(item => ({
+        materialId: item.materialId,
+        name: item.materialName,
+        price: item.materialPrice,
+        count: item.count,
+        reason: item.reason,
+        day: item.day
+      }));
+
+      this.loading = true;
+      addMaterial_cost_recordBatch(submitData).then(response => {
+        this.$modal.msgSuccess("批量新增成功");
+        this.loading = false;
+        this.$emit('success');
+        this.cancel();
+      }).catch(() => {
+        this.loading = false;
+      });
+    },
+
+    /** 取消 */
+    cancel() {
+      this.open = false;
+      this.reset();
+    },
+
+    /** 时间格式化 */
+    parseTime
+  }
+}
+</script>
+
+<style scoped>
+.batch-header {
+  margin-bottom: 10px;
+}
+
+.dialog-footer {
+  text-align: center;
+}
+</style>

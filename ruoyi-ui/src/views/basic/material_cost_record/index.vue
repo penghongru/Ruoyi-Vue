@@ -107,6 +107,16 @@
         <el-button
             type="success"
             plain
+            icon="el-icon-s-order"
+            size="mini"
+            @click="handleBatchAdd"
+            v-hasPermi="['basic:material_cost_record:add']"
+        >批量新增</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+            type="success"
+            plain
             icon="el-icon-edit"
             size="mini"
             :disabled="single"
@@ -270,6 +280,12 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 批量新增弹窗 -->
+    <BatchAddMaterialCostRecord
+      :visible.sync="batchAddVisible"
+      @success="handleBatchAddSuccess"
+    />
   </div>
 </template>
 
@@ -277,12 +293,14 @@
   import { listMaterial_cost_record, getMaterial_cost_record, delMaterial_cost_record, addMaterial_cost_record, updateMaterial_cost_record } from "@/api/basic/material_cost_record";
   import { ChoiceMaterialConfig, MaterialConfigInfo } from '@/components/MaterialManage'
   import { parseTime } from "@/utils/ruoyi";
+  import BatchAddMaterialCostRecord from './batchAdd.vue';
 
   export default {
     name: "Material_cost_record",
     components: {
       ChoiceMaterialConfig,
-      MaterialConfigInfo
+      MaterialConfigInfo,
+      BatchAddMaterialCostRecord
     },
     props: {
       // 数量限制
@@ -317,6 +335,8 @@
         title: "",
         // 是否显示弹出层
         open: false,
+        // 批量新增弹窗显示状态
+        batchAddVisible: false,
         // 日期范围
         dateRangeDay: [],
         // 查询参数
@@ -479,6 +499,14 @@
     this.download('basic/material_cost_record/export', {
       ...this.queryParams
     }, `material_cost_record_${new Date().getTime()}.xlsx`)
+  },
+  /** 批量新增按钮操作 */
+  handleBatchAdd() {
+    this.batchAddVisible = true;
+  },
+  /** 批量新增成功回调 */
+  handleBatchAddSuccess() {
+    this.getList();
   }
   }
   };
