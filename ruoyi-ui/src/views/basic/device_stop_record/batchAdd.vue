@@ -198,6 +198,7 @@ export default {
           };
           this.deviceList.push(newDevice);
           newDevices.push(device);
+
         } else {
           // 记录重复的设备
           duplicateDevices.push(device);
@@ -326,11 +327,11 @@ export default {
       // 验证必填字段
       for (let i = 0; i < this.deviceList.length; i++) {
         const item = this.deviceList[i];
-        if (!item.startTime) {
+        if (!item.startTimeOnly) {
           this.$modal.msgError(`第${i + 1}行的停机开始时间不能为空`);
           return;
         }
-        if (!item.endTime) {
+        if (!item.endTimeOnly) {
           this.$modal.msgError(`第${i + 1}行的停机结束时间不能为空`);
           return;
         }
@@ -338,47 +339,60 @@ export default {
           this.$modal.msgError(`第${i + 1}行的记录时间不能为空`);
           return;
         }
-        // 验证时间格式和合理性
-        const startTime = new Date(item.startTime);
-        const endTime = new Date(item.endTime);
-        const recordTime = new Date(item.recordTime);
-        if (isNaN(startTime.getTime()) || isNaN(endTime.getTime()) || isNaN(recordTime.getTime())) {
-          this.$modal.msgError(`第${i + 1}行的时间格式不正确`);
+
+        // 验证时分秒格式
+        const timeRegex = /^([01]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$/;
+        if (!timeRegex.test(item.startTimeOnly)) {
+          this.$modal.msgError(`第${i + 1}行的停机开始时间格式不正确`);
+          return;
+        }
+        if (!timeRegex.test(item.endTimeOnly)) {
+          this.$modal.msgError(`第${i + 1}行的停机结束时间格式不正确`);
           return;
         }
 
-        // 验证停机开始时间必须早于结束时间
-        if (startTime >= endTime) {
+        // 验证停机开始时间必须早于结束时间（比较时分秒）
+        if (item.startTimeOnly >= item.endTimeOnly) {
           this.$modal.msgError(`第${i + 1}行的停机开始时间必须早于结束时间`);
           return;
         }
 
-        // 验证停机时间必须在记录日期当天
-        const recordDateStr = item.recordTime;
-        const startDateStr = this.parseTime(startTime, '{y}-{m}-{d}');
-        const endDateStr = this.parseTime(endTime, '{y}-{m}-{d}');
+        // 构造完整时间进行最终验证
+        const fullStartTime = `${item.recordTime} ${item.startTimeOnly}`;
+        const fullEndTime = `${item.recordTime} ${item.endTimeOnly}`;
+        const startTime = new Date(fullStartTime);
+        const endTime = new Date(fullEndTime);
 
-        if (startDateStr !== recordDateStr) {
-          this.$modal.msgError(`第${i + 1}行的停机开始时间必须在记录日期(${recordDateStr})当天`);
+        if (isNaN(startTime.getTime()) || isNaN(endTime.getTime())) {
+          this.$modal.msgError(`第${i + 1}行的时间组合格式不正确`);
           return;
         }
 
-        if (endDateStr !== recordDateStr) {
-          this.$modal.msgError(`第${i + 1}行的停机结束时间必须在记录日期(${recordDateStr})当天`);
-          return;
-        }
+        // 更新完整时间到item中，确保提交时使用正确的时间
+        item.startTime = fullStartTime;
+        item.endTime = fullEndTime;
       }
 
-      // 构造提交数据
-      const submitData = this.deviceList.map(item => ({
-        deviceId: item.deviceId,
-        deviceName: item.deviceName,
-        model: item.deviceModel,
-        linkCount: item.linkCount,
-        startTime: item.startTime,
-        endTime: item.endTime,
-        recordTime: item.recordTime
-      }));
+      // 构造提交数据，确保时间格式正确
+      const submitData = this.deviceList.map(item => {
+        // 确保完整的日期时间格式
+        const startTime = item.recordTime && item.startTimeOnly
+          ? `${item.recordTime} ${item.startTimeOnly}`
+          : item.startTime;
+        const endTime = item.recordTime && item.endTimeOnly
+          ? `${item.recordTime} ${item.endTimeOnly}`
+          : item.endTime;
+
+        return {
+          deviceId: item.deviceId,
+          deviceName: item.deviceName,
+          model: item.deviceModel,
+          linkCount: item.linkCount,
+          startTime: startTime,
+          endTime: endTime,
+          recordTime: item.recordTime
+        };
+      });
 
       this.loading = true;
       addDevice_stop_recordBatch(submitData).then(response => {
@@ -399,6 +413,7 @@ export default {
 
     /** 记录时间变更处理 */
     handleRecordTimeChange(row, index) {
+
       if (row.recordTime) {
         // 当记录时间变更时，重置停机开始时间和结束时间到当天的默认时间
         row.startTimeOnly = '08:00:00';
@@ -416,6 +431,7 @@ export default {
 
     /** 停机开始时间（仅时分秒）变更处理 */
     handleStartTimeOnlyChange(row, index) {
+
       this.updateRowDateTime(row);
       // 如果结束时间早于或等于开始时间，自动调整结束时间
       if (row.startTimeOnly && row.endTimeOnly && row.startTimeOnly >= row.endTimeOnly) {
@@ -428,6 +444,7 @@ export default {
 
     /** 停机结束时间（仅时分秒）变更处理 */
     handleEndTimeOnlyChange(row, index) {
+
       this.updateRowDateTime(row);
       // 如果结束时间早于或等于开始时间，自动调整开始时间
       if (row.startTimeOnly && row.endTimeOnly && row.startTimeOnly >= row.endTimeOnly) {
