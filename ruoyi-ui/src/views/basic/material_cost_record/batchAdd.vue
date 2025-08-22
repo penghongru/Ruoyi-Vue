@@ -167,6 +167,8 @@ export default {
     /** 处理物料选择确认 */
     handleMaterialSelected(selectedMaterials) {
       const today = this.parseTime(new Date(), '{y}-{m}-{d}');
+      const newMaterials = []; // 新添加的物料
+      const duplicateMaterials = []; // 重复的物料
 
       selectedMaterials.forEach(material => {
         // 检查是否已存在相同的物料（根据物料ID和名称判断）
@@ -176,7 +178,7 @@ export default {
 
         if (!exists) {
           // 添加新的物料损耗记录
-          this.materialList.push({
+          const newMaterial = {
             materialId: material.id,
             materialCode: material.code,
             materialName: material.name,
@@ -185,9 +187,95 @@ export default {
             count: 1, // 默认数量为1
             reason: '', // 默认损耗原因为空
             day: today // 默认日期为今天
-          });
+          };
+          this.materialList.push(newMaterial);
+          newMaterials.push(material);
+        } else {
+          // 记录重复的物料
+          duplicateMaterials.push(material);
         }
       });
+
+      // 显示操作结果提示
+      this.showSelectionResult(newMaterials, duplicateMaterials);
+    },
+
+    /** 显示物料选择结果提示 */
+    showSelectionResult(newMaterials, duplicateMaterials) {
+      if (newMaterials.length === 0 && duplicateMaterials.length === 0) {
+        return; // 没有选择任何物料
+      }
+
+      if (newMaterials.length === 0 && duplicateMaterials.length > 0) {
+        // 全部都是重复的
+        const duplicateList = duplicateMaterials.map(m => `• ${m.name} (${m.code})`).join('<br/>');
+        this.$alert(
+          `<div style="text-align: left;">
+            <p style="margin-bottom: 10px; color: #E6A23C; font-weight: 500;">
+              <i class="el-icon-warning" style="margin-right: 5px;"></i>
+              选择的 ${duplicateMaterials.length} 个物料已存在于列表中：
+            </p>
+            <div style="background: #FDF6EC; padding: 10px; border-radius: 4px; border-left: 4px solid #E6A23C;">
+              ${duplicateList}
+            </div>
+            <p style="margin-top: 10px; color: #909399; font-size: 12px;">
+              提示：重复的物料已自动过滤，不会重复添加
+            </p>
+          </div>`,
+          '物料重复提示',
+          {
+            dangerouslyUseHTMLString: true,
+            type: 'warning'
+          }
+        );
+      } else if (duplicateMaterials.length > 0) {
+        // 有新增也有重复的
+        const newList = newMaterials.map(m => `• ${m.name} (${m.code})`).join('<br/>');
+        const duplicateList = duplicateMaterials.map(m => `• ${m.name} (${m.code})`).join('<br/>');
+
+        this.$alert(
+          `<div style="text-align: left;">
+            <p style="margin-bottom: 10px; color: #67C23A; font-weight: 500;">
+              <i class="el-icon-success" style="margin-right: 5px;"></i>
+              成功添加 ${newMaterials.length} 个物料：
+            </p>
+            <div style="background: #F0F9FF; padding: 10px; border-radius: 4px; border-left: 4px solid #67C23A; margin-bottom: 15px;">
+              ${newList}
+            </div>
+            <p style="margin-bottom: 10px; color: #E6A23C; font-weight: 500;">
+              <i class="el-icon-warning" style="margin-right: 5px;"></i>
+              以下 ${duplicateMaterials.length} 个物料已存在，已自动过滤：
+            </p>
+            <div style="background: #FDF6EC; padding: 10px; border-radius: 4px; border-left: 4px solid #E6A23C;">
+              ${duplicateList}
+            </div>
+          </div>`,
+          '物料添加结果',
+          {
+            dangerouslyUseHTMLString: true,
+            type: 'info'
+          }
+        );
+      } else {
+        // 全部都是新增的
+        const newList = newMaterials.map(m => `• ${m.name} (${m.code})`).join('<br/>');
+        this.$alert(
+          `<div style="text-align: left;">
+            <p style="margin-bottom: 10px; color: #67C23A; font-weight: 500;">
+              <i class="el-icon-success" style="margin-right: 5px;"></i>
+              成功添加 ${newMaterials.length} 个物料：
+            </p>
+            <div style="background: #F0F9FF; padding: 10px; border-radius: 4px; border-left: 4px solid #67C23A;">
+              ${newList}
+            </div>
+          </div>`,
+          '添加成功',
+          {
+            dangerouslyUseHTMLString: true,
+            type: 'success'
+          }
+        );
+      }
     },
 
     /** 删除单个物料 */

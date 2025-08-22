@@ -56,8 +56,25 @@
 
       <!-- 底部按钮 -->
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="confirmSelection">确定选择</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <div class="selection-info">
+          <span v-if="selectedMaterials.length > 0" class="selected-count">
+            <i class="el-icon-check"></i>
+            已选择 {{ selectedMaterials.length }} 个物料
+          </span>
+          <span v-else class="no-selection">
+            请选择需要添加的物料
+          </span>
+        </div>
+        <div class="dialog-buttons">
+          <el-button
+            type="primary"
+            @click="confirmSelection"
+            :disabled="selectedMaterials.length === 0"
+          >
+            确定选择 ({{ selectedMaterials.length }})
+          </el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
       </div>
     </el-dialog>
   </div>
@@ -113,7 +130,7 @@ export default {
         this.loading = false;
       });
     },
-    
+
     /** 重置查询条件 */
     resetQuery() {
       this.queryParams = {
@@ -124,30 +141,34 @@ export default {
       };
       this.getList();
     },
-    
+
     /** 多选框选中数据 */
     handleSelectionChange(selection) {
       this.selectedMaterials = selection;
     },
-    
+
     /** 确认选择 */
     confirmSelection() {
       if (this.selectedMaterials.length === 0) {
         this.$modal.msgWarning("请至少选择一个物料");
         return;
       }
-      
+
+      // 显示选择确认信息
+      const materialNames = this.selectedMaterials.map(m => m.name).join('、');
+      console.log(`用户选择了 ${this.selectedMaterials.length} 个物料：${materialNames}`);
+
       // 发送选中的物料数据给父组件
       this.$emit('confirm', this.selectedMaterials);
       this.cancel();
     },
-    
+
     /** 取消选择 */
     cancel() {
       this.open = false;
       this.resetSelection();
     },
-    
+
     /** 重置选择 */
     resetSelection() {
       this.selectedMaterials = [];
@@ -159,6 +180,36 @@ export default {
 
 <style scoped>
 .dialog-footer {
-  text-align: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 0 0 0;
+  border-top: 1px solid #EBEEF5;
+  margin-top: 15px;
+}
+
+.selection-info {
+  flex: 1;
+  text-align: left;
+}
+
+.selected-count {
+  color: #67C23A;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.selected-count i {
+  margin-right: 5px;
+}
+
+.no-selection {
+  color: #909399;
+  font-size: 14px;
+}
+
+.dialog-buttons {
+  display: flex;
+  gap: 10px;
 }
 </style>
