@@ -48,37 +48,35 @@
           <span style="color: #606266; font-weight: 500;">{{ scope.row.linkCount || 0 }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="停机开始时间" align="center" width="200">
+      <el-table-column label="停机开始时间" align="center" width="140">
         <template slot-scope="scope">
-          <el-date-picker
-            v-model="scope.row.startTime"
-            type="datetime"
-            placeholder="选择开始时间"
+          <el-time-picker
+            v-model="scope.row.startTimeOnly"
+            placeholder="开始时间"
             size="small"
             style="width: 100%;"
-            value-format="yyyy-MM-dd HH:mm:ss"
-            format="yyyy-MM-dd HH:mm:ss"
-            :picker-options="getStartTimePickerOptions(scope.row)"
-            @change="handleStartTimeChange(scope.row, scope.$index)"
+            value-format="HH:mm:ss"
+            format="HH:mm:ss"
+            @change="handleStartTimeOnlyChange(scope.row, scope.$index)"
+            :disabled="!scope.row.recordTime"
           />
         </template>
       </el-table-column>
-      <el-table-column label="停机结束时间" align="center" width="200">
+      <el-table-column label="停机结束时间" align="center" width="140">
         <template slot-scope="scope">
-          <el-date-picker
-            v-model="scope.row.endTime"
-            type="datetime"
-            placeholder="选择结束时间"
+          <el-time-picker
+            v-model="scope.row.endTimeOnly"
+            placeholder="结束时间"
             size="small"
             style="width: 100%;"
-            value-format="yyyy-MM-dd HH:mm:ss"
-            format="yyyy-MM-dd HH:mm:ss"
-            :picker-options="getEndTimePickerOptions(scope.row)"
-            @change="handleEndTimeChange(scope.row, scope.$index)"
+            value-format="HH:mm:ss"
+            format="HH:mm:ss"
+            @change="handleEndTimeOnlyChange(scope.row, scope.$index)"
+            :disabled="!scope.row.recordTime"
           />
         </template>
       </el-table-column>
-      <el-table-column label="记录时间" align="center" width="140">
+      <el-table-column label="记录时间" align="center" width="160">
         <template slot-scope="scope">
           <el-date-picker
             v-model="scope.row.recordTime"
@@ -174,8 +172,6 @@ export default {
     /** 处理设备选择确认 */
     handleDeviceSelected(selectedDevices) {
       const now = new Date();
-      const todayStart = this.parseTime(now, '{y}-{m}-{d} 08:00:00'); // 默认上午8点开始
-      const todayEnd = this.parseTime(now, '{y}-{m}-{d} 18:00:00'); // 默认下午6点结束
       const recordTime = this.parseTime(now, '{y}-{m}-{d}'); // 当前日期
       const newDevices = []; // 新添加的设备
       const duplicateDevices = []; // 重复的设备
@@ -194,8 +190,10 @@ export default {
             deviceName: device.name,
             deviceModel: device.model || '',
             linkCount: device.affectDeviceCount || 0, // 默认关联影响设备数
-            startTime: todayStart, // 默认开始时间为今天上午8点
-            endTime: todayEnd, // 默认结束时间为今天下午6点
+            startTimeOnly: '08:00:00', // 默认开始时间为上午8点
+            endTimeOnly: '18:00:00',   // 默认结束时间为下午6点
+            startTime: `${recordTime} 08:00:00`, // 完整的开始时间
+            endTime: `${recordTime} 18:00:00`,   // 完整的结束时间
             recordTime: recordTime // 默认记录时间为当前日期
           };
           this.deviceList.push(newDevice);
@@ -340,17 +338,33 @@ export default {
           this.$modal.msgError(`第${i + 1}行的记录时间不能为空`);
           return;
         }
-        // 验证时间逻辑
-        if (new Date(item.startTime) >= new Date(item.endTime)) {
-          this.$modal.msgError(`第${i + 1}行的停机开始时间必须早于结束时间`);
-          return;
-        }
         // 验证时间格式和合理性
         const startTime = new Date(item.startTime);
         const endTime = new Date(item.endTime);
         const recordTime = new Date(item.recordTime);
         if (isNaN(startTime.getTime()) || isNaN(endTime.getTime()) || isNaN(recordTime.getTime())) {
           this.$modal.msgError(`第${i + 1}行的时间格式不正确`);
+          return;
+        }
+
+        // 验证停机开始时间必须早于结束时间
+        if (startTime >= endTime) {
+          this.$modal.msgError(`第${i + 1}行的停机开始时间必须早于结束时间`);
+          return;
+        }
+
+        // 验证停机时间必须在记录日期当天
+        const recordDateStr = item.recordTime;
+        const startDateStr = this.parseTime(startTime, '{y}-{m}-{d}');
+        const endDateStr = this.parseTime(endTime, '{y}-{m}-{d}');
+
+        if (startDateStr !== recordDateStr) {
+          this.$modal.msgError(`第${i + 1}行的停机开始时间必须在记录日期(${recordDateStr})当天`);
+          return;
+        }
+
+        if (endDateStr !== recordDateStr) {
+          this.$modal.msgError(`第${i + 1}行的停机结束时间必须在记录日期(${recordDateStr})当天`);
           return;
         }
       }
@@ -387,98 +401,54 @@ export default {
     handleRecordTimeChange(row, index) {
       if (row.recordTime) {
         // 当记录时间变更时，重置停机开始时间和结束时间到当天的默认时间
-        const recordDate = row.recordTime;
-        row.startTime = `${recordDate} 08:00:00`;
-        row.endTime = `${recordDate} 18:00:00`;
+        row.startTimeOnly = '08:00:00';
+        row.endTimeOnly = '18:00:00';
+        // 更新完整的日期时间
+        this.updateRowDateTime(row);
+      } else {
+        // 清空时间选择
+        row.startTimeOnly = '';
+        row.endTimeOnly = '';
+        row.startTime = '';
+        row.endTime = '';
       }
     },
 
-    /** 停机开始时间变更处理 */
-    handleStartTimeChange(row, index) {
+    /** 停机开始时间（仅时分秒）变更处理 */
+    handleStartTimeOnlyChange(row, index) {
+      this.updateRowDateTime(row);
       // 如果结束时间早于或等于开始时间，自动调整结束时间
-      if (row.startTime && row.endTime && new Date(row.startTime) >= new Date(row.endTime)) {
-        const startTime = new Date(row.startTime);
-        startTime.setHours(startTime.getHours() + 1); // 结束时间比开始时间晚1小时
-        row.endTime = this.parseTime(startTime, '{y}-{m}-{d} {h}:{i}:{s}');
+      if (row.startTimeOnly && row.endTimeOnly && row.startTimeOnly >= row.endTimeOnly) {
+        const [hours, minutes, seconds] = row.startTimeOnly.split(':').map(Number);
+        const newHours = hours + 1 > 23 ? 23 : hours + 1;
+        row.endTimeOnly = `${String(newHours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        this.updateRowDateTime(row);
       }
     },
 
-    /** 停机结束时间变更处理 */
-    handleEndTimeChange(row, index) {
+    /** 停机结束时间（仅时分秒）变更处理 */
+    handleEndTimeOnlyChange(row, index) {
+      this.updateRowDateTime(row);
       // 如果结束时间早于或等于开始时间，自动调整开始时间
-      if (row.startTime && row.endTime && new Date(row.startTime) >= new Date(row.endTime)) {
-        const endTime = new Date(row.endTime);
-        endTime.setHours(endTime.getHours() - 1); // 开始时间比结束时间早1小时
-        row.startTime = this.parseTime(endTime, '{y}-{m}-{d} {h}:{i}:{s}');
+      if (row.startTimeOnly && row.endTimeOnly && row.startTimeOnly >= row.endTimeOnly) {
+        const [hours, minutes, seconds] = row.endTimeOnly.split(':').map(Number);
+        const newHours = hours - 1 < 0 ? 0 : hours - 1;
+        row.startTimeOnly = `${String(newHours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        this.updateRowDateTime(row);
       }
     },
 
-    /** 获取停机开始时间的选择器选项 */
-    getStartTimePickerOptions(row) {
-      if (!row.recordTime) {
-        return {};
+    /** 更新行的完整日期时间 */
+    updateRowDateTime(row) {
+      if (row.recordTime && row.startTimeOnly) {
+        row.startTime = `${row.recordTime} ${row.startTimeOnly}`;
       }
-
-      const recordDate = row.recordTime;
-      const startOfDay = new Date(`${recordDate} 00:00:00`);
-      const endOfDay = new Date(`${recordDate} 23:59:59`);
-
-      return {
-        disabledDate: (time) => {
-          return time.getTime() < startOfDay.getTime() || time.getTime() > endOfDay.getTime();
-        },
-        selectableRange: '00:00:00 - 23:59:59'
-      };
+      if (row.recordTime && row.endTimeOnly) {
+        row.endTime = `${row.recordTime} ${row.endTimeOnly}`;
+      }
     },
 
-    /** 获取停机结束时间的选择器选项 */
-    getEndTimePickerOptions(row) {
-      if (!row.recordTime) {
-        return {};
-      }
 
-      const recordDate = row.recordTime;
-      const startOfDay = new Date(`${recordDate} 00:00:00`);
-      const endOfDay = new Date(`${recordDate} 23:59:59`);
-
-      let disabledHours = [];
-      let disabledMinutes = [];
-      let disabledSeconds = [];
-
-      if (row.startTime) {
-        const startTime = new Date(row.startTime);
-        const startHour = startTime.getHours();
-        const startMinute = startTime.getMinutes();
-        const startSecond = startTime.getSeconds();
-
-        // 禁用早于开始时间的时分秒
-        disabledHours = Array.from({length: startHour}, (_, i) => i);
-        if (startHour < 24) {
-          disabledMinutes = (hour) => {
-            if (hour === startHour) {
-              return Array.from({length: startMinute}, (_, i) => i);
-            }
-            return [];
-          };
-          disabledSeconds = (hour, minute) => {
-            if (hour === startHour && minute === startMinute) {
-              return Array.from({length: startSecond + 1}, (_, i) => i);
-            }
-            return [];
-          };
-        }
-      }
-
-      return {
-        disabledDate: (time) => {
-          return time.getTime() < startOfDay.getTime() || time.getTime() > endOfDay.getTime();
-        },
-        disabledHours: () => disabledHours,
-        disabledMinutes: disabledMinutes,
-        disabledSeconds: disabledSeconds,
-        selectableRange: '00:00:00 - 23:59:59'
-      };
-    },
 
     /** 时间格式化 */
     parseTime
