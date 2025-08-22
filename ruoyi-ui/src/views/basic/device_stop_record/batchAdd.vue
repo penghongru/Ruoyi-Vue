@@ -48,7 +48,7 @@
           <span style="color: #606266; font-weight: 500;">{{ scope.row.linkCount || 0 }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="停机开始时间" align="center" width="180">
+      <el-table-column label="停机开始时间" align="center" width="200">
         <template slot-scope="scope">
           <el-date-picker
             v-model="scope.row.startTime"
@@ -58,10 +58,12 @@
             style="width: 100%;"
             value-format="yyyy-MM-dd HH:mm:ss"
             format="yyyy-MM-dd HH:mm:ss"
+            :picker-options="getStartTimePickerOptions(scope.row)"
+            @change="handleStartTimeChange(scope.row, scope.$index)"
           />
         </template>
       </el-table-column>
-      <el-table-column label="停机结束时间" align="center" width="180">
+      <el-table-column label="停机结束时间" align="center" width="200">
         <template slot-scope="scope">
           <el-date-picker
             v-model="scope.row.endTime"
@@ -71,19 +73,22 @@
             style="width: 100%;"
             value-format="yyyy-MM-dd HH:mm:ss"
             format="yyyy-MM-dd HH:mm:ss"
+            :picker-options="getEndTimePickerOptions(scope.row)"
+            @change="handleEndTimeChange(scope.row, scope.$index)"
           />
         </template>
       </el-table-column>
-      <el-table-column label="记录时间" align="center" width="180">
+      <el-table-column label="记录时间" align="center" width="140">
         <template slot-scope="scope">
           <el-date-picker
             v-model="scope.row.recordTime"
-            type="datetime"
+            type="date"
             placeholder="选择记录时间"
             size="small"
             style="width: 100%;"
-            value-format="yyyy-MM-dd HH:mm:ss"
-            format="yyyy-MM-dd HH:mm:ss"
+            value-format="yyyy-MM-dd"
+            format="yyyy-MM-dd"
+            @change="handleRecordTimeChange(scope.row, scope.$index)"
           />
         </template>
       </el-table-column>
@@ -171,7 +176,7 @@ export default {
       const now = new Date();
       const todayStart = this.parseTime(now, '{y}-{m}-{d} 08:00:00'); // 默认上午8点开始
       const todayEnd = this.parseTime(now, '{y}-{m}-{d} 18:00:00'); // 默认下午6点结束
-      const recordTime = this.parseTime(now, '{y}-{m}-{d} {h}:{i}:{s}'); // 当前时间
+      const recordTime = this.parseTime(now, '{y}-{m}-{d}'); // 当前日期
       const newDevices = []; // 新添加的设备
       const duplicateDevices = []; // 重复的设备
 
@@ -191,7 +196,7 @@ export default {
             linkCount: device.affectDeviceCount || 0, // 默认关联影响设备数
             startTime: todayStart, // 默认开始时间为今天上午8点
             endTime: todayEnd, // 默认结束时间为今天下午6点
-            recordTime: recordTime // 默认记录时间为当前时间
+            recordTime: recordTime // 默认记录时间为当前日期
           };
           this.deviceList.push(newDevice);
           newDevices.push(device);
@@ -376,6 +381,103 @@ export default {
     cancel() {
       this.open = false;
       this.reset();
+    },
+
+    /** 记录时间变更处理 */
+    handleRecordTimeChange(row, index) {
+      if (row.recordTime) {
+        // 当记录时间变更时，重置停机开始时间和结束时间到当天的默认时间
+        const recordDate = row.recordTime;
+        row.startTime = `${recordDate} 08:00:00`;
+        row.endTime = `${recordDate} 18:00:00`;
+      }
+    },
+
+    /** 停机开始时间变更处理 */
+    handleStartTimeChange(row, index) {
+      // 如果结束时间早于或等于开始时间，自动调整结束时间
+      if (row.startTime && row.endTime && new Date(row.startTime) >= new Date(row.endTime)) {
+        const startTime = new Date(row.startTime);
+        startTime.setHours(startTime.getHours() + 1); // 结束时间比开始时间晚1小时
+        row.endTime = this.parseTime(startTime, '{y}-{m}-{d} {h}:{i}:{s}');
+      }
+    },
+
+    /** 停机结束时间变更处理 */
+    handleEndTimeChange(row, index) {
+      // 如果结束时间早于或等于开始时间，自动调整开始时间
+      if (row.startTime && row.endTime && new Date(row.startTime) >= new Date(row.endTime)) {
+        const endTime = new Date(row.endTime);
+        endTime.setHours(endTime.getHours() - 1); // 开始时间比结束时间早1小时
+        row.startTime = this.parseTime(endTime, '{y}-{m}-{d} {h}:{i}:{s}');
+      }
+    },
+
+    /** 获取停机开始时间的选择器选项 */
+    getStartTimePickerOptions(row) {
+      if (!row.recordTime) {
+        return {};
+      }
+
+      const recordDate = row.recordTime;
+      const startOfDay = new Date(`${recordDate} 00:00:00`);
+      const endOfDay = new Date(`${recordDate} 23:59:59`);
+
+      return {
+        disabledDate: (time) => {
+          return time.getTime() < startOfDay.getTime() || time.getTime() > endOfDay.getTime();
+        },
+        selectableRange: '00:00:00 - 23:59:59'
+      };
+    },
+
+    /** 获取停机结束时间的选择器选项 */
+    getEndTimePickerOptions(row) {
+      if (!row.recordTime) {
+        return {};
+      }
+
+      const recordDate = row.recordTime;
+      const startOfDay = new Date(`${recordDate} 00:00:00`);
+      const endOfDay = new Date(`${recordDate} 23:59:59`);
+
+      let disabledHours = [];
+      let disabledMinutes = [];
+      let disabledSeconds = [];
+
+      if (row.startTime) {
+        const startTime = new Date(row.startTime);
+        const startHour = startTime.getHours();
+        const startMinute = startTime.getMinutes();
+        const startSecond = startTime.getSeconds();
+
+        // 禁用早于开始时间的时分秒
+        disabledHours = Array.from({length: startHour}, (_, i) => i);
+        if (startHour < 24) {
+          disabledMinutes = (hour) => {
+            if (hour === startHour) {
+              return Array.from({length: startMinute}, (_, i) => i);
+            }
+            return [];
+          };
+          disabledSeconds = (hour, minute) => {
+            if (hour === startHour && minute === startMinute) {
+              return Array.from({length: startSecond + 1}, (_, i) => i);
+            }
+            return [];
+          };
+        }
+      }
+
+      return {
+        disabledDate: (time) => {
+          return time.getTime() < startOfDay.getTime() || time.getTime() > endOfDay.getTime();
+        },
+        disabledHours: () => disabledHours,
+        disabledMinutes: disabledMinutes,
+        disabledSeconds: disabledSeconds,
+        selectableRange: '00:00:00 - 23:59:59'
+      };
     },
 
     /** 时间格式化 */

@@ -146,12 +146,13 @@
     <el-table v-loading="loading" :data="device_stop_recordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
        <el-table-column label="编号" align="center" prop="id" width="120" />
-      <el-table-column label="设备停机记录编号" align="center" prop="code" width="150" />
+      <el-table-column label="设备停机记录编号" align="center" prop="code" width="200" />
       <!-- <el-table-column label="客户编号" align="center" prop="customerId" /> -->
 <!--      <el-table-column label="客户名称" align="center" prop="customerName" />-->
       <!-- <el-table-column label="代理商编号" align="center" prop="agentId" /> -->
 <!--      <el-table-column label="代理商名称" align="center" prop="agentName" />-->
       <el-table-column label="设备编号" align="center" prop="deviceId" />
+      <el-table-column label="设备名称" align="center" prop="deviceName" show-overflow-tooltip />
       <el-table-column label="关联影响设备数" align="center" prop="linkCount" />
       <el-table-column label="停机开始时间" align="center" prop="startTime" width="180">
         <template slot-scope="scope">
@@ -249,7 +250,9 @@
                               type="datetime"
                               value-format="yyyy-MM-dd HH:mm:ss"
                               format="yyyy-MM-dd HH:mm:ss"
-                              placeholder="请选择停机开始时间">
+                              placeholder="请选择停机开始时间"
+                              :picker-options="getFormStartTimePickerOptions()"
+                              @change="handleFormStartTimeChange">
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -260,7 +263,9 @@
                               type="datetime"
                               value-format="yyyy-MM-dd HH:mm:ss"
                               format="yyyy-MM-dd HH:mm:ss"
-                              placeholder="请选择停机结束时间">
+                              placeholder="请选择停机结束时间"
+                              :picker-options="getFormEndTimePickerOptions()"
+                              @change="handleFormEndTimeChange">
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -270,7 +275,8 @@
                               v-model="form.recordTime"
                               type="date"
                               value-format="yyyy-MM-dd"
-                              placeholder="请选择记录时间">
+                              placeholder="请选择记录时间"
+                              @change="handleFormRecordTimeChange">
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -485,6 +491,103 @@
   /** 批量新增成功回调 */
   handleBatchAddSuccess() {
     this.getList();
+  },
+
+  /** 表单记录时间变更处理 */
+  handleFormRecordTimeChange() {
+    if (this.form.recordTime) {
+      // 当记录时间变更时，重置停机开始时间和结束时间
+      const recordDate = this.form.recordTime;
+      this.form.startTime = `${recordDate} 08:00:00`;
+      this.form.endTime = `${recordDate} 18:00:00`;
+    }
+  },
+
+  /** 表单停机开始时间变更处理 */
+  handleFormStartTimeChange() {
+    // 如果结束时间早于或等于开始时间，自动调整结束时间
+    if (this.form.startTime && this.form.endTime && new Date(this.form.startTime) >= new Date(this.form.endTime)) {
+      const startTime = new Date(this.form.startTime);
+      startTime.setHours(startTime.getHours() + 1); // 结束时间比开始时间晚1小时
+      this.form.endTime = this.parseTime(startTime, '{y}-{m}-{d} {h}:{i}:{s}');
+    }
+  },
+
+  /** 表单停机结束时间变更处理 */
+  handleFormEndTimeChange() {
+    // 如果结束时间早于或等于开始时间，自动调整开始时间
+    if (this.form.startTime && this.form.endTime && new Date(this.form.startTime) >= new Date(this.form.endTime)) {
+      const endTime = new Date(this.form.endTime);
+      endTime.setHours(endTime.getHours() - 1); // 开始时间比结束时间早1小时
+      this.form.startTime = this.parseTime(endTime, '{y}-{m}-{d} {h}:{i}:{s}');
+    }
+  },
+
+  /** 获取表单停机开始时间的选择器选项 */
+  getFormStartTimePickerOptions() {
+    if (!this.form.recordTime) {
+      return {};
+    }
+
+    const recordDate = this.form.recordTime;
+    const startOfDay = new Date(`${recordDate} 00:00:00`);
+    const endOfDay = new Date(`${recordDate} 23:59:59`);
+
+    return {
+      disabledDate: (time) => {
+        return time.getTime() < startOfDay.getTime() || time.getTime() > endOfDay.getTime();
+      },
+      selectableRange: '00:00:00 - 23:59:59'
+    };
+  },
+
+  /** 获取表单停机结束时间的选择器选项 */
+  getFormEndTimePickerOptions() {
+    if (!this.form.recordTime) {
+      return {};
+    }
+
+    const recordDate = this.form.recordTime;
+    const startOfDay = new Date(`${recordDate} 00:00:00`);
+    const endOfDay = new Date(`${recordDate} 23:59:59`);
+
+    let disabledHours = [];
+    let disabledMinutes = [];
+    let disabledSeconds = [];
+
+    if (this.form.startTime) {
+      const startTime = new Date(this.form.startTime);
+      const startHour = startTime.getHours();
+      const startMinute = startTime.getMinutes();
+      const startSecond = startTime.getSeconds();
+
+      // 禁用早于开始时间的时分秒
+      disabledHours = Array.from({length: startHour}, (_, i) => i);
+      if (startHour < 24) {
+        disabledMinutes = (hour) => {
+          if (hour === startHour) {
+            return Array.from({length: startMinute}, (_, i) => i);
+          }
+          return [];
+        };
+        disabledSeconds = (hour, minute) => {
+          if (hour === startHour && minute === startMinute) {
+            return Array.from({length: startSecond + 1}, (_, i) => i);
+          }
+          return [];
+        };
+      }
+    }
+
+    return {
+      disabledDate: (time) => {
+        return time.getTime() < startOfDay.getTime() || time.getTime() > endOfDay.getTime();
+      },
+      disabledHours: () => disabledHours,
+      disabledMinutes: disabledMinutes,
+      disabledSeconds: disabledSeconds,
+      selectableRange: '00:00:00 - 23:59:59'
+    };
   }
   }
   };
