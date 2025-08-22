@@ -72,7 +72,7 @@
           </el-select>
         </template>
       </el-table-column>
-      <el-table-column label="日期" align="center" width="140">
+      <el-table-column label="日期" align="center" width="160">
         <template slot-scope="scope">
           <el-date-picker
             v-model="scope.row.day"

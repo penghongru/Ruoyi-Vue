@@ -9,38 +9,6 @@
             @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <!-- <el-form-item label="客户编号" prop="customerId">
-        <el-input
-            v-model="queryParams.customerId"
-            placeholder="请输入客户编号"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="客户名称" prop="customerName">
-        <el-input
-            v-model="queryParams.customerName"
-            placeholder="请输入客户名称"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="代理商编号" prop="agentId">
-        <el-input
-            v-model="queryParams.agentId"
-            placeholder="请输入代理商编号"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="代理商名称" prop="agentName">
-        <el-input
-            v-model="queryParams.agentName"
-            placeholder="请输入代理商名称"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item> -->
       <el-form-item label="物料名称" prop="name">
         <el-input
             v-model="queryParams.name"
@@ -49,14 +17,6 @@
             @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <!-- <el-form-item label="物料价格" prop="price">
-        <el-input
-            v-model="queryParams.price"
-            placeholder="请输入物料价格"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item> -->
       <el-form-item label="损耗数量" prop="count">
         <el-input
             v-model="queryParams.count"
@@ -152,16 +112,7 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="编号" align="center" prop="id" width="120" />
       <el-table-column label="物料损耗编号" align="center" prop="code" />
-<!--      <el-table-column label="客户编号" align="center" prop="customerId" />-->
-<!--      <el-table-column label="客户名称" align="center" prop="customerName" />-->
-<!--      <el-table-column label="代理商编号" align="center" prop="agentId" />-->
-<!--      <el-table-column label="代理商名称" align="center" prop="agentName" />-->
-      <el-table-column label="物料名称" align="center" prop="name">
-        <template slot-scope="scope">
-          <MaterialConfigInfo :material-id="scope.row.name" :value="scope.row.reason"/>
-        </template>
-      </el-table-column>
-      <!-- <el-table-column label="物料价格" align="center" prop="price" /> -->
+      <el-table-column label="物料名称" align="center" prop="name" show-overflow-tooltip />
       <el-table-column label="损耗数量" align="center" prop="count" />
       <el-table-column label="损耗原因" align="center" prop="reason">
         <template slot-scope="scope">
@@ -212,41 +163,11 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-<!--          <el-col :span="12">-->
-<!--            <el-form-item label="物料损耗编号" prop="code">-->
-<!--              <el-input v-model="form.code" placeholder="请输入物料损耗编号" />-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
-<!--          <el-col :span="12">-->
-<!--            <el-form-item label="客户编号" prop="customerId">-->
-<!--              <el-input v-model="form.customerId" placeholder="请输入客户编号" />-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
-<!--          <el-col :span="12">-->
-<!--            <el-form-item label="客户名称" prop="customerName">-->
-<!--              <el-input v-model="form.customerName" placeholder="请输入客户名称" />-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
-<!--          <el-col :span="12">-->
-<!--            <el-form-item label="代理商编号" prop="agentId">-->
-<!--              <el-input v-model="form.agentId" placeholder="请输入代理商编号" />-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
-<!--          <el-col :span="12">-->
-<!--            <el-form-item label="代理商名称" prop="agentName">-->
-<!--              <el-input v-model="form.agentName" placeholder="请输入代理商名称" />-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
           <el-col :span="12">
             <el-form-item label="物料名称" prop="name">
               <ChoiceMaterialConfig v-model="form.name" :obj="form" p-key="price" placeholder="请选择物料名称" />
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="物料价格" prop="price">
-              <el-input v-model="form.price" placeholder="请输入物料价格" />
-            </el-form-item>
-          </el-col> -->
           <el-col :span="12">
             <el-form-item label="损耗数量" prop="count">
               <el-input v-model="form.count" placeholder="请输入损耗数量" />

@@ -2,7 +2,7 @@
   <div>
     <div clearable class="user-select w100">
       <div v-if="!model" class="pl5">请选择物料</div>
-      <MaterialConfigInfo v-else :material-id="model" placeholder="请选择物料" style="transform: scale(0.86)"></MaterialConfigInfo>
+      <div v-else class="pl5" style="color: #606266;">{{ model }}</div>
       <el-button slot="append" icon="el-icon-search" @click="clickOpen" size="mini"></el-button>
     </div>
 
@@ -79,12 +79,8 @@
 
 <script>
 import { listMaterial_config } from "@/api/basic/material_config";
-import MaterialConfigInfo from './info.vue'
 
 export default {
-  components: {
-    MaterialConfigInfo
-  },
   props: {
     value: {
       type: [Number, String, Array]
@@ -123,7 +119,13 @@ export default {
       this.getList()
     },
     setValue (item) {
-      this.$emit('input', item.id)
+      // 设置物料名称到name字段，而不是ID
+      this.$emit('input', item.name)
+      // 同时设置物料ID到materialId字段（如果需要的话）
+      if (this.obj) {
+        this.obj.materialId = item.id
+      }
+      // 设置物料价格
       if (this.pKey) {
         this.obj[this.pKey] = item.price
       }
