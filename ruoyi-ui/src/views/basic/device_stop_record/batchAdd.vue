@@ -48,39 +48,42 @@
           <span style="color: #606266; font-weight: 500;">{{ scope.row.linkCount || 0 }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="停机开始时间" align="center" width="150">
+      <el-table-column label="停机开始时间" align="center" width="180">
         <template slot-scope="scope">
           <el-date-picker
             v-model="scope.row.startTime"
-            type="date"
+            type="datetime"
             placeholder="选择开始时间"
             size="small"
             style="width: 100%;"
-            value-format="yyyy-MM-dd"
+            value-format="yyyy-MM-dd HH:mm:ss"
+            format="yyyy-MM-dd HH:mm:ss"
           />
         </template>
       </el-table-column>
-      <el-table-column label="停机结束时间" align="center" width="150">
+      <el-table-column label="停机结束时间" align="center" width="180">
         <template slot-scope="scope">
           <el-date-picker
             v-model="scope.row.endTime"
-            type="date"
+            type="datetime"
             placeholder="选择结束时间"
             size="small"
             style="width: 100%;"
-            value-format="yyyy-MM-dd"
+            value-format="yyyy-MM-dd HH:mm:ss"
+            format="yyyy-MM-dd HH:mm:ss"
           />
         </template>
       </el-table-column>
-      <el-table-column label="记录时间" align="center" width="140">
+      <el-table-column label="记录时间" align="center" width="180">
         <template slot-scope="scope">
           <el-date-picker
             v-model="scope.row.recordTime"
-            type="date"
+            type="datetime"
             placeholder="选择记录时间"
             size="small"
             style="width: 100%;"
-            value-format="yyyy-MM-dd"
+            value-format="yyyy-MM-dd HH:mm:ss"
+            format="yyyy-MM-dd HH:mm:ss"
           />
         </template>
       </el-table-column>
@@ -165,7 +168,10 @@ export default {
 
     /** 处理设备选择确认 */
     handleDeviceSelected(selectedDevices) {
-      const today = this.parseTime(new Date(), '{y}-{m}-{d}');
+      const now = new Date();
+      const todayStart = this.parseTime(now, '{y}-{m}-{d} 08:00:00'); // 默认上午8点开始
+      const todayEnd = this.parseTime(now, '{y}-{m}-{d} 18:00:00'); // 默认下午6点结束
+      const recordTime = this.parseTime(now, '{y}-{m}-{d} {h}:{i}:{s}'); // 当前时间
       const newDevices = []; // 新添加的设备
       const duplicateDevices = []; // 重复的设备
 
@@ -183,9 +189,9 @@ export default {
             deviceName: device.name,
             deviceModel: device.model || '',
             linkCount: device.affectDeviceCount || 0, // 默认关联影响设备数
-            startTime: today, // 默认开始时间为今天
-            endTime: today, // 默认结束时间为今天
-            recordTime: today // 默认记录时间为今天
+            startTime: todayStart, // 默认开始时间为今天上午8点
+            endTime: todayEnd, // 默认结束时间为今天下午6点
+            recordTime: recordTime // 默认记录时间为当前时间
           };
           this.deviceList.push(newDevice);
           newDevices.push(device);
@@ -330,8 +336,16 @@ export default {
           return;
         }
         // 验证时间逻辑
-        if (new Date(item.startTime) > new Date(item.endTime)) {
-          this.$modal.msgError(`第${i + 1}行的停机开始时间不能晚于结束时间`);
+        if (new Date(item.startTime) >= new Date(item.endTime)) {
+          this.$modal.msgError(`第${i + 1}行的停机开始时间必须早于结束时间`);
+          return;
+        }
+        // 验证时间格式和合理性
+        const startTime = new Date(item.startTime);
+        const endTime = new Date(item.endTime);
+        const recordTime = new Date(item.recordTime);
+        if (isNaN(startTime.getTime()) || isNaN(endTime.getTime()) || isNaN(recordTime.getTime())) {
+          this.$modal.msgError(`第${i + 1}行的时间格式不正确`);
           return;
         }
       }

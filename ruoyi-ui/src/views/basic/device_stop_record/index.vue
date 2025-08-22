@@ -153,16 +153,16 @@
 <!--      <el-table-column label="代理商名称" align="center" prop="agentName" />-->
       <el-table-column label="设备编号" align="center" prop="deviceId" />
       <el-table-column label="关联影响设备数" align="center" prop="linkCount" />
-      <!-- <el-table-column label="停机开始时间" align="center" prop="startTime" width="180">
+      <el-table-column label="停机开始时间" align="center" prop="startTime" width="180">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.startTime, '{y}-{m}-{d}') }}</span>
+          <span>{{ parseTime(scope.row.startTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="停机结束时间" align="center" prop="endTime" width="180">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d}') }}</span>
+          <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
         </template>
-      </el-table-column> -->
+      </el-table-column>
       <el-table-column label="记录时间" align="center" prop="recordTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.recordTime, '{y}-{m}-{d}') }}</span>
@@ -246,8 +246,9 @@
             <el-form-item label="停机开始时间" prop="startTime">
               <el-date-picker clearable
                               v-model="form.startTime"
-                              type="date"
-                              value-format="yyyy-MM-dd"
+                              type="datetime"
+                              value-format="yyyy-MM-dd HH:mm:ss"
+                              format="yyyy-MM-dd HH:mm:ss"
                               placeholder="请选择停机开始时间">
               </el-date-picker>
             </el-form-item>
@@ -256,8 +257,9 @@
             <el-form-item label="停机结束时间" prop="endTime">
               <el-date-picker clearable
                               v-model="form.endTime"
-                              type="date"
-                              value-format="yyyy-MM-dd"
+                              type="datetime"
+                              value-format="yyyy-MM-dd HH:mm:ss"
+                              format="yyyy-MM-dd HH:mm:ss"
                               placeholder="请选择停机结束时间">
               </el-date-picker>
             </el-form-item>
