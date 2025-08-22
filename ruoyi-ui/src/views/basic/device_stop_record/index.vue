@@ -224,12 +224,12 @@
 <!--          </el-col>-->
           <el-col :span="12">
             <el-form-item label="设备编号" prop="deviceId">
-              <ChoiceProductionDevice v-model="form.deviceId" placeholder="请输入设备编号" />
+              <ChoiceProductionDevice v-model="form.deviceId" :obj="form" placeholder="请输入设备编号" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="关联影响设备数" prop="linkCount">
-              <el-input v-model="form.linkCount" placeholder="请输入关联影响设备数" />
+              <el-input v-model="form.linkCount" placeholder="请输入关联影响设备数" :readonly="true" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
