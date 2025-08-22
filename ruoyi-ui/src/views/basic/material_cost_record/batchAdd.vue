@@ -1,13 +1,32 @@
 <template>
-  <el-dialog title="批量录入物料损耗" :visible.sync="open" width="90%" append-to-body>
+  <el-dialog
+    title="批量录入物料损耗"
+    :visible.sync="open"
+    width="95%"
+    append-to-body
+    :close-on-click-modal="false"
+    class="batch-add-dialog"
+  >
     <!-- 操作按钮区域 -->
     <div class="batch-header">
-      <el-button type="primary" icon="el-icon-plus" size="small" @click="showMaterialSelector">
-        添加物料
-      </el-button>
-      <el-button type="danger" icon="el-icon-delete" size="small" :disabled="selectedRows.length === 0" @click="batchDelete">
-        批量删除
-      </el-button>
+      <div class="header-left">
+        <el-button type="primary" icon="el-icon-plus" size="small" @click="showMaterialSelector">
+          添加物料
+        </el-button>
+        <el-button
+          type="danger"
+          icon="el-icon-delete"
+          size="small"
+          :disabled="selectedRows.length === 0"
+          @click="batchDelete"
+          plain
+        >
+          批量删除 ({{ selectedRows.length }})
+        </el-button>
+      </div>
+      <div class="header-right">
+        <span class="material-count">已添加物料：{{ materialList.length }} 项</span>
+      </div>
     </div>
 
     <!-- 批量录入表格 -->
@@ -17,19 +36,19 @@
       :data="materialList"
       @selection-change="handleSelectionChange"
       height="400"
-      style="margin-top: 10px;"
+      style="margin-top: 10px; width: 100%;"
     >
-      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column type="selection" width="50" align="center" />
       <el-table-column label="序号" type="index" width="60" align="center" />
-      <el-table-column label="物料编号" align="center" prop="materialCode" width="120" />
-      <el-table-column label="物料名称" align="center" prop="materialName" width="150" />
-      <el-table-column label="物料规格" align="center" prop="materialSpec" width="120" />
+      <el-table-column label="物料编号" align="center" prop="materialCode" min-width="130" show-overflow-tooltip />
+      <el-table-column label="物料名称" align="center" prop="materialName" min-width="160" show-overflow-tooltip />
+      <el-table-column label="物料规格" align="center" prop="materialSpec" min-width="120" show-overflow-tooltip />
       <el-table-column label="物料价格" align="center" prop="materialPrice" width="100">
         <template slot-scope="scope">
-          ¥{{ scope.row.materialPrice }}
+          <span style="color: #E6A23C; font-weight: 500;">¥{{ scope.row.materialPrice }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="损耗数量" align="center" width="120">
+      <el-table-column label="损耗数量" align="center" width="130">
         <template slot-scope="scope">
           <el-input-number
             v-model="scope.row.count"
@@ -37,10 +56,11 @@
             :precision="0"
             size="small"
             style="width: 100%;"
+            controls-position="right"
           />
         </template>
       </el-table-column>
-      <el-table-column label="损耗原因" align="center" width="150">
+      <el-table-column label="损耗原因" align="center" min-width="140">
         <template slot-scope="scope">
           <el-select v-model="scope.row.reason" placeholder="请选择" size="small" style="width: 100%;">
             <el-option
@@ -52,7 +72,7 @@
           </el-select>
         </template>
       </el-table-column>
-      <el-table-column label="日期" align="center" width="150">
+      <el-table-column label="日期" align="center" width="140">
         <template slot-scope="scope">
           <el-date-picker
             v-model="scope.row.day"
@@ -70,6 +90,7 @@
             size="mini"
             type="text"
             icon="el-icon-delete"
+            style="color: #F56C6C;"
             @click="deleteMaterial(scope.$index)"
           >删除</el-button>
         </template>
@@ -258,10 +279,82 @@ export default {
 
 <style scoped>
 .batch-header {
-  margin-bottom: 10px;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #EBEEF5;
+}
+
+.header-left {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.material-count {
+  color: #909399;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .dialog-footer {
   text-align: center;
+  margin-top: 20px;
+}
+
+/* 优化表格显示 */
+::v-deep .el-table {
+  border: 1px solid #EBEEF5;
+}
+
+::v-deep .el-table th {
+  background-color: #F5F7FA;
+  font-weight: 600;
+  color: #303133;
+}
+
+::v-deep .el-table td {
+  padding: 8px 0;
+}
+
+/* 优化输入框和选择器在表格中的显示 */
+::v-deep .el-input-number {
+  width: 100% !important;
+}
+
+::v-deep .el-input-number .el-input__inner {
+  text-align: center;
+}
+
+::v-deep .el-select {
+  width: 100% !important;
+}
+
+::v-deep .el-date-editor {
+  width: 100% !important;
+}
+
+/* 弹窗样式优化 */
+::v-deep .batch-add-dialog .el-dialog__body {
+  padding: 20px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+::v-deep .batch-add-dialog .el-dialog__header {
+  background-color: #F5F7FA;
+  border-bottom: 1px solid #EBEEF5;
+}
+
+::v-deep .batch-add-dialog .el-dialog__title {
+  font-weight: 600;
+  color: #303133;
 }
 </style>
