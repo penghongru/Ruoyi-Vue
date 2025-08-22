@@ -1,8 +1,8 @@
 <template>
-  <el-dialog 
-    title="批量录入设备停机记录" 
-    :visible.sync="open" 
-    width="95%" 
+  <el-dialog
+    title="批量录入设备停机记录"
+    :visible.sync="open"
+    width="95%"
     append-to-body
     :close-on-click-modal="false"
     class="batch-add-dialog"
@@ -13,11 +13,11 @@
         <el-button type="primary" icon="el-icon-plus" size="small" @click="showDeviceSelector">
           添加设备
         </el-button>
-        <el-button 
-          type="danger" 
-          icon="el-icon-delete" 
-          size="small" 
-          :disabled="selectedRows.length === 0" 
+        <el-button
+          type="danger"
+          icon="el-icon-delete"
+          size="small"
+          :disabled="selectedRows.length === 0"
           @click="batchDelete"
           plain
         >
@@ -45,14 +45,7 @@
       <el-table-column label="设备型号" align="center" prop="deviceModel" min-width="120" show-overflow-tooltip />
       <el-table-column label="关联影响设备数" align="center" width="130">
         <template slot-scope="scope">
-          <el-input-number
-            v-model="scope.row.linkCount"
-            :min="0"
-            :precision="0"
-            size="small"
-            style="width: 100%;"
-            controls-position="right"
-          />
+          <span style="color: #606266; font-weight: 500;">{{ scope.row.linkCount || 0 }}</span>
         </template>
       </el-table-column>
       <el-table-column label="停机开始时间" align="center" width="150">
@@ -175,13 +168,13 @@ export default {
       const today = this.parseTime(new Date(), '{y}-{m}-{d}');
       const newDevices = []; // 新添加的设备
       const duplicateDevices = []; // 重复的设备
-      
+
       selectedDevices.forEach(device => {
         // 检查是否已存在相同的设备（根据设备ID和名称判断）
-        const exists = this.deviceList.some(item => 
+        const exists = this.deviceList.some(item =>
           item.deviceId === device.id && item.deviceName === device.name
         );
-        
+
         if (!exists) {
           // 添加新的设备停机记录
           const newDevice = {
@@ -211,7 +204,7 @@ export default {
       if (newDevices.length === 0 && duplicateDevices.length === 0) {
         return; // 没有选择任何设备
       }
-      
+
       if (newDevices.length === 0 && duplicateDevices.length > 0) {
         // 全部都是重复的
         const duplicateList = duplicateDevices.map(d => `• ${d.name} (${d.code})`).join('<br/>');
@@ -238,7 +231,7 @@ export default {
         // 有新增也有重复的
         const newList = newDevices.map(d => `• ${d.name} (${d.code})`).join('<br/>');
         const duplicateList = duplicateDevices.map(d => `• ${d.name} (${d.code})`).join('<br/>');
-        
+
         this.$alert(
           `<div style="text-align: left;">
             <p style="margin-bottom: 10px; color: #67C23A; font-weight: 500;">
@@ -300,7 +293,7 @@ export default {
         this.$modal.msgWarning("请选择要删除的数据");
         return;
       }
-      
+
       this.$modal.confirm('确认删除选中的设备停机记录？').then(() => {
         // 从deviceList中移除选中的行
         this.selectedRows.forEach(row => {
@@ -425,14 +418,6 @@ export default {
 }
 
 /* 优化输入框和选择器在表格中的显示 */
-::v-deep .el-input-number {
-  width: 100% !important;
-}
-
-::v-deep .el-input-number .el-input__inner {
-  text-align: center;
-}
-
 ::v-deep .el-date-editor {
   width: 100% !important;
 }
