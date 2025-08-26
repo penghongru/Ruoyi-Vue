@@ -352,7 +352,7 @@ export default {
         this.mergeImportedData(response.data);
         this.importVisible = false;
         this.resetUpload();
-        this.$modal.msgSuccess(response.msg || "导入成功");
+        // 不显示通用的"操作成功"提示，让详细的导入结果提示显示
       } else {
         this.$modal.msgError(response.msg || "导入失败");
       }
@@ -370,6 +370,7 @@ export default {
 
       const { items, duplicateInfo, overrideInfo, notFoundCodes } = importedData;
       const overrideCodes = [];
+      const newCodes = [];
 
       // 合并数据：导入的数据覆盖现有数据
       items.forEach(importedItem => {
@@ -384,30 +385,46 @@ export default {
         } else {
           // 新增数据
           this.selectedProducts.push(importedItem);
+          newCodes.push(importedItem.finishedProductCode);
         }
       });
 
       // 显示提示信息
-      this.showImportResult(duplicateInfo, overrideCodes, notFoundCodes);
+      this.showImportResult(duplicateInfo, overrideCodes, notFoundCodes, newCodes.length, overrideCodes.length);
     },
 
-    showImportResult(duplicateInfo, overrideInfo, notFoundCodes) {
+    showImportResult(duplicateInfo, overrideInfo, notFoundCodes, newCount, overrideCount) {
       let messages = [];
+      let hasWarnings = false;
+
+      // 添加成功统计信息
+      if (newCount > 0 || overrideCount > 0) {
+        let successMsg = `导入成功！`;
+        if (newCount > 0) {
+          successMsg += ` 新增 ${newCount} 个产成品`;
+        }
+        if (overrideCount > 0) {
+          successMsg += `${newCount > 0 ? '，' : ' '}覆盖 ${overrideCount} 个产成品`;
+        }
+        messages.push(successMsg);
+      }
 
       if (duplicateInfo && duplicateInfo.length > 0) {
         messages.push(`Excel中重复的产成品编码已去重：${duplicateInfo.join(', ')}`);
-      }
-
-      if (overrideInfo && overrideInfo.length > 0) {
-        messages.push(`已覆盖现有数据的产成品编码：${overrideInfo.join(', ')}`);
+        hasWarnings = true;
       }
 
       if (notFoundCodes && notFoundCodes.length > 0) {
         messages.push(`未找到的产成品编码：${notFoundCodes.join(', ')}`);
+        hasWarnings = true;
       }
 
-      if (messages.length > 0) {
+      if (hasWarnings) {
+        // 有警告信息时显示警告提示
         this.$modal.msgWarning(messages.join('\n'));
+      } else {
+        // 没有警告信息时显示成功提示
+        this.$modal.msgSuccess(messages.join('\n') || "导入成功！");
       }
     }
   }
