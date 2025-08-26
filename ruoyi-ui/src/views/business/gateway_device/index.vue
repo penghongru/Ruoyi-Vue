@@ -51,7 +51,7 @@
       </el-form-item>
       <el-form-item label="型号编号" prop="modelId">
         <el-input
-          v-model="queryParams.modelId"
+          v-model="queryParams.model"
           clearable
           placeholder="请输入型号编号"
           @keyup.enter.native="handleQuery"
@@ -296,7 +296,7 @@ export default {
         name: null,
         hardwareId: null,
         hardwareName: null,
-        modelId: null,
+        model: null,
         modelName: null,
         isTest: null,
       },

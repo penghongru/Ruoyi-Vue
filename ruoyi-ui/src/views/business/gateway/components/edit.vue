@@ -34,7 +34,7 @@
               <el-col :span="12">
                 <el-form-item label="是否测试" prop="isTest">
                   <el-switch v-model="form.isTest" active-value="1" inactive-value="0">
-                  </el-switch> 
+                  </el-switch>
                 </el-form-item>
               </el-col>
             </el-row>
@@ -115,17 +115,17 @@
                       :row-class-name="rowBsGatewayDeviceIndex" @selection-change="handleBsGatewayDeviceSelectionChange">
               <el-table-column align="center" type="selection" width="50"/>
               <el-table-column align="center" label="序号" prop="index" width="50"/>
-              <el-table-column label="子网关编号" prop="subnetCoed" min-width="150">
+              <el-table-column label="485编号" prop="cmdCode" width="150">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.subnetCoed" placeholder="请输入子网关编号"/>
+                  <el-input v-model="scope.row.cmdCode" placeholder="请输入485编号"/>
                 </template>
               </el-table-column>
-              <el-table-column label="设备编号" prop="code" min-width="150">
+              <el-table-column label="设备编号" prop="code" width="150">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.code" placeholder="请输入设备编号"/>
                 </template>
               </el-table-column>
-              <el-table-column label="设备名称" prop="name" width="150">
+              <el-table-column label="设备名称" prop="name" min-width="150">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.name" placeholder="请输入设备名称"/>
                 </template>
@@ -140,9 +140,9 @@
                   <el-input v-model="scope.row.hardwareName" placeholder="请输入硬件名称"/>
                 </template>
               </el-table-column> -->
-              <el-table-column label="型号编号" prop="modelId" width="150">
+              <el-table-column label="设备型号" prop="model" width="150">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.modelId" placeholder="请输入型号编号"/>
+                  <el-input v-model="scope.row.model" placeholder="请输入设备型号"/>
                 </template>
               </el-table-column>
               <!-- <el-table-column label="型号名称" prop="modelName" width="150">
@@ -150,11 +150,11 @@
                   <el-input v-model="scope.row.modelName" placeholder="请输入型号名称"/>
                 </template>
               </el-table-column> -->
-              <el-table-column label="485编号" prop="cmdCode" width="150">
+              <!-- <el-table-column label="子网关编号" prop="subnetCoed" min-width="150">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.cmdCode" placeholder="请输入485编号"/>
+                  <el-input v-model="scope.row.subnetCoed" placeholder="请输入子网关编号"/>
                 </template>
-              </el-table-column>
+              </el-table-column> -->
               <el-table-column label="是否测试" prop="isTest" width="150">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.isTest" placeholder="请输入是否测试"/>
@@ -407,14 +407,14 @@ export default {
     /** 网关设备添加按钮操作 */
     handleAddBsGatewayDevice() {
       let obj = {};
-      obj.subnetCoed = "";
+      obj.cmdCode = "";
       obj.code = "";
       obj.name = "";
       obj.hardwareId = "";
       obj.hardwareName = "";
-      obj.modelId = "";
+      obj.model = "";
       obj.modelName = "";
-      obj.cmdCode = "";
+      obj.subnetCoed = "";
       obj.isTest = "";
       this.deviceList.push(obj);
     },

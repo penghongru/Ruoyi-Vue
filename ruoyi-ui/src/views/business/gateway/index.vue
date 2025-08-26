@@ -611,14 +611,14 @@ export default {
     /** 网关设备添加按钮操作 */
     handleAddBsGatewayDevice() {
       let obj = {};
-      obj.subnetCoed = "";
+      obj.cmdCode = "";
       obj.code = "";
       obj.name = "";
       obj.hardwareId = "";
       obj.hardwareName = "";
-      obj.modelId = "";
+      obj.model = "";
       obj.modelName = "";
-      obj.cmdCode = "";
+      obj.subnetCoed = "";
       obj.isTest = "";
       this.deviceList.push(obj);
     },
