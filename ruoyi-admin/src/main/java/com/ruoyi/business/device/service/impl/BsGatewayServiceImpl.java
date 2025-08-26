@@ -385,7 +385,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
 
     /**
      * 同步网关下设备的归属信息
-     * 强制同步网关的归属信息到所有关联设备，不进行新旧数据对比
+     * 优化：在更新设备归属之前先判断网关的归属信息是否发生了变更，避免无意义的更新操作
      *
      * @param gateway 网关信息
      */
@@ -393,9 +393,26 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         long startTime = System.currentTimeMillis();
 
         try {
-            log.info("开始同步网关[{}]下设备归属信息，网关归属：客户ID={}, 客户名称={}, 代理商ID={}, 代理商名称={}",
-                    gateway.getCode(), gateway.getCustomerId(), gateway.getCustomerName(),
-                    gateway.getAgentId(), gateway.getAgentName());
+            // 获取数据库中的原始网关信息
+            BsGateway originalGateway = selectBsGatewayById(Long.valueOf(gateway.getId()));
+            if (originalGateway == null) {
+                log.warn("网关[{}]不存在，跳过设备归属同步", gateway.getCode());
+                return;
+            }
+
+            // 判断归属信息是否发生变更
+            boolean belongChanged = isBelongChanged(originalGateway, gateway);
+            if (!belongChanged) {
+                log.debug("网关[{}]归属信息未发生变更，跳过设备归属同步", gateway.getCode());
+                return;
+            }
+
+            log.info("开始同步网关[{}]下设备归属信息，网关归属变更：客户ID={}->{}, 客户名称={}->{}, 代理商ID={}->{}, 代理商名称={}->{}",
+                    gateway.getCode(),
+                    originalGateway.getCustomerId(), gateway.getCustomerId(),
+                    originalGateway.getCustomerName(), gateway.getCustomerName(),
+                    originalGateway.getAgentId(), gateway.getAgentId(),
+                    originalGateway.getAgentName(), gateway.getAgentName());
 
             // 获取当前用户和时间
             String updateBy = SecurityUtils.getUsername();
@@ -423,5 +440,36 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
             // 抛出异常以确保事务回滚
             throw new ServiceException("同步设备归属信息失败: " + e.getMessage());
         }
+    }
+
+    /**
+     * 判断网关归属信息是否发生变更
+     *
+     * @param originalGateway 原始网关信息
+     * @param newGateway 新的网关信息
+     * @return true-归属信息发生变更，false-归属信息未变更
+     */
+    private boolean isBelongChanged(BsGateway originalGateway, BsGateway newGateway) {
+        // 比较客户ID
+        if (!Objects.equals(originalGateway.getCustomerId(), newGateway.getCustomerId())) {
+            return true;
+        }
+
+        // 比较客户名称
+        if (!Objects.equals(originalGateway.getCustomerName(), newGateway.getCustomerName())) {
+            return true;
+        }
+
+        // 比较代理商ID
+        if (!Objects.equals(originalGateway.getAgentId(), newGateway.getAgentId())) {
+            return true;
+        }
+
+        // 比较代理商名称
+        if (!Objects.equals(originalGateway.getAgentName(), newGateway.getAgentName())) {
+            return true;
+        }
+
+        return false;
     }
 }
