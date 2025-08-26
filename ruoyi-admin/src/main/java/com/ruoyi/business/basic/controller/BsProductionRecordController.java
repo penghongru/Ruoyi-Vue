@@ -2,6 +2,7 @@ package com.ruoyi.business.basic.controller;
 
 import com.ruoyi.business.basic.domain.BsProductionRecord;
 import com.ruoyi.business.basic.domain.BsProductionRecordItem;
+import com.ruoyi.business.basic.domain.dto.ProductionRecordImportDto;
 import com.ruoyi.business.basic.service.IBsProductionRecordService;
 import com.ruoyi.business.basic.service.IBsProductionRecordItemService;
 import com.ruoyi.common.annotation.Log;
@@ -20,6 +21,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
@@ -223,5 +225,24 @@ public class BsProductionRecordController extends BaseController {
     public AjaxResult calculateTotalValue(@PathVariable("recordId") Long recordId) {
         Double totalValue = bsProductionRecordItemService.calculateTotalValue(recordId);
         return success(totalValue);
+    }
+
+    @ApiOperation("下载产值记录导入模板")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:import')")
+    @PostMapping("/importTemplate")
+    public void importTemplate(HttpServletResponse response) {
+        ExcelUtil<ProductionRecordImportDto> util = new ExcelUtil<>(ProductionRecordImportDto.class);
+        util.importTemplateExcel(response, "产值记录导入模板");
+    }
+
+    @ApiOperation("导入产值记录数据")
+    @PreAuthorize("@ss.hasPermi('basic:production_record:import')")
+    @Log(title = "产值记录导入", businessType = BusinessType.IMPORT)
+    @PostMapping("/import")
+    public AjaxResult importData(MultipartFile file) throws Exception {
+        ExcelUtil<ProductionRecordImportDto> util = new ExcelUtil<>(ProductionRecordImportDto.class);
+        List<ProductionRecordImportDto> importList = util.importExcel(file.getInputStream());
+        Object result = bsProductionRecordService.importProductionRecordData(importList);
+        return success(result);
     }
 }

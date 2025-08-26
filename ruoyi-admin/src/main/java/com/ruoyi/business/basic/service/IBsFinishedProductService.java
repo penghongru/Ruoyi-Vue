@@ -100,11 +100,19 @@ public interface IBsFinishedProductService {
 
     /**
      * 根据代理商ID查询产成品列表
-     * 
+     *
      * @param agentId 代理商ID
      * @return 产成品库集合
      */
     List<BsFinishedProduct> selectBsFinishedProductByAgentId(Long agentId);
+
+    /**
+     * 根据编码列表批量查询产成品
+     *
+     * @param codes 产成品编码列表
+     * @return 产成品库集合
+     */
+    List<BsFinishedProduct> selectBsFinishedProductByCodes(List<String> codes);
 
     /**
      * 导入产成品数据

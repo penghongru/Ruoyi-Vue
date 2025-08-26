@@ -2,11 +2,16 @@ package com.ruoyi.business.basic.service.impl;
 
 import com.ruoyi.business.basic.domain.BsProductionRecord;
 import com.ruoyi.business.basic.domain.BsProductionRecordItem;
+import com.ruoyi.business.basic.domain.BsFinishedProduct;
+import com.ruoyi.business.basic.domain.dto.ProductionRecordImportDto;
+import com.ruoyi.business.basic.domain.dto.ProductionRecordItemDto;
 import com.ruoyi.business.basic.mapper.BsProductionRecordMapper;
 import com.ruoyi.business.basic.service.IBsProductionRecordService;
 import com.ruoyi.business.basic.service.IBsProductionRecordItemService;
+import com.ruoyi.business.basic.service.IBsFinishedProductService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.uuid.Seq;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.utils.Belong;
@@ -17,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 产值记录Service业务层处理
@@ -30,6 +36,8 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
     private BsProductionRecordMapper bsProductionRecordMapper;
     @Resource
     private IBsProductionRecordItemService bsProductionRecordItemService;
+    @Resource
+    private IBsFinishedProductService bsFinishedProductService;
     @Resource
     private BelongUtil belongUtil;
 
@@ -203,5 +211,88 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
         record.setId(productionRecordId);
         record.setProductionValue(BigDecimal.valueOf(totalValue != null ? totalValue : 0.0));
         bsProductionRecordMapper.updateBsProductionRecord(record);
+    }
+
+    @Override
+    public Object importProductionRecordData(List<ProductionRecordImportDto> importList) {
+        if (importList == null || importList.isEmpty()) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("items", Collections.emptyList());
+            result.put("duplicateInfo", Collections.emptyList());
+            result.put("overrideInfo", Collections.emptyList());
+            return result;
+        }
+
+        // 1. Excel内部去重处理
+        Map<String, ProductionRecordImportDto> deduplicatedMap = new LinkedHashMap<>();
+        List<String> duplicateInfo = new ArrayList<>();
+
+        for (ProductionRecordImportDto item : importList) {
+            // 检查item是否为null
+            if (item == null) {
+                continue; // 跳过null项
+            }
+
+            // 检查产成品编码是否为空
+            if (StringUtils.isEmpty(item.getFinishedProductCode())) {
+                continue; // 跳过空编码
+            }
+
+            String code = item.getFinishedProductCode().trim();
+            if (deduplicatedMap.containsKey(code)) {
+                duplicateInfo.add(code);
+            } else {
+                deduplicatedMap.put(code, item);
+            }
+        }
+
+        // 2. 根据产成品编码查询产成品信息
+        List<String> productCodes = new ArrayList<>(deduplicatedMap.keySet());
+        List<BsFinishedProduct> finishedProducts = bsFinishedProductService.selectBsFinishedProductByCodes(productCodes);
+
+        // 3. 构建产成品编码到产成品信息的映射
+        Map<String, BsFinishedProduct> productMap = finishedProducts.stream()
+                .collect(Collectors.toMap(BsFinishedProduct::getCode, product -> product, (existing, replacement) -> existing));
+
+        // 4. 构建返回的产成品列表数据
+        List<ProductionRecordItemDto> resultItems = new ArrayList<>();
+        List<String> notFoundCodes = new ArrayList<>();
+
+        for (Map.Entry<String, ProductionRecordImportDto> entry : deduplicatedMap.entrySet()) {
+            String code = entry.getKey();
+            ProductionRecordImportDto importDto = entry.getValue();
+            BsFinishedProduct product = productMap.get(code);
+
+            if (product != null) {
+                ProductionRecordItemDto itemDto = new ProductionRecordItemDto();
+                itemDto.setFinishedProductId(product.getId());
+                itemDto.setFinishedProductCode(product.getCode());
+                itemDto.setFinishedProductName(product.getName());
+                itemDto.setSpec(product.getSpec());
+                itemDto.setMarketPrice(product.getMarketPrice());
+                itemDto.setQuantity(importDto.getQuantity() != null ? importDto.getQuantity() : BigDecimal.ONE);
+
+                // 计算小计金额
+                BigDecimal totalValue = product.getMarketPrice().multiply(itemDto.getQuantity());
+                itemDto.setTotalValue(totalValue);
+                itemDto.setSelected(true);
+
+                resultItems.add(itemDto);
+            } else {
+                notFoundCodes.add(code);
+            }
+        }
+
+        // 5. 构建返回结果
+        Map<String, Object> result = new HashMap<>();
+        result.put("items", resultItems);
+        result.put("duplicateInfo", duplicateInfo);
+        result.put("overrideInfo", Collections.emptyList()); // 前端处理覆盖逻辑
+
+        if (!notFoundCodes.isEmpty()) {
+            result.put("notFoundCodes", notFoundCodes);
+        }
+
+        return result;
     }
 }

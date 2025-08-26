@@ -95,6 +95,15 @@ export function delProductionRecordItems(ids) {
   })
 }
 
+// 导入产值记录数据
+export function importProductionRecordData(data) {
+  return request({
+    url: '/basic/production_record/import',
+    method: 'post',
+    data: data
+  })
+}
+
 // 批量保存产值记录子表（支持重复数据合并）
 export function saveProductionRecordItemsBatch(recordId, data) {
   return request({

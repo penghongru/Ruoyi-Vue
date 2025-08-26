@@ -2,6 +2,7 @@ package com.ruoyi.business.basic.service;
 
 import java.util.List;
 import com.ruoyi.business.basic.domain.BsProductionRecord;
+import com.ruoyi.business.basic.domain.dto.ProductionRecordImportDto;
 
 /**
  * 产值记录Service接口
@@ -77,4 +78,12 @@ public interface IBsProductionRecordService {
     Double getSumProductionByTime(Long agentId, Long customerId, String day);
 
     Double getSumProductionByTimeRange(Long agentId, Long customerId, String currentStart, String currentEnd);
+
+    /**
+     * 导入产值记录数据
+     *
+     * @param importList 导入数据列表
+     * @return 导入结果
+     */
+    Object importProductionRecordData(List<ProductionRecordImportDto> importList);
 }

@@ -1,6 +1,7 @@
 <template>
   <div class="finished-product-selector">
     <el-button type="primary" icon="el-icon-plus" @click="openSelector">选择产成品</el-button>
+    <el-button type="success" icon="el-icon-upload2" @click="openImportDialog" style="margin-left: 10px;">一键导入</el-button>
 
     <!-- 已选择的产成品列表 -->
     <el-table
@@ -120,11 +121,72 @@
         <el-button @click="selectorVisible = false">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 一键导入对话框 -->
+    <el-dialog
+      title="一键导入产成品"
+      :visible.sync="importVisible"
+      width="600px"
+      append-to-body
+      :close-on-click-modal="false"
+    >
+      <div class="import-content">
+        <div class="import-tips">
+          <el-alert
+            title="导入说明"
+            type="info"
+            :closable="false"
+            show-icon
+          >
+            <div slot="description">
+              <p>1. 请下载模板文件，按照模板格式填写数据</p>
+              <p>2. 模板包含两个字段：产成品编号、数量</p>
+              <p>3. 导入时会自动去重，重复编码取第一条数据</p>
+              <p>4. 导入的数据会与现有列表合并，重复编码会覆盖现有数据</p>
+            </div>
+          </el-alert>
+        </div>
+
+        <div class="import-actions" style="margin: 20px 0;">
+          <el-button type="primary" icon="el-icon-download" @click="downloadTemplate">
+            下载导入模板
+          </el-button>
+        </div>
+
+        <div class="import-upload">
+          <el-upload
+            ref="upload"
+            :limit="1"
+            accept=".xlsx,.xls"
+            :headers="upload.headers"
+            :action="upload.url"
+            :disabled="upload.isUploading"
+            :on-progress="handleFileUploadProgress"
+            :on-success="handleFileSuccess"
+            :on-error="handleFileError"
+            :auto-upload="false"
+            drag
+          >
+            <i class="el-icon-upload"></i>
+            <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+            <div class="el-upload__tip" slot="tip">只能上传xlsx/xls文件，且不超过5MB</div>
+          </el-upload>
+        </div>
+      </div>
+
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitFileForm" :loading="upload.isUploading">
+          确认导入
+        </el-button>
+        <el-button @click="importVisible = false">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import { listFinishedProduct } from "@/api/basic/finished_product";
+import { getToken } from "@/utils/auth";
 
 export default {
   name: "FinishedProductSelector",
@@ -137,6 +199,7 @@ export default {
   data() {
     return {
       selectorVisible: false,
+      importVisible: false,
       loading: false,
       total: 0,
       productList: [],
@@ -147,6 +210,12 @@ export default {
         pageSize: 10,
         code: null,
         name: null
+      },
+      // 导入相关
+      upload: {
+        url: process.env.VUE_APP_BASE_API + "/basic/production_record/import",
+        headers: { Authorization: "Bearer " + getToken() },
+        isUploading: false
       }
     };
   },
@@ -252,6 +321,94 @@ export default {
 
     removeProduct(index) {
       this.selectedProducts.splice(index, 1);
+    },
+
+    // 一键导入相关方法
+    openImportDialog() {
+      this.importVisible = true;
+      this.resetUpload();
+    },
+
+    resetUpload() {
+      this.upload.isUploading = false;
+      this.$refs.upload && this.$refs.upload.clearFiles();
+    },
+
+    downloadTemplate() {
+      this.download('basic/production_record/importTemplate', {}, `production_record_template_${new Date().getTime()}.xlsx`);
+    },
+
+    submitFileForm() {
+      this.$refs.upload.submit();
+    },
+
+    handleFileUploadProgress(event, file, fileList) {
+      this.upload.isUploading = true;
+    },
+
+    handleFileSuccess(response, file, fileList) {
+      this.upload.isUploading = false;
+      if (response.code === 200) {
+        this.mergeImportedData(response.data);
+        this.importVisible = false;
+        this.resetUpload();
+        this.$modal.msgSuccess(response.msg || "导入成功");
+      } else {
+        this.$modal.msgError(response.msg || "导入失败");
+      }
+    },
+
+    handleFileError(err, file, fileList) {
+      this.upload.isUploading = false;
+      this.$modal.msgError("导入失败，请检查文件格式");
+    },
+
+    mergeImportedData(importedData) {
+      if (!importedData || !Array.isArray(importedData.items)) {
+        return;
+      }
+
+      const { items, duplicateInfo, overrideInfo, notFoundCodes } = importedData;
+      const overrideCodes = [];
+
+      // 合并数据：导入的数据覆盖现有数据
+      items.forEach(importedItem => {
+        const existingIndex = this.selectedProducts.findIndex(item =>
+          item.finishedProductCode === importedItem.finishedProductCode
+        );
+
+        if (existingIndex !== -1) {
+          // 覆盖现有数据
+          this.selectedProducts.splice(existingIndex, 1, importedItem);
+          overrideCodes.push(importedItem.finishedProductCode);
+        } else {
+          // 新增数据
+          this.selectedProducts.push(importedItem);
+        }
+      });
+
+      // 显示提示信息
+      this.showImportResult(duplicateInfo, overrideCodes, notFoundCodes);
+    },
+
+    showImportResult(duplicateInfo, overrideInfo, notFoundCodes) {
+      let messages = [];
+
+      if (duplicateInfo && duplicateInfo.length > 0) {
+        messages.push(`Excel中重复的产成品编码已去重：${duplicateInfo.join(', ')}`);
+      }
+
+      if (overrideInfo && overrideInfo.length > 0) {
+        messages.push(`已覆盖现有数据的产成品编码：${overrideInfo.join(', ')}`);
+      }
+
+      if (notFoundCodes && notFoundCodes.length > 0) {
+        messages.push(`未找到的产成品编码：${notFoundCodes.join(', ')}`);
+      }
+
+      if (messages.length > 0) {
+        this.$modal.msgWarning(messages.join('\n'));
+      }
     }
   }
 };
@@ -284,5 +441,21 @@ export default {
 .total-amount {
   font-size: 16px;
   font-weight: bold;
+}
+
+.import-content {
+  padding: 10px 0;
+}
+
+.import-tips {
+  margin-bottom: 20px;
+}
+
+.import-actions {
+  text-align: center;
+}
+
+.import-upload {
+  margin-top: 20px;
 }
 </style>

@@ -203,6 +203,20 @@ public class BsFinishedProductServiceImpl implements IBsFinishedProductService {
     }
 
     /**
+     * 根据编码列表批量查询产成品
+     *
+     * @param codes 产成品编码列表
+     * @return 产成品库集合
+     */
+    @Override
+    public List<BsFinishedProduct> selectBsFinishedProductByCodes(List<String> codes) {
+        if (codes == null || codes.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return bsFinishedProductMapper.selectBsFinishedProductByCodes(codes);
+    }
+
+    /**
      * 导入产成品数据
      *
      * @param finishedProductList 产成品数据列表
