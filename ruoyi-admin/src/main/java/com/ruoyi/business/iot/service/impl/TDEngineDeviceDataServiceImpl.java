@@ -171,18 +171,22 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 }
                 // 确保子表存在
                 ensureSubTableExists(data);
-                // 构建批量插入SQL
+                // 构建批量插入SQL，使用清理后的表名组件
                 StringBuilder sqlBuilder = new StringBuilder();
                 // TDEngine支持多条INSERT语句批量执行
-                sqlBuilder.append(String.format("INSERT INTO iot_data.device_data_%s_%s_%s_%s_%s " +
+                String cleanDeviceCode = TDengineBizJdbcUtil.sanitizeTableNameComponent(deviceCode);
+                String cleanGatewayCode = TDengineBizJdbcUtil.sanitizeTableNameComponent(data.getGatewayCode());
+                String cleanHardwareCode = TDengineBizJdbcUtil.sanitizeTableNameComponent(data.getHardwareCode());
+                String cleanPropertyCode = TDengineBizJdbcUtil.sanitizeTableNameComponent(data.getPropertyCode());
+
+                sqlBuilder.append(String.format("INSERT INTO iot_data.device_data_%s_%s_%s_%s " +
                                 "(load_date, data_value, origin_value, batch_no) " +
                                 "VALUES " +
                                 "('%s',%s,'%s','%s')",
-                        deviceCode,
-                        data.getGatewayCode(),
-                        data.getHardwareCode(),
-                        data.getDeviceCode(),
-                        data.getPropertyCode(),
+                        cleanDeviceCode,
+                        cleanGatewayCode,
+                        cleanHardwareCode,
+                        cleanPropertyCode,
                         data.getFormattedDate(),
                         TDengineBizJdbcUtil.escapeString(data.getValue() != null ? data.getValue() : ""),
                         TDengineBizJdbcUtil.escapeString(data.getOriginValue() != null ? data.getOriginValue() : ""),
@@ -669,12 +673,18 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
 
     /**
      * 确保子表存在（使用缓存优化）
+     * 修复：去除重复的deviceCode，添加表名组件清理
      *
      * @param bsDeviceData 设备上报数据
      */
     private void ensureSubTableExists(BsDeviceData bsDeviceData) {
-        // 获取表名和超级表名
-        String tableName = String.format("device_data_%s_%s_%s_%s_%s", bsDeviceData.getDeviceCode(), bsDeviceData.getGatewayCode(), bsDeviceData.getHardwareCode(), bsDeviceData.getDeviceCode(), bsDeviceData.getPropertyCode());
+        // 获取表名和超级表名，使用清理后的组件确保表名符合TDengine规范
+        String deviceCode = TDengineBizJdbcUtil.sanitizeTableNameComponent(bsDeviceData.getDeviceCode());
+        String gatewayCode = TDengineBizJdbcUtil.sanitizeTableNameComponent(bsDeviceData.getGatewayCode());
+        String hardwareCode = TDengineBizJdbcUtil.sanitizeTableNameComponent(bsDeviceData.getHardwareCode());
+        String propertyCode = TDengineBizJdbcUtil.sanitizeTableNameComponent(bsDeviceData.getPropertyCode());
+
+        String tableName = String.format("device_data_%s_%s_%s_%s", deviceCode, gatewayCode, hardwareCode, propertyCode);
 
         // 先检查缓存
         if (subTableCacheManager.isSubTableExists(tableName)) {

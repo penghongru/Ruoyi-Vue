@@ -87,17 +87,23 @@ public class DeviceDataCollectorServiceImpl implements IDeviceDataCollectorServi
 
     /**
      * 生成子表名
-     * 
+     * 修复：去除重复的deviceCode，添加表名组件清理
+     *
      * @param data 设备数据
      * @return 子表名
      */
     private String generateSubTableName(BsDeviceData data) {
-        return String.format("device_data_%s_%s_%s_%s_%s",
-                data.getDeviceCode() != null ? data.getDeviceCode() : "unknown",
-                data.getGatewayCode() != null ? data.getGatewayCode() : "unknown",
-                data.getHardwareCode() != null ? data.getHardwareCode() : "unknown",
-                data.getDeviceCode() != null ? data.getDeviceCode() : "unknown",
-                data.getPropertyCode() != null ? data.getPropertyCode() : "unknown");
+        // 使用TDengineCollectorJdbcUtil的清理方法确保表名符合规范
+        String deviceCode = TDengineCollectorJdbcUtil.sanitizeTableNameComponent(data.getDeviceCode());
+        String gatewayCode = TDengineCollectorJdbcUtil.sanitizeTableNameComponent(data.getGatewayCode());
+        String hardwareCode = TDengineCollectorJdbcUtil.sanitizeTableNameComponent(data.getHardwareCode());
+        String propertyCode = TDengineCollectorJdbcUtil.sanitizeTableNameComponent(data.getPropertyCode());
+
+        return String.format("device_data_%s_%s_%s_%s",
+                deviceCode,
+                gatewayCode,
+                hardwareCode,
+                propertyCode);
     }
 
     /**

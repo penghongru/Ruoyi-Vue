@@ -254,6 +254,7 @@ public class TDengineCollectorJdbcUtil {
 
     /**
      * 直接插入设备数据
+     * 修复：使用清理后的设备编码作为表名
      *
      * @param deviceCode  设备编码
      * @param dataValue   数据值
@@ -266,10 +267,11 @@ public class TDengineCollectorJdbcUtil {
         // 格式化日期为TDengine支持的格式：'2023-04-04 12:00:00.000'
         String formattedDate = DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss.SSS",DateUtils.getNowDate());
 
-        // 构建SQL语句
+        // 构建SQL语句，使用清理后的设备编码
+        String cleanDeviceCode = sanitizeTableNameComponent(deviceCode);
         String sql = String.format(
                 "INSERT INTO device_data_%s (load_date, data_value, origin_value, batch_no) VALUES ('%s', '%s', '%s', '%s')",
-                escapeString(deviceCode),
+                cleanDeviceCode,
                 formattedDate,
                 escapeString(dataValue),
                 escapeString(originValue),
@@ -290,6 +292,41 @@ public class TDengineCollectorJdbcUtil {
             return "";
         }
         return str.replace("'", "''");
+    }
+
+    /**
+     * 清理表名组件，确保符合TDengine表名规范
+     * TDengine表名只能包含字母、数字、下划线，不能包含空格和其他特殊字符
+     *
+     * @param component 表名组件
+     * @return 清理后的表名组件
+     */
+    public static String sanitizeTableNameComponent(String component) {
+        if (component == null || component.isEmpty()) {
+            return "unknown";
+        }
+
+        // 去除首尾空格，然后替换所有非字母数字下划线的字符为下划线
+        String sanitized = component.trim()
+                .replaceAll("[^a-zA-Z0-9_]", "_")
+                .replaceAll("_{2,}", "_"); // 将连续的下划线替换为单个下划线
+
+        // 确保不以数字开头（TDengine表名规范）
+        if (sanitized.matches("^\\d.*")) {
+            sanitized = "t_" + sanitized;
+        }
+
+        // 确保不为空
+        if (sanitized.isEmpty()) {
+            sanitized = "unknown";
+        }
+
+        // 限制长度（TDengine表名组件建议不超过64字符）
+        if (sanitized.length() > 64) {
+            sanitized = sanitized.substring(0, 64);
+        }
+
+        return sanitized;
     }
 
     /**

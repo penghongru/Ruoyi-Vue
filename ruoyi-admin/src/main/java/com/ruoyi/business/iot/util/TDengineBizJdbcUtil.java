@@ -214,6 +214,41 @@ public class TDengineBizJdbcUtil {
     }
 
     /**
+     * 清理表名组件，确保符合TDengine表名规范
+     * TDengine表名只能包含字母、数字、下划线，不能包含空格和其他特殊字符
+     *
+     * @param component 表名组件
+     * @return 清理后的表名组件
+     */
+    public static String sanitizeTableNameComponent(String component) {
+        if (component == null || component.isEmpty()) {
+            return "unknown";
+        }
+
+        // 去除首尾空格，然后替换所有非字母数字下划线的字符为下划线
+        String sanitized = component.trim()
+                .replaceAll("[^a-zA-Z0-9_]", "_")
+                .replaceAll("_{2,}", "_"); // 将连续的下划线替换为单个下划线
+
+        // 确保不以数字开头（TDengine表名规范）
+        if (sanitized.matches("^\\d.*")) {
+            sanitized = "t_" + sanitized;
+        }
+
+        // 确保不为空
+        if (sanitized.isEmpty()) {
+            sanitized = "unknown";
+        }
+
+        // 限制长度（TDengine表名组件建议不超过64字符）
+        if (sanitized.length() > 64) {
+            sanitized = sanitized.substring(0, 64);
+        }
+
+        return sanitized;
+    }
+
+    /**
      * 根据设备ID查询设备最新数据
      *
      * @param deviceId 设备ID
