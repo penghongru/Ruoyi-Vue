@@ -145,11 +145,11 @@
                   <el-input v-model="scope.row.modelId" placeholder="请输入型号编号"/>
                 </template>
               </el-table-column>
-              <el-table-column label="型号名称" prop="modelName" width="150">
+              <!-- <el-table-column label="型号名称" prop="modelName" width="150">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.modelName" placeholder="请输入型号名称"/>
                 </template>
-              </el-table-column>
+              </el-table-column> -->
               <el-table-column label="485编号" prop="cmdCode" width="150">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.cmdCode" placeholder="请输入485编号"/>

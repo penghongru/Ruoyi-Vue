@@ -156,7 +156,7 @@
       </el-col>
       <el-col :span="11">
         <el-row :gutter="0">
-          <el-col :span="11">
+          <el-col :span="11" v-if="device.isPressureDiff === 1">
             <div class="p-r-xs">
               {{ getName('A001085') }}
               {{ getUnit('A001085') }}
@@ -165,17 +165,17 @@
               </div>
             </div>
           </el-col>
-          <el-col :span="11">
+          <el-col :span="11" v-if="device.isGasRegenerate === 1">
             <div class="p-l-xs">
               再生气耗
               <div class="m-t-xs t-c small-br b-black-1">
-                {{ getValue('A001086') }}
+                {{ getHistoryValue(3) }}
               </div>
             </div>
           </el-col>
-          <el-col :span="2">
+          <el-col :span="2" v-if="device.isGasRegenerate === 1">
             <div style="margin-top: 27px; margin-left: 3px;">
-              {{ getUnit('A001086') }}
+              {{ getHistoryUnit(3) }}
             </div>
           </el-col>
         </el-row>

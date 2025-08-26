@@ -44,15 +44,15 @@
         <el-col :span="3">
           {{ getHistoryUnit(3) }}
         </el-col>
-        <el-col :span="5">
+        <el-col :span="5" v-if="device.isPressurePoint === 1">
           压力露点
         </el-col>
-        <el-col :span="4">
+        <el-col :span="4" v-if="device.isPressurePoint === 1">
           <div class="t-c b-black-1" style="width: 90%;">
             {{ getHistoryValue(3) }}
           </div>
         </el-col>
-        <el-col :span="3">
+        <el-col :span="3" v-if="device.isPressurePoint === 1">
           {{ getHistoryUnit(3) }}
         </el-col>
       </el-row>
@@ -142,7 +142,7 @@
       </el-col>
       <el-col :span="11">
         <el-row :gutter="0">
-          <el-col :span="11">
+          <el-col :span="11" v-if="device.isPressureDiff === 1">
             <div class="p-r-xs">
               压差 bar
               <div class="m-t-xs t-c small-br b-success c-white">
@@ -150,7 +150,7 @@
               </div>
             </div>
           </el-col>
-          <el-col :span="11">
+          <el-col :span="11" v-if="device.isGasRegenerate === 1">
             <div class="p-l-xs">
               再生气耗
               <div class="m-t-xs t-c small-br b-black-1">
@@ -158,7 +158,7 @@
               </div>
             </div>
           </el-col>
-          <el-col :span="2">
+          <el-col :span="2" v-if="device.isGasRegenerate === 1">
             <div style="margin-top: 27px; margin-left: 3px;">
               {{ getHistoryUnit(3) }}
             </div>

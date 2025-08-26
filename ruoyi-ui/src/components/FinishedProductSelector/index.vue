@@ -99,8 +99,8 @@
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="产成品编号" prop="code" width="120" />
         <el-table-column label="产成品名称" prop="name" show-overflow-tooltip />
-        <el-table-column label="规格" prop="spec" width="100" show-overflow-tooltip />
-        <el-table-column label="市场价" prop="marketPrice" width="100">
+        <el-table-column label="规格" prop="spec" show-overflow-tooltip />
+        <el-table-column label="市场价" prop="marketPrice">
           <template slot-scope="scope">
             <span>¥{{ parseFloat(scope.row.marketPrice).toFixed(2) }}</span>
           </template>

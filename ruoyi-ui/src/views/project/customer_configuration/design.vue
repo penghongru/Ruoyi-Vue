@@ -174,6 +174,12 @@ export default {
         case '传感器':
           if (device.name.indexOf('流量计') > 0) {
             return require('@/assets/images/sensor-1.png')
+          } else if (device.name.indexOf('水表') > 0) {
+            return require('@/assets/images/sensor-3.png')
+          } else if (device.name.indexOf('露点') > 0) {
+            return require('@/assets/images/sensor-4.png')
+          } else if (device.name.indexOf('压力') > 0) {
+            return require('@/assets/images/sensor-5.png')
           } else {
             return require('@/assets/images/sensor-2.png')
           }

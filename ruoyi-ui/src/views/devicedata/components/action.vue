@@ -2,27 +2,27 @@
   <div>
     <div class="m-t t-c">
       <div>
-        <el-link @click="clickHistory" type="primary">
+        <el-link v-hasPermi="['view:historical:data']" @click="clickHistory" type="primary">
           查看历史数据
         </el-link>
       </div>
       <div>
-        <el-link @click="clickMore" type="primary">
+        <el-link v-hasPermi="['view:more']" @click="clickMore" type="primary">
           查看更多
         </el-link>
       </div>
       <div v-if="isAfterSales">
-        <el-link type="primary">
+        <el-link v-hasPermi="['after:sales']" type="primary">
           申请售后服务
         </el-link>
       </div>
       <div>
-        <el-link @click="clickGatewayInfo" type="primary">
+        <el-link v-hasPermi="['view:gateway:info']" @click="clickGatewayInfo" type="primary">
           查看网卡信息
         </el-link>
       </div>
       <div>
-        <el-link @click="clickDeviceInfo" type="primary">
+        <el-link v-hasPermi="['view:device:info']" @click="clickDeviceInfo" type="primary">
           查看设备信息
         </el-link>
       </div>

@@ -120,7 +120,7 @@
               @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="编号" align="center" prop="id" width="120" />
-      <el-table-column label="记录编号" align="center" prop="code"/>
+      <!-- <el-table-column label="记录编号" align="center" prop="code"/> -->
       <!--              <el-table-column label="客户编号" align="center" prop="customerId" />-->
       <!--              <el-table-column label="客户名称" align="center" prop="customerName" />-->
       <!--              <el-table-column label="代理商编号" align="center" prop="agentId" />-->

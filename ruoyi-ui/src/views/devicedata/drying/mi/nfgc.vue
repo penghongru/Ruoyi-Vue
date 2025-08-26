@@ -106,7 +106,7 @@
       </el-col>
       <el-col :span="11">
         <el-row :gutter="0">
-          <el-col :span="11">
+          <el-col :span="11" v-if="device.isPressureDiff === 1">
             <div class="p-r-xs">
               压差 bar
               <div class="m-t-xs t-c small-br b-success c-white">
@@ -114,7 +114,7 @@
               </div>
             </div>
           </el-col>
-          <el-col :span="11">
+          <el-col :span="11" v-if="device.isGasRegenerate === 1">
             <div class="p-l-xs">
               再生气耗
               <div class="m-t-xs t-c small-br b-black-1">
@@ -122,7 +122,7 @@
               </div>
             </div>
           </el-col>
-          <el-col :span="2">
+          <el-col :span="2" v-if="device.isGasRegenerate === 1">
             <div style="margin-top: 27px; margin-left: 3px;">
               {{ getHistoryUnit(3) }}
             </div>

@@ -17,14 +17,14 @@
             @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="损耗数量" prop="count">
+      <!-- <el-form-item label="损耗数量" prop="count">
         <el-input
             v-model="queryParams.count"
             placeholder="请输入损耗数量"
             clearable
             @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="损耗原因" prop="reason">
         <el-select v-model="queryParams.reason" placeholder="请选择损耗原因" clearable>
           <el-option
