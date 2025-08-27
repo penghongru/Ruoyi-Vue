@@ -197,19 +197,19 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Override
     public void checkRoleDataScope(Long... roleIds)
     {
-        if (!SysUser.isAdmin(SecurityUtils.getUserId()))
-        {
-            for (Long roleId : roleIds)
-            {
-                SysRole role = new SysRole();
-                role.setRoleId(roleId);
-                List<SysRole> roles = SpringUtils.getAopProxy(this).selectRoleList(role);
-                if (StringUtils.isEmpty(roles))
-                {
-                    throw new ServiceException("没有权限访问角色数据！");
-                }
-            }
-        }
+//        if (!SysUser.isAdmin(SecurityUtils.getUserId()))
+//        {
+//            for (Long roleId : roleIds)
+//            {
+//                SysRole role = new SysRole();
+//                role.setRoleId(roleId);
+//                List<SysRole> roles = SpringUtils.getAopProxy(this).selectRoleList(role);
+//                if (StringUtils.isEmpty(roles))
+//                {
+//                    throw new ServiceException("没有权限访问角色数据！");
+//                }
+//            }
+//        }
     }
 
     /**
