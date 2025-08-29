@@ -53,6 +53,10 @@ public class IndexService {
     private IBsAgentService agentService;
     @Resource
     private IBsCarbonEmissionService carbonEmissionService;
+    @Resource
+    private IBsElectricityTariffService electricityTariffService;
+    @Resource
+    private IBsWaterFeeService waterFeeService;
 
 
     /**
@@ -71,28 +75,39 @@ public class IndexService {
                 .map(BsCarbonEmission::getWaterCoefficient)
                 .map(BigDecimal::doubleValue)
                 .orElse(0.0);
+        // 查询水电费价格
+        Double electricityTariff = Optional.ofNullable(
+                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
+                .orElse(0.0);
+        Double waterFee = Optional.ofNullable(
+                        waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
+                .orElse(0.0);
         // 获取今日数据
         String today = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
         Double todayElectricityCost = getElectricityCost(today);
         Double todayWaterCost = getWaterCost(today);
         Double todayGasCost = getGasCost(today);
         Double todyCarbon = electricityCoe * todayElectricityCost + waterCoe * todayWaterCost;
+        Double todayProductionCost = electricityTariff * todayElectricityCost + waterFee * todayWaterCost;
         // 获取昨日数据
         String yesterday = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1));
         Double yesterdayElectricityCost = getElectricityCost(yesterday);
         Double yesterdayWaterCost = getWaterCost(yesterday);
         Double yesterdayGasCost = getGasCost(yesterday);
         Double yesterdayCarbon = electricityCoe * yesterdayElectricityCost + waterCoe * yesterdayWaterCost;
+        Double yesterdayProductionCost = electricityTariff * yesterdayElectricityCost + waterFee * yesterdayWaterCost;
         // 计算差值
         Double electricityDiff = roundDouble(todayElectricityCost - yesterdayElectricityCost, 2);
         Double waterDiff = roundDouble(todayWaterCost - yesterdayWaterCost, 2);
         Double gasDiff = roundDouble(todayGasCost - yesterdayGasCost, 2);
         Double carbonDiff = roundDouble(todyCarbon - yesterdayCarbon, 2);
+        Double productionCostDiff = roundDouble(todayProductionCost - yesterdayProductionCost, 2);
         // 计算差值百分比
-        Double electricityPercent = yesterdayElectricityCost == 0 ? 100 : roundDouble((electricityDiff / yesterdayElectricityCost) * 100, 2);
-        Double waterPercent = yesterdayWaterCost == 0 ? 100 : roundDouble((waterDiff / yesterdayWaterCost) * 100, 2);
-        Double gasPercent = yesterdayGasCost == 0 ? 100 : roundDouble((gasDiff / yesterdayGasCost) * 100, 2);
-        Double carbonPercent = yesterdayCarbon == 0 ? 100 : roundDouble((carbonDiff / yesterdayCarbon) * 100, 2);
+        Double electricityPercent = yesterdayElectricityCost == 0.0 ? 100 : roundDouble((electricityDiff / yesterdayElectricityCost) * 100, 2);
+        Double waterPercent = yesterdayWaterCost == 0.0 ? 100 : roundDouble((waterDiff / yesterdayWaterCost) * 100, 2);
+        Double gasPercent = yesterdayGasCost == 0.0 ? 100 : roundDouble((gasDiff / yesterdayGasCost) * 100, 2);
+        Double carbonPercent = yesterdayCarbon == 0.0 ? 100 : roundDouble((carbonDiff / yesterdayCarbon) * 100, 2);
+        Double productionCostPercent = yesterdayProductionCost == 0.0 ? 100 : roundDouble((productionCostDiff / yesterdayProductionCost) * 100, 2);
         return null;
     }
 
