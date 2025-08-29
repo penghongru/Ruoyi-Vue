@@ -45,15 +45,15 @@ public class BsCarbonEmission extends BaseEntity implements IDataBelong {
 
     @Excel(name = "碳排放计算比例")
     @ApiModelProperty(value = "碳排放计算比例")
-    private BigDecimal calValue;
+    private Double calValue;
 
     @Excel(name = "用水系数")
     @ApiModelProperty(value = "用水系数")
-    private BigDecimal waterCoefficient;
+    private Double waterCoefficient;
 
     @Excel(name = "用电系数")
     @ApiModelProperty(value = "用电系数")
-    private BigDecimal electricityCoefficient;
+    private Double electricityCoefficient;
 
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
@@ -100,25 +100,25 @@ public class BsCarbonEmission extends BaseEntity implements IDataBelong {
     public String getAgentName() {
         return agentName;
     }
-    public void setCalValue(BigDecimal calValue) {
+    public void setCalValue(Double calValue) {
         this.calValue = calValue;
     }
 
-    public BigDecimal getCalValue() {
+    public Double getCalValue() {
         return calValue;
     }
-    public void setWaterCoefficient(BigDecimal waterCoefficient) {
+    public void setWaterCoefficient(Double waterCoefficient) {
         this.waterCoefficient = waterCoefficient;
     }
 
-    public BigDecimal getWaterCoefficient() {
+    public Double getWaterCoefficient() {
         return waterCoefficient;
     }
-    public void setElectricityCoefficient(BigDecimal electricityCoefficient) {
+    public void setElectricityCoefficient(Double electricityCoefficient) {
         this.electricityCoefficient = electricityCoefficient;
     }
 
-    public BigDecimal getElectricityCoefficient() {
+    public Double getElectricityCoefficient() {
         return electricityCoefficient;
     }
     public void setDelFlag(String delFlag) {

@@ -71,11 +71,9 @@ public class IndexService {
         BsCarbonEmission carbonEmissionConfig = getCarbonEmissionConfig();
         Double electricityCoe = Optional.ofNullable(carbonEmissionConfig)
                 .map(BsCarbonEmission::getElectricityCoefficient)
-                .map(BigDecimal::doubleValue)
                 .orElse(0.0);
         Double waterCoe = Optional.ofNullable(carbonEmissionConfig)
                 .map(BsCarbonEmission::getWaterCoefficient)
-                .map(BigDecimal::doubleValue)
                 .orElse(0.0);
         // 查询水电费价格
         Double electricityTariff = Optional.ofNullable(
