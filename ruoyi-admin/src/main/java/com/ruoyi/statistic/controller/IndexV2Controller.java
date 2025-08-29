@@ -91,7 +91,7 @@ public class IndexV2Controller {
     public AjaxResult totalEnergyAnalysis(
             @ApiParam(name = "时间范围", example = "day:日,week:周,month:月,season:季,year:年")
             @PathVariable("range") String range) {
-        return AjaxResult.success();
+        return AjaxResult.success(indexService.totalEnergyAnalysis(range));
     }
 
     @ApiOperation("获取能耗看板数据")

@@ -62,7 +62,16 @@ public class IndexService {
 
 
     /**
-     * 能源消耗
+     * 获取能耗分析
+     * @param range
+     * @return
+     */
+    public Map<String, Object> totalEnergyAnalysis(String range) {
+        return null;
+    }
+
+    /**
+     * 获取能耗看板数据
      *
      * @return
      */
