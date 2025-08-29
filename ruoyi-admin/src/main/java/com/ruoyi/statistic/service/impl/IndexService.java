@@ -59,7 +59,7 @@ public class IndexService {
      * @return
      */
     public Double getDeviceStopRate(String day) {
-        return Optional.ofNullable(handleCache(day, "index_cache:deviceStopRate:" + SecurityUtils.getDeptId() + ":" + day, this::sumWaterCost)).orElse(0.0);
+        return Optional.ofNullable(handleCache(day, "index_cache:deviceStopRate:" + SecurityUtils.getDeptId() + ":" + day, this::sumDeviceStopTime)).orElse(0.0);
     }
 
     private Double sumDeviceStopTime(String day) {
@@ -87,7 +87,7 @@ public class IndexService {
      * @return
      */
     public Double getMaterialCost(String day) {
-        return Optional.ofNullable(handleCache(day, "index_cache:materialCost:" + SecurityUtils.getDeptId() + ":" + day, this::sumWaterCost)).orElse(0.0);
+        return Optional.ofNullable(handleCache(day, "index_cache:materialCost:" + SecurityUtils.getDeptId() + ":" + day, this::sumMaterialCost)).orElse(0.0);
     }
 
     private Double sumMaterialCost(String day) {
@@ -107,7 +107,7 @@ public class IndexService {
      * @return
      */
     public Double getProductionValue(String day) {
-        return Optional.ofNullable(handleCache(day, "index_cache:production:" + SecurityUtils.getDeptId() + ":" + day, this::sumWaterCost)).orElse(0.0);
+        return Optional.ofNullable(handleCache(day, "index_cache:production:" + SecurityUtils.getDeptId() + ":" + day, this::sumProductionValue)).orElse(0.0);
     }
 
 
@@ -135,7 +135,7 @@ public class IndexService {
      * @return
      */
     public Double getDewPoint(String day) {
-        return Optional.ofNullable(handleCache(day, "index_cache:dewPoint:" + SecurityUtils.getDeptId() + ":" + day, this::sumWaterCost)).orElse(0.0);
+        return Optional.ofNullable(handleCache(day, "index_cache:dewPoint:" + SecurityUtils.getDeptId() + ":" + day, this::sumDewPoint)).orElse(0.0);
     }
 
     private Double sumDewPoint(String day) {
@@ -155,7 +155,7 @@ public class IndexService {
      * @return
      */
     public Double getElectricityCost(String day) {
-        return Optional.ofNullable(handleCache(day, "index_cache:electricityCost:" + SecurityUtils.getDeptId() + ":" + day, this::sumWaterCost)).orElse(0.0);
+        return Optional.ofNullable(handleCache(day, "index_cache:electricityCost:" + SecurityUtils.getDeptId() + ":" + day, this::sumElectricityCost)).orElse(0.0);
     }
 
     private Double sumElectricityCost(String day) {
