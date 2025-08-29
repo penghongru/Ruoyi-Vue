@@ -737,6 +737,8 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 "  FROM device_data\n" +
                 "  WHERE \n" +
                 "    device_id IN (%s)  \n" +
+                "    and data_value < 10000000\n" +
+                "    and data_value >= 0" +
                 "    AND property_name = '%s'" +
                 "    AND load_date BETWEEN '%s' AND '%s'  \n" +
                 "  GROUP BY device_id  \n" +

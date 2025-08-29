@@ -110,7 +110,38 @@ public class IndexService {
         Double gasPercent = yesterdayGasCost == 0.0 ? 100 : roundDouble((gasDiff / yesterdayGasCost) * 100, 2);
         Double carbonPercent = yesterdayCarbon == 0.0 ? 100 : roundDouble((carbonDiff / yesterdayCarbon) * 100, 2);
         Double productionCostPercent = yesterdayProductionCost == 0.0 ? 100 : roundDouble((productionCostDiff / yesterdayProductionCost) * 100, 2);
-        return null;
+        return ImmutableMap.<String,Object>builder()
+                .put("electricity",ImmutableMap.of(
+                        "today",todayElectricityCost,
+                        "yesterday",yesterdayElectricityCost,
+                        "diff",electricityDiff,
+                        "percent",electricityPercent
+                ))
+                .put("water",ImmutableMap.of(
+                        "today",todayWaterCost,
+                        "yesterday",yesterdayWaterCost,
+                        "diff",waterDiff,
+                        "percent",waterPercent
+                ))
+                .put("gas",ImmutableMap.of(
+                        "today",todayGasCost,
+                        "yesterday",yesterdayGasCost,
+                        "diff",gasDiff,
+                        "percent",gasPercent
+                ))
+                .put("carbon",ImmutableMap.of(
+                        "today",todyCarbon,
+                        "yesterday",yesterdayCarbon,
+                        "diff",carbonDiff,
+                        "percent",carbonPercent
+                ))
+                .put("production",ImmutableMap.of(
+                        "today",todayProductionCost,
+                        "yesterday",yesterdayProductionCost,
+                        "diff",productionCostDiff,
+                        "percent",productionCostPercent
+                ))
+                .build();
     }
 
 
@@ -278,7 +309,9 @@ public class IndexService {
      */
     public Double getGasCost(String day) {
         String cacheKey = String.format("index_cache:%s:%s:gasCost", getDeptId(), day);
-        return Optional.ofNullable(handleCache(day, cacheKey, this::sumGasCost)).orElse(0.0);
+        return Optional.ofNullable(handleCache(day, cacheKey, this::sumGasCost))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
     }
 
     public Double sumGasCost(String day) {
