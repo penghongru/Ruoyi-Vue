@@ -59,7 +59,8 @@ public class IndexService {
      * @return
      */
     public Double getDeviceStopRate(String day) {
-        return Optional.ofNullable(handleCache(day, "index_cache:deviceStopRate:" + SecurityUtils.getDeptId() + ":" + day, this::sumDeviceStopTime)).orElse(0.0);
+        String cacheKey = String.format("index_cache:%s:%s:deviceStopRate", getDeptId(), day);
+        return Optional.ofNullable(handleCache(day, cacheKey, this::sumDeviceStopTime)).orElse(0.0);
     }
 
     private Double sumDeviceStopTime(String day) {
@@ -77,7 +78,7 @@ public class IndexService {
                     .sum();
             totalStopRate += todayStopTime / (24 * 60 * 60 * 1000.0);
         }
-        return roundDouble(totalStopRate / deviceIds.size(),4);
+        return roundDouble(totalStopRate / deviceIds.size(), 4);
     }
 
     /**
@@ -87,7 +88,8 @@ public class IndexService {
      * @return
      */
     public Double getMaterialCost(String day) {
-        return Optional.ofNullable(handleCache(day, "index_cache:materialCost:" + SecurityUtils.getDeptId() + ":" + day, this::sumMaterialCost)).orElse(0.0);
+        String cacheKey = String.format("index_cache:%s:%s:materialCost", getDeptId(), day);
+        return Optional.ofNullable(handleCache(day, cacheKey, this::sumMaterialCost)).orElse(0.0);
     }
 
     private Double sumMaterialCost(String day) {
@@ -96,7 +98,7 @@ public class IndexService {
         Long customerId = getCustomerId();
         Long agentId = getAgentId();
         return Optional.ofNullable(materialCostRecordService.getSumCostByTime(agentId, customerId, start, end))
-                .map(v -> roundDouble(v,2))
+                .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
     }
 
@@ -107,7 +109,8 @@ public class IndexService {
      * @return
      */
     public Double getProductionValue(String day) {
-        return Optional.ofNullable(handleCache(day, "index_cache:production:" + SecurityUtils.getDeptId() + ":" + day, this::sumProductionValue)).orElse(0.0);
+        String cacheKey = String.format("index_cache:%s:%s:production", getDeptId(), day);
+        return Optional.ofNullable(handleCache(day, cacheKey, this::sumProductionValue)).orElse(0.0);
     }
 
 
@@ -125,7 +128,7 @@ public class IndexService {
                 .stream()
                 .map(BsProductionRecord::getProductionValue)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
-                .doubleValue(),2);
+                .doubleValue(), 2);
     }
 
     /**
@@ -135,7 +138,8 @@ public class IndexService {
      * @return
      */
     public Double getDewPoint(String day) {
-        return Optional.ofNullable(handleCache(day, "index_cache:dewPoint:" + SecurityUtils.getDeptId() + ":" + day, this::sumDewPoint)).orElse(0.0);
+        String cacheKey = String.format("index_cache:%s:%s:dewPoint", getDeptId(), day);
+        return Optional.ofNullable(handleCache(day, cacheKey, this::sumDewPoint)).orElse(0.0);
     }
 
     private Double sumDewPoint(String day) {
@@ -143,7 +147,7 @@ public class IndexService {
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
         return Optional.ofNullable(deviceDataService.getPropertyAvg("压力露点", deviceIds, start, end))
-                .map(v -> roundDouble(v,2))
+                .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
     }
 
@@ -155,7 +159,8 @@ public class IndexService {
      * @return
      */
     public Double getElectricityCost(String day) {
-        return Optional.ofNullable(handleCache(day, "index_cache:electricityCost:" + SecurityUtils.getDeptId() + ":" + day, this::sumElectricityCost)).orElse(0.0);
+        String cacheKey = String.format("index_cache:%s:%s:electricityCost", getDeptId(), day);
+        return Optional.ofNullable(handleCache(day, cacheKey, this::sumElectricityCost)).orElse(0.0);
     }
 
     private Double sumElectricityCost(String day) {
@@ -169,7 +174,7 @@ public class IndexService {
         Double purchaseCost = Optional.ofNullable(
                         deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, start, end))
                 .orElse(0.0);
-        return roundDouble(handleCost + purchaseCost,2);
+        return roundDouble(handleCost + purchaseCost, 2);
     }
 
     /**
@@ -179,7 +184,8 @@ public class IndexService {
      * @return
      */
     public Double getWaterCost(String day) {
-        return Optional.ofNullable(handleCache(day, "index_cache:waterCost:" + SecurityUtils.getDeptId() + ":" + day, this::sumWaterCost)).orElse(0.0);
+        String cacheKey = String.format("index_cache:%s:%s:waterCost", getDeptId(), day);
+        return Optional.ofNullable(handleCache(day, cacheKey, this::sumWaterCost)).orElse(0.0);
     }
 
     private Double sumWaterCost(String day) {
@@ -192,7 +198,7 @@ public class IndexService {
                 .orElse(0.0);
         Double purchaseCost = Optional.ofNullable(deviceDataService.getPropertyDiff("总用水量", deviceIds, start, end))
                 .orElse(0.0);
-        return roundDouble(handleCost + purchaseCost,2);
+        return roundDouble(handleCost + purchaseCost, 2);
     }
 
     /**
@@ -202,7 +208,8 @@ public class IndexService {
      * @return
      */
     public Double getGasCost(String day) {
-        return Optional.ofNullable(handleCache(day, "index_cache:gasCost:" + SecurityUtils.getDeptId() + ":" + day, this::sumGasCost)).orElse(0.0);
+        String cacheKey = String.format("index_cache:%s:%s:gasCost", getDeptId(), day);
+        return Optional.ofNullable(handleCache(day, cacheKey, this::sumGasCost)).orElse(0.0);
     }
 
     public Double sumGasCost(String day) {
@@ -210,13 +217,13 @@ public class IndexService {
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
         return Optional.ofNullable(deviceDataService.getPropertyDiff("累积流量", deviceIds, start, end))
-                .map(v-> roundDouble(v,2))
+                .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
     }
 
     public List<Long> getDeviceIds() {
         Long deptId = getDeptId();
-        String cacheKey = "index_cache:deviceIds:" + deptId;
+        String cacheKey = String.format("index_cache:%s:deviceIds", deptId);
         List<Long> deviceIds = redisCache.getCacheObject(cacheKey);
         if (deviceIds != null) {
             return deviceIds;
@@ -243,7 +250,7 @@ public class IndexService {
             throw new ServiceException("当前用户没有userId");
         }
 
-        String cacheKey = "index_cache:customerId:" + userId;
+        String cacheKey = String.format("index_cache:%s:customerId", userId);
         Long customerId = redisCache.getCacheObject(cacheKey);
         if (customerId != null) {
             return customerId;
@@ -267,8 +274,7 @@ public class IndexService {
         if (userId == null) {
             throw new ServiceException("当前用户没有userId");
         }
-
-        String cacheKey = "index_cache:agentId:" + userId;
+        String cacheKey = String.format("index:%s:agentId", userId);
         Long customerId = redisCache.getCacheObject(cacheKey);
         if (customerId != null) {
             return customerId;
@@ -408,7 +414,7 @@ public class IndexService {
     /**
      * 将double值四舍五入到指定的小数位数（支持负数）
      *
-     * @param value 要格式化的double值，可以是正数或负数
+     * @param value         要格式化的double值，可以是正数或负数
      * @param decimalPlaces 要保留的小数位数
      * @return 格式化后的double值
      * @throws IllegalArgumentException 如果decimalPlaces为负数
