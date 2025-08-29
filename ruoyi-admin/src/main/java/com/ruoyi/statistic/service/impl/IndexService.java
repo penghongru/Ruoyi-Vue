@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Nonnull;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
@@ -76,7 +77,7 @@ public class IndexService {
                     .sum();
             totalStopRate += todayStopTime / (24 * 60 * 60 * 1000.0);
         }
-        return totalStopRate / deviceIds.size();
+        return roundDouble(totalStopRate / deviceIds.size(),4);
     }
 
     /**
@@ -95,6 +96,7 @@ public class IndexService {
         Long customerId = getCustomerId();
         Long agentId = getAgentId();
         return Optional.ofNullable(materialCostRecordService.getSumCostByTime(agentId, customerId, start, end))
+                .map(v -> roundDouble(v,2))
                 .orElse(0.0);
     }
 
@@ -118,12 +120,12 @@ public class IndexService {
                 "endRecordDay", end
         ));
         query.setApprovalStatus("审批通过");
-        return Optional.ofNullable(productionRecordService.selectBsProductionRecordList(query))
+        return roundDouble(Optional.ofNullable(productionRecordService.selectBsProductionRecordList(query))
                 .orElse(Collections.emptyList())
                 .stream()
                 .map(BsProductionRecord::getProductionValue)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
-                .doubleValue();
+                .doubleValue(),2);
     }
 
     /**
@@ -141,6 +143,7 @@ public class IndexService {
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
         return Optional.ofNullable(deviceDataService.getPropertyAvg("压力露点", deviceIds, start, end))
+                .map(v -> roundDouble(v,2))
                 .orElse(0.0);
     }
 
@@ -166,7 +169,7 @@ public class IndexService {
         Double purchaseCost = Optional.ofNullable(
                         deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, start, end))
                 .orElse(0.0);
-        return handleCost + purchaseCost;
+        return roundDouble(handleCost + purchaseCost,2);
     }
 
     /**
@@ -189,7 +192,7 @@ public class IndexService {
                 .orElse(0.0);
         Double purchaseCost = Optional.ofNullable(deviceDataService.getPropertyDiff("总用水量", deviceIds, start, end))
                 .orElse(0.0);
-        return handleCost + purchaseCost;
+        return roundDouble(handleCost + purchaseCost,2);
     }
 
     /**
@@ -199,14 +202,15 @@ public class IndexService {
      * @return
      */
     public Double getGasCost(String day) {
-        return Optional.ofNullable(handleCache(day, "index_cache:gasCost:" + SecurityUtils.getDeptId() + ":" + day, this::sumWaterCost)).orElse(0.0);
+        return Optional.ofNullable(handleCache(day, "index_cache:gasCost:" + SecurityUtils.getDeptId() + ":" + day, this::sumGasCost)).orElse(0.0);
     }
 
-    public Double sumCost(String day) {
+    public Double sumGasCost(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
         return Optional.ofNullable(deviceDataService.getPropertyDiff("累积流量", deviceIds, start, end))
+                .map(v-> roundDouble(v,2))
                 .orElse(0.0);
     }
 
@@ -340,6 +344,7 @@ public class IndexService {
                 // 如果计算过程中出现异常，移除缓存并继续执行
                 computationCache.remove(cacheKey);
                 Thread.currentThread().interrupt(); // 重置中断状态
+                throw new RuntimeException("获取运算结果时出错", e);
             }
         }
         CompletableFuture<?> newFuture = CompletableFuture.supplyAsync(() -> handleStatistic.handle(day));
@@ -399,5 +404,29 @@ public class IndexService {
 
         return dateSequence;
     }
+
+    /**
+     * 将double值四舍五入到指定的小数位数（支持负数）
+     *
+     * @param value 要格式化的double值，可以是正数或负数
+     * @param decimalPlaces 要保留的小数位数
+     * @return 格式化后的double值
+     * @throws IllegalArgumentException 如果decimalPlaces为负数
+     */
+    public static double roundDouble(double value, int decimalPlaces) {
+        if (decimalPlaces < 0) {
+            throw new IllegalArgumentException("小数位数不能为负数");
+        }
+
+        // 处理特殊情况：NaN和无穷大
+        if (Double.isNaN(value) || Double.isInfinite(value)) {
+            return value;
+        }
+
+        BigDecimal bd = new BigDecimal(Double.toString(value));
+        bd = bd.setScale(decimalPlaces, RoundingMode.HALF_UP);
+        return bd.doubleValue();
+    }
+
 
 }
