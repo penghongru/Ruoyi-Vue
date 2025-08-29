@@ -245,6 +245,7 @@ export default {
   methods: {
     openSelector() {
       this.selectorVisible = true;
+      this.tempSelectedProducts = [];
       this.getProductList();
     },
 
@@ -280,7 +281,9 @@ export default {
     },
 
     handleSelectionChange(selection) {
-      this.tempSelectedProducts = selection;
+      for (var idx in selection) {
+        this.tempSelectedProducts.push(selection[idx]);
+      }
     },
 
     confirmSelection() {

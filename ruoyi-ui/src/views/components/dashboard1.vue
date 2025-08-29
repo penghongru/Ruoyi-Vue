@@ -35,14 +35,14 @@
                       实时用水
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ toFixed(energyConsumptionData.today.waterUse, 3) }} m³
+                      {{ toFixed(energyConsumptionData.today.waterUse, 3) }} 吨
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
-                    昨日：{{ toFixed(energyConsumptionData.yesterday.waterUse, 3) }} m³
+                    昨日：{{ toFixed(energyConsumptionData.yesterday.waterUse, 3) }} 吨
                   </div>
                   <div class="f12">
-                    比昨日：{{ contrast('waterUse') }}
+                    比昨日：{{ contrast('waterUse', '吨') }}
                   </div>
                 </el-col>
                 <el-col :span="12">
@@ -51,14 +51,14 @@
                       实时用电
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ toFixed(energyConsumptionData.today.electricityUse, 3) }} m³
+                      {{ toFixed(energyConsumptionData.today.electricityUse, 3) }} KWH
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
-                    昨日：{{ toFixed(energyConsumptionData.yesterday.electricityUse, 3) }} m³
+                    昨日：{{ toFixed(energyConsumptionData.yesterday.electricityUse, 3) }} KWH
                   </div>
                   <div class="f12">
-                    比昨日：{{ contrast('electricityUse') }}
+                    比昨日：{{ contrast('electricityUse', 'KWH') }}
                   </div>
                 </el-col>
               </el-row>
@@ -76,7 +76,7 @@
                     昨日：{{ toFixed(energyConsumptionData.yesterday.gasUse, 3) }} m³
                   </div>
                   <div class="f12">
-                    比昨日：{{ contrast('gasUse') }}
+                    比昨日：{{ contrast('gasUse', 'm³') }}
                   </div>
                 </el-col>
                 <el-col :span="12">
@@ -85,14 +85,14 @@
                       碳排放
                     </div>
                     <div class="f14 m-t-xs">
-                      {{ toFixed(energyConsumptionData.today.carbonEmission, 3) }} m³
+                      {{ toFixed(energyConsumptionData.today.carbonEmission, 3) }} KGCO₂
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
-                    昨日：{{ toFixed(energyConsumptionData.yesterday.carbonEmission, 3) }} m³
+                    昨日：{{ toFixed(energyConsumptionData.yesterday.carbonEmission, 3) }} KGCO₂
                   </div>
                   <div class="f12">
-                    比昨日：{{ contrast('carbonEmission') }}
+                    比昨日：{{ contrast('carbonEmission', 'KGCO₂') }}
                   </div>
                 </el-col>
               </el-row>
@@ -509,18 +509,18 @@ export default {
         this.runNowTime();
       }, 1000);
     },
-    contrast (key) {
+    contrast (key, unit) {
       const today = this.energyConsumptionData.today[key];
       const yesterday = this.energyConsumptionData.yesterday[key];
       const diff = this.toFixed(today - yesterday, 3);
       if (diff > 0) {
         const percent = (diff / yesterday * 100).toFixed(2);
-        return `+${diff} m³ (+${percent}%)`;
+        return `+${diff} ${unit} (+${percent}%)`;
       } else if (diff < 0) {
         const percent = (diff / yesterday * 100).toFixed(2);
-        return `${diff} m³ (${percent}%)`;
+        return `${diff} ${unit} (${percent}%)`;
       } else {
-        return `0 m³ (0%)`;
+        return `0 ${unit} (0%)`;
       }
     },
     energyConsumption () {

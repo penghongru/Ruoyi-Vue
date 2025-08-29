@@ -409,7 +409,8 @@
             <el-row :gutter="20">
               <el-col :span="12">
                 <el-form-item label="销售员编号" prop="salesId">
-                  <el-input v-model="form.salesId" placeholder="请输入销售员编号"/>
+                  <!-- <el-input v-model="form.salesId" placeholder="请输入销售员编号"/> -->
+                  <ChoiceSales v-model="form.salesId" :obj="form" obj-key="salesName" item-key="nickName" phone-key="salesPhone" phone-item-key="salesPhone"/>
                 </el-form-item>
               </el-col>
               <!-- <el-col :span="12">
@@ -506,6 +507,7 @@ import { ChoiceAgent } from "@/components/AgentManage";
 import { ChoiceDevice } from "@/components/DeviceManage";
 import { ChoiceHardware } from "@/components/HardwareManage";
 import { ChoiceGateway } from "@/components/GatewayManage";
+import { ChoiceSales } from "@/components/SalesManage";
 
 export default {
   name: "Device",
@@ -514,7 +516,8 @@ export default {
     ChoiceAgent,
     ChoiceDevice,
     ChoiceHardware,
-    ChoiceGateway
+    ChoiceGateway,
+    ChoiceSales
   },
   props: {
     // 数量限制
