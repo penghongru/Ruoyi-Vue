@@ -1,6 +1,7 @@
 package com.ruoyi.statistic.service.impl;
 
 import com.google.common.collect.ImmutableMap;
+import com.ruoyi.business.basic.domain.BsCarbonEmission;
 import com.ruoyi.business.basic.domain.BsDeviceStopRecord;
 import com.ruoyi.business.basic.domain.BsProductionRecord;
 import com.ruoyi.business.basic.service.*;
@@ -50,6 +51,57 @@ public class IndexService {
     private IBsEndCustomerService endCustomerService;
     @Resource
     private IBsAgentService agentService;
+    @Resource
+    private IBsCarbonEmissionService carbonEmissionService;
+
+
+    /**
+     * 能源消耗
+     *
+     * @return
+     */
+    public Map<String, Object> energyConsumption() {
+        // 获取碳排放配置
+        BsCarbonEmission carbonEmissionConfig = getCarbonEmissionConfig();
+        Double electricityCoe = Optional.ofNullable(carbonEmissionConfig)
+                .map(BsCarbonEmission::getElectricityCoefficient)
+                .map(BigDecimal::doubleValue)
+                .orElse(0.0);
+        Double waterCoe = Optional.ofNullable(carbonEmissionConfig)
+                .map(BsCarbonEmission::getWaterCoefficient)
+                .map(BigDecimal::doubleValue)
+                .orElse(0.0);
+        // 获取今日数据
+        String today = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
+        Double todayElectricityCost = getElectricityCost(today);
+        Double todayWaterCost = getWaterCost(today);
+        Double todayGasCost = getGasCost(today);
+        Double todyCarbon = electricityCoe * todayElectricityCost + waterCoe * todayWaterCost;
+        // 获取昨日数据
+        String yesterday = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1));
+        Double yesterdayElectricityCost = getElectricityCost(yesterday);
+        Double yesterdayWaterCost = getWaterCost(yesterday);
+        Double yesterdayGasCost = getGasCost(yesterday);
+        Double yesterdayCarbon = electricityCoe * yesterdayElectricityCost + waterCoe * yesterdayWaterCost;
+        // 计算差值
+        Double electricityDiff = roundDouble(todayElectricityCost - yesterdayElectricityCost, 2);
+        Double waterDiff = roundDouble(todayWaterCost - yesterdayWaterCost, 2);
+        Double gasDiff = roundDouble(todayGasCost - yesterdayGasCost, 2);
+        Double carbonDiff = roundDouble(todyCarbon - yesterdayCarbon, 2);
+        // 计算差值百分比
+        Double electricityPercent = yesterdayElectricityCost == 0 ? 100 : roundDouble((electricityDiff / yesterdayElectricityCost) * 100, 2);
+        Double waterPercent = yesterdayWaterCost == 0 ? 100 : roundDouble((waterDiff / yesterdayWaterCost) * 100, 2);
+        Double gasPercent = yesterdayGasCost == 0 ? 100 : roundDouble((gasDiff / yesterdayGasCost) * 100, 2);
+        Double carbonPercent = yesterdayCarbon == 0 ? 100 : roundDouble((carbonDiff / yesterdayCarbon) * 100, 2);
+        return null;
+    }
+
+
+    public BsCarbonEmission getCarbonEmissionConfig() {
+        Long customerId = getCustomerId();
+        Long agentId = getAgentId();
+        return carbonEmissionService.getCurrentCarbonEmissionConfig(customerId, agentId);
+    }
 
 
     /**

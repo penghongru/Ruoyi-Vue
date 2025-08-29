@@ -50,6 +50,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </where>
         limit 1
     </select>
+    <select id="getCurrentCarbonEmissionConfig" parameterType="Long" resultMap="BsCarbonEmissionResult">
+        <include refid="selectBsCarbonEmissionVo"/>
+        <where>
+            <if test="customerId != null">customer_id = #{customerId}</if>
+            <if test="agentId != null">agent_id = #{agentId}</if>
+        </where>
+        limit 1
+    </select>
 
     <insert id="insertBsCarbonEmission" parameterType="BsCarbonEmission" useGeneratedKeys="true" keyProperty="id">
         insert into bs_carbon_emission

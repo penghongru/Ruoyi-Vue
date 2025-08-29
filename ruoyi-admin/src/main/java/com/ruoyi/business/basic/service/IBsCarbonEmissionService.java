@@ -75,4 +75,6 @@ public interface IBsCarbonEmissionService {
     int deleteBsCarbonEmissionById(Long id);
 
     Double getCarbonEmissionConfig(Long customerId, Long agentId);
+
+    BsCarbonEmission getCurrentCarbonEmissionConfig(Long customerId, Long agentId);
 }

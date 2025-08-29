@@ -124,4 +124,9 @@ public class BsCarbonEmissionServiceImpl implements IBsCarbonEmissionService {
     public Double getCarbonEmissionConfig(Long customerId, Long agentId) {
         return bsCarbonEmissionMapper.getCarbonEmissionConfig(customerId, agentId);
     }
+
+    @Override
+    public BsCarbonEmission getCurrentCarbonEmissionConfig(Long customerId, Long agentId) {
+        return bsCarbonEmissionMapper.getCurrentCarbonEmissionConfig(customerId, agentId);
+    }
 }

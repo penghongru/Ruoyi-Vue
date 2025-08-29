@@ -60,4 +60,6 @@ public interface BsCarbonEmissionMapper {
     int deleteBsCarbonEmissionByIds(Long[] ids);
 
     Double getCarbonEmissionConfig(@Param("customerId") Long customerId,@Param("agentId") Long agentId);
+
+    BsCarbonEmission getCurrentCarbonEmissionConfig(@Param("customerId") Long customerId,@Param("agentId") Long agentId);
 }
