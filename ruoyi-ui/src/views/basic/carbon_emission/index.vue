@@ -116,6 +116,8 @@
       <!--      <el-table-column label="代理商编号" align="center" prop="agentId" />-->
       <!--      <el-table-column label="代理商名称" align="center" prop="agentName" />-->
       <el-table-column label="碳排放计算比例" align="center" prop="calValue"/>
+      <el-table-column label="用水系数" align="center" prop="waterCoefficient"/>
+      <el-table-column label="用电系数" align="center" prop="electricityCoefficient"/>
 <!--      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">-->
 <!--        <template slot-scope="scope">-->
 <!--          <el-button-->
@@ -185,6 +187,16 @@
           <el-col :span="24">
             <el-form-item label="碳排放计算比例" prop="calValue">
               <el-input v-model="form.calValue" placeholder="请输入碳排放计算比例"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="用水系数" prop="waterCoefficient">
+              <el-input v-model="form.waterCoefficient" placeholder="请输入用水系数"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="用电系数" prop="electricityCoefficient">
+              <el-input v-model="form.electricityCoefficient" placeholder="请输入用电系数"/>
             </el-form-item>
           </el-col>
           <!-- <el-col :span="12">
@@ -259,7 +271,16 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {
+        waterCoefficient: [
+          { required: true, message: "用水系数不能为空", trigger: "blur" },
+          { pattern: /^[0-9]+(\.[0-9]{1,4})?$/, message: "请输入有效的数字，最多4位小数", trigger: "blur" }
+        ],
+        electricityCoefficient: [
+          { required: true, message: "用电系数不能为空", trigger: "blur" },
+          { pattern: /^[0-9]+(\.[0-9]{1,4})?$/, message: "请输入有效的数字，最多4位小数", trigger: "blur" }
+        ]
+      }
     };
   },
   created() {
@@ -290,6 +311,8 @@ export default {
         agentId: null,
         agentName: null,
         calValue: null,
+        waterCoefficient: 0,
+        electricityCoefficient: 0,
         delFlag: null,
         createBy: null,
         createTime: null,

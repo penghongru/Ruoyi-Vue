@@ -12,6 +12,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="agentId"    column="agent_id"    />
         <result property="agentName"    column="agent_name"    />
         <result property="calValue"    column="cal_value"    />
+        <result property="waterCoefficient"    column="water_coefficient"    />
+        <result property="electricityCoefficient"    column="electricity_coefficient"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -20,7 +22,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsCarbonEmissionVo">
-        select id, code, customer_id, customer_name, agent_id, agent_name, cal_value, del_flag, create_by, create_time, update_by, update_time from bs_carbon_emission
+        select id, code, customer_id, customer_name, agent_id, agent_name, cal_value, water_coefficient, electricity_coefficient, del_flag, create_by, create_time, update_by, update_time from bs_carbon_emission
     </sql>
 
     <select id="selectBsCarbonEmissionList" parameterType="BsCarbonEmission" resultMap="BsCarbonEmissionResult">
@@ -58,6 +60,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null">agent_id,</if>
             <if test="agentName != null">agent_name,</if>
             <if test="calValue != null">cal_value,</if>
+            <if test="waterCoefficient != null">water_coefficient,</if>
+            <if test="electricityCoefficient != null">electricity_coefficient,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -71,6 +75,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null">#{agentId},</if>
             <if test="agentName != null">#{agentName},</if>
             <if test="calValue != null">#{calValue},</if>
+            <if test="waterCoefficient != null">#{waterCoefficient},</if>
+            <if test="electricityCoefficient != null">#{electricityCoefficient},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -88,6 +94,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null">agent_id = #{agentId},</if>
             <if test="agentName != null">agent_name = #{agentName},</if>
             <if test="calValue != null">cal_value = #{calValue},</if>
+            <if test="waterCoefficient != null">water_coefficient = #{waterCoefficient},</if>
+            <if test="electricityCoefficient != null">electricity_coefficient = #{electricityCoefficient},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
