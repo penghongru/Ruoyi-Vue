@@ -133,7 +133,7 @@ public class IndexService {
                         "diff",carbonDiff,
                         "percent",carbonPercent
                 ))
-                .put("production",ImmutableMap.of(
+                .put("productionCost",ImmutableMap.of(
                         "today",todayProductionCost,
                         "yesterday",yesterdayProductionCost,
                         "diff",productionCostDiff,
