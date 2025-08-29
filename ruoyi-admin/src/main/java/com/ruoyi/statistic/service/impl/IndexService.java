@@ -15,6 +15,8 @@ import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Nonnull;
@@ -409,6 +411,8 @@ public class IndexService {
      * @return
      */
     private <T> T concurrentSum(String day, String cacheKey, HandleStatistic<T> handleStatistic) {
+        // 在主线程中获取安全上下文
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         CompletableFuture<?> future = computationCache.get(cacheKey);
         if (future != null) {
             try {
@@ -420,7 +424,16 @@ public class IndexService {
                 throw new RuntimeException("获取运算结果时出错", e);
             }
         }
-        CompletableFuture<?> newFuture = CompletableFuture.supplyAsync(() -> handleStatistic.handle(day));
+        CompletableFuture<?> newFuture = CompletableFuture.supplyAsync(() -> {
+            // 在异步线程中设置安全上下文
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            try {
+                return handleStatistic.handle(day);
+            } catch (Exception e) {
+                SecurityContextHolder.clearContext();
+                return null;
+            }
+        });
         CompletableFuture<?> existingFuture = computationCache.putIfAbsent(cacheKey, newFuture);
         if (existingFuture != null) {
             // 如果其他线程已经创建了任务，使用已有任务
