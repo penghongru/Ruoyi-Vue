@@ -73,4 +73,6 @@ public interface IBsEndCustomerService {
      * @return 结果
      */
     int deleteBsEndCustomerById(Long id);
+
+    boolean containsCustomer(Long deptId);
 }

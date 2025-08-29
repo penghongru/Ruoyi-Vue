@@ -75,4 +75,6 @@ public interface BsEndCustomerMapper {
      * @return 终端客户信息
      */
     BsEndCustomer selectBsEndCustomerByUserId(@Param("userId") Long userId);
+
+    int countByDeptId(Long deptId);
 }

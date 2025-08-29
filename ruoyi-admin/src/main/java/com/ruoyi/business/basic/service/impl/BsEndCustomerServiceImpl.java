@@ -291,4 +291,9 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
                 });
         return bsEndCustomerMapper.deleteBsEndCustomerById(id);
     }
+
+    @Override
+    public boolean containsCustomer(Long deptId) {
+        return bsEndCustomerMapper.countByDeptId(deptId) > 0;
+    }
 }

@@ -75,4 +75,6 @@ public interface BsAgentMapper {
      * @return 代理商信息
      */
     BsAgent selectBsAgentByUserId(@Param("userId") Long userId);
+
+    int countAgentByDeptId(Long deptId);
 }

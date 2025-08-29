@@ -282,4 +282,9 @@ public class BsAgentServiceImpl implements IBsAgentService {
                 });
         return bsAgentMapper.deleteBsAgentById(id);
     }
+
+    @Override
+    public boolean containsAgent(Long deptId) {
+        return bsAgentMapper.countAgentByDeptId(deptId) > 0;
+    }
 }

@@ -171,4 +171,9 @@ public class BsDeviceStopRecordServiceImpl implements IBsDeviceStopRecordService
         }
         return stopTimeResult;
     }
+
+    @Override
+    public List<BsDeviceStopRecord> selectBsDeviceStopRecordByRange(List<Long> deviceIds, String start, String end) {
+        return bsDeviceStopRecordMapper.selectBsDeviceStopRecordByTimeRange(deviceIds, start, end);
+    }
 }

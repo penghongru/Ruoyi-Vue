@@ -1,0 +1,403 @@
+package com.ruoyi.statistic.service.impl;
+
+import com.google.common.collect.ImmutableMap;
+import com.ruoyi.business.basic.domain.BsDeviceStopRecord;
+import com.ruoyi.business.basic.domain.BsProductionRecord;
+import com.ruoyi.business.basic.service.*;
+import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.service.IBsDeviceService;
+import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
+import com.ruoyi.common.core.domain.entity.SysDept;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.core.redis.RedisCache;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Resource;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+
+@Service
+public class IndexService {
+    @Resource
+    private RedisCache redisCache;
+    @Resource
+    private TDEngineDeviceDataServiceImpl deviceDataService;
+    @Resource
+    private IBsWaterCostService waterCostService;
+    @Resource
+    private IBsElectricityCostService electricityCostService;
+    @Resource
+    private IBsProductionRecordService productionRecordService;
+    @Resource
+    private IBsMaterialCostRecordService materialCostRecordService;
+    @Resource
+    private IBsDeviceStopRecordService deviceStopRecordService;
+    @Resource
+    private IBsDeviceService deviceService;
+    @Resource
+    private IBsEndCustomerService endCustomerService;
+    @Resource
+    private IBsAgentService agentService;
+
+
+    /**
+     * 获取指定日期的停机率
+     *
+     * @param day
+     * @return
+     */
+    public Double getDeviceStopRate(String day) {
+        return Optional.ofNullable(handleCache(day, "index_cache:deviceStopRate:" + SecurityUtils.getDeptId() + ":" + day, this::sumWaterCost)).orElse(0.0);
+    }
+
+    private Double sumDeviceStopTime(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        List<Long> deviceIds = getDeviceIds();
+        List<BsDeviceStopRecord> records = Optional.ofNullable(deviceStopRecordService.selectBsDeviceStopRecordByRange(deviceIds, start, end)).orElse(Collections.emptyList());
+        double totalStopRate = 0.0;
+        for (Long deviceId : deviceIds) {
+            long todayStopTime = records.stream()
+                    .filter(record -> record.getDeviceId().equals(deviceId))
+                    .mapToLong(record -> Optional.ofNullable(record.getEndTime()).map(Date::getTime).orElse(0L)
+                            -
+                            Optional.ofNullable(record.getStartTime()).map(Date::getTime).orElse(0L))
+                    .sum();
+            totalStopRate += todayStopTime / (24 * 60 * 60 * 1000.0);
+        }
+        return totalStopRate / deviceIds.size();
+    }
+
+    /**
+     * 获取指定日期的物料损耗
+     *
+     * @param day
+     * @return
+     */
+    public Double getMaterialCost(String day) {
+        return Optional.ofNullable(handleCache(day, "index_cache:materialCost:" + SecurityUtils.getDeptId() + ":" + day, this::sumWaterCost)).orElse(0.0);
+    }
+
+    private Double sumMaterialCost(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        Long customerId = getCustomerId();
+        Long agentId = getAgentId();
+        return Optional.ofNullable(materialCostRecordService.getSumCostByTime(agentId, customerId, start, end))
+                .orElse(0.0);
+    }
+
+    /**
+     * 获取指定日期的产值
+     *
+     * @param day
+     * @return
+     */
+    public Double getProductionValue(String day) {
+        return Optional.ofNullable(handleCache(day, "index_cache:production:" + SecurityUtils.getDeptId() + ":" + day, this::sumWaterCost)).orElse(0.0);
+    }
+
+
+    private Double sumProductionValue(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        BsProductionRecord query = new BsProductionRecord();
+        query.setParams(ImmutableMap.of(
+                "beginRecordDay", start,
+                "endRecordDay", end
+        ));
+        query.setApprovalStatus("审批通过");
+        return Optional.ofNullable(productionRecordService.selectBsProductionRecordList(query))
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(BsProductionRecord::getProductionValue)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .doubleValue();
+    }
+
+    /**
+     * 获取指定日期的平均压力露点
+     *
+     * @param day
+     * @return
+     */
+    public Double getDewPoint(String day) {
+        return Optional.ofNullable(handleCache(day, "index_cache:dewPoint:" + SecurityUtils.getDeptId() + ":" + day, this::sumWaterCost)).orElse(0.0);
+    }
+
+    private Double sumDewPoint(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("压力露点", deviceIds, start, end))
+                .orElse(0.0);
+    }
+
+
+    /**
+     * 获取指定日期的电耗
+     *
+     * @param day YYYY-MM-DD
+     * @return
+     */
+    public Double getElectricityCost(String day) {
+        return Optional.ofNullable(handleCache(day, "index_cache:electricityCost:" + SecurityUtils.getDeptId() + ":" + day, this::sumWaterCost)).orElse(0.0);
+    }
+
+    private Double sumElectricityCost(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        List<Long> deviceIds = getDeviceIds();
+        Long customerId = getCustomerId();
+        Long agentId = getAgentId();
+        Double handleCost = Optional.ofNullable(electricityCostService.sumElectricityCost(agentId, customerId, start, end))
+                .orElse(0.0);
+        Double purchaseCost = Optional.ofNullable(
+                        deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, start, end))
+                .orElse(0.0);
+        return handleCost + purchaseCost;
+    }
+
+    /**
+     * 获取指定日期的水耗
+     *
+     * @param day YYYY-MM-DD
+     * @return
+     */
+    public Double getWaterCost(String day) {
+        return Optional.ofNullable(handleCache(day, "index_cache:waterCost:" + SecurityUtils.getDeptId() + ":" + day, this::sumWaterCost)).orElse(0.0);
+    }
+
+    private Double sumWaterCost(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        List<Long> deviceIds = getDeviceIds();
+        Long customerId = getCustomerId();
+        Long agentId = getAgentId();
+        Double handleCost = Optional.ofNullable(waterCostService.sumWaterCost(agentId, customerId, start, end))
+                .orElse(0.0);
+        Double purchaseCost = Optional.ofNullable(deviceDataService.getPropertyDiff("总用水量", deviceIds, start, end))
+                .orElse(0.0);
+        return handleCost + purchaseCost;
+    }
+
+    /**
+     * 获取指定日期的气耗
+     *
+     * @param day YYYY-MM-DD
+     * @return
+     */
+    public Double getGasCost(String day) {
+        return Optional.ofNullable(handleCache(day, "index_cache:gasCost:" + SecurityUtils.getDeptId() + ":" + day, this::sumWaterCost)).orElse(0.0);
+    }
+
+    public Double sumCost(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceDataService.getPropertyDiff("累积流量", deviceIds, start, end))
+                .orElse(0.0);
+    }
+
+    public List<Long> getDeviceIds() {
+        Long deptId = getDeptId();
+        String cacheKey = "index_cache:deviceIds:" + deptId;
+        List<Long> deviceIds = redisCache.getCacheObject(cacheKey);
+        if (deviceIds != null) {
+            return deviceIds;
+        }
+        BsDevice deviceQuery = new BsDevice();
+        deviceQuery.setCustomerId(getCustomerId());
+        deviceQuery.setAgentId(getAgentId());
+        deviceIds = Optional.ofNullable(deviceService.getBelongDeviceIds(deviceQuery)).orElseGet(ArrayList::new);
+        if (deviceIds.isEmpty()) {
+            deviceIds.add(-1L);
+        }
+        redisCache.setCacheObject(cacheKey, deviceIds, 3, TimeUnit.MINUTES);
+        return deviceIds;
+    }
+
+
+    public Long getCustomerId() {
+        Long deptId = getDeptId();
+        if (deptId == null) {
+            throw new ServiceException("当前用户没有关联部门");
+        }
+        Long userId = getUserId();
+        if (userId == null) {
+            throw new ServiceException("当前用户没有userId");
+        }
+
+        String cacheKey = "index_cache:customerId:" + userId;
+        Long customerId = redisCache.getCacheObject(cacheKey);
+        if (customerId != null) {
+            return customerId;
+        } else {
+            boolean result = endCustomerService.containsCustomer(deptId);
+            if (result) {
+                redisCache.setCacheObject(cacheKey, deptId);
+                return deptId;
+            } else {
+                return null;
+            }
+        }
+    }
+
+    public Long getAgentId() {
+        Long deptId = getDeptId();
+        if (deptId == null) {
+            throw new ServiceException("当前用户没有关联部门");
+        }
+        Long userId = getUserId();
+        if (userId == null) {
+            throw new ServiceException("当前用户没有userId");
+        }
+
+        String cacheKey = "index_cache:agentId:" + userId;
+        Long customerId = redisCache.getCacheObject(cacheKey);
+        if (customerId != null) {
+            return customerId;
+        } else {
+            boolean result = agentService.containsAgent(deptId);
+            if (result) {
+                redisCache.setCacheObject(cacheKey, deptId);
+                return deptId;
+            } else {
+                return null;
+            }
+        }
+    }
+
+    private Long getUserId() {
+        return Optional.ofNullable(SecurityUtils.getLoginUser())
+                .map(LoginUser::getUser)
+                .map(SysUser::getUserId)
+                .orElse(null);
+    }
+
+
+    private Long getDeptId() {
+        return Optional.ofNullable(SecurityUtils.getLoginUser())
+                .map(LoginUser::getUser)
+                .map(SysUser::getDept)
+                .map(SysDept::getDeptId)
+                .orElse(null);
+    }
+
+
+    private static final Map<String, CompletableFuture<?>> computationCache = new ConcurrentHashMap<>();
+
+    /**
+     * 处理缓存逻辑
+     *
+     * @param day
+     * @param cacheKey
+     * @param handleStatistic
+     * @param <T>
+     * @return
+     */
+    private <T> T handleCache(@Nonnull String day, @Nonnull String cacheKey, @Nonnull HandleStatistic<T> handleStatistic) {
+        if (day.equals(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()))) {
+            return handleStatistic.handle(day);
+        } else {
+            T cacheCost = redisCache.getCacheObject(cacheKey);
+            if (cacheCost != null) {
+                return cacheCost;
+            } else {
+                T cost = concurrentSum(day, cacheKey, handleStatistic);
+                redisCache.setCacheObject(cacheKey, cost);
+                return cost;
+            }
+        }
+    }
+
+    /**
+     * 并发统计方法
+     *
+     * @param day
+     * @param cacheKey
+     * @param handleStatistic
+     * @param <T>
+     * @return
+     */
+    private <T> T concurrentSum(String day, String cacheKey, HandleStatistic<T> handleStatistic) {
+        CompletableFuture<?> future = computationCache.get(cacheKey);
+        if (future != null) {
+            try {
+                return (T) future.get();
+            } catch (InterruptedException | ExecutionException e) {
+                // 如果计算过程中出现异常，移除缓存并继续执行
+                computationCache.remove(cacheKey);
+                Thread.currentThread().interrupt(); // 重置中断状态
+            }
+        }
+        CompletableFuture<?> newFuture = CompletableFuture.supplyAsync(() -> handleStatistic.handle(day));
+        CompletableFuture<?> existingFuture = computationCache.putIfAbsent(cacheKey, newFuture);
+        if (existingFuture != null) {
+            // 如果其他线程已经创建了任务，使用已有任务
+            try {
+                return (T) existingFuture.get();
+            } catch (InterruptedException | ExecutionException e) {
+                computationCache.remove(cacheKey);
+                Thread.currentThread().interrupt();
+                throw new RuntimeException("获取缓存结果时出错", e);
+            }
+        }
+
+        // 使用新创建的任务并等待结果
+        try {
+            return (T) newFuture.get();
+        } catch (InterruptedException | ExecutionException e) {
+            computationCache.remove(cacheKey);
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("计算日期序列时出错", e);
+        } finally {
+            // 可选：计算完成后保留结果一段时间，然后移除Future
+            // 但保留缓存键和实际结果可以提高后续访问性能
+        }
+    }
+
+
+    public interface HandleStatistic<T> {
+        T handle(String day);
+    }
+
+    /**
+     * 时间范围转换成天序列
+     *
+     * @param startDate
+     * @param endDate
+     * @return
+     */
+    public static List<String> parseTimeRange2DaySerial(Date startDate, Date endDate) {
+        List<String> dateSequence = new ArrayList<>();
+
+        // 将Date转换为LocalDate以便处理
+        LocalDate start = startDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDate end = endDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+        // 检查日期范围是否有效
+        if (start.isAfter(end)) {
+            throw new IllegalArgumentException("开始日期不能晚于结束日期");
+        }
+
+        // 遍历日期范围并添加到序列中
+        for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+            dateSequence.add(date.toString());
+        }
+
+        return dateSequence;
+    }
+
+}

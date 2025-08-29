@@ -198,4 +198,7 @@
         <include refid="selectBsAgentVo"/>
         where user_id = #{userId} and del_flag = '0'
     </select>
+    <select id="countAgentByDeptId" resultType="java.lang.Integer">
+        select count(*) from bs_agent where id = #{deptId}
+    </select>
 </mapper>

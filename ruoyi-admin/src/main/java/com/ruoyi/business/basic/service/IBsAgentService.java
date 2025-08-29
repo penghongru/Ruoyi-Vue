@@ -73,4 +73,6 @@ public interface IBsAgentService {
      * @return 结果
      */
     int deleteBsAgentById(Long id);
+
+    boolean containsAgent(Long deptId);
 }
