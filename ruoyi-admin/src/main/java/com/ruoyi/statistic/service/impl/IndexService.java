@@ -24,7 +24,9 @@ import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -99,7 +101,7 @@ public class IndexService {
         Double todayElectricityCost = getElectricityCostByDay(today);
         Double todayWaterCost = getWaterCostByDay(today);
         Double todayGasCost = getGasCostByDay(today);
-        Double todayUnitCost = roundDouble(electricityTariff * todayElectricityCost + waterFee * todayWaterCost,2);
+        Double todayUnitCost = roundDouble(electricityTariff * todayElectricityCost + waterFee * todayWaterCost, 2);
         // 获取昨日数据
         String yesterday = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1));
         Double yesterdayProduction = getProductionValueByDay(yesterday);
@@ -107,7 +109,7 @@ public class IndexService {
         Double yesterdayElectricityCost = getElectricityCostByDay(yesterday);
         Double yesterdayWaterCost = getWaterCostByDay(yesterday);
         Double yesterdayGasCost = getGasCostByDay(yesterday);
-        Double yesterdayUnitCost = roundDouble(electricityTariff * yesterdayElectricityCost + waterFee * yesterdayWaterCost,2);
+        Double yesterdayUnitCost = roundDouble(electricityTariff * yesterdayElectricityCost + waterFee * yesterdayWaterCost, 2);
         // 计算增减百分比
         Double productionRate = yesterdayProduction == 0.0 ? 0.0 : roundDouble((todayProduction - yesterdayProduction) / yesterdayProduction, 2);
         Double dewPointRate = yesterdayDewPoint == 0.0 ? 0.0 : roundDouble((todayDewPoint - yesterdayDewPoint) / yesterdayDewPoint, 2);
@@ -161,15 +163,15 @@ public class IndexService {
         Double todayElectricityCost = getElectricityCostByDay(today);
         Double todayWaterCost = getWaterCostByDay(today);
         Double todayGasCost = getGasCostByDay(today);
-        Double todyCarbon = roundDouble(electricityCoe * todayElectricityCost + waterCoe * todayWaterCost,2);
-        Double todayProductionCost = roundDouble(electricityTariff * todayElectricityCost + waterFee * todayWaterCost,2);
+        Double todyCarbon = roundDouble(electricityCoe * todayElectricityCost + waterCoe * todayWaterCost, 2);
+        Double todayProductionCost = roundDouble(electricityTariff * todayElectricityCost + waterFee * todayWaterCost, 2);
         // 获取昨日数据
         String yesterday = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1));
         Double yesterdayElectricityCost = getElectricityCostByDay(yesterday);
         Double yesterdayWaterCost = getWaterCostByDay(yesterday);
         Double yesterdayGasCost = getGasCostByDay(yesterday);
-        Double yesterdayCarbon = roundDouble(electricityCoe * yesterdayElectricityCost + waterCoe * yesterdayWaterCost,2);
-        Double yesterdayProductionCost = roundDouble(electricityTariff * yesterdayElectricityCost + waterFee * yesterdayWaterCost,2);
+        Double yesterdayCarbon = roundDouble(electricityCoe * yesterdayElectricityCost + waterCoe * yesterdayWaterCost, 2);
+        Double yesterdayProductionCost = roundDouble(electricityTariff * yesterdayElectricityCost + waterFee * yesterdayWaterCost, 2);
         // 计算差值
         Double electricityDiff = roundDouble(todayElectricityCost - yesterdayElectricityCost, 2);
         Double waterDiff = roundDouble(todayWaterCost - yesterdayWaterCost, 2);
@@ -230,12 +232,27 @@ public class IndexService {
      * @param day
      * @return
      */
-    public Double getDeviceStopRate(String day) {
+    public Double getDeviceStopRateByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:deviceStopRate", getDeptId(), day);
-        return Optional.ofNullable(handleCache(day, cacheKey, this::sumDeviceStopTime)).orElse(0.0);
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumDeviceStopRateByDay)).orElse(0.0);
+    }
+    public Double getDeviceStopRateByMonth(String month) {
+        String cacheKey = String.format("index_cache:%s:%s:deviceStopRate", getDeptId(), month);
+        return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumDeviceStopRateByMonth)).orElse(0.0);
     }
 
-    private Double sumDeviceStopTime(String day) {
+    private Double sumDeviceStopRateByMonth(String month) {
+        List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
+        Authentication authentication = SecurityUtils.getAuthentication();
+        return daysOfMonth.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::sumDeviceStopRateByDay)
+                .average()
+                .orElse(0.0);
+
+    }
+
+    private Double sumDeviceStopRateByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
@@ -259,17 +276,38 @@ public class IndexService {
      * @param day
      * @return
      */
-    public Double getMaterialCost(String day) {
+    public Double getMaterialCostByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:materialCost", getDeptId(), day);
-        return Optional.ofNullable(handleCache(day, cacheKey, this::sumMaterialCost)).orElse(0.0);
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumMaterialCostByDay)).orElse(0.0);
     }
 
-    private Double sumMaterialCost(String day) {
+    public Double getMaterialCostByMonth(String month) {
+        String cacheKey = String.format("index_cache:%s:%s:materialCost", getDeptId(), month);
+        return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumMaterialCostByMonth)).orElse(0.0);
+    }
+
+    private Double sumMaterialCostByMonth(String month) {
+        List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
+        Authentication authentication = SecurityUtils.getAuthentication();
+        return daysOfMonth.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::sumMaterialCostByDay)
+                .sum();
+    }
+
+    private Double sumMaterialCostByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         Long customerId = getCustomerId();
         Long agentId = getAgentId();
         return Optional.ofNullable(materialCostRecordService.getSumCostByTime(agentId, customerId, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    public Double getProductionValueByMonth(String month) {
+        String cacheKey = String.format("index_cache:%s:%s:production", getDeptId(), month);
+        return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumProductionValueByMonth))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
     }
@@ -282,11 +320,21 @@ public class IndexService {
      */
     public Double getProductionValueByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:production", getDeptId(), day);
-        return Optional.ofNullable(handleCache(day, cacheKey, this::sumProductionValue)).orElse(0.0);
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumProductionValueByDay)).orElse(0.0);
     }
 
 
-    private Double sumProductionValue(String day) {
+    private Double sumProductionValueByMonth(String month) {
+        List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
+        Authentication authentication = SecurityUtils.getAuthentication();
+        return daysOfMonth.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::sumProductionValueByDay)
+                .sum();
+
+    }
+
+    private Double sumProductionValueByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         BsProductionRecord query = new BsProductionRecord();
@@ -303,6 +351,14 @@ public class IndexService {
                 .doubleValue(), 2);
     }
 
+
+    public Double getDewPointByMonth(String month) {
+        String cacheKey = String.format("index_cache:%s:%s:dewPoint", getDeptId(), month);
+        return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumDewPointByMonth))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
     /**
      * 获取指定日期的平均压力露点
      *
@@ -311,16 +367,33 @@ public class IndexService {
      */
     public Double getDewPointByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:dewPoint", getDeptId(), day);
-        return Optional.ofNullable(handleCache(day, cacheKey, this::sumDewPoint))
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumDewPointByDay))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
     }
 
-    private Double sumDewPoint(String day) {
+    private Double sumDewPointByMonth(String month) {
+        List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
+        Authentication authentication = SecurityUtils.getAuthentication();
+        return daysOfMonth.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::sumDewPointByDay)
+                .average()
+                .orElse(0.0);
+    }
+
+    private Double sumDewPointByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
         return Optional.ofNullable(deviceDataService.getPropertyAvg("压力露点", deviceIds, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    public Double getElectricityCostByMonth(String month) {
+        String cacheKey = String.format("index_cache:%s:%s:electricityCost", getDeptId(), month);
+        return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumElectricityCostByMonth))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
     }
@@ -334,10 +407,19 @@ public class IndexService {
      */
     public Double getElectricityCostByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:electricityCost", getDeptId(), day);
-        return Optional.ofNullable(handleCache(day, cacheKey, this::sumElectricityCost)).orElse(0.0);
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumElectricityCostByDay)).orElse(0.0);
     }
 
-    private Double sumElectricityCost(String day) {
+    private Double sumElectricityCostByMonth(String month) {
+        List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
+        Authentication authentication = SecurityUtils.getAuthentication();
+        return daysOfMonth.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::sumElectricityCostByDay)
+                .sum();
+    }
+
+    private Double sumElectricityCostByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
@@ -351,6 +433,14 @@ public class IndexService {
         return roundDouble(handleCost + purchaseCost, 2);
     }
 
+
+    public Double getWaterCostByMonth(String month) {
+        String cacheKey = String.format("index_cache:%s:%s:waterCost", getDeptId(), month);
+        return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumWaterCostByMonth))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
     /**
      * 获取指定日期的水耗
      *
@@ -359,10 +449,21 @@ public class IndexService {
      */
     public Double getWaterCostByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:waterCost", getDeptId(), day);
-        return Optional.ofNullable(handleCache(day, cacheKey, this::sumWaterCost)).orElse(0.0);
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumWaterCostByDay))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
     }
 
-    private Double sumWaterCost(String day) {
+    private Double sumWaterCostByMonth(String month) {
+        List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
+        Authentication authentication = SecurityUtils.getAuthentication();
+        return daysOfMonth.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::sumWaterCostByDay)
+                .sum();
+    }
+
+    private Double sumWaterCostByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
@@ -376,6 +477,28 @@ public class IndexService {
     }
 
     /**
+     * 获取指定月份的气耗
+     *
+     * @param month YYYY-MM
+     * @return
+     */
+    public Double getGasCostByMonth(String month) {
+        String cacheKey = String.format("index_cache:%s:%s:gasCost", getDeptId(), month);
+        return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumGasCostByMonth))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    private Double sumGasCostByMonth(String month) {
+        List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
+        Authentication authentication = SecurityUtils.getAuthentication();
+        return daysOfMonth.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getGasCostByDay)
+                .sum();
+    }
+
+    /**
      * 获取指定日期的气耗
      *
      * @param day YYYY-MM-DD
@@ -383,12 +506,12 @@ public class IndexService {
      */
     public Double getGasCostByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:gasCost", getDeptId(), day);
-        return Optional.ofNullable(handleCache(day, cacheKey, this::sumGasCost))
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumGasCostByDay))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
     }
 
-    public Double sumGasCost(String day) {
+    public Double sumGasCostByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
@@ -493,7 +616,7 @@ public class IndexService {
      * @param <T>
      * @return
      */
-    private <T> T handleCache(@Nonnull String day, @Nonnull String cacheKey, @Nonnull HandleStatistic<T> handleStatistic) {
+    private <T> T handleCacheDay(@Nonnull String day, @Nonnull String cacheKey, @Nonnull HandleStatistic<T> handleStatistic) {
         if (day.equals(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()))) {
             return handleStatistic.handle(day);
         } else {
@@ -509,15 +632,39 @@ public class IndexService {
     }
 
     /**
-     * 并发统计方法
+     * 处理缓存逻辑
      *
-     * @param day
+     * @param month
      * @param cacheKey
      * @param handleStatistic
      * @param <T>
      * @return
      */
-    private <T> T concurrentSum(String day, String cacheKey, HandleStatistic<T> handleStatistic) {
+    private <T> T handleCacheMonth(@Nonnull String month, @Nonnull String cacheKey, @Nonnull HandleStatistic<T> handleStatistic) {
+        if (month.equals(DateUtils.parseDateToStr("yyyy-MM", new Date()))) {
+            return handleStatistic.handle(month);
+        } else {
+            T cacheCost = redisCache.getCacheObject(cacheKey);
+            if (cacheCost != null) {
+                return cacheCost;
+            } else {
+                T cost = concurrentSum(month, cacheKey, handleStatistic);
+                redisCache.setCacheObject(cacheKey, cost);
+                return cost;
+            }
+        }
+    }
+
+    /**
+     * 并发统计方法
+     *
+     * @param range
+     * @param cacheKey
+     * @param handleStatistic
+     * @param <T>
+     * @return
+     */
+    private <T> T concurrentSum(String range, String cacheKey, HandleStatistic<T> handleStatistic) {
         // 在主线程中获取安全上下文
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         CompletableFuture<?> future = computationCache.get(cacheKey);
@@ -535,7 +682,7 @@ public class IndexService {
             // 在异步线程中设置安全上下文
             SecurityContextHolder.getContext().setAuthentication(authentication);
             try {
-                return handleStatistic.handle(day);
+                return handleStatistic.handle(range);
             } catch (Exception e) {
                 SecurityContextHolder.clearContext();
                 return null;
@@ -619,6 +766,61 @@ public class IndexService {
         BigDecimal bd = new BigDecimal(Double.toString(value));
         bd = bd.setScale(decimalPlaces, RoundingMode.HALF_UP);
         return bd.doubleValue();
+    }
+
+    /**
+     * 获取指定月份从第一天到当前日期的所有天数日期字符串集合
+     *
+     * @param yearMonth   年份和月份字符串，格式为"yyyy-MM"
+     * @param currentDate 当前日期，格式为"yyyy-MM-dd"
+     * @return 从该月第一天到当前日期的日期字符串列表，格式为"yyyy-MM-dd"
+     */
+    public static List<String> getDaysOfMonthUntilCurrent(String yearMonth, String currentDate) {
+        List<String> daysList = new ArrayList<>();
+        try {
+            // 解析输入的年月字符串
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM");
+            YearMonth month = YearMonth.parse(yearMonth, formatter);
+
+            // 解析当前日期
+            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            LocalDate current = LocalDate.parse(currentDate, dateFormatter);
+
+            // 获取该月的第一天
+            LocalDate firstDayOfMonth = month.atDay(1);
+
+            // 如果当前日期早于月份的第一天，返回空列表
+            if (current.isBefore(firstDayOfMonth)) {
+                return daysList;
+            }
+
+            // 确定结束日期（当前日期或月份的最后一天，取较早的那个）
+            LocalDate endDate = current.isBefore(month.atEndOfMonth()) ? current : month.atEndOfMonth();
+
+            // 生成从第一天到结束日期的所有日期字符串
+            LocalDate date = firstDayOfMonth;
+            while (!date.isAfter(endDate)) {
+                daysList.add(date.format(dateFormatter));
+                date = date.plusDays(1);
+            }
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Invalid input format. yearMonth: " + yearMonth +
+                    ", currentDate: " + currentDate +
+                    ". Expected formats: yyyy-MM and yyyy-MM-dd", e);
+        }
+
+        return daysList;
+    }
+
+    /**
+     * 重载方法：使用系统当前日期作为默认值
+     *
+     * @param yearMonth 年份和月份字符串，格式为"yyyy-MM"
+     * @return 从该月第一天到当前日期的日期字符串列表，格式为"yyyy-MM-dd"
+     */
+    public static List<String> getDaysOfMonthUntilCurrent(String yearMonth) {
+        String currentDate = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        return getDaysOfMonthUntilCurrent(yearMonth, currentDate);
     }
 
 
