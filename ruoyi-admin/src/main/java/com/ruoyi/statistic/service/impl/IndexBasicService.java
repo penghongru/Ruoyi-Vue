@@ -1,7 +1,6 @@
 package com.ruoyi.statistic.service.impl;
 
 import com.google.common.collect.ImmutableMap;
-import com.ruoyi.business.basic.domain.BsCarbonEmission;
 import com.ruoyi.business.basic.domain.BsDeviceStopRecord;
 import com.ruoyi.business.basic.domain.BsProductionRecord;
 import com.ruoyi.business.basic.service.*;
@@ -17,12 +16,12 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
@@ -66,6 +65,7 @@ public class IndexBasicService {
         String cacheKey = String.format("index_cache:%s:%s:deviceStopRate", getDeptId(), day);
         return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumDeviceStopRateByDay)).orElse(0.0);
     }
+
     public Double getDeviceStopRateByMonth(String month) {
         String cacheKey = String.format("index_cache:%s:%s:deviceStopRate", getDeptId(), month);
         return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumDeviceStopRateByMonth)).orElse(0.0);
@@ -651,5 +651,52 @@ public class IndexBasicService {
     public static List<String> getDaysOfMonthUntilCurrent(String yearMonth) {
         String currentDate = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
         return getDaysOfMonthUntilCurrent(yearMonth, currentDate);
+    }
+
+
+    public List<String> getLastWeek() {
+        List<String> lastWeekDates = new ArrayList<>();
+        // 解析当前日期
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate today = LocalDate.now();
+
+        // 获取上一周的同一日
+        LocalDate lastWeekSameDay = today.minusWeeks(1);
+
+        // 获取上一周的周一
+        LocalDate monday = lastWeekSameDay.with(DayOfWeek.MONDAY);
+
+        // 获取上一周的周日
+        LocalDate sunday = lastWeekSameDay.with(DayOfWeek.SUNDAY);
+
+        // 生成从周一到周日的所有日期字符串
+        LocalDate date = monday;
+        while (!date.isAfter(sunday)) {
+            lastWeekDates.add(date.format(formatter));
+            date = date.plusDays(1);
+        }
+        return lastWeekDates;
+    }
+
+
+    public List<String> getCurrentWeek() {
+        List<String> weekDates = new ArrayList<>();
+        // 解析当前日期
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate date = LocalDate.now();
+
+        // 获取本周的周一
+        LocalDate monday = date.with(DayOfWeek.MONDAY);
+
+        // 获取本周的周日
+        LocalDate sunday = date.with(DayOfWeek.SUNDAY);
+
+        // 生成从周一到周日的所有日期字符串
+        LocalDate current = monday;
+        while (!current.isAfter(sunday)) {
+            weekDates.add(current.format(formatter));
+            current = current.plusDays(1);
+        }
+        return weekDates;
     }
 }

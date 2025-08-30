@@ -2,15 +2,9 @@ package com.ruoyi.statistic.service.impl;
 
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.basic.domain.BsCarbonEmission;
-import com.ruoyi.business.basic.domain.BsDeviceStopRecord;
-import com.ruoyi.business.basic.domain.BsProductionRecord;
 import com.ruoyi.business.basic.service.*;
-import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
-import com.ruoyi.common.core.domain.entity.SysDept;
-import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
@@ -19,19 +13,11 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Resource;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.LocalDate;
-import java.time.YearMonth;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class IndexService extends IndexBasicService {
@@ -74,7 +60,7 @@ public class IndexService extends IndexBasicService {
             case "day":
                 return totalDayEnergyAnalysis();
             case "week":
-                return null;
+                return totalWeekEnergyAnalysis();
             case "month":
                 return null;
             case "season":
@@ -85,6 +71,92 @@ public class IndexService extends IndexBasicService {
                 throw new ServiceException("不支持的时间范围: " + range);
         }
     }
+
+    private Map<String, Object> totalWeekEnergyAnalysis() {
+        // 查询水电费价格
+        Double electricityTariff = Optional.ofNullable(
+                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
+                .orElse(0.0);
+        Double waterFee = Optional.ofNullable(
+                        waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
+                .orElse(0.0);
+        // 获取登录信息
+        Authentication authentication = SecurityUtils.getAuthentication();
+        // 获取本周数据
+        List<String> currentWeek = getCurrentWeek();
+        Double currentProduction = currentWeek.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getProductionValueByDay)
+                .sum();
+        Double currentDewPoint = roundDouble(currentWeek.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getDewPointByDay)
+                .average()
+                .orElse(0.0), 2);
+        Double currentElectricityCost = currentWeek.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getElectricityCostByDay)
+                .sum();
+        Double currentWaterCost = currentWeek.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getWaterCostByDay)
+                .sum();
+        Double currentGasCost = currentWeek.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getGasCostByDay)
+                .sum();
+        Double currentUnitCost = roundDouble(currentProduction == 0.0 ? 0.0 : (electricityTariff * currentElectricityCost + waterFee * currentWaterCost) / currentProduction, 2);
+        // 获取环比数据
+        List<String> lastWeek = getLastWeek();
+        Double lastProduction = lastWeek.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getProductionValueByDay)
+                .sum();
+        Double lastDewPoint = roundDouble(lastWeek.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getDewPointByDay)
+                .average()
+                .orElse(0.0), 2);
+        Double lastElectricityCost = lastWeek.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getElectricityCostByDay)
+                .sum();
+        Double lastWaterCost = lastWeek.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getWaterCostByDay)
+                .sum();
+        Double lastGasCost = lastWeek.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getGasCostByDay)
+                .sum();
+        Double lastUnitCost = roundDouble(lastProduction == 0.0 ? 0.0 : (electricityTariff * lastElectricityCost + waterFee * lastWaterCost) / lastProduction, 2);
+        // 计算环比增减百分比
+        Double productionRate = lastProduction == 0.0 ? 0.0 : roundDouble((currentProduction - lastProduction) / lastProduction, 2);
+        Double dewPointRate = lastDewPoint == 0.0 ? 0.0 : roundDouble((currentDewPoint - lastDewPoint) / lastDewPoint, 2);
+        Double electricityRate = lastElectricityCost == 0.0 ? 0.0 : roundDouble((currentElectricityCost - lastElectricityCost) / lastElectricityCost, 2);
+        Double waterRate = lastWaterCost == 0.0 ? 0.0 : roundDouble((currentWaterCost - lastWaterCost) / lastWaterCost, 2);
+        Double gasRate = lastGasCost == 0.0 ? 0.0 : roundDouble((currentGasCost - lastGasCost) / lastGasCost, 2);
+        Double unitRate = lastUnitCost == 0.0 ? 0.0 : roundDouble(lastProduction == 0.0 ? 0.0 : (currentUnitCost - lastUnitCost) / lastUnitCost, 2);
+        return ImmutableMap.<String, Object>builder()
+                .put("current", ImmutableMap.<String, Object>builder()
+                        .put("production", currentProduction)
+                        .put("dewPoint", currentDewPoint)
+                        .put("electricity", currentElectricityCost)
+                        .put("water", currentWaterCost)
+                        .put("gas", currentGasCost)
+                        .put("unitCost", currentUnitCost)
+                        .build())
+                .put("m2m", ImmutableMap.<String, Object>builder()
+                        .put("production", productionRate)
+                        .put("dewPoint", dewPointRate)
+                        .put("electricity", electricityRate)
+                        .put("water", waterRate)
+                        .put("gas", gasRate)
+                        .put("unitCost", unitRate)
+                        .build())
+                .build();
+    }
+
 
     private Map<String, Object> totalDayEnergyAnalysis() {
         // 查询水电费价格
@@ -101,16 +173,16 @@ public class IndexService extends IndexBasicService {
         Double todayElectricityCost = getElectricityCostByDay(today);
         Double todayWaterCost = getWaterCostByDay(today);
         Double todayGasCost = getGasCostByDay(today);
-        Double todayUnitCost = roundDouble(electricityTariff * todayElectricityCost + waterFee * todayWaterCost, 2);
-        // 获取昨日数据
+        Double todayUnitCost = roundDouble((electricityTariff * todayElectricityCost + waterFee * todayWaterCost) / todayProduction, 2);
+        // 获取环比数据
         String yesterday = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1));
         Double yesterdayProduction = getProductionValueByDay(yesterday);
         Double yesterdayDewPoint = getDewPointByDay(yesterday);
         Double yesterdayElectricityCost = getElectricityCostByDay(yesterday);
         Double yesterdayWaterCost = getWaterCostByDay(yesterday);
         Double yesterdayGasCost = getGasCostByDay(yesterday);
-        Double yesterdayUnitCost = roundDouble(electricityTariff * yesterdayElectricityCost + waterFee * yesterdayWaterCost, 2);
-        // 计算增减百分比
+        Double yesterdayUnitCost = roundDouble((electricityTariff * yesterdayElectricityCost + waterFee * yesterdayWaterCost) / yesterdayProduction, 2);
+        // 计算环比增减百分比
         Double productionRate = yesterdayProduction == 0.0 ? 0.0 : roundDouble((todayProduction - yesterdayProduction) / yesterdayProduction, 2);
         Double dewPointRate = yesterdayDewPoint == 0.0 ? 0.0 : roundDouble((todayDewPoint - yesterdayDewPoint) / yesterdayDewPoint, 2);
         Double electricityRate = yesterdayElectricityCost == 0.0 ? 0.0 : roundDouble((todayElectricityCost - yesterdayElectricityCost) / yesterdayElectricityCost, 2);
