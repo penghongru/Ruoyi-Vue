@@ -759,6 +759,8 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                         "  FROM device_data\n" +
                         "  WHERE \n" +
                         "    device_id IN (%s)  \n" +
+                        "    and data_value < 10000000\n" +
+                        "    and data_value >= -10000000\n" +
                         "    AND property_name = '%s'" +
                         "    AND load_date BETWEEN '%s' AND '%s'  \n";
         String sql = String.format(waterUseSql, deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")), propertyName, timeStart, timeEnd);

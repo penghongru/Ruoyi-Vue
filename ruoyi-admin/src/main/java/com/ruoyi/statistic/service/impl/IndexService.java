@@ -63,11 +63,76 @@ public class IndexService {
 
     /**
      * 获取能耗分析
+     *
      * @param range
      * @return
      */
     public Map<String, Object> totalEnergyAnalysis(String range) {
-        return null;
+        switch (range) {
+            case "day":
+                return totalDayEnergyAnalysis();
+            case "week":
+                return null;
+            case "month":
+                return null;
+            case "season":
+                return null;
+            case "year":
+                return null;
+            default:
+                throw new ServiceException("不支持的时间范围: " + range);
+        }
+    }
+
+    private Map<String, Object> totalDayEnergyAnalysis() {
+        // 查询水电费价格
+        Double electricityTariff = Optional.ofNullable(
+                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
+                .orElse(0.0);
+        Double waterFee = Optional.ofNullable(
+                        waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
+                .orElse(0.0);
+        // 获取当天数据
+        String today = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
+        Double todayProduction = getProductionValueByDay(today);
+        Double todayDewPoint = getDewPointByDay(today);
+        Double todayElectricityCost = getElectricityCostByDay(today);
+        Double todayWaterCost = getWaterCostByDay(today);
+        Double todayGasCost = getGasCostByDay(today);
+        Double todayUnitCost = roundDouble(electricityTariff * todayElectricityCost + waterFee * todayWaterCost,2);
+        // 获取昨日数据
+        String yesterday = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1));
+        Double yesterdayProduction = getProductionValueByDay(yesterday);
+        Double yesterdayDewPoint = getDewPointByDay(yesterday);
+        Double yesterdayElectricityCost = getElectricityCostByDay(yesterday);
+        Double yesterdayWaterCost = getWaterCostByDay(yesterday);
+        Double yesterdayGasCost = getGasCostByDay(yesterday);
+        Double yesterdayUnitCost = roundDouble(electricityTariff * yesterdayElectricityCost + waterFee * yesterdayWaterCost,2);
+        // 计算增减百分比
+        Double productionRate = yesterdayProduction == 0.0 ? 0.0 : roundDouble((todayProduction - yesterdayProduction) / yesterdayProduction, 2);
+        Double dewPointRate = yesterdayDewPoint == 0.0 ? 0.0 : roundDouble((todayDewPoint - yesterdayDewPoint) / yesterdayDewPoint, 2);
+        Double electricityRate = yesterdayElectricityCost == 0.0 ? 0.0 : roundDouble((todayElectricityCost - yesterdayElectricityCost) / yesterdayElectricityCost, 2);
+        Double waterRate = yesterdayWaterCost == 0.0 ? 0.0 : roundDouble((todayWaterCost - yesterdayWaterCost) / yesterdayWaterCost, 2);
+        Double gasRate = yesterdayGasCost == 0.0 ? 0.0 : roundDouble((todayGasCost - yesterdayGasCost) / yesterdayGasCost, 2);
+        Double unitRate = yesterdayUnitCost == 0.0 ? 0.0 : roundDouble((todayUnitCost - yesterdayUnitCost) / yesterdayUnitCost, 2);
+        return ImmutableMap.<String, Object>builder()
+                .put("current", ImmutableMap.<String, Object>builder()
+                        .put("production", todayProduction)
+                        .put("dewPoint", todayDewPoint)
+                        .put("electricity", todayElectricityCost)
+                        .put("water", todayWaterCost)
+                        .put("gas", todayGasCost)
+                        .put("unitCost", todayUnitCost)
+                        .build())
+                .put("m2m", ImmutableMap.<String, Object>builder()
+                        .put("production", productionRate)
+                        .put("dewPoint", dewPointRate)
+                        .put("electricity", electricityRate)
+                        .put("water", waterRate)
+                        .put("gas", gasRate)
+                        .put("unitCost", unitRate)
+                        .build())
+                .build();
     }
 
     /**
@@ -93,18 +158,18 @@ public class IndexService {
                 .orElse(0.0);
         // 获取今日数据
         String today = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
-        Double todayElectricityCost = getElectricityCost(today);
-        Double todayWaterCost = getWaterCost(today);
-        Double todayGasCost = getGasCost(today);
-        Double todyCarbon = electricityCoe * todayElectricityCost + waterCoe * todayWaterCost;
-        Double todayProductionCost = electricityTariff * todayElectricityCost + waterFee * todayWaterCost;
+        Double todayElectricityCost = getElectricityCostByDay(today);
+        Double todayWaterCost = getWaterCostByDay(today);
+        Double todayGasCost = getGasCostByDay(today);
+        Double todyCarbon = roundDouble(electricityCoe * todayElectricityCost + waterCoe * todayWaterCost,2);
+        Double todayProductionCost = roundDouble(electricityTariff * todayElectricityCost + waterFee * todayWaterCost,2);
         // 获取昨日数据
         String yesterday = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1));
-        Double yesterdayElectricityCost = getElectricityCost(yesterday);
-        Double yesterdayWaterCost = getWaterCost(yesterday);
-        Double yesterdayGasCost = getGasCost(yesterday);
-        Double yesterdayCarbon = electricityCoe * yesterdayElectricityCost + waterCoe * yesterdayWaterCost;
-        Double yesterdayProductionCost = electricityTariff * yesterdayElectricityCost + waterFee * yesterdayWaterCost;
+        Double yesterdayElectricityCost = getElectricityCostByDay(yesterday);
+        Double yesterdayWaterCost = getWaterCostByDay(yesterday);
+        Double yesterdayGasCost = getGasCostByDay(yesterday);
+        Double yesterdayCarbon = roundDouble(electricityCoe * yesterdayElectricityCost + waterCoe * yesterdayWaterCost,2);
+        Double yesterdayProductionCost = roundDouble(electricityTariff * yesterdayElectricityCost + waterFee * yesterdayWaterCost,2);
         // 计算差值
         Double electricityDiff = roundDouble(todayElectricityCost - yesterdayElectricityCost, 2);
         Double waterDiff = roundDouble(todayWaterCost - yesterdayWaterCost, 2);
@@ -117,36 +182,36 @@ public class IndexService {
         Double gasPercent = yesterdayGasCost == 0.0 ? 100 : roundDouble((gasDiff / yesterdayGasCost) * 100, 2);
         Double carbonPercent = yesterdayCarbon == 0.0 ? 100 : roundDouble((carbonDiff / yesterdayCarbon) * 100, 2);
         Double productionCostPercent = yesterdayProductionCost == 0.0 ? 100 : roundDouble((productionCostDiff / yesterdayProductionCost) * 100, 2);
-        return ImmutableMap.<String,Object>builder()
-                .put("electricity",ImmutableMap.of(
-                        "today",todayElectricityCost,
-                        "yesterday",yesterdayElectricityCost,
-                        "diff",electricityDiff,
-                        "percent",electricityPercent
+        return ImmutableMap.<String, Object>builder()
+                .put("electricity", ImmutableMap.of(
+                        "today", todayElectricityCost,
+                        "yesterday", yesterdayElectricityCost,
+                        "diff", electricityDiff,
+                        "percent", electricityPercent
                 ))
-                .put("water",ImmutableMap.of(
-                        "today",todayWaterCost,
-                        "yesterday",yesterdayWaterCost,
-                        "diff",waterDiff,
-                        "percent",waterPercent
+                .put("water", ImmutableMap.of(
+                        "today", todayWaterCost,
+                        "yesterday", yesterdayWaterCost,
+                        "diff", waterDiff,
+                        "percent", waterPercent
                 ))
-                .put("gas",ImmutableMap.of(
-                        "today",todayGasCost,
-                        "yesterday",yesterdayGasCost,
-                        "diff",gasDiff,
-                        "percent",gasPercent
+                .put("gas", ImmutableMap.of(
+                        "today", todayGasCost,
+                        "yesterday", yesterdayGasCost,
+                        "diff", gasDiff,
+                        "percent", gasPercent
                 ))
-                .put("carbon",ImmutableMap.of(
-                        "today",todyCarbon,
-                        "yesterday",yesterdayCarbon,
-                        "diff",carbonDiff,
-                        "percent",carbonPercent
+                .put("carbon", ImmutableMap.of(
+                        "today", todyCarbon,
+                        "yesterday", yesterdayCarbon,
+                        "diff", carbonDiff,
+                        "percent", carbonPercent
                 ))
-                .put("productionCost",ImmutableMap.of(
-                        "today",todayProductionCost,
-                        "yesterday",yesterdayProductionCost,
-                        "diff",productionCostDiff,
-                        "percent",productionCostPercent
+                .put("productionCost", ImmutableMap.of(
+                        "today", todayProductionCost,
+                        "yesterday", yesterdayProductionCost,
+                        "diff", productionCostDiff,
+                        "percent", productionCostPercent
                 ))
                 .build();
     }
@@ -215,7 +280,7 @@ public class IndexService {
      * @param day
      * @return
      */
-    public Double getProductionValue(String day) {
+    public Double getProductionValueByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:production", getDeptId(), day);
         return Optional.ofNullable(handleCache(day, cacheKey, this::sumProductionValue)).orElse(0.0);
     }
@@ -244,9 +309,11 @@ public class IndexService {
      * @param day
      * @return
      */
-    public Double getDewPoint(String day) {
+    public Double getDewPointByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:dewPoint", getDeptId(), day);
-        return Optional.ofNullable(handleCache(day, cacheKey, this::sumDewPoint)).orElse(0.0);
+        return Optional.ofNullable(handleCache(day, cacheKey, this::sumDewPoint))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
     }
 
     private Double sumDewPoint(String day) {
@@ -265,7 +332,7 @@ public class IndexService {
      * @param day YYYY-MM-DD
      * @return
      */
-    public Double getElectricityCost(String day) {
+    public Double getElectricityCostByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:electricityCost", getDeptId(), day);
         return Optional.ofNullable(handleCache(day, cacheKey, this::sumElectricityCost)).orElse(0.0);
     }
@@ -290,7 +357,7 @@ public class IndexService {
      * @param day YYYY-MM-DD
      * @return
      */
-    public Double getWaterCost(String day) {
+    public Double getWaterCostByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:waterCost", getDeptId(), day);
         return Optional.ofNullable(handleCache(day, cacheKey, this::sumWaterCost)).orElse(0.0);
     }
@@ -314,7 +381,7 @@ public class IndexService {
      * @param day YYYY-MM-DD
      * @return
      */
-    public Double getGasCost(String day) {
+    public Double getGasCostByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:gasCost", getDeptId(), day);
         return Optional.ofNullable(handleCache(day, cacheKey, this::sumGasCost))
                 .map(v -> roundDouble(v, 2))
