@@ -2,10 +2,9 @@ package com.ruoyi.statistic.service.impl;
 
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.basic.domain.BsCarbonEmission;
-import com.ruoyi.business.basic.service.*;
-import com.ruoyi.business.device.service.IBsDeviceService;
-import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
-import com.ruoyi.common.core.redis.RedisCache;
+import com.ruoyi.business.basic.service.IBsCarbonEmissionService;
+import com.ruoyi.business.basic.service.IBsElectricityTariffService;
+import com.ruoyi.business.basic.service.IBsWaterFeeService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
@@ -21,26 +20,6 @@ import java.util.Optional;
 
 @Service
 public class IndexService extends IndexBasicService {
-    @Resource
-    private RedisCache redisCache;
-    @Resource
-    private TDEngineDeviceDataServiceImpl deviceDataService;
-    @Resource
-    private IBsWaterCostService waterCostService;
-    @Resource
-    private IBsElectricityCostService electricityCostService;
-    @Resource
-    private IBsProductionRecordService productionRecordService;
-    @Resource
-    private IBsMaterialCostRecordService materialCostRecordService;
-    @Resource
-    private IBsDeviceStopRecordService deviceStopRecordService;
-    @Resource
-    private IBsDeviceService deviceService;
-    @Resource
-    private IBsEndCustomerService endCustomerService;
-    @Resource
-    private IBsAgentService agentService;
     @Resource
     private IBsCarbonEmissionService carbonEmissionService;
     @Resource

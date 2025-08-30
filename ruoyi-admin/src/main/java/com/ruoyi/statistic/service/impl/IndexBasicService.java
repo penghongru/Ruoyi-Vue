@@ -448,7 +448,16 @@ public class IndexBasicService {
      */
     private <T> T handleCacheDay(@Nonnull String day, @Nonnull String cacheKey, @Nonnull IndexService.HandleStatistic<T> handleStatistic) {
         if (day.equals(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()))) {
-            return handleStatistic.handle(day);
+            String currentCacheKey = cacheKey + ":current";
+            T cost = redisCache.getCacheObject(currentCacheKey);
+            if (cost != null) {
+                return cost;
+            }
+            cost = handleStatistic.handle(day);
+            if (cost != null) {
+                redisCache.setCacheObject(currentCacheKey, cost, 1, TimeUnit.MINUTES);
+            }
+            return cost;
         } else {
             T cacheCost = redisCache.getCacheObject(cacheKey);
             if (cacheCost != null) {
@@ -693,7 +702,7 @@ public class IndexBasicService {
 
         // 生成从周一到周日的所有日期字符串
         LocalDate current = monday;
-        while (!current.isAfter(sunday)) {
+        while (!current.isAfter(sunday) && !current.isAfter(date)) {
             weekDates.add(current.format(formatter));
             current = current.plusDays(1);
         }
