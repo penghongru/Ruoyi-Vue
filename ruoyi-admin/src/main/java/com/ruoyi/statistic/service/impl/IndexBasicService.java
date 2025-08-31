@@ -167,18 +167,7 @@ public class IndexBasicService {
     private Double sumProductionValueByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
-        BsProductionRecord query = new BsProductionRecord();
-        query.setParams(ImmutableMap.of(
-                "beginRecordDay", start,
-                "endRecordDay", end
-        ));
-        query.setApprovalStatus("审批通过");
-        return roundDouble(Optional.ofNullable(productionRecordService.selectBsProductionRecordList(query))
-                .orElse(Collections.emptyList())
-                .stream()
-                .map(BsProductionRecord::getProductionValue)
-                .reduce(BigDecimal.ZERO, BigDecimal::add)
-                .doubleValue(), 2);
+        return roundDouble(Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(getAgentId(), getCustomerId(), start, end)).orElse(0.0), 2);
     }
 
 
@@ -615,6 +604,7 @@ public class IndexBasicService {
         bd = bd.setScale(decimalPlaces, RoundingMode.HALF_UP);
         return bd.doubleValue();
     }
+
     /**
      * 获取指定月份从第一天到当前日期的所有天数日期字符串集合
      *

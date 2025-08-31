@@ -197,7 +197,7 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
 
     @Override
     public Double getSumProductionByTimeRange(Long agentId, Long customerId, String currentStart, String currentEnd) {
-        return Optional.ofNullable(bsProductionRecordMapper.getSumProductionByTimeRange(agentId, customerId, currentStart, currentEnd)).orElse(1.0);
+        return Optional.ofNullable(bsProductionRecordMapper.getSumProductionByTimeRange(agentId, customerId, currentStart, currentEnd)).orElse(0.0);
     }
 
     /**

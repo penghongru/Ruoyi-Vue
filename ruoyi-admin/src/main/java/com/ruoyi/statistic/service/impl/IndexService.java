@@ -363,7 +363,7 @@ public class IndexService extends IndexBasicService {
         Double yesterdayElectricityCost = getElectricityCostByDay(yesterday);
         Double yesterdayWaterCost = getWaterCostByDay(yesterday);
         Double yesterdayGasCost = getGasCostByDay(yesterday);
-        Double yesterdayUnitCost = yesterdayProduction == 0.0 ? 0.0 : roundDouble(yesterdayWaterCost == 0.0 ? 0.0 : (electricityTariff * yesterdayElectricityCost + waterFee * yesterdayWaterCost) / yesterdayProduction, 2);
+        Double yesterdayUnitCost = roundDouble(yesterdayProduction == 0.0 ? 0.0 : (electricityTariff * yesterdayElectricityCost + waterFee * yesterdayWaterCost) / yesterdayProduction, 2);
         // 计算环比增减百分比
         Double productionRate = yesterdayProduction == 0.0 ? 0.0 : roundDouble((todayProduction - yesterdayProduction) / yesterdayProduction, 2);
         Double dewPointRate = yesterdayDewPoint == 0.0 ? 0.0 : roundDouble((todayDewPoint - yesterdayDewPoint) / yesterdayDewPoint, 2);
