@@ -716,4 +716,79 @@ public class IndexBasicService {
         }
         return weekDates;
     }
+
+    public List<String> getCurrentSeasonLastYear() {
+        List<String> quarterMonths = new ArrayList<>();
+        // 解析当前日期
+        LocalDate today = LocalDate.now();
+
+        // 获取当前月份
+        int currentMonth = today.getMonthValue();
+
+        // 计算季度开始月份
+        int quarterStartMonth = ((currentMonth - 1) / 3) * 3 + 1;
+
+        // 计算季度结束月份
+        int quarterEndMonth = quarterStartMonth + 2;
+
+        // 生成上一年同一季度的所有月份字符串
+        int lastYear = today.getYear() - 1;
+        for (int month = quarterStartMonth; month <= quarterEndMonth; month++) {
+            YearMonth yearMonth = YearMonth.of(lastYear, month);
+            quarterMonths.add(yearMonth.format(DateTimeFormatter.ofPattern("yyyy-MM")));
+        }
+        return quarterMonths;
+    }
+
+    public List<String> getLastSeason() {
+        List<String> quarterMonths = new ArrayList<>();
+
+        // 解析当前日期
+        LocalDate today = LocalDate.now();
+
+        // 获取当前月份
+        int currentMonth = today.getMonthValue();
+
+        // 计算上一季度的开始月份
+        int lastQuarterStartMonth = ((currentMonth - 1) / 3) * 3 + 1 - 3;
+
+        // 调整年份和月份（如果上一季度跨年）
+        int year = today.getYear();
+        if (lastQuarterStartMonth < 1) {
+            lastQuarterStartMonth += 12;
+            year -= 1;
+        }
+
+        // 计算上一季度的结束月份
+        int lastQuarterEndMonth = lastQuarterStartMonth + 2;
+
+        // 生成上一季度的所有月份字符串
+        for (int month = lastQuarterStartMonth; month <= lastQuarterEndMonth; month++) {
+            YearMonth yearMonth = YearMonth.of(year, month);
+            quarterMonths.add(yearMonth.format(DateTimeFormatter.ofPattern("yyyy-MM")));
+        }
+        return quarterMonths;
+    }
+
+    public List<String> getCurrentSeason() {
+        List<String> quarterMonths = new ArrayList<>();
+        // 解析当前日期
+        LocalDate today = LocalDate.now();
+
+        // 获取当前月份
+        int currentMonth = today.getMonthValue();
+
+        // 计算季度开始月份
+        int quarterStartMonth = ((currentMonth - 1) / 3) * 3 + 1;
+
+        // 计算季度结束月份
+        int quarterEndMonth = quarterStartMonth + 2;
+
+        // 生成完整季度的所有月份字符串
+        for (int month = quarterStartMonth; month <= quarterEndMonth; month++) {
+            YearMonth yearMonth = YearMonth.of(today.getYear(), month);
+            quarterMonths.add(yearMonth.format(DateTimeFormatter.ofPattern("yyyy-MM")));
+        }
+        return quarterMonths;
+    }
 }
