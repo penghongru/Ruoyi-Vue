@@ -48,10 +48,94 @@ public class IndexService extends IndexBasicService {
             case "season":
                 return getSeasonEnergyAnalysis();
             case "year":
-                return null;
+                return getYearEnergyAnalysis();
             default:
                 throw new ServiceException("不支持的时间范围: " + range);
         }
+    }
+
+    private Map<String, Object> getYearEnergyAnalysis() {
+        Double electricityTariff = Optional.ofNullable(
+                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
+                .orElse(0.0);
+        Double waterFee = Optional.ofNullable(
+                        waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
+                .orElse(0.0);
+        // 获取登录信息
+        Authentication authentication = SecurityUtils.getAuthentication();
+        // 获取当前数据
+        List<String> current = getCurrentYear();
+        double currentProduction = current.parallelStream()
+                .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getProductionValueByMonth)
+                .sum();
+        Double currentDewPoint = current.parallelStream()
+                .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getDewPointByMonth)
+                .average()
+                .orElse(0.0);
+        Double currentElectricityCost = current.parallelStream()
+                .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getElectricityCostByMonth)
+                .sum();
+        Double currentWaterCost = current.parallelStream()
+                .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getWaterCostByMonth)
+                .sum();
+        Double currentGasCost = current.parallelStream()
+                .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getGasCostByMonth)
+                .sum();
+        Double currentUnitCost = roundDouble(currentProduction == 0.0 ? 0.0 : (electricityTariff * currentElectricityCost + waterFee * currentWaterCost) / currentProduction, 2);
+        // 获取环比数据
+        List<String> m2m = getLastYear();
+        Double m2mProduction = m2m.parallelStream()
+                .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getProductionValueByMonth)
+                .sum();
+        Double m2mDewPoint = m2m.parallelStream()
+                .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getDewPointByMonth)
+                .average()
+                .orElse(0.0);
+        Double m2mElectricityCost = m2m.parallelStream()
+                .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getElectricityCostByMonth)
+                .sum();
+        Double m2mWaterCost = m2m.parallelStream()
+                .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getWaterCostByMonth)
+                .sum();
+        Double m2mGasCost = m2m.parallelStream()
+                .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getGasCostByMonth)
+                .sum();
+        Double m2mUnitCost = roundDouble(m2mProduction == 0.0 ? 0.0 : (electricityTariff * m2mElectricityCost + waterFee * m2mWaterCost) / m2mProduction, 2);
+        // 计算环比增减百分比
+        Double m2mProductionRate = roundDouble(m2mProduction == 0.0 ? 0.0 : (currentProduction - m2mProduction) / m2mProduction * 100, 2);
+        Double m2mDewPointRate = roundDouble(m2mDewPoint == 0.0 ? 0.0 : (currentDewPoint - m2mDewPoint) / m2mDewPoint * 100, 2);
+        Double m2mElectricityCostRate = roundDouble(m2mElectricityCost == 0.0 ? 0.0 : (currentElectricityCost - m2mElectricityCost) / m2mElectricityCost * 100, 2);
+        Double m2mWaterCostRate = roundDouble(m2mWaterCost == 0.0 ? 0.0 : (currentWaterCost - m2mWaterCost) / m2mWaterCost * 100, 2);
+        Double m2mGasCostRate = roundDouble(m2mGasCost == 0.0 ? 0.0 : (currentGasCost - m2mGasCost) / m2mGasCost * 100, 2);
+        Double m2mUnitCostRate = roundDouble(m2mUnitCost == 0.0 ? 0.0 : (currentUnitCost - m2mUnitCost) / m2mUnitCost * 100, 2);
+        return ImmutableMap.<String, Object>builder()
+                .put("current", ImmutableMap.<String, Object>builder()
+                        .put("production", BigDecimal.valueOf(currentProduction))
+                        .put("dewPoint", BigDecimal.valueOf(currentDewPoint))
+                        .put("electricity", BigDecimal.valueOf(currentElectricityCost))
+                        .put("water", BigDecimal.valueOf(currentWaterCost))
+                        .put("gas", BigDecimal.valueOf(currentGasCost))
+                        .put("unitCost", BigDecimal.valueOf(currentUnitCost))
+                        .build())
+                .put("m2m", ImmutableMap.<String, Object>builder()
+                        .put("production", BigDecimal.valueOf(m2mProductionRate))
+                        .put("dewPoint", BigDecimal.valueOf(m2mDewPointRate))
+                        .put("electricity", BigDecimal.valueOf(m2mElectricityCostRate))
+                        .put("water", BigDecimal.valueOf(m2mWaterCostRate))
+                        .put("gas", BigDecimal.valueOf(m2mGasCostRate))
+                        .put("unitCost", BigDecimal.valueOf(m2mUnitCostRate))
+                        .build())
+                .build();
     }
 
     private Map<String, Object> getSeasonEnergyAnalysis() {

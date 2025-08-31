@@ -1,8 +1,6 @@
 package com.ruoyi.statistic.service.impl;
 
-import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.basic.domain.BsDeviceStopRecord;
-import com.ruoyi.business.basic.domain.BsProductionRecord;
 import com.ruoyi.business.basic.service.*;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.service.IBsDeviceService;
@@ -780,5 +778,39 @@ public class IndexBasicService {
             quarterMonths.add(yearMonth.format(DateTimeFormatter.ofPattern("yyyy-MM")));
         }
         return quarterMonths;
+    }
+
+    public List<String> getCurrentYear() {
+        List<String> pastMonths = new ArrayList<>();
+        // 解析当前日期
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate today = LocalDate.now();
+
+        // 获取当前月份
+        int currentMonth = today.getMonthValue();
+
+        // 生成从1月到当前月份的所有月份字符串
+        for (int month = 1; month <= currentMonth; month++) {
+            YearMonth yearMonth = YearMonth.of(today.getYear(), month);
+            pastMonths.add(yearMonth.format(DateTimeFormatter.ofPattern("yyyy-MM")));
+        }
+        return pastMonths;
+    }
+
+    public List<String> getLastYear() {
+        List<String> lastYearMonths = new ArrayList<>();
+        // 解析当前日期
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate today = LocalDate.now();
+
+        // 获取上一年
+        int lastYear = today.getYear() - 1;
+
+        // 生成上一年所有月份字符串
+        for (int month = 1; month <= 12; month++) {
+            YearMonth yearMonth = YearMonth.of(lastYear, month);
+            lastYearMonths.add(yearMonth.format(DateTimeFormatter.ofPattern("yyyy-MM")));
+        }
+        return lastYearMonths;
     }
 }
