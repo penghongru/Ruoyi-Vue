@@ -33,25 +33,25 @@ import java.util.concurrent.TimeUnit;
 public class IndexBasicService {
 
     @Resource
-    private RedisCache redisCache;
+    protected RedisCache redisCache;
     @Resource
-    private TDEngineDeviceDataServiceImpl deviceDataService;
+    protected TDEngineDeviceDataServiceImpl deviceDataService;
     @Resource
-    private IBsWaterCostService waterCostService;
+    protected IBsWaterCostService waterCostService;
     @Resource
-    private IBsElectricityCostService electricityCostService;
+    protected IBsElectricityCostService electricityCostService;
     @Resource
-    private IBsProductionRecordService productionRecordService;
+    protected IBsProductionRecordService productionRecordService;
     @Resource
-    private IBsMaterialCostRecordService materialCostRecordService;
+    protected IBsMaterialCostRecordService materialCostRecordService;
     @Resource
-    private IBsDeviceStopRecordService deviceStopRecordService;
+    protected IBsDeviceStopRecordService deviceStopRecordService;
     @Resource
-    private IBsDeviceService deviceService;
+    protected IBsDeviceService deviceService;
     @Resource
-    private IBsEndCustomerService endCustomerService;
+    protected IBsEndCustomerService endCustomerService;
     @Resource
-    private IBsAgentService agentService;
+    protected IBsAgentService agentService;
 
     /**
      * 获取指定日期的停机率
@@ -347,6 +347,37 @@ public class IndexBasicService {
         BsDevice deviceQuery = new BsDevice();
         deviceQuery.setCustomerId(getCustomerId());
         deviceQuery.setAgentId(getAgentId());
+        deviceIds = Optional.ofNullable(deviceService.getBelongDeviceIds(deviceQuery)).orElseGet(ArrayList::new);
+        if (deviceIds.isEmpty()) {
+            deviceIds.add(-1L);
+        }
+        redisCache.setCacheObject(cacheKey, deviceIds, 3, TimeUnit.MINUTES);
+        return deviceIds;
+    }
+
+    public List<Long> getLiftUseDeviceIds() {
+        return getDeviceIdsByType("0");
+    }
+
+    public List<Long> getOfficeUseDeviceIds() {
+        return getDeviceIdsByType("1");
+    }
+
+    public List<Long> getProductionUseDeviceIds() {
+        return getDeviceIdsByType("2");
+    }
+
+    public List<Long> getDeviceIdsByType(String type) {
+        Long deptId = getDeptId();
+        String cacheKey = String.format("index_cache:%s:%s", deptId, type);
+        List<Long> deviceIds = redisCache.getCacheObject(cacheKey);
+        if (deviceIds != null) {
+            return deviceIds;
+        }
+        BsDevice deviceQuery = new BsDevice();
+        deviceQuery.setCustomerId(getCustomerId());
+        deviceQuery.setAgentId(getAgentId());
+        deviceQuery.setElectricityType(type);
         deviceIds = Optional.ofNullable(deviceService.getBelongDeviceIds(deviceQuery)).orElseGet(ArrayList::new);
         if (deviceIds.isEmpty()) {
             deviceIds.add(-1L);

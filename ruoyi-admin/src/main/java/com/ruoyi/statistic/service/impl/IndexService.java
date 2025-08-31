@@ -31,6 +31,25 @@ public class IndexService extends IndexBasicService {
     private IBsWaterFeeService waterFeeService;
 
 
+    public Map<String, Object> electricityCostCategory() {
+        String start = LocalDate.now().withDayOfMonth(1).atStartOfDay().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        String end = DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", new Date());
+        Double lifeUse = Optional.ofNullable(deviceDataService.getPropertyDiff("当前总有功电能", getLiftUseDeviceIds(), start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+        Double officeUse = Optional.ofNullable(deviceDataService.getPropertyDiff("当前总有功电能", getOfficeUseDeviceIds(), start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+        Double productionUse = Optional.ofNullable(deviceDataService.getPropertyDiff("当前总有功电能", getProductionUseDeviceIds(), start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+        return ImmutableMap.of(
+                "lifeUse", lifeUse,
+                "officeUse", officeUse,
+                "productionUse", productionUse
+        );
+    }
+
     /**
      * 获取能耗分析
      *
@@ -423,7 +442,6 @@ public class IndexService extends IndexBasicService {
                 .build();
     }
 
-
     private Map<String, Object> totalDayEnergyAnalysis() {
         // 查询水电费价格
         Double electricityTariff = Optional.ofNullable(
@@ -556,11 +574,9 @@ public class IndexService extends IndexBasicService {
                 .build();
     }
 
-
     public BsCarbonEmission getCarbonEmissionConfig() {
         Long customerId = getCustomerId();
         Long agentId = getAgentId();
         return carbonEmissionService.getCurrentCarbonEmissionConfig(customerId, agentId);
     }
-
 }

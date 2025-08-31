@@ -86,6 +86,12 @@ public class IndexV2Controller {
         return AjaxResult.success();
     }
 
+    @ApiOperation("获取综合用电分析")
+    @GetMapping("/energy/electricity/cost/category")
+    public AjaxResult electricityCostCategory() {
+        return AjaxResult.success(indexService.electricityCostCategory());
+    }
+
     @ApiOperation("获取能耗分析")
     @GetMapping("/energy/total/analysis/{range}")
     public AjaxResult totalEnergyAnalysis(
