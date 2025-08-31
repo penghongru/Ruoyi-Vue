@@ -412,6 +412,18 @@
                   <el-input v-model="form.salesId" placeholder="请输入销售员编号"/>
                 </el-form-item>
               </el-col>
+              <el-col :span="12">
+                <el-form-item label="用电类型" prop="electricityType">
+                  <el-select v-model="form.electricityType" placeholder="请选择用电类型" clearable>
+                    <el-option
+                      v-for="dict in dict.type.device_electricity_type"
+                      :key="dict.value"
+                      :label="dict.label"
+                      :value="dict.value"
+                    />
+                  </el-select>
+                </el-form-item>
+              </el-col>
               <!-- <el-col :span="12">
                 <el-form-item label="销售员名称" prop="salesName">
                   <el-input v-model="form.salesName" placeholder="请输入销售员名称"/>
@@ -527,7 +539,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['beta_custoemr_industry', 'sys_int_yes_no', 'beta_device_sales_type', 'beta_device_status'],
+  dicts: ['beta_custoemr_industry', 'sys_int_yes_no', 'beta_device_sales_type', 'beta_device_status', 'device_electricity_type'],
   data() {
     return {
       // 弹出层标题
@@ -594,6 +606,8 @@ export default {
         readDate: null,
         activeDate: null,
         salesDate: null,
+        authorizeUser: null,
+        electricityType: null,
         status: null,
         isTest: null,
         isAlarm: null,

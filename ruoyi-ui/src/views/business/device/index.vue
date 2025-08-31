@@ -497,6 +497,11 @@
       <el-table-column align="center" label="显示名称" prop="displayName"/>
       <el-table-column align="center" label="铭牌型号" prop="nameplate"/>
       <el-table-column align="center" label="设备型号" prop="model"/>
+      <el-table-column align="center" label="用电类型" prop="electricityType">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.device_electricity_type" :value="scope.row.electricityType"/>
+        </template>
+      </el-table-column>
       <!-- <el-table-column align="center" label="总公司名称" prop="rootCompanyName"/>
       <el-table-column align="center" label="硬件编号" prop="hardwareId"/>
       <el-table-column align="center" label="硬件名称" prop="hardwareName"/>
@@ -699,7 +704,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['beta_custoemr_industry', 'sys_int_yes_no', 'beta_device_sales_type', 'beta_device_status'],
+  dicts: ['beta_custoemr_industry', 'sys_int_yes_no', 'beta_device_sales_type', 'beta_device_status', 'device_electricity_type'],
   data() {
     return {
       selection: [],
