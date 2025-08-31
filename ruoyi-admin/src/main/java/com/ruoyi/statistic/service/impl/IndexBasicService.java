@@ -159,7 +159,7 @@ public class IndexBasicService {
         Authentication authentication = SecurityUtils.getAuthentication();
         return daysOfMonth.parallelStream()
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
-                .mapToDouble(this::sumProductionValueByDay)
+                .mapToDouble(this::getProductionValueByDay)
                 .sum();
 
     }
@@ -207,7 +207,7 @@ public class IndexBasicService {
         Authentication authentication = SecurityUtils.getAuthentication();
         return daysOfMonth.parallelStream()
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
-                .mapToDouble(this::sumDewPointByDay)
+                .mapToDouble(this::getDewPointByDay)
                 .average()
                 .orElse(0.0);
     }
@@ -245,7 +245,7 @@ public class IndexBasicService {
         Authentication authentication = SecurityUtils.getAuthentication();
         return daysOfMonth.parallelStream()
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
-                .mapToDouble(this::sumElectricityCostByDay)
+                .mapToDouble(this::getElectricityCostByDay)
                 .sum();
     }
 
@@ -289,7 +289,7 @@ public class IndexBasicService {
         Authentication authentication = SecurityUtils.getAuthentication();
         return daysOfMonth.parallelStream()
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
-                .mapToDouble(this::sumWaterCostByDay)
+                .mapToDouble(this::getWaterCostByDay)
                 .sum();
     }
 
@@ -481,7 +481,16 @@ public class IndexBasicService {
      */
     private <T> T handleCacheMonth(@Nonnull String month, @Nonnull String cacheKey, @Nonnull IndexService.HandleStatistic<T> handleStatistic) {
         if (month.equals(DateUtils.parseDateToStr("yyyy-MM", new Date()))) {
-            return handleStatistic.handle(month);
+            String currentCacheKey = cacheKey + ":current";
+            T cost = redisCache.getCacheObject(currentCacheKey);
+            if (cost != null) {
+                return cost;
+            }
+            cost = handleStatistic.handle(month);
+            if (cost != null) {
+                redisCache.setCacheObject(currentCacheKey, cost, 1, TimeUnit.MINUTES);
+            }
+            return cost;
         } else {
             T cacheCost = redisCache.getCacheObject(cacheKey);
             if (cacheCost != null) {
@@ -606,7 +615,6 @@ public class IndexBasicService {
         bd = bd.setScale(decimalPlaces, RoundingMode.HALF_UP);
         return bd.doubleValue();
     }
-
     /**
      * 获取指定月份从第一天到当前日期的所有天数日期字符串集合
      *
