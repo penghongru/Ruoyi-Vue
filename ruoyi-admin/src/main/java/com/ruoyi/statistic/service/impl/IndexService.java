@@ -76,6 +76,8 @@ public class IndexService extends IndexBasicService {
         // 获取环比数据
         Double todayDeviceRunRate = 1.0 - getDeviceStopRateByDay(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
         Double yesterdayDeviceRunRate = 1.0 - getDeviceStopRateByDay(DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1)));
+        // 获取同行标杆数据
+        BsCustomerInfoConfig customerInfoConfig = getCustomerInfoConfig();
         return ImmutableMap.<String,Object>builder()
                 .put("todayDeviceRunRate", todayDeviceRunRate)
                 .put("m2mDeviceRunRate", todayDeviceRunRate - yesterdayDeviceRunRate)
