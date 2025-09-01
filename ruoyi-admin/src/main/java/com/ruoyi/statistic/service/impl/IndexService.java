@@ -1,5 +1,6 @@
 package com.ruoyi.statistic.service.impl;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.basic.domain.BsCarbonEmission;
 import com.ruoyi.business.basic.domain.BsCustomerInfoConfig;
@@ -29,6 +30,15 @@ public class IndexService extends IndexBasicService {
     private IBsWaterFeeService waterFeeService;
 
     public Map<String, Object> energyUseRateAnalysis() {
+        List<String> xAxis = ImmutableList.<String>builder()
+                .add("星期一")
+                .add("星期二")
+                .add("星期三")
+                .add("星期四")
+                .add("星期五")
+                .add("星期六")
+                .add("星期日")
+                .build();
         // 获取水电价格信息
         Double electricityTariff = Optional.ofNullable(
                         electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
@@ -103,7 +113,7 @@ public class IndexService extends IndexBasicService {
         BsCustomerInfoConfig customerInfoConfig = getCustomerInfoConfig();
         return ImmutableMap.<String, Object>builder()
                 .put("energyUseStand",Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEnergyUseStand).orElse(BigDecimal.ZERO))
-                .put("xAxis", days)
+                .put("xAxis", xAxis)
                 .put("productions", productions)
                 .put("dewPoints", dewPoints)
                 .put("waters", waters)
