@@ -80,6 +80,12 @@ public class IndexV2Controller {
         return AjaxResult.success();
     }
 
+    @ApiOperation("非计划停机时间分析")
+    @GetMapping("/device/running/analysis")
+    public AjaxResult deviceRunningAnalysis() {
+        return AjaxResult.success(indexService.deviceRunningAnalysis());
+    }
+
     @ApiOperation("材料损耗率分析")
     @GetMapping("/material/cost/analysis")
     public AjaxResult materialCostAnalysis() {

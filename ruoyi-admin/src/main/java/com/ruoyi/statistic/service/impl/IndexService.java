@@ -29,6 +29,63 @@ public class IndexService extends IndexBasicService {
     @Resource
     private IBsWaterFeeService waterFeeService;
 
+
+
+    public Map<String, Object> deviceRunningAnalysis() {
+        List<String> xAxis = ImmutableList.<String>builder()
+                .add("星期一")
+                .add("星期二")
+                .add("星期三")
+                .add("星期四")
+                .add("星期五")
+                .add("星期六")
+                .add("星期日")
+                .build();
+        // 获取时间序列
+        List<String> days = getCurrentWeekTotal();
+        // 获取产值序列
+        List<Double> productions = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            if (!isAfterToday(day)) {
+                productions.add(getProductionValueByDay(day));
+            } else {
+                productions.add(0.0);
+            }
+        }
+        // 获取压力露点序列
+        List<Double> dewPoints = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            if (!isAfterToday(day)) {
+                dewPoints.add(getDewPointByDay(day));
+            } else {
+                dewPoints.add(0.0);
+            }
+        }
+        // 获取设备利用率
+        List<Double> deviceRunRates = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            if (!isAfterToday(day)) {
+                deviceRunRates.add(1.0 - getDeviceStopRateByDay(day));
+            } else {
+                deviceRunRates.add(0.0);
+            }
+        }
+        // 获取环比数据
+        Double todayDeviceRunRate = 1.0 - getDeviceStopRateByDay(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
+        Double yesterdayDeviceRunRate = 1.0 - getDeviceStopRateByDay(DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1)));
+        return ImmutableMap.<String,Object>builder()
+                .put("todayDeviceRunRate", todayDeviceRunRate)
+                .put("m2mDeviceRunRate", todayDeviceRunRate - yesterdayDeviceRunRate)
+                .put("xAxis", xAxis)
+                .put("productions", productions)
+                .put("dewPoints", dewPoints)
+                .put("deviceRunRates", deviceRunRates)
+                .build();
+    }
+
     public Map<String, Object> materialCostAnalysis() {
         List<String> xAxis = ImmutableList.<String>builder()
                 .add("星期一")
