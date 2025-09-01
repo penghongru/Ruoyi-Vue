@@ -136,28 +136,9 @@
           <image-preview :src="scope.row.logo" :width="50" :height="50"/>
         </template>
       </el-table-column>
-      <el-table-column label="能耗标准" align="center" prop="energyUseStand"/>
-      <el-table-column label="材料成本标准" align="center" prop="metrialCostStand"/>
-<!--      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">-->
-<!--        <template slot-scope="scope">-->
-<!--          <el-button-->
-<!--            size="mini"-->
-<!--            type="text"-->
-<!--            icon="el-icon-edit"-->
-<!--            @click="handleUpdate(scope.row)"-->
-<!--            v-hasPermi="['basic:customer_info_config:edit']"-->
-<!--          >修改-->
-<!--          </el-button>-->
-<!--          <el-button-->
-<!--            size="mini"-->
-<!--            type="text"-->
-<!--            icon="el-icon-delete"-->
-<!--            @click="handleDelete(scope.row)"-->
-<!--            v-hasPermi="['basic:customer_info_config:remove']"-->
-<!--          >删除-->
-<!--          </el-button>-->
-<!--        </template>-->
-<!--      </el-table-column>-->
+      <el-table-column label="能源利用率标准" align="center" prop="energyUseStand"/>
+      <el-table-column label="材料损耗率标准" align="center" prop="metrialCostStand"/>
+      <el-table-column label="设备利用率标准" align="center" prop="equipmentUtilizationStand"/>
     </el-table>
 
     <el-row :gutter="20" v-if="multipleSelect">
@@ -165,45 +146,10 @@
         <el-button type="primary" @click="onMultipleSelectSure">确定</el-button>
       </el-col>
     </el-row>
-
-<!--    <pagination-->
-<!--      v-if="!multipleSelect"-->
-<!--      v-show="total>0"-->
-<!--      :total="total"-->
-<!--      :page.sync="queryParams.pageNum"-->
-<!--      :limit.sync="queryParams.pageSize"-->
-<!--      @pagination="getList"-->
-<!--    />-->
-
     <!-- 添加或修改客户信息配置对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-row :gutter="20">
-<!--          <el-col :span="6">-->
-<!--            <el-form-item label="配置编号" prop="code">-->
-<!--              <el-input v-model="form.code" placeholder="请输入配置编号"/>-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
-<!--          <el-col :span="6">-->
-<!--            <el-form-item label="客户编号" prop="customerId">-->
-<!--              <el-input v-model="form.customerId" placeholder="请输入客户编号"/>-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
-<!--          <el-col :span="6">-->
-<!--            <el-form-item label="客户名称" prop="customerName">-->
-<!--              <el-input v-model="form.customerName" placeholder="请输入客户名称"/>-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
-<!--          <el-col :span="6">-->
-<!--            <el-form-item label="代理商编号" prop="agentId">-->
-<!--              <el-input v-model="form.agentId" placeholder="请输入代理商编号"/>-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
-<!--          <el-col :span="6">-->
-<!--            <el-form-item label="代理商名称" prop="agentName">-->
-<!--              <el-input v-model="form.agentName" placeholder="请输入代理商名称"/>-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
           <el-col :span="6">
             <el-form-item label="系统名称" prop="systemName">
               <el-input v-model="form.systemName" placeholder="请输入系统名称"/>
@@ -215,13 +161,18 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="能耗标准" prop="energyUseStand">
-              <el-input v-model="form.energyUseStand" placeholder="请输入能耗标准"/>
+            <el-form-item label="能源利用率标准" prop="energyUseStand">
+              <el-input v-model="form.energyUseStand" placeholder="请输入能源利用率标准"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="材料成本标准" prop="metrialCostStand">
-              <el-input v-model="form.metrialCostStand" placeholder="请输入材料成本标准"/>
+            <el-form-item label="材料损耗率标准" prop="metrialCostStand">
+              <el-input v-model="form.metrialCostStand" placeholder="请输入材料损耗率标准"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="设备利用率标准" prop="equipmentUtilizationStand">
+              <el-input v-model="form.equipmentUtilizationStand" placeholder="请输入设备利用率标准"/>
             </el-form-item>
           </el-col>
 <!--          <el-col :span="6">-->
@@ -295,6 +246,7 @@ export default {
         logo: null,
         energyUseStand: null,
         metrialCostStand: null,
+        equipmentUtilizationStand: null,
       },
       // 表单参数
       form: {},
@@ -311,6 +263,7 @@ export default {
       this.loading = true;
       listCustomer_info_config(this.queryParams).then(response => {
         this.customer_info_configList = response.rows;
+        this.form = response.rows[0]
         this.total = response.total;
         this.loading = false;
       });
@@ -333,6 +286,7 @@ export default {
         logo: null,
         energyUseStand: null,
         metrialCostStand: null,
+        equipmentUtilizationStand: null,
         delFlag: null,
         createBy: null,
         createTime: null,
@@ -372,7 +326,7 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.reset();
+      this.form = this.customer_info_configList[0]
       this.open = true;
       this.title = "添加客户信息配置";
     },

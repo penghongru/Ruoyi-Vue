@@ -81,6 +81,7 @@ public class IndexService extends IndexBasicService {
         return ImmutableMap.<String,Object>builder()
                 .put("todayDeviceRunRate", todayDeviceRunRate)
                 .put("m2mDeviceRunRate", todayDeviceRunRate - yesterdayDeviceRunRate)
+                .put("deviceRunRateStand",Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEquipmentUtilizationStand).orElse(BigDecimal.ZERO))
                 .put("xAxis", xAxis)
                 .put("productions", productions)
                 .put("dewPoints", dewPoints)

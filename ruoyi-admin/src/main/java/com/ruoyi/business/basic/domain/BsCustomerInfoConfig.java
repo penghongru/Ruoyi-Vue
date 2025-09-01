@@ -51,13 +51,17 @@ public class BsCustomerInfoConfig extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "logo")
     private String logo;
 
-    @Excel(name = "能耗标准")
-    @ApiModelProperty(value = "能耗标准")
+    @Excel(name = "能源利用率标准")
+    @ApiModelProperty(value = "能源利用率标准")
     private BigDecimal energyUseStand;
 
-    @Excel(name = "材料成本标准")
-    @ApiModelProperty(value = "材料成本标准")
+    @Excel(name = "材料损耗率标准")
+    @ApiModelProperty(value = "材料损耗率标准")
     private BigDecimal metrialCostStand;
+
+    @Excel(name = "设备利用率标准")
+    @ApiModelProperty(value = "设备利用率标准")
+    private BigDecimal equipmentUtilizationStand;
 
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
@@ -132,6 +136,13 @@ public class BsCustomerInfoConfig extends BaseEntity implements IDataBelong {
     public BigDecimal getMetrialCostStand() {
         return metrialCostStand;
     }
+    public void setEquipmentUtilizationStand(BigDecimal equipmentUtilizationStand) {
+        this.equipmentUtilizationStand = equipmentUtilizationStand;
+    }
+
+    public BigDecimal getEquipmentUtilizationStand() {
+        return equipmentUtilizationStand;
+    }
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -153,6 +164,7 @@ public class BsCustomerInfoConfig extends BaseEntity implements IDataBelong {
             .append("logo", getLogo())
             .append("energyUseStand", getEnergyUseStand())
             .append("metrialCostStand", getMetrialCostStand())
+            .append("equipmentUtilizationStand", getEquipmentUtilizationStand())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())

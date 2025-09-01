@@ -15,6 +15,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="logo"    column="logo"    />
         <result property="energyUseStand"    column="energy_use_stand"    />
         <result property="metrialCostStand"    column="metrial_cost_stand"    />
+        <result property="equipmentUtilizationStand"    column="equipment_utilization_stand"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -23,7 +24,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsCustomerInfoConfigVo">
-        select id, code, customer_id, customer_name, agent_id, agent_name, system_name, logo, energy_use_stand, metrial_cost_stand, del_flag, create_by, create_time, update_by, update_time from bs_customer_info_config
+        select id, code, customer_id, customer_name, agent_id, agent_name, system_name, logo, energy_use_stand, metrial_cost_stand, equipment_utilization_stand, del_flag, create_by, create_time, update_by, update_time from bs_customer_info_config
     </sql>
 
     <select id="selectBsCustomerInfoConfigList" parameterType="BsCustomerInfoConfig" resultMap="BsCustomerInfoConfigResult">
@@ -38,6 +39,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="logo != null  and logo != ''"> and logo = #{logo}</if>
             <if test="energyUseStand != null "> and energy_use_stand = #{energyUseStand}</if>
             <if test="metrialCostStand != null "> and metrial_cost_stand = #{metrialCostStand}</if>
+            <if test="equipmentUtilizationStand != null "> and equipment_utilization_stand = #{equipmentUtilizationStand}</if>
         </where>
         order by create_time desc
     </select>
@@ -68,6 +70,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="logo != null">logo,</if>
             <if test="energyUseStand != null">energy_use_stand,</if>
             <if test="metrialCostStand != null">metrial_cost_stand,</if>
+            <if test="equipmentUtilizationStand != null">equipment_utilization_stand,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -84,6 +87,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="logo != null">#{logo},</if>
             <if test="energyUseStand != null">#{energyUseStand},</if>
             <if test="metrialCostStand != null">#{metrialCostStand},</if>
+            <if test="equipmentUtilizationStand != null">#{equipmentUtilizationStand},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -104,6 +108,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="logo != null">logo = #{logo},</if>
             <if test="energyUseStand != null">energy_use_stand = #{energyUseStand},</if>
             <if test="metrialCostStand != null">metrial_cost_stand = #{metrialCostStand},</if>
+            <if test="equipmentUtilizationStand != null">equipment_utilization_stand = #{equipmentUtilizationStand},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
