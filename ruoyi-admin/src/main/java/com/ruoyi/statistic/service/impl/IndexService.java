@@ -110,8 +110,15 @@ public class IndexService extends IndexBasicService {
                 lossRates.add(0.0);
             }
         }
+        // 获取产值环比数据
+        Double todayProduction = getProductionValueByDay(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
+        Double lastProduction = getProductionValueByDay(DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1)));
+        Double m2mProduction = lastProduction == 0.0 ? 0.0 : roundDouble(todayProduction / lastProduction, 2);
+        // 获取同行标杆数据
         BsCustomerInfoConfig customerInfoConfig = getCustomerInfoConfig();
         return ImmutableMap.<String, Object>builder()
+                .put("todayProduction",todayProduction)
+                .put("m2mProduction", m2mProduction)
                 .put("energyUseStand",Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEnergyUseStand).orElse(BigDecimal.ZERO))
                 .put("xAxis", xAxis)
                 .put("productions", productions)
