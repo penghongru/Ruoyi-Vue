@@ -1,9 +1,9 @@
 <template>
   <span>
-    <span v-if="salesInfo.id" class="df-c f14 p-l">
+    <span v-if="salesInfo.userId" class="df-c f14 p-l">
       {{ salesInfo.nickName }}
     </span>
-    <span v-if="!salesInfo.id">
+    <span v-if="!salesInfo.userId">
       <i class="el-icon-loading"></i>
       <span>
        ...
@@ -13,7 +13,7 @@
 </template>
 
 <script>
-import { getSales } from "@/api/business/sales";
+import { getUser } from "@/api/system/user";
 
 export default {
   name: 'DeviceInfo',
@@ -34,11 +34,11 @@ export default {
   },
   watch: {
     'salesId': function () {
-      this.getSales()
+      this.getUser()
     }
   },
   methods: {
-    getSales () {
+    getUser () {
       if (this.salesId === null) {
         this.$set(this, 'salesInfo', {
           id: -9,
@@ -46,7 +46,7 @@ export default {
         })
       } else if (!window.salesInfoList['sales-' + this.salesId]) {
         window.salesInfoList['sales-' + this.salesId] = 'loading'
-        getSales(this.salesId).then((response) => {
+        getUser(this.salesId).then((response) => {
           console.log(response)
           if (response.code === 200) {
             window.salesInfoList['sales-' + this.salesId] = response.data
@@ -60,7 +60,7 @@ export default {
         })
       } else if (window.salesInfoList['sales-' + this.salesId] === 'loading') {
         setTimeout(() => {
-          this.getSales()
+          this.getUser()
         }, Math.random() * 1000)
       } else {
         this.$set(this, 'salesInfo', window.salesInfoList['sales-' + this.salesId])
@@ -76,7 +76,7 @@ export default {
       name: '未选择'
     }
     setTimeout(() => {
-      this.getSales()
+      this.getUser()
     }, Math.random() * 1000)
   }
 }

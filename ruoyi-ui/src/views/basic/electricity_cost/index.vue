@@ -108,6 +108,7 @@
           plain
           icon="el-icon-download"
           size="mini"
+          :disabled="multiple"
           @click="handleExport"
           v-hasPermi="['basic:electricity_cost:export']"
         >导出

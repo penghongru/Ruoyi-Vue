@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="pos-r">
     <div v-if="!isShow">
       <div class="f12 t-c m-b">
         <el-select v-model="nowPc" style="width: 220px;" size="small" @change="getPcSize" class="t-l">
@@ -27,7 +27,7 @@
       </div>
     </div>
     <div v-else style="position: fixed; width: 100vw; height: 100vh; left: 0; top: 0; z-index: 9999;">
-      <div :style="'position: relative; width: 100%; height: 100%; background-image: url(\'' + backgroundImg + '\'); background-repeat: no-repeat; background-size: 100%;'">
+      <div :style="'position: relative; width: 100%; height: 100%; background-color: #fff;  background-image: url(\'' + backgroundImg + '\'); background-repeat: no-repeat; background-size: 100%;'">
         <Material :obj="item" :idx="idx" v-for="(item, idx) in metadata.list" :key="idx" class="material-item" :is-show="isShow" :hide-box="hideBox" />
       </div>
     </div>

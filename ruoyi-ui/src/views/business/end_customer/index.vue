@@ -182,6 +182,7 @@
           plain
           icon="el-icon-download"
           size="mini"
+          :disabled="multiple"
           @click="handleExport"
           v-hasPermi="['business:end_customer:export']"
         >导出

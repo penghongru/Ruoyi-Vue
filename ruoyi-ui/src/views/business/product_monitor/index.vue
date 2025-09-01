@@ -117,6 +117,7 @@
           plain
           size="mini"
           type="warning"
+          :disabled="multiple"
           @click="handleExport"
         >导出
         </el-button>

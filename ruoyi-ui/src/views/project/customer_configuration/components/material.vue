@@ -14,10 +14,14 @@
       <img :src="obj.img" class="w100" draggable="false" />
     </template>
     <div class="pos-a box-card-xs m-b p-0" :style="obj.position === '右' ? 'width: 180px; left: 100%; top: 0; margin-left: 10px;' : 'width: 180px; left: -190px; top: 0; margin-right: 10px;'" v-if="obj.type === 'device' && !hideBox">
-      <div class="f16 b-blue c-white p-l p-t-xs p-b-xs l-h-30">{{ obj.name }}</div>
-      <div class="p-10">
+      <div class="f14 b-blue c-white p-l p-t-xs p-b-xs l-h-30 df-l">
+        <div v-if="obj.gatewayStatus == '运行'" class="device-run"></div>
+        <div v-if="obj.gatewayStatus == '离线'" class="device-off"></div>
+        <div class="device-name">{{ obj.name }}</div>
+      </div>
+      <div class="p-10 f12">
         <div v-for="(item, idx) in propertiesList" :key="'properties-' + idx">
-          {{ item.name }}：
+          {{ item.name }}：{{ getPropertiesKey(item.code) }}
         </div>
       </div>
     </div>
@@ -25,6 +29,7 @@
 </template>
 
 <script>
+import { getDeviceRealtime } from '@/api/business/device'
 import { getProduct } from "@/api/business/product";
 
 export default {
@@ -49,6 +54,8 @@ export default {
   data() {
     return {
       isDragging: false,
+      realtimeTimer: null, // 实时数据定时器
+      deviceObj: [],
       offsetX: 0,
       offsetY: 0,
       left: 0,
@@ -57,6 +64,114 @@ export default {
     };
   },
   methods: {
+
+    // 获取实时数据，每3秒执行一次
+    getDeviceRealtime (id) {
+      // 确保清除之前的定时器，防止重复请求
+      this.clearTimers()
+      this.isRun = true;
+      getDeviceRealtime(id).then(response => {
+        try {
+          let newData = response.data || [];
+
+          // 智能合并数据，空值属性不刷新
+          if (Array.isArray(newData)) {
+            const mergedData = this.mergeDeviceData(this.deviceObj, newData);
+            // 清空原数组并重新赋值，确保Vue检测到变化
+            this.deviceObj.splice(0, this.deviceObj.length, ...mergedData)
+          } else {
+            this.deviceObj = newData
+          }
+
+          // 更新最后更新时间
+          this.lastUpdateTime = new Date().toISOString()
+
+          // 强制更新组件以确保UI刷新
+          this.$forceUpdate()
+        } catch (error) {
+          console.error('Error processing device realtime data:', error);
+          this.deviceObj = [];
+        }
+
+        // 每3秒执行一次，但需要检查设备状态
+        this.realtimeTimer = setTimeout(() => {
+          this.getDeviceRealtime(id)
+        }, 3 * 1000)
+      }).catch((error) => {
+        console.error('Error fetching device realtime data:', error);
+        // 出错时也要继续定时任务，但需要检查设备状态
+        this.realtimeTimer = setTimeout(() => {
+          this.getDeviceRealtime(id)
+        }, 3 * 1000)
+      })
+    },
+    // 清除定时器
+    clearTimers() {
+      this.isRun = false
+      if (this.realtimeTimer) {
+        clearTimeout(this.realtimeTimer)
+        this.realtimeTimer = null
+      }
+    },
+    // 智能合并设备实时数据
+    mergeDeviceData(oldData, newData) {
+      if (!oldData || oldData.length === 0) {
+        return newData || [];
+      }
+
+      if (!newData || newData.length === 0) {
+        return oldData;
+      }
+
+      // 创建旧数据的映射，以属性code为key
+      const oldDataMap = {};
+      oldData.forEach(item => {
+        if (item.code) {
+          oldDataMap[item.code] = item;
+        }
+      });
+
+      // 处理新数据
+      const mergedData = newData.map(newItem => {
+        const oldItem = oldDataMap[newItem.code];
+
+        // 如果新数据的属性值为空，且旧数据中有该属性，则使用旧数据的值
+        if (this.isPropertyValueEmpty(newItem) && oldItem && !this.isPropertyValueEmpty(oldItem)) {
+          return {
+            ...newItem,
+            history: oldItem.history,
+            loadDate: oldItem.loadDate
+          };
+        }
+
+        // 否则使用新数据
+        return newItem;
+      });
+
+      return mergedData;
+    },
+    // 判断属性值是否为空
+    isPropertyValueEmpty(propertyHistory) {
+      if (!propertyHistory || !propertyHistory.history || propertyHistory.history.length === 0) {
+        return true;
+      }
+
+      const value = propertyHistory.history[0].value;
+      return value === null || value === undefined || value === '' || (typeof value === 'string' && value.trim() === '');
+    },
+
+    getPropertiesKey (code) {
+      if (this.deviceObj.length > 0) {
+        for (var idx in this.deviceObj) {
+          if (this.deviceObj[idx].code === code && this.deviceObj[idx].history.length > 0) {
+            console.log(this.deviceObj[idx].history)
+            return this.deviceObj[idx].history[0].value
+          }
+        }
+        return '--'
+      }
+    },
+
     getLineStyle () {
       var style = {}
       if (this.obj.type === 'material') {
@@ -157,13 +272,14 @@ export default {
     getProduct () {
       if (this.obj.productId) {
         getProduct(this.obj.productId).then(response => {
-          console.log(response.data)
+          console.log(this.obj.gatewayStatus)
           this.propertiesList = []
           for (var idx in response.data.properties) {
             if (response.data.properties[idx].isGroup === '1') {
               this.propertiesList.push(response.data.properties[idx])
             }
           }
+          this.getDeviceRealtime(this.obj.id)
         })
       }
     }
@@ -178,5 +294,26 @@ export default {
 .draggable {
   position: absolute;
   cursor: move;
+}
+.device-run {
+  width: 10px;
+  height: 10px;
+  background-color: #00ff00;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.device-off {
+  width: 10px;
+  height: 10px;
+  background-color: #ff0000;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+/* 不换行 */
+.device-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 150px;
 }
 </style>

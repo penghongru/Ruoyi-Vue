@@ -121,6 +121,7 @@
           icon="el-icon-download"
           plain
           size="mini"
+          :disabled="multiple"
           type="warning"
           @click="handleExport"
         >导出

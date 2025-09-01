@@ -25,6 +25,7 @@
         </div>
         <div class="m-l-lg">
           <el-button type="primary" size="mini" @click="handleSearch">查询</el-button>
+          <el-button v-hasPermi="['export:historical:data']" size="mini" @click="handleExport">导出</el-button>
         </div>
       </div>
 
@@ -93,6 +94,9 @@ export default {
         this.loading = false
         this.list = response.data
       })
+    },
+    handleExport () {
+
     }
   },
   created() {

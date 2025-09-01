@@ -89,6 +89,7 @@
             plain
             icon="el-icon-download"
             size="mini"
+            :disabled="multiple"
             @click="handleExport"
             v-hasPermi="['business:agent:export']"
         >导出

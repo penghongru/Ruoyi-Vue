@@ -4,11 +4,11 @@
       <div class="b-all p-10 def-br">
         <div>
           <el-button-group>
-            <el-button :type="setting === 'run' ? 'primary' : 'default'" size="mini" @click="setting = 'run'">运行参数</el-button>
-            <el-button :type="setting === 'setting' ? 'primary' : 'default'" size="mini" @click="setting = 'setting'">设置参数</el-button>
+            <el-button v-hasPermi="['more:run:parameters']" :type="setting === 'run' ? 'primary' : 'default'" size="mini" @click="setting = 'run'">运行参数</el-button>
+            <el-button v-hasPermi="['more:set:parameters']" :type="setting === 'setting' ? 'primary' : 'default'" size="mini" @click="setting = 'setting'">设置参数</el-button>
           </el-button-group>
         </div>
-        <div class="df-sb m-t">
+        <div class="df-sb m-t" v-hasPermi="['more:other']">
           <div class="df-l">
             <div>
               <el-button :type="run === 'run' ? 'primary' : 'default'" size="mini" @click="run = 'run1'">排水开关</el-button>
