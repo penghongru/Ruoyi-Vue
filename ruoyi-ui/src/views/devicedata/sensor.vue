@@ -70,7 +70,7 @@
             <img v-if="deviceList[active].name.indexOf('流量计') > 0" src="@/assets/images/sensor-1.png" class="m-t" style="height: 120px;" />
             <img v-else-if="deviceList[active].name.indexOf('水表') > 0" src="@/assets/images/sensor-3.png" class="m-t" style="height: 120px;" />
             <img v-else-if="deviceList[active].name.indexOf('露点') > 0" src="@/assets/images/sensor-4.png" class="m-t-lg2 m-b m-r" style="height: 80px;" />
-            <img v-else-if="deviceList[active].name.indexOf('压力') > 0" src="@/assets/images/sensor-5.png" class="m-t-lg2 m-b m-r" style="height: 80px;" />
+            <img v-else-if="deviceList[active].name.indexOf('压力') > 0" src="@/assets/images/sensor-5.png" class="m-t-lg2 m-b m-r" style="height: 120px;" />
             <img v-else src="@/assets/images/sensor-2.png" class="w100" />
           </el-col>
           <el-col :span="9">

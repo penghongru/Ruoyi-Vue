@@ -1,14 +1,14 @@
 <template>
   <div class="app-container">
     <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="记录编号" prop="code">
+      <!-- <el-form-item label="记录编号" prop="code">
         <el-input
           v-model="queryParams.code"
           placeholder="请输入记录编号"
           clearable
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <!--                  <el-form-item label="客户编号" prop="customerId">-->
       <!--                    <el-input-->
       <!--                        v-model="queryParams.customerId"-->
@@ -127,12 +127,12 @@
       <!--              <el-table-column label="代理商编号" align="center" prop="agentId" />-->
       <!--              <el-table-column label="代理商名称" align="center" prop="agentName" />-->
       <el-table-column label="水耗" align="center" prop="value"/>
-      <el-table-column label="记录时间" align="center" prop="recordDay" width="180">
+      <el-table-column label="记录时间" align="center" prop="recordDay">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.recordDay, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" width="230" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
