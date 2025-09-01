@@ -116,6 +116,12 @@ export default {
     itemKey: {
       type: String
     },
+    phoneKey: {
+      type: String
+    },
+    phoneItemKey: {
+      type: String
+    },
   },
 	data() {
 		return {
@@ -146,6 +152,7 @@ export default {
     setValue (value) {
       this.$emit('input', value.id)
       this.obj[this.objKey] = value[this.itemKey]
+      this.obj[this.phoneKey] = value[this.phoneItemKey]
       this.open = false
     },
     /** 搜索按钮操作 */

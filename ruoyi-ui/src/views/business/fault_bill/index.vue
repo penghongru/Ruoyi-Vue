@@ -9,14 +9,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="设备名称" prop="deviceName">
-        <el-input
-          v-model="queryParams.deviceName"
-          clearable
-          placeholder="请输入设备名称"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="代理商编号" prop="agentId">
         <el-input
           v-model="queryParams.agentId"
@@ -49,7 +41,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item> -->
-      <el-form-item label="项目编号" prop="projectId">
+      <!-- <el-form-item label="项目编号" prop="projectId">
         <el-input
           v-model="queryParams.projectId"
           clearable
@@ -64,16 +56,6 @@
           placeholder="请输入项目名称"
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="故障状态" prop="status">
-        <el-select v-model="queryParams.status" clearable placeholder="请选择故障状态">
-          <el-option
-            v-for="dict in dict.type.beta_fault_status"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
       </el-form-item>
       <el-form-item label="故障开始时间">
         <el-date-picker
@@ -112,7 +94,7 @@
           placeholder="请输入维修单编号"
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="维修单号" prop="fixCode">
         <el-input
           v-model="queryParams.fixCode"
@@ -121,7 +103,25 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="维修类型" prop="fixType">
+      <el-form-item label="设备名称" prop="deviceName">
+        <el-input
+          v-model="queryParams.deviceName"
+          clearable
+          placeholder="请输入设备名称"
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="故障状态" prop="status">
+        <el-select v-model="queryParams.status" clearable placeholder="请选择故障状态">
+          <el-option
+            v-for="dict in dict.type.beta_fault_status"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <!-- <el-form-item label="维修类型" prop="fixType">
         <el-select v-model="queryParams.fixType" clearable placeholder="请选择维修类型">
           <el-option
             v-for="dict in dict.type.beta_fix_type"
@@ -130,7 +130,7 @@
             :value="dict.value"
           />
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>

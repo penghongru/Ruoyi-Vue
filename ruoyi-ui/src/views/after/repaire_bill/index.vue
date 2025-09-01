@@ -227,14 +227,14 @@
           />
         </el-select>
       </el-form-item> -->
-      <el-form-item label="故障类型" prop="faultType">
+      <!-- <el-form-item label="故障类型" prop="faultType">
         <el-input
           v-model="queryParams.faultType"
           placeholder="请输入故障类型"
           clearable
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <!-- <el-form-item label="解决方案" prop="solveMethod">
         <el-input
           v-model="queryParams.solveMethod"
@@ -399,10 +399,10 @@
     <el-table v-loading="loading" :data="repaire_billList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="故障单编号" align="center" prop="faultBillId" />
-      <el-table-column label="故障单号" align="center" prop="faultBillCode" />
+      <!-- <el-table-column label="故障单编号" align="center" prop="faultBillId" /> -->
+      <!-- <el-table-column label="故障单号" align="center" prop="faultBillCode" /> -->
       <el-table-column label="维修单号" align="center" prop="code" />
-      <el-table-column label="维修单类型" align="center" prop="billType">
+      <!-- <el-table-column label="维修单类型" align="center" prop="billType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.beta_repaire_bill_type" :value="scope.row.billType"/>
         </template>
@@ -411,16 +411,16 @@
         <template slot-scope="scope">
           <dict-tag :options="dict.type.beta_repaire_type" :value="scope.row.repairType"/>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column label="设备编号" align="center" prop="deviceId" />
-      <el-table-column label="设备名称" align="center" prop="deviceName" />
+      <!-- <el-table-column label="设备名称" align="center" prop="deviceName" /> -->
       <el-table-column label="代理商编号" align="center" prop="agentId" />
-      <el-table-column label="代理商名称" align="center" prop="agentName" />
-      <el-table-column label="客户编号" align="center" prop="customerId" />
+      <!-- <el-table-column label="代理商名称" align="center" prop="agentName" /> -->
+      <!-- <el-table-column label="客户编号" align="center" prop="customerId" /> -->
       <el-table-column label="客户名称" align="center" prop="customerName" />
-      <el-table-column label="客户联系人" align="center" prop="customerContract" />
-      <el-table-column label="客户联系人电话" align="center" prop="customerContractPhone" />
-      <el-table-column label="项目编号" align="center" prop="projectId" />
+      <!-- <el-table-column label="客户联系人" align="center" prop="customerContract" /> -->
+      <!-- <el-table-column label="客户联系人电话" align="center" prop="customerContractPhone" /> -->
+      <!-- <el-table-column label="项目编号" align="center" prop="projectId" /> -->
       <el-table-column label="项目名称" align="center" prop="projectName" />
       <el-table-column label="派工审核状态" align="center" prop="dispatchApprovalStatus">
         <template slot-scope="scope">
@@ -438,7 +438,7 @@
         </template>
       </el-table-column>
       <el-table-column label="维修金额" align="center" prop="repairAmount" />
-      <el-table-column label="维修工程师编号" align="center" prop="repairEngineerId" />
+      <!-- <el-table-column label="维修工程师编号" align="center" prop="repairEngineerId" /> -->
       <el-table-column label="维修工程师名称" align="center" prop="repairEngineerName" />
       <el-table-column label="维修工程师联系方式" align="center" prop="repairEngineerContract" />
       <el-table-column label="是否保质期内" align="center" prop="isShelfLife">
@@ -456,14 +456,13 @@
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isPostponePayment"/>
         </template>
       </el-table-column>
-      <el-table-column label="是否更换配件" align="center" prop="isChangePart">
+      <!-- <el-table-column label="是否更换配件" align="center" prop="isChangePart">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isChangePart"/>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column label="故障类型" align="center" prop="faultType" />
-      <el-table-column label="故障描述" align="center" prop="faultDescription" />
-      <el-table-column label="故障图片" align="center" prop="faultImg" width="100">
+      <!-- <el-table-column label="故障图片" align="center" prop="faultImg" width="100">
         <template slot-scope="scope">
           <image-preview :src="scope.row.faultImg" :width="50" :height="50"/>
         </template>
@@ -478,7 +477,7 @@
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.reportTime, '{y}-{m}-{d}') }}</span>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column label="维修时间" align="center" prop="repairTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.repairTime, '{y}-{m}-{d}') }}</span>
@@ -509,7 +508,8 @@
           <span>{{ parseTime(scope.row.checkTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="验收评分" align="center" prop="checkRate" />
+      <el-table-column label="故障描述" align="center" prop="faultDescription" />
+      <!-- <el-table-column label="验收评分" align="center" prop="checkRate" />
       <el-table-column label="验收描述" align="center" prop="checkDescription" />
       <el-table-column label="验收书" align="center" prop="checkImg" width="100">
         <template slot-scope="scope">
@@ -522,8 +522,8 @@
         </template>
       </el-table-column>
       <el-table-column label="付款信息" align="center" prop="paymentLog" />
-      <el-table-column label="操作日志" align="center" prop="operationLog" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作日志" align="center" prop="operationLog" /> -->
+      <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
