@@ -29,6 +29,70 @@ public class IndexService extends IndexBasicService {
     @Resource
     private IBsWaterFeeService waterFeeService;
 
+    public Map<String, Object> materialCostAnalysis() {
+        List<String> xAxis = ImmutableList.<String>builder()
+                .add("星期一")
+                .add("星期二")
+                .add("星期三")
+                .add("星期四")
+                .add("星期五")
+                .add("星期六")
+                .add("星期日")
+                .build();
+        // 获取时间序列
+        List<String> days = getCurrentWeekTotal();
+        // 获取产值序列
+        List<Double> productions = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            if (!isAfterToday(day)) {
+                productions.add(getProductionValueByDay(day));
+            } else {
+                productions.add(0.0);
+            }
+        }
+        // 获取压力露点序列
+        List<Double> dewPoints = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            if (!isAfterToday(day)) {
+                dewPoints.add(getDewPointByDay(day));
+            } else {
+                dewPoints.add(0.0);
+            }
+        }
+        // 获取材料损耗率
+        List<Double> materialLossRates = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            if (!isAfterToday(day)) {
+                Double materialCost = getMaterialCostByDay(day);
+                Double production = productions.get(i);
+                materialLossRates.add(roundDouble(production == 0.0 ? 0.0 : materialCost / production, 2));
+            } else {
+                materialLossRates.add(0.0);
+            }
+        }
+        // 获取环比数据
+        Double todayMaterialCost = getMaterialCostByDay(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
+        Double todayProduction = getMaterialCostByDay(DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1)));
+        Double todayMaterialLossRate = roundDouble(todayProduction == 0.0 ? 0.0 : todayMaterialCost / todayProduction, 2);
+        Double yesterdayMaterialCost = getMaterialCostByDay(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
+        Double yesterdayProduction = getMaterialCostByDay(DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1)));
+        Double yesterdayMaterialLossRate = roundDouble(yesterdayProduction == 0.0 ? 0.0 : yesterdayMaterialCost / yesterdayProduction, 2);
+        // 获取同行标杆数据
+        BsCustomerInfoConfig customerInfoConfig = getCustomerInfoConfig();
+        return ImmutableMap.<String, Object>builder()
+                .put("materialCostStand", Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getMetrialCostStand).orElse(BigDecimal.ZERO))
+                .put("todayMaterialLossRate", todayMaterialLossRate)
+                .put("MaterialLossRate", todayMaterialCost - yesterdayMaterialCost)
+                .put("xAxis", xAxis)
+                .put("productions", productions)
+                .put("dewPoints", dewPoints)
+                .put("materialLossRates", materialLossRates)
+                .build();
+    }
+
     public Map<String, Object> energyUseRateAnalysis() {
         List<String> xAxis = ImmutableList.<String>builder()
                 .add("星期一")
@@ -117,9 +181,9 @@ public class IndexService extends IndexBasicService {
         // 获取同行标杆数据
         BsCustomerInfoConfig customerInfoConfig = getCustomerInfoConfig();
         return ImmutableMap.<String, Object>builder()
-                .put("todayProduction",todayProduction)
+                .put("todayProduction", todayProduction)
                 .put("m2mProduction", m2mProduction)
-                .put("energyUseStand",Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEnergyUseStand).orElse(BigDecimal.ZERO))
+                .put("energyUseStand", Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEnergyUseStand).orElse(BigDecimal.ZERO))
                 .put("xAxis", xAxis)
                 .put("productions", productions)
                 .put("dewPoints", dewPoints)

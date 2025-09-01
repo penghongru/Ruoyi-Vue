@@ -80,6 +80,12 @@ public class IndexV2Controller {
         return AjaxResult.success();
     }
 
+    @ApiOperation("材料损耗率分析")
+    @GetMapping("/material/cost/analysis")
+    public AjaxResult materialCostAnalysis() {
+        return AjaxResult.success(indexService.materialCostAnalysis());
+    }
+
     @ApiOperation("获取能源利用率分析")
     @GetMapping("/energy/use/rate/analysis")
     public AjaxResult energyUseRateAnalysis() {
