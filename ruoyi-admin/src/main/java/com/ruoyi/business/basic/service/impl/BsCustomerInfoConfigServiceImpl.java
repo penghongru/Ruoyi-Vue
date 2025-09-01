@@ -102,4 +102,9 @@ public class BsCustomerInfoConfigServiceImpl implements IBsCustomerInfoConfigSer
     public int deleteBsCustomerInfoConfigById(Long id) {
         return bsCustomerInfoConfigMapper.deleteBsCustomerInfoConfigById(id);
     }
+
+    @Override
+    public BsCustomerInfoConfig selectBsCustomerInfoConfigByAuthorized(Long agentId, Long customerId) {
+        return bsCustomerInfoConfigMapper.selectBsCustomerInfoConfigByAuthorized(agentId, customerId);
+    }
 }

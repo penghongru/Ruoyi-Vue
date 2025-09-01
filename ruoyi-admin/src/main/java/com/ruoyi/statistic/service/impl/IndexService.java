@@ -2,6 +2,7 @@ package com.ruoyi.statistic.service.impl;
 
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.basic.domain.BsCarbonEmission;
+import com.ruoyi.business.basic.domain.BsCustomerInfoConfig;
 import com.ruoyi.business.basic.service.IBsCarbonEmissionService;
 import com.ruoyi.business.basic.service.IBsElectricityTariffService;
 import com.ruoyi.business.basic.service.IBsWaterFeeService;
@@ -16,10 +17,7 @@ import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class IndexService extends IndexBasicService {
@@ -30,6 +28,90 @@ public class IndexService extends IndexBasicService {
     @Resource
     private IBsWaterFeeService waterFeeService;
 
+    public Map<String, Object> energyUseRateAnalysis() {
+        // 获取水电价格信息
+        Double electricityTariff = Optional.ofNullable(
+                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
+                .orElse(0.0);
+        Double waterFee = Optional.ofNullable(
+                        waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
+                .orElse(0.0);
+        // 获取时间序列
+        List<String> days = getCurrentWeekTotal();
+        // 获取产值序列
+        List<Double> productions = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            if (!isAfterToday(day)) {
+                productions.add(getProductionValueByDay(day));
+            } else {
+                productions.add(0.0);
+            }
+        }
+        // 获取压力露点序列
+        List<Double> dewPoints = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            if (!isAfterToday(day)) {
+                dewPoints.add(getDewPointByDay(day));
+            } else {
+                dewPoints.add(0.0);
+            }
+        }
+        // 获取用水序列
+        List<Double> waters = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            if (!isAfterToday(day)) {
+                waters.add(getWaterCostByDay(day));
+            } else {
+                waters.add(0.0);
+            }
+        }
+        // 获取用电序列
+        List<Double> electricitys = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            if (!isAfterToday(day)) {
+                electricitys.add(getElectricityCostByDay(day));
+            } else {
+                electricitys.add(0.0);
+            }
+        }
+        // 获取用气序列
+        List<Double> gasses = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            if (!isAfterToday(day)) {
+                gasses.add(getGasCostByDay(day));
+            } else {
+                gasses.add(0.0);
+            }
+        }
+        // 获取损耗率序列
+        List<Double> lossRates = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            if (!isAfterToday(day)) {
+                Double energyCost = electricitys.get(i) * electricityTariff + waters.get(i) * waterFee;
+                Double production = productions.get(i);
+                lossRates.add(roundDouble(energyCost == 0.0 ? 0.0 : production / energyCost, 2));
+            } else {
+                lossRates.add(0.0);
+            }
+        }
+        BsCustomerInfoConfig customerInfoConfig = getCustomerInfoConfig();
+        return ImmutableMap.<String, Object>builder()
+                .put("energyUseStand",Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEnergyUseStand).orElse(BigDecimal.ZERO))
+                .put("xAxis", days)
+                .put("productions", productions)
+                .put("dewPoints", dewPoints)
+                .put("waters", waters)
+                .put("electricitys", electricitys)
+                .put("gasses", gasses)
+                .put("lossRates", lossRates)
+                .build();
+    }
 
     public Map<String, Object> electricityCostCategory() {
         String start = LocalDate.now().withDayOfMonth(1).atStartOfDay().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));

@@ -1,5 +1,6 @@
 package com.ruoyi.statistic.service.impl;
 
+import com.ruoyi.business.basic.domain.BsCustomerInfoConfig;
 import com.ruoyi.business.basic.domain.BsDeviceStopRecord;
 import com.ruoyi.business.basic.service.*;
 import com.ruoyi.business.device.domain.BsDevice;
@@ -52,6 +53,8 @@ public class IndexBasicService {
     protected IBsEndCustomerService endCustomerService;
     @Resource
     protected IBsAgentService agentService;
+    @Resource
+    private IBsCustomerInfoConfigService customerInfoConfigService;
 
     /**
      * 获取指定日期的停机率
@@ -844,4 +847,37 @@ public class IndexBasicService {
         }
         return lastYearMonths;
     }
+
+    public List<String> getCurrentWeekTotal() {
+        List<String> weekDates = new ArrayList<>();
+        // 解析当前日期
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate date = LocalDate.now();
+
+        // 获取本周的周一
+        LocalDate monday = date.with(DayOfWeek.MONDAY);
+
+        // 获取本周的周日
+        LocalDate sunday = date.with(DayOfWeek.SUNDAY);
+
+        // 生成从周一到周日的所有日期字符串
+        LocalDate current = monday;
+        while (!current.isAfter(sunday)) {
+            weekDates.add(current.format(formatter));
+            current = current.plusDays(1);
+        }
+        return weekDates;
+    }
+
+    public boolean isAfterToday(String day) {
+        LocalDate now = LocalDate.now();
+        LocalDate parse = LocalDate.parse(day, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        return parse.isAfter(now);
+    }
+
+    public BsCustomerInfoConfig getCustomerInfoConfig() {
+        return customerInfoConfigService.selectBsCustomerInfoConfigByAuthorized(getAgentId(),getCustomerId());
+    }
+
+
 }

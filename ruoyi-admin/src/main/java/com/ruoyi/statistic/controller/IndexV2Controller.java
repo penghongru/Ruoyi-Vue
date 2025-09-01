@@ -80,10 +80,10 @@ public class IndexV2Controller {
         return AjaxResult.success();
     }
 
-    @ApiOperation("获取能耗趋势")
-    @GetMapping("/energy/cost/trend")
-    public AjaxResult energyCostTrend() {
-        return AjaxResult.success();
+    @ApiOperation("获取能源利用率分析")
+    @GetMapping("/energy/use/rate/analysis")
+    public AjaxResult energyUseRateAnalysis() {
+        return AjaxResult.success(indexService.energyUseRateAnalysis());
     }
 
     @ApiOperation("获取综合用电分析")

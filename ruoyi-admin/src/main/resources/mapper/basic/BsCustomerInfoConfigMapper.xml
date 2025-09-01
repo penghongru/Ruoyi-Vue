@@ -46,6 +46,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectBsCustomerInfoConfigVo"/>
         where id = #{id}
     </select>
+    <select id="selectBsCustomerInfoConfigByAuthorized" resultMap="BsCustomerInfoConfigResult">
+        <include refid="selectBsCustomerInfoConfigVo"/>
+        <where>
+            <if test="agentId != null"> and agent_id = #{agentId}</if>
+             <if test="customerId != null"> and customer_id = #{customerId}</if>
+        </where>
+        order by create_time desc
+        limit 1
+    </select>
 
     <insert id="insertBsCustomerInfoConfig" parameterType="BsCustomerInfoConfig" useGeneratedKeys="true" keyProperty="id">
         insert into bs_customer_info_config

@@ -73,4 +73,6 @@ public interface IBsCustomerInfoConfigService {
      * @return 结果
      */
     int deleteBsCustomerInfoConfigById(Long id);
+
+    BsCustomerInfoConfig selectBsCustomerInfoConfigByAuthorized(Long agentId, Long customerId);
 }

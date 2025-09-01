@@ -2,6 +2,7 @@ package com.ruoyi.business.basic.mapper;
 
 import java.util.List;
 import com.ruoyi.business.basic.domain.BsCustomerInfoConfig;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 客户信息配置Mapper接口
@@ -57,4 +58,6 @@ public interface BsCustomerInfoConfigMapper {
      * @return 结果
      */
     int deleteBsCustomerInfoConfigByIds(Long[] ids);
+
+    BsCustomerInfoConfig selectBsCustomerInfoConfigByAuthorized(@Param("agentId") Long agentId, @Param("customerId") Long customerId);
 }
