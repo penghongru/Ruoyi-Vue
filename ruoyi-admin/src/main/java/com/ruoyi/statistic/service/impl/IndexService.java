@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class IndexService extends IndexBasicService {
@@ -29,6 +30,29 @@ public class IndexService extends IndexBasicService {
     @Resource
     private IBsWaterFeeService waterFeeService;
 
+    public Map<String, Object> getUnitCost() {
+        // 查询水电费价格
+        Double electricityTariff = Optional.ofNullable(
+                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
+                .orElse(0.0);
+        Double waterFee = Optional.ofNullable(
+                        waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
+                .orElse(0.0);
+        List<String> days = getLast7Days();
+        List<Double> unitCosts = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            Double production = getProductionValueByDay(day);
+            Double electricityCost = getElectricityCostByDay(day);
+            Double waterCost = getWaterCostByDay(day);
+            Double unitCost = roundDouble(production == 0.0 ? 0.0 : (electricityTariff * electricityCost + waterFee * waterCost) / production, 2);
+            unitCosts.add(unitCost);
+        }
+        return ImmutableMap.<String, Object>builder()
+                .put("xAxis", days.stream().map(day -> day.substring(5)).collect(Collectors.toList()))
+                .put("unitCost", unitCosts)
+                .build();
+    }
 
 
     public Map<String, Object> deviceRunningAnalysis() {
@@ -78,10 +102,10 @@ public class IndexService extends IndexBasicService {
         Double yesterdayDeviceRunRate = 1.0 - getDeviceStopRateByDay(DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1)));
         // 获取同行标杆数据
         BsCustomerInfoConfig customerInfoConfig = getCustomerInfoConfig();
-        return ImmutableMap.<String,Object>builder()
+        return ImmutableMap.<String, Object>builder()
                 .put("todayDeviceRunRate", todayDeviceRunRate)
                 .put("m2mDeviceRunRate", todayDeviceRunRate - yesterdayDeviceRunRate)
-                .put("deviceRunRateStand",Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEquipmentUtilizationStand).orElse(BigDecimal.ZERO))
+                .put("deviceRunRateStand", Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEquipmentUtilizationStand).orElse(BigDecimal.ZERO))
                 .put("xAxis", xAxis)
                 .put("productions", productions)
                 .put("dewPoints", dewPoints)

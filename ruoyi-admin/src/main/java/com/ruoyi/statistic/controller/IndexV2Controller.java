@@ -80,6 +80,12 @@ public class IndexV2Controller {
         return AjaxResult.success();
     }
 
+    @ApiOperation("获取单位能耗数据")
+    @GetMapping("/unit/cost/trend")
+    public AjaxResult getUnitCost() {
+        return AjaxResult.success(indexService.getUnitCost());
+    }
+
     @ApiOperation("非计划停机时间分析")
     @GetMapping("/device/running/analysis")
     public AjaxResult deviceRunningAnalysis() {

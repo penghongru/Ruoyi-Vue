@@ -879,5 +879,33 @@ public class IndexBasicService {
         return customerInfoConfigService.selectBsCustomerInfoConfigByAuthorized(getAgentId(),getCustomerId());
     }
 
+    public List<String> getLast30Days() {
+        List<String> last30Days = new ArrayList<>();
+        // 解析当前日期
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate today = LocalDate.now();
+
+        // 生成过去三十天的日期序列（不包括今天）
+        for (int i = 30; i >= 1; i--) {
+            LocalDate date = today.minusDays(i);
+            last30Days.add(date.format(formatter));
+        }
+        return last30Days;
+    }
+
+    public List<String> getLast7Days() {
+        List<String> last30Days = new ArrayList<>();
+        // 解析当前日期
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate today = LocalDate.now();
+
+        // 生成过去七天的日期序列（不包括今天）
+        for (int i = 7; i >= 1; i--) {
+            LocalDate date = today.minusDays(i);
+            last30Days.add(date.format(formatter));
+        }
+        return last30Days;
+    }
+
 
 }
