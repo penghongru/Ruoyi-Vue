@@ -104,6 +104,7 @@
           plain
           icon="el-icon-download"
           size="mini"
+          :disabled="multiple"
           @click="handleExport"
           v-hasPermi="['monitor:operlog:export']"
         >导出</el-button>

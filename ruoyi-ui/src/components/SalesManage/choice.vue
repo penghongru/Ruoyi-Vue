@@ -51,24 +51,15 @@
         :data="dataList"
         height="calc(100vh - 300px)"
       >
-        <el-table-column label="编号" align="center" prop="id" />
-        <el-table-column label="员工账号" align="center" prop="userName" />
-        <el-table-column label="员工名称" align="center" prop="nickName" />
-        <el-table-column label="角色名称" align="center" prop="roleName" />
-        <el-table-column label="部门名称" align="center" prop="deptName" />
-        <el-table-column label="销售人员数量" align="center" prop="agentCount" />
-        <el-table-column label="客户数量" align="center" prop="customerCount" />
-        <el-table-column label="空压机数量" align="center" prop="airCompressCount" />
-        <el-table-column label="干燥机数量" align="center" prop="dryCompressCount" />
-        <el-table-column label="其他设备数量" align="center" prop="extCount" />
-        <el-table-column label="公众号id" align="center" prop="wxPublicId" />
-        <el-table-column label="居住地址" align="center" prop="address" />
-
+        <el-table-column label="用户编号" align="center" key="userId" prop="userId"  />
+        <el-table-column label="用户名称" align="center" key="userName" prop="userName" />
+        <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" />
+        <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" width="120" />
         <el-table-column
           label="操作"
           fixed="right"
           align="center"
-          width="80"
+          width="180"
           class-name="small-padding fixed-width"
         >
           <template slot-scope="scope">
@@ -93,9 +84,8 @@
     </el-dialog>
   </div>
 </template>
-
 <script>
-import { listSales } from "@/api/business/sales";
+import { listUser } from "@/api/system/user";
 import SalesInfo from './info.vue'
 
 export default {
@@ -132,7 +122,8 @@ export default {
       total: 0,
       queryParams: {
         pageNum: 1,
-        pageSize: 10
+        pageSize: 10,
+        deptId: 670707608850506
       }
 		}
 	},
@@ -150,7 +141,7 @@ export default {
       this.getList()
     },
     setValue (value) {
-      this.$emit('input', value.id)
+      this.$emit('input', value.userId)
       this.obj[this.objKey] = value[this.itemKey]
       this.obj[this.phoneKey] = value[this.phoneItemKey]
       this.open = false
@@ -167,7 +158,7 @@ export default {
     },
     getList() {
       this.loading = true
-      listSales(this.queryParams).then((response) => {
+      listUser(this.queryParams).then((response) => {
         this.dataList = response.rows
         this.total = response.total - 1
         this.loading = false

@@ -97,7 +97,8 @@
           icon="el-icon-download"
           plain
           size="mini"
-          type="warning"
+          type="warning"  
+          :disabled="multiple"
           @click="handleExport"
         >导出
         </el-button>

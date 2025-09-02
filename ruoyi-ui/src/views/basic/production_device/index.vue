@@ -113,6 +113,7 @@
           plain
           icon="el-icon-download"
           size="mini"
+          :disabled="multiple"
           @click="handleExport"
           v-hasPermi="['basic:production_device:export']"
         >导出

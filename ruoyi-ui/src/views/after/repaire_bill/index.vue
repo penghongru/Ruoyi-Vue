@@ -389,6 +389,7 @@
           plain
           icon="el-icon-download"
           size="mini"
+          :disabled="multiple"
           @click="handleExport"
           v-hasPermi="['after:repaire_bill:export']"
         >导出</el-button>

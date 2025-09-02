@@ -123,6 +123,7 @@
           plain
           icon="el-icon-download"
           size="mini"
+          :disabled="multiple"
           @click="handleExport"
           v-hasPermi="['basic:roleManage:export']"
         >导出</el-button>

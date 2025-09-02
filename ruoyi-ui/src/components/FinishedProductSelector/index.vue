@@ -11,9 +11,9 @@
       border
       max-height="300"
     >
-      <el-table-column label="产成品编号" prop="finishedProductCode" width="140" />
-      <el-table-column label="产成品名称" prop="finishedProductName" min-width="200" show-overflow-tooltip />
-      <el-table-column label="规格" prop="spec" width="120" show-overflow-tooltip />
+      <el-table-column label="产成品编号" prop="finishedProductCode" />
+      <el-table-column label="产成品名称" prop="finishedProductName" show-overflow-tooltip />
+      <el-table-column label="规格" prop="spec" show-overflow-tooltip />
       <el-table-column label="市场价" prop="marketPrice" width="120" align="right">
         <template slot-scope="scope">
           <span>¥{{ parseFloat(scope.row.marketPrice).toFixed(2) }}</span>
@@ -97,7 +97,7 @@
         ref="productTable"
       >
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="产成品编号" prop="code" width="120" />
+        <el-table-column label="产成品编号" prop="code" />
         <el-table-column label="产成品名称" prop="name" show-overflow-tooltip />
         <el-table-column label="规格" prop="spec" show-overflow-tooltip />
         <el-table-column label="市场价" prop="marketPrice">

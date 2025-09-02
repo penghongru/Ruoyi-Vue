@@ -86,6 +86,7 @@
             plain
             icon="el-icon-download"
             size="mini"
+            :disabled="multiple"
             @click="handleExport"
             v-hasPermi="['project:customer_configuration:export']"
         >导出</el-button>

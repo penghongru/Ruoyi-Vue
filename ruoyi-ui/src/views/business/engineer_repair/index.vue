@@ -142,6 +142,7 @@
             plain
             icon="el-icon-download"
             size="mini"
+            :disabled="multiple"
             @click="handleExport"
             v-hasPermi="['business:engineer_repair:export']"
         >导出</el-button>

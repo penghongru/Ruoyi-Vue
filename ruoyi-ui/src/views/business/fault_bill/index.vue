@@ -137,7 +137,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <!-- <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:fault_bill:add']"
@@ -180,12 +180,13 @@
           plain
           size="mini"
           type="warning"
+          :disabled="multiple"
           @click="handleExport"
         >导出
         </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row>
+    </el-row> -->
 
     <el-table v-loading="loading" :data="fault_billList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
