@@ -211,6 +211,45 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
+    public Double getAirReactByMonth(String month) {
+        String cacheKey = String.format("index_cache:%s:%s:dewPoint", getDeptId(), month);
+        return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumAirReactByMonth))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    /**
+     * 获取指定日期的平均再生气耗
+     *
+     * @param day
+     * @return
+     */
+    public Double getAirReactByDay(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:dewPoint", getDeptId(), day);
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumAirReactByDay))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    private Double sumAirReactByMonth(String month) {
+        List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
+        Authentication authentication = SecurityUtils.getAuthentication();
+        return daysOfMonth.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::sumAirReactByDay)
+                .average()
+                .orElse(0.0);
+    }
+
+    private Double sumAirReactByDay(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("再生气耗", deviceIds, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
     public Double getElectricityCostByMonth(String month) {
         String cacheKey = String.format("index_cache:%s:%s:electricityCost", getDeptId(), month);
         return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumElectricityCostByMonth))
@@ -876,7 +915,7 @@ public class IndexBasicService {
     }
 
     public BsCustomerInfoConfig getCustomerInfoConfig() {
-        return customerInfoConfigService.selectBsCustomerInfoConfigByAuthorized(getAgentId(),getCustomerId());
+        return customerInfoConfigService.selectBsCustomerInfoConfigByAuthorized(getAgentId(), getCustomerId());
     }
 
     public List<String> getLast30Days() {

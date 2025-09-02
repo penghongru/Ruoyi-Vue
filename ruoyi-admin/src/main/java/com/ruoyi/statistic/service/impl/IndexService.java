@@ -30,6 +30,32 @@ public class IndexService extends IndexBasicService {
     @Resource
     private IBsWaterFeeService waterFeeService;
 
+    public List<Map<String, Object>> getGasUseData() {
+        // 查询水电费价格
+        Double electricityTariff = Optional.ofNullable(
+                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
+                .orElse(0.0);
+        Double waterFee = Optional.ofNullable(
+                        waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
+                .orElse(0.0);
+        return getLast30Days().stream().map(day -> {
+                    Double production = getProductionValueByDay(day);
+                    Double electricityCost = getElectricityCostByDay(day);
+                    Double waterCost = getWaterCostByDay(day);
+                    Double gasCost = getGasCostByDay(day);
+                    Double airReact = getAirReactByDay(day);
+                    Double unitCost = roundDouble(production == 0.0 ? 0.0 : (electricityTariff * electricityCost + waterFee * waterCost) / production, 2);
+                    return ImmutableMap.<String, Object>builder()
+                            .put("time", day.substring(5))
+                            .put("gasUse", gasCost)
+                            .put("airReact", airReact)
+                            .put("unitCost", unitCost)
+                            .build();
+                })
+                .sorted((before, after) -> after.get("time").toString().compareTo(before.get("time").toString()))
+                .collect(Collectors.toList());
+    }
+
     public Map<String, Object> getUnitCost() {
         // 查询水电费价格
         Double electricityTariff = Optional.ofNullable(
