@@ -11,19 +11,6 @@
               </div>
               <h1 class="welcome-title">欢迎使用雅曼ERP系统</h1>
               <p class="welcome-subtitle">{{ $store.getters.name }}，您好！</p>
-              <p class="welcome-description">
-                作为供应商用户，您可以通过左侧菜单访问相关的采购单管理和分析功能。
-              </p>
-              <div class="welcome-actions">
-                <el-button type="primary" size="large" @click="$router.push('/business/purchase_statistics')">
-                  <i class="el-icon-data-line"></i>
-                  采购单统计
-                </el-button>
-                <el-button type="success" size="large" @click="$router.push('/business/purchase_analyze')">
-                  <i class="el-icon-data-analysis"></i>
-                  采购单分析
-                </el-button>
-              </div>
             </div>
           </el-card>
         </el-col>
