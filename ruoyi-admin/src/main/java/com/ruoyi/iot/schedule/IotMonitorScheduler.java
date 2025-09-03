@@ -10,6 +10,7 @@ import com.ruoyi.iot.service.IDataCleanupService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PreDestroy;
@@ -74,6 +75,7 @@ public class IotMonitorScheduler {
     /**
      * 执行终端数据查询, 通过定时任务框架 quartz 调用
      */
+    @Scheduled(cron = "0/1 * * * * ?")
     public void monitor() {
         // 检查端口，非9000端口跳过采集
         if (!purchaseEnable) {
