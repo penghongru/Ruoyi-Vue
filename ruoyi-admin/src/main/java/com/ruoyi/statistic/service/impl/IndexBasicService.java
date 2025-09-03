@@ -938,8 +938,8 @@ public class IndexBasicService {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         LocalDate today = LocalDate.now();
 
-        // 生成过去七天的日期序列（不包括今天）
-        for (int i = 7; i >= 0; i--) {
+        // 生成过去七天的日期序列（包括今天）
+        for (int i = 6; i >= 0; i--) {
             LocalDate date = today.minusDays(i);
             last7Days.add(date.format(formatter));
         }
