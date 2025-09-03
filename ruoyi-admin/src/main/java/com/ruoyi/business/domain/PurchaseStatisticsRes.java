@@ -24,6 +24,9 @@ public class PurchaseStatisticsRes extends Purchase {
     @Excel(name = "单价")
     @ApiModelProperty(value = "单价")
     private Double unitPrice;
+    @Excel(name = "颜色尺码")
+    @ApiModelProperty(value = "颜色尺码")
+    private String colorSize;
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "交货日期", width = 30, dateFormat = "yyyy-MM-dd")
     private Date deliveryDate;
@@ -117,5 +120,13 @@ public class PurchaseStatisticsRes extends Purchase {
 
     public void setPreInCount(Long preInCount) {
         this.preInCount = preInCount;
+    }
+
+    public String getColorSize() {
+        return colorSize;
+    }
+
+    public void setColorSize(String colorSize) {
+        this.colorSize = colorSize;
     }
 }

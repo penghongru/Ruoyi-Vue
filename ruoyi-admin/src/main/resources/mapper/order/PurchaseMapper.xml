@@ -117,6 +117,7 @@
         <result property="productNo" column="product_no"/>
         <result property="jan" column="jan"/>
         <result property="unitPrice" column="unit_price"/>
+        <result property="colorSize" column="color_size"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
         <result property="updateBy" column="update_by"/>
@@ -131,6 +132,7 @@
         <result property="sku" column="sku"/>
         <result property="jan" column="jan"/>
         <result property="img" column="img"/>
+        <result property="colorSize" column="color_size"/>
         <result property="purchaseDate" column="purchase_date"/>
         <result property="purchaseCount" column="purchase_count"/>
         <result property="preInCount" column="pre_in_count"/>
@@ -222,6 +224,7 @@
         select
         ym_purchase_detail.sku AS sku,
         ym_purchase_detail.product_no AS product_no,
+        ym_product.color_size AS color_size,
         sum(ym_purchase_detail.count) AS count,
         sum(ym_purchase_detail.pre_in_count) as pre_in_count,
         ( SELECT sum( ym_purchase_write_off.count ) FROM ym_purchase_write_off WHERE ym_purchase_write_off.purchase_id =
@@ -229,6 +232,7 @@
         ym_purchase_detail.product_no) AS write_off_count
         from ym_purchase
         left join ym_purchase_detail on ym_purchase.id = ym_purchase_detail.purchase_id
+        left join ym_product on ym_product.product_no = ym_purchase_detail.product_no
         where ym_purchase_detail.pre_in_count > 0
         <if test="purchaseOrder != null and purchaseOrder !=''">
             and ym_purchase.purchase_order like concat('%', #{purchaseOrder}, '%')
@@ -261,7 +265,7 @@
             and ym_purchase_detail.delivery_date &lt; #{params.endDeliveryDate}
         </if>
         ${params.supplierDataScope}
-        group by ym_purchase_detail.sku, ym_purchase_detail.store_sku
+        group by ym_purchase_detail.sku, ym_purchase_detail.store_sku, ym_product.color_size
     </select>
     <select id="purchaseAnalyze" parameterType="purchaseAnalyzeQuery" resultMap="PurchaseAnalyzeRes">
         select
@@ -273,6 +277,7 @@
         ym_purchase_detail.jan as jan,
         ym_purchase_detail.delivery_date as delivery_date,
         ym_product.img as img,
+        ym_product.color_size as color_size,
         sum(ym_purchase_detail.count) AS purchase_count,
         sum(ym_purchase_detail.pre_in_count) AS pre_in_count,
         (
@@ -319,7 +324,7 @@
             ${params.supplierDataScope}
         </where>
         group by
-        ym_purchase_detail.sku,ym_purchase.supplier_id,ym_purchase.purchase_date,ym_purchase_detail.store_sku,ym_purchase_detail.product_no,ym_purchase_detail.jan,ym_purchase_detail.delivery_date,ym_product.img
+        ym_purchase_detail.sku,ym_purchase.supplier_id,ym_purchase.purchase_date,ym_purchase_detail.store_sku,ym_purchase_detail.product_no,ym_purchase_detail.jan,ym_purchase_detail.delivery_date,ym_product.img,ym_product.color_size
         order by ym_purchase.purchase_date asc
     </select>
 

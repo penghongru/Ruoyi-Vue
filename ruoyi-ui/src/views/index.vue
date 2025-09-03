@@ -1,6 +1,37 @@
 <template>
   <div>
-    <div class="app-container home">
+    <!-- 供应商用户欢迎页面 -->
+    <div v-if="isSupplierUser" class="app-container home">
+      <el-row justify="center" type="flex">
+        <el-col :span="12">
+          <el-card class="welcome-card">
+            <div class="welcome-content">
+              <div class="welcome-icon">
+                <i class="el-icon-user-solid"></i>
+              </div>
+              <h1 class="welcome-title">欢迎使用雅曼ERP系统</h1>
+              <p class="welcome-subtitle">{{ $store.getters.name }}，您好！</p>
+              <p class="welcome-description">
+                作为供应商用户，您可以通过左侧菜单访问相关的采购单管理和分析功能。
+              </p>
+              <div class="welcome-actions">
+                <el-button type="primary" size="large" @click="$router.push('/business/purchase_statistics')">
+                  <i class="el-icon-data-line"></i>
+                  采购单统计
+                </el-button>
+                <el-button type="success" size="large" @click="$router.push('/business/purchase_analyze')">
+                  <i class="el-icon-data-analysis"></i>
+                  采购单分析
+                </el-button>
+              </div>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+    </div>
+
+    <!-- 普通用户统计页面 -->
+    <div v-else class="app-container home">
       <el-row :gutter="20">
         <el-col :span="6">
           <el-card v-loading="storeLoading">
@@ -351,6 +382,13 @@ import {indexStatistics, stockStatistics, storePendingOutbound, supplierPendingI
 
 export default {
   name: "Index",
+  computed: {
+    // 判断当前用户是否为供应商角色
+    isSupplierUser() {
+      const roles = this.$store.getters.roles || [];
+      return roles.includes('supplier');
+    }
+  },
   data() {
     return {
       // 其他统计数据
@@ -434,8 +472,11 @@ export default {
     };
   },
   created() {
-    this.getInfo();
-    this.getStockList();
+    // 供应商用户不加载统计数据
+    if (!this.isSupplierUser) {
+      this.getInfo();
+      this.getStockList();
+    }
   },
   methods: {
     // 获取基础统计信息
@@ -867,6 +908,54 @@ export default {
     .pagination-container {
       text-align: center;
       margin-top: 20px;
+    }
+  }
+
+  // 供应商用户欢迎页面样式
+  .welcome-card {
+    margin-top: 100px;
+    text-align: center;
+
+    .welcome-content {
+      padding: 40px 20px;
+
+      .welcome-icon {
+        font-size: 80px;
+        color: #409EFF;
+        margin-bottom: 20px;
+      }
+
+      .welcome-title {
+        font-size: 32px;
+        color: #303133;
+        margin-bottom: 10px;
+        font-weight: 600;
+      }
+
+      .welcome-subtitle {
+        font-size: 20px;
+        color: #606266;
+        margin-bottom: 20px;
+      }
+
+      .welcome-description {
+        font-size: 16px;
+        color: #909399;
+        margin-bottom: 40px;
+        line-height: 1.6;
+      }
+
+      .welcome-actions {
+        .el-button {
+          margin: 0 10px;
+          padding: 15px 30px;
+          font-size: 16px;
+
+          i {
+            margin-right: 8px;
+          }
+        }
+      }
     }
   }
 }

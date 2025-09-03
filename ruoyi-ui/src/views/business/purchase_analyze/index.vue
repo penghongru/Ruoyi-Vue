@@ -137,6 +137,12 @@
       <el-table-column label="店铺SKU" align="center" prop="storeSku"/>
       <el-table-column label="商品编号" align="center" prop="productNo"/>
       <el-table-column label="JAN码" align="center" prop="jan"/>
+      <el-table-column label="颜色尺码" align="center" prop="colorSize"/>
+      <el-table-column label="交货日期" align="center" prop="deliveryDate" width="120">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="采购单数量" align="center" prop="purchaseCount"/>
       <el-table-column label="入库数量" align="center">
         <template slot-scope="scope">

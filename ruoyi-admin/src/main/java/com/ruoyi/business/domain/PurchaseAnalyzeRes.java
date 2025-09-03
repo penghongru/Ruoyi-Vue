@@ -31,6 +31,10 @@ public class PurchaseAnalyzeRes extends Purchase {
     @ApiModelProperty(value = "产品图片")
     private String img;
 
+    @Excel(name = "颜色尺码")
+    @ApiModelProperty(value = "颜色尺码")
+    private String colorSize;
+
     @Excel(name = "采购单数量")
     private Integer purchaseCount;
     @Excel(name = "待入库数量")
@@ -119,5 +123,13 @@ public class PurchaseAnalyzeRes extends Purchase {
 
     public void setPreInCount(Long preInCount) {
         this.preInCount = preInCount;
+    }
+
+    public String getColorSize() {
+        return colorSize;
+    }
+
+    public void setColorSize(String colorSize) {
+        this.colorSize = colorSize;
     }
 }
