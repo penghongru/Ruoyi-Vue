@@ -939,7 +939,7 @@ public class IndexBasicService {
         LocalDate today = LocalDate.now();
 
         // 生成过去七天的日期序列（不包括今天）
-        for (int i = 1; i <= 1; i++) {
+        for (int i = 7; i >= 0; i--) {
             LocalDate date = today.minusDays(i);
             last7Days.add(date.format(formatter));
         }
