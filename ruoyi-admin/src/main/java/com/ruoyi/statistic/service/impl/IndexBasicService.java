@@ -933,17 +933,17 @@ public class IndexBasicService {
     }
 
     public List<String> getLast7Days() {
-        List<String> last30Days = new ArrayList<>();
+        List<String> last7Days = new ArrayList<>();
         // 解析当前日期
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         LocalDate today = LocalDate.now();
 
         // 生成过去七天的日期序列（不包括今天）
-        for (int i = 7; i >= 1; i--) {
+        for (int i = 1; i <= 1; i++) {
             LocalDate date = today.minusDays(i);
-            last30Days.add(date.format(formatter));
+            last7Days.add(date.format(formatter));
         }
-        return last30Days;
+        return last7Days;
     }
 
 

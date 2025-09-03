@@ -83,7 +83,7 @@ public class IndexService extends IndexBasicService {
 
     public Map<String, Object> deviceRunningAnalysis() {
         // 获取时间序列
-        List<String> days = getCurrentWeekTotal();
+        List<String> days = getLast7Days();
         // 获取产值序列
         List<Double> productions = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
@@ -132,7 +132,7 @@ public class IndexService extends IndexBasicService {
 
     public Map<String, Object> materialCostAnalysis() {
         // 获取时间序列
-        List<String> days = getCurrentWeekTotal();
+        List<String> days = getLast7Days();
         // 获取产值序列
         List<Double> productions = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
@@ -194,7 +194,7 @@ public class IndexService extends IndexBasicService {
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
         // 获取时间序列
-        List<String> days = getCurrentWeekTotal();
+        List<String> days = getLast7Days();
         // 获取产值序列
         List<Double> productions = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
