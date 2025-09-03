@@ -36,6 +36,27 @@ export const energyUseRateAnalysisV2 = () => {
   })
 }
 
+export const deviceRunningAnalysisV2 = () => {
+  return request({
+    url: '/index/v2/device/running/analysis',
+    method: 'get'
+  })
+}
+
+export const energyGasElectricityUseDataV2 = () => {
+  return request({
+    url: '/index/v2/gas/electricity/use/data',
+    method: 'get'
+  })
+}
+
+export const energyUnitCostTrendV2 = () => {
+  return request({
+    url: '/index/v2/unit/cost/trend',
+    method: 'get'
+  })
+}
+
 /** --- v2 ⬆️ ---  */
 
 
