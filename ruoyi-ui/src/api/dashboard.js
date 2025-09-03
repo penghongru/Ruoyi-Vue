@@ -1,6 +1,45 @@
 import request from '@/utils/request'
 
 // 获取首页能耗看板数据
+export const energyConsumptionV2 = () => {
+  return request({
+    url: '/index/v2/energy/consumption',
+    method: 'get'
+  })
+}
+
+export const energyAnalysisSeasonV2 = (range) => {
+  return request({
+    url: '/index/v2/energy/total/analysis/' + range,
+    method: 'get'
+  })
+}
+
+export const energyElectricityCostCategoryV2 = () => {
+  return request({
+    url: '/index/v2/energy/electricity/cost/category',
+    method: 'get'
+  })
+}
+
+export const energyMaterialCostAnalysisV2 = () => {
+  return request({
+    url: '/index/v2/material/cost/analysis',
+    method: 'get'
+  })
+}
+
+export const energyUseRateAnalysisV2 = () => {
+  return request({
+    url: '/index/v2/energy/use/rate/analysis',
+    method: 'get'
+  })
+}
+
+/** --- v2 ⬆️ ---  */
+
+
+// 获取首页能耗看板数据
 export const energyConsumption = () => {
   return request({
     url: '/index/energy/consumption',
