@@ -73,6 +73,10 @@ public class Product extends BaseEntity {
     @ApiModelProperty(value = "图片")
     private String img;
 
+    @Excel(name = "颜色尺码")
+    @ApiModelProperty(value = "颜色尺码")
+    private String colorSize;
+
     public Long getId() {
         return id;
     }
@@ -169,6 +173,14 @@ public class Product extends BaseEntity {
         this.img = img;
     }
 
+    public String getColorSize() {
+        return colorSize;
+    }
+
+    public void setColorSize(String colorSize) {
+        this.colorSize = colorSize;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
@@ -184,6 +196,7 @@ public class Product extends BaseEntity {
                 .append("categoryId", getCategoryId())
                 .append("categoryName", getCategoryName())
                 .append("img", getImg())
+                .append("colorSize", getColorSize())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())

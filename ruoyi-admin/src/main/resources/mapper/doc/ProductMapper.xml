@@ -17,6 +17,7 @@
         <result property="categoryId" column="category_id"/>
         <result property="categoryName" column="category_name"/>
         <result property="img" column="img"/>
+        <result property="colorSize" column="color_size"/>
         <result property="remark" column="remark"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -36,6 +37,7 @@
         <result property="categoryId" column="category_id"/>
         <result property="categoryName" column="category_name"/>
         <result property="img" column="img"/>
+        <result property="colorSize" column="color_size"/>
         <result property="remark" column="remark"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -67,6 +69,7 @@
                category_id,
                category_name,
                img,
+               color_size,
                remark,
                create_by,
                create_time,
@@ -89,6 +92,7 @@
             <if test="categoryId != null ">and category_id = #{categoryId}</if>
             <if test="categoryName != null  and categoryName != ''">and category_name like concat('%', #{categoryName}, '%')</if>
             <if test="img != null  and img != ''">and img = #{img}</if>
+            <if test="colorSize != null  and colorSize != ''">and color_size like concat('%', #{colorSize}, '%')</if>
             <if test="storeId != null">
                 and sku in (select sku from ym_store_product where store_id = #{storeId})
             </if>
@@ -304,6 +308,7 @@
             <if test="categoryId != null">category_id,</if>
             <if test="categoryName != null">category_name,</if>
             <if test="img != null">img,</if>
+            <if test="colorSize != null">color_size,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -322,6 +327,7 @@
             <if test="categoryId != null">#{categoryId},</if>
             <if test="categoryName != null">#{categoryName},</if>
             <if test="img != null">#{img},</if>
+            <if test="colorSize != null">#{colorSize},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -344,6 +350,7 @@
             <if test="categoryId != null">category_id = #{categoryId},</if>
             <if test="categoryName != null">category_name = #{categoryName},</if>
             <if test="img != null">img = #{img},</if>
+            <if test="colorSize != null">color_size = #{colorSize},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>

@@ -44,6 +44,10 @@ public class ProductImport {
     @ApiModelProperty(value = "图片")
     private String img;
 
+    @Excel(name = "颜色尺码")
+    @ApiModelProperty(value = "颜色尺码")
+    private String colorSize;
+
     public Long getId() {
         return id;
     }
@@ -122,5 +126,13 @@ public class ProductImport {
 
     public void setImg(String img) {
         this.img = img;
+    }
+
+    public String getColorSize() {
+        return colorSize;
+    }
+
+    public void setColorSize(String colorSize) {
+        this.colorSize = colorSize;
     }
 }

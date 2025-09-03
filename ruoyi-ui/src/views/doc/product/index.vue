@@ -63,6 +63,14 @@
           />
         </div>
       </el-form-item>
+      <el-form-item label="颜色尺码" prop="colorSize">
+        <el-input
+          v-model="queryParams.colorSize"
+          placeholder="请输入颜色尺码"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -154,6 +162,7 @@
           <image-preview :src="scope.row.img" :width="50" :height="50"/>
         </template>
       </el-table-column>
+      <el-table-column label="颜色尺码" align="center" prop="colorSize"/>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -242,6 +251,11 @@
           <el-col :span="24">
             <el-form-item label="图片" prop="img">
               <el-input v-model="form.img" type="textarea" placeholder="请输入图片链接,逗号分隔"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="颜色尺码" prop="colorSize">
+              <el-input v-model="form.colorSize" placeholder="请输入颜色尺码"/>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -355,6 +369,7 @@ export default {
         categoryId: null,
         categoryName: null,
         img: null,
+        colorSize: null,
       },
       // 表单参数
       form: {},
@@ -444,6 +459,7 @@ export default {
         categoryId: null,
         categoryName: null,
         img: null,
+        colorSize: null,
         remark: null,
         createBy: null,
         createTime: null,
