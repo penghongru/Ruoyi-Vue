@@ -24,7 +24,7 @@
                   当日总能耗
                 </div>
                 <div class="line-2">
-                  {{ toFixed(energyConsumptionData.today.energyCost, 3) }}万元
+                  {{ toFixed(energyConsumptionData.productionCost.today, 3) }}元
                 </div>
               </div>
 
@@ -35,14 +35,14 @@
                       实时用水
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ toFixed(energyConsumptionData.today.waterUse, 3) }} 吨
+                      {{ toFixed(energyConsumptionData.water.today, 3) }} 吨
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
-                    昨日：{{ toFixed(energyConsumptionData.yesterday.waterUse, 3) }} 吨
+                    昨日：{{ toFixed(energyConsumptionData.water.yesterday, 3) }} 吨
                   </div>
                   <div class="f12">
-                    比昨日：{{ contrast('waterUse', '吨') }}
+                    比昨日：{{ energyConsumptionData.water.diff }} ({{ energyConsumptionData.water.percent }})
                   </div>
                 </el-col>
                 <el-col :span="12">
@@ -51,14 +51,14 @@
                       实时用电
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ toFixed(energyConsumptionData.today.electricityUse, 3) }} KWH
+                      {{ toFixed(energyConsumptionData.electricity.today, 3) }} KWH
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
-                    昨日：{{ toFixed(energyConsumptionData.yesterday.electricityUse, 3) }} KWH
+                    昨日：{{ toFixed(energyConsumptionData.electricity.yesterday, 3) }} KWH
                   </div>
                   <div class="f12">
-                    比昨日：{{ contrast('electricityUse', 'KWH') }}
+                    比昨日：{{ energyConsumptionData.electricity.diff }} ({{ energyConsumptionData.electricity.percent }})
                   </div>
                 </el-col>
               </el-row>
@@ -69,14 +69,14 @@
                       实时用气
                     </div>
                     <div class="f14 m-t-xs">
-                      {{ toFixed(energyConsumptionData.today.gasUse, 3) }} m³
+                      {{ toFixed(energyConsumptionData.gas.today, 3) }} m³
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
-                    昨日：{{ toFixed(energyConsumptionData.yesterday.gasUse, 3) }} m³
+                    昨日：{{ toFixed(energyConsumptionData.gas.yesterday, 3) }} m³
                   </div>
                   <div class="f12">
-                    比昨日：{{ contrast('gasUse', 'm³') }}
+                    比昨日：{{ energyConsumptionData.gas.diff }} ({{ energyConsumptionData.gas.percent }})
                   </div>
                 </el-col>
                 <el-col :span="12">
@@ -85,14 +85,14 @@
                       碳排放
                     </div>
                     <div class="f14 m-t-xs">
-                      {{ toFixed(energyConsumptionData.today.carbonEmission, 3) }} KGCO₂
+                      {{ toFixed(energyConsumptionData.carbon.today, 3) }} KGCO₂
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
-                    昨日：{{ toFixed(energyConsumptionData.yesterday.carbonEmission, 3) }} KGCO₂
+                    昨日：{{ toFixed(energyConsumptionData.carbon.yesterday, 3) }} KGCO₂
                   </div>
                   <div class="f12">
-                    比昨日：{{ contrast('carbonEmission', 'KGCO₂') }}
+                    比昨日：{{ energyConsumptionData.carbon.diff }} ({{ energyConsumptionData.carbon.percent }})
                   </div>
                 </el-col>
               </el-row>
@@ -221,7 +221,20 @@
         <el-col :span="6">
           <div class="dashboard-div" style="height: 225px;">
             <div class="dashboard-div-title">
-              综合能耗分析
+              <div class="df-sb">
+                <div>综合能耗分析</div>
+                <div class="f12 fw-500 df-l t-c">
+                  <div class="w-30 pointer" @click="changeTime('day')" :class="{'c-success': timeType === 'day'}">日</div>
+                  <div>/</div>
+                  <div class="w-30 pointer" @click="changeTime('week')" :class="{'c-success': timeType === 'week'}">周</div>
+                  <div>/</div>
+                  <div class="w-30 pointer" @click="changeTime('month')" :class="{'c-success': timeType === 'month'}">月</div>
+                  <div>/</div>
+                  <div class="w-30 pointer" @click="changeTime('season')" :class="{'c-success': timeType === 'season'}">季</div>
+                  <div>/</div>
+                  <div class="w-30 pointer" @click="changeTime('year')" :class="{'c-success': timeType === 'year'}">年</div>
+                </div>
+              </div>
             </div>
             <div class="p-l p-r p-t">
               <table class="w100 t-c f12" style="border-collapse: collapse; border-spacing: 0;">
@@ -234,7 +247,7 @@
                   <th>水</th>
                   <th>单位产<br />值能耗</th>
                 </tr>
-                <tr style="border-bottom: 1px solid #48382778;">
+                <tr style="border-bottom: 1px solid #48382778;" v-if="energyAnalysisSeasonData.current">
                   <td style="height: 42px;">数值<br />(万元)</td>
                   <td>
                     {{ energyAnalysisSeasonData.current.production }}
@@ -243,19 +256,19 @@
                     {{ toFixed(energyAnalysisSeasonData.current.dewPoint, 3) }}
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.current.electricityUse, 3) }}
+                    {{ toFixed(energyAnalysisSeasonData.current.electricity, 3) }}
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.current.gasUse, 3) }}
+                    {{ toFixed(energyAnalysisSeasonData.current.gas, 3) }}
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.current.waterUse, 3) }}
+                    {{ toFixed(energyAnalysisSeasonData.current.water, 3) }}
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.current.unitEnergyCost, 3) }}
+                    {{ toFixed(energyAnalysisSeasonData.current.unitCost, 3) }}
                   </td>
                 </tr>
-                <tr style="border-bottom: 1px solid #48382778;">
+                <tr style="border-bottom: 1px solid #48382778;" v-if="energyAnalysisSeasonData.m2m">
                   <td style="height: 42px;">环比<br />(百分比)</td>
                   <td>
                     {{ energyAnalysisSeasonData.m2m.production }}
@@ -264,19 +277,19 @@
                     {{ toFixed(energyAnalysisSeasonData.m2m.dewPoint, 2) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.m2m.electricityUse, 2) }}%
+                    {{ toFixed(energyAnalysisSeasonData.m2m.electricity, 2) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.m2m.gasUse, 2) }}%
+                    {{ toFixed(energyAnalysisSeasonData.m2m.gas, 2) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.m2m.waterUse, 2) }}%
+                    {{ toFixed(energyAnalysisSeasonData.m2m.water, 2) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.m2m.unitEnergyCost, 2) }}%
+                    {{ toFixed(energyAnalysisSeasonData.m2m.unitCost, 2) }}%
                   </td>
                 </tr>
-                <tr>
+                <tr v-if="energyAnalysisSeasonData.y2y">
                   <td style="height: 42px;">同比<br />(百分比)</td>
                   <td>
                     {{ energyAnalysisSeasonData.y2y.production }}
@@ -285,16 +298,16 @@
                     {{ toFixed(energyAnalysisSeasonData.y2y.dewPoint, 2) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.y2y.electricityUse, 2) }}%
+                    {{ toFixed(energyAnalysisSeasonData.y2y.electricity, 2) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.y2y.gasUse, 2) }}%
+                    {{ toFixed(energyAnalysisSeasonData.y2y.gas, 2) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.y2y.waterUse, 2) }}%
+                    {{ toFixed(energyAnalysisSeasonData.y2y.water, 2) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.y2y.unitEnergyCost, 2) }}%
+                    {{ toFixed(energyAnalysisSeasonData.y2y.unitCost, 2) }}%
                   </td>
                 </tr>
               </table>
@@ -313,7 +326,7 @@
                       生活用电
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ toFixed(energyAnalysisSeasonData.electricityAnalysis.lifeUse, 2) }} m³
+                      {{ toFixed(energyElectricityCostCategoryData.lifeUse, 2) }} KWH
                     </div>
                   </div>
                 </el-col>
@@ -323,7 +336,7 @@
                       办公用电
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ toFixed(energyAnalysisSeasonData.electricityAnalysis.officeUse, 2) }} m³
+                      {{ toFixed(energyElectricityCostCategoryData.officeUse, 2) }} KWH
                     </div>
                   </div>
                 </el-col>
@@ -333,7 +346,7 @@
                       生产用电
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ toFixed(energyAnalysisSeasonData.electricityAnalysis.productionUse, 2) }} m³
+                      {{ toFixed(energyElectricityCostCategoryData.productionUse, 2) }} KWH
                     </div>
                   </div>
                 </el-col>
@@ -349,7 +362,7 @@
               材料损耗率
             </div>
             <div class="p-10 m-t-lg">
-              <LineChart :chart-data="energyCostTrendData.line1" />
+              <LineChart :chart-data="energyMaterialCostAnalysisData" />
             </div>
           </div>
         </el-col>
@@ -359,7 +372,7 @@
               单位生产能耗 (总用能/总产值)
             </div>
             <div class="p-10 m-t-lg">
-              <LineChart :chart-data="energyCostTrendData.line2" />
+              <LineChart :chart-data="energyUseRateAnalysisData" />
             </div>
           </div>
         </el-col>
@@ -379,7 +392,7 @@
 </template>
 
 <script>
-import { energyConsumption, energyAnalysisSeason, energyCostTrend, realtimeStatistics } from '@/api/dashboard'
+import { energyConsumptionV2, energyAnalysisSeasonV2, energyElectricityCostCategoryV2, energyMaterialCostAnalysisV2, energyUseRateAnalysisV2, energyCostTrend, realtimeStatistics } from '@/api/dashboard'
 import { listMonitorDevice } from '@/api/business/device'
 import DataDrilling from './dataDrilling.vue'
 import DeviceItem from './deviceItem.vue'
@@ -398,9 +411,13 @@ export default {
     return {
       nowData: null,
       nowTime: null,
+      timeType: 'day',
       energyConsumptionData: {
-        today: {},
-        yesterday: {},
+        electricity: {},
+        water: {},
+        gas: {},
+        carbon: {},
+        productionCost: {}
       },
       energyAnalysisSeasonData: {
         current: {},
@@ -408,11 +425,14 @@ export default {
         y2y: {},
         electricityAnalysis: {}
       },
+      energyElectricityCostCategoryData: {},
       energyCostTrendData: {
         line1: {},
         line2: {},
         line3: {},
       },
+      energyMaterialCostAnalysisData: {},
+      energyUseRateAnalysisData: {},
       realtimeStatisticsData: {
         '实时用水':  [],
         '实时用气':  [],
@@ -510,65 +530,41 @@ export default {
       }, 1000);
     },
     contrast (key, unit) {
-      const today = this.energyConsumptionData.today[key];
-      const yesterday = this.energyConsumptionData.yesterday[key];
-      const diff = this.toFixed(today - yesterday, 3);
-      if (diff > 0) {
-        const percent = (diff / yesterday * 100).toFixed(2);
-        return `+${diff} ${unit} (+${percent}%)`;
-      } else if (diff < 0) {
-        const percent = (diff / yesterday * 100).toFixed(2);
-        return `${diff} ${unit} (${percent}%)`;
-      } else {
-        return `0 ${unit} (0%)`;
-      }
+      // const today = this.energyConsumptionData.today[key];
+      // const yesterday = this.energyConsumptionData.yesterday[key];
+      // const diff = this.toFixed(today - yesterday, 3);
+      // if (diff > 0) {
+      //   const percent = (diff / yesterday * 100).toFixed(2);
+      //   return `+${diff} ${unit} (+${percent}%)`;
+      // } else if (diff < 0) {
+      //   const percent = (diff / yesterday * 100).toFixed(2);
+      //   return `${diff} ${unit} (${percent}%)`;
+      // } else {
+      //   return `0 ${unit} (0%)`;
+      // }
     },
     energyConsumption () {
-      energyConsumption().then(res => {
+      energyConsumptionV2().then(res => {
         this.energyConsumptionData = res.data;
       })
     },
+    changeTime (timeType) {
+      this.timeType = timeType;
+      this.energyAnalysisSeason()
+    },
     energyAnalysisSeason () {
-      energyAnalysisSeason().then(res => {
+      energyAnalysisSeasonV2(this.timeType).then(res => {
         this.energyAnalysisSeasonData = res.data;
       })
     },
+    energyElectricityCostCategory () {
+      energyElectricityCostCategoryV2().then(res => {
+        this.energyElectricityCostCategoryData = res.data;
+      })
+    },
     energyCostTrend () {
-      energyCostTrend().then(res => {
-        this.energyCostTrendData = res.data;
-        var xAxis = []
-        var serieGasUse = []
-        var serieProduction = []
-        var serieMaterialCost = []
-        var serieDewPoint = []
-        var serieElectricityUse = []
-        var serieWaterUse = []
-        var serieEnergyCost = []
-        var serieDeviceStopTime = []
-        // 损耗率
-        var serieLossRate = []
-        // 能源利用率
-        var serieEnergyUtilization = []
-        // 设备利用率
-        var serieDeviceUtilization = []
-
-        for (var date in res.data) {
-          xAxis.push(date.substr(5))
-          serieGasUse.push(res.data[date].gasUse)
-          serieProduction.push(res.data[date].production)
-          serieMaterialCost.push(res.data[date].materialCost)
-          serieDewPoint.push(res.data[date].dewPoint)
-          serieElectricityUse.push(res.data[date].electricityUse)
-          serieWaterUse.push(res.data[date].waterUse)
-          serieEnergyCost.push(res.data[date].energyCost)
-          serieDeviceStopTime.push(res.data[date].deviceStopTime)
-
-          serieLossRate.push(res.data[date].materialCost / res.data[date].production)
-          serieEnergyUtilization.push((res.data[date].energyCost + res.data[date].waterUse + res.data[date].gasUse) / res.data[date].production)
-          serieDeviceUtilization.push(res.data[date].deviceStopPercent)
-        }
-
-        var line1 = {
+      energyMaterialCostAnalysisV2().then(res => {
+        this.energyMaterialCostAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
                 data: ['总用能/产值', '压力露点', '损耗率'],
@@ -577,7 +573,7 @@ export default {
             grid: { left: 40, right: 20, top: 40, bottom: 30 },
             xAxis: {
                 type: 'category',
-                data: xAxis,
+                data: res.data.xAxis,
                 axisLine: { lineStyle: { color: '#1ed6ff' } },
                 axisLabel: { color: '#b8d9ff' }
             },
@@ -587,21 +583,24 @@ export default {
                 axisLabel: { color: '#b8d9ff' }
             },
             series: [
-                { name: '总用能/产值', type: 'bar', data: serieProduction, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
-                { name: '压力露点', type: 'bar', data: serieDewPoint, barWidth: 14, itemStyle: { color: '#66A3FF' } },
-                { name: '损耗率', type: 'line', data: serieLossRate, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' } }
+                { name: '总用能/产值', type: 'bar', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
+                { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#66A3FF' } },
+                { name: '损耗率', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' } }
             ]
-        }
-        var line2 = {
+        };
+      })
+
+      energyUseRateAnalysisV2().then(res => {
+        this.energyUseRateAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['用水', '用电', '用气量', '产值', '单位生产能耗'],
+                data: ['用水', '用电', '用气', '压力露点', '能源利用率', '单位生产能耗'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 40, right: 20, top: 80, bottom: 30 },
             xAxis: {
                 type: 'category',
-                data: xAxis,
+                data: res.data.xAxis,
                 axisLine: { lineStyle: { color: '#1ed6ff' } },
                 axisLabel: { color: '#b8d9ff' }
             },
@@ -611,12 +610,13 @@ export default {
                 axisLabel: { color: '#b8d9ff' }
             },
             series: [
-                { name: '用水', type: 'bar', data: serieWaterUse, barWidth: 12, itemStyle: { color: '#C0D0E0' } },
-                { name: '用电', type: 'bar', data: serieElectricityUse, barWidth: 12, itemStyle: { color: '#87B2D8' } },
-                { name: '用气量', type: 'bar', data: serieGasUse, barWidth: 12, itemStyle: { color: '#4678B4' } },
-                { name: '产值', type: 'bar', data: serieProduction, barWidth: 12, itemStyle: { color: '#1E3C78' } },
+                { name: '用水', type: 'bar', data: res.data.waters, barWidth: 12, itemStyle: { color: '#C0D0E0' } },
+                { name: '用电', type: 'bar', data: res.data.electricitys, barWidth: 12, itemStyle: { color: '#87B2D8' } },
+                { name: '用气', type: 'bar', data: res.data.gasses, barWidth: 12, itemStyle: { color: '#4678B4' } },
+                { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 12, itemStyle: { color: '#1E3C78' } },
+                { name: '能源利用率', type: 'bar', data: res.data.lossRates, barWidth: 12, itemStyle: { color: '#0F203E' } },
                 {
-                    name: '单位生产能耗', type: 'line', data: serieEnergyUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
+                    name: '单位生产能耗', type: 'line', data: res.data.productions, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
                     markPoint: {
                         data: [
                             { type: 'max', name: '最高值', label: { color: '#fff', fontSize: 12 }, itemStyle: { color: '#1E3C78' } },
@@ -631,55 +631,154 @@ export default {
                 }
             ]
         }
-        var line3 = {
-            tooltip: {
-                trigger: 'axis',
-                formatter: function(params) {
-                    var result = params[0].name + '<br/>';
-                    params.forEach(function(item) {
-                        var value = item.value;
-                        // 为非计划停机率添加%单位
-                        if (item.seriesName === '非计划停机率') {
-                            value = (value === null || value === undefined || isNaN(value)) ? '0.0%' : value.toFixed(1) + '%';
-                        }
-                        result += item.marker + ' ' + item.seriesName + ': ' + value + '<br/>';
-                    });
-                    return result;
-                }
-            },
-            legend: {
-                data: ['压力露点', '产值', '非计划停机率'],
-                textStyle: { color: '#b8d9ff' }
-            },
-            grid: { left: 40, right: 20, top: 40, bottom: 30 },
-            xAxis: {
-                type: 'category',
-                data: xAxis,
-                axisLine: { lineStyle: { color: '#1ed6ff' } },
-                axisLabel: { color: '#b8d9ff' }
-            },
-            yAxis: {
-                type: 'value',
-                axisLine: { lineStyle: { color: '#1ed6ff' } },
-                axisLabel: { color: '#b8d9ff' }
-            },
-            series: [
-                { name: '压力露点', type: 'bar', data: serieDewPoint, barWidth: 14, itemStyle: { color: '#3366CC' } },
-                { name: '产值', type: 'bar', data: serieProduction, barWidth: 14, itemStyle: { color: '#66A3FF' } },
-                {
-                    name: '非计划停机率', type: 'line', data: serieDeviceUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
-                    markLine: {
-                        data: [{ yAxis: 20, name: '同行标准' }],
-                        lineStyle: { color: '#FF6666', type: 'dashed' },
-                        label: { show: true, position: 'end', formatter: '同行标准', color: '#A8D0F5' }
-                    }
-                }
-            ]
-        }
-        this.energyCostTrendData.line1 = line1;
-        this.energyCostTrendData.line2 = line2;
-        this.energyCostTrendData.line3 = line3;
       })
+
+      // energyCostTrend().then(res => {
+      //   this.energyCostTrendData = res.data;
+      //   var xAxis = []
+      //   var serieGasUse = []
+      //   var serieProduction = []
+      //   var serieMaterialCost = []
+      //   var serieDewPoint = []
+      //   var serieElectricityUse = []
+      //   var serieWaterUse = []
+      //   var serieEnergyCost = []
+      //   var serieDeviceStopTime = []
+      //   // 损耗率
+      //   var serieLossRate = []
+      //   // 能源利用率
+      //   var serieEnergyUtilization = []
+      //   // 设备利用率
+      //   var serieDeviceUtilization = []
+
+      //   for (var date in res.data) {
+      //     xAxis.push(date.substr(5))
+      //     serieGasUse.push(res.data[date].gasUse)
+      //     serieProduction.push(res.data[date].production)
+      //     serieMaterialCost.push(res.data[date].materialCost)
+      //     serieDewPoint.push(res.data[date].dewPoint)
+      //     serieElectricityUse.push(res.data[date].electricityUse)
+      //     serieWaterUse.push(res.data[date].waterUse)
+      //     serieEnergyCost.push(res.data[date].energyCost)
+      //     serieDeviceStopTime.push(res.data[date].deviceStopTime)
+
+      //     serieLossRate.push(res.data[date].materialCost / res.data[date].production)
+      //     serieEnergyUtilization.push((res.data[date].energyCost + res.data[date].waterUse + res.data[date].gasUse) / res.data[date].production)
+      //     serieDeviceUtilization.push(res.data[date].deviceStopPercent)
+      //   }
+
+      //   var line1 = {
+      //       tooltip: { trigger: 'axis' },
+      //       legend: {
+      //           data: ['总用能/产值', '压力露点', '损耗率'],
+      //           textStyle: { color: '#b8d9ff' }
+      //       },
+      //       grid: { left: 40, right: 20, top: 40, bottom: 30 },
+      //       xAxis: {
+      //           type: 'category',
+      //           data: xAxis,
+      //           axisLine: { lineStyle: { color: '#1ed6ff' } },
+      //           axisLabel: { color: '#b8d9ff' }
+      //       },
+      //       yAxis: {
+      //           type: 'value',
+      //           axisLine: { lineStyle: { color: '#1ed6ff' } },
+      //           axisLabel: { color: '#b8d9ff' }
+      //       },
+      //       series: [
+      //           { name: '总用能/产值', type: 'bar', data: serieProduction, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
+      //           { name: '压力露点', type: 'bar', data: serieDewPoint, barWidth: 14, itemStyle: { color: '#66A3FF' } },
+      //           { name: '损耗率', type: 'line', data: serieLossRate, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' } }
+      //       ]
+      //   }
+      //   var line2 = {
+      //       tooltip: { trigger: 'axis' },
+      //       legend: {
+      //           data: ['用水', '用电', '用气量', '产值', '单位生产能耗'],
+      //           textStyle: { color: '#b8d9ff' }
+      //       },
+      //       grid: { left: 40, right: 20, top: 80, bottom: 30 },
+      //       xAxis: {
+      //           type: 'category',
+      //           data: xAxis,
+      //           axisLine: { lineStyle: { color: '#1ed6ff' } },
+      //           axisLabel: { color: '#b8d9ff' }
+      //       },
+      //       yAxis: {
+      //           type: 'value',
+      //           axisLine: { lineStyle: { color: '#1ed6ff' } },
+      //           axisLabel: { color: '#b8d9ff' }
+      //       },
+      //       series: [
+      //           { name: '用水', type: 'bar', data: serieWaterUse, barWidth: 12, itemStyle: { color: '#C0D0E0' } },
+      //           { name: '用电', type: 'bar', data: serieElectricityUse, barWidth: 12, itemStyle: { color: '#87B2D8' } },
+      //           { name: '用气量', type: 'bar', data: serieGasUse, barWidth: 12, itemStyle: { color: '#4678B4' } },
+      //           { name: '产值', type: 'bar', data: serieProduction, barWidth: 12, itemStyle: { color: '#1E3C78' } },
+      //           {
+      //               name: '单位生产能耗', type: 'line', data: serieEnergyUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
+      //               markPoint: {
+      //                   data: [
+      //                       { type: 'max', name: '最高值', label: { color: '#fff', fontSize: 12 }, itemStyle: { color: '#1E3C78' } },
+      //                       { type: 'min', name: '最低值', label: { color: '#fff', fontSize: 12 }, itemStyle: { color: '#0F203E' } }
+      //                   ]
+      //               },
+      //               markLine: {
+      //                   data: [{ yAxis: 60, name: '同行标准' }],
+      //                   lineStyle: { color: '#3fd67f', type: 'dashed' },
+      //                   label: { show: true, position: 'end', formatter: '同行标准', color: '#E0F3FF' }
+      //               }
+      //           }
+      //       ]
+      //   }
+      //   var line3 = {
+      //       tooltip: {
+      //           trigger: 'axis',
+      //           formatter: function(params) {
+      //               var result = params[0].name + '<br/>';
+      //               params.forEach(function(item) {
+      //                   var value = item.value;
+      //                   // 为非计划停机率添加%单位
+      //                   if (item.seriesName === '非计划停机率') {
+      //                       value = (value === null || value === undefined || isNaN(value)) ? '0.0%' : value.toFixed(1) + '%';
+      //                   }
+      //                   result += item.marker + ' ' + item.seriesName + ': ' + value + '<br/>';
+      //               });
+      //               return result;
+      //           }
+      //       },
+      //       legend: {
+      //           data: ['压力露点', '产值', '非计划停机率'],
+      //           textStyle: { color: '#b8d9ff' }
+      //       },
+      //       grid: { left: 40, right: 20, top: 40, bottom: 30 },
+      //       xAxis: {
+      //           type: 'category',
+      //           data: xAxis,
+      //           axisLine: { lineStyle: { color: '#1ed6ff' } },
+      //           axisLabel: { color: '#b8d9ff' }
+      //       },
+      //       yAxis: {
+      //           type: 'value',
+      //           axisLine: { lineStyle: { color: '#1ed6ff' } },
+      //           axisLabel: { color: '#b8d9ff' }
+      //       },
+      //       series: [
+      //           { name: '压力露点', type: 'bar', data: serieDewPoint, barWidth: 14, itemStyle: { color: '#3366CC' } },
+      //           { name: '产值', type: 'bar', data: serieProduction, barWidth: 14, itemStyle: { color: '#66A3FF' } },
+      //           {
+      //               name: '非计划停机率', type: 'line', data: serieDeviceUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
+      //               markLine: {
+      //                   data: [{ yAxis: 20, name: '同行标准' }],
+      //                   lineStyle: { color: '#FF6666', type: 'dashed' },
+      //                   label: { show: true, position: 'end', formatter: '同行标准', color: '#A8D0F5' }
+      //               }
+      //           }
+      //       ]
+      //   }
+      //   this.energyCostTrendData.line1 = line1;
+      //   this.energyCostTrendData.line2 = line2;
+      //   this.energyCostTrendData.line3 = line3;
+      // })
     },
     realtimeStatistics () {
       realtimeStatistics().then(res => {
