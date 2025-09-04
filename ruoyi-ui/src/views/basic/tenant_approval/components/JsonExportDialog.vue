@@ -69,8 +69,11 @@
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="customerName" label="客户名称" width="120" show-overflow-tooltip />
-          <el-table-column prop="agentName" label="代理商名称" width="120" show-overflow-tooltip />
+          <el-table-column prop="createTime" label="创建时间" width="160" show-overflow-tooltip>
+            <template slot-scope="scope">
+              {{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}
+            </template>
+          </el-table-column>
         </el-table>
       </el-card>
 
@@ -179,7 +182,7 @@ export default {
             const filteredItem = { ...item };
             const fieldsToRemove = ['id', 'createTime', 'updateTime', 'createBy', 'updateBy']
               .filter(field => !this.exportConfig.includeFields.includes(field));
-            
+
             fieldsToRemove.forEach(field => {
               delete filteredItem[field];
               if (filteredItem.bsTenantApprovalStepList) {
@@ -188,7 +191,7 @@ export default {
                 });
               }
             });
-            
+
             return filteredItem;
           });
         }
@@ -214,7 +217,7 @@ export default {
 
       try {
         this.exporting = true;
-        
+
         const response = await exportTenantApprovalJson(this.selectedIds);
         let jsonData = JSON.parse(response.data);
 
@@ -224,7 +227,7 @@ export default {
             const filteredItem = { ...item };
             const fieldsToRemove = ['id', 'createTime', 'updateTime', 'createBy', 'updateBy']
               .filter(field => !this.exportConfig.includeFields.includes(field));
-            
+
             fieldsToRemove.forEach(field => {
               delete filteredItem[field];
               if (filteredItem.bsTenantApprovalStepList) {
@@ -233,7 +236,7 @@ export default {
                 });
               }
             });
-            
+
             return filteredItem;
           });
         }

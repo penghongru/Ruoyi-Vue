@@ -2,7 +2,7 @@
   <div class="user-selector">
     <el-select
       v-model="selectedUserId"
-      placeholder="请选择审批人员"
+      placeholder="请选择租户内的审批人员"
       filterable
       remote
       reserve-keyword
@@ -12,20 +12,37 @@
       style="width: 100%"
     >
       <el-option
+        v-if="userOptions.length === 0 && !loading"
+        value=""
+        disabled
+      >
+        <div class="empty-option">
+          <i class="el-icon-warning"></i>
+          <span>当前租户下暂无可选用户</span>
+        </div>
+      </el-option>
+      <el-option
         v-for="user in userOptions"
         :key="user.userId"
         :label="`${user.nickName}(${user.userName})`"
         :value="user.userId"
       >
-        <span style="float: left">{{ user.nickName }}</span>
-        <span style="float: right; color: #8492a6; font-size: 13px">{{ user.userName }}</span>
+        <div class="user-option">
+          <div class="user-info">
+            <span class="user-name">{{ user.nickName }}</span>
+            <span class="user-account">{{ user.userName }}</span>
+          </div>
+          <div class="user-dept" v-if="user.deptName">
+            <el-tag size="mini" type="info">{{ user.deptName }}</el-tag>
+          </div>
+        </div>
       </el-option>
     </el-select>
   </div>
 </template>
 
 <script>
-import { listUser } from '@/api/system/user'
+import { getEmployeeList } from '@/api/business/device'
 
 export default {
   name: 'UserSelector',
@@ -70,10 +87,11 @@ export default {
     async loadAllUsers() {
       try {
         this.loading = true
-        const response = await listUser({ pageNum: 1, pageSize: 1000 })
-        this.allUsers = response.rows || []
+        // 使用租户员工列表接口，只获取当前租户下的用户
+        const response = await getEmployeeList()
+        this.allUsers = response.data || []
         this.userOptions = this.allUsers.slice(0, 20) // 默认显示前20个
-        
+
         // 如果有初始值，确保在选项中
         if (this.value && this.userName) {
           const existingUser = this.userOptions.find(user => user.userId == this.value)
@@ -86,13 +104,13 @@ export default {
           }
         }
       } catch (error) {
-        console.error('加载用户列表失败:', error)
-        this.$message.error('加载用户列表失败')
+        console.error('加载租户用户列表失败:', error)
+        this.$message.error('加载租户用户列表失败')
       } finally {
         this.loading = false
       }
     },
-    
+
     searchUsers(query) {
       if (query !== '') {
         this.loading = true
@@ -107,13 +125,14 @@ export default {
         this.userOptions = this.allUsers.slice(0, 20)
       }
     },
-    
+
     handleUserChange(userId) {
       const selectedUser = this.userOptions.find(user => user.userId == userId)
       this.$emit('input', userId)
       this.$emit('user-change', {
         userId: userId,
-        userName: selectedUser ? selectedUser.nickName : ''
+        userName: selectedUser ? selectedUser.nickName : '',
+        userAccount: selectedUser ? selectedUser.userName : ''
       })
     }
   }
@@ -123,5 +142,48 @@ export default {
 <style scoped>
 .user-selector {
   width: 100%;
+}
+
+.user-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.user-name {
+  font-size: 14px;
+  color: #303133;
+  font-weight: 500;
+}
+
+.user-account {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 2px;
+}
+
+.user-dept {
+  margin-left: 8px;
+}
+
+.empty-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #909399;
+  font-size: 14px;
+  padding: 8px 0;
+}
+
+.empty-option i {
+  margin-right: 8px;
+  color: #f56c6c;
 }
 </style>

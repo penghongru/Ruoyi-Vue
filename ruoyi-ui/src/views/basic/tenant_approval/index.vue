@@ -200,7 +200,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="审批名称" prop="name" min-width="200" show-overflow-tooltip v-if="columnVisible.name">
+        <el-table-column label="审批名称" prop="name" min-width="300" show-overflow-tooltip v-if="columnVisible.name">
           <template slot-scope="scope">
             <div class="name-cell">
               <i class="el-icon-document-checked name-icon"></i>
@@ -208,10 +208,6 @@
             </div>
           </template>
         </el-table-column>
-
-        <el-table-column label="客户名称" prop="customerName" width="150" show-overflow-tooltip v-if="columnVisible.customerName" />
-
-        <el-table-column label="代理商名称" prop="agentName" width="150" show-overflow-tooltip v-if="columnVisible.agentName" />
 
         <el-table-column label="审批步骤" width="120" align="center" v-if="columnVisible.stepCount">
           <template slot-scope="scope">
@@ -335,16 +331,12 @@
                   <span class="info-value">{{ item.code }}</span>
                 </div>
                 <div class="info-item">
-                  <span class="info-label">客户:</span>
-                  <span class="info-value">{{ item.customerName }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="info-label">代理商:</span>
-                  <span class="info-value">{{ item.agentName }}</span>
-                </div>
-                <div class="info-item">
                   <span class="info-label">步骤:</span>
                   <el-tag size="mini" type="success">{{ item.stepCount || 0 }} 步</el-tag>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">创建时间:</span>
+                  <span class="info-value">{{ parseTime(item.createTime, '{y}-{m}-{d}') }}</span>
                 </div>
               </div>
             </div>
@@ -412,28 +404,7 @@
             </el-col>
           </el-row>
 
-          <el-row :gutter="24">
-            <el-col :span="12">
-              <el-form-item label="客户名称" prop="customerName">
-                <el-input
-                  v-model="form.customerName"
-                  placeholder="自动获取"
-                  disabled
-                  prefix-icon="el-icon-user"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="代理商名称" prop="agentName">
-                <el-input
-                  v-model="form.agentName"
-                  placeholder="自动获取"
-                  disabled
-                  prefix-icon="el-icon-office-building"
-                />
-              </el-form-item>
-            </el-col>
-          </el-row>
+
 
           <el-form-item label="备注">
             <el-input
@@ -544,7 +515,7 @@
                         <el-form-item
                           :prop="`bsTenantApprovalStepList.${index}.approvalPeopleId`"
                           :rules="stepRules.approvalPeopleId"
-                          label="审批人员"
+                          label="租户审批人员"
                           class="step-form-item"
                         >
                           <user-selector
@@ -730,8 +701,6 @@ export default {
       columnVisible: {
         code: true,
         name: true,
-        customerName: true,
-        agentName: true,
         stepCount: true,
         status: true,
         createTime: true
@@ -745,8 +714,6 @@ export default {
       columnLabels: {
         code: '审批编号',
         name: '审批名称',
-        customerName: '客户名称',
-        agentName: '代理商名称',
         stepCount: '审批步骤',
         status: '状态',
         createTime: '创建时间'

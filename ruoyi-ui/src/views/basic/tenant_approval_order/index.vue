@@ -200,19 +200,15 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="审批配置" prop="approvalName" width="150" show-overflow-tooltip />
+        <el-table-column label="审批配置" prop="approvalName" width="180" show-overflow-tooltip />
 
-        <el-table-column label="审批内容" prop="content" min-width="200" show-overflow-tooltip />
+        <el-table-column label="审批内容" prop="content" min-width="250" show-overflow-tooltip />
 
         <el-table-column label="审批类型" prop="approvalType" width="120" align="center">
           <template slot-scope="scope">
             <dict-tag :options="dict.type.tenant_approval_type" :value="scope.row.approvalType"/>
           </template>
         </el-table-column>
-
-        <el-table-column label="客户名称" prop="customerName" width="120" show-overflow-tooltip />
-
-        <el-table-column label="代理商名称" prop="agentName" width="120" show-overflow-tooltip />
 
         <el-table-column label="申请人" prop="applierName" width="100" align="center" />
 

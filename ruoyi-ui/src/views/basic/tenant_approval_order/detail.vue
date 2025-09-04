@@ -81,14 +81,6 @@
               <label>当前审批人:</label>
               <span>{{ orderInfo.currentApprovalPeopleName || '-' }}</span>
             </div>
-            <div class="info-item">
-              <label>客户名称:</label>
-              <span>{{ orderInfo.customerName }}</span>
-            </div>
-            <div class="info-item">
-              <label>代理商名称:</label>
-              <span>{{ orderInfo.agentName }}</span>
-            </div>
           </div>
         </el-card>
 
