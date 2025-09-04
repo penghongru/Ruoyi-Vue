@@ -41,9 +41,9 @@
 
         <!-- 动态列，根据审批类型显示不同字段 -->
         <template v-if="approvalType === 'production_record'">
-          <el-table-column label="记录编号" prop="code" width="140" />
-          <el-table-column label="客户名称" prop="customerName" width="150" />
-          <el-table-column label="产值" prop="productionValue" width="100">
+          <el-table-column label="记录编号" prop="code" width="180" />
+          <el-table-column label="客户名称" prop="customerName" min-width="200" />
+          <el-table-column label="产值" prop="productionValue" width="120" align="right">
             <template slot-scope="scope">
               {{ scope.row.productionValue }}元
             </template>
@@ -53,25 +53,22 @@
               {{ parseTime(scope.row.recordDay, '{y}-{m}-{d}') }}
             </template>
           </el-table-column>
-          <el-table-column label="审批状态" prop="approvalStatus" width="100">
-            <template slot-scope="scope">
-              <el-tag :type="scope.row.approvalStatus === '已审批' ? 'success' : 'warning'" size="mini">
-                {{ scope.row.approvalStatus || '待审批' }}
-              </el-tag>
-            </template>
-          </el-table-column>
         </template>
 
         <template v-else-if="approvalType === 'material_loss' || approvalType === 'material_cost'">
-          <el-table-column label="损耗编号" prop="code" width="140" />
-          <el-table-column label="物料名称" prop="materialName" width="120" />
-          <el-table-column label="损耗数量" prop="lossQuantity" width="80" />
-          <el-table-column label="单价" prop="price" width="80">
+          <el-table-column label="损耗编号" prop="code" width="180" />
+          <el-table-column label="物料名称" prop="materialName" min-width="150" />
+          <el-table-column label="损耗数量" prop="lossQuantity" width="100" align="right">
+            <template slot-scope="scope">
+              {{ scope.row.lossQuantity }}个
+            </template>
+          </el-table-column>
+          <el-table-column label="单价" prop="price" width="100" align="right">
             <template slot-scope="scope">
               {{ scope.row.price }}元
             </template>
           </el-table-column>
-          <el-table-column label="损耗原因" prop="lossReason" />
+          <el-table-column label="损耗原因" prop="lossReason" min-width="120" />
           <el-table-column label="记录日期" prop="recordDay" width="120">
             <template slot-scope="scope">
               {{ parseTime(scope.row.recordDay, '{y}-{m}-{d}') }}
@@ -80,19 +77,19 @@
         </template>
 
         <template v-else-if="approvalType === 'device_downtime' || approvalType === 'device_stop'">
-          <el-table-column label="停机编号" prop="code" width="140" />
-          <el-table-column label="设备型号" prop="deviceName" width="120" />
-          <el-table-column label="停机时长" prop="downtimeHours" width="100">
+          <el-table-column label="停机编号" prop="code" width="180" />
+          <el-table-column label="设备型号" prop="deviceName" min-width="150" />
+          <el-table-column label="停机时长" prop="downtimeHours" width="100" align="right">
             <template slot-scope="scope">
               {{ scope.row.downtimeHours }}小时
             </template>
           </el-table-column>
-          <el-table-column label="开始时间" prop="startTime" width="150">
+          <el-table-column label="开始时间" prop="startTime" width="160">
             <template slot-scope="scope">
               {{ parseTime(scope.row.startTime, '{y}-{m}-{d} {h}:{i}') }}
             </template>
           </el-table-column>
-          <el-table-column label="结束时间" prop="endTime" width="150">
+          <el-table-column label="结束时间" prop="endTime" width="160">
             <template slot-scope="scope">
               {{ parseTime(scope.row.endTime, '{y}-{m}-{d} {h}:{i}') }}
             </template>
@@ -100,9 +97,9 @@
         </template>
 
         <template v-else-if="approvalType === 'power_consumption' || approvalType === 'electricity_cost'">
-          <el-table-column label="记录编号" prop="code" width="140" />
-          <el-table-column label="客户名称" prop="deviceName" width="150" />
-          <el-table-column label="电耗量" prop="powerConsumption" width="100">
+          <el-table-column label="记录编号" prop="code" width="180" />
+          <el-table-column label="客户名称" prop="deviceName" min-width="200" />
+          <el-table-column label="电耗量" prop="powerConsumption" width="120" align="right">
             <template slot-scope="scope">
               {{ scope.row.powerConsumption }}kWh
             </template>
@@ -115,9 +112,9 @@
         </template>
 
         <template v-else-if="approvalType === 'water_consumption' || approvalType === 'water_cost'">
-          <el-table-column label="记录编号" prop="code" width="140" />
-          <el-table-column label="客户名称" prop="deviceName" width="150" />
-          <el-table-column label="水耗量" prop="waterConsumption" width="100">
+          <el-table-column label="记录编号" prop="code" width="180" />
+          <el-table-column label="客户名称" prop="deviceName" min-width="200" />
+          <el-table-column label="水耗量" prop="waterConsumption" width="120" align="right">
             <template slot-scope="scope">
               {{ scope.row.waterConsumption }}m³
             </template>
@@ -136,13 +133,7 @@
           <el-table-column label="创建时间" prop="createTime" width="150" />
         </template>
 
-        <el-table-column label="状态" width="80" align="center">
-          <template slot-scope="scope">
-            <el-tag :type="scope.row.status === '1' ? 'success' : 'danger'" size="mini">
-              {{ scope.row.status === '1' ? '正常' : '异常' }}
-            </el-tag>
-          </template>
-        </el-table-column>
+
       </el-table>
 
       <!-- 分页 -->
