@@ -78,6 +78,13 @@ public class BsDeviceStopRecord extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "记录时间")
     private Date recordTime;
 
+    @Excel(name = "审批状态")
+    @ApiModelProperty(value = "审批状态（pending-待审批,processing-审批中,approved-审批通过,rejected-审批拒绝）")
+    private String approvalStatus;
+
+    @ApiModelProperty(value = "关联的审批单ID")
+    private Long approvalOrderId;
+
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
@@ -180,6 +187,22 @@ public class BsDeviceStopRecord extends BaseEntity implements IDataBelong {
         return delFlag;
     }
 
+    public void setApprovalStatus(String approvalStatus) {
+        this.approvalStatus = approvalStatus;
+    }
+
+    public String getApprovalStatus() {
+        return approvalStatus;
+    }
+
+    public void setApprovalOrderId(Long approvalOrderId) {
+        this.approvalOrderId = approvalOrderId;
+    }
+
+    public Long getApprovalOrderId() {
+        return approvalOrderId;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
@@ -196,6 +219,8 @@ public class BsDeviceStopRecord extends BaseEntity implements IDataBelong {
                 .append("startTime", getStartTime())
                 .append("endTime", getEndTime())
                 .append("recordTime", getRecordTime())
+                .append("approvalStatus", getApprovalStatus())
+                .append("approvalOrderId", getApprovalOrderId())
                 .append("delFlag", getDelFlag())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())

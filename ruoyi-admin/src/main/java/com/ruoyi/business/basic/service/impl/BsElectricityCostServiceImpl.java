@@ -6,6 +6,15 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.basic.mapper.BsElectricityCostMapper;
 import com.ruoyi.business.basic.domain.BsElectricityCost;
 import com.ruoyi.business.basic.service.IBsElectricityCostService;
+import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,8 +27,16 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class BsElectricityCostServiceImpl implements IBsElectricityCostService {
+    private static final Logger log = LoggerFactory.getLogger(BsElectricityCostServiceImpl.class);
+
     @Resource
     private BsElectricityCostMapper bsElectricityCostMapper;
+    @Resource
+    private BelongUtil belongUtil;
+    @Resource
+    private IBsTenantApprovalOrderService bsTenantApprovalOrderService;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
      * 查询电耗
@@ -50,8 +67,40 @@ public class BsElectricityCostServiceImpl implements IBsElectricityCostService {
      * @return 结果
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int insertBsElectricityCost(BsElectricityCost bsElectricityCost) {
-        return bsElectricityCostMapper.insertBsElectricityCost(bsElectricityCost);
+        Long customerId = null;
+        Long agentId = null;
+        String customerName = null;
+        String agentName = null;
+
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+            customerName = belong.getEndCustomer().getName();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+            agentName = belong.getAgent().getName();
+        }
+
+        bsElectricityCost.setCustomerId(customerId);
+        bsElectricityCost.setAgentId(agentId);
+        bsElectricityCost.setCustomerName(customerName);
+        bsElectricityCost.setAgentName(agentName);
+        bsElectricityCost.setCode(Seq.getId());
+
+        // 设置初始审批状态
+        bsElectricityCost.setApprovalStatus("pending");
+
+        // 插入电耗记录
+        int result = bsElectricityCostMapper.insertBsElectricityCost(bsElectricityCost);
+
+        if (result > 0) {
+            // 自动创建审批单
+            createApprovalOrderForElectricityCost(bsElectricityCost);
+        }
+
+        return result;
     }
 
     @Transactional
@@ -106,5 +155,65 @@ public class BsElectricityCostServiceImpl implements IBsElectricityCostService {
     @Override
     public Double sumElectricityCost(Long agentId, Long customerId, String timeStart, String timeEnd) {
         return bsElectricityCostMapper.sumElectricityCost(agentId, customerId, timeStart, timeEnd);
+    }
+
+    /**
+     * 为电耗记录创建审批单
+     *
+     * @param record 电耗记录
+     */
+    private void createApprovalOrderForElectricityCost(BsElectricityCost record) {
+        try {
+            // 构建审批内容
+            String content = String.format("电耗记录审批 - 电耗值：%.2f，记录日期：%s",
+                record.getValue(), record.getRecordDay());
+
+            // 构建审批数据（JSON格式）
+            String data = objectMapper.writeValueAsString(record);
+
+            // 这里需要根据实际情况获取审批配置ID
+            Long approvalId = getApprovalIdForElectricityCost(record.getCustomerId(), record.getAgentId());
+
+            if (approvalId != null) {
+                // 创建审批单
+                int result = bsTenantApprovalOrderService.createApprovalOrder(
+                    approvalId,
+                    "电耗",
+                    record.getId(),
+                    content,
+                    data,
+                    record.getCustomerId(),
+                    record.getCustomerName(),
+                    record.getAgentId(),
+                    record.getAgentName()
+                );
+
+                if (result > 0) {
+                    log.info("电耗记录审批单创建成功，记录ID: {}", record.getId());
+                } else {
+                    log.warn("电耗记录审批单创建失败，记录ID: {}", record.getId());
+                }
+            } else {
+                log.warn("未找到电耗记录的审批配置，跳过审批单创建，记录ID: {}", record.getId());
+            }
+
+        } catch (Exception e) {
+            log.error("创建电耗记录审批单失败，记录ID: {}", record.getId(), e);
+            // 不抛出异常，避免影响主业务流程
+        }
+    }
+
+    /**
+     * 获取电耗记录的审批配置ID
+     * TODO: 根据实际业务需求实现审批配置的查询逻辑
+     *
+     * @param customerId 客户ID
+     * @param agentId 代理商ID
+     * @return 审批配置ID
+     */
+    private Long getApprovalIdForElectricityCost(Long customerId, Long agentId) {
+        // 这里应该根据租户信息查询对应的审批配置
+        // 暂时返回null，需要根据实际业务逻辑实现
+        return null;
     }
 }

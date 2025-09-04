@@ -14,6 +14,7 @@
         <result property="productionValue"    column="production_value"    />
         <result property="recordDay"    column="record_day"    />
         <result property="approvalStatus"    column="approval_status"    />
+        <result property="approvalOrderId"    column="approval_order_id"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -22,7 +23,7 @@
     </resultMap>
 
     <sql id="selectBsProductionRecordVo">
-        select id, code, customer_id, customer_name, agent_id, agent_name, production_value, record_day, approval_status, del_flag, create_by, create_time, update_by, update_time from bs_production_record
+        select id, code, customer_id, customer_name, agent_id, agent_name, production_value, record_day, approval_status, approval_order_id, del_flag, create_by, create_time, update_by, update_time from bs_production_record
     </sql>
 
     <select id="selectBsProductionRecordList" parameterType="BsProductionRecord" resultMap="BsProductionRecordResult">
@@ -85,6 +86,7 @@
             <if test="productionValue != null">production_value,</if>
             <if test="recordDay != null">record_day,</if>
             <if test="approvalStatus != null">approval_status,</if>
+            <if test="approvalOrderId != null">approval_order_id,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -100,6 +102,7 @@
             <if test="productionValue != null">#{productionValue},</if>
             <if test="recordDay != null">#{recordDay},</if>
             <if test="approvalStatus != null">#{approvalStatus},</if>
+            <if test="approvalOrderId != null">#{approvalOrderId},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -119,6 +122,7 @@
             <if test="productionValue != null">production_value = #{productionValue},</if>
             <if test="recordDay != null">record_day = #{recordDay},</if>
             <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
+            <if test="approvalOrderId != null">approval_order_id = #{approvalOrderId},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>

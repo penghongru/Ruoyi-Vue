@@ -132,6 +132,15 @@
           <span>{{ parseTime(scope.row.recordDay, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="审批状态" align="center" prop="approvalStatus" width="100">
+        <template slot-scope="scope">
+          <el-tag v-if="scope.row.approvalStatus === 'pending'" type="warning">待审批</el-tag>
+          <el-tag v-else-if="scope.row.approvalStatus === 'processing'" type="primary">审批中</el-tag>
+          <el-tag v-else-if="scope.row.approvalStatus === 'approved'" type="success">已通过</el-tag>
+          <el-tag v-else-if="scope.row.approvalStatus === 'rejected'" type="danger">已拒绝</el-tag>
+          <el-tag v-else type="info">未知</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" width="230" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button

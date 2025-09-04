@@ -9,13 +9,18 @@ import com.ruoyi.business.basic.mapper.BsProductionRecordMapper;
 import com.ruoyi.business.basic.service.IBsProductionRecordService;
 import com.ruoyi.business.basic.service.IBsProductionRecordItemService;
 import com.ruoyi.business.basic.service.IBsFinishedProductService;
+import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.utils.Belong;
 import com.ruoyi.utils.BelongUtil;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +37,8 @@ import java.util.stream.Collectors;
  */
 @Service
 public class BsProductionRecordServiceImpl implements IBsProductionRecordService {
+    private static final Logger log = LoggerFactory.getLogger(BsProductionRecordServiceImpl.class);
+
     @Resource
     private BsProductionRecordMapper bsProductionRecordMapper;
     @Resource
@@ -40,6 +47,10 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
     private IBsFinishedProductService bsFinishedProductService;
     @Resource
     private BelongUtil belongUtil;
+    @Resource
+    private IBsTenantApprovalOrderService bsTenantApprovalOrderService;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
      * 查询产值记录
@@ -87,15 +98,26 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
         }
         Long customerId = null;
         Long agentId = null;
+        String customerName = null;
+        String agentName = null;
+
         Belong belong = belongUtil.getBelong();
         if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
             customerId = belong.getEndCustomer().getId();
+            customerName = belong.getEndCustomer().getName();
         } else if (BelongType.AGENT.equals(belong.getBelongType())) {
             agentId = belong.getAgent().getId();
+            agentName = belong.getAgent().getName();
         }
+
         bsProductionRecord.setCustomerId(customerId);
         bsProductionRecord.setAgentId(agentId);
+        bsProductionRecord.setCustomerName(customerName);
+        bsProductionRecord.setAgentName(agentName);
         bsProductionRecord.setCode(Seq.getId());
+
+        // 设置初始审批状态
+        bsProductionRecord.setApprovalStatus("pending");
 
         // 如果没有子表数据，产值设为0
         if (bsProductionRecord.getItemList() == null || bsProductionRecord.getItemList().isEmpty()) {
@@ -117,6 +139,11 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
 
             // 重新计算并更新产值
             updateProductionValue(bsProductionRecord.getId());
+        }
+
+        if (result > 0) {
+            // 自动创建审批单
+            createApprovalOrderForProductionRecord(bsProductionRecord);
         }
 
         return result;
@@ -294,5 +321,65 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
         }
 
         return result;
+    }
+
+    /**
+     * 为产值记录创建审批单
+     *
+     * @param record 产值记录
+     */
+    private void createApprovalOrderForProductionRecord(BsProductionRecord record) {
+        try {
+            // 构建审批内容
+            String content = String.format("产值记录审批 - 产值：%.2f，记录日期：%s",
+                record.getProductionValue(), record.getRecordDay());
+
+            // 构建审批数据（JSON格式）
+            String data = objectMapper.writeValueAsString(record);
+
+            // 这里需要根据实际情况获取审批配置ID
+            Long approvalId = getApprovalIdForProductionRecord(record.getCustomerId(), record.getAgentId());
+
+            if (approvalId != null) {
+                // 创建审批单
+                int result = bsTenantApprovalOrderService.createApprovalOrder(
+                    approvalId,
+                    "产值记录",
+                    record.getId(),
+                    content,
+                    data,
+                    record.getCustomerId(),
+                    record.getCustomerName(),
+                    record.getAgentId(),
+                    record.getAgentName()
+                );
+
+                if (result > 0) {
+                    log.info("产值记录审批单创建成功，记录ID: {}", record.getId());
+                } else {
+                    log.warn("产值记录审批单创建失败，记录ID: {}", record.getId());
+                }
+            } else {
+                log.warn("未找到产值记录的审批配置，跳过审批单创建，记录ID: {}", record.getId());
+            }
+
+        } catch (Exception e) {
+            log.error("创建产值记录审批单失败，记录ID: {}", record.getId(), e);
+            // 不抛出异常，避免影响主业务流程
+        }
+    }
+
+    /**
+     * 获取产值记录的审批配置ID
+     * TODO: 根据实际业务需求实现审批配置的查询逻辑
+     *
+     * @param customerId 客户ID
+     * @param agentId 代理商ID
+     * @return 审批配置ID
+     */
+    private Long getApprovalIdForProductionRecord(Long customerId, Long agentId) {
+        // 这里应该根据租户信息查询对应的审批配置
+        // 暂时返回null，需要根据实际业务逻辑实现
+        return null;
     }
 }

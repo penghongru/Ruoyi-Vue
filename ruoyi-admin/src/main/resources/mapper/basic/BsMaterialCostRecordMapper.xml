@@ -17,6 +17,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="count"    column="count"    />
         <result property="reason"    column="reason"    />
         <result property="day"    column="day"    />
+        <result property="approvalStatus"    column="approval_status"    />
+        <result property="approvalOrderId"    column="approval_order_id"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -25,7 +27,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsMaterialCostRecordVo">
-        select id, code, customer_id, customer_name, agent_id, agent_name, material_id, name, price, count, reason, day, del_flag, create_by, create_time, update_by, update_time from bs_material_cost_record
+        select id, code, customer_id, customer_name, agent_id, agent_name, material_id, name, price, count, reason, day, approval_status, approval_order_id, del_flag, create_by, create_time, update_by, update_time from bs_material_cost_record
     </sql>
 
     <select id="selectBsMaterialCostRecordList" parameterType="BsMaterialCostRecord" resultMap="BsMaterialCostRecordResult">
@@ -75,6 +77,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="count != null">count,</if>
             <if test="reason != null">reason,</if>
             <if test="day != null">day,</if>
+            <if test="approvalStatus != null">approval_status,</if>
+            <if test="approvalOrderId != null">approval_order_id,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -93,6 +97,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="count != null">#{count},</if>
             <if test="reason != null">#{reason},</if>
             <if test="day != null">#{day},</if>
+            <if test="approvalStatus != null">#{approvalStatus},</if>
+            <if test="approvalOrderId != null">#{approvalOrderId},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -115,6 +121,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="count != null">count = #{count},</if>
             <if test="reason != null">reason = #{reason},</if>
             <if test="day != null">day = #{day},</if>
+            <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
+            <if test="approvalOrderId != null">approval_order_id = #{approvalOrderId},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>

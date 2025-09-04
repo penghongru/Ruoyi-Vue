@@ -12,6 +12,11 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.basic.mapper.BsMaterialCostRecordMapper;
 import com.ruoyi.business.basic.domain.BsMaterialCostRecord;
 import com.ruoyi.business.basic.service.IBsMaterialCostRecordService;
+import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
+import com.ruoyi.common.exception.ServiceException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,10 +29,16 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class BsMaterialCostRecordServiceImpl implements IBsMaterialCostRecordService {
+    private static final Logger log = LoggerFactory.getLogger(BsMaterialCostRecordServiceImpl.class);
+
     @Resource
     private BsMaterialCostRecordMapper bsMaterialCostRecordMapper;
     @Resource
     private BelongUtil belongUtil;
+    @Resource
+    private IBsTenantApprovalOrderService bsTenantApprovalOrderService;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
      * 查询物料损耗
@@ -58,19 +69,40 @@ public class BsMaterialCostRecordServiceImpl implements IBsMaterialCostRecordSer
      * @return 结果
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int insertBsMaterialCostRecord(BsMaterialCostRecord bsMaterialCostRecord) {
         Long customerId = null;
         Long agentId = null;
+        String customerName = null;
+        String agentName = null;
+
         Belong belong = belongUtil.getBelong();
         if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
             customerId = belong.getEndCustomer().getId();
+            customerName = belong.getEndCustomer().getName();
         } else if (BelongType.AGENT.equals(belong.getBelongType())) {
             agentId = belong.getAgent().getId();
+            agentName = belong.getAgent().getName();
         }
+
         bsMaterialCostRecord.setCustomerId(customerId);
         bsMaterialCostRecord.setAgentId(agentId);
+        bsMaterialCostRecord.setCustomerName(customerName);
+        bsMaterialCostRecord.setAgentName(agentName);
         bsMaterialCostRecord.setCode(Seq.getId());
-        return bsMaterialCostRecordMapper.insertBsMaterialCostRecord(bsMaterialCostRecord);
+
+        // 设置初始审批状态
+        bsMaterialCostRecord.setApprovalStatus("pending");
+
+        // 插入物料损耗记录
+        int result = bsMaterialCostRecordMapper.insertBsMaterialCostRecord(bsMaterialCostRecord);
+
+        if (result > 0) {
+            // 自动创建审批单
+            createApprovalOrderForMaterialCost(bsMaterialCostRecord);
+        }
+
+        return result;
     }
 
     @Transactional
@@ -125,5 +157,67 @@ public class BsMaterialCostRecordServiceImpl implements IBsMaterialCostRecordSer
     @Override
     public Double getSumCostByTime(Long agentId, Long customerId, String timeStart, String timeEnd) {
         return Optional.ofNullable(bsMaterialCostRecordMapper.getSumCostByTime(agentId, customerId, timeStart, timeEnd)).orElse(0.0);
+    }
+
+    /**
+     * 为物料损耗记录创建审批单
+     *
+     * @param record 物料损耗记录
+     */
+    private void createApprovalOrderForMaterialCost(BsMaterialCostRecord record) {
+        try {
+            // 构建审批内容
+            String content = String.format("物料损耗记录审批 - 物料：%s，数量：%d，单价：%.2f，总金额：%.2f",
+                record.getName(), record.getCount(), record.getPrice(),
+                record.getPrice().multiply(java.math.BigDecimal.valueOf(record.getCount())));
+
+            // 构建审批数据（JSON格式）
+            String data = objectMapper.writeValueAsString(record);
+
+            // 这里需要根据实际情况获取审批配置ID
+            // 可以通过租户信息查询对应的审批配置
+            Long approvalId = getApprovalIdForMaterialCost(record.getCustomerId(), record.getAgentId());
+
+            if (approvalId != null) {
+                // 创建审批单
+                int result = bsTenantApprovalOrderService.createApprovalOrder(
+                    approvalId,
+                    "物料损耗",
+                    record.getId(),
+                    content,
+                    data,
+                    record.getCustomerId(),
+                    record.getCustomerName(),
+                    record.getAgentId(),
+                    record.getAgentName()
+                );
+
+                if (result > 0) {
+                    log.info("物料损耗记录审批单创建成功，记录ID: {}", record.getId());
+                } else {
+                    log.warn("物料损耗记录审批单创建失败，记录ID: {}", record.getId());
+                }
+            } else {
+                log.warn("未找到物料损耗的审批配置，跳过审批单创建，记录ID: {}", record.getId());
+            }
+
+        } catch (Exception e) {
+            log.error("创建物料损耗审批单失败，记录ID: {}", record.getId(), e);
+            // 不抛出异常，避免影响主业务流程
+        }
+    }
+
+    /**
+     * 获取物料损耗的审批配置ID
+     * TODO: 根据实际业务需求实现审批配置的查询逻辑
+     *
+     * @param customerId 客户ID
+     * @param agentId 代理商ID
+     * @return 审批配置ID
+     */
+    private Long getApprovalIdForMaterialCost(Long customerId, Long agentId) {
+        // 这里应该根据租户信息查询对应的审批配置
+        // 暂时返回null，需要根据实际业务逻辑实现
+        return null;
     }
 }
