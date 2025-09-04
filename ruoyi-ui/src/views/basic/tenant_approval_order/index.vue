@@ -1,0 +1,772 @@
+<template>
+  <div class="app-container tenant-approval-order-container">
+    <!-- 页面头部 -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-left">
+          <i class="el-icon-document header-icon"></i>
+          <div class="header-text">
+            <h2 class="page-title">租户审批单管理</h2>
+            <p class="page-description">管理租户的审批单据和审批流程</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <el-button
+            type="primary"
+            icon="el-icon-plus"
+            size="medium"
+            @click="handleAdd"
+            v-hasPermi="['basic:tenant_approval_order:add']"
+            class="add-btn"
+          >
+            新建审批单
+          </el-button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 搜索区域 -->
+    <el-card class="search-card" shadow="never" v-show="showSearch">
+      <el-form ref="queryForm" :model="queryParams" :inline="true" label-width="80px" size="small">
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="审批单编号">
+              <el-input
+                v-model="queryParams.code"
+                placeholder="请输入审批单编号"
+                clearable
+                prefix-icon="el-icon-document"
+                @keyup.enter.native="handleQuery"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="审批内容">
+              <el-input
+                v-model="queryParams.content"
+                placeholder="请输入审批内容"
+                clearable
+                prefix-icon="el-icon-edit-outline"
+                @keyup.enter.native="handleQuery"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="审批类型">
+              <el-select v-model="queryParams.approvalType" placeholder="请选择审批类型" clearable style="width: 100%">
+                <el-option
+                  v-for="dict in dict.type.tenant_approval_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="审批状态">
+              <el-select v-model="queryParams.status" placeholder="请选择审批状态" clearable style="width: 100%">
+                <el-option
+                  v-for="dict in dict.type.tenant_approval_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="申请人">
+              <el-input
+                v-model="queryParams.applierName"
+                placeholder="请输入申请人"
+                clearable
+                @keyup.enter.native="handleQuery"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="当前审批人">
+              <el-input
+                v-model="queryParams.currentApprovalPeopleName"
+                placeholder="请输入当前审批人"
+                clearable
+                @keyup.enter.native="handleQuery"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item>
+              <el-button type="primary" icon="el-icon-search" size="small" @click="handleQuery">
+                搜索
+              </el-button>
+              <el-button icon="el-icon-refresh" size="small" @click="resetQuery">
+                重置
+              </el-button>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+    </el-card>
+
+    <!-- 工具栏 -->
+    <el-card class="toolbar-card" shadow="never">
+      <div class="toolbar-content">
+        <div class="toolbar-left">
+          <el-button-group>
+            <el-button
+              v-hasPermi="['basic:tenant_approval_order:edit']"
+              :disabled="single"
+              icon="el-icon-edit"
+              size="small"
+              type="primary"
+              @click="handleUpdate"
+            >
+              修改
+            </el-button>
+            <el-button
+              v-hasPermi="['basic:tenant_approval_order:remove']"
+              :disabled="multiple"
+              icon="el-icon-delete"
+              size="small"
+              type="danger"
+              @click="handleDelete"
+            >
+              删除
+            </el-button>
+          </el-button-group>
+
+          <el-dropdown @command="handleBatchAction" style="margin-left: 12px">
+            <el-button size="small" type="info" plain>
+              批量操作<i class="el-icon-arrow-down el-icon--right"></i>
+            </el-button>
+            <el-dropdown-menu slot="dropdown">
+              <el-dropdown-item command="export">
+                <i class="el-icon-download"></i> 导出数据
+              </el-dropdown-item>
+              <el-dropdown-item command="pending">
+                <i class="el-icon-time"></i> 我的待审批
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </el-dropdown>
+        </div>
+
+        <div class="toolbar-right">
+          <el-tooltip content="刷新" placement="top">
+            <el-button icon="el-icon-refresh" size="small" circle @click="getList"></el-button>
+          </el-tooltip>
+          <el-tooltip content="显示/隐藏搜索" placement="top">
+            <el-button
+              icon="el-icon-search"
+              size="small"
+              circle
+              @click="showSearch = !showSearch"
+              :type="showSearch ? 'primary' : ''"
+            ></el-button>
+          </el-tooltip>
+        </div>
+      </div>
+    </el-card>
+
+    <!-- 数据表格 -->
+    <el-card class="table-card" shadow="never">
+      <div class="table-header">
+        <div class="table-title">
+          <span>租户审批单列表</span>
+          <el-tag size="small" type="info" style="margin-left: 8px">
+            共 {{ total }} 条
+          </el-tag>
+        </div>
+      </div>
+
+      <el-table
+        v-loading="loading"
+        :data="tenantApprovalOrderList"
+        @selection-change="handleSelectionChange"
+        @row-click="onRowClick"
+        class="tenant-approval-order-table"
+        stripe
+        :header-cell-style="{ background: '#f8f9fa', color: '#606266' }"
+      >
+        <el-table-column type="selection" width="50" align="center"/>
+
+        <el-table-column label="审批单编号" prop="code" width="140" show-overflow-tooltip>
+          <template slot-scope="scope">
+            <div class="code-cell">
+              <el-tag size="small" type="primary">{{ scope.row.code }}</el-tag>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="审批配置" prop="approvalName" width="150" show-overflow-tooltip />
+
+        <el-table-column label="审批内容" prop="content" min-width="200" show-overflow-tooltip />
+
+        <el-table-column label="审批类型" prop="approvalType" width="120" align="center">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.tenant_approval_type" :value="scope.row.approvalType"/>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="客户名称" prop="customerName" width="120" show-overflow-tooltip />
+
+        <el-table-column label="代理商名称" prop="agentName" width="120" show-overflow-tooltip />
+
+        <el-table-column label="申请人" prop="applierName" width="100" align="center" />
+
+        <el-table-column label="当前审批人" prop="currentApprovalPeopleName" width="120" align="center" />
+
+        <el-table-column label="审批状态" prop="status" width="100" align="center">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.tenant_approval_status" :value="scope.row.status"/>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="申请时间" prop="applyTime" width="160" align="center">
+          <template slot-scope="scope">
+            <div class="time-cell">
+              <i class="el-icon-time time-icon"></i>
+              <span>{{ parseTime(scope.row.applyTime, '{y}-{m}-{d} {h}:{i}') }}</span>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="操作" width="200" align="center" fixed="right">
+          <template slot-scope="scope">
+            <div class="action-buttons">
+              <el-tooltip content="详情" placement="top">
+                <el-button
+                  icon="el-icon-view"
+                  size="mini"
+                  type="primary"
+                  circle
+                  @click="handleDetail(scope.row)"
+                />
+              </el-tooltip>
+
+              <el-tooltip content="审批" placement="top" v-if="canApprove(scope.row)">
+                <el-button
+                  v-hasPermi="['basic:tenant_approval_order:approve']"
+                  icon="el-icon-check"
+                  size="mini"
+                  type="success"
+                  circle
+                  @click="handleApprove(scope.row)"
+                />
+              </el-tooltip>
+
+              <el-tooltip content="编辑" placement="top" v-if="canEdit(scope.row)">
+                <el-button
+                  v-hasPermi="['basic:tenant_approval_order:edit']"
+                  icon="el-icon-edit"
+                  size="mini"
+                  type="warning"
+                  circle
+                  @click="handleUpdate(scope.row)"
+                />
+              </el-tooltip>
+
+              <el-tooltip content="删除" placement="top">
+                <el-button
+                  v-hasPermi="['basic:tenant_approval_order:remove']"
+                  icon="el-icon-delete"
+                  size="mini"
+                  type="danger"
+                  circle
+                  @click="handleDelete(scope.row)"
+                />
+              </el-tooltip>
+            </div>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <!-- 分页 -->
+      <pagination
+        v-show="total > 0"
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getList"
+      />
+    </el-card>
+
+    <!-- 添加或修改租户审批单对话框 -->
+    <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="审批单编号" prop="code">
+              <el-input v-model="form.code" placeholder="系统自动生成" disabled />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="审批配置" prop="approvalId">
+              <el-select v-model="form.approvalId" placeholder="请选择审批配置" style="width: 100%">
+                <el-option
+                  v-for="item in approvalConfigList"
+                  :key="item.id"
+                  :label="item.name"
+                  :value="item.id"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="审批类型" prop="approvalType">
+              <el-select v-model="form.approvalType" placeholder="请选择审批类型" style="width: 100%">
+                <el-option
+                  v-for="dict in dict.type.tenant_approval_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="待审批数据ID" prop="beApprovalId">
+              <el-input v-model="form.beApprovalId" placeholder="请输入待审批数据ID" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-form-item label="审批内容" prop="content">
+          <el-input v-model="form.content" type="textarea" placeholder="请输入审批内容" />
+        </el-form-item>
+        <el-form-item label="审批数据" prop="data">
+          <el-input v-model="form.data" type="textarea" placeholder="请输入审批数据（JSON格式）" />
+        </el-form-item>
+        <el-form-item label="备注">
+          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button @click="cancel">取 消</el-button>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import {
+  listTenantApprovalOrder,
+  getTenantApprovalOrder,
+  delTenantApprovalOrder,
+  addTenantApprovalOrder,
+  updateTenantApprovalOrder,
+  listPendingTenantApprovalOrder,
+  agreeTenantApprovalOrder,
+  rejectTenantApprovalOrder,
+  agreeTenantApprovalOrderWithOpinion,
+  rejectTenantApprovalOrderWithOpinion
+} from "@/api/basic/tenantApprovalOrder";
+import { listTenantApproval } from "@/api/basic/tenantApproval";
+
+export default {
+  name: "TenantApprovalOrder",
+  dicts: ['tenant_approval_type', 'tenant_approval_status'],
+  data() {
+    return {
+      // 遮罩层
+      loading: true,
+      // 选中数组
+      ids: [],
+      // 非单个禁用
+      single: true,
+      // 非多个禁用
+      multiple: true,
+      // 显示搜索条件
+      showSearch: true,
+      // 总条数
+      total: 0,
+      // 租户审批单表格数据
+      tenantApprovalOrderList: [],
+      // 审批配置列表
+      approvalConfigList: [],
+      // 弹出层标题
+      title: "",
+      // 是否显示弹出层
+      open: false,
+      // 查询参数
+      queryParams: {
+        pageNum: 1,
+        pageSize: 10,
+        code: null,
+        content: null,
+        approvalType: null,
+        status: null,
+        applierName: null,
+        currentApprovalPeopleName: null
+      },
+      // 表单参数
+      form: {},
+      // 表单校验
+      rules: {
+        approvalId: [
+          { required: true, message: "审批配置不能为空", trigger: "change" }
+        ],
+        content: [
+          { required: true, message: "审批内容不能为空", trigger: "blur" }
+        ],
+        approvalType: [
+          { required: true, message: "审批类型不能为空", trigger: "change" }
+        ]
+      }
+    };
+  },
+  created() {
+    this.getList();
+    this.getApprovalConfigList();
+  },
+  methods: {
+    /** 查询租户审批单列表 */
+    getList() {
+      this.loading = true;
+      listTenantApprovalOrder(this.queryParams).then(response => {
+        this.tenantApprovalOrderList = response.rows;
+        this.total = response.total;
+        this.loading = false;
+      });
+    },
+    /** 查询审批配置列表 */
+    getApprovalConfigList() {
+      listTenantApproval({ status: '1' }).then(response => {
+        this.approvalConfigList = response.rows;
+      });
+    },
+    // 取消按钮
+    cancel() {
+      this.open = false;
+      this.reset();
+    },
+    // 表单重置
+    reset() {
+      this.form = {
+        id: null,
+        approvalId: null,
+        approvalName: null,
+        code: null,
+        content: null,
+        data: null,
+        approvalType: null,
+        beApprovalId: null,
+        customerId: null,
+        customerName: null,
+        agentId: null,
+        agentName: null,
+        status: null,
+        applierId: null,
+        applierName: null,
+        applyTime: null,
+        currentProcessId: null,
+        currentProcessName: null,
+        currentApprovalPeopleId: null,
+        currentApprovalPeopleName: null,
+        preApprovalCount: null,
+        delFlag: null,
+        createBy: null,
+        createTime: null,
+        updateBy: null,
+        updateTime: null,
+        remark: null,
+        bsTenantApprovalOrderProcessList: []
+      };
+      this.resetForm("form");
+    },
+    /** 搜索按钮操作 */
+    handleQuery() {
+      this.queryParams.pageNum = 1;
+      this.getList();
+    },
+    /** 重置按钮操作 */
+    resetQuery() {
+      this.resetForm("queryForm");
+      this.handleQuery();
+    },
+    // 多选框选中数据
+    handleSelectionChange(selection) {
+      this.ids = selection.map(item => item.id);
+      this.single = selection.length !== 1;
+      this.multiple = !selection.length;
+    },
+    /** 新增按钮操作 */
+    handleAdd() {
+      this.reset();
+      this.open = true;
+      this.title = "添加租户审批单";
+    },
+    /** 修改按钮操作 */
+    handleUpdate(row) {
+      this.reset();
+      const id = row.id || this.ids;
+      getTenantApprovalOrder(id).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.title = "修改租户审批单";
+      });
+    },
+    /** 提交按钮 */
+    submitForm() {
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          if (this.form.id != null) {
+            updateTenantApprovalOrder(this.form).then(response => {
+              this.$modal.msgSuccess("修改成功");
+              this.open = false;
+              this.getList();
+            });
+          } else {
+            addTenantApprovalOrder(this.form).then(response => {
+              this.$modal.msgSuccess("新增成功");
+              this.open = false;
+              this.getList();
+            });
+          }
+        }
+      });
+    },
+    /** 删除按钮操作 */
+    handleDelete(row) {
+      const ids = row.id || this.ids;
+      this.$modal.confirm('是否确认删除租户审批单编号为"' + ids + '"的数据项？').then(function() {
+        return delTenantApprovalOrder(ids);
+      }).then(() => {
+        this.getList();
+        this.$modal.msgSuccess("删除成功");
+      }).catch(() => {});
+    },
+    /** 批量操作 */
+    handleBatchAction(command) {
+      switch (command) {
+        case 'export':
+          this.handleExport();
+          break;
+        case 'pending':
+          this.handlePendingList();
+          break;
+      }
+    },
+    /** 导出按钮操作 */
+    handleExport() {
+      this.download('basic/tenant_approval_order/export', {
+        ...this.queryParams
+      }, `tenant_approval_order_${new Date().getTime()}.xlsx`);
+    },
+    /** 我的待审批 */
+    handlePendingList() {
+      this.queryParams = {
+        pageNum: 1,
+        pageSize: 10
+      };
+      this.loading = true;
+      listPendingTenantApprovalOrder().then(response => {
+        this.tenantApprovalOrderList = response.rows;
+        this.total = response.total;
+        this.loading = false;
+        this.$modal.msgSuccess("已切换到待审批列表");
+      });
+    },
+    /** 详情 */
+    handleDetail(row) {
+      this.$router.push({
+        path: '/basic/tenant_approval_order/detail',
+        query: { id: row.id }
+      });
+    },
+    /** 审批 */
+    handleApprove(row) {
+      this.$prompt('请输入审批意见', '审批操作', {
+        confirmButtonText: '通过',
+        cancelButtonText: '驳回',
+        inputPlaceholder: '请输入审批意见',
+        distinguishCancelAndClose: true
+      }).then(({ value }) => {
+        agreeTenantApprovalOrderWithOpinion(row.id, value || '同意').then(() => {
+          this.$modal.msgSuccess("审批通过");
+          this.getList();
+        });
+      }).catch((action) => {
+        if (action === 'cancel') {
+          this.$prompt('请输入驳回理由', '驳回操作', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            inputPlaceholder: '请输入驳回理由',
+            inputValidator: (value) => {
+              if (!value) {
+                return '驳回理由不能为空';
+              }
+              return true;
+            }
+          }).then(({ value }) => {
+            rejectTenantApprovalOrderWithOpinion(row.id, value).then(() => {
+              this.$modal.msgSuccess("审批驳回");
+              this.getList();
+            });
+          });
+        }
+      });
+    },
+    /** 判断是否可以审批 */
+    canApprove(row) {
+      // 这里应该判断当前用户是否是当前审批人
+      // 实际项目中需要从store获取当前用户信息进行比较
+      return row.status === 'pending' || row.status === 'processing';
+    },
+    /** 判断是否可以编辑 */
+    canEdit(row) {
+      return row.status === 'pending';
+    },
+    /** 行点击事件 */
+    onRowClick(row) {
+      // 可以添加行点击逻辑
+    }
+  }
+};
+</script>
+
+<style lang="scss" scoped>
+.tenant-approval-order-container {
+  .page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 20px;
+    color: white;
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .header-left {
+        display: flex;
+        align-items: center;
+
+        .header-icon {
+          font-size: 32px;
+          margin-right: 16px;
+          opacity: 0.9;
+        }
+
+        .header-text {
+          .page-title {
+            margin: 0 0 4px 0;
+            font-size: 24px;
+            font-weight: 600;
+          }
+
+          .page-description {
+            margin: 0;
+            opacity: 0.8;
+            font-size: 14px;
+          }
+        }
+      }
+
+      .add-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.3);
+          border-color: rgba(255, 255, 255, 0.5);
+        }
+      }
+    }
+  }
+
+  .search-card, .toolbar-card, .table-card {
+    margin-bottom: 16px;
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  }
+
+  .toolbar-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+
+    .table-title {
+      display: flex;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 600;
+      color: #303133;
+    }
+  }
+
+  .tenant-approval-order-table {
+    .code-cell {
+      display: flex;
+      align-items: center;
+    }
+
+    .time-cell {
+      display: flex;
+      align-items: center;
+
+      .time-icon {
+        margin-right: 4px;
+        color: #909399;
+      }
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+    }
+  }
+}
+
+// 全局样式覆盖
+::v-deep .el-card__body {
+  padding: 20px;
+}
+
+::v-deep .el-table {
+  .el-table__header-wrapper {
+    .el-table__header {
+      th {
+        background-color: #f8f9fa !important;
+        color: #606266;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+::v-deep .el-dialog {
+  border-radius: 8px;
+
+  .el-dialog__header {
+    background-color: #f8f9fa;
+    border-radius: 8px 8px 0 0;
+    padding: 20px 24px;
+
+    .el-dialog__title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #303133;
+    }
+  }
+
+  .el-dialog__body {
+    padding: 24px;
+  }
+}
+</style>
