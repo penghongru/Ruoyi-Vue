@@ -51,7 +51,7 @@
 
           <!-- 图表区域，带加载状态 -->
           <div class="chart-container m-t-lg2" style="position: relative; height: 70vh;">
-            <LineChart ref="lineChart" :chart-data="chartData" height="70vh" />
+            <LineChart ref="lineChart" :chart-data="chartData" height="70vh" v-if="isShow" />
 
             <!-- 加载状态覆盖层 -->
             <div v-if="loading" class="loading-overlay">
@@ -97,6 +97,7 @@ export default {
   data() {
     return {
       open: false,
+      isShow: false,
       lables: [],
       dayType: '过去七天',
       daterange: [],
@@ -317,6 +318,7 @@ export default {
       postData.groupOption = this.groupOption;
       postData.dataFlags = this.lables.join(',');
 
+      this.isShow = false
       // 发送请求
       indexDataAnalysis(postData).then(res => {
         this.indexDataAnalysisData = res.data;
@@ -330,6 +332,7 @@ export default {
         this.refLineChart();
       }).finally(() => {
         // 结束加载状态
+        this.isShow = true
         this.loading = false;
       });
     },

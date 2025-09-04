@@ -357,32 +357,32 @@
       </el-row>
       <el-row :gutter="10">
         <el-col :span="7">
-          <div class="dashboard-div" style="height: 460px;">
+          <div class="dashboard-div" :style="{ height: bottomHeight + 'px' }">
             <div class="dashboard-div-title">
-              材料损耗率
+              材料损耗率 {{ bottomHeight }}
             </div>
             <div class="p-10 m-t-lg">
-              <LineChart :chart-data="energyMaterialCostAnalysisData" />
+              <LineChart :chart-data="energyMaterialCostAnalysisData" :height="(bottomHeight - 80) + 'px'" />
             </div>
           </div>
         </el-col>
         <el-col :span="10">
-          <div class="dashboard-div" style="height: 460px;">
+          <div class="dashboard-div" :style="{ height: bottomHeight + 'px' }">
             <div class="dashboard-div-title">
               单位生产能耗 (总用能/总产值)
             </div>
             <div class="p-10 m-t-lg">
-              <LineChart :chart-data="energyUseRateAnalysisData" />
+              <LineChart :chart-data="energyUseRateAnalysisData" :height="(bottomHeight - 80) + 'px'" />
             </div>
           </div>
         </el-col>
         <el-col :span="7">
-          <div class="dashboard-div" style="height: 460px;">
+          <div class="dashboard-div" :style="{ height: bottomHeight + 'px' }">
             <div class="dashboard-div-title">
               非计划停机时间
             </div>
             <div class="p-10 m-t-lg">
-              <LineChart :chart-data="energyCostTrendData.line3" />
+              <LineChart :chart-data="deviceRunningAnalysisData" :height="(bottomHeight - 80) + 'px'" />
             </div>
           </div>
         </el-col>
@@ -392,7 +392,7 @@
 </template>
 
 <script>
-import { energyConsumptionV2, energyAnalysisSeasonV2, energyElectricityCostCategoryV2, energyMaterialCostAnalysisV2, energyUseRateAnalysisV2, energyCostTrend, realtimeStatistics } from '@/api/dashboard'
+import { energyConsumptionV2, energyAnalysisSeasonV2, energyElectricityCostCategoryV2, energyMaterialCostAnalysisV2, energyUseRateAnalysisV2, deviceRunningAnalysisV2, energyCostTrend, realtimeStatistics } from '@/api/dashboard'
 import { listMonitorDevice } from '@/api/business/device'
 import DataDrilling from './dataDrilling.vue'
 import DeviceItem from './deviceItem.vue'
@@ -412,6 +412,7 @@ export default {
       nowData: null,
       nowTime: null,
       timeType: 'day',
+      bottomHeight: window.innerHeight - 663,
       energyConsumptionData: {
         electricity: {},
         water: {},
@@ -433,6 +434,7 @@ export default {
       },
       energyMaterialCostAnalysisData: {},
       energyUseRateAnalysisData: {},
+      deviceRunningAnalysisData: {},
       realtimeStatisticsData: {
         '实时用水':  [],
         '实时用气':  [],
@@ -529,20 +531,6 @@ export default {
         this.runNowTime();
       }, 1000);
     },
-    contrast (key, unit) {
-      // const today = this.energyConsumptionData.today[key];
-      // const yesterday = this.energyConsumptionData.yesterday[key];
-      // const diff = this.toFixed(today - yesterday, 3);
-      // if (diff > 0) {
-      //   const percent = (diff / yesterday * 100).toFixed(2);
-      //   return `+${diff} ${unit} (+${percent}%)`;
-      // } else if (diff < 0) {
-      //   const percent = (diff / yesterday * 100).toFixed(2);
-      //   return `${diff} ${unit} (${percent}%)`;
-      // } else {
-      //   return `0 ${unit} (0%)`;
-      // }
-    },
     energyConsumption () {
       energyConsumptionV2().then(res => {
         this.energyConsumptionData = res.data;
@@ -631,6 +619,54 @@ export default {
                 }
             ]
         }
+      })
+
+      deviceRunningAnalysisV2().then(res => {
+        this.deviceRunningAnalysisData = {
+            tooltip: {
+                trigger: 'axis',
+                formatter: function(params) {
+                    var result = params[0].name + '<br/>';
+                    params.forEach(function(item) {
+                        var value = item.value;
+                        // 为非计划停机率添加%单位
+                        if (item.seriesName === '非计划停机率') {
+                            value = (value === null || value === undefined || isNaN(value)) ? '0.0%' : value.toFixed(1) + '%';
+                        }
+                        result += item.marker + ' ' + item.seriesName + ': ' + value + '<br/>';
+                    });
+                    return result;
+                }
+            },
+            legend: {
+                data: ['压力露点', '产值', '非计划停机率'],
+                textStyle: { color: '#b8d9ff' }
+            },
+            grid: { left: 40, right: 20, top: 40, bottom: 30 },
+            xAxis: {
+                type: 'category',
+                data: res.data.xAxis,
+                axisLine: { lineStyle: { color: '#1ed6ff' } },
+                axisLabel: { color: '#b8d9ff' }
+            },
+            yAxis: {
+                type: 'value',
+                axisLine: { lineStyle: { color: '#1ed6ff' } },
+                axisLabel: { color: '#b8d9ff' }
+            },
+            series: [
+                { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#3366CC' } },
+                { name: '产值', type: 'bar', data: res.data.productions, barWidth: 14, itemStyle: { color: '#66A3FF' } },
+                {
+                    name: '非计划停机率', type: 'line', data: res.data.deviceRunRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
+                    markLine: {
+                        data: [{ yAxis: 20, name: '同行标准' }],
+                        lineStyle: { color: '#FF6666', type: 'dashed' },
+                        label: { show: true, position: 'end', formatter: '同行标准', color: '#A8D0F5' }
+                    }
+                }
+            ]
+        };
       })
 
       // energyCostTrend().then(res => {
@@ -823,6 +859,7 @@ export default {
     this.energyCostTrend();
     this.getMonitorDeviceList();
     this.realtimeStatistics();
+    this.energyElectricityCostCategory();
   }
 };
 </script>
