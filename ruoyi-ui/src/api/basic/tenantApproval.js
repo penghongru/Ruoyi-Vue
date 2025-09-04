@@ -93,3 +93,11 @@ export function exportTenantApproval(query) {
     params: query
   })
 }
+
+// 获取租户用户列表
+export function getTenantUserList() {
+  return request({
+    url: '/basic/tenant_approval/tenantUsers',
+    method: 'get'
+  })
+}

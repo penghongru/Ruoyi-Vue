@@ -564,40 +564,11 @@
     </el-dialog>
 
     <!-- 预览对话框 -->
-    <el-dialog
-      title="租户审批配置预览"
-      :visible.sync="previewVisible"
-      width="60vw"
-      append-to-body
-      class="preview-dialog"
-    >
-      <div class="preview-content">
-        <div class="preview-header">
-          <h3>{{ previewData.name }}</h3>
-          <el-tag type="primary">{{ previewData.code }}</el-tag>
-        </div>
-
-        <div class="preview-flow">
-          <div class="flow-title">审批流程</div>
-          <div class="flow-steps">
-            <div
-              v-for="(step, index) in previewData.steps"
-              :key="index"
-              class="flow-step"
-            >
-              <div class="step-circle">{{ index + 1 }}</div>
-              <div class="step-info">
-                <div class="step-name">{{ step.name }}</div>
-                <div class="step-approver">{{ step.approvalPeopleName }}</div>
-              </div>
-              <div v-if="index < previewData.steps.length - 1" class="step-arrow">
-                <i class="el-icon-right"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </el-dialog>
+    <process-preview
+      v-model="previewVisible"
+      :approval-data="previewData"
+      :show-confirm="false"
+    />
 
     <!-- 列设置对话框 -->
     <el-dialog
@@ -646,6 +617,7 @@ import {
 import UserSelector from './components/UserSelector.vue';
 import JsonImportDialog from './components/JsonImportDialog.vue';
 import JsonExportDialog from './components/JsonExportDialog.vue';
+import ProcessPreview from './components/ProcessPreview.vue';
 import draggable from 'vuedraggable';
 
 export default {
@@ -654,6 +626,7 @@ export default {
     UserSelector,
     JsonImportDialog,
     JsonExportDialog,
+    ProcessPreview,
     draggable
   },
   data() {
@@ -949,7 +922,28 @@ export default {
     },
     /** 预览 */
     handlePreview(row) {
-      this.$modal.msgInfo("预览功能待开发");
+      // 获取完整的审批配置信息
+      getTenantApproval(row.id).then(response => {
+        const approvalData = response.data;
+
+        this.previewData = {
+          name: approvalData.name,
+          code: approvalData.code,
+          status: approvalData.status,
+          steps: (approvalData.bsTenantApprovalStepList || []).map(step => ({
+            id: step.id,
+            name: step.name,
+            approvalPeopleId: step.approvalPeopleId,
+            approvalPeopleName: step.approvalPeopleName,
+            sortWeight: step.sortWeight,
+            remark: step.remark
+          }))
+        };
+
+        this.previewVisible = true;
+      }).catch(() => {
+        this.$modal.msgError("获取审批配置详情失败");
+      });
     },
     /** 复制 */
     handleCopy(row) {
@@ -1059,12 +1053,32 @@ export default {
         return;
       }
 
+      if (this.bsTenantApprovalStepList.length === 0) {
+        this.$modal.msgWarning("请先添加审批步骤");
+        return;
+      }
+
+      // 验证步骤信息完整性
+      const incompleteSteps = this.bsTenantApprovalStepList.filter(step =>
+        !step.name || !step.approvalPeopleId || !step.approvalPeopleName
+      );
+
+      if (incompleteSteps.length > 0) {
+        this.$modal.msgWarning("请完善所有审批步骤的信息");
+        return;
+      }
+
       this.previewData = {
         name: this.form.name,
         code: this.form.code || '系统自动生成',
-        steps: this.bsTenantApprovalStepList.map(step => ({
+        status: this.form.status,
+        steps: this.bsTenantApprovalStepList.map((step, index) => ({
+          id: step.id || `temp_${index}`,
           name: step.name,
-          approvalPeopleName: step.approvalPeopleName
+          approvalPeopleId: step.approvalPeopleId,
+          approvalPeopleName: step.approvalPeopleName,
+          sortWeight: step.sortWeight || (index + 1),
+          remark: step.remark
         }))
       };
       this.previewVisible = true;
@@ -1442,81 +1456,7 @@ export default {
     }
   }
 
-  // 预览对话框样式
-  .preview-content {
-    .preview-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid #e4e7ed;
 
-      h3 {
-        margin: 0;
-        color: #303133;
-      }
-    }
-
-    .preview-flow {
-      .flow-title {
-        font-size: 16px;
-        font-weight: 600;
-        color: #303133;
-        margin-bottom: 16px;
-      }
-
-      .flow-steps {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 16px;
-
-        .flow-step {
-          display: flex;
-          align-items: center;
-          background: #f8f9fa;
-          border: 1px solid #e9ecef;
-          border-radius: 8px;
-          padding: 16px;
-          min-width: 200px;
-
-          .step-circle {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: #409eff;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 600;
-            margin-right: 12px;
-          }
-
-          .step-info {
-            flex: 1;
-
-            .step-name {
-              font-weight: 600;
-              color: #303133;
-              margin-bottom: 4px;
-            }
-
-            .step-approver {
-              color: #606266;
-              font-size: 14px;
-            }
-          }
-        }
-
-        .step-arrow {
-          color: #409eff;
-          font-size: 18px;
-        }
-      }
-    }
-  }
 
   // 列设置对话框样式
   .column-setting {
@@ -1598,27 +1538,7 @@ export default {
   }
 }
 
-::v-deep .preview-dialog {
-  .el-dialog {
-    border-radius: 8px;
 
-    .el-dialog__header {
-      background-color: #f8f9fa;
-      border-radius: 8px 8px 0 0;
-      padding: 20px 24px;
-
-      .el-dialog__title {
-        font-size: 18px;
-        font-weight: 600;
-        color: #303133;
-      }
-    }
-
-    .el-dialog__body {
-      padding: 24px;
-    }
-  }
-}
 
 ::v-deep .el-dialog {
   border-radius: 8px;

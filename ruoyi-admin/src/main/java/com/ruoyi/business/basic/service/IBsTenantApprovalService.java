@@ -2,6 +2,7 @@ package com.ruoyi.business.basic.service;
 
 import java.util.List;
 import com.ruoyi.business.basic.domain.BsTenantApproval;
+import com.ruoyi.common.core.domain.entity.SysUser;
 
 /**
  * 租户审批配置Service接口
@@ -102,4 +103,11 @@ public interface IBsTenantApprovalService {
      * @return 编号
      */
     String generateCode();
+
+    /**
+     * 获取租户用户列表
+     *
+     * @return 用户列表
+     */
+    List<SysUser> getTenantUserList();
 }

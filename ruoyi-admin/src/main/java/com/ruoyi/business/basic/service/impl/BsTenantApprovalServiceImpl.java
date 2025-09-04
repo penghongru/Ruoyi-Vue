@@ -3,7 +3,10 @@ package com.ruoyi.business.basic.service.impl;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 import javax.annotation.Resource;
+
+import com.ruoyi.common.core.domain.entity.SysUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.alibaba.fastjson2.JSON;
@@ -11,6 +14,7 @@ import com.ruoyi.business.basic.domain.BsTenantApproval;
 import com.ruoyi.business.basic.domain.BsTenantApprovalStep;
 import com.ruoyi.business.basic.mapper.BsTenantApprovalMapper;
 import com.ruoyi.business.basic.service.IBsTenantApprovalService;
+import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 
@@ -24,6 +28,9 @@ import com.ruoyi.common.utils.SecurityUtils;
 public class BsTenantApprovalServiceImpl implements IBsTenantApprovalService {
     @Resource
     private BsTenantApprovalMapper bsTenantApprovalMapper;
+
+    @Resource
+    private SysUserMapper userMapper;
 
     /**
      * 查询租户审批配置
@@ -232,7 +239,7 @@ public class BsTenantApprovalServiceImpl implements IBsTenantApprovalService {
 
     /**
      * 新增租户审批配置步骤信息
-     * 
+     *
      * @param bsTenantApproval 租户审批配置对象
      */
     public void insertBsTenantApprovalStep(BsTenantApproval bsTenantApproval) {
@@ -246,6 +253,47 @@ public class BsTenantApprovalServiceImpl implements IBsTenantApprovalService {
             if (list.size() > 0) {
                 bsTenantApprovalMapper.batchBsTenantApprovalStep(list);
             }
+        }
+    }
+
+    /**
+     * 获取租户用户列表
+     *
+     * @return 用户列表
+     */
+    @Override
+    public List<SysUser> getTenantUserList() {
+        try {
+            // 获取当前用户的部门ID
+            Long currentDeptId = SecurityUtils.getDeptId();
+            if (currentDeptId == null) {
+                throw new RuntimeException("无法获取当前用户部门信息");
+            }
+
+            // 根据部门ID查询用户列表
+            SysUser queryUser = new SysUser();
+            queryUser.setDeptId(currentDeptId);
+            queryUser.setStatus("0"); // 只查询正常状态的用户
+
+            List<SysUser> userList = userMapper.selectUserList(queryUser);
+
+            // 过滤掉敏感信息，只返回必要的字段
+            return userList.stream().map(user -> {
+                SysUser safeUser = new SysUser();
+                safeUser.setUserId(user.getUserId());
+                safeUser.setUserName(user.getUserName());
+                safeUser.setNickName(user.getNickName());
+                safeUser.setEmail(user.getEmail());
+                safeUser.setPhonenumber(user.getPhonenumber());
+                safeUser.setStatus(user.getStatus());
+                if (user.getDept() != null) {
+                    safeUser.setDept(user.getDept());
+                }
+                return safeUser;
+            }).collect(Collectors.toList());
+
+        } catch (Exception e) {
+            throw new RuntimeException("获取租户用户列表失败: " + e.getMessage());
         }
     }
 }

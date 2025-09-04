@@ -4,6 +4,8 @@ import java.util.Date;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 import javax.annotation.Resource;
+
+import com.ruoyi.common.core.domain.entity.SysUser;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -164,5 +166,17 @@ public class BsTenantApprovalController extends BaseController {
     public AjaxResult generateCode() {
         String code = bsTenantApprovalService.generateCode();
         return success(code);
+    }
+
+    @ApiOperation("获取租户用户列表")
+    @PreAuthorize("@ss.hasPermi('basic:tenant_approval:list')")
+    @GetMapping("/tenantUsers")
+    public AjaxResult getTenantUsers() {
+        try {
+            List<SysUser> userList = bsTenantApprovalService.getTenantUserList();
+            return success(userList);
+        } catch (Exception e) {
+            return error("获取租户用户列表失败：" + e.getMessage());
+        }
     }
 }

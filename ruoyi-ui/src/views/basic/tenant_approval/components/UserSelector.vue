@@ -42,7 +42,7 @@
 </template>
 
 <script>
-import { getEmployeeList } from '@/api/business/device'
+import { getTenantUserList } from '@/api/basic/tenantApproval'
 
 export default {
   name: 'UserSelector',
@@ -87,8 +87,9 @@ export default {
     async loadAllUsers() {
       try {
         this.loading = true
-        // 使用租户员工列表接口，只获取当前租户下的用户
-        const response = await getEmployeeList()
+
+        // 使用专门的租户用户列表接口
+        const response = await getTenantUserList()
         this.allUsers = response.data || []
         this.userOptions = this.allUsers.slice(0, 20) // 默认显示前20个
 
@@ -99,7 +100,8 @@ export default {
             this.userOptions.unshift({
               userId: this.value,
               nickName: this.userName,
-              userName: this.userName
+              userName: this.userName,
+              deptName: '未知部门'
             })
           }
         }
