@@ -218,24 +218,14 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="250" align="center" fixed="right">
+        <el-table-column label="操作" width="220" align="center" fixed="right">
           <template slot-scope="scope">
             <div class="action-buttons">
-              <el-tooltip content="详情" placement="top">
+              <el-tooltip content="预览" placement="top">
                 <el-button
                   icon="el-icon-view"
                   size="mini"
                   type="primary"
-                  circle
-                  @click="handleDetail(scope.row)"
-                />
-              </el-tooltip>
-
-              <el-tooltip content="预览" placement="top">
-                <el-button
-                  icon="el-icon-document"
-                  size="mini"
-                  type="info"
                   circle
                   @click="handlePreview(scope.row)"
                 />
@@ -243,7 +233,6 @@
 
               <el-tooltip content="通过" placement="top" v-if="canApprove(scope.row)">
                 <el-button
-                  v-hasPermi="['basic:tenant_approval_order:approve']"
                   icon="el-icon-check"
                   size="mini"
                   type="success"
@@ -254,7 +243,6 @@
 
               <el-tooltip content="驳回" placement="top" v-if="canApprove(scope.row)">
                 <el-button
-                  v-hasPermi="['basic:tenant_approval_order:approve']"
                   icon="el-icon-close"
                   size="mini"
                   type="danger"
@@ -440,6 +428,7 @@ import { listTenantApproval } from "@/api/basic/tenantApproval";
 import DataSelector from './components/DataSelector.vue';
 import OrderPreview from './components/OrderPreview.vue';
 import { parseTime } from '@/utils/ruoyi';
+import { mapGetters } from 'vuex';
 
 export default {
   name: "TenantApprovalOrder",
@@ -447,6 +436,9 @@ export default {
   components: {
     DataSelector,
     OrderPreview
+  },
+  computed: {
+    ...mapGetters(['userId'])
   },
   data() {
     return {
@@ -672,13 +664,7 @@ export default {
         this.$modal.msgSuccess("已切换到待审批列表");
       });
     },
-    /** 详情 */
-    handleDetail(row) {
-      this.$router.push({
-        path: '/basic/tenant_approval_order/detail',
-        query: { id: row.id }
-      });
-    },
+
     /** 审批 */
     handleApprove(row) {
       this.$prompt('请输入审批意见', '审批操作', {
@@ -714,9 +700,14 @@ export default {
     },
     /** 判断是否可以审批 */
     canApprove(row) {
-      // 这里应该判断当前用户是否是当前审批人
-      // 实际项目中需要从store获取当前用户信息进行比较
-      return row.status === 'pending' || row.status === 'processing';
+      // 只有审批中状态的单据才能审批
+      if (row.status !== '审批中') {
+        return false;
+      }
+
+      // 当前用户必须是当前审批人
+      const currentUserId = this.$store.getters.userId;
+      return row.currentApprovalPeopleId && row.currentApprovalPeopleId == currentUserId;
     },
     /** 判断是否可以编辑 */
     canEdit(row) {
