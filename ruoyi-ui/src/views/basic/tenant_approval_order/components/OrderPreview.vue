@@ -51,7 +51,7 @@
             <el-col :span="8">
               <div class="info-item">
                 <label>审批状态:</label>
-                <el-tag :type="getStatusType(orderData.status)" size="small">{{ orderData.status }}</el-tag>
+                <el-tag :type="getStatusType(orderData.status)" size="small">{{ getStatusText(orderData.status) }}</el-tag>
               </div>
             </el-col>
           </el-row>
@@ -119,7 +119,7 @@
                 <div class="process-approver">审批人：{{ process.approvalPeopleName }}</div>
                 <div class="process-status">
                   <el-tag :type="getProcessStatusType(process.status)" size="mini">
-                    {{ process.status || '待审批' }}
+                    {{ getProcessStatusText(process.status) }}
                   </el-tag>
                 </div>
                 <div v-if="process.opinion" class="process-opinion">
@@ -191,9 +191,26 @@ export default {
       return typeMap[type] || type
     },
 
+    /** 获取状态文本 */
+    getStatusText(status) {
+      const statusMap = {
+        'pending': '待审批',
+        'processing': '审批中',
+        'approved': '已通过',
+        'rejected': '已驳回',
+        'cancelled': '已撤销'
+      }
+      return statusMap[status] || status
+    },
+
     /** 获取状态类型 */
     getStatusType(status) {
       const statusMap = {
+        'pending': 'warning',
+        'processing': 'primary',
+        'approved': 'success',
+        'rejected': 'danger',
+        'cancelled': 'info',
         '待审批': 'warning',
         '审批中': 'primary',
         '已通过': 'success',
@@ -214,8 +231,31 @@ export default {
       }
     },
 
+    /** 获取流程状态文本 */
+    getProcessStatusText(status) {
+      const statusMap = {
+        'pending': '待审批',
+        'processing': '审批中',
+        'approved': '已通过',
+        'rejected': '已驳回',
+        'cancelled': '已撤销'
+      }
+      return statusMap[status] || status || '待审批'
+    },
+
     /** 获取流程状态类型 */
     getProcessStatusType(status) {
+      const statusMap = {
+        'pending': 'warning',
+        'processing': 'primary',
+        'approved': 'success',
+        'rejected': 'danger',
+        'cancelled': 'info'
+      }
+      if (statusMap[status]) {
+        return statusMap[status]
+      }
+      // 兼容中文状态
       if (status === '同意' || status === '已通过') {
         return 'success'
       } else if (status === '拒绝' || status === '已驳回') {
@@ -237,15 +277,15 @@ export default {
 .order-preview {
   .info-card, .content-card, .data-card, .process-card {
     margin-bottom: 20px;
-    
+
     &:last-child {
       margin-bottom: 0;
     }
-    
+
     ::v-deep .el-card__header {
       background-color: #f8f9fa;
       border-bottom: 1px solid #e9ecef;
-      
+
       i {
         margin-right: 8px;
         color: #409eff;
@@ -258,14 +298,14 @@ export default {
       margin-bottom: 15px;
       display: flex;
       align-items: center;
-      
+
       label {
         font-weight: 600;
         color: #606266;
         margin-right: 8px;
         min-width: 80px;
       }
-      
+
       span {
         color: #303133;
       }
@@ -307,17 +347,17 @@ export default {
         color: #303133;
         margin-bottom: 5px;
       }
-      
+
       .process-approver {
         color: #606266;
         font-size: 13px;
         margin-bottom: 5px;
       }
-      
+
       .process-status {
         margin-bottom: 5px;
       }
-      
+
       .process-opinion {
         color: #909399;
         font-size: 13px;
