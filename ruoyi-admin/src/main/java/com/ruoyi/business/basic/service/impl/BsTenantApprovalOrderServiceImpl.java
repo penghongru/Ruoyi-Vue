@@ -133,8 +133,28 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
         bsTenantApprovalOrder.setCurrentProcessName(firstStep.getName());
         bsTenantApprovalOrder.setPreApprovalCount(stepList.size());
 
+        // 先插入审批单
         int rows = bsTenantApprovalOrderMapper.insertBsTenantApprovalOrder(bsTenantApprovalOrder);
+
+        // 创建审批流程列表
+        List<BsTenantApprovalOrderProcess> processList = buildApprovalProcessList(bsTenantApprovalOrder.getId(), stepList);
+        bsTenantApprovalOrder.setBsTenantApprovalOrderProcessList(processList);
+
+        // 插入审批流程
         insertBsTenantApprovalOrderProcess(bsTenantApprovalOrder);
+
+        // 查询插入后的流程，获取第一个流程的ID并更新审批单
+        BsTenantApprovalOrder updatedOrder = bsTenantApprovalOrderMapper.selectBsTenantApprovalOrderById(bsTenantApprovalOrder.getId());
+        if (updatedOrder != null && updatedOrder.getBsTenantApprovalOrderProcessList() != null && !updatedOrder.getBsTenantApprovalOrderProcessList().isEmpty()) {
+            List<BsTenantApprovalOrderProcess> insertedProcessList = updatedOrder.getBsTenantApprovalOrderProcessList();
+            insertedProcessList.sort(Comparator.comparingInt(a -> a.getSortWeight().intValue()));
+            BsTenantApprovalOrderProcess firstProcess = insertedProcessList.get(0);
+
+            // 更新审批单的当前流程ID
+            bsTenantApprovalOrder.setCurrentProcessId(firstProcess.getId());
+            bsTenantApprovalOrderMapper.updateBsTenantApprovalOrderCurrentProcess(bsTenantApprovalOrder);
+        }
+
         return rows;
     }
 
@@ -574,6 +594,8 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
         if (StringUtils.isNotNull(bsTenantApprovalOrderProcessList)) {
             List<BsTenantApprovalOrderProcess> list = bsTenantApprovalOrderProcessList;
             for (BsTenantApprovalOrderProcess bsTenantApprovalOrderProcess : list) {
+                // 清空ID，让数据库自动生成
+                bsTenantApprovalOrderProcess.setId(null);
                 bsTenantApprovalOrderProcess.setApprovalOrderId(id);
             }
             if (list.size() > 0) {
@@ -664,6 +686,8 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
             process.setStatus(i == 0 ? "processing" : "pending");
             process.setCreateBy(username);
             process.setCreateTime(nowDate);
+            process.setUpdateBy(username);
+            process.setUpdateTime(nowDate);
             process.setDelFlag("0");
 
             processList.add(process);

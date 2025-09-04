@@ -39,7 +39,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <resultMap type="BsTenantApprovalOrderProcess" id="BsTenantApprovalOrderProcessResult">
-        <result property="id"    column="sub_id"    />
+        <id property="id"    column="sub_id"    />
         <result property="approvalOrderId"    column="sub_approval_order_id"    />
         <result property="stepId"    column="sub_step_id"    />
         <result property="name"    column="sub_name"    />
@@ -55,6 +55,25 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateBy"    column="sub_update_by"    />
         <result property="updateTime"    column="sub_update_time"    />
         <result property="remark"    column="sub_remark"    />
+    </resultMap>
+
+    <resultMap type="BsTenantApprovalOrderProcess" id="ApprovalOrderProcessResult">
+        <id property="id"    column="id"    />
+        <result property="approvalOrderId"    column="approval_order_id"    />
+        <result property="stepId"    column="step_id"    />
+        <result property="name"    column="name"    />
+        <result property="approvalPeopleId"    column="approval_people_id"    />
+        <result property="approvalPeopleName"    column="approval_people_name"    />
+        <result property="sortWeight"    column="sort_weight"    />
+        <result property="status"    column="status"    />
+        <result property="approvalTime"    column="approval_time"    />
+        <result property="approvalOpinion"    column="approval_opinion"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
     </resultMap>
 
     <sql id="selectBsTenantApprovalOrderVo">
@@ -85,13 +104,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         order by create_time desc
     </select>
     
-    <select id="selectBsTenantApprovalOrderById" parameterType="Long" resultMap="BsTenantApprovalOrderBsTenantApprovalOrderProcessResult">
-        select a.id, a.approval_id, a.approval_name, a.code, a.content, a.data, a.approval_type, a.be_approval_id, a.customer_id, a.customer_name, a.agent_id, a.agent_name, a.status, a.applier_id, a.applier_name, a.apply_time, a.current_process_id, a.current_process_name, a.current_approval_people_id, a.current_approval_people_name, a.pre_approval_count, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time, a.remark,
-               b.id as sub_id, b.approval_order_id as sub_approval_order_id, b.step_id as sub_step_id, b.name as sub_name, b.approval_people_id as sub_approval_people_id, b.approval_people_name as sub_approval_people_name, b.sort_weight as sub_sort_weight, b.status as sub_status, b.approval_time as sub_approval_time, b.approval_opinion as sub_approval_opinion, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time, b.remark as sub_remark
-        from bs_tenant_approval_order a
-        left join bs_tenant_approval_order_process b on b.approval_order_id = a.id
-        where a.id = #{id} and a.del_flag = '0'
-        order by b.sort_weight
+    <select id="selectBsTenantApprovalOrderById" parameterType="Long" resultMap="BsTenantApprovalOrderResult">
+        <include refid="selectBsTenantApprovalOrderVo"/>
+        where id = #{id} and del_flag = '0'
     </select>
 
     <insert id="insertBsTenantApprovalOrder" parameterType="BsTenantApprovalOrder" useGeneratedKeys="true" keyProperty="id">
@@ -210,9 +225,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <insert id="batchBsTenantApprovalOrderProcess">
-        insert into bs_tenant_approval_order_process( id, approval_order_id, step_id, name, approval_people_id, approval_people_name, sort_weight, status, approval_time, approval_opinion, del_flag, create_by, create_time, update_by, update_time, remark) values
+        insert into bs_tenant_approval_order_process( approval_order_id, step_id, name, approval_people_id, approval_people_name, sort_weight, status, del_flag, create_by, create_time, update_by, update_time, remark) values
 		<foreach item="item" index="index" collection="list" separator=",">
-            ( #{item.id}, #{item.approvalOrderId}, #{item.stepId}, #{item.name}, #{item.approvalPeopleId}, #{item.approvalPeopleName}, #{item.sortWeight}, #{item.status}, #{item.approvalTime}, #{item.approvalOpinion}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
+            ( #{item.approvalOrderId}, #{item.stepId}, #{item.name}, #{item.approvalPeopleId}, #{item.approvalPeopleName}, #{item.sortWeight}, #{item.status}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
         </foreach>
     </insert>
 
@@ -226,7 +241,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         order by apply_time desc
     </select>
 
-    <select id="selectBsTenantApprovalOrderProcessByOrderId" parameterType="Long" resultMap="BsTenantApprovalOrderProcessResult">
+    <select id="selectBsTenantApprovalOrderProcessByOrderId" parameterType="Long" resultMap="ApprovalOrderProcessResult">
         select id, approval_order_id, step_id, name, approval_people_id, approval_people_name, sort_weight, status, approval_time, approval_opinion, del_flag, create_by, create_time, update_by, update_time, remark
         from bs_tenant_approval_order_process
         where approval_order_id = #{approvalOrderId} and del_flag = '0'
