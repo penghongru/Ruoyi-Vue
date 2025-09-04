@@ -320,22 +320,22 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="待审批数据" prop="beApprovalId">
-              <div class="data-selector-input">
-                <el-input
-                  v-model="selectedDataDisplay"
-                  placeholder="请选择待审批数据"
-                  readonly
-                  @click="handleSelectData"
-                />
+              <el-input
+                v-model="selectedDataDisplay"
+                placeholder="请选择待审批数据"
+                readonly
+                @click="handleSelectData"
+                :disabled="!form.approvalType"
+              >
                 <el-button
-                  type="primary"
+                  slot="append"
                   icon="el-icon-search"
                   @click="handleSelectData"
                   :disabled="!form.approvalType"
+                  title="选择数据"
                 >
-                  选择数据
                 </el-button>
-              </div>
+              </el-input>
             </el-form-item>
           </el-col>
         </el-row>
@@ -343,7 +343,14 @@
           <el-input v-model="form.content" type="textarea" placeholder="请输入审批内容" />
         </el-form-item>
         <el-form-item label="审批数据" prop="data">
-          <el-input v-model="form.data" type="textarea" placeholder="请输入审批数据（JSON格式）" />
+          <el-input
+            v-model="form.data"
+            type="textarea"
+            placeholder="审批数据将自动填充"
+            readonly
+            :rows="6"
+            resize="none"
+          />
         </el-form-item>
         <el-form-item label="备注">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
@@ -504,6 +511,8 @@ export default {
       this.selectedDataDisplay = '';
       this.selectedDataInfo = null;
       this.resetForm("form");
+      // 确保审批数据字段也被清空
+      this.form.data = '';
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -661,6 +670,8 @@ export default {
       this.form.beApprovalId = null;
       this.selectedDataDisplay = '';
       this.selectedDataInfo = null;
+      this.form.data = '';
+      this.form.content = '';
 
       // 确保数据选择器弹窗关闭，避免显示错误的数据
       this.dataSelectorVisible = false;
@@ -738,8 +749,32 @@ export default {
           this.form.content = content;
         }
 
-        // 将数据存储为JSON格式
-        this.form.data = JSON.stringify(data);
+        // 审批数据字段显示详细的格式化内容，类似弹窗中的表格显示
+        let detailedData = '';
+        switch (this.form.approvalType) {
+          case 'production_record':
+            detailedData = `记录编号: ${data.code}\n客户名称: ${data.customerName}\n产值: ${data.productionValue}元\n记录日期: ${this.parseTime(data.recordDay, '{y}-{m}-{d}')}`;
+            break;
+          case 'material_loss':
+          case 'material_cost':
+            detailedData = `损耗编号: ${data.code}\n物料名称: ${data.materialName}\n损耗数量: ${data.lossQuantity}个\n单价: ${data.price}元\n损耗原因: ${data.lossReason}\n记录日期: ${this.parseTime(data.recordDay, '{y}-{m}-{d}')}`;
+            break;
+          case 'device_downtime':
+          case 'device_stop':
+            detailedData = `停机编号: ${data.code}\n设备型号: ${data.deviceName}\n停机时长: ${data.downtimeHours}小时\n开始时间: ${this.parseTime(data.startTime, '{y}-{m}-{d} {h}:{i}')}\n结束时间: ${this.parseTime(data.endTime, '{y}-{m}-{d} {h}:{i}')}`;
+            break;
+          case 'power_consumption':
+          case 'electricity_cost':
+            detailedData = `记录编号: ${data.code}\n客户名称: ${data.deviceName}\n电耗量: ${data.powerConsumption}kWh\n记录日期: ${this.parseTime(data.recordDay, '{y}-{m}-{d}')}`;
+            break;
+          case 'water_consumption':
+          case 'water_cost':
+            detailedData = `记录编号: ${data.code}\n客户名称: ${data.deviceName}\n水耗量: ${data.waterConsumption}m³\n记录日期: ${this.parseTime(data.recordDay, '{y}-{m}-{d}')}`;
+            break;
+          default:
+            detailedData = displayText;
+        }
+        this.form.data = detailedData;
       }
     }
   }
@@ -849,17 +884,25 @@ export default {
     }
   }
 
-  // 数据选择器输入框样式
-  .data-selector-input {
-    display: flex;
-    gap: 8px;
+  // 待审批数据输入框样式
+  .el-form-item {
+    .el-input.is-disabled .el-input__inner {
+      cursor: pointer;
+      background-color: #f5f7fa;
+    }
 
-    .el-input {
-      flex: 1;
+    .el-input-group__append .el-button {
+      border-left: 0;
+    }
 
-      ::v-deep .el-input__inner {
-        cursor: pointer;
-      }
+    // 审批数据字段样式
+    .el-textarea.is-disabled .el-textarea__inner {
+      background-color: #f9f9f9;
+      border-color: #e4e7ed;
+      color: #606266;
+      line-height: 1.6;
+      font-family: 'Courier New', monospace;
+      white-space: pre-line;
     }
   }
 }
