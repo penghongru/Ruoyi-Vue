@@ -116,7 +116,7 @@ public interface BsTenantApprovalOrderMapper {
      * @param beApprovalId 待审批数据ID
      * @return 租户审批单
      */
-    BsTenantApprovalOrder selectBsTenantApprovalOrderByTypeAndDataId(String approvalType, Long beApprovalId);
+    BsTenantApprovalOrder selectBsTenantApprovalOrderByTypeAndDataId(@Param("approvalType") String approvalType, @Param("beApprovalId") Long beApprovalId);
 
     /**
      * 更新租户审批单状态
@@ -125,7 +125,7 @@ public interface BsTenantApprovalOrderMapper {
      * @param status 状态
      * @return 结果
      */
-    int updateBsTenantApprovalOrderStatus(Long id, String status);
+    int updateBsTenantApprovalOrderStatus(@Param("id") Long id, @Param("status") String status);
 
     /**
      * 更新租户审批单当前流程信息

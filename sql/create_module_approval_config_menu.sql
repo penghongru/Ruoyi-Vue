@@ -5,27 +5,36 @@
 -- =============================================
 
 -- ----------------------------
--- 1. 创建主菜单
+-- 1. 获取父菜单ID并创建主菜单
 -- ----------------------------
+
+-- 先获取基础数据管理的菜单ID
+SET @parent_menu_id = (SELECT menu_id FROM sys_menu WHERE menu_name = '基础数据管理' AND parent_id != 0 LIMIT 1);
+
+-- 如果没有找到基础数据管理菜单，使用默认的父菜单ID（通常是系统管理下的某个菜单）
+-- 请根据实际情况调整这个默认值
+SET @parent_menu_id = 2005;
+
+-- 创建主菜单
 INSERT INTO sys_menu VALUES (
-  NULL, 
-  '基础数据模块审批配置', 
-  (SELECT menu_id FROM sys_menu WHERE menu_name = '基础数据管理' AND parent_id != 0 LIMIT 1),
-  '6', 
-  'module_approval_config', 
-  'basic/module_approval_config/index', 
-  '', 
-  '1', 
-  '0', 
-  'C', 
-  '0', 
-  '0', 
-  'basic:module_approval_config:list', 
-  'setting', 
-  'admin', 
-  NOW(), 
-  '', 
-  NULL, 
+  NULL,
+  '基础数据模块审批配置',
+  @parent_menu_id,
+  '6',
+  'module_approval_config',
+  'basic/module_approval_config/index',
+  '',
+  '1',
+  '0',
+  'C',
+  '0',
+  '0',
+  'basic:module_approval_config:list',
+  'setting',
+  'admin',
+  NOW(),
+  '',
+  NULL,
   '基础数据模块审批配置菜单'
 );
 

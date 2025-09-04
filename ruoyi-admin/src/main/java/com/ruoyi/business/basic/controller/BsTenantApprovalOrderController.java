@@ -152,10 +152,10 @@ public class BsTenantApprovalOrderController extends BaseController {
                                          @RequestParam("beApprovalId") Long beApprovalId,
                                          @RequestParam("content") String content,
                                          @RequestParam("data") String data,
-                                         @RequestParam("customerId") Long customerId,
-                                         @RequestParam("customerName") String customerName,
-                                         @RequestParam("agentId") Long agentId,
-                                         @RequestParam("agentName") String agentName) {
+                                         @RequestParam(value = "customerId", required = false) Long customerId,
+                                         @RequestParam(value = "customerName", required = false) String customerName,
+                                         @RequestParam(value = "agentId", required = false) Long agentId,
+                                         @RequestParam(value = "agentName", required = false) String agentName) {
         try {
             int result = bsTenantApprovalOrderService.createApprovalOrder(approvalId, approvalType, beApprovalId, 
                                                                          content, data, customerId, customerName, agentId, agentName);

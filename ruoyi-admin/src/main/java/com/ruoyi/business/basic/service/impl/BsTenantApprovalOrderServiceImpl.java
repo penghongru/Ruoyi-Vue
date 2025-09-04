@@ -628,16 +628,19 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
         if (StringUtils.isEmpty(content)) {
             throw new ServiceException("审批内容不能为空");
         }
-        if (customerId == null) {
-            throw new ServiceException("客户ID不能为空");
+
+        // 客户ID和代理商ID不能同时为空，但可以其中一个为空
+        if (customerId == null && agentId == null) {
+            throw new ServiceException("客户ID和代理商ID不能同时为空");
         }
-        if (StringUtils.isEmpty(customerName)) {
+
+        // 如果客户ID不为空，则客户名称也不能为空
+        if (customerId != null && StringUtils.isEmpty(customerName)) {
             throw new ServiceException("客户名称不能为空");
         }
-        if (agentId == null) {
-            throw new ServiceException("代理商ID不能为空");
-        }
-        if (StringUtils.isEmpty(agentName)) {
+
+        // 如果代理商ID不为空，则代理商名称也不能为空
+        if (agentId != null && StringUtils.isEmpty(agentName)) {
             throw new ServiceException("代理商名称不能为空");
         }
     }

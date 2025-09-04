@@ -25,13 +25,13 @@
         style="width: 100%"
         v-loading="loading"
       >
-        <el-table-column label="模块名称" align="center" width="120">
+        <el-table-column label="模块名称" align="center" width="140">
           <template slot-scope="scope">
             <span>{{ scope.row.moduleName }}</span>
           </template>
         </el-table-column>
 
-        <el-table-column label="审批配置" align="center">
+        <el-table-column label="审批配置" align="center" width="200">
           <template slot-scope="scope">
             <el-select
               v-model="scope.row.approvalId"
@@ -47,11 +47,14 @@
                 :label="approval.name"
                 :value="approval.id"
               />
+              <div v-if="approvalOptions.length === 0" slot="empty" style="padding: 10px; text-align: center; color: #999;">
+                暂无可用的审批配置
+              </div>
             </el-select>
           </template>
         </el-table-column>
 
-        <el-table-column label="状态" align="center" width="100">
+        <el-table-column label="状态" align="center" width="160">
           <template slot-scope="scope">
             <el-switch
               v-model="scope.row.status"
@@ -63,7 +66,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="备注" align="center">
+        <el-table-column label="备注" align="center" width="200">
           <template slot-scope="scope">
             <el-input
               v-model="scope.row.remark"
@@ -117,11 +120,25 @@ export default {
       try {
         // 加载配置列表
         const configRes = await getCurrentTenantConfigs()
+
+        // 加载审批配置选项 - 使用分页参数获取所有数据
+        const approvalRes = await listTenantApproval({
+          pageNum: 1,
+          pageSize: 100  // 获取足够多的数据
+        })
+
+        console.log('配置列表响应:', configRes)
+        console.log('审批配置响应:', approvalRes)
+
+        // 处理配置列表数据
         this.configList = configRes.data || []
 
-        // 加载审批配置选项
-        const approvalRes = await listTenantApproval({ status: '0' })
+        // 处理审批配置选项数据 - 直接使用rows数组
         this.approvalOptions = approvalRes.rows || []
+
+        console.log('最终配置列表:', this.configList)
+        console.log('最终审批配置选项:', this.approvalOptions)
+        console.log('审批配置数量:', this.approvalOptions.length)
 
         // 设置审批配置名称
         this.configList.forEach(config => {
@@ -132,9 +149,15 @@ export default {
             }
           }
         })
+
+        // 如果没有审批配置选项，显示提示
+        if (this.approvalOptions.length === 0) {
+          this.$modal.msgWarning('当前租户暂无可用的审批配置，请先创建审批配置')
+        }
+
       } catch (error) {
-        this.$modal.msgError('加载数据失败')
-        console.error(error)
+        this.$modal.msgError('加载数据失败: ' + (error.message || '未知错误'))
+        console.error('加载数据失败:', error)
       } finally {
         this.loading = false
       }
