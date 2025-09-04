@@ -661,6 +661,9 @@ export default {
       this.form.beApprovalId = null;
       this.selectedDataDisplay = '';
       this.selectedDataInfo = null;
+
+      // 确保数据选择器弹窗关闭，避免显示错误的数据
+      this.dataSelectorVisible = false;
     },
 
     /** 选择待审批数据 */

@@ -30,6 +30,8 @@
 
       <!-- 数据表格 -->
       <el-table
+        ref="dataTable"
+        :key="approvalType + '_' + dataList.length"
         v-loading="loading"
         :data="dataList"
         @selection-change="handleSelectionChange"
@@ -195,14 +197,28 @@ export default {
       this.visible = val
       if (val) {
         this.queryParams.approvalType = this.approvalType
+        this.resetData()
         this.getList()
       }
     },
     visible(val) {
       this.$emit('input', val)
+      if (!val) {
+        // 弹窗关闭时清空数据
+        this.resetData()
+      }
     },
-    approvalType(val) {
+    approvalType(val, oldVal) {
       this.queryParams.approvalType = val
+      // 审批类型变化时，清空数据并重置搜索条件
+      if (oldVal && oldVal !== val) {
+        console.log('approvalType changed from', oldVal, 'to', val)
+        this.resetData()
+        this.queryParams.keyword = ''
+        this.queryParams.pageNum = 1
+        // 强制触发响应式更新
+        this.$forceUpdate()
+      }
       if (this.visible && val) {
         this.getList()
       }
@@ -211,20 +227,41 @@ export default {
   methods: {
     parseTime,
 
+    /** 重置数据 */
+    resetData() {
+      console.log('DataSelector resetData called, approvalType:', this.approvalType)
+      this.dataList = []
+      this.selectedData = []
+      this.total = 0
+      this.loading = false
+      // 强制刷新表格
+      this.$nextTick(() => {
+        if (this.$refs.dataTable) {
+          this.$refs.dataTable.clearSelection()
+        }
+      })
+    },
+
     /** 查询数据列表 */
     getList() {
       if (!this.approvalType) {
         this.$message.warning('请先选择审批类型')
+        this.resetData()
         return
       }
 
+      console.log('DataSelector getList called, approvalType:', this.approvalType, 'queryParams:', this.queryParams)
       this.loading = true
       getApprovalDataList(this.queryParams).then(response => {
-        this.dataList = response.rows
-        this.total = response.total
+        console.log('DataSelector getList response:', response)
+        this.dataList = response.rows || []
+        this.total = response.total || 0
         this.loading = false
-      }).catch(() => {
+      }).catch((error) => {
+        console.error('DataSelector getList error:', error)
         this.loading = false
+        this.dataList = []
+        this.total = 0
       })
     },
 
@@ -268,8 +305,7 @@ export default {
     /** 关闭对话框 */
     handleClose() {
       this.visible = false
-      this.selectedData = []
-      this.dataList = []
+      this.resetData()
       this.queryParams.keyword = ''
       this.queryParams.pageNum = 1
     }

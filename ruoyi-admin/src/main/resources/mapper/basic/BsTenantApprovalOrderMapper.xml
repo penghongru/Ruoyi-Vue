@@ -319,7 +319,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         AND del_flag = '0'
         <if test="keyword != null and keyword != ''">
             AND (code LIKE CONCAT('%', #{keyword}, '%')
-                 OR IFNULL(NULLIF(model, ''), '未知设备') LIKE CONCAT('%', #{keyword}, '%')
+                 OR IFNULL(device_name, '') LIKE CONCAT('%', #{keyword}, '%')
                  OR customer_name LIKE CONCAT('%', #{keyword}, '%')
                  OR DATE_FORMAT(record_time, '%Y-%m-%d') LIKE CONCAT('%', #{keyword}, '%'))
         </if>
