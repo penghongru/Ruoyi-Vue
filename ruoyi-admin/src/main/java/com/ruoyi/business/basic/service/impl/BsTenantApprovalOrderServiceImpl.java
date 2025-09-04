@@ -6,6 +6,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Objects;
+import java.util.Collections;
 import javax.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,9 +21,13 @@ import com.ruoyi.business.basic.domain.BsTenantApprovalStep;
 import com.ruoyi.business.basic.mapper.BsTenantApprovalMapper;
 import com.ruoyi.business.basic.mapper.BsTenantApprovalOrderMapper;
 import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
+import com.ruoyi.business.basic.service.IBsTenantApprovalService;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.core.domain.entity.SysUser;
 
 /**
  * 租户审批单Service业务层处理
@@ -38,6 +45,9 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
 
     @Resource
     private BsTenantApprovalMapper bsTenantApprovalMapper;
+
+    @Resource
+    private IBsTenantApprovalService tenantApprovalService;
 
     /**
      * 查询租户审批单
@@ -80,7 +90,49 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
         if (StringUtils.isEmpty(bsTenantApprovalOrder.getCode())) {
             bsTenantApprovalOrder.setCode(generateCode());
         }
-        
+
+        // 设置基本信息
+        bsTenantApprovalOrder.setStatus("审批中");
+        bsTenantApprovalOrder.setApplyTime(DateUtils.getNowDate());
+        bsTenantApprovalOrder.setApplierId(SecurityUtils.getUserId());
+        String applierName = Optional.ofNullable(SecurityUtils.getLoginUser())
+                .map(LoginUser::getUser)
+                .map(SysUser::getNickName)
+                .orElse("未知用户");
+        bsTenantApprovalOrder.setApplierName(applierName);
+
+        // 获取审批配置信息
+        Long approvalId = bsTenantApprovalOrder.getApprovalId();
+        if (Objects.isNull(approvalId)) {
+            throw new ServiceException("审批单必须关联审批配置");
+        }
+
+        BsTenantApproval approval = tenantApprovalService.selectBsTenantApprovalById(approvalId);
+        if (Objects.isNull(approval)) {
+            throw new ServiceException("审批配置不存在");
+        }
+
+        bsTenantApprovalOrder.setApprovalName(approval.getName());
+
+        // 获取审批步骤并设置当前审批人
+        List<BsTenantApprovalStep> stepList = Optional.of(approval)
+                .map(BsTenantApproval::getBsTenantApprovalStepList)
+                .orElse(Collections.emptyList());
+
+        if (stepList.isEmpty()) {
+            throw new ServiceException("审批配置中未找到审批步骤");
+        }
+
+        // 按排序权重排序
+        stepList.sort(Comparator.comparingInt(a -> a.getSortWeight().intValue()));
+
+        // 设置第一个审批人为当前审批人
+        BsTenantApprovalStep firstStep = stepList.get(0);
+        bsTenantApprovalOrder.setCurrentApprovalPeopleId(firstStep.getApprovalPeopleId());
+        bsTenantApprovalOrder.setCurrentApprovalPeopleName(firstStep.getApprovalPeopleName());
+        bsTenantApprovalOrder.setCurrentProcessName(firstStep.getName());
+        bsTenantApprovalOrder.setPreApprovalCount(stepList.size());
+
         int rows = bsTenantApprovalOrderMapper.insertBsTenantApprovalOrder(bsTenantApprovalOrder);
         insertBsTenantApprovalOrderProcess(bsTenantApprovalOrder);
         return rows;

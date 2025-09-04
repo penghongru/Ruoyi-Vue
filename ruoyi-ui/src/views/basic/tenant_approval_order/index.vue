@@ -218,7 +218,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="200" align="center" fixed="right">
+        <el-table-column label="操作" width="250" align="center" fixed="right">
           <template slot-scope="scope">
             <div class="action-buttons">
               <el-tooltip content="详情" placement="top">
@@ -231,7 +231,17 @@
                 />
               </el-tooltip>
 
-              <el-tooltip content="审批" placement="top" v-if="canApprove(scope.row)">
+              <el-tooltip content="预览" placement="top">
+                <el-button
+                  icon="el-icon-document"
+                  size="mini"
+                  type="info"
+                  circle
+                  @click="handlePreview(scope.row)"
+                />
+              </el-tooltip>
+
+              <el-tooltip content="通过" placement="top" v-if="canApprove(scope.row)">
                 <el-button
                   v-hasPermi="['basic:tenant_approval_order:approve']"
                   icon="el-icon-check"
@@ -239,6 +249,17 @@
                   type="success"
                   circle
                   @click="handleApprove(scope.row)"
+                />
+              </el-tooltip>
+
+              <el-tooltip content="驳回" placement="top" v-if="canApprove(scope.row)">
+                <el-button
+                  v-hasPermi="['basic:tenant_approval_order:approve']"
+                  icon="el-icon-close"
+                  size="mini"
+                  type="danger"
+                  circle
+                  @click="handleReject(scope.row)"
                 />
               </el-tooltip>
 
@@ -369,6 +390,36 @@
       :multiple="false"
       @confirm="handleDataSelected"
     />
+
+    <!-- 预览弹窗 -->
+    <order-preview
+      v-model="previewVisible"
+      :order-data="previewData"
+      :process-list="previewProcessList"
+    />
+
+    <!-- 审批对话框 -->
+    <el-dialog
+      :title="approvalTitle"
+      :visible.sync="approvalVisible"
+      width="500px"
+      append-to-body
+    >
+      <el-form ref="approvalForm" :model="approvalForm" label-width="80px">
+        <el-form-item label="审批意见" prop="opinion">
+          <el-input
+            v-model="approvalForm.opinion"
+            type="textarea"
+            :rows="4"
+            placeholder="请输入审批意见"
+          />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="approvalVisible = false">取 消</el-button>
+        <el-button type="primary" @click="submitApproval">确 定</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -387,13 +438,15 @@ import {
 } from "@/api/basic/tenantApprovalOrder";
 import { listTenantApproval } from "@/api/basic/tenantApproval";
 import DataSelector from './components/DataSelector.vue';
+import OrderPreview from './components/OrderPreview.vue';
 import { parseTime } from '@/utils/ruoyi';
 
 export default {
   name: "TenantApprovalOrder",
   dicts: ['tenant_approval_type', 'tenant_approval_status'],
   components: {
-    DataSelector
+    DataSelector,
+    OrderPreview
   },
   data() {
     return {
@@ -434,6 +487,18 @@ export default {
       dataSelectorVisible: false,
       selectedDataDisplay: '',
       selectedDataInfo: null,
+      // 预览弹窗
+      previewVisible: false,
+      previewData: {},
+      previewProcessList: [],
+      // 审批对话框
+      approvalVisible: false,
+      approvalTitle: '',
+      approvalType: '', // 'approve' 或 'reject'
+      currentApprovalRow: null,
+      approvalForm: {
+        opinion: ''
+      },
       // 表单校验
       rules: {
         approvalId: [
@@ -775,6 +840,53 @@ export default {
             detailedData = displayText;
         }
         this.form.data = detailedData;
+      }
+    },
+
+    /** 预览审批单 */
+    handlePreview(row) {
+      getTenantApprovalOrder(row.id).then(response => {
+        this.previewData = response.data;
+        this.previewProcessList = response.data.bsTenantApprovalOrderProcessList || [];
+        this.previewVisible = true;
+      }).catch(error => {
+        console.error('获取审批单详情失败:', error);
+        this.$modal.msgError('获取审批单详情失败');
+      });
+    },
+
+    /** 审批通过 */
+    handleApprove(row) {
+      this.currentApprovalRow = row;
+      this.approvalType = 'approve';
+      this.approvalTitle = '审批通过';
+      this.approvalForm.opinion = '';
+      this.approvalVisible = true;
+    },
+
+    /** 审批驳回 */
+    handleReject(row) {
+      this.currentApprovalRow = row;
+      this.approvalType = 'reject';
+      this.approvalTitle = '审批驳回';
+      this.approvalForm.opinion = '';
+      this.approvalVisible = true;
+    },
+
+    /** 提交审批 */
+    submitApproval() {
+      if (this.approvalType === 'approve') {
+        agreeTenantApprovalOrderWithOpinion(this.currentApprovalRow.id, this.approvalForm.opinion).then(() => {
+          this.$modal.msgSuccess('审批通过成功');
+          this.approvalVisible = false;
+          this.getList();
+        });
+      } else if (this.approvalType === 'reject') {
+        rejectTenantApprovalOrderWithOpinion(this.currentApprovalRow.id, this.approvalForm.opinion).then(() => {
+          this.$modal.msgSuccess('审批驳回成功');
+          this.approvalVisible = false;
+          this.getList();
+        });
       }
     }
   }

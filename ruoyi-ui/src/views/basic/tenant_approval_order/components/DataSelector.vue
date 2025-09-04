@@ -212,7 +212,6 @@ export default {
       this.queryParams.approvalType = val
       // 审批类型变化时，清空数据并重置搜索条件
       if (oldVal && oldVal !== val) {
-        console.log('approvalType changed from', oldVal, 'to', val)
         this.resetData()
         this.queryParams.keyword = ''
         this.queryParams.pageNum = 1
@@ -229,7 +228,6 @@ export default {
 
     /** 重置数据 */
     resetData() {
-      console.log('DataSelector resetData called, approvalType:', this.approvalType)
       this.dataList = []
       this.selectedData = []
       this.total = 0
@@ -250,15 +248,12 @@ export default {
         return
       }
 
-      console.log('DataSelector getList called, approvalType:', this.approvalType, 'queryParams:', this.queryParams)
       this.loading = true
       getApprovalDataList(this.queryParams).then(response => {
-        console.log('DataSelector getList response:', response)
         this.dataList = response.rows || []
         this.total = response.total || 0
         this.loading = false
       }).catch((error) => {
-        console.error('DataSelector getList error:', error)
         this.loading = false
         this.dataList = []
         this.total = 0
