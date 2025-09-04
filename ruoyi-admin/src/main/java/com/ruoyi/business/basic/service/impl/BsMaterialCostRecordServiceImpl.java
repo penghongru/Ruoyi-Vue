@@ -14,6 +14,7 @@ import com.ruoyi.business.basic.domain.BsMaterialCostRecord;
 import com.ruoyi.business.basic.service.IBsMaterialCostRecordService;
 import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
 import com.ruoyi.business.basic.service.IBsModuleApprovalConfigService;
+import com.ruoyi.business.basic.utils.ApprovalDataFormatter;
 import com.ruoyi.common.exception.ServiceException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -174,8 +175,8 @@ public class BsMaterialCostRecordServiceImpl implements IBsMaterialCostRecordSer
                 record.getName(), record.getCount(), record.getPrice(),
                 record.getPrice().multiply(java.math.BigDecimal.valueOf(record.getCount())));
 
-            // 构建审批数据（JSON格式）
-            String data = objectMapper.writeValueAsString(record);
+            // 构建格式化的审批数据
+            String data = ApprovalDataFormatter.formatMaterialCostData(record);
 
             // 这里需要根据实际情况获取审批配置ID
             // 可以通过租户信息查询对应的审批配置
@@ -185,7 +186,7 @@ public class BsMaterialCostRecordServiceImpl implements IBsMaterialCostRecordSer
                 // 创建审批单
                 int result = bsTenantApprovalOrderService.createApprovalOrder(
                     approvalId,
-                    "物料损耗",
+                    "material_cost",
                     record.getId(),
                     content,
                     data,

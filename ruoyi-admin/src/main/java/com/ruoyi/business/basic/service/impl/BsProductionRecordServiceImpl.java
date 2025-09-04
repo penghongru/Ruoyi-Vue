@@ -11,6 +11,7 @@ import com.ruoyi.business.basic.service.IBsProductionRecordItemService;
 import com.ruoyi.business.basic.service.IBsFinishedProductService;
 import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
 import com.ruoyi.business.basic.service.IBsModuleApprovalConfigService;
+import com.ruoyi.business.basic.utils.ApprovalDataFormatter;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
@@ -337,8 +338,8 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
             String content = String.format("产值记录审批 - 产值：%.2f，记录日期：%s",
                 record.getProductionValue(), record.getRecordDay());
 
-            // 构建审批数据（JSON格式）
-            String data = objectMapper.writeValueAsString(record);
+            // 构建格式化的审批数据
+            String data = ApprovalDataFormatter.formatProductionRecordData(record);
 
             // 这里需要根据实际情况获取审批配置ID
             Long approvalId = getApprovalIdForProductionRecord(record.getCustomerId(), record.getAgentId());
@@ -347,7 +348,7 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
                 // 创建审批单
                 int result = bsTenantApprovalOrderService.createApprovalOrder(
                     approvalId,
-                    "产值记录",
+                    "production_record",
                     record.getId(),
                     content,
                     data,

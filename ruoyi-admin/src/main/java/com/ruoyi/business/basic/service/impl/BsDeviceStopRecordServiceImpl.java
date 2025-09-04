@@ -5,6 +5,7 @@ import com.ruoyi.business.basic.mapper.BsDeviceStopRecordMapper;
 import com.ruoyi.business.basic.service.IBsDeviceStopRecordService;
 import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
 import com.ruoyi.business.basic.service.IBsModuleApprovalConfigService;
+import com.ruoyi.business.basic.utils.ApprovalDataFormatter;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.uuid.Seq;
@@ -230,8 +231,8 @@ public class BsDeviceStopRecordServiceImpl implements IBsDeviceStopRecordService
                 record.getDeviceName(), stopDuration,
                 record.getLinkCount() != null ? record.getLinkCount() : 0);
 
-            // 构建审批数据（JSON格式）
-            String data = objectMapper.writeValueAsString(record);
+            // 构建格式化的审批数据
+            String data = ApprovalDataFormatter.formatDeviceStopData(record);
 
             // 这里需要根据实际情况获取审批配置ID
             Long approvalId = getApprovalIdForDeviceStop(record.getCustomerId(), record.getAgentId());
@@ -240,7 +241,7 @@ public class BsDeviceStopRecordServiceImpl implements IBsDeviceStopRecordService
                 // 创建审批单
                 int result = bsTenantApprovalOrderService.createApprovalOrder(
                     approvalId,
-                    "设备停机记录",
+                    "device_stop",
                     record.getId(),
                     content,
                     data,

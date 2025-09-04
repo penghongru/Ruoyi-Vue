@@ -8,6 +8,7 @@ import com.ruoyi.business.basic.domain.BsWaterCost;
 import com.ruoyi.business.basic.service.IBsWaterCostService;
 import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
 import com.ruoyi.business.basic.service.IBsModuleApprovalConfigService;
+import com.ruoyi.business.basic.utils.ApprovalDataFormatter;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.uuid.Seq;
 import com.ruoyi.constants.BelongType;
@@ -171,8 +172,8 @@ public class BsWaterCostServiceImpl implements IBsWaterCostService {
             String content = String.format("水耗记录审批 - 水耗值：%.2f，记录日期：%s",
                 record.getValue(), record.getRecordDay());
 
-            // 构建审批数据（JSON格式）
-            String data = objectMapper.writeValueAsString(record);
+            // 构建格式化的审批数据
+            String data = ApprovalDataFormatter.formatWaterCostData(record);
 
             // 这里需要根据实际情况获取审批配置ID
             Long approvalId = getApprovalIdForWaterCost(record.getCustomerId(), record.getAgentId());
@@ -181,7 +182,7 @@ public class BsWaterCostServiceImpl implements IBsWaterCostService {
                 // 创建审批单
                 int result = bsTenantApprovalOrderService.createApprovalOrder(
                     approvalId,
-                    "水耗",
+                    "water_cost",
                     record.getId(),
                     content,
                     data,

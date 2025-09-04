@@ -179,14 +179,15 @@ export default {
     getApprovalTypeLabel(type) {
       const typeMap = {
         'production_record': '产值记录',
+        'material_cost': '物料损耗',
+        'device_stop': '设备停机记录',
+        'electricity_cost': '电耗',
+        'water_cost': '水耗',
+        // 兼容旧的类型名称
         'material_loss': '物料损耗',
-        'material_cost': '物料成本',
-        'device_downtime': '设备停机',
-        'device_stop': '设备停机',
-        'power_consumption': '电耗记录',
-        'electricity_cost': '电费成本',
-        'water_consumption': '水耗记录',
-        'water_cost': '水费成本'
+        'device_downtime': '设备停机记录',
+        'power_consumption': '电耗',
+        'water_consumption': '水耗'
       }
       return typeMap[type] || type
     },
