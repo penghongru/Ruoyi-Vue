@@ -22,6 +22,7 @@ import com.ruoyi.business.basic.mapper.BsTenantApprovalMapper;
 import com.ruoyi.business.basic.mapper.BsTenantApprovalOrderMapper;
 import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
 import com.ruoyi.business.basic.service.IBsTenantApprovalService;
+import com.ruoyi.business.basic.service.IApprovalStatusSyncService;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.DateUtils;
@@ -48,6 +49,9 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
 
     @Resource
     private IBsTenantApprovalService tenantApprovalService;
+
+    @Resource
+    private IApprovalStatusSyncService approvalStatusSyncService;
 
     /**
      * 查询租户审批单
@@ -303,6 +307,14 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
             order.setBsTenantApprovalOrderProcessList(processList);
             insertBsTenantApprovalOrderProcess(order);
 
+            // 同步审批单ID到基础数据记录
+            try {
+                approvalStatusSyncService.syncApprovalStatus(approvalType, beApprovalId, "processing", order.getId());
+            } catch (Exception e) {
+                log.error("同步审批单ID到基础数据记录失败，审批单ID: {}", order.getId(), e);
+                // 不抛出异常，避免影响审批单创建
+            }
+
             log.info("审批单创建成功，审批单ID: {}, 编号: {}", order.getId(), order.getCode());
             return result;
 
@@ -449,6 +461,14 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
                 order.setStatus("approved");
 
                 log.info("审批单审批完成，审批单ID: {}", approvalOrderId);
+
+                // 同步审批状态到基础数据记录
+                try {
+                    approvalStatusSyncService.onApprovalApproved(order.getApprovalType(), order.getBeApprovalId(), order.getId());
+                } catch (Exception e) {
+                    log.error("同步审批通过状态失败，审批单ID: {}", approvalOrderId, e);
+                    // 不抛出异常，避免影响审批流程
+                }
             }
 
             // 更新数据库
@@ -557,6 +577,14 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
 
             // 更新流程状态
             updateProcessStatus(currentProcess);
+
+            // 同步审批状态到基础数据记录
+            try {
+                approvalStatusSyncService.onApprovalRejected(order.getApprovalType(), order.getBeApprovalId(), order.getId());
+            } catch (Exception e) {
+                log.error("同步审批驳回状态失败，审批单ID: {}", approvalOrderId, e);
+                // 不抛出异常，避免影响审批流程
+            }
 
             log.info("审批驳回操作完成，审批单ID: {}", approvalOrderId);
             return result;
