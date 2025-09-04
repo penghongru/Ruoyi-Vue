@@ -421,11 +421,17 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
             order.setUpdateBy(SecurityUtils.getUsername());
             order.setUpdateTime(approvalTime);
 
+            // 更新当前流程状态到数据库
+            updateProcessStatus(currentProcess);
+
             if (nextProcess != null) {
                 // 还有下一步审批
                 nextProcess.setStatus("processing");
                 nextProcess.setUpdateBy(SecurityUtils.getUsername());
                 nextProcess.setUpdateTime(approvalTime);
+
+                // 更新下一个流程状态到数据库
+                updateProcessStatus(nextProcess);
 
                 order.setCurrentProcessId(nextProcess.getId());
                 order.setCurrentProcessName(nextProcess.getName());
@@ -701,12 +707,15 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
      */
     private void updateProcessStatus(BsTenantApprovalOrderProcess process) {
         try {
-            // 这里可以调用具体的更新流程状态的方法
-            // 由于当前Mapper中没有单独更新流程的方法，这里暂时留空
-            // 实际项目中可以添加相应的Mapper方法
-            log.debug("更新流程状态，流程ID: {}, 状态: {}", process.getId(), process.getStatus());
+            int result = bsTenantApprovalOrderMapper.updateBsTenantApprovalOrderProcess(process);
+            if (result <= 0) {
+                log.warn("更新流程状态失败，流程ID: {}", process.getId());
+                throw new ServiceException("更新流程状态失败");
+            }
+            log.info("更新流程状态成功，流程ID: {}, 状态: {}", process.getId(), process.getStatus());
         } catch (Exception e) {
-            log.warn("更新流程状态失败", e);
+            log.error("更新流程状态异常，流程ID: {}", process.getId(), e);
+            throw new ServiceException("更新流程状态失败: " + e.getMessage());
         }
     }
 

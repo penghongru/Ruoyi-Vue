@@ -231,6 +231,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach>
     </insert>
 
+    <update id="updateBsTenantApprovalOrderProcess" parameterType="BsTenantApprovalOrderProcess">
+        update bs_tenant_approval_order_process
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="status != null">status = #{status},</if>
+            <if test="approvalTime != null">approval_time = #{approvalTime},</if>
+            <if test="approvalOpinion != null">approval_opinion = #{approvalOpinion},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
     <select id="selectMaxCodeByPrefix" parameterType="String" resultType="String">
         select max(code) from bs_tenant_approval_order where code like concat(#{prefix}, '%') and del_flag = '0'
     </select>

@@ -179,4 +179,12 @@ public interface BsTenantApprovalOrderMapper {
      * @return 水耗数据列表
      */
     List<Map<String, Object>> selectWaterConsumptionData(@Param("deptId") Long deptId, @Param("keyword") String keyword);
+
+    /**
+     * 更新审批流程状态
+     *
+     * @param bsTenantApprovalOrderProcess 审批流程
+     * @return 结果
+     */
+    int updateBsTenantApprovalOrderProcess(BsTenantApprovalOrderProcess bsTenantApprovalOrderProcess);
 }
