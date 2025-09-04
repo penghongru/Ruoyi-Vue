@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.basic.mapper.BsModuleApprovalConfigMapper">
+    
+    <resultMap type="BsModuleApprovalConfig" id="BsModuleApprovalConfigResult">
+        <result property="id"    column="id"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
+        <result property="moduleType"    column="module_type"    />
+        <result property="moduleName"    column="module_name"    />
+        <result property="approvalId"    column="approval_id"    />
+        <result property="approvalName"    column="approval_name"    />
+        <result property="status"    column="status"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsModuleApprovalConfigVo">
+        select id, customer_id, customer_name, agent_id, agent_name, module_type, module_name, approval_id, approval_name, status, remark, del_flag, create_by, create_time, update_by, update_time from bs_module_approval_config
+    </sql>
+
+    <select id="selectBsModuleApprovalConfigList" parameterType="BsModuleApprovalConfig" resultMap="BsModuleApprovalConfigResult">
+        <include refid="selectBsModuleApprovalConfigVo"/>
+        <where>  
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="agentId != null "> and agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="moduleType != null  and moduleType != ''"> and module_type = #{moduleType}</if>
+            <if test="moduleName != null  and moduleName != ''"> and module_name like concat('%', #{moduleName}, '%')</if>
+            <if test="approvalId != null "> and approval_id = #{approvalId}</if>
+            <if test="approvalName != null  and approvalName != ''"> and approval_name like concat('%', #{approvalName}, '%')</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            and del_flag = '0'
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectBsModuleApprovalConfigById" parameterType="Long" resultMap="BsModuleApprovalConfigResult">
+        <include refid="selectBsModuleApprovalConfigVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectApprovalIdByTenantAndModule" resultType="Long">
+        select approval_id from bs_module_approval_config
+        where del_flag = '0' and status = '0'
+        <if test="customerId != null">
+            and customer_id = #{customerId}
+        </if>
+        <if test="agentId != null">
+            and agent_id = #{agentId}
+        </if>
+        and module_type = #{moduleType}
+        limit 1
+    </select>
+
+    <select id="selectConfigByTenantAndModule" resultMap="BsModuleApprovalConfigResult">
+        <include refid="selectBsModuleApprovalConfigVo"/>
+        where del_flag = '0'
+        <if test="customerId != null">
+            and customer_id = #{customerId}
+        </if>
+        <if test="agentId != null">
+            and agent_id = #{agentId}
+        </if>
+        and module_type = #{moduleType}
+        limit 1
+    </select>
+
+    <select id="checkConfigExists" parameterType="BsModuleApprovalConfig" resultType="int">
+        select count(1) from bs_module_approval_config
+        where del_flag = '0'
+        <if test="customerId != null">
+            and customer_id = #{customerId}
+        </if>
+        <if test="agentId != null">
+            and agent_id = #{agentId}
+        </if>
+        and module_type = #{moduleType}
+        <if test="id != null">
+            and id != #{id}
+        </if>
+    </select>
+        
+    <insert id="insertBsModuleApprovalConfig" parameterType="BsModuleApprovalConfig" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_module_approval_config
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null">customer_name,</if>
+            <if test="agentId != null">agent_id,</if>
+            <if test="agentName != null">agent_name,</if>
+            <if test="moduleType != null">module_type,</if>
+            <if test="moduleName != null">module_name,</if>
+            <if test="approvalId != null">approval_id,</if>
+            <if test="approvalName != null">approval_name,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null">#{customerName},</if>
+            <if test="agentId != null">#{agentId},</if>
+            <if test="agentName != null">#{agentName},</if>
+            <if test="moduleType != null">#{moduleType},</if>
+            <if test="moduleName != null">#{moduleName},</if>
+            <if test="approvalId != null">#{approvalId},</if>
+            <if test="approvalName != null">#{approvalName},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsModuleApprovalConfig" parameterType="BsModuleApprovalConfig">
+        update bs_module_approval_config
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="agentName != null">agent_name = #{agentName},</if>
+            <if test="moduleType != null">module_type = #{moduleType},</if>
+            <if test="moduleName != null">module_name = #{moduleName},</if>
+            <if test="approvalId != null">approval_id = #{approvalId},</if>
+            <if test="approvalName != null">approval_name = #{approvalName},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsModuleApprovalConfigById" parameterType="Long">
+        update bs_module_approval_config set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteBsModuleApprovalConfigByIds" parameterType="String">
+        update bs_module_approval_config set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

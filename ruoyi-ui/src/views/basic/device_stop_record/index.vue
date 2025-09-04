@@ -147,6 +147,17 @@
         >导出
         </el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="info"
+          plain
+          icon="el-icon-setting"
+          size="mini"
+          @click="handleApprovalConfig"
+          v-hasPermi="['basic:module_approval_config:list']"
+        >审批配置
+        </el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -213,6 +224,12 @@
         <el-button type="primary" @click="onMultipleSelectSure">确定</el-button>
       </el-col>
     </el-row>
+
+    <!-- 审批配置对话框 -->
+    <module-approval-config
+      :visible.sync="configVisible"
+      @success="handleConfigSuccess"
+    />
 
     <pagination
       v-if="!multipleSelect"
@@ -343,12 +360,14 @@ import {
 } from "@/api/basic/device_stop_record";
 import {ChoiceProductionDevice} from "@/components/ProductionDeviceManage";
 import BatchAddDeviceStopRecord from './batchAdd.vue';
+import ModuleApprovalConfig from '@/components/ModuleApprovalConfig';
 
 export default {
   name: "Device_stop_record",
   components: {
     ChoiceProductionDevice,
-    BatchAddDeviceStopRecord
+    BatchAddDeviceStopRecord,
+    ModuleApprovalConfig
   },
   props: {
     // 数量限制
@@ -384,6 +403,8 @@ export default {
       open: false,
       // 批量新增弹窗显示状态
       batchAddVisible: false,
+      // 审批配置弹窗显示状态
+      configVisible: false,
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -679,6 +700,14 @@ export default {
       }
 
       callback();
+    },
+    /** 审批配置按钮操作 */
+    handleApprovalConfig() {
+      this.configVisible = true;
+    },
+    /** 审批配置成功回调 */
+    handleConfigSuccess() {
+      this.$modal.msgSuccess('审批配置保存成功');
     }
   }
 };

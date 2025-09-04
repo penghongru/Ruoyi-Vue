@@ -7,6 +7,7 @@ import com.ruoyi.business.basic.mapper.BsWaterCostMapper;
 import com.ruoyi.business.basic.domain.BsWaterCost;
 import com.ruoyi.business.basic.service.IBsWaterCostService;
 import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
+import com.ruoyi.business.basic.service.IBsModuleApprovalConfigService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.uuid.Seq;
 import com.ruoyi.constants.BelongType;
@@ -35,6 +36,8 @@ public class BsWaterCostServiceImpl implements IBsWaterCostService {
     private BelongUtil belongUtil;
     @Resource
     private IBsTenantApprovalOrderService bsTenantApprovalOrderService;
+    @Resource
+    private IBsModuleApprovalConfigService bsModuleApprovalConfigService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -205,15 +208,12 @@ public class BsWaterCostServiceImpl implements IBsWaterCostService {
 
     /**
      * 获取水耗记录的审批配置ID
-     * TODO: 根据实际业务需求实现审批配置的查询逻辑
      *
      * @param customerId 客户ID
      * @param agentId 代理商ID
      * @return 审批配置ID
      */
     private Long getApprovalIdForWaterCost(Long customerId, Long agentId) {
-        // 这里应该根据租户信息查询对应的审批配置
-        // 暂时返回null，需要根据实际业务逻辑实现
-        return null;
+        return bsModuleApprovalConfigService.getApprovalIdByTenantAndModule(customerId, agentId, "water_cost");
     }
 }

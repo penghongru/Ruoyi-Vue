@@ -106,6 +106,16 @@
             v-hasPermi="['basic:material_cost_record:export']"
         >导出</el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+            type="info"
+            plain
+            icon="el-icon-setting"
+            size="mini"
+            @click="handleApprovalConfig"
+            v-hasPermi="['basic:module_approval_config:list']"
+        >审批配置</el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -159,6 +169,12 @@
         <el-button type="primary" @click="onMultipleSelectSure">确定</el-button>
       </el-col>
     </el-row>
+
+    <!-- 审批配置对话框 -->
+    <module-approval-config
+      :visible.sync="configVisible"
+      @success="handleConfigSuccess"
+    />
 
     <pagination
         v-if="!multipleSelect"
@@ -225,13 +241,15 @@
   import { ChoiceMaterialConfig, MaterialConfigInfo } from '@/components/MaterialManage'
   import { parseTime } from "@/utils/ruoyi";
   import BatchAddMaterialCostRecord from './batchAdd.vue';
+  import ModuleApprovalConfig from '@/components/ModuleApprovalConfig';
 
   export default {
     name: "Material_cost_record",
     components: {
       ChoiceMaterialConfig,
       MaterialConfigInfo,
-      BatchAddMaterialCostRecord
+      BatchAddMaterialCostRecord,
+      ModuleApprovalConfig
     },
     props: {
       // 数量限制
@@ -268,6 +286,8 @@
         open: false,
         // 批量新增弹窗显示状态
         batchAddVisible: false,
+        // 审批配置弹窗显示状态
+        configVisible: false,
         // 日期范围
         dateRangeDay: [],
         // 查询参数
@@ -438,6 +458,14 @@
   /** 批量新增成功回调 */
   handleBatchAddSuccess() {
     this.getList();
+  },
+  /** 审批配置按钮操作 */
+  handleApprovalConfig() {
+    this.configVisible = true;
+  },
+  /** 审批配置成功回调 */
+  handleConfigSuccess() {
+    this.$modal.msgSuccess('审批配置保存成功');
   }
   }
   };

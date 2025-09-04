@@ -4,6 +4,7 @@ import com.ruoyi.business.basic.domain.BsDeviceStopRecord;
 import com.ruoyi.business.basic.mapper.BsDeviceStopRecordMapper;
 import com.ruoyi.business.basic.service.IBsDeviceStopRecordService;
 import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
+import com.ruoyi.business.basic.service.IBsModuleApprovalConfigService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.uuid.Seq;
@@ -36,6 +37,8 @@ public class BsDeviceStopRecordServiceImpl implements IBsDeviceStopRecordService
     private BelongUtil belongUtil;
     @Resource
     private IBsTenantApprovalOrderService bsTenantApprovalOrderService;
+    @Resource
+    private IBsModuleApprovalConfigService bsModuleApprovalConfigService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -264,15 +267,12 @@ public class BsDeviceStopRecordServiceImpl implements IBsDeviceStopRecordService
 
     /**
      * 获取设备停机记录的审批配置ID
-     * TODO: 根据实际业务需求实现审批配置的查询逻辑
      *
      * @param customerId 客户ID
      * @param agentId 代理商ID
      * @return 审批配置ID
      */
     private Long getApprovalIdForDeviceStop(Long customerId, Long agentId) {
-        // 这里应该根据租户信息查询对应的审批配置
-        // 暂时返回null，需要根据实际业务逻辑实现
-        return null;
+        return bsModuleApprovalConfigService.getApprovalIdByTenantAndModule(customerId, agentId, "device_stop");
     }
 }

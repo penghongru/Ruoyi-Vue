@@ -10,6 +10,7 @@ import com.ruoyi.business.basic.service.IBsProductionRecordService;
 import com.ruoyi.business.basic.service.IBsProductionRecordItemService;
 import com.ruoyi.business.basic.service.IBsFinishedProductService;
 import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
+import com.ruoyi.business.basic.service.IBsModuleApprovalConfigService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
@@ -49,6 +50,8 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
     private BelongUtil belongUtil;
     @Resource
     private IBsTenantApprovalOrderService bsTenantApprovalOrderService;
+    @Resource
+    private IBsModuleApprovalConfigService bsModuleApprovalConfigService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -371,15 +374,12 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
 
     /**
      * 获取产值记录的审批配置ID
-     * TODO: 根据实际业务需求实现审批配置的查询逻辑
      *
      * @param customerId 客户ID
      * @param agentId 代理商ID
      * @return 审批配置ID
      */
     private Long getApprovalIdForProductionRecord(Long customerId, Long agentId) {
-        // 这里应该根据租户信息查询对应的审批配置
-        // 暂时返回null，需要根据实际业务逻辑实现
-        return null;
+        return bsModuleApprovalConfigService.getApprovalIdByTenantAndModule(customerId, agentId, "production_record");
     }
 }

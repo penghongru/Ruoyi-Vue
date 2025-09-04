@@ -13,6 +13,7 @@ import com.ruoyi.business.basic.mapper.BsMaterialCostRecordMapper;
 import com.ruoyi.business.basic.domain.BsMaterialCostRecord;
 import com.ruoyi.business.basic.service.IBsMaterialCostRecordService;
 import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
+import com.ruoyi.business.basic.service.IBsModuleApprovalConfigService;
 import com.ruoyi.common.exception.ServiceException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -37,6 +38,8 @@ public class BsMaterialCostRecordServiceImpl implements IBsMaterialCostRecordSer
     private BelongUtil belongUtil;
     @Resource
     private IBsTenantApprovalOrderService bsTenantApprovalOrderService;
+    @Resource
+    private IBsModuleApprovalConfigService bsModuleApprovalConfigService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -209,15 +212,12 @@ public class BsMaterialCostRecordServiceImpl implements IBsMaterialCostRecordSer
 
     /**
      * 获取物料损耗的审批配置ID
-     * TODO: 根据实际业务需求实现审批配置的查询逻辑
      *
      * @param customerId 客户ID
      * @param agentId 代理商ID
      * @return 审批配置ID
      */
     private Long getApprovalIdForMaterialCost(Long customerId, Long agentId) {
-        // 这里应该根据租户信息查询对应的审批配置
-        // 暂时返回null，需要根据实际业务逻辑实现
-        return null;
+        return bsModuleApprovalConfigService.getApprovalIdByTenantAndModule(customerId, agentId, "material_cost");
     }
 }
