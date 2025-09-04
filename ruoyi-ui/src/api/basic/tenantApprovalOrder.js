@@ -76,6 +76,15 @@ export function createTenantApprovalOrder(data) {
   })
 }
 
+// 根据审批类型获取可审批的数据列表
+export function getApprovalDataList(query) {
+  return request({
+    url: '/basic/tenant_approval_order/approvalData',
+    method: 'get',
+    params: query
+  })
+}
+
 // 审批通过
 export function agreeTenantApprovalOrder(approvalOrderId) {
   return request({

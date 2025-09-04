@@ -1,7 +1,9 @@
 package com.ruoyi.business.basic.controller;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
 import javax.annotation.Resource;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -223,5 +225,22 @@ public class BsTenantApprovalOrderController extends BaseController {
     public AjaxResult generateCode() {
         String code = bsTenantApprovalOrderService.generateCode();
         return success(code);
+    }
+
+    @ApiOperation("根据审批类型获取可审批的数据列表")
+    @PreAuthorize("@ss.hasPermi('basic:tenant_approval_order:list')")
+    @GetMapping("/approvalData")
+    public TableDataInfo getApprovalDataList(@RequestParam("approvalType") String approvalType,
+                                           @RequestParam(value = "keyword", required = false) String keyword,
+                                           @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum,
+                                           @RequestParam(value = "pageSize", defaultValue = "10") Integer pageSize) {
+        try {
+            startPage();
+            List<Map<String, Object>> dataList = bsTenantApprovalOrderService.getApprovalDataList(approvalType, keyword);
+            return getDataTable(dataList);
+        } catch (Exception e) {
+            logger.error("获取审批数据列表失败", e);
+            return getDataTable(new ArrayList<>());
+        }
     }
 }

@@ -1,6 +1,8 @@
 package com.ruoyi.business.basic.mapper;
 
 import java.util.List;
+import java.util.Map;
+import org.apache.ibatis.annotations.Param;
 import com.ruoyi.business.basic.domain.BsTenantApprovalOrder;
 import com.ruoyi.business.basic.domain.BsTenantApprovalOrderProcess;
 
@@ -132,4 +134,49 @@ public interface BsTenantApprovalOrderMapper {
      * @return 结果
      */
     int updateBsTenantApprovalOrderCurrentProcess(BsTenantApprovalOrder bsTenantApprovalOrder);
+
+    /**
+     * 查询产值记录数据
+     *
+     * @param deptId 部门ID（租户ID）
+     * @param keyword 搜索关键词
+     * @return 产值记录数据列表
+     */
+    List<Map<String, Object>> selectProductionRecordData(@Param("deptId") Long deptId, @Param("keyword") String keyword);
+
+    /**
+     * 查询物料损耗数据
+     *
+     * @param deptId 部门ID（租户ID）
+     * @param keyword 搜索关键词
+     * @return 物料损耗数据列表
+     */
+    List<Map<String, Object>> selectMaterialLossData(@Param("deptId") Long deptId, @Param("keyword") String keyword);
+
+    /**
+     * 查询设备停机记录数据
+     *
+     * @param deptId 部门ID（租户ID）
+     * @param keyword 搜索关键词
+     * @return 设备停机记录数据列表
+     */
+    List<Map<String, Object>> selectDeviceDowntimeData(@Param("deptId") Long deptId, @Param("keyword") String keyword);
+
+    /**
+     * 查询电耗数据
+     *
+     * @param deptId 部门ID（租户ID）
+     * @param keyword 搜索关键词
+     * @return 电耗数据列表
+     */
+    List<Map<String, Object>> selectPowerConsumptionData(@Param("deptId") Long deptId, @Param("keyword") String keyword);
+
+    /**
+     * 查询水耗数据
+     *
+     * @param deptId 部门ID（租户ID）
+     * @param keyword 搜索关键词
+     * @return 水耗数据列表
+     */
+    List<Map<String, Object>> selectWaterConsumptionData(@Param("deptId") Long deptId, @Param("keyword") String keyword);
 }

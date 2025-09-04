@@ -27,26 +27,15 @@
 
     <!-- 搜索区域 -->
     <el-card class="search-card" shadow="never" v-show="showSearch">
-      <el-form ref="queryForm" :model="queryParams" :inline="true" label-width="80px" size="small">
+      <el-form ref="queryForm" :model="queryParams" :inline="true" label-width="100px" size="small">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="审批单编号">
+            <el-form-item label="编号">
               <el-input
                 v-model="queryParams.code"
                 placeholder="请输入审批单编号"
                 clearable
                 prefix-icon="el-icon-document"
-                @keyup.enter.native="handleQuery"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="审批内容">
-              <el-input
-                v-model="queryParams.content"
-                placeholder="请输入审批内容"
-                clearable
-                prefix-icon="el-icon-edit-outline"
                 @keyup.enter.native="handleQuery"
               />
             </el-form-item>
@@ -314,7 +303,12 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="审批类型" prop="approvalType">
-              <el-select v-model="form.approvalType" placeholder="请选择审批类型" style="width: 100%">
+              <el-select
+                v-model="form.approvalType"
+                placeholder="请选择审批类型"
+                style="width: 100%"
+                @change="handleApprovalTypeChange"
+              >
                 <el-option
                   v-for="dict in dict.type.tenant_approval_type"
                   :key="dict.value"
@@ -325,8 +319,23 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="待审批数据ID" prop="beApprovalId">
-              <el-input v-model="form.beApprovalId" placeholder="请输入待审批数据ID" />
+            <el-form-item label="待审批数据" prop="beApprovalId">
+              <div class="data-selector-input">
+                <el-input
+                  v-model="selectedDataDisplay"
+                  placeholder="请选择待审批数据"
+                  readonly
+                  @click="handleSelectData"
+                />
+                <el-button
+                  type="primary"
+                  icon="el-icon-search"
+                  @click="handleSelectData"
+                  :disabled="!form.approvalType"
+                >
+                  选择数据
+                </el-button>
+              </div>
             </el-form-item>
           </el-col>
         </el-row>
@@ -345,6 +354,14 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 数据选择器 -->
+    <data-selector
+      v-model="dataSelectorVisible"
+      :approval-type="form.approvalType"
+      :multiple="false"
+      @confirm="handleDataSelected"
+    />
   </div>
 </template>
 
@@ -362,10 +379,15 @@ import {
   rejectTenantApprovalOrderWithOpinion
 } from "@/api/basic/tenantApprovalOrder";
 import { listTenantApproval } from "@/api/basic/tenantApproval";
+import DataSelector from './components/DataSelector.vue';
+import { parseTime } from '@/utils/ruoyi';
 
 export default {
   name: "TenantApprovalOrder",
   dicts: ['tenant_approval_type', 'tenant_approval_status'],
+  components: {
+    DataSelector
+  },
   data() {
     return {
       // 遮罩层
@@ -401,6 +423,10 @@ export default {
       },
       // 表单参数
       form: {},
+      // 数据选择器
+      dataSelectorVisible: false,
+      selectedDataDisplay: '',
+      selectedDataInfo: null,
       // 表单校验
       rules: {
         approvalId: [
@@ -411,6 +437,9 @@ export default {
         ],
         approvalType: [
           { required: true, message: "审批类型不能为空", trigger: "change" }
+        ],
+        beApprovalId: [
+          { required: true, message: "待审批数据不能为空", trigger: "change" }
         ]
       }
     };
@@ -472,6 +501,8 @@ export default {
         remark: null,
         bsTenantApprovalOrderProcessList: []
       };
+      this.selectedDataDisplay = '';
+      this.selectedDataInfo = null;
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -620,6 +651,93 @@ export default {
     /** 行点击事件 */
     onRowClick(row) {
       // 可以添加行点击逻辑
+    },
+
+    parseTime,
+
+    /** 审批类型变化 */
+    handleApprovalTypeChange(value) {
+      // 清空已选择的数据
+      this.form.beApprovalId = null;
+      this.selectedDataDisplay = '';
+      this.selectedDataInfo = null;
+    },
+
+    /** 选择待审批数据 */
+    handleSelectData() {
+      if (!this.form.approvalType) {
+        this.$message.warning('请先选择审批类型');
+        return;
+      }
+      this.dataSelectorVisible = true;
+    },
+
+    /** 数据选择确认 */
+    handleDataSelected(selectedData) {
+      if (selectedData && selectedData.length > 0) {
+        const data = selectedData[0];
+        this.form.beApprovalId = data.id;
+        this.selectedDataInfo = data;
+
+        // 根据审批类型设置显示文本
+        let displayText = '';
+        switch (this.form.approvalType) {
+          case 'production_record':
+            displayText = `${data.code} - 产值${data.productionValue}元 (${this.parseTime(data.recordDay, '{y}-{m}-{d}')})`;
+            break;
+          case 'material_loss':
+          case 'material_cost':
+            displayText = `${data.code} - ${data.materialName} 损耗${data.lossQuantity}个 (${this.parseTime(data.recordDay, '{y}-{m}-{d}')})`;
+            break;
+          case 'device_downtime':
+          case 'device_stop':
+            displayText = `${data.code} - ${data.deviceName} 停机${data.downtimeHours}小时 (${this.parseTime(data.recordDay, '{y}-{m}-{d}')})`;
+            break;
+          case 'power_consumption':
+          case 'electricity_cost':
+            displayText = `${data.code} - 电耗${data.powerConsumption}kWh (${this.parseTime(data.recordDay, '{y}-{m}-{d}')})`;
+            break;
+          case 'water_consumption':
+          case 'water_cost':
+            displayText = `${data.code} - 水耗${data.waterConsumption}m³ (${this.parseTime(data.recordDay, '{y}-{m}-{d}')})`;
+            break;
+          default:
+            displayText = `${data.id} - ${data.name || '未知'}`;
+        }
+
+        this.selectedDataDisplay = displayText;
+
+        // 自动填充审批内容
+        let content = '';
+        switch (this.form.approvalType) {
+          case 'production_record':
+            content = `申请审批产值记录：${data.code}，产值金额：${data.productionValue}元，记录日期：${this.parseTime(data.recordDay, '{y}-{m}-{d}')}`;
+            break;
+          case 'material_loss':
+          case 'material_cost':
+            content = `申请审批物料损耗：${data.code}，物料名称：${data.materialName}，损耗数量：${data.lossQuantity}个，损耗原因：${data.lossReason}`;
+            break;
+          case 'device_downtime':
+          case 'device_stop':
+            content = `申请审批设备停机记录：${data.code}，设备型号：${data.deviceName}，停机时长：${data.downtimeHours}小时`;
+            break;
+          case 'power_consumption':
+          case 'electricity_cost':
+            content = `申请审批电耗记录：${data.code}，电耗量：${data.powerConsumption}kWh，记录日期：${this.parseTime(data.recordDay, '{y}-{m}-{d}')}`;
+            break;
+          case 'water_consumption':
+          case 'water_cost':
+            content = `申请审批水耗记录：${data.code}，水耗量：${data.waterConsumption}m³，记录日期：${this.parseTime(data.recordDay, '{y}-{m}-{d}')}`;
+            break;
+        }
+
+        if (content) {
+          this.form.content = content;
+        }
+
+        // 将数据存储为JSON格式
+        this.form.data = JSON.stringify(data);
+      }
     }
   }
 };
@@ -725,6 +843,20 @@ export default {
       display: flex;
       gap: 4px;
       justify-content: center;
+    }
+  }
+
+  // 数据选择器输入框样式
+  .data-selector-input {
+    display: flex;
+    gap: 8px;
+
+    .el-input {
+      flex: 1;
+
+      ::v-deep .el-input__inner {
+        cursor: pointer;
+      }
     }
   }
 }

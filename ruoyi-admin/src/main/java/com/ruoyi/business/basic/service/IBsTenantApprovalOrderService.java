@@ -1,6 +1,8 @@
 package com.ruoyi.business.basic.service;
 
 import java.util.List;
+import java.util.Map;
+
 import com.ruoyi.business.basic.domain.BsTenantApprovalOrder;
 import com.ruoyi.business.basic.domain.BsTenantApprovalOrderProcess;
 
@@ -141,4 +143,13 @@ public interface IBsTenantApprovalOrderService {
      * @return 编号
      */
     String generateCode();
+
+    /**
+     * 根据审批类型获取可审批的数据列表
+     *
+     * @param approvalType 审批类型
+     * @param keyword 搜索关键词
+     * @return 数据列表
+     */
+    List<Map<String, Object>> getApprovalDataList(String approvalType, String keyword);
 }

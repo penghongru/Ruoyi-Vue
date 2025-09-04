@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
 import javax.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -630,6 +631,68 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
             log.debug("更新流程状态，流程ID: {}, 状态: {}", process.getId(), process.getStatus());
         } catch (Exception e) {
             log.warn("更新流程状态失败", e);
+        }
+    }
+
+    /**
+     * 根据审批类型获取可审批的数据列表
+     *
+     * @param approvalType 审批类型
+     * @param keyword 搜索关键词
+     * @return 数据列表
+     */
+    @Override
+    public List<Map<String, Object>> getApprovalDataList(String approvalType, String keyword) {
+        // 获取当前用户的租户信息
+        Long currentDeptId = SecurityUtils.getDeptId();
+        try {
+            log.info("开始获取审批数据列表，审批类型: {}, 关键词: {}", approvalType, keyword);
+
+            if (currentDeptId == null) {
+                throw new ServiceException("无法获取当前用户租户信息");
+            }
+
+            log.info("当前用户租户ID: {}", currentDeptId);
+
+            // 根据审批类型查询对应的数据
+            List<Map<String, Object>> dataList = new ArrayList<>();
+
+            switch (approvalType) {
+                case "production_record":
+                    log.info("查询产值记录数据");
+                    dataList = bsTenantApprovalOrderMapper.selectProductionRecordData(currentDeptId, keyword);
+                    break;
+                case "material_loss":
+                case "material_cost":
+                    log.info("查询物料损耗数据");
+                    dataList = bsTenantApprovalOrderMapper.selectMaterialLossData(currentDeptId, keyword);
+                    break;
+                case "device_downtime":
+                case "device_stop":
+                    log.info("查询设备停机记录数据");
+                    dataList = bsTenantApprovalOrderMapper.selectDeviceDowntimeData(currentDeptId, keyword);
+                    break;
+                case "power_consumption":
+                case "electricity_cost":
+                    log.info("查询电耗数据");
+                    dataList = bsTenantApprovalOrderMapper.selectPowerConsumptionData(currentDeptId, keyword);
+                    break;
+                case "water_consumption":
+                case "water_cost":
+                    log.info("查询水耗数据");
+                    dataList = bsTenantApprovalOrderMapper.selectWaterConsumptionData(currentDeptId, keyword);
+                    break;
+                default:
+                    log.warn("未知的审批类型: {}", approvalType);
+                    break;
+            }
+
+            log.info("查询到 {} 条数据", dataList.size());
+            return dataList;
+
+        } catch (Exception e) {
+            log.error("获取审批数据列表失败，审批类型: {}, 租户ID: {}", approvalType, currentDeptId, e);
+            throw new ServiceException("获取审批数据列表失败: " + e.getMessage());
         }
     }
 }
