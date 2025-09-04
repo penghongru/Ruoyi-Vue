@@ -48,6 +48,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="sumElectricityCost" resultType="java.lang.Double">
         select sum(value) from bs_electricity_cost
         where record_day between #{timeStart} and #{timeEnd}
+        and approval_status in('审批通过','approved')
         <if test="agentId != null">and agent_id = #{agentId}</if>
         <if test="customerId != null">and customer_id = #{customerId}</if>
     </select>

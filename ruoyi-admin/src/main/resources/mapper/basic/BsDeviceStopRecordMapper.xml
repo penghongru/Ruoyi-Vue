@@ -66,17 +66,16 @@
     </select>
     <select id="selectBsDeviceStopRecordByTimeRange" resultMap="BsDeviceStopRecordResult">
         <include refid="selectBsDeviceStopRecordVo"/>
-        <where>
-            <if test="deviceIds != null  and deviceIds.size > 0">
-                and device_id in
-                <foreach collection="deviceIds" item="deviceId" open="(" separator="," close=")">
-                    #{deviceId}
-                </foreach>
-            </if>
-            <if test="timeStart != null and timeEnd != null">
-                and record_time between #{timeStart} and #{timeEnd}
-            </if>
-        </where>
+        where approval_status in('审批通过','approved')
+        <if test="deviceIds != null  and deviceIds.size > 0">
+            and device_id in
+            <foreach collection="deviceIds" item="deviceId" open="(" separator="," close=")">
+                #{deviceId}
+            </foreach>
+        </if>
+        <if test="timeStart != null and timeEnd != null">
+            and record_time between #{timeStart} and #{timeEnd}
+        </if>
     </select>
 
     <insert id="insertBsDeviceStopRecord" parameterType="BsDeviceStopRecord" useGeneratedKeys="true" keyProperty="id">

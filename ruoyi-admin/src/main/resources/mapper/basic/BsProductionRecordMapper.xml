@@ -69,6 +69,7 @@
         select sum(production_value)
         from bs_production_record
         where del_flag = '0'
+        and approval_status in('审批通过','approved')
         <if test="agentId != null">and agent_id = #{agentId}</if>
         <if test="customerId != null">and customer_id = #{customerId}</if>
         and record_day &gt;= #{timeStart}
