@@ -665,49 +665,16 @@ export default {
       });
     },
 
-    /** 审批 */
-    handleApprove(row) {
-      this.$prompt('请输入审批意见', '审批操作', {
-        confirmButtonText: '通过',
-        cancelButtonText: '驳回',
-        inputPlaceholder: '请输入审批意见',
-        distinguishCancelAndClose: true
-      }).then(({ value }) => {
-        agreeTenantApprovalOrderWithOpinion(row.id, value || '同意').then(() => {
-          this.$modal.msgSuccess("审批通过");
-          this.getList();
-        });
-      }).catch((action) => {
-        if (action === 'cancel') {
-          this.$prompt('请输入驳回理由', '驳回操作', {
-            confirmButtonText: '确定',
-            cancelButtonText: '取消',
-            inputPlaceholder: '请输入驳回理由',
-            inputValidator: (value) => {
-              if (!value) {
-                return '驳回理由不能为空';
-              }
-              return true;
-            }
-          }).then(({ value }) => {
-            rejectTenantApprovalOrderWithOpinion(row.id, value).then(() => {
-              this.$modal.msgSuccess("审批驳回");
-              this.getList();
-            });
-          });
-        }
-      });
-    },
+
     /** 判断是否可以审批 */
     canApprove(row) {
       // 只有审批中状态的单据才能审批
-      if (row.status !== '审批中') {
+      if (row.status !== 'processing') {
         return false;
       }
 
       // 当前用户必须是当前审批人
-      const currentUserId = this.$store.getters.userId;
-      return row.currentApprovalPeopleId && row.currentApprovalPeopleId == currentUserId;
+      return row.currentApprovalPeopleId && row.currentApprovalPeopleId == this.userId;
     },
     /** 判断是否可以编辑 */
     canEdit(row) {

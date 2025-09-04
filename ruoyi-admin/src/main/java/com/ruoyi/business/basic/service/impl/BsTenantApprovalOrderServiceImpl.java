@@ -92,7 +92,7 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
         }
 
         // 设置基本信息
-        bsTenantApprovalOrder.setStatus("审批中");
+        bsTenantApprovalOrder.setStatus("processing");
         bsTenantApprovalOrder.setApplyTime(DateUtils.getNowDate());
         bsTenantApprovalOrder.setApplierId(SecurityUtils.getUserId());
         String applierName = Optional.ofNullable(SecurityUtils.getLoginUser())
@@ -345,8 +345,8 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
             }
 
             // 验证审批单状态
-            if (!"pending".equals(order.getStatus()) && !"processing".equals(order.getStatus())) {
-                throw new ServiceException("审批单状态不正确，当前状态: " + order.getStatus());
+            if (!"processing".equals(order.getStatus())) {
+                throw new ServiceException("审批单状态不是审批中，当前状态: " + order.getStatus());
             }
 
             // 验证审批权限
@@ -477,8 +477,8 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
             }
 
             // 验证审批单状态
-            if (!"pending".equals(order.getStatus()) && !"processing".equals(order.getStatus())) {
-                throw new ServiceException("审批单状态不正确，当前状态: " + order.getStatus());
+            if (!"processing".equals(order.getStatus())) {
+                throw new ServiceException("审批单状态不是审批中，当前状态: " + order.getStatus());
             }
 
             // 验证审批权限

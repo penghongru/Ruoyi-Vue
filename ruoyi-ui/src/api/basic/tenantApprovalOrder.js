@@ -106,7 +106,7 @@ export function agreeTenantApprovalOrderWithOpinion(approvalOrderId, opinion) {
   return request({
     url: '/basic/tenant_approval_order/agree/' + approvalOrderId + '/opinion',
     method: 'post',
-    data: { opinion: opinion }
+    params: { opinion: opinion }
   })
 }
 
@@ -115,7 +115,7 @@ export function rejectTenantApprovalOrderWithOpinion(approvalOrderId, opinion) {
   return request({
     url: '/basic/tenant_approval_order/reject/' + approvalOrderId + '/opinion',
     method: 'post',
-    data: { opinion: opinion }
+    params: { opinion: opinion }
   })
 }
 
