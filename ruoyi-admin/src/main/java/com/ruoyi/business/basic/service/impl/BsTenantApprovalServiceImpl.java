@@ -17,6 +17,7 @@ import com.ruoyi.business.basic.service.IBsTenantApprovalService;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.DateUtils;
 
 /**
  * 租户审批配置Service业务层处理
@@ -247,8 +248,26 @@ public class BsTenantApprovalServiceImpl implements IBsTenantApprovalService {
         Long id = bsTenantApproval.getId();
         if (StringUtils.isNotNull(bsTenantApprovalStepList)) {
             List<BsTenantApprovalStep> list = bsTenantApprovalStepList;
+            String username = SecurityUtils.getUsername();
+            Date nowDate = DateUtils.getNowDate();
+
             for (BsTenantApprovalStep bsTenantApprovalStep : list) {
+                // 清空ID，让数据库自动生成新的主键
+                bsTenantApprovalStep.setId(null);
                 bsTenantApprovalStep.setApprovalId(id);
+
+                // 设置基本信息
+                if (StringUtils.isEmpty(bsTenantApprovalStep.getDelFlag())) {
+                    bsTenantApprovalStep.setDelFlag("0");
+                }
+                if (StringUtils.isEmpty(bsTenantApprovalStep.getCreateBy())) {
+                    bsTenantApprovalStep.setCreateBy(username);
+                }
+                if (bsTenantApprovalStep.getCreateTime() == null) {
+                    bsTenantApprovalStep.setCreateTime(nowDate);
+                }
+                bsTenantApprovalStep.setUpdateBy(username);
+                bsTenantApprovalStep.setUpdateTime(nowDate);
             }
             if (list.size() > 0) {
                 bsTenantApprovalMapper.batchBsTenantApprovalStep(list);

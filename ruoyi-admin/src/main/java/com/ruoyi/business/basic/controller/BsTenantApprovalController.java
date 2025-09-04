@@ -26,6 +26,7 @@ import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.business.basic.domain.BsTenantApproval;
+import com.ruoyi.business.basic.domain.BsTenantApprovalStep;
 import com.ruoyi.business.basic.service.IBsTenantApprovalService;
 import com.ruoyi.utils.BelongUtil;
 
@@ -101,6 +102,19 @@ public class BsTenantApprovalController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         bsTenantApproval.setUpdateBy(username);
         bsTenantApproval.setUpdateTime(nowDate);
+
+        // 处理步骤信息
+        if (bsTenantApproval.getBsTenantApprovalStepList() != null) {
+            for (BsTenantApprovalStep step : bsTenantApproval.getBsTenantApprovalStepList()) {
+                // 确保步骤的基本信息正确设置
+                step.setUpdateBy(username);
+                step.setUpdateTime(nowDate);
+                if (step.getDelFlag() == null) {
+                    step.setDelFlag("0");
+                }
+            }
+        }
+
         // 设置租户信息
         BelongUtil.belongSet(bsTenantApproval, belongUtil.getBelong());
         return toAjax(bsTenantApprovalService.updateBsTenantApproval(bsTenantApproval));
