@@ -64,6 +64,18 @@
       </el-row>
       <el-row>
         <el-col :span="12">
+          <el-form-item label="首页标识" prop="dashboard_falg">
+            <el-select v-model="form.dashboard_falg" placeholder="请选择首页标识">
+              <el-option label="BI大屏" :value="1"></el-option>
+              <el-option label="BI干燥机大屏" :value="2"></el-option>
+              <el-option label="贝腾大屏图" :value="3"></el-option>
+              <el-option label="贝腾大屏图" :value="4"></el-option>
+              <el-option label="组态大屏" :value="5"></el-option>
+              <el-option label="简易大屏" :value="0"></el-option>
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
           <el-form-item label="岗位">
             <el-select v-model="form.postIds" multiple placeholder="请选择岗位">
               <el-option
@@ -76,7 +88,7 @@
             </el-select>
           </el-form-item>
         </el-col>
-                 <el-col :span="12">
+        <el-col :span="12">
            <el-form-item label="角色">
              <!-- 管理员用户角色字段不可编辑 -->
              <div v-if="isAdminUser">

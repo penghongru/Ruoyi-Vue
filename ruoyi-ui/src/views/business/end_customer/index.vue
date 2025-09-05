@@ -279,7 +279,7 @@
 
     <!-- 添加或修改终端客户对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="终端客户名称" prop="name">
@@ -359,7 +359,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <!-- <el-col :span="12">
             <el-form-item label="客户标识" prop="flag">
               <el-select v-model="form.flag" placeholder="请选择客户标识">
                 <el-option label="BI大屏" :value="1"></el-option>
@@ -370,7 +370,7 @@
                 <el-option label="简易大屏" :value="0"></el-option>
               </el-select>
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="24">
             <el-form-item label="组态图片" prop="materialImg">
               <image-upload v-model="form.materialImg"/>
