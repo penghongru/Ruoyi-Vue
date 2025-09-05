@@ -39,6 +39,13 @@ export function getInfo() {
   })
 }
 
+export function getFlag() {
+  return request({
+    url: '/index/current/user/flag',
+    method: 'get'
+  })
+}
+
 // 退出方法
 export function logout() {
   return request({

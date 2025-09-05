@@ -361,7 +361,9 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="客户标识" prop="flag">
-              <el-input v-model="form.flag" placeholder="请输入客户标识"/>
+              <el-select v-model="form.flag" placeholder="请选择">
+                <el-option :value="-1"></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
