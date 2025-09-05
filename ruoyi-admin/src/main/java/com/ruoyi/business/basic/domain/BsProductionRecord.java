@@ -58,6 +58,9 @@ public class BsProductionRecord extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "审批状态")
     private String approvalStatus;
 
+    @ApiModelProperty(value = "关联的审批单ID")
+    private Long approvalOrderId;
+
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
@@ -127,6 +130,15 @@ public class BsProductionRecord extends BaseEntity implements IDataBelong {
     public String getApprovalStatus() {
         return approvalStatus;
     }
+
+    public void setApprovalOrderId(Long approvalOrderId) {
+        this.approvalOrderId = approvalOrderId;
+    }
+
+    public Long getApprovalOrderId() {
+        return approvalOrderId;
+    }
+
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -172,6 +184,7 @@ public class BsProductionRecord extends BaseEntity implements IDataBelong {
                 .append("productionValue", getProductionValue())
                 .append("recordDay", getRecordDay())
                 .append("approvalStatus", getApprovalStatus())
+                .append("approvalOrderId", getApprovalOrderId())
                 .append("delFlag", getDelFlag())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())

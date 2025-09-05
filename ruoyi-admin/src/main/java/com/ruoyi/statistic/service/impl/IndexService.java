@@ -82,17 +82,8 @@ public class IndexService extends IndexBasicService {
 
 
     public Map<String, Object> deviceRunningAnalysis() {
-        List<String> xAxis = ImmutableList.<String>builder()
-                .add("星期一")
-                .add("星期二")
-                .add("星期三")
-                .add("星期四")
-                .add("星期五")
-                .add("星期六")
-                .add("星期日")
-                .build();
         // 获取时间序列
-        List<String> days = getCurrentWeekTotal();
+        List<String> days = getLast7Days();
         // 获取产值序列
         List<Double> productions = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
@@ -132,7 +123,7 @@ public class IndexService extends IndexBasicService {
                 .put("todayDeviceRunRate", todayDeviceRunRate)
                 .put("m2mDeviceRunRate", todayDeviceRunRate - yesterdayDeviceRunRate)
                 .put("deviceRunRateStand", Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEquipmentUtilizationStand).orElse(BigDecimal.ZERO))
-                .put("xAxis", xAxis)
+                .put("xAxis", days.stream().map(day -> day.substring(5)).collect(Collectors.toList()))
                 .put("productions", productions)
                 .put("dewPoints", dewPoints)
                 .put("deviceRunRates", deviceRunRates)
@@ -140,17 +131,8 @@ public class IndexService extends IndexBasicService {
     }
 
     public Map<String, Object> materialCostAnalysis() {
-        List<String> xAxis = ImmutableList.<String>builder()
-                .add("星期一")
-                .add("星期二")
-                .add("星期三")
-                .add("星期四")
-                .add("星期五")
-                .add("星期六")
-                .add("星期日")
-                .build();
         // 获取时间序列
-        List<String> days = getCurrentWeekTotal();
+        List<String> days = getLast7Days();
         // 获取产值序列
         List<Double> productions = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
@@ -196,7 +178,7 @@ public class IndexService extends IndexBasicService {
                 .put("materialCostStand", Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getMetrialCostStand).orElse(BigDecimal.ZERO))
                 .put("todayMaterialLossRate", todayMaterialLossRate)
                 .put("MaterialLossRate", todayMaterialCost - yesterdayMaterialCost)
-                .put("xAxis", xAxis)
+                .put("xAxis", days.stream().map(day -> day.substring(5)).collect(Collectors.toList()))
                 .put("productions", productions)
                 .put("dewPoints", dewPoints)
                 .put("materialLossRates", materialLossRates)
@@ -204,15 +186,6 @@ public class IndexService extends IndexBasicService {
     }
 
     public Map<String, Object> energyUseRateAnalysis() {
-        List<String> xAxis = ImmutableList.<String>builder()
-                .add("星期一")
-                .add("星期二")
-                .add("星期三")
-                .add("星期四")
-                .add("星期五")
-                .add("星期六")
-                .add("星期日")
-                .build();
         // 获取水电价格信息
         Double electricityTariff = Optional.ofNullable(
                         electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
@@ -221,7 +194,7 @@ public class IndexService extends IndexBasicService {
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
         // 获取时间序列
-        List<String> days = getCurrentWeekTotal();
+        List<String> days = getLast7Days();
         // 获取产值序列
         List<Double> productions = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
@@ -294,7 +267,7 @@ public class IndexService extends IndexBasicService {
                 .put("todayProduction", todayProduction)
                 .put("m2mProduction", m2mProduction)
                 .put("energyUseStand", Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEnergyUseStand).orElse(BigDecimal.ZERO))
-                .put("xAxis", xAxis)
+                .put("xAxis", days.stream().map(day -> day.substring(5)).collect(Collectors.toList()))
                 .put("productions", productions)
                 .put("dewPoints", dewPoints)
                 .put("waters", waters)

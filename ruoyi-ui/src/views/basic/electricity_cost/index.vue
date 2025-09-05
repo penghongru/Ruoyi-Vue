@@ -114,6 +114,17 @@
         >导出
         </el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="info"
+          plain
+          icon="el-icon-setting"
+          size="mini"
+          @click="handleApprovalConfig"
+          v-hasPermi="['basic:module_approval_config:list']"
+        >审批配置
+        </el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -130,6 +141,15 @@
       <el-table-column label="记录时间" align="center" prop="recordDay">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.recordDay, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="审批状态" align="center" prop="approvalStatus" width="100">
+        <template slot-scope="scope">
+          <el-tag v-if="scope.row.approvalStatus === 'pending'" type="warning">待审批</el-tag>
+          <el-tag v-else-if="scope.row.approvalStatus === 'processing'" type="primary">审批中</el-tag>
+          <el-tag v-else-if="scope.row.approvalStatus === 'approved'" type="success">已通过</el-tag>
+          <el-tag v-else-if="scope.row.approvalStatus === 'rejected'" type="danger">已拒绝</el-tag>
+          <el-tag v-else type="info">未知</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="230" class-name="small-padding fixed-width">
@@ -159,6 +179,12 @@
         <el-button type="primary" @click="onMultipleSelectSure">确定</el-button>
       </el-col>
     </el-row>
+
+    <!-- 审批配置对话框 -->
+    <module-approval-config
+      :visible.sync="configVisible"
+      @success="handleConfigSuccess"
+    />
 
     <pagination
       v-if="!multipleSelect"
@@ -236,9 +262,13 @@ import {
   listElectricity_cost,
   updateElectricity_cost
 } from "@/api/basic/electricity_cost";
+import ModuleApprovalConfig from '@/components/ModuleApprovalConfig';
 
 export default {
   name: "Electricity_cost",
+  components: {
+    ModuleApprovalConfig
+  },
   props: {
     // 数量限制
     singleSelect: {
@@ -271,6 +301,8 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      // 审批配置弹窗显示状态
+      configVisible: false,
       // 删除标志时间范围
       dateRangeRecordDay: [],
       // 查询参数
@@ -415,6 +447,14 @@ export default {
       this.download('basic/electricity_cost/export', {
         ...this.queryParams
       }, `electricity_cost_${new Date().getTime()}.xlsx`)
+    },
+    /** 审批配置按钮操作 */
+    handleApprovalConfig() {
+      this.configVisible = true;
+    },
+    /** 审批配置成功回调 */
+    handleConfigSuccess() {
+      this.$modal.msgSuccess('审批配置保存成功');
     }
   }
 };

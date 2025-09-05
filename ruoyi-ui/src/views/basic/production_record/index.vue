@@ -117,6 +117,16 @@
           v-hasPermi="['basic:production_record:export']"
         >导出</el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="info"
+          plain
+          icon="el-icon-setting"
+          size="mini"
+          @click="handleApprovalConfig"
+          v-hasPermi="['basic:module_approval_config:list']"
+        >审批配置</el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -130,21 +140,17 @@
 <!--      <el-table-column label="代理商名称" align="center" prop="agentName" />-->
       <el-table-column label="产值" align="center" prop="productionValue" />
       <el-table-column label="日期" align="center" prop="recordDay" />
-      <el-table-column label="审批状态" align="center" prop="approvalStatus">
+      <el-table-column label="审批状态" align="center" prop="approvalStatus" width="100">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.beta_common_approval_status" :value="scope.row.approvalStatus"/>
+          <el-tag v-if="scope.row.approvalStatus === 'pending'" type="warning">待审批</el-tag>
+          <el-tag v-else-if="scope.row.approvalStatus === 'processing'" type="primary">审批中</el-tag>
+          <el-tag v-else-if="scope.row.approvalStatus === 'approved'" type="success">已通过</el-tag>
+          <el-tag v-else-if="scope.row.approvalStatus === 'rejected'" type="danger">已拒绝</el-tag>
+          <el-tag v-else type="info">未知</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="180" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            v-if="scope.row.approvalStatus !== '审批通过'"
-            size="mini"
-            type="text"
-            icon="el-icon-s-check"
-            @click="handleExamine(scope.row)"
-            v-hasPermi="['basic:production_record:edit']"
-          >审批</el-button>
           <el-button
             size="mini"
             type="text"
@@ -169,6 +175,12 @@
       </el-col>
     </el-row>
 
+    <!-- 审批配置对话框 -->
+    <module-approval-config
+      :visible.sync="configVisible"
+      @success="handleConfigSuccess"
+    />
+
     <pagination
       v-if="!multipleSelect"
       v-show="total>0"
@@ -178,27 +190,7 @@
       @pagination="getList"
     />
 
-    <el-dialog :title="title" :visible.sync="examineOpen" width="620px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="m-t-lg p-r-lg">
-        <el-row :gutter="20">
-          <el-col :span="24">
-            <el-form-item label="审批状态" prop="approvalStatus">
-              <el-radio-group v-model="form.approvalStatus">
-                <el-radio
-                  v-for="dict in dict.type.beta_common_approval_status"
-                  :key="dict.value"
-                  :label="dict.value"
-                >{{dict.label}}</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
-      </div>
-    </el-dialog>
+
 
 
 
@@ -257,11 +249,13 @@
 <script>
 import { listProduction_record, getProduction_record, delProduction_record, addProduction_record, updateProduction_record } from "@/api/basic/production_record";
 import FinishedProductSelector from "@/components/FinishedProductSelector";
+import ModuleApprovalConfig from '@/components/ModuleApprovalConfig';
 
 export default {
   name: "Production_record",
   components: {
-    FinishedProductSelector
+    FinishedProductSelector,
+    ModuleApprovalConfig
   },
   props: {
     // 数量限制
@@ -296,7 +290,8 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
-      examineOpen: false,
+      // 审批配置弹窗显示状态
+      configVisible: false,
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -391,15 +386,7 @@ export default {
       this.open = true;
       this.title = "添加产值记录";
     },
-    handleExamine(row) {
-      this.reset();
-      const id = row.id || this.ids
-      getProduction_record(id).then(response => {
-        this.form = response.data;
-        this.examineOpen = true;
-        this.title = "审批产值记录";
-      });
-    },
+
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
@@ -418,14 +405,12 @@ export default {
             updateProduction_record(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
-              this.examineOpen = false;
               this.getList();
             });
           } else {
             addProduction_record(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
-              this.examineOpen = false;
               this.getList();
             });
           }
@@ -456,6 +441,14 @@ export default {
         return sum + (parseFloat(item.totalValue) || 0);
       }, 0);
       this.form.productionValue = totalValue.toFixed(2);
+    },
+    /** 审批配置按钮操作 */
+    handleApprovalConfig() {
+      this.configVisible = true;
+    },
+    /** 审批配置成功回调 */
+    handleConfigSuccess() {
+      this.$modal.msgSuccess('审批配置保存成功');
     }
   }
 };

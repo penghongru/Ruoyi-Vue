@@ -1,5 +1,6 @@
 package com.ruoyi.business.iot.controller;
 
+import com.alibaba.fastjson2.JSON;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.domain.BsHardware;
@@ -14,7 +15,6 @@ import com.ruoyi.business.iot.domain.PropertyHistoryResponse;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.business.iot.service.RealTimeDataCollectionService;
 import com.ruoyi.business.iot.util.TDengineBizJdbcUtil;
-import com.alibaba.fastjson2.JSON;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.constant.CacheConstants;
 import com.ruoyi.common.core.controller.BaseController;
@@ -25,20 +25,26 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.utils.redis.RedisDistributedLock;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
-import com.ruoyi.iot.handler.BaseHandler;
+import com.ruoyi.statistic.service.impl.IndexBasicService;
 import io.swagger.annotations.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -52,6 +58,7 @@ import java.util.concurrent.TimeUnit;
 @RequestMapping("/business/device_data")
 public class BsDeviceDataController extends BaseController {
     private static final Logger log = LoggerFactory.getLogger(BsDeviceDataController.class);
+    private static final Map<String, CompletableFuture<?>> computationCache = new ConcurrentHashMap<>();
 
     @Resource(name = "bsDeviceDataServiceImpl")
     private IBsDeviceDataService bsDeviceDataService;
@@ -210,88 +217,71 @@ public class BsDeviceDataController extends BaseController {
         return result;
     }
 
+
+    public List<PropertyHistory> sumRealTimeData(Long deviceId) {
+        return realTimeDataCollectionService.collectRealTimeData(deviceId);
+    }
+
+    public List<PropertyHistory> concurrentSum(String cacheKey, Long deviceId, IndexBasicService.HandleStatistic<List<PropertyHistory>> handleStatistic) {
+        // 在主线程中获取安全上下文
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        CompletableFuture<?> future = computationCache.get(cacheKey);
+        if (future != null) {
+            try {
+                return (List<PropertyHistory>) future.get();
+            } catch (InterruptedException | ExecutionException e) {
+                // 如果计算过程中出现异常，移除缓存并继续执行
+                computationCache.remove(cacheKey);
+                Thread.currentThread().interrupt(); // 重置中断状态
+                throw new RuntimeException("获取运算结果时出错", e);
+            }
+        }
+        CompletableFuture<?> newFuture = CompletableFuture.supplyAsync(() -> {
+            // 在异步线程中设置安全上下文
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            try {
+                return handleStatistic.handle(String.valueOf(deviceId));
+            } catch (Exception e) {
+                SecurityContextHolder.clearContext();
+                return null;
+            }
+        });
+        CompletableFuture<?> existingFuture = computationCache.putIfAbsent(cacheKey, newFuture);
+        if (existingFuture != null) {
+            // 如果其他线程已经创建了任务，使用已有任务
+            try {
+                return (List<PropertyHistory>) existingFuture.get();
+            } catch (InterruptedException | ExecutionException e) {
+                computationCache.remove(cacheKey);
+                Thread.currentThread().interrupt();
+                throw new RuntimeException("获取缓存结果时出错", e);
+            }
+        }
+
+        // 使用新创建的任务并等待结果
+        try {
+            return (List<PropertyHistory>) newFuture.get();
+        } catch (InterruptedException | ExecutionException e) {
+            computationCache.remove(cacheKey);
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("计算日期序列时出错", e);
+        } finally {
+            // 可选：计算完成后保留结果一段时间，然后移除Future
+            // 但保留缓存键和实际结果可以提高后续访问性能
+        }
+    }
+
     @ApiOperation("查询设备实时数据")
     @GetMapping("/realtime/{deviceId}")
     public AjaxResult getRealTimeData(@PathVariable("deviceId") Long deviceId) {
         if (deviceId == null) {
             return AjaxResult.error("设备ID不能为空");
         }
-
-        // 构建缓存key和锁key
+        // 构建缓存key
         String cacheKey = CacheConstants.DEVICE_REALTIME_DATA_KEY + deviceId;
-        String lockKey = CacheConstants.DEVICE_DATA_COLLECTION_LOCK_KEY + deviceId;
 
-        try {
-            // 第一步：先从Redis缓存中获取数据（JSON字符串形式）
-            String cachedJsonData = redisCache.getCacheObject(cacheKey);
-            if (cachedJsonData != null) {
-                try {
-                    // 将JSON字符串反序列化为List<PropertyHistory>
-                    List<PropertyHistory> cachedData = JSON.parseArray(cachedJsonData, PropertyHistory.class);
-                    log.debug("设备{}实时数据缓存命中，数据条数: {}", deviceId, cachedData.size());
-                    return AjaxResult.success(cachedData);
-                } catch (Exception e) {
-                    log.warn("设备{}缓存数据反序列化失败，将重新采集: {}", deviceId, e.getMessage());
-                    // 反序列化失败，删除无效缓存
-                    redisCache.deleteObject(cacheKey);
-                }
-            }
-
-            // 第二步：尝试获取分布式锁
-            String lockValue = distributedLock.tryLock(lockKey, 10);
-
-            if (lockValue != null) {
-                // 获取锁成功，执行数据采集
-                try {
-                    log.debug("设备{}获取数据采集锁成功，开始执行数据采集", deviceId);
-
-                    // 双重检查：再次检查缓存，防止在等待锁期间其他线程已更新缓存
-                    String doubleCheckJsonData = redisCache.getCacheObject(cacheKey);
-                    if (doubleCheckJsonData != null) {
-                        try {
-                            List<PropertyHistory> doubleCheckData = JSON.parseArray(doubleCheckJsonData, PropertyHistory.class);
-                            log.debug("设备{}双重检查缓存命中，数据条数: {}", deviceId, doubleCheckData.size());
-                            return AjaxResult.success(doubleCheckData);
-                        } catch (Exception e) {
-                            log.warn("设备{}双重检查缓存数据反序列化失败: {}", deviceId, e.getMessage());
-                            // 反序列化失败，删除无效缓存
-                            redisCache.deleteObject(cacheKey);
-                        }
-                    }
-
-                    // 执行实际的数据采集
-                    List<PropertyHistory> realTimeData = realTimeDataCollectionService.collectRealTimeData(deviceId);
-
-                    if (realTimeData != null && !realTimeData.isEmpty()) {
-                        // 将数据序列化为JSON字符串后存入Redis缓存，缓存3秒
-                        String jsonData = JSON.toJSONString(realTimeData);
-                        redisCache.setCacheObject(cacheKey, jsonData, 3, TimeUnit.SECONDS);
-                        log.debug("设备{}实时数据采集成功，数据条数: {}，已缓存3秒", deviceId, realTimeData.size());
-                        return AjaxResult.success(realTimeData);
-                    } else {
-                        // 即使是空数据也缓存，避免频繁查询
-                        String emptyJsonData = JSON.toJSONString(Collections.emptyList());
-                        redisCache.setCacheObject(cacheKey, emptyJsonData, 3, TimeUnit.SECONDS);
-                        log.debug("设备{}实时数据为空，已缓存空结果3秒", deviceId);
-                        return AjaxResult.success(Collections.emptyList());
-                    }
-
-                } finally {
-                    // 释放锁
-                    distributedLock.unlock(lockKey, lockValue);
-                    log.debug("设备{}释放数据采集锁", deviceId);
-                }
-
-            } else {
-                // 获取锁失败，等待其他请求完成并检查缓存
-                log.debug("设备{}获取数据采集锁失败，等待其他请求完成", deviceId);
-                return waitForCacheUpdate(deviceId, cacheKey);
-            }
-
-        } catch (Exception e) {
-            log.error("获取设备{}实时数据异常", deviceId, e);
-            return AjaxResult.error("获取实时数据失败: " + e.getMessage());
-        }
+        List<PropertyHistory> propertyHistories = concurrentSum(cacheKey, deviceId, id -> sumRealTimeData(Long.parseLong(id)));
+        return AjaxResult.success(propertyHistories);
     }
 
     /**

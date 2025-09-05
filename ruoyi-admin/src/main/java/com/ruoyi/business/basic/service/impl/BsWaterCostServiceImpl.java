@@ -6,6 +6,17 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.basic.mapper.BsWaterCostMapper;
 import com.ruoyi.business.basic.domain.BsWaterCost;
 import com.ruoyi.business.basic.service.IBsWaterCostService;
+import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
+import com.ruoyi.business.basic.service.IBsModuleApprovalConfigService;
+import com.ruoyi.business.basic.utils.ApprovalDataFormatter;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
+import com.ruoyi.utils.BelongUtil;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,8 +29,18 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class BsWaterCostServiceImpl implements IBsWaterCostService {
+    private static final Logger log = LoggerFactory.getLogger(BsWaterCostServiceImpl.class);
+
     @Resource
     private BsWaterCostMapper bsWaterCostMapper;
+    @Resource
+    private BelongUtil belongUtil;
+    @Resource
+    private IBsTenantApprovalOrderService bsTenantApprovalOrderService;
+    @Resource
+    private IBsModuleApprovalConfigService bsModuleApprovalConfigService;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
      * 查询水耗
@@ -50,8 +71,40 @@ public class BsWaterCostServiceImpl implements IBsWaterCostService {
      * @return 结果
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int insertBsWaterCost(BsWaterCost bsWaterCost) {
-        return bsWaterCostMapper.insertBsWaterCost(bsWaterCost);
+        Long customerId = null;
+        Long agentId = null;
+        String customerName = null;
+        String agentName = null;
+
+        Belong belong = belongUtil.getBelong();
+        if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            customerId = belong.getEndCustomer().getId();
+            customerName = belong.getEndCustomer().getName();
+        } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            agentId = belong.getAgent().getId();
+            agentName = belong.getAgent().getName();
+        }
+
+        bsWaterCost.setCustomerId(customerId);
+        bsWaterCost.setAgentId(agentId);
+        bsWaterCost.setCustomerName(customerName);
+        bsWaterCost.setAgentName(agentName);
+        bsWaterCost.setCode(Seq.getId());
+
+        // 设置初始审批状态
+        bsWaterCost.setApprovalStatus("pending");
+
+        // 插入水耗记录
+        int result = bsWaterCostMapper.insertBsWaterCost(bsWaterCost);
+
+        if (result > 0) {
+            // 自动创建审批单
+            createApprovalOrderForWaterCost(bsWaterCost);
+        }
+
+        return result;
     }
 
     @Transactional
@@ -106,5 +159,62 @@ public class BsWaterCostServiceImpl implements IBsWaterCostService {
     @Override
     public Double sumWaterCost(Long agentId, Long customerId, String timeStart, String timeEnd) {
         return bsWaterCostMapper.sumWaterCost(agentId,customerId,timeStart,timeEnd);
+    }
+
+    /**
+     * 为水耗记录创建审批单
+     *
+     * @param record 水耗记录
+     */
+    private void createApprovalOrderForWaterCost(BsWaterCost record) {
+        try {
+            // 构建审批内容
+            String content = String.format("水耗记录审批 - 水耗值：%.2f，记录日期：%s",
+                record.getValue(), record.getRecordDay());
+
+            // 构建格式化的审批数据
+            String data = ApprovalDataFormatter.formatWaterCostData(record);
+
+            // 这里需要根据实际情况获取审批配置ID
+            Long approvalId = getApprovalIdForWaterCost(record.getCustomerId(), record.getAgentId());
+
+            if (approvalId != null) {
+                // 创建审批单
+                int result = bsTenantApprovalOrderService.createApprovalOrder(
+                    approvalId,
+                    "water_cost",
+                    record.getId(),
+                    content,
+                    data,
+                    record.getCustomerId(),
+                    record.getCustomerName(),
+                    record.getAgentId(),
+                    record.getAgentName()
+                );
+
+                if (result > 0) {
+                    log.info("水耗记录审批单创建成功，记录ID: {}", record.getId());
+                } else {
+                    log.warn("水耗记录审批单创建失败，记录ID: {}", record.getId());
+                }
+            } else {
+                log.warn("未找到水耗记录的审批配置，跳过审批单创建，记录ID: {}", record.getId());
+            }
+
+        } catch (Exception e) {
+            log.error("创建水耗记录审批单失败，记录ID: {}", record.getId(), e);
+            // 不抛出异常，避免影响主业务流程
+        }
+    }
+
+    /**
+     * 获取水耗记录的审批配置ID
+     *
+     * @param customerId 客户ID
+     * @param agentId 代理商ID
+     * @return 审批配置ID
+     */
+    private Long getApprovalIdForWaterCost(Long customerId, Long agentId) {
+        return bsModuleApprovalConfigService.getApprovalIdByTenantAndModule(customerId, agentId, "water_cost");
     }
 }
