@@ -66,6 +66,10 @@ public class SysUser extends BaseEntity
      */
     private String userType;
 
+    /** 用户首页看板展示类型标识 */
+    @Excel(name = "用户首页看板展示类型标识")
+    private String dashboardFlag;
+
     /** 删除标志（0代表存在 2代表删除） */
     private String delFlag;
 
@@ -317,6 +321,8 @@ public class SysUser extends BaseEntity
             .append("avatar", getAvatar())
             .append("password", getPassword())
             .append("status", getStatus())
+            .append("userType", getUserType())
+            .append("dashboardFlag", getDashboardFlag())
             .append("delFlag", getDelFlag())
             .append("loginIp", getLoginIp())
             .append("loginDate", getLoginDate())
@@ -343,5 +349,15 @@ public class SysUser extends BaseEntity
 
     public void setUserType(String userType) {
         this.userType = userType;
+    }
+
+    public String getDashboardFlag()
+    {
+        return dashboardFlag;
+    }
+
+    public void setDashboardFlag(String dashboardFlag)
+    {
+        this.dashboardFlag = dashboardFlag;
     }
 }
