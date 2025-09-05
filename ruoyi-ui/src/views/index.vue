@@ -29,6 +29,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import { getFlag } from '@/api/login'
 import Dashboard1 from "./components/dashboard1.vue";
 import Dashboard2 from "./components/dashboard2.vue";
 import Dashboard3 from "./components/dashboard3.vue";
@@ -62,6 +63,11 @@ export default {
     }
   },
   methods: {
+    getFlag () {
+      getFlag().then(res => {
+        console.log(res)
+      })
+    },
     refRolet () {
       for (var idx in this.roles) {
         if (this.roles[idx] === 'admin') {
@@ -100,6 +106,7 @@ export default {
   },
   mounted() {
     this.refRolet()
+    this.getFlag()
   }
 };
 </script>
