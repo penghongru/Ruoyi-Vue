@@ -361,8 +361,13 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="客户标识" prop="flag">
-              <el-select v-model="form.flag" placeholder="请选择">
-                <el-option :value="-1"></el-option>
+              <el-select v-model="form.flag" placeholder="请选择客户标识">
+                <el-option label="BI大屏" :value="1"></el-option>
+                <el-option label="BI干燥机大屏" :value="2"></el-option>
+                <el-option label="贝腾大屏图" :value="3"></el-option>
+                <el-option label="贝腾大屏图" :value="4"></el-option>
+                <el-option label="组态大屏" :value="5"></el-option>
+                <el-option label="简易大屏" :value="0"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
