@@ -35,9 +35,12 @@
                         <img src="@/assets/images/plus.png" class="w100 m-t-xs" />
                       </div>
                       <div class="b-black-2 h-200 def-br p-5">
-                        <div style="width: 75%; border-radius: 4px; height: 100%; background-color: #aee4ff;" class="pos-r">
+                        <div style="width: 75%; border-radius: 4px; height: 100%; background-color: #aee4ff; overflow: hidden;" class="pos-r">
                           <div class="pos-a" :style="`width: 100%; height: 100%; background-image: url(${dryingBg});`"></div>
-                          <img src="@/assets/images/drying-run.png" style="height: 100%;" class="x-axis" />
+                          <div style="display: grid;">
+                            <img src="@/assets/images/drying-run.png" style="height: 100%;" class="x-axis" />
+                            <img src="@/assets/images/drying-run.png" style="height: 100%;" class="x-axis m-t" />
+                          </div>
                         </div>
                       </div>
                       <div class="b-black-2 p-l p-r p-b-xs" style="width: 65%; border-radius: 0 0 4px 4px;">
