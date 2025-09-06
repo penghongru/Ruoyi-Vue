@@ -7,6 +7,8 @@ import com.ruoyi.business.device.domain.BsDeviceAlarm;
 import com.ruoyi.business.device.domain.BsDeviceAlert;
 import com.ruoyi.business.device.domain.BsProductProperty;
 import com.ruoyi.business.device.service.IBsDeviceAlertService;
+import com.ruoyi.business.after.service.IBsFaultBillService;
+import com.ruoyi.business.after.domain.BsFaultBill;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
@@ -17,6 +19,7 @@ import org.springframework.stereotype.Component;
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.BlockingQueue;
@@ -33,15 +36,28 @@ public class AlertService {
     
     @Resource
     private IBsDeviceAlertService deviceAlertService;
-    
+
+    @Resource
+    private IBsFaultBillService faultBillService;
+
     // 告警任务队列
     private final BlockingQueue<AlertTask> alertQueue = new LinkedBlockingQueue<>(1000);
-    
+
     // 告警缓存，用于防止短时间内重复告警
     private final Cache<String, Long> alertCache = CacheBuilder.newBuilder()
             .expireAfterWrite(5, TimeUnit.MINUTES) // 5分钟过期
             .maximumSize(10000)
             .build();
+
+    // 故障状态缓存，用于跟踪设备属性的故障状态
+    private final Cache<String, FaultStatus> faultStatusCache = CacheBuilder.newBuilder()
+            .expireAfterWrite(24, TimeUnit.HOURS) // 24小时过期
+            .maximumSize(50000)
+            .build();
+
+    // 故障状态常量
+    private static final String FAULT_STATUS_ACTIVE = "进行中";
+    private static final String FAULT_STATUS_RESOLVED = "已解决";
     
     /**
      * 初始化告警处理线程
@@ -113,7 +129,7 @@ public class AlertService {
     
     /**
      * 处理告警任务
-     * 
+     *
      * @param task 告警任务
      */
     private void processAlert(AlertTask task) {
@@ -121,20 +137,10 @@ public class AlertService {
             BsDevice device = task.getDevice();
             BsProductProperty property = task.getProperty();
             String value = task.getValue();
-            
-            String cacheKey = device.getId() + "_" + property.getId();
-            Long lastAlertTime = alertCache.getIfPresent(cacheKey);
-            long currentTime = System.currentTimeMillis();
-            
-            // 检查是否是短时间内的重复告警
-            if (lastAlertTime != null && currentTime - lastAlertTime < 300000) { // 5分钟内
-                LOGGER.debug("设备[{}]属性[{}]5分钟内已告警，跳过", device.getName(), property.getName());
-                return;
-            }
-            
-            // 执行告警检查
-            boolean hasAlerted = false;
 
+            String cacheKey = device.getId() + "_" + property.getId();
+
+            // 获取告警配置
             String alarm1 = property.getAlarm1();
             String alarm2 = property.getAlarm2();
             String alarm3 = property.getAlarm3();
@@ -150,35 +156,134 @@ public class AlertService {
                 }
             }
 
+            // 检查是否触发告警
+            String triggeredAlarm = null;
+            String alertLevel = null;
+
             // 按告警级别从高到低检查
-            if (StringUtils.isNotEmpty(alarm3)) {
-                if (checkAlarm(alarm3, value, device)) {
-                    alertCache.put(cacheKey, currentTime);
-                    hasAlerted = true;
-                }
+            if (StringUtils.isNotEmpty(alarm3) && checkAlarmCondition(alarm3, value)) {
+                triggeredAlarm = alarm3;
+                alertLevel = "3";
+            } else if (StringUtils.isNotEmpty(alarm2) && checkAlarmCondition(alarm2, value)) {
+                triggeredAlarm = alarm2;
+                alertLevel = "2";
+            } else if (StringUtils.isNotEmpty(alarm1) && checkAlarmCondition(alarm1, value)) {
+                triggeredAlarm = alarm1;
+                alertLevel = "1";
             }
-            
-            if (!hasAlerted) {
-                if (StringUtils.isNotEmpty(alarm2)) {
-                    if (checkAlarm(alarm2, value, device)) {
-                        alertCache.put(cacheKey, currentTime);
-                        hasAlerted = true;
-                    }
-                }
+
+            // 获取当前故障状态
+            FaultStatus currentFaultStatus = faultStatusCache.getIfPresent(cacheKey);
+
+            if (triggeredAlarm != null) {
+                // 触发了告警
+                handleAlarmTriggered(device, property, value, triggeredAlarm, alertLevel, currentFaultStatus, cacheKey);
+            } else {
+                // 没有触发告警，检查是否需要结束故障
+                handleAlarmResolved(device, property, currentFaultStatus, cacheKey);
             }
-            
-            if (!hasAlerted) {
-                if (StringUtils.isNotEmpty(alarm1)) {
-                    if (checkAlarm(alarm1, value, device)) {
-                        alertCache.put(cacheKey, currentTime);
-                    }
-                }
-            }
+
         } catch (Exception e) {
             LOGGER.error("处理告警异常: {}", e.getMessage(), e);
         }
     }
-    
+
+    /**
+     * 处理告警触发
+     *
+     * @param device 设备
+     * @param property 属性
+     * @param value 当前值
+     * @param triggeredAlarm 触发的告警规则
+     * @param alertLevel 告警级别
+     * @param currentFaultStatus 当前故障状态
+     * @param cacheKey 缓存键
+     */
+    private void handleAlarmTriggered(BsDevice device, BsProductProperty property, String value,
+                                     String triggeredAlarm, String alertLevel,
+                                     FaultStatus currentFaultStatus, String cacheKey) {
+        try {
+            String[] alarmParts = triggeredAlarm.split("\\|");
+            String alertDesc = alarmParts.length > 1 ? alarmParts[1] : "设备告警";
+
+            if (currentFaultStatus == null || !currentFaultStatus.isInFault()) {
+                // 第一次触发告警，创建新的故障状态和故障管理单
+                LOGGER.info("设备[{}]属性[{}]首次触发告警，创建故障管理单", device.getName(), property.getName());
+
+                // 创建故障状态
+                FaultStatus faultStatus = new FaultStatus(device.getId(), device.getName(),
+                                                         property.getId(), property.getCode(), property.getName());
+                faultStatus.startFault(alertLevel, alertDesc, value);
+
+                // 创建故障管理单
+                BsFaultBill faultBill = createFaultBill(device, property, alertDesc, faultStatus.getStartTime());
+                int result = faultBillService.insertBsFaultBill(faultBill);
+
+                if (result > 0) {
+                    faultStatus.setFaultBillId(faultBill.getId());
+                    faultStatusCache.put(cacheKey, faultStatus);
+
+                    // 创建设备告警记录
+                    createDeviceAlert(device, property, alertLevel, alertDesc, value);
+
+                    LOGGER.info("故障管理单创建成功，ID: {}", faultBill.getId());
+                } else {
+                    LOGGER.error("故障管理单创建失败");
+                }
+
+            } else {
+                // 故障已存在，更新最后告警时间
+                LOGGER.debug("设备[{}]属性[{}]故障持续中，更新最后告警时间", device.getName(), property.getName());
+                currentFaultStatus.updateLastAlertTime();
+                faultStatusCache.put(cacheKey, currentFaultStatus);
+            }
+
+        } catch (Exception e) {
+            LOGGER.error("处理告警触发异常: {}", e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 处理告警恢复
+     *
+     * @param device 设备
+     * @param property 属性
+     * @param currentFaultStatus 当前故障状态
+     * @param cacheKey 缓存键
+     */
+    private void handleAlarmResolved(BsDevice device, BsProductProperty property,
+                                   FaultStatus currentFaultStatus, String cacheKey) {
+        try {
+            if (currentFaultStatus != null && currentFaultStatus.isInFault()) {
+                // 告警恢复，结束故障管理单
+                LOGGER.info("设备[{}]属性[{}]告警恢复，结束故障管理单", device.getName(), property.getName());
+
+                // 更新故障管理单状态
+                BsFaultBill faultBill = faultBillService.selectBsFaultBillById(currentFaultStatus.getFaultBillId());
+                if (faultBill != null) {
+                    faultBill.setStatus(FAULT_STATUS_RESOLVED);
+                    faultBill.setEndTime(new Date());
+                    faultBill.setDuration(currentFaultStatus.getFaultDuration());
+
+                    int result = faultBillService.updateBsFaultBill(faultBill);
+                    if (result > 0) {
+                        LOGGER.info("故障管理单结束成功，ID: {}, 持续时间: {}ms",
+                                   faultBill.getId(), faultBill.getDuration());
+                    } else {
+                        LOGGER.error("故障管理单结束失败，ID: {}", faultBill.getId());
+                    }
+                }
+
+                // 结束故障状态
+                currentFaultStatus.endFault();
+                faultStatusCache.invalidate(cacheKey);
+            }
+
+        } catch (Exception e) {
+            LOGGER.error("处理告警恢复异常: {}", e.getMessage(), e);
+        }
+    }
+
     /**
      * 检查告警规则
      * 
@@ -236,7 +341,99 @@ public class AlertService {
         
         return false;
     }
-    
+
+    /**
+     * 检查告警条件（不创建告警记录）
+     *
+     * @param alarm 告警规则
+     * @param value 当前值
+     * @return 是否触发告警
+     */
+    private boolean checkAlarmCondition(String alarm, String value) {
+        try {
+            String[] split = alarm.split("\\|");
+            String[] alarmCondition = split[0].split(",");
+
+            for (String condition : alarmCondition) {
+                boolean result = false;
+
+                try {
+                    if (condition.startsWith(">=")) {
+                        result = Double.parseDouble(value) >= Double.parseDouble(condition.substring(2));
+                    } else if (condition.startsWith("<=")) {
+                        result = Double.parseDouble(value) <= Double.parseDouble(condition.substring(2));
+                    } else if (condition.startsWith("==")) {
+                        result = Double.parseDouble(value) == Double.parseDouble(condition.substring(2));
+                    } else if (condition.startsWith(">")) {
+                        result = Double.parseDouble(value) > Double.parseDouble(condition.substring(1));
+                    } else if (condition.startsWith("<")) {
+                        result = Double.parseDouble(value) < Double.parseDouble(condition.substring(1));
+                    }
+                } catch (NumberFormatException e) {
+                    LOGGER.error("告警条件解析错误: 条件={}, 值={}", condition, value, e);
+                    continue;
+                }
+
+                if (result) {
+                    return true;
+                }
+            }
+        } catch (Exception e) {
+            LOGGER.error("检查告警条件异常: {}", e.getMessage(), e);
+        }
+
+        return false;
+    }
+
+    /**
+     * 创建故障管理单
+     *
+     * @param device 设备
+     * @param property 属性
+     * @param description 故障描述
+     * @param startTime 开始时间
+     * @return 故障管理单
+     */
+    private BsFaultBill createFaultBill(BsDevice device, BsProductProperty property, String description, Date startTime) {
+        BsFaultBill faultBill = new BsFaultBill();
+        faultBill.setDeviceId(device.getId());
+        faultBill.setDeviceName(device.getName());
+        faultBill.setDescription(String.format("[%s]%s", property.getName(), description));
+        faultBill.setStatus(FAULT_STATUS_ACTIVE);
+        faultBill.setStartTime(startTime);
+        faultBill.setType("告警故障");
+
+        // 设置设备相关信息（如果有的话）
+        // 这里可以根据实际业务需求设置代理商、客户、项目等信息
+
+        return faultBill;
+    }
+
+    /**
+     * 创建设备告警记录
+     *
+     * @param device 设备
+     * @param property 属性
+     * @param alertLevel 告警级别
+     * @param alertDesc 告警描述
+     * @param value 触发值
+     */
+    private void createDeviceAlert(BsDevice device, BsProductProperty property, String alertLevel, String alertDesc, String value) {
+        try {
+            BsDeviceAlert alert = new BsDeviceAlert();
+            alert.setDeviceId(device.getId());
+            alert.setDeviceName(device.getName());
+            alert.setAlertLevel(alertLevel);
+            alert.setAlertDesc(alertDesc + " (值: " + value + ")");
+            alert.setAlertTime(new Date());
+            alert.setAlertType("数据告警");
+
+            deviceAlertService.insertBsDeviceAlert(alert);
+        } catch (Exception e) {
+            LOGGER.error("创建设备告警记录失败: {}", e.getMessage(), e);
+        }
+    }
+
     /**
      * 告警任务内部类
      */

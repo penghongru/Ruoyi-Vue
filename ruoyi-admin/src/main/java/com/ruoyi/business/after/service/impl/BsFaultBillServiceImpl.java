@@ -102,4 +102,29 @@ public class BsFaultBillServiceImpl implements IBsFaultBillService {
     public int deleteBsFaultBillById(Long id) {
         return bsFaultBillMapper.deleteBsFaultBillById(id);
     }
+
+    /**
+     * 查询设备的进行中故障管理单
+     *
+     * @param deviceId 设备ID
+     * @param status 故障状态（进行中）
+     * @return 故障管理单列表
+     */
+    @Override
+    public List<BsFaultBill> selectActiveFaultBillsByDeviceId(Long deviceId, String status) {
+        return bsFaultBillMapper.selectActiveFaultBillsByDeviceId(deviceId, status);
+    }
+
+    /**
+     * 根据设备ID和描述查询进行中的故障管理单
+     *
+     * @param deviceId 设备ID
+     * @param description 故障描述（包含属性信息）
+     * @param status 故障状态（进行中）
+     * @return 故障管理单
+     */
+    @Override
+    public BsFaultBill selectActiveFaultBillByDeviceAndDesc(Long deviceId, String description, String status) {
+        return bsFaultBillMapper.selectActiveFaultBillByDeviceAndDesc(deviceId, description, status);
+    }
 }
