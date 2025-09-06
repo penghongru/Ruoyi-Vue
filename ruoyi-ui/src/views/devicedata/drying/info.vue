@@ -4,44 +4,48 @@
       <el-col :span="12">
         <div class="p-20">
           <div class="box-bg p-20">
-            <el-row :gutter="15">
-              <el-col :span="8">
+            <el-row class="df-l">
+              <el-col style="width: 160px; margin-right: 10px;">
                 <el-row :gutter="10" class="t-c f12 pull-center-all">
                   <el-col :span="12">
                     <div class="w100">
-                      <div class="b-black-2 p-l p-r" style="width: 75%; border-radius: 4px 4px 0 0;">
+                      <div class="b-black-2 p-l p-r p-t-xs" style="width: 65%; border-radius: 4px 4px 0 0;">
                         <img src="@/assets/images/plus.png" class="w100 m-t-xs" />
                       </div>
                       <div class="b-black-2 h-200 def-br p-5">
-                        <div style="width: 75%; border-radius: 4px 4px 0 0; height: 100%; background-color: #aee4ff;">
-
+                        <div style="width: 75%; border-radius: 4px; height: 100%; background-color: #aee4ff; overflow: hidden;" class="pos-r">
+                          <div style="display: grid;">
+                            <img src="@/assets/images/drying-run.png" style="height: 100%;" class="x-axis" />
+                            <img src="@/assets/images/drying-run.png" style="height: 100%;" class="x-axis m-t" />
+                          </div>
                         </div>
                       </div>
-                      <div class="b-black-2 p-l p-r" style="width: 75%; border-radius: 0 0 4px 4px;">
+                      <div class="b-black-2 p-l p-r p-b-xs" style="width: 65%; border-radius: 0 0 4px 4px;">
                         <img src="@/assets/images/plus.png" class="w100 m-t-xs" />
                       </div>
                       <div style="width: 8px; height: 10px; background-color: #000;"></div>
                       <div class="p-l-lg p-r-lg">
-                        <img src="@/assets/images/ge.png" class="w100" />
+                        <img src="@/assets/images/ge.png" style="width: 26px;" />
                       </div>
                     </div>
                   </el-col>
                   <el-col :span="12">
                     <div class="w100">
-                      <div class="b-black-2 p-l p-r" style="width: 75%; border-radius: 4px 4px 0 0;">
+                      <div class="b-black-2 p-l p-r p-t-xs" style="width: 65%; border-radius: 4px 4px 0 0;">
                         <img src="@/assets/images/plus.png" class="w100 m-t-xs" />
                       </div>
                       <div class="b-black-2 h-200 def-br p-5">
-                        <div style="width: 75%; border-radius: 4px 4px 0 0; height: 100%; background-color: #ff8324;">
-
+                        <div style="width: 75%; border-radius: 4px; height: 100%; background-color: #aee4ff;" class="pos-r">
+                          <div class="pos-a" :style="`width: 100%; height: 100%; background-image: url(${dryingBg});`"></div>
+                          <img src="@/assets/images/drying-run.png" style="height: 100%;" class="x-axis" />
                         </div>
                       </div>
-                      <div class="b-black-2 p-l p-r" style="width: 75%; border-radius: 0 0 4px 4px;">
+                      <div class="b-black-2 p-l p-r p-b-xs" style="width: 65%; border-radius: 0 0 4px 4px;">
                         <img src="@/assets/images/plus.png" class="w100 m-t-xs" />
                       </div>
                       <div style="width: 8px; height: 10px; background-color: #000;"></div>
                       <div class="p-l-lg p-r-lg">
-                        <img src="@/assets/images/ge.png" class="w100" />
+                        <img src="@/assets/images/ge.png" style="width: 26px;" />
                       </div>
                     </div>
                   </el-col>
@@ -74,6 +78,7 @@ import Mia from './mi/a.vue'
 import Mib from './mi/b.vue'
 import Mitw from './mi/tw.vue'
 import Minfgc from './mi/nfgc.vue'
+import dryingBg from '@/assets/images/drying-bg.png'
 
 export default {
   name: "DryingInfo",
@@ -95,8 +100,10 @@ export default {
   data() {
     return {
       modelKey: '',
+      dryingBg: dryingBg,
       chartData: {},
-      list: []
+      list: [],
+      lineY: 0,
     }
   },
   watch: {
@@ -119,6 +126,9 @@ export default {
     }
   },
   methods: {
+    runLine1Up() {
+
+    },
     getDeviceHistory() {
       getDeviceHistory(this.device.id).then(response => {
         this.list = response.data
@@ -225,3 +235,9 @@ export default {
   }
 }
 </script>
+
+<style>
+.x-axis {
+  transform: rotateX(180deg);
+}
+</style>

@@ -19,17 +19,16 @@
     </el-tabs>
     <div v-else>
       <Dashboard1 v-if="rolesKey === 't1'" />
-      <Dashboard2 v-if="rolesKey === 't2'" />
-      <Dashboard3 v-if="rolesKey === 't3'" />
-      <Dashboard4 v-if="rolesKey === 't4'" />
-      <img src="@/assets/dashboard/mf.jpg" class="w100" v-if="rolesKey === 't5'" />
+      <Dashboard2 v-else-if="rolesKey === 't2'" />
+      <Dashboard3 v-else-if="rolesKey === 't3'" />
+      <Dashboard4 v-else-if="rolesKey === 't4'" />
+      <img src="@/assets/dashboard/mf.jpg" class="w100" v-else />
     </div>
   </div>
 </template>
 
 <script>
 import { mapGetters } from 'vuex'
-import { getFlag } from '@/api/login'
 import Dashboard1 from "./components/dashboard1.vue";
 import Dashboard2 from "./components/dashboard2.vue";
 import Dashboard3 from "./components/dashboard3.vue";
@@ -63,41 +62,14 @@ export default {
     }
   },
   methods: {
-    getFlag () {
-      getFlag().then(res => {
-        console.log(res)
-      })
-    },
     refRolet () {
       for (var idx in this.roles) {
         if (this.roles[idx] === 'admin') {
           this.isAdmin = true
         }
-        if (this.roles[idx] === 'end_customer_advanced') {
-          this.rolesKey = 't1'
-        }
-        if (this.roles[idx] === 'end_customers_exclusive') {
-          this.rolesKey = 't2'
-        }
-        var t3Arr = {
-          beiteng_channel_management_personnel: true,
-          beiteng_big_screen_information_and_communication_institute: true,
-          beiteng_iot_management_specialist: true,
-          beiteng_direct_sales_and_after_sales_engineer: true,
-          beiteng_system_management_personnel: true,
-          beiteng_sales_personnel: true,
-          beiteng_senior_management_personnel: true,
-          beiteng_after_sales_engineer: true,
-          beiteng_after_sales_management_personnel: true,
-          beiteng_ordinary_management_personnel: true,
-          beiteng_channel_technical_support: true,
-        }
-        if (t3Arr[this.roles[idx]]) {
-          this.rolesKey = 't3'
-        }
-        if (this.roles[idx] === 'end_customers_basics') {
-          this.rolesKey = 't4'
-        }
+      }
+      if (!this.isAdmin) {
+        this.rolesKey = 't' + this.$store.state.user.dashboardFlag
       }
     },
     goTarget(href) {
@@ -106,7 +78,6 @@ export default {
   },
   mounted() {
     this.refRolet()
-    this.getFlag()
   }
 };
 </script>
