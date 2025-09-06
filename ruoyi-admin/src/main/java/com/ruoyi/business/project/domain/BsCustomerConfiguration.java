@@ -54,6 +54,10 @@ public class BsCustomerConfiguration extends BaseEntity {
     @ApiModelProperty(value = "状态")
     private String status;
 
+    @Excel(name = "组态使用场景类型")
+    @ApiModelProperty(value = "组态使用场景类型")
+    private String type;
+
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
@@ -127,6 +131,13 @@ public class BsCustomerConfiguration extends BaseEntity {
     public String getStatus() {
         return status;
     }
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getType() {
+        return type;
+    }
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -148,6 +159,7 @@ public class BsCustomerConfiguration extends BaseEntity {
             .append("backgroundImg", getBackgroundImg())
             .append("metadata", getMetadata())
             .append("status", getStatus())
+            .append("type", getType())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())
