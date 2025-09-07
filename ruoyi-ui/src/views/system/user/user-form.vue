@@ -112,6 +112,18 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
+            <el-form-item label="首页标识" prop="dashboardFlag">
+              <el-select v-model="form.dashboardFlag" placeholder="请选择首页标识">
+                <el-option label="BI大屏" value="1"></el-option>
+                <el-option label="BI干燥机大屏" value="2"></el-option>
+                <el-option label="贝腾大屏图" value="3"></el-option>
+                <el-option label="贝腾大屏图" value="4"></el-option>
+                <el-option label="组态大屏" value="5"></el-option>
+                <el-option label="简易大屏" value="0"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
             <el-form-item label="状态">
               <el-radio-group v-model="form.status">
                 <el-radio

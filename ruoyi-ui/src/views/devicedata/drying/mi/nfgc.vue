@@ -206,7 +206,7 @@ export default {
     },
     getHistoryUnit (idx) {
       if (this.deviceObj.length > 0 && this.deviceObj[idx].history) {
-        console.log(this.deviceObj[idx].history[idx]);
+        // console.log(this.deviceObj[idx].history[idx]);
         return this.deviceObj[idx].history[0].propertyUnit
       }
       return 'ㅤ'
