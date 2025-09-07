@@ -43,12 +43,6 @@ public class AlertService {
     // 告警任务队列
     private final BlockingQueue<AlertTask> alertQueue = new LinkedBlockingQueue<>(1000);
 
-    // 告警缓存，用于防止短时间内重复告警
-    private final Cache<String, Long> alertCache = CacheBuilder.newBuilder()
-            .expireAfterWrite(5, TimeUnit.MINUTES) // 5分钟过期
-            .maximumSize(10000)
-            .build();
-
     // 故障状态缓存，用于跟踪设备属性的故障状态
     private final Cache<String, FaultStatus> faultStatusCache = CacheBuilder.newBuilder()
             .expireAfterWrite(24, TimeUnit.HOURS) // 24小时过期
