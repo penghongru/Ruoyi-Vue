@@ -28,6 +28,7 @@ import java.math.RoundingMode;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -1305,11 +1306,14 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
 
         // 将原始数据按时间排序
         rawData.sort(Comparator.comparing(BsDeviceData::getLoadDate));
+        Date now = new Date();
 
         // 生成72个时间点（24小时 × 3个点/小时）
         for (int i = 0; i < 72; i++) {
             Date targetTime = calendar.getTime();
-
+            if (targetTime.after(now)) { // 如果已经超过当前时间，则停止生成时间点
+                break;
+            }
             // 查找最接近目标时间的数据点
             BsDeviceData closestData = findClosestData(rawData, targetTime);
 
