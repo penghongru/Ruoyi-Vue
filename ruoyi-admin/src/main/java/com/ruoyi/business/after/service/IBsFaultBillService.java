@@ -68,9 +68,28 @@ public interface IBsFaultBillService {
 
     /**
      * 删除故障管理信息
-     * 
+     *
      * @param id 故障管理主键
      * @return 结果
      */
     int deleteBsFaultBillById(Long id);
+
+    /**
+     * 查询设备的进行中故障管理单
+     *
+     * @param deviceId 设备ID
+     * @param status 故障状态（进行中）
+     * @return 故障管理单列表
+     */
+    List<BsFaultBill> selectActiveFaultBillsByDeviceId(Long deviceId, String status);
+
+    /**
+     * 根据设备ID和描述查询进行中的故障管理单
+     *
+     * @param deviceId 设备ID
+     * @param description 故障描述（包含属性信息）
+     * @param status 故障状态（进行中）
+     * @return 故障管理单
+     */
+    BsFaultBill selectActiveFaultBillByDeviceAndDesc(Long deviceId, String description, String status);
 }
