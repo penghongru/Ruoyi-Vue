@@ -361,7 +361,7 @@
           v-hasPermi="['after:repaire_bill:add']"
         >新增</el-button>
       </el-col>
-      <el-col :span="1.5">
+      <!-- <el-col :span="1.5">
         <el-button
           type="success"
           plain
@@ -393,8 +393,8 @@
           @click="handleExport"
           v-hasPermi="['after:repaire_bill:export']"
         >导出</el-button>
-      </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      </el-col> -->
+      <!-- <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar> -->
     </el-row>
 
     <el-table v-loading="loading" :data="repaire_billList" @selection-change="handleSelectionChange" @row-click="onRowClick">
@@ -402,7 +402,7 @@
       <el-table-column label="编号" align="center" prop="id" />
       <!-- <el-table-column label="故障单编号" align="center" prop="faultBillId" /> -->
       <!-- <el-table-column label="故障单号" align="center" prop="faultBillCode" /> -->
-      <el-table-column label="维修单号" align="center" prop="code" />
+      <el-table-column label="维修单号" align="center" prop="code" width="220" />
       <!-- <el-table-column label="维修单类型" align="center" prop="billType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.beta_repaire_bill_type" :value="scope.row.billType"/>
@@ -413,46 +413,46 @@
           <dict-tag :options="dict.type.beta_repaire_type" :value="scope.row.repairType"/>
         </template>
       </el-table-column> -->
-      <el-table-column label="设备编号" align="center" prop="deviceId" />
-      <!-- <el-table-column label="设备名称" align="center" prop="deviceName" /> -->
-      <el-table-column label="代理商编号" align="center" prop="agentId" />
-      <!-- <el-table-column label="代理商名称" align="center" prop="agentName" /> -->
+      <el-table-column label="设备编号" align="center" prop="deviceId" width="200" />
+      <el-table-column label="设备名称" align="center" prop="deviceName" width="200" />
+      <!-- <el-table-column label="代理商编号" align="center" prop="agentId" /> -->
+      <el-table-column label="代理商名称" align="center" prop="agentName" width="220" />
       <!-- <el-table-column label="客户编号" align="center" prop="customerId" /> -->
-      <el-table-column label="客户名称" align="center" prop="customerName" />
+      <el-table-column label="客户名称" align="center" prop="customerName" width="220" />
       <!-- <el-table-column label="客户联系人" align="center" prop="customerContract" /> -->
       <!-- <el-table-column label="客户联系人电话" align="center" prop="customerContractPhone" /> -->
       <!-- <el-table-column label="项目编号" align="center" prop="projectId" /> -->
-      <el-table-column label="项目名称" align="center" prop="projectName" />
-      <el-table-column label="派工审核状态" align="center" prop="dispatchApprovalStatus">
+      <el-table-column label="项目名称" align="center" prop="projectName" width="220" />
+      <el-table-column label="派工审核状态" align="center" prop="dispatchApprovalStatus" width="180">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.beta_repaire_dispatch_approval_status" :value="scope.row.dispatchApprovalStatus"/>
         </template>
       </el-table-column>
-      <el-table-column label="配件审核状态" align="center" prop="partApprovalStatus">
+      <el-table-column label="配件审核状态" align="center" prop="partApprovalStatus" width="120">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.beta_repaire_part_request_approval_status" :value="scope.row.partApprovalStatus"/>
         </template>
       </el-table-column>
-      <el-table-column label="维修状态" align="center" prop="repairStatus">
+      <el-table-column label="维修状态" align="center" prop="repairStatus" width="120">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.beta_repaire_status" :value="scope.row.repairStatus"/>
         </template>
       </el-table-column>
-      <el-table-column label="维修金额" align="center" prop="repairAmount" />
+      <el-table-column label="维修金额" align="center" prop="repairAmount" width="120" />
       <!-- <el-table-column label="维修工程师编号" align="center" prop="repairEngineerId" /> -->
-      <el-table-column label="维修工程师名称" align="center" prop="repairEngineerName" />
-      <el-table-column label="维修工程师联系方式" align="center" prop="repairEngineerContract" />
-      <el-table-column label="是否保质期内" align="center" prop="isShelfLife">
+      <el-table-column label="维修工程师名称" align="center" prop="repairEngineerName" width="140" />
+      <el-table-column label="维修工程师联系方式" align="center" prop="repairEngineerContract" width="180" />
+      <el-table-column label="是否保质期内" align="center" prop="isShelfLife" width="120">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isShelfLife"/>
         </template>
       </el-table-column>
-      <el-table-column label="是否收费" align="center" prop="isCharge">
+      <el-table-column label="是否收费" align="center" prop="isCharge" width="120">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isCharge"/>
         </template>
       </el-table-column>
-      <el-table-column label="是否延期付款" align="center" prop="isPostponePayment">
+      <el-table-column label="是否延期付款" align="center" prop="isPostponePayment" width="120">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isPostponePayment"/>
         </template>
@@ -462,7 +462,7 @@
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isChangePart"/>
         </template>
       </el-table-column> -->
-      <el-table-column label="故障类型" align="center" prop="faultType" />
+      <!-- <el-table-column label="故障类型" align="center" prop="faultType" width="120" /> -->
       <!-- <el-table-column label="故障图片" align="center" prop="faultImg" width="100">
         <template slot-scope="scope">
           <image-preview :src="scope.row.faultImg" :width="50" :height="50"/>
@@ -529,17 +529,15 @@
           <el-button
             size="mini"
             type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['after:repaire_bill:edit']"
-          >修改</el-button>
-          <el-button
+            @click="handleView(scope.row)"
+          >查看</el-button>
+          <!-- <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['after:repaire_bill:remove']"
-          >删除</el-button>
+          >删除</el-button> -->
         </template>
       </el-table-column>
     </el-table>
@@ -558,6 +556,8 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
+
+    <AddRepaireBill ref="add" @getList="getList" />
 
     <!-- 添加或修改维修单对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
@@ -896,6 +896,7 @@ import { listRepaire_bill, getRepaire_bill, delRepaire_bill, addRepaire_bill, up
 import { ChoiceDevice } from "@/components/DeviceManage";
 import { ChoiceAgent } from "@/components/AgentManage";
 import { ChoiceCustomer } from "@/components/CustomerManage";
+import AddRepaireBill from './components/add.vue'
 
 export default {
   name: "Repaire_bill",
@@ -903,6 +904,7 @@ export default {
     ChoiceDevice,
     ChoiceAgent,
     ChoiceCustomer,
+    AddRepaireBill
   },
   props: {
     // 数量限制
@@ -1043,6 +1045,15 @@ export default {
         this.queryParams.params["beginCheckTime"] = this.dateRangeCheckTime[0];
         this.queryParams.params["endCheckTime"] = this.dateRangeCheckTime[1];
       }
+
+      // 当前路由地址
+      const path = this.$route.path;
+      if (path === '/after_sale/repaire_bill') {
+        this.queryParams.faultType = 1
+      } else {
+        this.queryParams.faultType = 2
+      }
+
       listRepaire_bill(this.queryParams).then(response => {
         this.repaire_billList = response.rows;
         this.total = response.total;
@@ -1148,9 +1159,13 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.reset();
-      this.open = true;
-      this.title = "添加维修单";
+      this.$refs.add.handleAdd()
+      // this.reset();
+      // this.open = true;
+      // this.title = "添加维修单";
+    },
+    handleView (row) {
+      
     },
     /** 修改按钮操作 */
     handleUpdate(row) {

@@ -58,7 +58,7 @@
               size="mini"
               type="text"
               icon="el-icon-product-solid"
-              @click="setValue(scope.row.id)"
+              @click="setValue(scope.row)"
               >选择客户</el-button
             >
           </template>
@@ -88,6 +88,10 @@ export default {
   props: {
     value: {
       type: [Number, String, Array]
+    },
+    obj: {
+      type: Object,
+      required: false
     }
   },
 	data() {
@@ -105,7 +109,7 @@ export default {
 	},
 	watch: {
     'model': function () {
-      this.setValue(this.model)
+      this.setValue({id: this.model})
     },
     'value': function () {
       this.model = this.value
@@ -117,7 +121,11 @@ export default {
       this.getList()
     },
     setValue (value) {
-      this.$emit('input', value)
+      this.model = value.id
+      this.$emit('input', value.id)
+      if (this.obj && value.name) {
+        this.obj.customerName = value.name
+      }
       this.open = false
     },
     /** 搜索按钮操作 */

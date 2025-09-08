@@ -162,8 +162,8 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
-      <!-- <el-col :span="1.5">
+    <el-row :gutter="10" class="mb8" v-if="false">
+      <el-col :span="1.5">
         <el-button
             type="primary"
             plain
@@ -183,7 +183,7 @@
             @click="handleUpdate"
             v-hasPermi="['after:maintenance_consume:edit']"
         >修改</el-button>
-      </el-col> -->
+      </el-col>
       <el-col :span="1.5">
         <el-button
             type="danger"

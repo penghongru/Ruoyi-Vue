@@ -1,14 +1,14 @@
 <template>
   <div class="app-container">
     <el-form class="search-box" v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
-      <el-form-item label="申请单号" prop="code">
+      <!-- <el-form-item label="申请单号" prop="code">
         <el-input
           v-model="queryParams.code"
           clearable
           placeholder="请输入申请单号"
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <!-- <el-form-item label="客户编号" prop="customerId">
         <el-input
           v-model="queryParams.customerId"
@@ -16,7 +16,7 @@
           placeholder="请输入客户编号"
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="客户名称" prop="customerName">
         <el-input
           v-model="queryParams.customerName"
@@ -25,7 +25,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="设备编号" prop="deviceId">
+      <!-- <el-form-item label="设备编号" prop="deviceId">
         <el-input
           v-model="queryParams.deviceId"
           clearable
@@ -49,7 +49,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="序列号" prop="sequenceCode">
+      <!-- <el-form-item label="序列号" prop="sequenceCode">
         <el-input
           v-model="queryParams.sequenceCode"
           clearable
@@ -77,7 +77,7 @@
           type="daterange"
           value-format="yyyy-MM-dd"
         ></el-date-picker>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -138,7 +138,7 @@
     <el-table v-loading="loading" :data="sequence_applyList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="编号" prop="id"/>
+      <!-- <el-table-column align="center" label="编号" prop="id"/> -->
       <el-table-column align="center" label="申请单号" prop="code"/>
       <!-- <el-table-column align="center" label="客户编号" prop="customerId"/> -->
       <el-table-column align="center" label="客户名称" prop="customerName"/>
@@ -156,24 +156,27 @@
           <span>{{ parseTime(scope.row.replyDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="120" fixed="right">
         <template slot-scope="scope">
-          <el-button
-            v-hasPermi="['business:sequence_apply:edit']"
-            icon="el-icon-edit"
-            size="mini"
-            type="text"
-            @click="handleUpdate(scope.row)"
-          >修改
-          </el-button>
-          <el-button
-            v-hasPermi="['business:sequence_apply:remove']"
-            icon="el-icon-delete"
-            size="mini"
-            type="text"
-            @click="handleDelete(scope.row)"
-          >删除
-          </el-button>
+          {{ scope.row.status }}
+          <div v-if="scope.row.status === 0 || scope.row.status === ''">
+            <el-button
+              v-hasPermi="['business:sequence_apply:edit']"
+              icon="el-icon-edit"
+              size="mini"
+              type="text"
+              @click="handleUpdate(scope.row)"
+            >修改
+            </el-button>
+            <el-button
+              v-hasPermi="['business:sequence_apply:remove']"
+              icon="el-icon-delete"
+              size="mini"
+              type="text"
+              @click="handleDelete(scope.row)"
+            >删除
+            </el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -196,46 +199,46 @@
     <!-- 添加或修改序列号申请对话框 -->
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-row :gutter="20">
-          <el-col :span="12">
+        <!-- <el-row :gutter="20">
+          <el-col :span="24">
             <el-form-item label="申请单号" prop="code">
               <el-input v-model="form.code" placeholder="请输入申请单号"/>
             </el-form-item>
           </el-col>
-        </el-row>
+        </el-row> -->
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="客户编号" prop="customerId">
               <ChoiceCustomer v-model="form.customerId" :obj="form" placeholder="请输入客户编号"/>
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
+          <!-- <el-col :span="24">
             <el-form-item label="客户名称" prop="customerName">
               <el-input v-model="form.customerName" placeholder="请输入客户名称"/>
             </el-form-item>
           </el-col> -->
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="设备编号" prop="deviceId">
               <ChoiceDevice v-model="form.deviceId" :obj="form" placeholder="请输入设备编号" />
               <!-- <el-input v-model="form.deviceId" placeholder="请输入设备编号"/> -->
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
+          <!-- <el-col :span="24">
             <el-form-item label="设备名称" prop="deviceName">
               <el-input v-model="form.deviceName" placeholder="请输入设备名称"/>
             </el-form-item>
           </el-col> -->
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="识别号" prop="identifyCode">
               <el-input v-model="form.identifyCode" placeholder="请输入识别号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <!-- <el-col :span="24">
             <el-form-item label="序列号" prop="sequenceCode">
               <el-input v-model="form.sequenceCode" placeholder="请输入序列号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="状态" prop="status">
               <el-select v-model="form.status" placeholder="请选择状态">
                 <el-option
@@ -247,7 +250,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="回复时间" prop="replyDate">
               <el-date-picker v-model="form.replyDate"
                               clearable
@@ -256,8 +259,8 @@
                               value-format="yyyy-MM-dd">
               </el-date-picker>
             </el-form-item>
-          </el-col>
-          <!-- <el-col :span="12">
+          </el-col> -->
+          <!-- <el-col :span="24">
             <el-form-item label="删除标志" prop="delFlag">
               <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
             </el-form-item>
@@ -379,7 +382,7 @@ export default {
         deviceName: null,
         identifyCode: null,
         sequenceCode: null,
-        status: null,
+        status: 0,
         replyDate: null,
         delFlag: null,
         createBy: null,

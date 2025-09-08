@@ -24,7 +24,7 @@
     </el-form>
 
     <el-row :gutter="10" class="mb8">
-      <!-- <el-col :span="1.5">
+      <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:feedback:add']"
           icon="el-icon-plus"
@@ -35,7 +35,7 @@
         >新增
         </el-button>
       </el-col>
-      <el-col :span="1.5">
+      <!-- <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:feedback:edit']"
           :disabled="single"
@@ -46,7 +46,7 @@
           @click="handleUpdate"
         >修改
         </el-button>
-      </el-col> -->
+      </el-col>
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:feedback:remove']"
@@ -70,18 +70,19 @@
           @click="handleExport"
         >导出
         </el-button>
-      </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      </el-col> -->
+      <!-- <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar> -->
     </el-row>
 
     <el-table v-loading="loading" :data="feedbackList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="编号" prop="id"/>
-      <el-table-column align="center" label="客户编号" prop="customerId"/>
+      <el-table-column align="center" label="反馈单号" prop="id" width="120"/>
+      <!-- <el-table-column align="center" label="客户编号" prop="customerId"/> -->
       <el-table-column align="center" label="客户名称" prop="customerName"/>
       <el-table-column align="center" label="反馈类型" prop="type"/>
       <el-table-column align="center" label="反馈内容" prop="content"/>
+      <el-table-column align="center" label="反馈时间" prop="createTime" width="180"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
         <template slot-scope="scope">
           <el-button
@@ -122,27 +123,37 @@
     <!-- 添加或修改反馈评价管理对话框 -->
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="客户编号" prop="customerId">
-              <el-input v-model="form.customerId" placeholder="请输入客户编号"/>
+        <el-row :gutter="20" class="m-t">
+          <el-col :span="12">
+            <el-form-item label="客户" prop="customerId">
+              <ChoiceCustomer v-model="form.customerId" :obj="form" placeholder="请输入客户编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="客户名称" prop="customerName">
-              <el-input v-model="form.customerName" placeholder="请输入客户名称"/>
+          <el-col :span="12">
+            <el-form-item label="反馈类型" prop="type">
+              <el-select v-model="form.type" placeholder="请选择反馈类型">
+                <el-option label="建议" value="建议"/>
+                <el-option label="咨询" value="咨询"/>
+                <el-option label="反馈" value="反馈"/>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item label="反馈内容">
-              <editor v-model="form.content" :min-height="192"/>
+              <!-- <el-textarea v-model="form.content" :min-height="192" placeholder="请输入反馈内容"/> -->
+              <el-input
+                v-model="form.content" 
+                type="textarea"
+                :rows="10"
+                placeholder="请输入反馈内容">
+              </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="6">
             <el-form-item label="删除标志" prop="delFlag">
               <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -155,9 +166,13 @@
 
 <script>
 import {addFeedback, delFeedback, getFeedback, listFeedback, updateFeedback} from "@/api/business/feedback";
+import { ChoiceCustomer } from "@/components/CustomerManage";
 
 export default {
   name: "Feedback",
+  components: {
+    ChoiceCustomer,
+  },
   props: {
     // 数量限制
     singleSelect: {
