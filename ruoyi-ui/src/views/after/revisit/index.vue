@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="回访巡检保养编号" prop="code">
+      <!-- <el-form-item label="回访巡检保养编号" prop="code">
         <el-input
             v-model="queryParams.code"
             placeholder="请输入回访巡检保养编号"
@@ -9,14 +9,14 @@
             @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <!-- <el-form-item label="客户编号" prop="customerId">
+      <el-form-item label="客户编号" prop="customerId">
         <el-input
             v-model="queryParams.customerId"
             placeholder="请输入客户编号"
             clearable
             @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="客户名称" prop="customerName">
         <el-input
             v-model="queryParams.customerName"
@@ -25,14 +25,14 @@
             @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="回访人编号" prop="visitorId">
+      <!-- <el-form-item label="回访人编号" prop="visitorId">
         <el-input
             v-model="queryParams.visitorId"
             placeholder="请输入回访人编号"
             clearable
             @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="回访人名称" prop="visitorName">
         <el-input
             v-model="queryParams.visitorName"
@@ -41,7 +41,7 @@
             @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="联系方式" prop="contact">
+      <!-- <el-form-item label="联系方式" prop="contact">
         <el-input
             v-model="queryParams.contact"
             placeholder="请输入联系方式"
@@ -49,7 +49,7 @@
             @keyup.enter.native="handleQuery"
         />
       </el-form-item> -->
-      <el-form-item label="回访/巡检" prop="type">
+      <!-- <el-form-item label="回访/巡检" prop="type">
         <el-select v-model="queryParams.type" placeholder="请选择回访/巡检" clearable>
           <el-option
               v-for="dict in dict.type.beta_revisit_type"
@@ -87,7 +87,7 @@
             clearable
             @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -105,7 +105,7 @@
             v-hasPermi="['after:revisit:add']"
         >新增</el-button>
       </el-col>
-      <el-col :span="1.5">
+      <!-- <el-col :span="1.5">
         <el-button
             type="success"
             plain
@@ -137,17 +137,17 @@
             @click="handleExport"
             v-hasPermi="['after:revisit:export']"
         >导出</el-button>
-      </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      </el-col> -->
+      <!-- <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar> -->
     </el-row>
 
     <el-table v-loading="loading" :data="revisitList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="回访巡检保养编号" align="center" prop="code" />
-      <!-- <el-table-column label="客户编号" align="center" prop="customerId" />
+      <!-- <el-table-column label="回访巡检保养编号" align="center" prop="code" /> -->
+      <!-- <el-table-column label="客户编号" align="center" prop="customerId" /> -->
       <el-table-column label="客户名称" align="center" prop="customerName" />
-      <el-table-column label="回访人编号" align="center" prop="visitorId" />
+      <!-- <el-table-column label="回访人编号" align="center" prop="visitorId" />
       <el-table-column label="回访人名称" align="center" prop="visitorName" /> -->
       <el-table-column label="联系方式" align="center" prop="contact" />
       <el-table-column label="回访/巡检" align="center" prop="type">
@@ -204,34 +204,34 @@
 
     <!-- 添加或修改回访巡检保养对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="140px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="140px" class="m-t p-r-lg">
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="客户" prop="customerId">
-              <ChoiceCustomer v-model="form.customerId" placeholder="请输入客户编号"/>
+              <ChoiceCustomer v-model="form.customerId" :obj="form" placeholder="请输入客户编号"/>
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
+          <!-- <el-col :span="24">
             <el-form-item label="客户名称" prop="customerName">
               <el-input v-model="form.customerName" placeholder="请输入客户名称" />
             </el-form-item>
           </el-col> -->
-          <el-col :span="12">
+          <!-- <el-col :span="24">
             <el-form-item label="回访人编号" prop="visitorId">
               <el-input v-model="form.visitorId" placeholder="请输入回访人编号" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="回访人名称" prop="visitorName">
               <el-input v-model="form.visitorName" placeholder="请输入回访人名称" />
             </el-form-item>
-          </el-col>
-          <el-col :span="12">
+          </el-col> -->
+          <el-col :span="24">
             <el-form-item label="联系方式" prop="contact">
               <el-input v-model="form.contact" placeholder="请输入联系方式" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="回访/巡检" prop="type">
               <el-select v-model="form.type" placeholder="请选择回访/巡检">
                 <el-option
@@ -243,7 +243,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="回访方式" prop="visitMethod">
               <el-select v-model="form.visitMethod" placeholder="请选择回访方式">
                 <el-option
@@ -255,7 +255,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="回访时间" prop="visitDate">
               <el-date-picker clearable
                               v-model="form.visitDate"
@@ -270,7 +270,7 @@
               <el-input v-model="form.description" type="textarea" placeholder="请输入内容" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="客户评价" prop="customerRate">
               <el-input v-model="form.customerRate" placeholder="请输入客户评价" />
             </el-form-item>
