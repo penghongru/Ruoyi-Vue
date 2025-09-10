@@ -137,3 +137,30 @@ export function needFinanceReview(totalAmount) {
     params: { totalAmount: totalAmount }
   })
 }
+
+// ==================== 配件申请单数据接口 ====================
+
+// 生成配件申请单数据
+export function generatePartRequestOrderData(id) {
+  return request({
+    url: '/after/part_request_bill/part-request-order/' + id,
+    method: 'get'
+  })
+}
+
+// 根据编号生成配件申请单数据
+export function generatePartRequestOrderDataByCode(code) {
+  return request({
+    url: '/after/part_request_bill/part-request-order-by-code',
+    method: 'get',
+    params: { code: code }
+  })
+}
+
+// 验证配件申请单是否可生成配件申请单
+export function validatePartRequestOrder(id) {
+  return request({
+    url: '/after/part_request_bill/validate-part-request-order/' + id,
+    method: 'get'
+  })
+}

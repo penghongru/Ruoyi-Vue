@@ -26,6 +26,7 @@ import com.ruoyi.business.after.domain.BsPartRequestBill;
 import com.ruoyi.business.after.domain.BsPartRequestBillDetail;
 import com.ruoyi.business.after.service.IBsPartRequestBillService;
 import com.ruoyi.business.after.service.IBsPartRequestBillStatusService;
+import com.ruoyi.business.after.service.IPartRequestOrderDataService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 
@@ -44,6 +45,9 @@ public class BsPartRequestBillController extends BaseController {
 
     @Resource
     private IBsPartRequestBillStatusService partRequestBillStatusService;
+
+    @Resource
+    private IPartRequestOrderDataService partRequestOrderDataService;
 
     @ApiOperation("查询配件申请列表")
     @PreAuthorize("@ss.hasPermi('after:part_request_bill:list')")
@@ -208,5 +212,28 @@ public class BsPartRequestBillController extends BaseController {
     @GetMapping("/need-finance-review")
     public AjaxResult needFinanceReview(@RequestParam java.math.BigDecimal totalAmount) {
         return success(partRequestBillStatusService.needFinanceReview(totalAmount));
+    }
+
+    // ==================== 配件申请单数据接口 ====================
+
+    @ApiOperation("生成配件申请单数据")
+    @PreAuthorize("@ss.hasPermi('after:part_request_bill:query')")
+    @GetMapping("/part-request-order/{id}")
+    public AjaxResult generatePartRequestOrderData(@PathVariable("id") Long id) {
+        return partRequestOrderDataService.generatePartRequestOrderData(id);
+    }
+
+    @ApiOperation("根据编号生成配件申请单数据")
+    @PreAuthorize("@ss.hasPermi('after:part_request_bill:query')")
+    @GetMapping("/part-request-order-by-code")
+    public AjaxResult generatePartRequestOrderDataByCode(@RequestParam String code) {
+        return partRequestOrderDataService.generatePartRequestOrderDataByCode(code);
+    }
+
+    @ApiOperation("验证配件申请单是否可生成配件申请单")
+    @PreAuthorize("@ss.hasPermi('after:part_request_bill:query')")
+    @GetMapping("/validate-part-request-order/{id}")
+    public AjaxResult validatePartRequestOrder(@PathVariable("id") Long id) {
+        return partRequestOrderDataService.validatePartRequestOrder(id);
     }
 }
