@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.after.mapper.BsRepairBillStatusLogMapper">
+
+    <resultMap type="BsRepairBillStatusLog" id="BsRepairBillStatusLogResult">
+        <result property="id"    column="id"    />
+        <result property="repairBillId"    column="repair_bill_id"    />
+        <result property="repairBillCode"    column="repair_bill_code"    />
+        <result property="fromStatus"    column="from_status"    />
+        <result property="toStatus"    column="to_status"    />
+        <result property="operationType"    column="operation_type"    />
+        <result property="operationReason"    column="operation_reason"    />
+        <result property="operatorId"    column="operator_id"    />
+        <result property="operatorName"    column="operator_name"    />
+        <result property="operationTime"    column="operation_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectBsRepairBillStatusLogVo">
+        select id, repair_bill_id, repair_bill_code, from_status, to_status, operation_type, operation_reason, operator_id, operator_name, operation_time, remark from bs_repair_bill_status_log
+    </sql>
+
+    <select id="selectBsRepairBillStatusLogList" parameterType="BsRepairBillStatusLog" resultMap="BsRepairBillStatusLogResult">
+        <include refid="selectBsRepairBillStatusLogVo"/>
+        <where>
+            <if test="repairBillId != null"> and repair_bill_id = #{repairBillId}</if>
+            <if test="repairBillCode != null  and repairBillCode != ''"> and repair_bill_code like concat('%', #{repairBillCode}, '%')</if>
+            <if test="fromStatus != null  and fromStatus != ''"> and from_status = #{fromStatus}</if>
+            <if test="toStatus != null  and toStatus != ''"> and to_status = #{toStatus}</if>
+            <if test="operationType != null  and operationType != ''"> and operation_type = #{operationType}</if>
+            <if test="operationReason != null  and operationReason != ''"> and operation_reason like concat('%', #{operationReason}, '%')</if>
+            <if test="operatorId != null"> and operator_id = #{operatorId}</if>
+            <if test="operatorName != null  and operatorName != ''"> and operator_name like concat('%', #{operatorName}, '%')</if>
+            <if test="params.beginOperationTime != null"> and operation_time &gt;= #{params.beginOperationTime}</if>
+            <if test="params.endOperationTime != null"> and operation_time &lt;= #{params.endOperationTime}</if>
+        </where>
+        order by operation_time desc
+    </select>
+
+    <select id="selectBsRepairBillStatusLogById" parameterType="Long" resultMap="BsRepairBillStatusLogResult">
+        <include refid="selectBsRepairBillStatusLogVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectBsRepairBillStatusLogByRepairBillId" parameterType="Long" resultMap="BsRepairBillStatusLogResult">
+        <include refid="selectBsRepairBillStatusLogVo"/>
+        where repair_bill_id = #{repairBillId}
+        order by operation_time desc
+    </select>
+
+    <insert id="insertBsRepairBillStatusLog" parameterType="BsRepairBillStatusLog" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_repair_bill_status_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="repairBillId != null">repair_bill_id,</if>
+            <if test="repairBillCode != null">repair_bill_code,</if>
+            <if test="fromStatus != null">from_status,</if>
+            <if test="toStatus != null">to_status,</if>
+            <if test="operationType != null">operation_type,</if>
+            <if test="operationReason != null">operation_reason,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="operatorName != null">operator_name,</if>
+            <if test="operationTime != null">operation_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="repairBillId != null">#{repairBillId},</if>
+            <if test="repairBillCode != null">#{repairBillCode},</if>
+            <if test="fromStatus != null">#{fromStatus},</if>
+            <if test="toStatus != null">#{toStatus},</if>
+            <if test="operationType != null">#{operationType},</if>
+            <if test="operationReason != null">#{operationReason},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="operatorName != null">#{operatorName},</if>
+            <if test="operationTime != null">#{operationTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBsRepairBillStatusLog" parameterType="BsRepairBillStatusLog">
+        update bs_repair_bill_status_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="repairBillId != null">repair_bill_id = #{repairBillId},</if>
+            <if test="repairBillCode != null">repair_bill_code = #{repairBillCode},</if>
+            <if test="fromStatus != null">from_status = #{fromStatus},</if>
+            <if test="toStatus != null">to_status = #{toStatus},</if>
+            <if test="operationType != null">operation_type = #{operationType},</if>
+            <if test="operationReason != null">operation_reason = #{operationReason},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            <if test="operatorName != null">operator_name = #{operatorName},</if>
+            <if test="operationTime != null">operation_time = #{operationTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsRepairBillStatusLogById" parameterType="Long">
+        delete from bs_repair_bill_status_log where id = #{id}
+    </delete>
+
+    <delete id="deleteBsRepairBillStatusLogByIds" parameterType="String">
+        delete from bs_repair_bill_status_log where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

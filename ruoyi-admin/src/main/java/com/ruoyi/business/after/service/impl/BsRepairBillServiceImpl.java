@@ -1,6 +1,7 @@
 package com.ruoyi.business.after.service.impl;
 
 import com.ruoyi.business.after.domain.BsRepairBill;
+import com.ruoyi.business.after.domain.BsPartRequestBill;
 import com.ruoyi.business.after.mapper.BsRepairBillMapper;
 import com.ruoyi.business.after.service.IBsRepairBillService;
 import com.ruoyi.common.utils.StreamUtil;
@@ -21,6 +22,9 @@ import java.util.List;
 public class BsRepairBillServiceImpl implements IBsRepairBillService {
     @Resource
     private BsRepairBillMapper bsRepairBillMapper;
+
+    @Resource
+    private BsRepairBillStatusService bsRepairBillStatusService;
 
     /**
      * 查询维修单
@@ -103,5 +107,67 @@ public class BsRepairBillServiceImpl implements IBsRepairBillService {
     @Override
     public int deleteBsRepairBillById(Long id) {
         return bsRepairBillMapper.deleteBsRepairBillById(id);
+    }
+
+    // ==================== 维修单状态流转相关接口实现 ====================
+
+    @Override
+    public int cancelRepairBill(Long repairBillId, String reason) {
+        return bsRepairBillStatusService.cancelRepairBill(repairBillId, reason);
+    }
+
+    @Override
+    public int createPartRequest(Long repairBillId, BsPartRequestBill partRequestBill) {
+        return bsRepairBillStatusService.createPartRequest(repairBillId, partRequestBill);
+    }
+
+    @Override
+    public int confirmPartRequestSuccess(Long repairBillId) {
+        return bsRepairBillStatusService.confirmPartRequestSuccess(repairBillId);
+    }
+
+    @Override
+    public int dispatchRepairBill(Long repairBillId, String dispatchType, Long targetUserId, String targetUserName) {
+        return bsRepairBillStatusService.dispatchRepairBill(repairBillId, dispatchType, targetUserId, targetUserName);
+    }
+
+    @Override
+    public int confirmCustomerDispatchApproval(Long repairBillId) {
+        return bsRepairBillStatusService.confirmCustomerDispatchApproval(repairBillId);
+    }
+
+    @Override
+    public int auditStage1(Long repairBillId, boolean approved, String opinion) {
+        return bsRepairBillStatusService.auditStage1(repairBillId, approved, opinion);
+    }
+
+    @Override
+    public int auditStage2(Long repairBillId, boolean approved, String opinion, Double repairAmount) {
+        return bsRepairBillStatusService.auditStage2(repairBillId, approved, opinion, repairAmount);
+    }
+
+    @Override
+    public int auditStage3(Long repairBillId, boolean approved, String opinion, Long repairEngineerId, String repairEngineerName) {
+        return bsRepairBillStatusService.auditStage3(repairBillId, approved, opinion, repairEngineerId, repairEngineerName);
+    }
+
+    @Override
+    public int auditStage4(Long repairBillId, boolean approved, String opinion) {
+        return bsRepairBillStatusService.auditStage4(repairBillId, approved, opinion);
+    }
+
+    @Override
+    public int completeRepair(Long repairBillId, String solveMethod, String solveImg) {
+        return bsRepairBillStatusService.completeRepair(repairBillId, solveMethod, solveImg);
+    }
+
+    @Override
+    public int customerAcceptance(Long repairBillId, boolean accepted, Double checkRate, String checkDescription, String rejectionReason) {
+        return bsRepairBillStatusService.customerAcceptance(repairBillId, accepted, checkRate, checkDescription, rejectionReason);
+    }
+
+    @Override
+    public Long createRepairBillFromFault(Long faultBillId) {
+        return bsRepairBillStatusService.createRepairBillFromFault(faultBillId);
     }
 }

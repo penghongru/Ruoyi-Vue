@@ -23,6 +23,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.after.domain.BsFaultBill;
 import com.ruoyi.business.after.service.IBsFaultBillService;
+import com.ruoyi.business.after.service.IBsRepairBillService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 
@@ -38,6 +39,9 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsFaultBillController extends BaseController {
     @Resource
     private IBsFaultBillService bsFaultBillService;
+
+    @Resource
+    private IBsRepairBillService bsRepairBillService;
 
     @ApiOperation("查询故障管理列表")
     @PreAuthorize("@ss.hasPermi('business:fault_bill:list')")
@@ -127,5 +131,20 @@ public class BsFaultBillController extends BaseController {
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsFaultBillService.deleteBsFaultBillByIds(ids));
+    }
+
+    // ==================== 故障单报修相关接口 ====================
+
+    @ApiOperation("通过故障单创建维修单（报修）")
+    @PreAuthorize("@ss.hasPermi('business:fault_bill:repair')")
+    @Log(title = "故障单报修", businessType = BusinessType.INSERT)
+    @PostMapping("/{id}/create-repair")
+    public AjaxResult createRepairBill(@PathVariable Long id) {
+        Long repairBillId = bsRepairBillService.createRepairBillFromFault(id);
+        if (repairBillId != null) {
+            return success(repairBillId);
+        } else {
+            return error("报修失败");
+        }
     }
 }

@@ -5,14 +5,7 @@ import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -127,5 +120,107 @@ public class BsRepairBillController extends BaseController {
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsRepairBillService.deleteBsRepairBillByIds(ids));
+    }
+
+    // ==================== 维修单状态流转相关接口 ====================
+
+    @ApiOperation("维修单取消操作")
+    @PreAuthorize("@ss.hasPermi('after:repaire_bill:cancel')")
+    @Log(title = "维修单取消", businessType = BusinessType.UPDATE)
+    @PostMapping("/{id}/cancel")
+    public AjaxResult cancel(@PathVariable Long id, @RequestParam String reason) {
+        return toAjax(bsRepairBillService.cancelRepairBill(id, reason));
+    }
+
+    @ApiOperation("配件申请成功确认")
+    @PreAuthorize("@ss.hasPermi('after:repaire_bill:confirm_part')")
+    @Log(title = "配件申请确认", businessType = BusinessType.UPDATE)
+    @PostMapping("/{id}/confirm-part-success")
+    public AjaxResult confirmPartSuccess(@PathVariable Long id) {
+        return toAjax(bsRepairBillService.confirmPartRequestSuccess(id));
+    }
+
+    @ApiOperation("维修单派工操作")
+    @PreAuthorize("@ss.hasPermi('after:repaire_bill:dispatch')")
+    @Log(title = "维修单派工", businessType = BusinessType.UPDATE)
+    @PostMapping("/{id}/dispatch")
+    public AjaxResult dispatch(@PathVariable Long id,
+                              @RequestParam String dispatchType,
+                              @RequestParam Long targetUserId,
+                              @RequestParam String targetUserName) {
+        return toAjax(bsRepairBillService.dispatchRepairBill(id, dispatchType, targetUserId, targetUserName));
+    }
+
+    @ApiOperation("客户派工审批完成确认")
+    @PreAuthorize("@ss.hasPermi('after:repaire_bill:confirm_dispatch')")
+    @Log(title = "派工审批确认", businessType = BusinessType.UPDATE)
+    @PostMapping("/{id}/confirm-dispatch-approval")
+    public AjaxResult confirmDispatchApproval(@PathVariable Long id) {
+        return toAjax(bsRepairBillService.confirmCustomerDispatchApproval(id));
+    }
+
+    @ApiOperation("再维修单审核1 - 销售人员审批")
+    @PreAuthorize("@ss.hasPermi('after:repaire_bill:audit1')")
+    @Log(title = "维修单审核1", businessType = BusinessType.UPDATE)
+    @PostMapping("/{id}/audit-stage1")
+    public AjaxResult auditStage1(@PathVariable Long id,
+                                 @RequestParam boolean approved,
+                                 @RequestParam(required = false) String opinion) {
+        return toAjax(bsRepairBillService.auditStage1(id, approved, opinion));
+    }
+
+    @ApiOperation("再维修单审核2 - 客服专员审核")
+    @PreAuthorize("@ss.hasPermi('after:repaire_bill:audit2')")
+    @Log(title = "维修单审核2", businessType = BusinessType.UPDATE)
+    @PostMapping("/{id}/audit-stage2")
+    public AjaxResult auditStage2(@PathVariable Long id,
+                                 @RequestParam boolean approved,
+                                 @RequestParam(required = false) String opinion,
+                                 @RequestParam(required = false) Double repairAmount) {
+        return toAjax(bsRepairBillService.auditStage2(id, approved, opinion, repairAmount));
+    }
+
+    @ApiOperation("再维修单审核3 - 生产助理审核")
+    @PreAuthorize("@ss.hasPermi('after:repaire_bill:audit3')")
+    @Log(title = "维修单审核3", businessType = BusinessType.UPDATE)
+    @PostMapping("/{id}/audit-stage3")
+    public AjaxResult auditStage3(@PathVariable Long id,
+                                 @RequestParam boolean approved,
+                                 @RequestParam(required = false) String opinion,
+                                 @RequestParam(required = false) Long repairEngineerId,
+                                 @RequestParam(required = false) String repairEngineerName) {
+        return toAjax(bsRepairBillService.auditStage3(id, approved, opinion, repairEngineerId, repairEngineerName));
+    }
+
+    @ApiOperation("再维修单审核4 - 生产中心负责人审核")
+    @PreAuthorize("@ss.hasPermi('after:repaire_bill:audit4')")
+    @Log(title = "维修单审核4", businessType = BusinessType.UPDATE)
+    @PostMapping("/{id}/audit-stage4")
+    public AjaxResult auditStage4(@PathVariable Long id,
+                                 @RequestParam boolean approved,
+                                 @RequestParam(required = false) String opinion) {
+        return toAjax(bsRepairBillService.auditStage4(id, approved, opinion));
+    }
+
+    @ApiOperation("维修完成")
+    @PreAuthorize("@ss.hasPermi('after:repaire_bill:complete')")
+    @Log(title = "维修完成", businessType = BusinessType.UPDATE)
+    @PostMapping("/{id}/complete")
+    public AjaxResult complete(@PathVariable Long id,
+                              @RequestParam String solveMethod,
+                              @RequestParam(required = false) String solveImg) {
+        return toAjax(bsRepairBillService.completeRepair(id, solveMethod, solveImg));
+    }
+
+    @ApiOperation("客户验收")
+    @PreAuthorize("@ss.hasPermi('after:repaire_bill:acceptance')")
+    @Log(title = "客户验收", businessType = BusinessType.UPDATE)
+    @PostMapping("/{id}/acceptance")
+    public AjaxResult acceptance(@PathVariable Long id,
+                                @RequestParam boolean accepted,
+                                @RequestParam(required = false) Double checkRate,
+                                @RequestParam(required = false) String checkDescription,
+                                @RequestParam(required = false) String rejectionReason) {
+        return toAjax(bsRepairBillService.customerAcceptance(id, accepted, checkRate, checkDescription, rejectionReason));
     }
 }

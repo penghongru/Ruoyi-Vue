@@ -205,6 +205,26 @@ public class BsRepairBill extends BaseEntity {
     @ApiModelProperty(value = "操作日志")
     private String operationLog;
 
+    @Excel(name = "审批单ID")
+    @ApiModelProperty(value = "审批单ID")
+    private Long approvalId;
+
+    @Excel(name = "审批流程类型")
+    @ApiModelProperty(value = "审批流程类型：custom-客户自定义，fixed-固定流程")
+    private String approvalType;
+
+    @Excel(name = "固定审核阶段")
+    @ApiModelProperty(value = "固定审核阶段：audit1/audit2/audit3/audit4")
+    private String auditStage;
+
+    @Excel(name = "来源维修单ID")
+    @ApiModelProperty(value = "来源维修单ID（再维修单使用）")
+    private Long sourceRepairId;
+
+    @Excel(name = "验收失败原因")
+    @ApiModelProperty(value = "验收失败原因")
+    private String rejectionReason;
+
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
@@ -523,6 +543,46 @@ public class BsRepairBill extends BaseEntity {
     public String getOperationLog() {
         return operationLog;
     }
+    public void setApprovalId(Long approvalId) {
+        this.approvalId = approvalId;
+    }
+
+    public Long getApprovalId() {
+        return approvalId;
+    }
+
+    public void setApprovalType(String approvalType) {
+        this.approvalType = approvalType;
+    }
+
+    public String getApprovalType() {
+        return approvalType;
+    }
+
+    public void setAuditStage(String auditStage) {
+        this.auditStage = auditStage;
+    }
+
+    public String getAuditStage() {
+        return auditStage;
+    }
+
+    public void setSourceRepairId(Long sourceRepairId) {
+        this.sourceRepairId = sourceRepairId;
+    }
+
+    public Long getSourceRepairId() {
+        return sourceRepairId;
+    }
+
+    public void setRejectionReason(String rejectionReason) {
+        this.rejectionReason = rejectionReason;
+    }
+
+    public String getRejectionReason() {
+        return rejectionReason;
+    }
+
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -579,6 +639,11 @@ public class BsRepairBill extends BaseEntity {
                 .append("checkSignImg", getCheckSignImg())
                 .append("paymentLog", getPaymentLog())
                 .append("operationLog", getOperationLog())
+                .append("approvalId", getApprovalId())
+                .append("approvalType", getApprovalType())
+                .append("auditStage", getAuditStage())
+                .append("sourceRepairId", getSourceRepairId())
+                .append("rejectionReason", getRejectionReason())
                 .append("delFlag", getDelFlag())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())

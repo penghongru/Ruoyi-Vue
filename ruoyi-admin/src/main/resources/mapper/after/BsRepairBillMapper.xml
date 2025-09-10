@@ -50,6 +50,11 @@
         <result property="checkSignImg"    column="check_sign_img"    />
         <result property="paymentLog"    column="payment_log"    />
         <result property="operationLog"    column="operation_log"    />
+        <result property="approvalId"    column="approval_id"    />
+        <result property="approvalType"    column="approval_type"    />
+        <result property="auditStage"    column="audit_stage"    />
+        <result property="sourceRepairId"    column="source_repair_id"    />
+        <result property="rejectionReason"    column="rejection_reason"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -58,7 +63,7 @@
     </resultMap>
 
     <sql id="selectBsRepairBillVo">
-        select id, fault_bill_id, fault_bill_code, code, bill_type, repair_type, device_id, device_name, agent_id, agent_name, customer_id, customer_name, customer_contract, customer_contract_phone, project_id, project_name, dispatch_approval_status, part_approval_status, repair_status, repair_amount, repair_engineer_id, repair_engineer_name, repair_engineer_contract, is_shelf_life, is_charge, is_postpone_payment, is_change_part, fault_type, fault_description, fault_img, solve_method, solve_img, report_time, repair_time, require_arrive_time, dispatch_time, receive_time, finish_time, check_time, check_rate, check_description, check_img, check_sign_img, payment_log, operation_log, del_flag, create_by, create_time, update_by, update_time from bs_repair_bill
+        select id, fault_bill_id, fault_bill_code, code, bill_type, repair_type, device_id, device_name, agent_id, agent_name, customer_id, customer_name, customer_contract, customer_contract_phone, project_id, project_name, dispatch_approval_status, part_approval_status, repair_status, repair_amount, repair_engineer_id, repair_engineer_name, repair_engineer_contract, is_shelf_life, is_charge, is_postpone_payment, is_change_part, fault_type, fault_description, fault_img, solve_method, solve_img, report_time, repair_time, require_arrive_time, dispatch_time, receive_time, finish_time, check_time, check_rate, check_description, check_img, check_sign_img, payment_log, operation_log, approval_id, approval_type, audit_stage, source_repair_id, rejection_reason, del_flag, create_by, create_time, update_by, update_time from bs_repair_bill
     </sql>
 
     <select id="selectBsRepairBillList" parameterType="BsRepairBill" resultMap="BsRepairBillResult">
@@ -115,6 +120,11 @@
             <if test="checkSignImg != null  and checkSignImg != ''"> and check_sign_img = #{checkSignImg}</if>
             <if test="paymentLog != null  and paymentLog != ''"> and payment_log = #{paymentLog}</if>
             <if test="operationLog != null  and operationLog != ''"> and operation_log = #{operationLog}</if>
+            <if test="approvalId != null"> and approval_id = #{approvalId}</if>
+            <if test="approvalType != null  and approvalType != ''"> and approval_type = #{approvalType}</if>
+            <if test="auditStage != null  and auditStage != ''"> and audit_stage = #{auditStage}</if>
+            <if test="sourceRepairId != null"> and source_repair_id = #{sourceRepairId}</if>
+            <if test="rejectionReason != null  and rejectionReason != ''"> and rejection_reason like concat('%', #{rejectionReason}, '%')</if>
         </where>
         order by create_time desc
     </select>
@@ -171,6 +181,11 @@
             <if test="checkSignImg != null">check_sign_img,</if>
             <if test="paymentLog != null">payment_log,</if>
             <if test="operationLog != null">operation_log,</if>
+            <if test="approvalId != null">approval_id,</if>
+            <if test="approvalType != null">approval_type,</if>
+            <if test="auditStage != null">audit_stage,</if>
+            <if test="sourceRepairId != null">source_repair_id,</if>
+            <if test="rejectionReason != null">rejection_reason,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -222,6 +237,11 @@
             <if test="checkSignImg != null">#{checkSignImg},</if>
             <if test="paymentLog != null">#{paymentLog},</if>
             <if test="operationLog != null">#{operationLog},</if>
+            <if test="approvalId != null">#{approvalId},</if>
+            <if test="approvalType != null">#{approvalType},</if>
+            <if test="auditStage != null">#{auditStage},</if>
+            <if test="sourceRepairId != null">#{sourceRepairId},</if>
+            <if test="rejectionReason != null">#{rejectionReason},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -277,6 +297,11 @@
             <if test="checkSignImg != null">check_sign_img = #{checkSignImg},</if>
             <if test="paymentLog != null">payment_log = #{paymentLog},</if>
             <if test="operationLog != null">operation_log = #{operationLog},</if>
+            <if test="approvalId != null">approval_id = #{approvalId},</if>
+            <if test="approvalType != null">approval_type = #{approvalType},</if>
+            <if test="auditStage != null">audit_stage = #{auditStage},</if>
+            <if test="sourceRepairId != null">source_repair_id = #{sourceRepairId},</if>
+            <if test="rejectionReason != null">rejection_reason = #{rejectionReason},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
