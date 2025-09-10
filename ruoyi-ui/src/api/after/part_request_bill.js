@@ -60,3 +60,80 @@ export function delPart_request_bill(id) {
     method: 'delete'
   })
 }
+
+// ==================== 配件申请单审批流程接口 ====================
+
+// 销售审核
+export function salesReview(data) {
+  return request({
+    url: '/after/part_request_bill/sales-review',
+    method: 'post',
+    params: data
+  })
+}
+
+// 客服审核
+export function serviceReview(partRequestBillId, approved, opinion, partDetails) {
+  return request({
+    url: '/after/part_request_bill/service-review',
+    method: 'post',
+    params: {
+      partRequestBillId: partRequestBillId,
+      approved: approved,
+      opinion: opinion
+    },
+    data: partDetails
+  })
+}
+
+// 财务审核
+export function financeReview(data) {
+  return request({
+    url: '/after/part_request_bill/finance-review',
+    method: 'post',
+    params: data
+  })
+}
+
+// 配件出库
+export function warehouseOut(data) {
+  return request({
+    url: '/after/part_request_bill/warehouse-out',
+    method: 'post',
+    params: data
+  })
+}
+
+// 驳回申请
+export function rejectApplication(data) {
+  return request({
+    url: '/after/part_request_bill/reject',
+    method: 'post',
+    params: data
+  })
+}
+
+// 获取配件申请单详情（包含明细和流转日志）
+export function getPartRequestBillDetail(partRequestBillId) {
+  return request({
+    url: '/after/part_request_bill/detail/' + partRequestBillId,
+    method: 'get'
+  })
+}
+
+// 获取配件申请单流转日志
+export function getStatusLogs(partRequestBillId) {
+  return request({
+    url: '/after/part_request_bill/status-logs/' + partRequestBillId,
+    method: 'get'
+  })
+}
+
+// 检查是否需要财务审核
+export function needFinanceReview(totalAmount) {
+  return request({
+    url: '/after/part_request_bill/need-finance-review',
+    method: 'get',
+    params: { totalAmount: totalAmount }
+  })
+}

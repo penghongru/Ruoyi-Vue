@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -22,7 +23,9 @@ import com.ruoyi.common.utils.StreamUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.after.domain.BsPartRequestBill;
+import com.ruoyi.business.after.domain.BsPartRequestBillDetail;
 import com.ruoyi.business.after.service.IBsPartRequestBillService;
+import com.ruoyi.business.after.service.IBsPartRequestBillStatusService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 
@@ -38,6 +41,9 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsPartRequestBillController extends BaseController {
     @Resource
     private IBsPartRequestBillService bsPartRequestBillService;
+
+    @Resource
+    private IBsPartRequestBillStatusService partRequestBillStatusService;
 
     @ApiOperation("查询配件申请列表")
     @PreAuthorize("@ss.hasPermi('after:part_request_bill:list')")
@@ -127,5 +133,80 @@ public class BsPartRequestBillController extends BaseController {
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsPartRequestBillService.deleteBsPartRequestBillByIds(ids));
+    }
+
+    // ==================== 配件申请单审批流程接口 ====================
+
+    @ApiOperation("销售审核")
+    @PreAuthorize("@ss.hasPermi('after:part_request_bill:sales_review')")
+    @Log(title = "配件申请销售审核", businessType = BusinessType.UPDATE)
+    @PostMapping("/sales-review")
+    public AjaxResult salesReview(@RequestParam Long partRequestBillId,
+                                 @RequestParam boolean approved,
+                                 @RequestParam(required = false) String opinion,
+                                 @RequestParam(required = false) String faultDescription,
+                                 @RequestParam(required = false) String faultImages) {
+        return partRequestBillStatusService.salesReview(partRequestBillId, approved, opinion, faultDescription, faultImages);
+    }
+
+    @ApiOperation("客服审核")
+    @PreAuthorize("@ss.hasPermi('after:part_request_bill:service_review')")
+    @Log(title = "配件申请客服审核", businessType = BusinessType.UPDATE)
+    @PostMapping("/service-review")
+    public AjaxResult serviceReview(@RequestParam Long partRequestBillId,
+                                   @RequestParam boolean approved,
+                                   @RequestParam(required = false) String opinion,
+                                   @RequestBody(required = false) List<BsPartRequestBillDetail> partDetails) {
+        return partRequestBillStatusService.serviceReview(partRequestBillId, approved, opinion, partDetails);
+    }
+
+    @ApiOperation("财务审核")
+    @PreAuthorize("@ss.hasPermi('after:part_request_bill:finance_review')")
+    @Log(title = "配件申请财务审核", businessType = BusinessType.UPDATE)
+    @PostMapping("/finance-review")
+    public AjaxResult financeReview(@RequestParam Long partRequestBillId,
+                                   @RequestParam boolean approved,
+                                   @RequestParam(required = false) String opinion) {
+        return partRequestBillStatusService.financeReview(partRequestBillId, approved, opinion);
+    }
+
+    @ApiOperation("配件出库")
+    @PreAuthorize("@ss.hasPermi('after:part_request_bill:warehouse_out')")
+    @Log(title = "配件申请出库", businessType = BusinessType.UPDATE)
+    @PostMapping("/warehouse-out")
+    public AjaxResult warehouseOut(@RequestParam Long partRequestBillId,
+                                  @RequestParam(required = false) String opinion) {
+        return partRequestBillStatusService.warehouseOut(partRequestBillId, opinion);
+    }
+
+    @ApiOperation("驳回申请")
+    @PreAuthorize("@ss.hasPermi('after:part_request_bill:reject')")
+    @Log(title = "配件申请驳回", businessType = BusinessType.UPDATE)
+    @PostMapping("/reject")
+    public AjaxResult rejectApplication(@RequestParam Long partRequestBillId,
+                                       @RequestParam String currentStage,
+                                       @RequestParam(required = false) String opinion) {
+        return partRequestBillStatusService.rejectApplication(partRequestBillId, currentStage, opinion);
+    }
+
+    @ApiOperation("获取配件申请单详情（包含明细和流转日志）")
+    @PreAuthorize("@ss.hasPermi('after:part_request_bill:query')")
+    @GetMapping("/detail/{partRequestBillId}")
+    public AjaxResult getPartRequestBillDetail(@PathVariable Long partRequestBillId) {
+        return partRequestBillStatusService.getPartRequestBillDetail(partRequestBillId);
+    }
+
+    @ApiOperation("获取配件申请单流转日志")
+    @PreAuthorize("@ss.hasPermi('after:part_request_bill:query')")
+    @GetMapping("/status-logs/{partRequestBillId}")
+    public AjaxResult getStatusLogs(@PathVariable Long partRequestBillId) {
+        return success(partRequestBillStatusService.getStatusLogs(partRequestBillId));
+    }
+
+    @ApiOperation("检查是否需要财务审核")
+    @PreAuthorize("@ss.hasPermi('after:part_request_bill:query')")
+    @GetMapping("/need-finance-review")
+    public AjaxResult needFinanceReview(@RequestParam java.math.BigDecimal totalAmount) {
+        return success(partRequestBillStatusService.needFinanceReview(totalAmount));
     }
 }

@@ -22,6 +22,27 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="customerContract"    column="customer_contract"    />
         <result property="customerPhone"    column="customer_phone"    />
         <result property="partStatus"    column="part_status"    />
+        <result property="approvalStage"    column="approval_stage"    />
+        <result property="approvalStatus"    column="approval_status"    />
+        <result property="totalAmount"    column="total_amount"    />
+        <result property="salesReviewerId"    column="sales_reviewer_id"    />
+        <result property="salesReviewerName"    column="sales_reviewer_name"    />
+        <result property="salesReviewTime"    column="sales_review_time"    />
+        <result property="salesReviewOpinion"    column="sales_review_opinion"    />
+        <result property="serviceReviewerId"    column="service_reviewer_id"    />
+        <result property="serviceReviewerName"    column="service_reviewer_name"    />
+        <result property="serviceReviewTime"    column="service_review_time"    />
+        <result property="serviceReviewOpinion"    column="service_review_opinion"    />
+        <result property="financeReviewerId"    column="finance_reviewer_id"    />
+        <result property="financeReviewerName"    column="finance_reviewer_name"    />
+        <result property="financeReviewTime"    column="finance_review_time"    />
+        <result property="financeReviewOpinion"    column="finance_review_opinion"    />
+        <result property="warehouseOperatorId"    column="warehouse_operator_id"    />
+        <result property="warehouseOperatorName"    column="warehouse_operator_name"    />
+        <result property="warehouseOutTime"    column="warehouse_out_time"    />
+        <result property="warehouseOutOpinion"    column="warehouse_out_opinion"    />
+        <result property="faultDescription"    column="fault_description"    />
+        <result property="faultImages"    column="fault_images"    />
         <result property="requestDate"    column="request_date"    />
         <result property="dispatchDate"    column="dispatch_date"    />
         <result property="arriveDate"    column="arrive_date"    />
@@ -33,7 +54,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsPartRequestBillVo">
-        select id, code, fault_bill_id, fault_bill_code, repair_bill_id, repair_bill_code, project_id, project_name, device_id, device_name, agent_id, agent_name, customer_id, customer_name, customer_contract, customer_phone, part_status, request_date, dispatch_date, arrive_date, del_flag, create_by, create_time, update_by, update_time from bs_part_request_bill
+        select id, code, fault_bill_id, fault_bill_code, repair_bill_id, repair_bill_code, project_id, project_name, device_id, device_name, agent_id, agent_name, customer_id, customer_name, customer_contract, customer_phone, part_status, approval_stage, approval_status, total_amount, sales_reviewer_id, sales_reviewer_name, sales_review_time, sales_review_opinion, service_reviewer_id, service_reviewer_name, service_review_time, service_review_opinion, finance_reviewer_id, finance_reviewer_name, finance_review_time, finance_review_opinion, warehouse_operator_id, warehouse_operator_name, warehouse_out_time, warehouse_out_opinion, fault_description, fault_images, request_date, dispatch_date, arrive_date, del_flag, create_by, create_time, update_by, update_time from bs_part_request_bill
     </sql>
 
     <select id="selectBsPartRequestBillList" parameterType="BsPartRequestBill" resultMap="BsPartRequestBillResult">
@@ -55,6 +76,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="customerContract != null  and customerContract != ''"> and customer_contract = #{customerContract}</if>
             <if test="customerPhone != null  and customerPhone != ''"> and customer_phone = #{customerPhone}</if>
             <if test="partStatus != null  and partStatus != ''"> and part_status = #{partStatus}</if>
+            <if test="approvalStage != null  and approvalStage != ''"> and approval_stage = #{approvalStage}</if>
+            <if test="approvalStatus != null  and approvalStatus != ''"> and approval_status = #{approvalStatus}</if>
+            <if test="totalAmount != null "> and total_amount = #{totalAmount}</if>
+            <if test="salesReviewerName != null  and salesReviewerName != ''"> and sales_reviewer_name like concat('%', #{salesReviewerName}, '%')</if>
+            <if test="serviceReviewerName != null  and serviceReviewerName != ''"> and service_reviewer_name like concat('%', #{serviceReviewerName}, '%')</if>
+            <if test="financeReviewerName != null  and financeReviewerName != ''"> and finance_reviewer_name like concat('%', #{financeReviewerName}, '%')</if>
+            <if test="warehouseOperatorName != null  and warehouseOperatorName != ''"> and warehouse_operator_name like concat('%', #{warehouseOperatorName}, '%')</if>
             <if test="requestDate != null "> and request_date = #{requestDate}</if>
             <if test="dispatchDate != null "> and dispatch_date = #{dispatchDate}</if>
             <if test="arriveDate != null "> and arrive_date = #{arriveDate}</if>
