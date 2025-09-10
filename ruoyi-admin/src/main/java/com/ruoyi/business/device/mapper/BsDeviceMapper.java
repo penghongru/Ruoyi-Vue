@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsDeviceAlarm;
+import com.ruoyi.business.device.domain.BsProductAlarm;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import org.apache.ibatis.annotations.Param;
@@ -146,4 +147,5 @@ public interface BsDeviceMapper {
      */
     Long selectDeptIdByCustomerId(@Param("customerId") Long customerId);
 
+    List<BsProductAlarm> getFaultList(Long deviceId);
 }

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.domain.BsProductAlarm;
 import com.ruoyi.business.device.domain.BsProductFit;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
 import com.ruoyi.common.core.domain.entity.SysUser;
@@ -139,4 +140,6 @@ public interface IBsDeviceService {
      */
     int updateDeviceBelongByGatewayId(String gatewayId, Long customerId, String customerName,
                                      Long agentId, String agentName, String updateBy, java.util.Date updateTime);
+
+    List<BsProductAlarm> getFaultList(Long deviceId);
 }

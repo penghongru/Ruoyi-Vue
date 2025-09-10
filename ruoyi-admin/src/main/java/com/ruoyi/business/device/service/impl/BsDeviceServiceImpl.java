@@ -1,10 +1,7 @@
 package com.ruoyi.business.device.service.impl;
 
 import com.google.common.collect.ImmutableMap;
-import com.ruoyi.business.device.domain.BsDevice;
-import com.ruoyi.business.device.domain.BsGateway;
-import com.ruoyi.business.device.domain.BsHardwareProperty;
-import com.ruoyi.business.device.domain.BsProductFit;
+import com.ruoyi.business.device.domain.*;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
 import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.business.device.service.IBsDeviceService;
@@ -37,7 +34,6 @@ import com.ruoyi.iot.handler.NettyServerHandler;
 import com.ruoyi.iot.util.GatewayStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.ruoyi.business.device.domain.BsDeviceAlarm;
 import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.service.IBsDeviceService;
@@ -451,6 +447,11 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
                                            Long agentId, String agentName, String updateBy, Date updateTime) {
         return bsDeviceMapper.updateDeviceBelongByGatewayId(gatewayId, customerId, customerName,
                                                            agentId, agentName, updateBy, updateTime);
+    }
+
+    @Override
+    public List<BsProductAlarm> getFaultList(Long deviceId) {
+        return bsDeviceMapper.getFaultList(deviceId);
     }
 
     /**

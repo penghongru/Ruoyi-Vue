@@ -53,6 +53,12 @@ public class BsDeviceController extends BaseController {
     @Resource
     private IBsDeviceOperationLogService deviceOperationLogService;
 
+    @ApiOperation("获取设备对应的产品告警列表")
+    @GetMapping("/fault/list/{deviceId}")
+    public AjaxResult getFaultList(@PathVariable("deviceId") Long deviceId) {
+        return AjaxResult.success(bsDeviceService.getFaultList(deviceId));
+    }
+
     @ApiOperation("打开网关实时读取数据, 持续60秒,重复设置刷新读取时间, 结束后需要重新打开实时读取")
     @GetMapping("/realtime/read/{gatewayCode}")
     public AjaxResult setDeviceRealTimeRead(@PathVariable("gatewayCode") String gatewayCode) {

@@ -875,5 +875,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         AND flag = '0'
         LIMIT 1
     </select>
+    <select id="getFaultList" resultMap="BsDeviceAlarmOrigin">
+        select
+            bs_product_alarm.*
+        from bs_product_alarm
+                 left join bs_device on bs_device.product_id = bs_product_alarm.product_id
+        where bs_device.id = #{deviceId}
+    </select>
 
 </mapper>
