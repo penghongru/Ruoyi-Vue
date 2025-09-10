@@ -60,3 +60,30 @@ export function delRepaire_bill(id) {
     method: 'delete'
   })
 }
+
+// ==================== 派工单数据接口 ====================
+
+// 生成派工单数据
+export function generateDispatchOrderData(repairBillId) {
+  return request({
+    url: '/after/repaire_bill/dispatch-order/' + repairBillId,
+    method: 'get'
+  })
+}
+
+// 验证维修单是否可生成派工单
+export function validateForDispatch(repairBillId) {
+  return request({
+    url: '/after/repaire_bill/validate-dispatch/' + repairBillId,
+    method: 'get'
+  })
+}
+
+// 根据维修单编号生成派工单数据
+export function generateDispatchOrderDataByCode(repairBillCode) {
+  return request({
+    url: '/after/repaire_bill/dispatch-order-by-code',
+    method: 'get',
+    params: { repairBillCode: repairBillCode }
+  })
+}
