@@ -85,7 +85,7 @@ public class RealTimeDataCollectionService {
             if (freshData == null || freshData.isEmpty()) {
                 log.warn("未采集到设备数据: deviceId={}", deviceId);
                 // 即使没有采集到数据，也返回属性结构，只是没有数据值
-                return buildPropertyHistoryList(hardware, propertyList, cacheService.getCacheDeviceData(deviceId));
+                return buildPropertyHistoryList(hardware, propertyList, Optional.ofNullable(cacheService.getCacheDeviceData(deviceId)).orElse(Collections.emptyList()));
             } else {
                 cacheService.cacheDeviceData(device, freshData);
             }

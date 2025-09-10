@@ -229,9 +229,10 @@ public class BsDeviceDataController extends BaseController {
                 return (List<PropertyHistory>) future.get();
             } catch (InterruptedException | ExecutionException e) {
                 // 如果计算过程中出现异常，移除缓存并继续执行
-                computationCache.remove(cacheKey);
                 Thread.currentThread().interrupt(); // 重置中断状态
                 throw new RuntimeException("获取运算结果时出错", e);
+            } finally {
+                computationCache.remove(cacheKey);
             }
         }
         CompletableFuture<?> newFuture = CompletableFuture.supplyAsync(() -> {
@@ -242,9 +243,10 @@ public class BsDeviceDataController extends BaseController {
             } catch (Exception e) {
                 SecurityContextHolder.clearContext();
                 // 如果计算过程中出现异常，移除缓存并继续执行
-                computationCache.remove(cacheKey);
                 Thread.currentThread().interrupt();
                 throw new RuntimeException("执行计算时出错", e);
+            } finally {
+                computationCache.remove(cacheKey);
             }
         });
         CompletableFuture<?> existingFuture = computationCache.putIfAbsent(cacheKey, newFuture);
@@ -253,9 +255,10 @@ public class BsDeviceDataController extends BaseController {
             try {
                 return (List<PropertyHistory>) existingFuture.get();
             } catch (InterruptedException | ExecutionException e) {
-                computationCache.remove(cacheKey);
                 Thread.currentThread().interrupt();
                 throw new RuntimeException("获取缓存结果时出错", e);
+            } finally {
+                computationCache.remove(cacheKey);
             }
         }
 
@@ -263,10 +266,10 @@ public class BsDeviceDataController extends BaseController {
         try {
             return (List<PropertyHistory>) newFuture.get();
         } catch (InterruptedException | ExecutionException e) {
-            computationCache.remove(cacheKey);
             Thread.currentThread().interrupt();
             throw new RuntimeException("计算日期序列时出错", e);
         } finally {
+            computationCache.remove(cacheKey);
             // 可选：计算完成后保留结果一段时间，然后移除Future
             // 但保留缓存键和实际结果可以提高后续访问性能
         }
