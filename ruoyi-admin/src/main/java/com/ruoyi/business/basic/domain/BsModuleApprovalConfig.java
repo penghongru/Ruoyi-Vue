@@ -43,8 +43,8 @@ public class BsModuleApprovalConfig extends BaseEntity
     private String agentName;
 
     /** 模块类型 */
-    @Excel(name = "模块类型", readConverterExp = "material_cost=物料损耗,device_stop=设备停机记录,electricity_cost=电耗,water_cost=水耗,production_record=产值记录")
-    @ApiModelProperty(value = "模块类型（material_cost:物料损耗,device_stop:设备停机记录,electricity_cost:电耗,water_cost:水耗,production_record:产值记录）")
+    @Excel(name = "模块类型", readConverterExp = "material_cost=物料损耗,device_stop=设备停机记录,electricity_cost=电耗,water_cost=水耗,production_record=产值记录,dispatch_repair=派工审批")
+    @ApiModelProperty(value = "模块类型（material_cost:物料损耗,device_stop:设备停机记录,electricity_cost:电耗,water_cost:水耗,production_record:产值记录,dispatch_repair:派工审批）")
     private String moduleType;
 
     /** 模块名称 */

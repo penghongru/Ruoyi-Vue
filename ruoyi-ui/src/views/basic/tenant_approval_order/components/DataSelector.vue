@@ -128,6 +128,22 @@
           </el-table-column>
         </template>
 
+        <template v-else-if="approvalType === 'dispatch_repair'">
+          <el-table-column label="维修单号" prop="code" width="180" />
+          <el-table-column label="故障单号" prop="faultBillCode" width="180" />
+          <el-table-column label="维修人员" prop="repairEngineerName" min-width="120" />
+          <el-table-column label="派工费用" prop="repairAmount" width="120" align="right">
+            <template slot-scope="scope">
+              {{ scope.row.repairAmount || 0 }}元
+            </template>
+          </el-table-column>
+          <el-table-column label="派工时间" prop="dispatchTime" width="160">
+            <template slot-scope="scope">
+              {{ parseTime(scope.row.dispatchTime, '{y}-{m}-{d} {h}:{i}') }}
+            </template>
+          </el-table-column>
+        </template>
+
         <!-- 默认通用列 -->
         <template v-else>
           <el-table-column label="数据ID" prop="id" width="80" />

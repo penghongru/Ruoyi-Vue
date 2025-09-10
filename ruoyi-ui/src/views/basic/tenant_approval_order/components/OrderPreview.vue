@@ -183,6 +183,7 @@ export default {
         'device_stop': '设备停机记录',
         'electricity_cost': '电耗',
         'water_cost': '水耗',
+        'dispatch_repair': '派工审批',
         // 兼容旧的类型名称
         'material_loss': '物料损耗',
         'device_downtime': '设备停机记录',

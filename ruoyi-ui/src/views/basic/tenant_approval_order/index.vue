@@ -734,6 +734,9 @@ export default {
           case 'electricity_cost':
             displayText = `${data.code} - 电耗${data.powerConsumption}kWh (${this.parseTime(data.recordDay, '{y}-{m}-{d}')})`;
             break;
+          case 'dispatch_repair':
+            displayText = `${data.code} - 派工至${data.repairEngineerName} (${this.parseTime(data.dispatchTime, '{y}-{m}-{d}')})`;
+            break;
           case 'water_consumption':
           case 'water_cost':
             displayText = `${data.code} - 水耗${data.waterConsumption}m³ (${this.parseTime(data.recordDay, '{y}-{m}-{d}')})`;

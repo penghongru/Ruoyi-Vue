@@ -6,10 +6,15 @@ import com.ruoyi.business.after.domain.BsFaultBill;
 import com.ruoyi.business.after.mapper.BsRepairBillMapper;
 import com.ruoyi.business.after.service.IBsPartRequestBillService;
 import com.ruoyi.business.after.service.IBsFaultBillService;
+import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
+import com.ruoyi.business.basic.service.IBsModuleApprovalConfigService;
+import com.ruoyi.business.basic.utils.ApprovalDataFormatter;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.uuid.Seq;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,14 +30,22 @@ import java.util.Date;
 @Service
 public class BsRepairBillStatusService {
 
+    private static final Logger log = LoggerFactory.getLogger(BsRepairBillStatusService.class);
+
     @Resource
     private BsRepairBillMapper bsRepairBillMapper;
-    
+
     @Resource
     private IBsPartRequestBillService bsPartRequestBillService;
-    
+
     @Resource
     private IBsFaultBillService bsFaultBillService;
+
+    @Resource
+    private IBsTenantApprovalOrderService bsTenantApprovalOrderService;
+
+    @Resource
+    private IBsModuleApprovalConfigService bsModuleApprovalConfigService;
 
     // 维修单状态常量
     public static final String STATUS_PENDING_DISPATCH = "待派工";
@@ -170,8 +183,13 @@ public class BsRepairBillStatusService {
             // 派工至客户员工，创建客户自定义审批单
             repairBill.setApprovalType(APPROVAL_TYPE_CUSTOM);
             repairBill.setDispatchApprovalStatus("审核中");
-            // TODO: 创建客户审批单逻辑
-            
+            repairBill.setRepairEngineerName(targetUserName);
+            repairBill.setRepairEngineerId(targetUserId);
+            repairBill.setDispatchTime(DateUtils.getNowDate());
+
+            // 创建客户审批单
+            createCustomerApprovalOrder(repairBill);
+
         } else if ("beiteng".equals(dispatchType)) {
             // 派工至贝腾，创建再维修单
             BsRepairBill beitengRepairBill = createBeitengRepairBill(repairBill, targetUserId, targetUserName);
@@ -494,5 +512,69 @@ public class BsRepairBillStatusService {
         repairBill.setUpdateTime(DateUtils.getNowDate());
 
         return bsRepairBillMapper.updateBsRepairBill(repairBill);
+    }
+
+    /**
+     * 创建客户自定义审批单
+     */
+    private void createCustomerApprovalOrder(BsRepairBill repairBill) {
+        try {
+            // 构建审批内容
+            String content = String.format("维修单派工审批 - 维修单号：%s，派工人员：%s",
+                repairBill.getCode(), repairBill.getRepairEngineerName());
+
+            // 构建格式化的审批数据
+            String data = ApprovalDataFormatter.formatRepairBillDispatchData(repairBill);
+
+            // 获取派工审批配置ID
+            Long approvalId = getApprovalIdForDispatchRepair(repairBill.getCustomerId(), repairBill.getAgentId());
+
+            if (approvalId != null) {
+                // 创建审批单
+                int result = bsTenantApprovalOrderService.createApprovalOrder(
+                    approvalId,
+                    "dispatch_repair",
+                    repairBill.getId(),
+                    content,
+                    data,
+                    repairBill.getCustomerId(),
+                    repairBill.getCustomerName(),
+                    repairBill.getAgentId(),
+                    repairBill.getAgentName()
+                );
+
+                if (result > 0) {
+                    log.info("维修单派工审批单创建成功，维修单ID: {}", repairBill.getId());
+
+                    // 更新维修单状态为已派工（等待审批）
+                    repairBill.setRepairStatus(STATUS_DISPATCHED);
+                } else {
+                    log.warn("维修单派工审批单创建失败，维修单ID: {}", repairBill.getId());
+                }
+            } else {
+                log.warn("未找到派工审批配置，跳过审批单创建，维修单ID: {}", repairBill.getId());
+                // 如果没有配置审批流程，直接设置为已派工状态
+                repairBill.setRepairStatus(STATUS_DISPATCHED);
+                repairBill.setDispatchApprovalStatus("无需审批");
+            }
+
+        } catch (Exception e) {
+            log.error("创建维修单派工审批单失败，维修单ID: {}", repairBill.getId(), e);
+            // 不抛出异常，避免影响主业务流程
+            // 设置为已派工状态，但标记审批创建失败
+            repairBill.setRepairStatus(STATUS_DISPATCHED);
+            repairBill.setDispatchApprovalStatus("审批创建失败");
+        }
+    }
+
+    /**
+     * 获取派工审批配置ID
+     *
+     * @param customerId 客户ID
+     * @param agentId 代理商ID
+     * @return 审批配置ID
+     */
+    private Long getApprovalIdForDispatchRepair(Long customerId, Long agentId) {
+        return bsModuleApprovalConfigService.getApprovalIdByTenantAndModule(customerId, agentId, "dispatch_repair");
     }
 }

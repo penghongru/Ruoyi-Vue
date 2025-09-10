@@ -3,6 +3,8 @@ package com.ruoyi.business.basic.service.impl;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.ruoyi.common.utils.DateUtils;
@@ -38,11 +40,11 @@ public class BsModuleApprovalConfigServiceImpl implements IBsModuleApprovalConfi
 
     // 模块类型常量
     private static final String[] MODULE_TYPES = {
-        "material_cost", "device_stop", "electricity_cost", "water_cost", "production_record"
+        "material_cost", "device_stop", "electricity_cost", "water_cost", "production_record", "dispatch_repair"
     };
-    
+
     private static final String[] MODULE_NAMES = {
-        "物料损耗", "设备停机记录", "电耗", "水耗", "产值记录"
+        "物料损耗", "设备停机记录", "电耗", "水耗", "产值记录", "派工审批"
     };
 
     /**
@@ -178,7 +180,7 @@ public class BsModuleApprovalConfigServiceImpl implements IBsModuleApprovalConfi
 
     /**
      * 获取当前租户的所有模块配置
-     * 
+     *
      * @return 配置列表
      */
     @Override
@@ -186,14 +188,17 @@ public class BsModuleApprovalConfigServiceImpl implements IBsModuleApprovalConfi
     {
         BsModuleApprovalConfig queryConfig = new BsModuleApprovalConfig();
         setTenantInfo(queryConfig);
-        
+
         List<BsModuleApprovalConfig> existingConfigs = bsModuleApprovalConfigMapper.selectBsModuleApprovalConfigList(queryConfig);
-        
+
         // 如果没有配置，创建默认配置
         if (existingConfigs.isEmpty()) {
             existingConfigs = createDefaultConfigs();
+        } else {
+            // 检查是否有缺失的模块配置，如果有则补充
+            existingConfigs = ensureAllModuleConfigs(existingConfigs);
         }
-        
+
         return existingConfigs;
     }
 
@@ -252,5 +257,35 @@ public class BsModuleApprovalConfigServiceImpl implements IBsModuleApprovalConfi
         }
         
         return configs;
+    }
+
+    /**
+     * 确保所有模块配置都存在，如果有缺失则补充
+     */
+    private List<BsModuleApprovalConfig> ensureAllModuleConfigs(List<BsModuleApprovalConfig> existingConfigs) {
+        // 获取已存在的模块类型
+        Set<String> existingTypes = existingConfigs.stream()
+                .map(BsModuleApprovalConfig::getModuleType)
+                .collect(Collectors.toSet());
+
+        // 检查是否有缺失的模块类型
+        List<BsModuleApprovalConfig> allConfigs = new ArrayList<>(existingConfigs);
+
+        for (int i = 0; i < MODULE_TYPES.length; i++) {
+            String moduleType = MODULE_TYPES[i];
+            if (!existingTypes.contains(moduleType)) {
+                // 创建缺失的配置
+                BsModuleApprovalConfig config = new BsModuleApprovalConfig();
+                setTenantInfo(config);
+                config.setModuleType(moduleType);
+                config.setModuleName(MODULE_NAMES[i]);
+                config.setStatus("1"); // 默认停用，需要用户配置
+                allConfigs.add(config);
+
+                log.info("为租户补充缺失的模块配置: {}", MODULE_NAMES[i]);
+            }
+        }
+
+        return allConfigs;
     }
 }
