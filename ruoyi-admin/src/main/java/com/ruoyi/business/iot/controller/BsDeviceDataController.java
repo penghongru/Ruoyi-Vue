@@ -1,6 +1,5 @@
 package com.ruoyi.business.iot.controller;
 
-import com.alibaba.fastjson2.JSON;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.domain.BsHardware;
@@ -25,7 +24,6 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.utils.redis.RedisDistributedLock;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
@@ -243,7 +241,10 @@ public class BsDeviceDataController extends BaseController {
                 return handleStatistic.handle(String.valueOf(deviceId));
             } catch (Exception e) {
                 SecurityContextHolder.clearContext();
-                return null;
+                // 如果计算过程中出现异常，移除缓存并继续执行
+                computationCache.remove(cacheKey);
+                Thread.currentThread().interrupt();
+                throw new RuntimeException("执行计算时出错", e);
             }
         });
         CompletableFuture<?> existingFuture = computationCache.putIfAbsent(cacheKey, newFuture);
@@ -282,52 +283,6 @@ public class BsDeviceDataController extends BaseController {
 
         List<PropertyHistory> propertyHistories = concurrentSum(cacheKey, deviceId, id -> sumRealTimeData(Long.parseLong(id)));
         return AjaxResult.success(propertyHistories);
-    }
-
-    /**
-     * 等待缓存更新
-     * 当获取分布式锁失败时，等待其他请求完成数据采集并更新缓存
-     *
-     * @param deviceId 设备ID
-     * @param cacheKey 缓存key
-     * @return 响应结果
-     */
-    private AjaxResult waitForCacheUpdate(Long deviceId, String cacheKey) {
-        int maxRetries = 10; // 最大重试次数
-        int retryInterval = 200; // 重试间隔（毫秒）
-
-        for (int i = 0; i < maxRetries; i++) {
-            try {
-                // 等待一段时间
-                Thread.sleep(retryInterval);
-
-                // 检查缓存是否已更新（JSON字符串形式）
-                String cachedJsonData = redisCache.getCacheObject(cacheKey);
-                if (cachedJsonData != null) {
-                    try {
-                        List<PropertyHistory> cachedData = JSON.parseArray(cachedJsonData, PropertyHistory.class);
-                        log.debug("设备{}等待期间缓存更新，第{}次检查成功，数据条数: {}",
-                                deviceId, i + 1, cachedData.size());
-                        return AjaxResult.success(cachedData);
-                    } catch (Exception e) {
-                        log.warn("设备{}等待期间缓存数据反序列化失败: {}", deviceId, e.getMessage());
-                        // 反序列化失败，删除无效缓存并继续等待
-                        redisCache.deleteObject(cacheKey);
-                    }
-                }
-
-                log.debug("设备{}等待期间第{}次检查缓存未命中，继续等待", deviceId, i + 1);
-
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                log.warn("设备{}等待缓存更新被中断", deviceId);
-                break;
-            }
-        }
-
-        // 等待超时，返回错误
-        log.warn("设备{}等待缓存更新超时，{}次检查均未获取到数据", deviceId, maxRetries);
-        return AjaxResult.error("获取实时数据超时，请稍后重试");
     }
 
     @ApiOperation("获取参数的历史数据（按20分钟间隔采样）")
