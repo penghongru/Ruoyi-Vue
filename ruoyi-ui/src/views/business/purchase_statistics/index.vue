@@ -132,7 +132,7 @@ import Product from "@/views/doc/product/index.vue";
 import {purchaseStatistics} from "@/api/business";
 
 export default {
-  name: "Purchase",
+  name: "Purchase_statistics",
   components: {Product, Supplier},
   props: {
     // 数量限制

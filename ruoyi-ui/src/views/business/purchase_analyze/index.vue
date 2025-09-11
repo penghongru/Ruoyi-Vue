@@ -187,7 +187,7 @@ import Product from "@/views/doc/product/index.vue";
 import {purchaseAnalyze, purchaseStatistics} from "@/api/business";
 
 export default {
-  name: "Purchase",
+  name: "Purchase_analyze",
   components: {Product, Supplier},
   props: {
     // 数量限制

@@ -134,7 +134,7 @@ import {storageStatistics} from "@/api/business";
 import Storage_view from "@/components/storage/storage_view.vue";
 
 export default {
-  name: "Storage",
+  name: "Storage_statistics",
   components: {Storage_view, Product, Supplier, Storehouse, User},
   props: {
     // 数量限制

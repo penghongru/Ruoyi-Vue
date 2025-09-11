@@ -153,7 +153,7 @@ import Outbound_view from "@/components/storage/outbound_view.vue";
 import {getPacking} from "@/api/storage/packing";
 
 export default {
-  name: "Outbound",
+  name: "Packing_statistic",
   components: {Outbound_view, Storehouse, Store, User, Product},
   props: {
     // 数量限制

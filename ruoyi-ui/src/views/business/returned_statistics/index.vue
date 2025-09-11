@@ -126,7 +126,7 @@ import User from "@/views/system/user/index.vue";
 import {returnedStatistics} from "@/api/business";
 
 export default {
-  name: "Returned",
+  name: "Returned_statistics",
   components: {User, Storehouse, Product, Supplier},
   props: {
     // 数量限制

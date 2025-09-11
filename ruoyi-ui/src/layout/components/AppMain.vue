@@ -20,7 +20,12 @@ export default {
       return this.$store.state.tagsView.cachedViews
     },
     key() {
-      return this.$route.path
+      // 使用路由名称作为key，避免路径参数变化导致的重新渲染
+      // 只有在真正需要刷新时（如通过/redirect路径）才会改变key
+      if (this.$route.path.startsWith('/redirect/')) {
+        return this.$route.path
+      }
+      return this.$route.name || this.$route.path
     }
   }
 }

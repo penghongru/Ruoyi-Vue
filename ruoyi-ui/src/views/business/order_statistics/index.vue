@@ -96,7 +96,7 @@ import Product from "@/views/doc/product/index.vue";
 import {orderStatistics} from "@/api/business";
 
 export default {
-  name: "Order",
+  name: "Order_statistics",
   components: {Product, User, Store},
   props: {
     // 数量限制

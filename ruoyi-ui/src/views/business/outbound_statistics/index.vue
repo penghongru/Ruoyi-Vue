@@ -153,7 +153,7 @@ import Outbound_view from "@/components/storage/outbound_view.vue";
 import {getStorage} from "@/api/storage/storage";
 
 export default {
-  name: "Outbound",
+  name: "Outbound_statistics",
   components: {Outbound_view, Storehouse, Store, User, Product},
   props: {
     // 数量限制
