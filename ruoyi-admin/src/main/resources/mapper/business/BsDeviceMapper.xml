@@ -215,6 +215,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectBsDeviceList" parameterType="BsDevice" resultMap="BsDeviceResult">
         <include refid="selectBsDeviceVo"/>
         <where>
+            <!-- 关键词搜索：同时搜索设备名称和设备编号 -->
+            <if test="keyword != null and keyword != ''">
+                and (code like concat('%', #{keyword}, '%') or name like concat('%', #{keyword}, '%'))
+            </if>
             <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
             <if test="displayName != null  and displayName != ''"> and display_name like concat('%', #{displayName}, '%')</if>
