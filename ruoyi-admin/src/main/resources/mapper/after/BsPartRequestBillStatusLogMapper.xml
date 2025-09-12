@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.after.mapper.BsPartRequestBillStatusLogMapper">
+
+    <resultMap type="BsPartRequestBillStatusLog" id="BsPartRequestBillStatusLogResult">
+        <result property="id"    column="id"    />
+        <result property="partRequestBillId"    column="part_request_bill_id"    />
+        <result property="partRequestBillCode"    column="part_request_bill_code"    />
+        <result property="fromStage"    column="from_stage"    />
+        <result property="toStage"    column="to_stage"    />
+        <result property="fromStatus"    column="from_status"    />
+        <result property="toStatus"    column="to_status"    />
+        <result property="operatorId"    column="operator_id"    />
+        <result property="operatorName"    column="operator_name"    />
+        <result property="operationType"    column="operation_type"    />
+        <result property="opinion"    column="opinion"    />
+        <result property="operationTime"    column="operation_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsPartRequestBillStatusLogVo">
+        select id, part_request_bill_id, part_request_bill_code, from_stage, to_stage, from_status, to_status, operator_id, operator_name, operation_type, opinion, operation_time, remark, del_flag, create_by, create_time, update_by, update_time from bs_part_request_bill_status_log
+    </sql>
+
+    <select id="selectBsPartRequestBillStatusLogList" parameterType="BsPartRequestBillStatusLog" resultMap="BsPartRequestBillStatusLogResult">
+        <include refid="selectBsPartRequestBillStatusLogVo"/>
+        <where>
+            <if test="partRequestBillId != null "> and part_request_bill_id = #{partRequestBillId}</if>
+            <if test="partRequestBillCode != null  and partRequestBillCode != ''"> and part_request_bill_code = #{partRequestBillCode}</if>
+            <if test="fromStage != null  and fromStage != ''"> and from_stage = #{fromStage}</if>
+            <if test="toStage != null  and toStage != ''"> and to_stage = #{toStage}</if>
+            <if test="fromStatus != null  and fromStatus != ''"> and from_status = #{fromStatus}</if>
+            <if test="toStatus != null  and toStatus != ''"> and to_status = #{toStatus}</if>
+            <if test="operatorId != null "> and operator_id = #{operatorId}</if>
+            <if test="operatorName != null  and operatorName != ''"> and operator_name like concat('%', #{operatorName}, '%')</if>
+            <if test="operationType != null  and operationType != ''"> and operation_type = #{operationType}</if>
+            <if test="operationTime != null "> and operation_time = #{operationTime}</if>
+            and del_flag = '0'
+        </where>
+        order by operation_time desc
+    </select>
+
+    <select id="selectBsPartRequestBillStatusLogById" parameterType="Long" resultMap="BsPartRequestBillStatusLogResult">
+        <include refid="selectBsPartRequestBillStatusLogVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectByPartRequestBillId" parameterType="Long" resultMap="BsPartRequestBillStatusLogResult">
+        <include refid="selectBsPartRequestBillStatusLogVo"/>
+        where part_request_bill_id = #{partRequestBillId} and del_flag = '0'
+        order by operation_time desc
+    </select>
+
+    <insert id="insertBsPartRequestBillStatusLog" parameterType="BsPartRequestBillStatusLog" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_part_request_bill_status_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="partRequestBillId != null">part_request_bill_id,</if>
+            <if test="partRequestBillCode != null">part_request_bill_code,</if>
+            <if test="fromStage != null">from_stage,</if>
+            <if test="toStage != null">to_stage,</if>
+            <if test="fromStatus != null">from_status,</if>
+            <if test="toStatus != null">to_status,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="operatorName != null">operator_name,</if>
+            <if test="operationType != null">operation_type,</if>
+            <if test="opinion != null">opinion,</if>
+            <if test="operationTime != null">operation_time,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="partRequestBillId != null">#{partRequestBillId},</if>
+            <if test="partRequestBillCode != null">#{partRequestBillCode},</if>
+            <if test="fromStage != null">#{fromStage},</if>
+            <if test="toStage != null">#{toStage},</if>
+            <if test="fromStatus != null">#{fromStatus},</if>
+            <if test="toStatus != null">#{toStatus},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="operatorName != null">#{operatorName},</if>
+            <if test="operationType != null">#{operationType},</if>
+            <if test="opinion != null">#{opinion},</if>
+            <if test="operationTime != null">#{operationTime},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsPartRequestBillStatusLog" parameterType="BsPartRequestBillStatusLog">
+        update bs_part_request_bill_status_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="partRequestBillId != null">part_request_bill_id = #{partRequestBillId},</if>
+            <if test="partRequestBillCode != null">part_request_bill_code = #{partRequestBillCode},</if>
+            <if test="fromStage != null">from_stage = #{fromStage},</if>
+            <if test="toStage != null">to_stage = #{toStage},</if>
+            <if test="fromStatus != null">from_status = #{fromStatus},</if>
+            <if test="toStatus != null">to_status = #{toStatus},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            <if test="operatorName != null">operator_name = #{operatorName},</if>
+            <if test="operationType != null">operation_type = #{operationType},</if>
+            <if test="opinion != null">opinion = #{opinion},</if>
+            <if test="operationTime != null">operation_time = #{operationTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsPartRequestBillStatusLogById" parameterType="Long">
+        update bs_part_request_bill_status_log set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteByPartRequestBillId" parameterType="Long">
+        update bs_part_request_bill_status_log set del_flag = '2' where part_request_bill_id = #{partRequestBillId}
+    </delete>
+
+    <delete id="deleteBsPartRequestBillStatusLogByIds" parameterType="String">
+        update bs_part_request_bill_status_log set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

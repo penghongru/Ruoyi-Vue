@@ -16,6 +16,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.after.domain.BsRepairBill;
 import com.ruoyi.business.after.service.IBsRepairBillService;
+import com.ruoyi.business.after.service.IDispatchOrderDataService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 
@@ -31,6 +32,9 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsRepairBillController extends BaseController {
     @Resource
     private IBsRepairBillService bsRepairBillService;
+
+    @Resource
+    private IDispatchOrderDataService dispatchOrderDataService;
 
     @ApiOperation("查询维修单列表")
     @PreAuthorize("@ss.hasPermi('after:repaire_bill:list')")
@@ -222,5 +226,28 @@ public class BsRepairBillController extends BaseController {
                                 @RequestParam(required = false) String checkDescription,
                                 @RequestParam(required = false) String rejectionReason) {
         return toAjax(bsRepairBillService.customerAcceptance(id, accepted, checkRate, checkDescription, rejectionReason));
+    }
+
+    // ==================== 派工单数据接口 ====================
+
+    @ApiOperation("生成派工单数据")
+    @PreAuthorize("@ss.hasPermi('after:repaire_bill:dispatch_order')")
+    @GetMapping("/dispatch-order/{id}")
+    public AjaxResult generateDispatchOrderData(@PathVariable Long id) {
+        return dispatchOrderDataService.generateDispatchOrderData(id);
+    }
+
+    @ApiOperation("验证维修单是否可生成派工单")
+    @PreAuthorize("@ss.hasPermi('after:repaire_bill:query')")
+    @GetMapping("/validate-dispatch/{id}")
+    public AjaxResult validateForDispatch(@PathVariable Long id) {
+        return dispatchOrderDataService.validateRepairBillForDispatch(id);
+    }
+
+    @ApiOperation("根据维修单编号生成派工单数据")
+    @PreAuthorize("@ss.hasPermi('after:repaire_bill:dispatch_order')")
+    @GetMapping("/dispatch-order-by-code")
+    public AjaxResult generateDispatchOrderDataByCode(@RequestParam String repairBillCode) {
+        return dispatchOrderDataService.generateDispatchOrderDataByCode(repairBillCode);
     }
 }

@@ -56,6 +56,11 @@ public class IndexBasicService {
     @Resource
     private IBsCustomerInfoConfigService customerInfoConfigService;
 
+    public void clearDeviceStopRateDayCache(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:deviceStopRate", getDeptId(), day);
+        redisCache.deleteObject(cacheKey);
+    }
+
     /**
      * 获取指定日期的停机率
      *
@@ -101,6 +106,11 @@ public class IndexBasicService {
         return roundDouble(totalStopRate / deviceIds.size(), 4);
     }
 
+    public void clearMaterialCostDayCache(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:materialCost", getDeptId(), day);
+        redisCache.deleteObject(cacheKey);
+    }
+
     /**
      * 获取指定日期的物料损耗
      *
@@ -141,6 +151,11 @@ public class IndexBasicService {
         return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumProductionValueByMonth))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
+    }
+
+    public void clearProductionValueDayCache(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:production", getDeptId(), day);
+        redisCache.deleteObject(cacheKey);
     }
 
     /**
@@ -218,6 +233,11 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
+    public void clearAirReactDayCache(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:dewPoint", getDeptId(), day);
+        redisCache.deleteObject(cacheKey);
+    }
+
     /**
      * 获取指定日期的平均再生气耗
      *
@@ -255,6 +275,11 @@ public class IndexBasicService {
         return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumElectricityCostByMonth))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
+    }
+
+    public void clearElectricityCostDayCache(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:electricityCost", getDeptId(), day);
+        redisCache.deleteObject(cacheKey);
     }
 
 
@@ -298,6 +323,11 @@ public class IndexBasicService {
         return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumWaterCostByMonth))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
+    }
+
+    public void clearWaterCostDayCache(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:waterCost", getDeptId(), day);
+        redisCache.deleteObject(cacheKey);
     }
 
     /**
@@ -355,6 +385,11 @@ public class IndexBasicService {
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getGasCostByDay)
                 .sum();
+    }
+
+    public void clearGasCostDayCache(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:gasCost", getDeptId(), day);
+        redisCache.deleteObject(cacheKey);
     }
 
     /**

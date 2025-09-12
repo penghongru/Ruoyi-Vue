@@ -4,8 +4,10 @@ import com.ruoyi.business.after.domain.BsRepairBill;
 import com.ruoyi.business.after.domain.BsPartRequestBill;
 import com.ruoyi.business.after.mapper.BsRepairBillMapper;
 import com.ruoyi.business.after.service.IBsRepairBillService;
+import com.ruoyi.business.after.service.IApprovalPermissionService;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.common.utils.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +28,9 @@ public class BsRepairBillServiceImpl implements IBsRepairBillService {
     @Resource
     private BsRepairBillStatusService bsRepairBillStatusService;
 
+    @Resource
+    private IApprovalPermissionService approvalPermissionService;
+
     /**
      * 查询维修单
      *
@@ -45,7 +50,25 @@ public class BsRepairBillServiceImpl implements IBsRepairBillService {
      */
     @Override
     public List<BsRepairBill> selectBsRepairBillList(BsRepairBill bsRepairBill) {
-        return bsRepairBillMapper.selectBsRepairBillList(bsRepairBill);
+        List<BsRepairBill> list = bsRepairBillMapper.selectBsRepairBillList(bsRepairBill);
+
+        // 为每个维修单设置当前用户是否可审批
+        if (list != null && !list.isEmpty()) {
+            for (BsRepairBill repairBill : list) {
+                boolean canApprove = false;
+
+                // 只有在固定审批流程且有审批阶段时才判断权限
+                if ("fixed".equals(repairBill.getApprovalType()) &&
+                    StringUtils.isNotEmpty(repairBill.getAuditStage())) {
+                    canApprove = approvalPermissionService.canApproveRepairBill(
+                        repairBill.getId(), repairBill.getAuditStage());
+                }
+
+                repairBill.setCanApprove(canApprove);
+            }
+        }
+
+        return list;
     }
 
     /**
@@ -167,6 +190,7 @@ public class BsRepairBillServiceImpl implements IBsRepairBillService {
     }
 
     @Override
+    @Transactional
     public Long createRepairBillFromFault(Long faultBillId) {
         return bsRepairBillStatusService.createRepairBillFromFault(faultBillId);
     }

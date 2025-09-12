@@ -296,6 +296,10 @@ public class BsDevice extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
+    /** 搜索关键词（用于同时搜索设备名称和设备编号） */
+    @ApiModelProperty(value = "搜索关键词")
+    private String keyword;
+
     @ApiModelProperty(value = "设备告警")
     private List<BsDeviceAlarm> bsDeviceAlarmList;
 
@@ -785,6 +789,14 @@ public class BsDevice extends BaseEntity implements IDataBelong {
 
     public String getDelFlag() {
         return delFlag;
+    }
+
+    public void setKeyword(String keyword) {
+        this.keyword = keyword;
+    }
+
+    public String getKeyword() {
+        return keyword;
     }
 
     public List<BsDeviceAlarm> getBsDeviceAlarmList() {

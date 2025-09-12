@@ -60,3 +60,11 @@ export function delFault_bill(id) {
     method: 'delete'
   })
 }
+
+// 故障单报修 - 创建维修单
+export function createRepairBillFromFault(faultBillId) {
+  return request({
+    url: '/business/fault_bill/' + faultBillId + '/create-repair',
+    method: 'post'
+  })
+}

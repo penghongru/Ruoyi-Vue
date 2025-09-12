@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.after.mapper.BsPartRequestBillDetailMapper">
+
+    <resultMap type="BsPartRequestBillDetail" id="BsPartRequestBillDetailResult">
+        <result property="id"    column="id"    />
+        <result property="partRequestBillId"    column="part_request_bill_id"    />
+        <result property="partCode"    column="part_code"    />
+        <result property="partName"    column="part_name"    />
+        <result property="partModel"    column="part_model"    />
+        <result property="partBrand"    column="part_brand"    />
+        <result property="quantity"    column="quantity"    />
+        <result property="unitPrice"    column="unit_price"    />
+        <result property="totalPrice"    column="total_price"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsPartRequestBillDetailVo">
+        select id, part_request_bill_id, part_code, part_name, part_model, part_brand, quantity, unit_price, total_price, remark, del_flag, create_by, create_time, update_by, update_time from bs_part_request_bill_detail
+    </sql>
+
+    <select id="selectBsPartRequestBillDetailList" parameterType="BsPartRequestBillDetail" resultMap="BsPartRequestBillDetailResult">
+        <include refid="selectBsPartRequestBillDetailVo"/>
+        <where>
+            <if test="partRequestBillId != null "> and part_request_bill_id = #{partRequestBillId}</if>
+            <if test="partCode != null  and partCode != ''"> and part_code = #{partCode}</if>
+            <if test="partName != null  and partName != ''"> and part_name like concat('%', #{partName}, '%')</if>
+            <if test="partModel != null  and partModel != ''"> and part_model = #{partModel}</if>
+            <if test="partBrand != null  and partBrand != ''"> and part_brand = #{partBrand}</if>
+            <if test="quantity != null "> and quantity = #{quantity}</if>
+            <if test="unitPrice != null "> and unit_price = #{unitPrice}</if>
+            <if test="totalPrice != null "> and total_price = #{totalPrice}</if>
+            and del_flag = '0'
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsPartRequestBillDetailById" parameterType="Long" resultMap="BsPartRequestBillDetailResult">
+        <include refid="selectBsPartRequestBillDetailVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectByPartRequestBillId" parameterType="Long" resultMap="BsPartRequestBillDetailResult">
+        <include refid="selectBsPartRequestBillDetailVo"/>
+        where part_request_bill_id = #{partRequestBillId} and del_flag = '0'
+        order by create_time desc
+    </select>
+
+    <insert id="insertBsPartRequestBillDetail" parameterType="BsPartRequestBillDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_part_request_bill_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="partRequestBillId != null">part_request_bill_id,</if>
+            <if test="partCode != null">part_code,</if>
+            <if test="partName != null">part_name,</if>
+            <if test="partModel != null">part_model,</if>
+            <if test="partBrand != null">part_brand,</if>
+            <if test="quantity != null">quantity,</if>
+            <if test="unitPrice != null">unit_price,</if>
+            <if test="totalPrice != null">total_price,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="partRequestBillId != null">#{partRequestBillId},</if>
+            <if test="partCode != null">#{partCode},</if>
+            <if test="partName != null">#{partName},</if>
+            <if test="partModel != null">#{partModel},</if>
+            <if test="partBrand != null">#{partBrand},</if>
+            <if test="quantity != null">#{quantity},</if>
+            <if test="unitPrice != null">#{unitPrice},</if>
+            <if test="totalPrice != null">#{totalPrice},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <insert id="insertBsPartRequestBillDetailBatch" parameterType="java.util.List">
+        insert into bs_part_request_bill_detail(part_request_bill_id, part_code, part_name, part_model, part_brand, quantity, unit_price, total_price, remark, del_flag, create_by, create_time, update_by, update_time) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            (#{item.partRequestBillId}, #{item.partCode}, #{item.partName}, #{item.partModel}, #{item.partBrand}, #{item.quantity}, #{item.unitPrice}, #{item.totalPrice}, #{item.remark}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+        </foreach>
+    </insert>
+
+    <update id="updateBsPartRequestBillDetail" parameterType="BsPartRequestBillDetail">
+        update bs_part_request_bill_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="partRequestBillId != null">part_request_bill_id = #{partRequestBillId},</if>
+            <if test="partCode != null">part_code = #{partCode},</if>
+            <if test="partName != null">part_name = #{partName},</if>
+            <if test="partModel != null">part_model = #{partModel},</if>
+            <if test="partBrand != null">part_brand = #{partBrand},</if>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="unitPrice != null">unit_price = #{unitPrice},</if>
+            <if test="totalPrice != null">total_price = #{totalPrice},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsPartRequestBillDetailById" parameterType="Long">
+        update bs_part_request_bill_detail set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteByPartRequestBillId" parameterType="Long">
+        update bs_part_request_bill_detail set del_flag = '2' where part_request_bill_id = #{partRequestBillId}
+    </delete>
+
+    <delete id="deleteBsPartRequestBillDetailByIds" parameterType="String">
+        update bs_part_request_bill_detail set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

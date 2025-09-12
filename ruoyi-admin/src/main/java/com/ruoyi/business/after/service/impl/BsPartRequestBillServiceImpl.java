@@ -8,6 +8,8 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.after.mapper.BsPartRequestBillMapper;
 import com.ruoyi.business.after.domain.BsPartRequestBill;
 import com.ruoyi.business.after.service.IBsPartRequestBillService;
+import com.ruoyi.business.after.service.IApprovalPermissionService;
+import com.ruoyi.common.utils.StringUtils;
 
 import javax.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +24,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsPartRequestBillServiceImpl implements IBsPartRequestBillService {
     @Resource
     private BsPartRequestBillMapper bsPartRequestBillMapper;
+
+    @Resource
+    private IApprovalPermissionService approvalPermissionService;
 
     /**
      * 查询配件申请
@@ -42,7 +47,24 @@ public class BsPartRequestBillServiceImpl implements IBsPartRequestBillService {
      */
     @Override
     public List<BsPartRequestBill> selectBsPartRequestBillList(BsPartRequestBill bsPartRequestBill) {
-        return bsPartRequestBillMapper.selectBsPartRequestBillList(bsPartRequestBill);
+        List<BsPartRequestBill> list = bsPartRequestBillMapper.selectBsPartRequestBillList(bsPartRequestBill);
+
+        // 为每个配件申请单设置当前用户是否可审批
+        if (list != null && !list.isEmpty()) {
+            for (BsPartRequestBill partRequestBill : list) {
+                boolean canApprove = false;
+
+                // 只有在有审批阶段时才判断权限
+                if (StringUtils.isNotEmpty(partRequestBill.getApprovalStage())) {
+                    canApprove = approvalPermissionService.canApprovePartRequestBill(
+                        partRequestBill.getId(), partRequestBill.getApprovalStage());
+                }
+
+                partRequestBill.setCanApprove(canApprove);
+            }
+        }
+
+        return list;
     }
 
     /**

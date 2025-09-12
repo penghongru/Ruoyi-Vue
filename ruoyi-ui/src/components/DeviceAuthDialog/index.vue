@@ -11,7 +11,7 @@
       <el-form-item label="搜索" prop="keyword">
         <el-input
           v-model="queryParams.keyword"
-          placeholder="请输入关键词搜索"
+          placeholder="请输入设备名称或设备编号搜索"
           clearable
           @keyup.enter.native="handleQuery"
           style="width: 240px"
@@ -197,8 +197,7 @@ export default {
         const deviceResponse = await listDevice({
           pageNum: this.queryParams.pageNum,
           pageSize: this.queryParams.pageSize,
-          name: this.queryParams.keyword,
-          code: this.queryParams.keyword
+          keyword: this.queryParams.keyword
         });
 
         const devices = deviceResponse.rows || [];

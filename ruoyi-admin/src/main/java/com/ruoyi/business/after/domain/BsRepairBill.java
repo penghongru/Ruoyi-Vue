@@ -225,6 +225,9 @@ public class BsRepairBill extends BaseEntity {
     @ApiModelProperty(value = "验收失败原因")
     private String rejectionReason;
 
+    @ApiModelProperty(value = "当前用户是否可审批（不持久化到数据库）")
+    private Boolean canApprove;
+
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
@@ -581,6 +584,14 @@ public class BsRepairBill extends BaseEntity {
 
     public String getRejectionReason() {
         return rejectionReason;
+    }
+
+    public void setCanApprove(Boolean canApprove) {
+        this.canApprove = canApprove;
+    }
+
+    public Boolean getCanApprove() {
+        return canApprove;
     }
 
     public void setDelFlag(String delFlag) {

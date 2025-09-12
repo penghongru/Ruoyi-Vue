@@ -86,6 +86,18 @@ public class BsPartRequestBill extends BaseEntity {
     @ApiModelProperty(value = "配件状态")
     private String partStatus;
 
+    @Excel(name = "审批阶段", readConverterExp = "sales_review=销售审核,service_review=客服审核,finance_review=财务审核,warehouse_out=配件出库")
+    @ApiModelProperty(value = "审批阶段")
+    private String approvalStage;
+
+    @Excel(name = "审批状态", readConverterExp = "pending=待审批,processing=审批中,approved=审批通过,rejected=审批拒绝,completed=已完成")
+    @ApiModelProperty(value = "审批状态")
+    private String approvalStatus;
+
+    @Excel(name = "配件总费用")
+    @ApiModelProperty(value = "配件总费用金额")
+    private java.math.BigDecimal totalAmount;
+
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "申请时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "申请时间")
@@ -100,6 +112,84 @@ public class BsPartRequestBill extends BaseEntity {
     @Excel(name = "到货时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "到货时间")
     private Date arriveDate;
+
+    // 销售审核相关字段
+    @ApiModelProperty(value = "销售审核人ID")
+    private Long salesReviewerId;
+
+    @Excel(name = "销售审核人")
+    @ApiModelProperty(value = "销售审核人姓名")
+    private String salesReviewerName;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "销售审核时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "销售审核时间")
+    private Date salesReviewTime;
+
+    @Excel(name = "销售审核意见")
+    @ApiModelProperty(value = "销售审核意见")
+    private String salesReviewOpinion;
+
+    // 客服审核相关字段
+    @ApiModelProperty(value = "客服审核人ID")
+    private Long serviceReviewerId;
+
+    @Excel(name = "客服审核人")
+    @ApiModelProperty(value = "客服审核人姓名")
+    private String serviceReviewerName;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "客服审核时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "客服审核时间")
+    private Date serviceReviewTime;
+
+    @Excel(name = "客服审核意见")
+    @ApiModelProperty(value = "客服审核意见")
+    private String serviceReviewOpinion;
+
+    // 财务审核相关字段
+    @ApiModelProperty(value = "财务审核人ID")
+    private Long financeReviewerId;
+
+    @Excel(name = "财务审核人")
+    @ApiModelProperty(value = "财务审核人姓名")
+    private String financeReviewerName;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "财务审核时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "财务审核时间")
+    private Date financeReviewTime;
+
+    @Excel(name = "财务审核意见")
+    @ApiModelProperty(value = "财务审核意见")
+    private String financeReviewOpinion;
+
+    // 出库操作相关字段
+    @ApiModelProperty(value = "出库操作人ID")
+    private Long warehouseOperatorId;
+
+    @Excel(name = "出库操作人")
+    @ApiModelProperty(value = "出库操作人姓名")
+    private String warehouseOperatorName;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "出库时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "出库时间")
+    private Date warehouseOutTime;
+
+    @Excel(name = "出库备注")
+    @ApiModelProperty(value = "出库备注")
+    private String warehouseOutOpinion;
+
+    // 故障信息相关字段
+    @ApiModelProperty(value = "故障描述")
+    private String faultDescription;
+
+    @ApiModelProperty(value = "故障图片（JSON格式存储）")
+    private String faultImages;
+
+    @ApiModelProperty(value = "当前用户是否可审批（不持久化到数据库）")
+    private Boolean canApprove;
 
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
@@ -244,12 +334,194 @@ public class BsPartRequestBill extends BaseEntity {
     public Date getArriveDate() {
         return arriveDate;
     }
+    public void setCanApprove(Boolean canApprove) {
+        this.canApprove = canApprove;
+    }
+
+    public Boolean getCanApprove() {
+        return canApprove;
+    }
+
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
 
     public String getDelFlag() {
         return delFlag;
+    }
+
+    // 审批流程相关字段的getter和setter方法
+    public String getApprovalStage() {
+        return approvalStage;
+    }
+
+    public void setApprovalStage(String approvalStage) {
+        this.approvalStage = approvalStage;
+    }
+
+    public String getApprovalStatus() {
+        return approvalStatus;
+    }
+
+    public void setApprovalStatus(String approvalStatus) {
+        this.approvalStatus = approvalStatus;
+    }
+
+    public java.math.BigDecimal getTotalAmount() {
+        return totalAmount;
+    }
+
+    public void setTotalAmount(java.math.BigDecimal totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
+    // 销售审核相关字段
+    public Long getSalesReviewerId() {
+        return salesReviewerId;
+    }
+
+    public void setSalesReviewerId(Long salesReviewerId) {
+        this.salesReviewerId = salesReviewerId;
+    }
+
+    public String getSalesReviewerName() {
+        return salesReviewerName;
+    }
+
+    public void setSalesReviewerName(String salesReviewerName) {
+        this.salesReviewerName = salesReviewerName;
+    }
+
+    public Date getSalesReviewTime() {
+        return salesReviewTime;
+    }
+
+    public void setSalesReviewTime(Date salesReviewTime) {
+        this.salesReviewTime = salesReviewTime;
+    }
+
+    public String getSalesReviewOpinion() {
+        return salesReviewOpinion;
+    }
+
+    public void setSalesReviewOpinion(String salesReviewOpinion) {
+        this.salesReviewOpinion = salesReviewOpinion;
+    }
+
+    // 客服审核相关字段
+    public Long getServiceReviewerId() {
+        return serviceReviewerId;
+    }
+
+    public void setServiceReviewerId(Long serviceReviewerId) {
+        this.serviceReviewerId = serviceReviewerId;
+    }
+
+    public String getServiceReviewerName() {
+        return serviceReviewerName;
+    }
+
+    public void setServiceReviewerName(String serviceReviewerName) {
+        this.serviceReviewerName = serviceReviewerName;
+    }
+
+    public Date getServiceReviewTime() {
+        return serviceReviewTime;
+    }
+
+    public void setServiceReviewTime(Date serviceReviewTime) {
+        this.serviceReviewTime = serviceReviewTime;
+    }
+
+    public String getServiceReviewOpinion() {
+        return serviceReviewOpinion;
+    }
+
+    public void setServiceReviewOpinion(String serviceReviewOpinion) {
+        this.serviceReviewOpinion = serviceReviewOpinion;
+    }
+
+    // 财务审核相关字段
+    public Long getFinanceReviewerId() {
+        return financeReviewerId;
+    }
+
+    public void setFinanceReviewerId(Long financeReviewerId) {
+        this.financeReviewerId = financeReviewerId;
+    }
+
+    public String getFinanceReviewerName() {
+        return financeReviewerName;
+    }
+
+    public void setFinanceReviewerName(String financeReviewerName) {
+        this.financeReviewerName = financeReviewerName;
+    }
+
+    public Date getFinanceReviewTime() {
+        return financeReviewTime;
+    }
+
+    public void setFinanceReviewTime(Date financeReviewTime) {
+        this.financeReviewTime = financeReviewTime;
+    }
+
+    public String getFinanceReviewOpinion() {
+        return financeReviewOpinion;
+    }
+
+    public void setFinanceReviewOpinion(String financeReviewOpinion) {
+        this.financeReviewOpinion = financeReviewOpinion;
+    }
+
+    // 出库操作相关字段
+    public Long getWarehouseOperatorId() {
+        return warehouseOperatorId;
+    }
+
+    public void setWarehouseOperatorId(Long warehouseOperatorId) {
+        this.warehouseOperatorId = warehouseOperatorId;
+    }
+
+    public String getWarehouseOperatorName() {
+        return warehouseOperatorName;
+    }
+
+    public void setWarehouseOperatorName(String warehouseOperatorName) {
+        this.warehouseOperatorName = warehouseOperatorName;
+    }
+
+    public Date getWarehouseOutTime() {
+        return warehouseOutTime;
+    }
+
+    public void setWarehouseOutTime(Date warehouseOutTime) {
+        this.warehouseOutTime = warehouseOutTime;
+    }
+
+    public String getWarehouseOutOpinion() {
+        return warehouseOutOpinion;
+    }
+
+    public void setWarehouseOutOpinion(String warehouseOutOpinion) {
+        this.warehouseOutOpinion = warehouseOutOpinion;
+    }
+
+    // 故障信息相关字段
+    public String getFaultDescription() {
+        return faultDescription;
+    }
+
+    public void setFaultDescription(String faultDescription) {
+        this.faultDescription = faultDescription;
+    }
+
+    public String getFaultImages() {
+        return faultImages;
+    }
+
+    public void setFaultImages(String faultImages) {
+        this.faultImages = faultImages;
     }
 
     @Override
@@ -272,6 +544,27 @@ public class BsPartRequestBill extends BaseEntity {
             .append("customerContract", getCustomerContract())
             .append("customerPhone", getCustomerPhone())
             .append("partStatus", getPartStatus())
+            .append("approvalStage", getApprovalStage())
+            .append("approvalStatus", getApprovalStatus())
+            .append("totalAmount", getTotalAmount())
+            .append("salesReviewerId", getSalesReviewerId())
+            .append("salesReviewerName", getSalesReviewerName())
+            .append("salesReviewTime", getSalesReviewTime())
+            .append("salesReviewOpinion", getSalesReviewOpinion())
+            .append("serviceReviewerId", getServiceReviewerId())
+            .append("serviceReviewerName", getServiceReviewerName())
+            .append("serviceReviewTime", getServiceReviewTime())
+            .append("serviceReviewOpinion", getServiceReviewOpinion())
+            .append("financeReviewerId", getFinanceReviewerId())
+            .append("financeReviewerName", getFinanceReviewerName())
+            .append("financeReviewTime", getFinanceReviewTime())
+            .append("financeReviewOpinion", getFinanceReviewOpinion())
+            .append("warehouseOperatorId", getWarehouseOperatorId())
+            .append("warehouseOperatorName", getWarehouseOperatorName())
+            .append("warehouseOutTime", getWarehouseOutTime())
+            .append("warehouseOutOpinion", getWarehouseOutOpinion())
+            .append("faultDescription", getFaultDescription())
+            .append("faultImages", getFaultImages())
             .append("requestDate", getRequestDate())
             .append("dispatchDate", getDispatchDate())
             .append("arriveDate", getArriveDate())
