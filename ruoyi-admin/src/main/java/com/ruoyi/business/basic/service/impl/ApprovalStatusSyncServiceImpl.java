@@ -2,6 +2,8 @@ package com.ruoyi.business.basic.service.impl;
 
 import com.ruoyi.business.basic.domain.*;
 import com.ruoyi.business.basic.service.*;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.statistic.service.impl.IndexBasicService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,10 @@ public class ApprovalStatusSyncServiceImpl implements IApprovalStatusSyncService
     
     @Resource
     private IBsWaterCostService bsWaterCostService;
+
+    @Resource
+    private IndexBasicService indexBasicService;
+
     
     @Override
     public void syncApprovalStatus(String approvalType, Long beApprovalId, String approvalStatus, Long approvalOrderId) {
@@ -85,6 +91,7 @@ public class ApprovalStatusSyncServiceImpl implements IApprovalStatusSyncService
             record.setApprovalStatus(approvalStatus);
             record.setApprovalOrderId(approvalOrderId);
             bsProductionRecordService.updateBsProductionRecord(record);
+            indexBasicService.clearProductionValueDayCache(DateUtils.parseDateToStr("yyyy-MM-dd", record.getRecordDay()));
             log.info("产值记录审批状态已更新，记录ID: {}, 状态: {}", recordId, approvalStatus);
         } else {
             log.warn("产值记录不存在，记录ID: {}", recordId);
@@ -100,6 +107,7 @@ public class ApprovalStatusSyncServiceImpl implements IApprovalStatusSyncService
             record.setApprovalStatus(approvalStatus);
             record.setApprovalOrderId(approvalOrderId);
             bsMaterialCostRecordService.updateBsMaterialCostRecord(record);
+            indexBasicService.clearMaterialCostDayCache(DateUtils.parseDateToStr("yyyy-MM-dd", record.getDay()));
             log.info("物料损耗记录审批状态已更新，记录ID: {}, 状态: {}", recordId, approvalStatus);
         } else {
             log.warn("物料损耗记录不存在，记录ID: {}", recordId);
@@ -115,6 +123,7 @@ public class ApprovalStatusSyncServiceImpl implements IApprovalStatusSyncService
             record.setApprovalStatus(approvalStatus);
             record.setApprovalOrderId(approvalOrderId);
             bsDeviceStopRecordService.updateBsDeviceStopRecord(record);
+            indexBasicService.clearDeviceStopRateDayCache(DateUtils.parseDateToStr("yyyy-MM-dd", record.getStartTime()));
             log.info("设备停机记录审批状态已更新，记录ID: {}, 状态: {}", recordId, approvalStatus);
         } else {
             log.warn("设备停机记录不存在，记录ID: {}", recordId);
@@ -130,6 +139,7 @@ public class ApprovalStatusSyncServiceImpl implements IApprovalStatusSyncService
             record.setApprovalStatus(approvalStatus);
             record.setApprovalOrderId(approvalOrderId);
             bsElectricityCostService.updateBsElectricityCost(record);
+            indexBasicService.clearElectricityCostDayCache(DateUtils.parseDateToStr("yyyy-MM-dd", record.getRecordDay()));
             log.info("电耗记录审批状态已更新，记录ID: {}, 状态: {}", recordId, approvalStatus);
         } else {
             log.warn("电耗记录不存在，记录ID: {}", recordId);
@@ -145,6 +155,7 @@ public class ApprovalStatusSyncServiceImpl implements IApprovalStatusSyncService
             record.setApprovalStatus(approvalStatus);
             record.setApprovalOrderId(approvalOrderId);
             bsWaterCostService.updateBsWaterCost(record);
+            indexBasicService.clearWaterCostDayCache(DateUtils.parseDateToStr("yyyy-MM-dd", record.getRecordDay()));
             log.info("水耗记录审批状态已更新，记录ID: {}, 状态: {}", recordId, approvalStatus);
         } else {
             log.warn("水耗记录不存在，记录ID: {}", recordId);
