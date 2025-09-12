@@ -190,6 +190,7 @@ public class BsRepairBillServiceImpl implements IBsRepairBillService {
     }
 
     @Override
+    @Transactional
     public Long createRepairBillFromFault(Long faultBillId) {
         return bsRepairBillStatusService.createRepairBillFromFault(faultBillId);
     }

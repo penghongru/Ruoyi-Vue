@@ -66,6 +66,12 @@ public class BsRepairBillStatusService {
     public static final String AUDIT_STAGE_3 = "audit3";
     public static final String AUDIT_STAGE_4 = "audit4";
 
+    // 故障单状态常量
+    public static final String FAULT_STATUS_ACTIVE = "进行中";
+    public static final String FAULT_STATUS_REPAIRING = "维修中";
+    public static final String FAULT_STATUS_RESOLVED = "已解决";
+    public static final String FAULT_STATUS_CANCELLED = "已取消";
+
     // 单据类型常量
     public static final String BILL_TYPE_TENANT = "tenant";
     public static final String BILL_TYPE_BEITENG = "beiteng";
@@ -272,7 +278,7 @@ public class BsRepairBillStatusService {
     }
 
     /**
-     * 通过故障单创建维修单
+     * 通过故障单创建维修单（报修）
      */
     @Transactional
     public Long createRepairBillFromFault(Long faultBillId) {
@@ -281,10 +287,20 @@ public class BsRepairBillStatusService {
             throw new ServiceException("故障单不存在");
         }
 
+        // 检查故障单状态，只有进行中的故障单才能报修
+        if (!FAULT_STATUS_ACTIVE.equals(faultBill.getStatus())) {
+            throw new ServiceException("只有进行中的故障单才能进行报修");
+        }
+
+        // 检查是否已经创建过维修单
+        if (faultBill.getFixId() != null && faultBill.getFixId() > 0) {
+            throw new ServiceException("该故障单已经创建过维修单，维修单号：" + faultBill.getFixCode());
+        }
+
         BsRepairBill repairBill = new BsRepairBill();
         repairBill.setFaultBillId(faultBillId);
         repairBill.setFaultBillCode(faultBill.getFixCode());
-        repairBill.setCode(Seq.getId());
+        repairBill.setCode(generateRepairBillCode()); // 生成维修单号
         repairBill.setBillType(BILL_TYPE_TENANT);
         repairBill.setRepairType("故障维修");
         repairBill.setDeviceId(faultBill.getDeviceId());
@@ -306,18 +322,38 @@ public class BsRepairBillStatusService {
         repairBill.setUpdateTime(DateUtils.getNowDate());
 
         int result = bsRepairBillMapper.insertBsRepairBill(repairBill);
-        
+
         if (result > 0) {
-            // 更新故障单关联的维修单信息
+            // 更新故障单关联的维修单信息和状态
             faultBill.setFixId(repairBill.getId());
             faultBill.setFixCode(repairBill.getCode());
             faultBill.setFixType("故障维修");
-            bsFaultBillService.updateBsFaultBill(faultBill);
-            
+            faultBill.setStatus(FAULT_STATUS_REPAIRING); // 更新故障单状态为维修中
+            faultBill.setUpdateBy(SecurityUtils.getUsername());
+            faultBill.setUpdateTime(DateUtils.getNowDate());
+
+            int updateResult = bsFaultBillService.updateBsFaultBill(faultBill);
+            if (updateResult <= 0) {
+                throw new ServiceException("更新故障单信息失败");
+            }
+
+            log.info("故障单报修成功，故障单ID: {}, 维修单ID: {}, 维修单号: {}",
+                    faultBillId, repairBill.getId(), repairBill.getCode());
+
             return repairBill.getId();
         }
-        
-        return null;
+
+        throw new ServiceException("创建维修单失败");
+    }
+
+    /**
+     * 生成维修单号
+     * 格式：WX + yyyyMMdd + 4位序号
+     */
+    private String generateRepairBillCode() {
+        String dateStr = DateUtils.dateTimeNow("yyyyMMdd");
+        long seqId = Long.parseLong(Seq.getId());
+        return "WX" + dateStr + String.format("%04d", seqId % 10000);
     }
 
     /**
