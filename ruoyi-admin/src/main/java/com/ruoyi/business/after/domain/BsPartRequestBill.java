@@ -188,6 +188,9 @@ public class BsPartRequestBill extends BaseEntity {
     @ApiModelProperty(value = "故障图片（JSON格式存储）")
     private String faultImages;
 
+    @ApiModelProperty(value = "当前用户是否可审批（不持久化到数据库）")
+    private Boolean canApprove;
+
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
@@ -331,6 +334,14 @@ public class BsPartRequestBill extends BaseEntity {
     public Date getArriveDate() {
         return arriveDate;
     }
+    public void setCanApprove(Boolean canApprove) {
+        this.canApprove = canApprove;
+    }
+
+    public Boolean getCanApprove() {
+        return canApprove;
+    }
+
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
