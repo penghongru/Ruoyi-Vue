@@ -13,7 +13,7 @@
     <template v-else>
       <img :src="obj.img" class="w100" draggable="false" />
     </template>
-    <div class="pos-a box-card-xs m-b p-0" :style="obj.position === '右' ? 'width: 180px; left: 100%; top: 0; margin-left: 10px;' : 'width: 180px; left: -190px; top: 0; margin-right: 10px;'" v-if="obj.type === 'device' && !hideBox">
+    <div class="pos-a box-card-xs m-b p-0" :style="getPosition(obj)" v-if="obj.type === 'device' && !hideBox">
       <div class="f14 b-blue c-white p-l p-t-xs p-b-xs l-h-30 df-l">
         <div v-if="obj.gatewayStatus == '运行'" class="device-run"></div>
         <div v-if="obj.gatewayStatus == '离线'" class="device-off"></div>
@@ -64,6 +64,38 @@ export default {
     };
   },
   methods: {
+    getPosition (obj) {
+      //  obj.position === '右' ? 'width: 180px; left: 100%; top: 0; margin-left: 10px;' : 'width: 180px; left: -190px; top: 0; margin-right: 10px;
+      if (obj.position === '上') {
+        return {
+          width: 180,
+          left: 0,
+          top: '-160%',
+        }
+      } else if (obj.position === '下') {
+        return {
+          width: 180,
+          left: 0,
+          bottom: '-160%',
+        }
+      } else if (obj.position === '左') {
+        return {
+          width: 180,
+          overflow: 'hidden',
+          left: '-180px',
+          top: 0,
+          marginRight: '10px',
+        }
+      } else if (obj.position === '右') {
+        return {
+          width: 180,
+          overflow: 'hidden',
+          left: '100%',
+          top: 0,
+          marginLeft: '10px',
+        }
+      }
+    },
 
     // 获取实时数据，每3秒执行一次
     getDeviceRealtime (id) {
@@ -96,13 +128,13 @@ export default {
         // 每3秒执行一次，但需要检查设备状态
         this.realtimeTimer = setTimeout(() => {
           this.getDeviceRealtime(id)
-        }, 3 * 1000)
+        }, 60 * 1000)
       }).catch((error) => {
         console.error('Error fetching device realtime data:', error);
         // 出错时也要继续定时任务，但需要检查设备状态
         this.realtimeTimer = setTimeout(() => {
           this.getDeviceRealtime(id)
-        }, 3 * 1000)
+        }, 60 * 1000)
       })
     },
     // 清除定时器

@@ -2,11 +2,11 @@
   <div class="l-h-22 f12">
     <div>
       <label v-if="obj.type === 'material'">
-          素材
+        素材
       </label>
       
       <label v-if="obj.type === 'device'">
-          设备
+        设备
       </label>
       <div>
         {{ obj.name  }}
@@ -57,6 +57,8 @@
       </label>
       <div class="m-t-xs">
         <el-radio-group v-model="obj.position" size="mini">
+          <el-radio-button label="上"></el-radio-button>
+          <el-radio-button label="下"></el-radio-button>
           <el-radio-button label="左"></el-radio-button>
           <el-radio-button label="右"></el-radio-button>
         </el-radio-group>
