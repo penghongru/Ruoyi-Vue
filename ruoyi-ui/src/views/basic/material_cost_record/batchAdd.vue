@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    title="批量录入物料损耗"
+    title="批量录入物料增领"
     :visible.sync="open"
     width="95%"
     append-to-body
@@ -47,7 +47,7 @@
           <span style="color: #E6A23C; font-weight: 500;">¥{{ scope.row.materialPrice }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="损耗数量" align="center" width="130">
+      <el-table-column label="增领数量" align="center" width="130">
         <template slot-scope="scope">
           <el-input-number
             v-model="scope.row.count"
@@ -59,7 +59,7 @@
           />
         </template>
       </el-table-column>
-      <el-table-column label="损耗原因" align="center" min-width="140">
+      <el-table-column label="增领原因" align="center" min-width="140">
         <template slot-scope="scope">
           <el-select v-model="scope.row.reason" placeholder="请选择" size="small" style="width: 100%;">
             <el-option
@@ -134,7 +134,7 @@ export default {
       loading: false,
       open: false,
       materialSelectorVisible: false,
-      materialList: [], // 批量录入的物料损耗数据
+      materialList: [], // 批量录入的物料增领数据
       selectedRows: [] // 选中的行
     }
   },
@@ -176,7 +176,7 @@ export default {
         );
 
         if (!exists) {
-          // 添加新的物料损耗记录
+          // 添加新的物料增领记录
           const newMaterial = {
             materialId: material.id,
             materialCode: material.code,
@@ -184,7 +184,7 @@ export default {
             materialSpec: material.spec || '',
             materialPrice: material.price || 0,
             count: 1, // 默认数量为1
-            reason: '', // 默认损耗原因为空
+            reason: '', // 默认增领原因为空
             day: today // 默认日期为今天
           };
           this.materialList.push(newMaterial);
@@ -294,7 +294,7 @@ export default {
         return;
       }
 
-      this.$modal.confirm('确认删除选中的物料损耗记录？').then(() => {
+      this.$modal.confirm('确认删除选中的物料增领记录？').then(() => {
         // 从materialList中移除选中的行
         this.selectedRows.forEach(row => {
           const index = this.materialList.indexOf(row);
@@ -310,7 +310,7 @@ export default {
     /** 提交批量数据 */
     submitBatch() {
       if (this.materialList.length === 0) {
-        this.$modal.msgWarning("请至少添加一条物料损耗记录");
+        this.$modal.msgWarning("请至少添加一条物料增领记录");
         return;
       }
 
@@ -318,11 +318,11 @@ export default {
       for (let i = 0; i < this.materialList.length; i++) {
         const item = this.materialList[i];
         if (!item.count || item.count <= 0) {
-          this.$modal.msgError(`第${i + 1}行的损耗数量不能为空或小于等于0`);
+          this.$modal.msgError(`第${i + 1}行的增领数量不能为空或小于等于0`);
           return;
         }
         if (!item.reason) {
-          this.$modal.msgError(`第${i + 1}行的损耗原因不能为空`);
+          this.$modal.msgError(`第${i + 1}行的增领原因不能为空`);
           return;
         }
         if (!item.day) {
