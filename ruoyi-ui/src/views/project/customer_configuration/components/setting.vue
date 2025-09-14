@@ -8,6 +8,10 @@
       <label v-if="obj.type === 'device'">
         设备
       </label>
+
+      <label v-if="obj.type === 'line'">
+        线
+      </label>
       <div>
         {{ obj.name  }}
       </div>
@@ -23,7 +27,7 @@
       </div>
     </div>
 
-    <div class="m-t-lg">
+    <div class="m-t-lg" v-if="obj.type !== 'line'">
       <label>
           尺寸
       </label>
@@ -32,6 +36,19 @@
           <template slot="append">宽</template>
         </el-input>
         <el-input class="w-100" v-model="obj.height" size="mini">
+          <template slot="append">高</template>
+        </el-input>
+      </div>
+    </div>
+    <div class="m-t-lg" v-if="obj.type === 'line' && (obj.line === 'horizontal' || obj.line === 'vertical')">
+      <label>
+          长度
+      </label>
+      <div class="m-t-xs">
+        <el-input class="w-100 m-r" v-model="obj.width" size="mini" v-if="obj.line === 'vertical'">
+          <template slot="append">宽</template>
+        </el-input>
+        <el-input class="w-100" v-model="obj.height" size="mini" v-if="obj.line === 'horizontal'">
           <template slot="append">高</template>
         </el-input>
       </div>

@@ -1,17 +1,24 @@
 <template>
   <div
-    class="draggable pos-r"
+    class="draggable pos-r df-c"
     @mousedown="onMouseDown"
     @mousemove="onMouseMove"
     @mouseup="onMouseUp"
     :style="getItemStyle()"
   >
     <template v-if="hideBox">
-      <div v-if="isLine()" :style="getLineStyle()"></div>
-      <img v-else :src="getImg()" class="w100" draggable="false" />
+      <div v-if="obj.type === 'line'" :style="getPageLineStyle()">
+        <div :style="getPageInLineStyle()" v-html="getPageInLineText()"></div>
+      </div>
+      <div v-else>
+        <img :src="getImg()" class="w100" draggable="false" />
+      </div>
     </template>
     <template v-else>
-      <img :src="obj.img" class="w100" draggable="false" />
+      <div v-if="obj.type === 'line'" :style="getPageLineStyle()">
+        <div :style="getPageInLineStyle()" v-html="getPageInLineText()"></div>
+      </div>
+      <img :src="obj.img" class="w100" draggable="false" v-else />
     </template>
     <div class="pos-a box-card-xs m-b p-0" :style="getPosition(obj)" v-if="obj.type === 'device' && !hideBox">
       <div class="f14 b-blue c-white p-l p-t-xs p-b-xs l-h-30 df-l">
@@ -42,6 +49,10 @@ export default {
       type: Number,
       required: true,
     },
+    show: {
+      type: String,
+      default: 'project'
+    },
     isShow: {
       type: Boolean,
       default: false
@@ -64,6 +75,38 @@ export default {
     };
   },
   methods: {
+    getPageLineStyle () {
+      let style = {}
+      style.position = 'relative'
+      style.width = '100%'
+      style.height = '100%'
+      style.background = '#ab737c'
+      style.borderRadius = '5px'
+      style.padding = '3px 0'
+      return style
+    },
+    getPageInLineStyle () {
+      let style = {}
+      style.height = '100%'
+      if (this.obj.line === 'horizontal') {
+        style.width = 'calc(50% + 2px)'
+        style.height = '100%'
+        style.borderRight = '4px dashed'
+      }
+      if (this.obj.line === 'vertical') {
+        style.width = '100%'
+        style.height = 'calc(50% + 2px)'
+        style.borderBottom = '4px dashed'
+      }
+      style.borderColor = 'rgb(255 65 65)'
+      return style
+    },
+    getPageInLineText () {
+      var line = this.obj.line.split('-')
+      if (line.length === 2) {
+        return `<div class="line-${line[0]}"></div><div class="line-${line[1]}"></div>`
+      }
+    },
     getPosition (obj) {
       //  obj.position === '右' ? 'width: 180px; left: 100%; top: 0; margin-left: 10px;' : 'width: 180px; left: -190px; top: 0; margin-right: 10px;
       if (obj.position === '上') {
@@ -247,7 +290,7 @@ export default {
       return false
     },
     getImg () {
-      console.log(this.obj.type)
+      return this.obj.img
       if (this.obj.type === 'material') {
         return this.obj.img
       } else {
@@ -264,11 +307,7 @@ export default {
     getItemStyle () {
       var style = {}
       style.position = 'absolute'
-      if (this.hideBox) {
-        style.top = (this.obj.top * 0.5) + 'px'
-      } else {
-        style.top = this.obj.top + 'px'
-      }
+      style.top = this.obj.top + 'px'
       style.left = this.obj.left + 'px'
       style.width = this.obj.width + 'px'
       style.height = this.obj.height + 'px'
@@ -283,16 +322,26 @@ export default {
     onMouseDown(event) {
       if (!this.isShow) {
         this.isDragging = true;
-        this.offsetX = event.clientX * 2 - this.obj.left;
-        this.offsetY = event.clientY * 2 - this.obj.top;
+        if (this.show === 'project') {
+          this.offsetX = event.clientX * 2 - this.obj.left;
+          this.offsetY = event.clientY * 2 - this.obj.top;
+        } else {
+          this.offsetX = event.clientX - this.obj.left;
+          this.offsetY = event.clientY - this.obj.top;
+        }
         this.$emit('setActive', this.idx)
       }
     },
     onMouseMove(event) {
       if (!this.isShow) {
         if (this.isDragging) {
-          this.obj.left = event.clientX * 2 - this.offsetX;
-          this.obj.top = event.clientY * 2 - this.offsetY;
+          if (this.show === 'project') {
+            this.obj.left = event.clientX * 2 - this.offsetX;
+            this.obj.top = event.clientY * 2 - this.offsetY;
+          } else {
+            this.obj.left = event.clientX - this.offsetX;
+            this.obj.top = event.clientY - this.offsetY;
+          }
         }
       }
     },

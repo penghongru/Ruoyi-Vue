@@ -1,34 +1,47 @@
 <template>
   <div class="pos-r">
     <div v-if="!isShow">
-      <div class="f12 t-c m-b">
-        <el-select v-model="nowPc" style="width: 220px;" size="small" @change="getPcSize" class="t-l">
-          <el-option v-for="(pc, idx) in pcModel" :value="idx" :label="pc.name + '(' + pc.width + ' x ' + pc.height + ')'" :key="idx">{{ pc.name }} ({{ pc.width }} x {{ pc.height }})</el-option>
-        </el-select>
-      </div>
-
-      <div class="pos-r b-white" :style="' margin: 0 auto; border-radius: 0 0 5px 5px; overflow: hidden;' + pageStyle">
-        <div class="p-t-xs p-b-xs kk-simulator-top">
-          <div class="kk-title16">
-            <i class="el-icon-close pull-left m-t-xs m-l"></i>
-            <i class="el-icon-more pull-right m-t-xs m-r"></i>
-            {{ title }}
-          </div>
+      <div v-if="show === 'project'">
+        <div class="f12 t-c m-b">
+          <el-select v-model="nowPc" style="width: 220px;" size="small" @change="getPcSize" class="t-l">
+            <el-option v-for="(pc, idx) in pcModel" :value="idx" :label="pc.name + '(' + pc.width + ' x ' + pc.height + ')'" :key="idx">{{ pc.name }} ({{ pc.width }} x {{ pc.height }})</el-option>
+          </el-select>
         </div>
-        <div class="kk-simulator-body">
-          <div class="pos-r wh-100">
-            <div style="width: 200%; height: 200%; transform: scale(0.5); position: absolute; left: -50%; bottom: -50%;">
-              <div :style="'position: relative; width: 100%; height: 100%; background-image: url(\'' + backgroundImg + '\'); background-repeat: no-repeat; background-size: 100%;'">
-                <Material :obj="item" :idx="idx" v-for="(item, idx) in metadata.list" :key="idx" @setActive="setActive" :class="active === idx ? 'b-all' : 'material-item'" />
+
+        <div class="pos-r b-white" :style="' margin: 0 auto; border-radius: 0 0 5px 5px; overflow: hidden;' + pageStyle">
+          <div class="p-t-xs p-b-xs kk-simulator-top">
+            <div class="kk-title16">
+              <i class="el-icon-close pull-left m-t-xs m-l"></i>
+              <i class="el-icon-more pull-right m-t-xs m-r"></i>
+              {{ title }}
+            </div>
+          </div>
+          <div class="kk-simulator-body">
+            <div class="pos-r wh-100">
+              <div style="width: 200%; height: 200%; transform: scale(0.5); position: absolute; left: -50%; bottom: -50%;">
+                <div :style="'position: relative; width: 100%; height: 100%; background-image: url(\'' + backgroundImg + '\'); background-repeat: no-repeat; background-size: 100%;'">
+                  <Material :obj="item" :idx="idx" v-for="(item, idx) in metadata.list" :key="idx" @setActive="setActive" :class="active === idx ? 'b-all' : 'material-item'" />
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
+      <div v-else class="p-l p-r">
+        <div class="dashboard-div pos-r" style="width: 100%; height: 250px;">
+          <div class="dashboard-div-title">
+            系统流程图
+          </div>
+
+          <div :style="'position: relative; width: 100%; height: 100%; background-repeat: no-repeat; background-size: 100%;'">
+            <Material :obj="item" :show="show" :idx="idx" v-for="(item, idx) in metadata.list" :key="idx" @setActive="setActive" />
+          </div>
+        </div>
+      </div>
     </div>
     <div v-else style="position: fixed; width: 100vw; height: 100vh; left: 0; top: 0; z-index: 9999;">
-      <div :style="'position: relative; width: 100%; height: 100%; background-color: #fff;  background-image: url(\'' + backgroundImg + '\'); background-repeat: no-repeat; background-size: 100%;'">
-        <Material :obj="item" :idx="idx" v-for="(item, idx) in metadata.list" :key="idx" class="material-item" :is-show="isShow" :hide-box="hideBox" />
+      <div :style="'position: relative; width: 100%; height: 100%; background-image: url(\'' + backgroundImg + '\'); background-repeat: no-repeat; background-size: 100%;'">
+        <Material :obj="item" :show="show" :idx="idx" v-for="(item, idx) in metadata.list" :key="idx" class="material-item" :is-show="isShow" :hide-box="hideBox" />
       </div>
     </div>
   </div>
@@ -44,6 +57,10 @@ export default {
   props: {
     title: {
       type: String,
+    },
+    show: {
+      type: String,
+      default: 'project'
     },
     backgroundImg: {
       type: String,

@@ -180,6 +180,14 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
+            <el-form-item label="组态类型" prop="type">
+              <el-select v-model="form.type" placeholder="请选择组态类型">
+                <el-option label="实体动态" value="1" />
+                <el-option label="首页大屏" value="2" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
             <el-form-item label="设备客户名称" prop="deviceCustomerName">
               <el-input v-model="form.deviceCustomerName" placeholder="请输入设备客户名称" />
             </el-form-item>
@@ -189,7 +197,7 @@
               <el-input v-model="form.agentName" placeholder="请输入代理商名称" />
             </el-form-item>
           </el-col>
-          <el-col :span="24">
+          <el-col :span="24" v-if="form.type === '1'">
             <el-form-item label="背景图" prop="backgroundImg">
               <image-upload v-model="form.backgroundImg" txt="组态背景图大小：1920*1080"/>
             </el-form-item>

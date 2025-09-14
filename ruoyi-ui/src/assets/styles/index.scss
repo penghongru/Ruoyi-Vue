@@ -1431,3 +1431,43 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   margin-right: 10px;
   overflow: hidden;
 }
+
+.line-up {
+  position: absolute;
+  height: 9.5px;
+  width: 4px;
+  left: 5.5px;
+  top: 0;
+  background-color: rgb(255 65 65);
+  border-radius: 2px;
+}
+
+.line-left {
+  position: absolute;
+  height: 4px;
+  width: 9.5px;
+  left: 0;
+  top: 5.5px;
+  background-color: rgb(255 65 65);
+  border-radius: 2px;
+}
+
+.line-down {
+  position: absolute;
+  height: 9.5px;
+  width: 4px;
+  left: 5.5px;
+  bottom: 0;
+  background-color: rgb(255 65 65);
+  border-radius: 2px;
+}
+
+.line-right {
+  position: absolute;
+  height: 4px;
+  width: 9.5px;
+  right: 0;
+  top: 5.5px;
+  background-color: rgb(255 65 65);
+  border-radius: 2px;
+}

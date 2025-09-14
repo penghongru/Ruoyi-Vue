@@ -1,5 +1,73 @@
 <template>
-  <div class="project-monitor-body">
+  <div class="project-monitor-body" v-if="type === '2'">
+    <div class="left">
+      <div class="title p-10 b-b">
+        设备列表
+      </div>
+
+      <div class="p-l p-r">
+        <el-input placeholder="按编号客户名称进行搜索" v-model="queryParams.name" class="m-t" size="mini">
+          <el-button @click="getDeviceList" slot="append" icon="el-icon-search"></el-button>
+        </el-input>
+      </div>
+      
+      <div class="project-monitor-box b-t m-t p-10">
+        <el-row>
+          <el-col :span="8" v-for="(device, idx) in homeMetadata.list" :key="'device-' + idx">
+            <div class="t-c p-5" @click="addMaterial('home-device', device)">
+              <div class="b-all p-10 def-br pointer">
+                <div :style="'width: 100%; height: 66px; background-image: url(' + device.url + '); background-size: contain; background-position: center; background-repeat: no-repeat;'">
+                </div>
+                <el-tooltip effect="dark" :content="device.name" placement="top">
+                  <div class="f11 ws-n t-c" style="overflow: hidden;">
+                    {{ device.name }}
+                  </div>
+                </el-tooltip>
+              </div>
+            </div>
+          </el-col>
+        </el-row>
+      </div>
+
+      <div class="title p-10 b-b b-t l-h-32">
+        线条
+      </div>
+      <div class="project-monitor-box">
+        <el-row class="p-10">
+          <el-col :span="8" v-for="(line, idx) in lineList" :key="'monitor-' + idx">
+            <div class="t-c p-5" @click="addMaterial('line', line)">
+              <div class="b-all p-10 def-br pointer">
+                <div class="w100 df-c">
+                  <div :style="'width: 50px; height: 50px; background-image: url(' + line.url + '); background-size: auto; background-position: center; background-repeat: no-repeat; '">
+                  </div>
+                </div>
+                <div class="f11 ws-n">
+                  {{ line.name }}
+                </div>
+              </div>
+            </div>
+          </el-col>
+        </el-row>
+      </div>
+    </div>
+    <div class="body xh-ya" id="pc-container" :style="'padding: 20px 0; background: #e8edf0;'">
+      <!-- :style="'background-image: url(\'' + this.backgroundImg + '\'); background-repeat: no-repeat;'" -->
+      <Preview show="home" :title="title" :background-img="backgroundImg" :metadata="metadata" :active="active" @setActive="setActive" />
+    </div>
+    <div class="right">
+      <div class="title b-b">
+        <el-button class="pull-right" type="primary" size="mini" @click="submitForm">保存</el-button>
+        <label class="l-h-28 f14">
+          组态
+        </label>
+      </div>
+
+      <div class="title" v-if="metadata.list && metadata.list[active]">
+        <Setting :obj="metadata.list[active]" :idx="active" @copy="copyMaterial" @remove="removeMaterial" />
+      </div>
+    </div>
+  </div>
+  <div class="project-monitor-body" v-else>
     <div class="left">
       <div class="title p-10 b-b">
         设备列表
@@ -127,7 +195,86 @@ export default {
       id: null,
       active: null,
       title: '',
+      type: null,
       backgroundImg: '',
+      homeMetadata: {
+        list: [
+          {
+            url: require('@/assets/dashboard/device/流量计.png'),
+            name: '流量计'
+          },
+          {
+            url: require('@/assets/dashboard/device/智能电表.png'),
+            name: '智能电表'
+          },
+          {
+            url: require('@/assets/dashboard/device/空压机.png'),
+            name: '空压机'
+          },
+          {
+            url: require('@/assets/dashboard/device/干燥机.png'),
+            name: '干燥机'
+          },
+          {
+            url: require('@/assets/dashboard/device/传感器1.png'),
+            name: '传感器'
+          },
+          {
+            url: require('@/assets/dashboard/device/fm.png'),
+            name: 'FM'
+          }
+        ]
+      },
+      lineList: [
+        {
+          url: require('@/assets/line/s.jpg'),
+          name: '竖线',
+          color: 'red',
+          line: 'horizontal',
+          width: 15,
+          height: 100
+        },
+        {
+          url: require('@/assets/line/h.jpg'),
+          name: '横线',
+          color: 'red',
+          line: 'vertical',
+          width: 100,
+          height: 15
+        },
+        {
+          url: require('@/assets/line/sz.jpg'),
+          name: '上左',
+          color: 'red',
+          line: 'up-left',
+          width: 15,
+          height: 15
+        },
+        {
+          url: require('@/assets/line/sy.jpg'),
+          name: '上右',
+          color: 'red',
+          line: 'up-right',
+          width: 15,
+          height: 15
+        },
+        {
+          url: require('@/assets/line/xz.jpg'),
+          name: '下左',
+          color: 'red',
+          line: 'down-left',
+          width: 15,
+          height: 15
+        },
+        {
+          url: require('@/assets/line/xy.jpg'),
+          name: '下右',
+          color: 'red',
+          line: 'down-right',
+          width: 15,
+          height: 15
+        }
+      ],
       metadata: {
         list: []
       },
@@ -300,8 +447,17 @@ export default {
       item.type = type
       item.top = 0
       item.left = 0
-      item.width = 100
-      item.height = 100
+      if (this.type === '2') {
+        item.width = 50
+        item.height = 50
+      } else {
+        item.width = 100
+        item.height = 100
+      }
+      if (type === 'line') {
+        item.width = 10
+        item.height = 10
+      }
       item.rotate = 0
       item.zIndex = 1
       item.position = '右'
@@ -313,6 +469,9 @@ export default {
         item.img = this.getDeviceImg(material)
       } else {
         item.img = this.baseUrl + material.img
+      }
+      if (material.url) {
+        item.img = material.url
       }
       this.metadata.list.push(item)
       console.log(this.metadata.list)
@@ -331,6 +490,7 @@ export default {
           if (response.data.metadata) {
             this.metadata = JSON.parse(response.data.metadata)
           }
+          this.type = response.data.type
         } catch (error) {
           this.metadata = {
             list: []
