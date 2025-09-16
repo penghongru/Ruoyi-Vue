@@ -107,7 +107,7 @@
             </div>
           </el-col>
           <el-col :span="5">
-            <DeviceAction :obj="deviceList[active]" :is-after-sales="true" />
+            <DeviceAction :obj="deviceList[active]" :is-after-sales="true" permi-key="drying" />
           </el-col>
         </el-row>
 

@@ -2,16 +2,20 @@
   <div class="l-h-22 f12">
     <div>
       <label v-if="obj.type === 'material'">
-          素材
+        素材
       </label>
       
       <label v-if="obj.type === 'device'">
-          设备
+        设备
+      </label>
+
+      <label v-if="obj.type === 'line'">
+        线
       </label>
       <div>
         {{ obj.name  }}
       </div>
-
+      
       <div class="m-t-xs">
         <el-tooltip effect="dark" content="复制副本" placement="top">
           <svg @click="copy" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="6085" width="18" height="18"><path d="M222.140621 995.443126a184.083752 184.083752 0 0 1-183.913093-183.913093V337.724852a184.083752 184.083752 0 0 1 183.913093-183.913093h473.805182a184.083752 184.083752 0 0 1 183.913093 183.913093v473.805181a184.083752 184.083752 0 0 1-183.913093 183.913093zM122.362222 325.949408l-0.739521 11.37724v474.203385a100.119717 100.119717 0 0 0 88.571818 99.721513l11.37724 0.739521h474.203385a100.290375 100.290375 0 0 0 99.721513-88.742476l0.796407-11.37724V337.667966a100.290375 100.290375 0 0 0-88.742476-99.721513l-11.377241-0.739521H221.969963a100.51792 100.51792 0 0 0-99.607741 88.742476z m818.36491 362.535769V210.299758a126.28737 126.28737 0 0 0-114.113722-126.059825l-12.344306-0.739521H392.401026a43.859262 43.859262 0 0 1-32.993998-12.685623 39.422138 39.422138 0 0 1-10.63772-27.874239 41.754473 41.754473 0 0 1 43.631718-42.835311H813.643356a210.47895 210.47895 0 0 1 209.739429 195.460993l0.625748 14.619754V688.371405a36.179625 36.179625 0 0 1-39.080821 37.374235 40.559862 40.559862 0 0 1-44.20058-37.260463z" p-id="6086"></path></svg>
@@ -23,7 +27,7 @@
       </div>
     </div>
 
-    <div class="m-t-lg">
+    <div class="m-t-lg" v-if="obj.type !== 'line'">
       <label>
           尺寸
       </label>
@@ -34,6 +38,31 @@
         <el-input class="w-100" v-model="obj.height" size="mini">
           <template slot="append">高</template>
         </el-input>
+      </div>
+    </div>
+    <div class="m-t-lg" v-if="obj.type === 'line' && (obj.line === 'horizontal' || obj.line === 'vertical')">
+      <label>
+          长度
+      </label>
+      <div class="m-t-xs">
+        <el-input class="w-100 m-r" v-model="obj.width" size="mini" v-if="obj.line === 'vertical'">
+          <template slot="append">宽</template>
+        </el-input>
+        <el-input class="w-100" v-model="obj.height" size="mini" v-if="obj.line === 'horizontal'">
+          <template slot="append">高</template>
+        </el-input>
+      </div>
+    </div>
+    <div class="m-t-lg" v-if="obj.type === 'line'">
+      <label>
+          颜色
+      </label>
+      <div class="m-t-xs">
+        <el-radio-group v-model="obj.color" size="mini">
+          <el-radio-button label="red">红色</el-radio-button>
+          <el-radio-button label="green">绿色</el-radio-button>
+          <el-radio-button label="blue">蓝色</el-radio-button>
+        </el-radio-group>
       </div>
     </div>
 
@@ -57,6 +86,8 @@
       </label>
       <div class="m-t-xs">
         <el-radio-group v-model="obj.position" size="mini">
+          <el-radio-button label="上"></el-radio-button>
+          <el-radio-button label="下"></el-radio-button>
           <el-radio-button label="左"></el-radio-button>
           <el-radio-button label="右"></el-radio-button>
         </el-radio-group>

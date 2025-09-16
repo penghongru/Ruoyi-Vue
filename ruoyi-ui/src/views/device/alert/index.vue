@@ -25,6 +25,20 @@
             @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="报警状态" prop="alertStatus">
+        <el-select
+            v-model="queryParams.alertStatus"
+            placeholder="请选择报警状态"
+            clearable
+            @keyup.enter.native="handleQuery"
+        >
+          <el-option label="全部" value=""></el-option>
+          <el-option label="故障中" value="0"></el-option>
+          <el-option label="维修中" value="2"></el-option>
+          <el-option label="已维修" value="3"></el-option>
+          <el-option label="已结束" value="1"></el-option>
+        </el-select>
+      </el-form-item>
       <!-- <el-form-item label="报警编号" prop="alertNo">
         <el-input
             v-model="queryParams.alertNo"

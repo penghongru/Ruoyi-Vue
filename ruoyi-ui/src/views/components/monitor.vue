@@ -8,7 +8,8 @@
             <div class="f12 b-blue c-white p-5">{{ device.name }}</div>
           </div>
         </div> -->
-        <Preview :metadata="item.metadata" :background-img="bgNone" :is-show="true" :hide-box="true" style="margin-top: -5%; transform-origin: center left; transform: scale(0.45);" />
+        
+        <Preview :metadata="item.metadata" show="home" :background-img="bgNone" :is-show="true" :hide-box="true" />
       </el-carousel-item>
     </el-carousel>
   </div>
@@ -43,7 +44,7 @@
     },
     methods: {
       init() {
-        listCustomer_configuration().then((res) => {
+        listCustomer_configuration({ type: 2 }).then((res) => {
           for (var idx in res.rows) {
             res.rows[idx].metadata = JSON.parse(res.rows[idx].metadata)
           }

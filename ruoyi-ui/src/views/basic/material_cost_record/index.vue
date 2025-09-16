@@ -1,10 +1,10 @@
 <template>
   <div class="app-container">
     <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="物料损耗编号" prop="code">
+      <el-form-item label="增领材料编号" prop="code">
         <el-input
             v-model="queryParams.code"
-            placeholder="请输入物料损耗编号"
+            placeholder="请输入增领材料编号"
             clearable
             @keyup.enter.native="handleQuery"
         />
@@ -17,16 +17,16 @@
             @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <!-- <el-form-item label="损耗数量" prop="count">
+      <!-- <el-form-item label="增领数量" prop="count">
         <el-input
             v-model="queryParams.count"
-            placeholder="请输入损耗数量"
+            placeholder="请输入增领数量"
             clearable
             @keyup.enter.native="handleQuery"
         />
       </el-form-item> -->
-      <el-form-item label="损耗原因" prop="reason">
-        <el-select v-model="queryParams.reason" placeholder="请选择损耗原因" clearable>
+      <el-form-item label="增领原因" prop="reason">
+        <el-select v-model="queryParams.reason" placeholder="请选择增领原因" clearable>
           <el-option
               v-for="dict in dict.type.beta_material_cost_reason"
               :key="dict.value"
@@ -122,10 +122,10 @@
     <el-table v-loading="loading" :data="material_cost_recordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="编号" align="center" prop="id" width="120" />
-      <el-table-column label="物料损耗编号" align="center" prop="code" />
+      <el-table-column label="增领材料编号" align="center" prop="code" />
       <el-table-column label="物料编码" align="center" prop="name" show-overflow-tooltip />
-      <el-table-column label="损耗数量" align="center" prop="count" />
-      <el-table-column label="损耗原因" align="center" prop="reason">
+      <el-table-column label="增领数量" align="center" prop="count" />
+      <el-table-column label="增领原因" align="center" prop="reason">
         <template slot-scope="scope">
               <dict-tag :options="dict.type.beta_material_cost_reason" :value="scope.row.reason"/>
         </template>
@@ -185,7 +185,7 @@
         @pagination="getList"
     />
 
-    <!-- 添加或修改物料损耗对话框 -->
+    <!-- 添加或修改增领材料对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
@@ -195,12 +195,12 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="损耗数量" prop="count">
-              <el-input v-model="form.count" placeholder="请输入损耗数量" />
+            <el-form-item label="增领数量" prop="count">
+              <el-input v-model="form.count" placeholder="请输入增领数量" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="损耗原因" prop="reason">
+            <el-form-item label="增领原因" prop="reason">
               <el-radio-group v-model="form.reason">
                 <el-radio
                     v-for="dict in dict.type.beta_material_cost_reason"
@@ -278,7 +278,7 @@
         showSearch: true,
         // 总条数
         total: 0,
-        // 物料损耗表格数据
+        // 增领材料表格数据
         material_cost_recordList: [],
         // 弹出层标题
         title: "",
@@ -313,10 +313,10 @@
             { required: true, message: "物料名称不能为空", trigger: "change" }
           ],
           count: [
-            { required: true, message: "损耗数量不能为空", trigger: "blur" }
+            { required: true, message: "增领数量不能为空", trigger: "blur" }
           ],
           reason: [
-            { required: true, message: "损耗原因不能为空", trigger: "change" }
+            { required: true, message: "增领原因不能为空", trigger: "change" }
           ],
           day: [
             { required: true, message: "日期不能为空", trigger: "change" }
@@ -328,7 +328,7 @@
       this.getList();
     },
     methods: {
-      /** 查询物料损耗列表 */
+      /** 查询增领材料列表 */
       getList() {
         this.loading = true;
         this.queryParams.params = {};
@@ -403,7 +403,7 @@
       handleAdd() {
         this.reset();
         this.open = true;
-        this.title = "添加物料损耗";
+        this.title = "添加增领材料";
       },
       /** 修改按钮操作 */
       handleUpdate(row) {
@@ -412,7 +412,7 @@
         getMaterial_cost_record(id).then(response => {
           this.form = response.data;
           this.open = true;
-          this.title = "修改物料损耗";
+          this.title = "修改增领材料";
         });
       },
       /** 提交按钮 */
@@ -438,7 +438,7 @@
       /** 删除按钮操作 */
       handleDelete(row) {
         const ids = row.id || this.ids;
-        this.$modal.confirm('是否确认删除物料损耗编号为"' + ids + '"的数据项？').then(function() {
+        this.$modal.confirm('是否确认删除增领材料编号为"' + ids + '"的数据项？').then(function() {
           return delMaterial_cost_record(ids);
         }).then(() => {
           this.getList();

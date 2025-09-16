@@ -1,19 +1,26 @@
 <template>
   <div
-    class="draggable pos-r"
+    class="draggable pos-r df-c"
     @mousedown="onMouseDown"
     @mousemove="onMouseMove"
     @mouseup="onMouseUp"
     :style="getItemStyle()"
   >
     <template v-if="hideBox">
-      <div v-if="isLine()" :style="getLineStyle()"></div>
-      <img v-else :src="getImg()" class="w100" draggable="false" />
+      <div v-if="obj.type === 'line'" :style="getPageLineStyle()">
+        <div :style="getPageInLineStyle()" v-html="getPageInLineText()"></div>
+      </div>
+      <div v-else>
+        <img :src="getImg()" class="w100" draggable="false" />
+      </div>
     </template>
     <template v-else>
-      <img :src="obj.img" class="w100" draggable="false" />
+      <div v-if="obj.type === 'line'" :style="getPageLineStyle()">
+        <div :style="getPageInLineStyle()" v-html="getPageInLineText()"></div>
+      </div>
+      <img :src="obj.img" class="w100" draggable="false" v-else />
     </template>
-    <div class="pos-a box-card-xs m-b p-0" :style="obj.position === '右' ? 'width: 180px; left: 100%; top: 0; margin-left: 10px;' : 'width: 180px; left: -190px; top: 0; margin-right: 10px;'" v-if="obj.type === 'device' && !hideBox">
+    <div class="pos-a box-card-xs m-b p-0" :style="getPosition(obj)" v-if="obj.type === 'device' && !hideBox">
       <div class="f14 b-blue c-white p-l p-t-xs p-b-xs l-h-30 df-l">
         <div v-if="obj.gatewayStatus == '运行'" class="device-run"></div>
         <div v-if="obj.gatewayStatus == '离线'" class="device-off"></div>
@@ -42,6 +49,10 @@ export default {
       type: Number,
       required: true,
     },
+    show: {
+      type: String,
+      default: 'project'
+    },
     isShow: {
       type: Boolean,
       default: false
@@ -64,6 +75,84 @@ export default {
     };
   },
   methods: {
+    getPageLineStyle () {
+      let style = {}
+      style.position = 'relative'
+      style.width = '100%'
+      style.height = '100%'
+      if (this.obj.color === 'red') {
+        style.background = '#ab737c'
+      } else if (this.obj.color === 'green') {
+        style.background = '#b5edd5'
+      } else if (this.obj.color === 'blue') {
+        style.background = '#bbdef7'
+      }
+      style.borderRadius = '5px'
+      style.padding = '3px 0'
+      return style
+    },
+    getPageInLineStyle () {
+      let style = {}
+      style.height = '100%'
+      if (this.obj.line === 'horizontal') {
+        style.width = 'calc(50% + 1.5px)'
+        style.height = '94%'
+        style.marginTop = '3%'
+        style.borderRight = '3px dashed'
+      }
+      if (this.obj.line === 'vertical') {
+        style.width = '94%'
+        style.marginLeft = '3%'
+        style.height = 'calc(50% + 1.5px)'
+        style.borderBottom = '3px dashed'
+      }
+      if (this.obj.color === 'red') {
+        style.borderColor = 'rgb(255 65 65)'
+      } else if (this.obj.color === 'green') {
+        style.borderColor = 'rgb(115 183 154)'
+      } else if (this.obj.color === 'blue') {
+        style.borderColor = 'rgb(115 154 183)'
+      }
+      return style
+    },
+    getPageInLineText () {
+      var line = this.obj.line.split('-')
+      if (line.length === 2) {
+        return `<div class="line-${line[0]}"></div><div class="line-${line[1]}"></div>`
+      }
+    },
+    getPosition (obj) {
+      //  obj.position === '右' ? 'width: 180px; left: 100%; top: 0; margin-left: 10px;' : 'width: 180px; left: -190px; top: 0; margin-right: 10px;
+      if (obj.position === '上') {
+        return {
+          width: 180,
+          left: 0,
+          top: '-160%',
+        }
+      } else if (obj.position === '下') {
+        return {
+          width: 180,
+          left: 0,
+          bottom: '-160%',
+        }
+      } else if (obj.position === '左') {
+        return {
+          width: 180,
+          overflow: 'hidden',
+          left: '-180px',
+          top: 0,
+          marginRight: '10px',
+        }
+      } else if (obj.position === '右') {
+        return {
+          width: 180,
+          overflow: 'hidden',
+          left: '100%',
+          top: 0,
+          marginLeft: '10px',
+        }
+      }
+    },
 
     // 获取实时数据，每3秒执行一次
     getDeviceRealtime (id) {
@@ -96,13 +185,13 @@ export default {
         // 每3秒执行一次，但需要检查设备状态
         this.realtimeTimer = setTimeout(() => {
           this.getDeviceRealtime(id)
-        }, 3 * 1000)
+        }, 60 * 1000)
       }).catch((error) => {
         console.error('Error fetching device realtime data:', error);
         // 出错时也要继续定时任务，但需要检查设备状态
         this.realtimeTimer = setTimeout(() => {
           this.getDeviceRealtime(id)
-        }, 3 * 1000)
+        }, 60 * 1000)
       })
     },
     // 清除定时器
@@ -215,7 +304,7 @@ export default {
       return false
     },
     getImg () {
-      console.log(this.obj.type)
+      return this.obj.img
       if (this.obj.type === 'material') {
         return this.obj.img
       } else {
@@ -232,11 +321,7 @@ export default {
     getItemStyle () {
       var style = {}
       style.position = 'absolute'
-      if (this.hideBox) {
-        style.top = (this.obj.top * 0.5) + 'px'
-      } else {
-        style.top = this.obj.top + 'px'
-      }
+      style.top = this.obj.top + 'px'
       style.left = this.obj.left + 'px'
       style.width = this.obj.width + 'px'
       style.height = this.obj.height + 'px'
@@ -251,16 +336,26 @@ export default {
     onMouseDown(event) {
       if (!this.isShow) {
         this.isDragging = true;
-        this.offsetX = event.clientX * 2 - this.obj.left;
-        this.offsetY = event.clientY * 2 - this.obj.top;
+        if (this.show === 'project') {
+          this.offsetX = event.clientX * 2 - this.obj.left;
+          this.offsetY = event.clientY * 2 - this.obj.top;
+        } else {
+          this.offsetX = event.clientX - this.obj.left;
+          this.offsetY = event.clientY - this.obj.top;
+        }
         this.$emit('setActive', this.idx)
       }
     },
     onMouseMove(event) {
       if (!this.isShow) {
         if (this.isDragging) {
-          this.obj.left = event.clientX * 2 - this.offsetX;
-          this.obj.top = event.clientY * 2 - this.offsetY;
+          if (this.show === 'project') {
+            this.obj.left = event.clientX * 2 - this.offsetX;
+            this.obj.top = event.clientY * 2 - this.offsetY;
+          } else {
+            this.obj.left = event.clientX - this.offsetX;
+            this.obj.top = event.clientY - this.offsetY;
+          }
         }
       }
     },

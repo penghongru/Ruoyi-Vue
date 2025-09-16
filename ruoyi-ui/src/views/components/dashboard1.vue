@@ -359,7 +359,7 @@
         <el-col :span="7">
           <div class="dashboard-div" :style="{ height: bottomHeight + 'px' }">
             <div class="dashboard-div-title">
-              材料损耗率 {{ bottomHeight }}
+              材料损耗率
             </div>
             <div class="p-10 m-t-lg">
               <LineChart :chart-data="energyMaterialCostAnalysisData" :height="(bottomHeight - 80) + 'px'" />
@@ -558,7 +558,7 @@ export default {
                 data: ['总用能/产值', '压力露点', '损耗率'],
                 textStyle: { color: '#b8d9ff' }
             },
-            grid: { left: 40, right: 20, top: 40, bottom: 30 },
+            grid: { left: 60, right: 20, top: 40, bottom: 30 },
             xAxis: {
                 type: 'category',
                 data: res.data.xAxis,
@@ -585,7 +585,7 @@ export default {
                 data: ['用水', '用电', '用气', '压力露点', '能源利用率', '单位生产能耗'],
                 textStyle: { color: '#b8d9ff' }
             },
-            grid: { left: 40, right: 20, top: 80, bottom: 30 },
+            grid: { left: 60, right: 20, top: 80, bottom: 30 },
             xAxis: {
                 type: 'category',
                 data: res.data.xAxis,
@@ -642,7 +642,7 @@ export default {
                 data: ['压力露点', '产值', '非计划停机率'],
                 textStyle: { color: '#b8d9ff' }
             },
-            grid: { left: 40, right: 20, top: 40, bottom: 30 },
+            grid: { left: 60, right: 20, top: 40, bottom: 30 },
             xAxis: {
                 type: 'category',
                 data: res.data.xAxis,
