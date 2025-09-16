@@ -34,13 +34,8 @@
       </div>
       <el-row class="m-t" v-else :gutter="10" style="height: 76vh; overflow: auto;">
         <el-col :span="12" v-for="(item, idx) in list" :key="idx" v-if="item.config.isChart === '1' && item.history && item.history.length > 0">
-          <div class="m-b">
-            <Property :item="item" />
-            <!-- <div>
-              {{ item.name }}
-            </div>
-
-            <LineChart :chart-data="{}" height="275px" /> -->
+          <div class="m-b b-all p-10 def-br">
+            <Property :item="item" :date="date" />
           </div>
         </el-col>
       </el-row>
@@ -90,6 +85,7 @@ export default {
     },
     handleSearch () {
       this.loading = true
+      this.list = []
       getDeviceHistory(this.id).then(response => {
         this.loading = false
         this.list = response.data

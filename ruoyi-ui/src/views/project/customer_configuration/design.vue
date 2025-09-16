@@ -231,7 +231,7 @@ export default {
           name: '竖线',
           color: 'red',
           line: 'horizontal',
-          width: 15,
+          width: 12,
           height: 100
         },
         {
@@ -240,39 +240,39 @@ export default {
           color: 'red',
           line: 'vertical',
           width: 100,
-          height: 15
+          height: 12
         },
         {
           url: require('@/assets/line/sz.jpg'),
           name: '上左',
           color: 'red',
           line: 'up-left',
-          width: 15,
-          height: 15
+          width: 12,
+          height: 12
         },
         {
           url: require('@/assets/line/sy.jpg'),
           name: '上右',
           color: 'red',
           line: 'up-right',
-          width: 15,
-          height: 15
+          width: 12,
+          height: 12
         },
         {
           url: require('@/assets/line/xz.jpg'),
           name: '下左',
           color: 'red',
           line: 'down-left',
-          width: 15,
-          height: 15
+          width: 12,
+          height: 12
         },
         {
           url: require('@/assets/line/xy.jpg'),
           name: '下右',
           color: 'red',
           line: 'down-right',
-          width: 15,
-          height: 15
+          width: 12,
+          height: 12
         }
       ],
       metadata: {
@@ -455,8 +455,8 @@ export default {
         item.height = 100
       }
       if (type === 'line') {
-        item.width = 10
-        item.height = 10
+        item.width = 8
+        item.height = 8
       }
       item.rotate = 0
       item.zIndex = 1

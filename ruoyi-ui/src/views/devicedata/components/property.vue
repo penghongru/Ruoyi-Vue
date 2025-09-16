@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- {{ item }} -->
-    <div class="f14">
+    <div class="mt-10 f14">
       {{ item.name }} / {{ item.code }}
     </div>
 
@@ -22,6 +22,10 @@ export default {
     item: {
       type: Object,
       default: {}
+    },
+    date: {
+      type: String,
+      default: ''
     }
   },
   data() {
@@ -35,64 +39,65 @@ export default {
   watch: {
   },
   methods: {
-    doLine () {
-      let base = +new Date(1988, 9, 3);
-      let oneDay = 24 * 3600 * 1000;
-      let data = [[base, Math.random() * 300]];
-      for (let i = 1; i < 20000; i++) {
-        let now = new Date((base += oneDay));
-        data.push([+now, Math.round((Math.random() - 0.5) * 20 + data[i - 1][1])]);
+    doLine (data) {
+      let list = [];
+      let xAxis = []
+      for (let i = 1; i < data.length; i++) {
+        xAxis.push(data[i].time)
+        list.push(data[i].value);
       }
       this.line = {
-        tooltip: {
-          trigger: 'axis',
-          position: function (pt) {
-            return [pt[0], '0px'];
-          }
+        legend: {
+            data: [this.item.name],
+            textStyle: { color: '#b8d9ff' }
         },
-        xAxis: {
-          type: 'time',
-          boundaryGap: false
-        },
-        yAxis: {
-          type: 'value',
-          boundaryGap: [0, '100%']
-        },
+        grid: { left: 60, right: 20, top: 80, bottom: 30 },
         dataZoom: [
           {
-            type: 'inside',
-            start: 0,
-            end: 100
-          },
-          {
-            start: 0,
-            end: 100
+            show: true,
+            realtime: true,
+            start: data.length,
+            end: data.length + 30,
+            xAxisIndex: [0, 1]
           }
         ],
+        xAxis: {
+            type: 'category',
+            data: xAxis,
+            axisLine: { onZero: true },
+            axisLine: { lineStyle: { color: '#1ed6ff' } },
+            axisLabel: { color: '#b8d9ff' }
+        },
+        yAxis: {
+            type: 'value',
+            axisLine: { lineStyle: { color: '#1ed6ff' } },
+            axisLabel: { color: '#b8d9ff' }
+        },
         series: [
           {
-            name: '',
+            name: this.item.name,
             type: 'line',
-            smooth: true,
-            symbol: 'none',
+            symbolSize: 0,
             areaStyle: {},
-            data: data
+            data: list
           }
         ]
       };
     },
     getDeviceHistoryByPropertyId () {
-      console.log(this.item.history)
+      // console.log(this.item.history)
       this.loading = true
+      this.query.startTime = this.date
       getDeviceHistoryByPropertyId(this.item.history[0].deviceId, this.item.history[0].propertyId, this.query).then(response => {
         this.loading = false
-        console.log(response.data)
-        this.list = response.data
+        // console.log(response.data)
+        // this.list = response.data
+        this.doLine(response.data.data)
       })
     }
   },
   created() {
-    this.doLine()
+    // this.doLine()
     this.getDeviceHistoryByPropertyId()
   }
 }

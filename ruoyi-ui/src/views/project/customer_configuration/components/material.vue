@@ -80,7 +80,13 @@ export default {
       style.position = 'relative'
       style.width = '100%'
       style.height = '100%'
-      style.background = '#ab737c'
+      if (this.obj.color === 'red') {
+        style.background = '#ab737c'
+      } else if (this.obj.color === 'green') {
+        style.background = '#b5edd5'
+      } else if (this.obj.color === 'blue') {
+        style.background = '#bbdef7'
+      }
       style.borderRadius = '5px'
       style.padding = '3px 0'
       return style
@@ -89,16 +95,24 @@ export default {
       let style = {}
       style.height = '100%'
       if (this.obj.line === 'horizontal') {
-        style.width = 'calc(50% + 2px)'
-        style.height = '100%'
-        style.borderRight = '4px dashed'
+        style.width = 'calc(50% + 1.5px)'
+        style.height = '94%'
+        style.marginTop = '3%'
+        style.borderRight = '3px dashed'
       }
       if (this.obj.line === 'vertical') {
-        style.width = '100%'
-        style.height = 'calc(50% + 2px)'
-        style.borderBottom = '4px dashed'
+        style.width = '94%'
+        style.marginLeft = '3%'
+        style.height = 'calc(50% + 1.5px)'
+        style.borderBottom = '3px dashed'
       }
-      style.borderColor = 'rgb(255 65 65)'
+      if (this.obj.color === 'red') {
+        style.borderColor = 'rgb(255 65 65)'
+      } else if (this.obj.color === 'green') {
+        style.borderColor = 'rgb(115 183 154)'
+      } else if (this.obj.color === 'blue') {
+        style.borderColor = 'rgb(115 154 183)'
+      }
       return style
     },
     getPageInLineText () {
