@@ -46,6 +46,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null "> and agent_id = #{agentId}</if>
             <if test="customerId != null "> and customer_id = #{customerId}</if>
         </where>
+        order by create_time desc
         limit 1
     </select>
 
