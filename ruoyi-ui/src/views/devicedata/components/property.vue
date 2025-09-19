@@ -51,6 +51,7 @@ export default {
             data: [this.item.name],
             textStyle: { color: '#b8d9ff' }
         },
+        tooltip: { trigger: 'axis' },
         grid: { left: 60, right: 20, top: 80, bottom: 30 },
         dataZoom: [
           {

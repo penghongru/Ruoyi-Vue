@@ -28,7 +28,7 @@
         </div>
       </div>
       <div v-else class="p-l p-r">
-        <div class="dashboard-div pos-r" style="width: 100%; height: 250px;">
+        <div class="dashboard-div pos-r" style="width: 86%; height: 250px; margin: auto;">
           <div class="dashboard-div-title">
             系统流程图
           </div>

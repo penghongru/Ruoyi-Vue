@@ -13,6 +13,7 @@
             type="date"
             placeholder="选择日期"
             format="yyyy-MM-dd"
+            value-format="yyyy-MM-dd"
             size="mini">
           </el-date-picker>
         </div>

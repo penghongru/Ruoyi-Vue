@@ -40,7 +40,7 @@
         </el-input>
       </div>
     </div>
-    <div class="m-t-lg" v-if="obj.type === 'line' && (obj.line === 'horizontal' || obj.line === 'vertical')">
+    <div class="m-t-lg" v-if="obj.type === 'line' && (obj.line === 'horizontal' || obj.line === 'vertical' || obj.line === 'dot')">
       <label>
           长度
       </label>
@@ -50,6 +50,9 @@
         </el-input>
         <el-input class="w-100" v-model="obj.height" size="mini" v-if="obj.line === 'horizontal'">
           <template slot="append">高</template>
+        </el-input>
+        <el-input class="w-100" v-model="obj.length" size="mini" v-if="obj.line === 'dot'">
+          <template slot="append">长</template>
         </el-input>
       </div>
     </div>
@@ -62,6 +65,19 @@
           <el-radio-button label="red">红色</el-radio-button>
           <el-radio-button label="green">绿色</el-radio-button>
           <el-radio-button label="blue">蓝色</el-radio-button>
+        </el-radio-group>
+      </div>
+    </div>
+    <div class="m-t-lg" v-if="obj.type === 'line' && obj.line === 'dot'">
+      <label>
+          方向
+      </label>
+      <div class="m-t-xs">
+        <el-radio-group v-model="obj.dot" size="mini">
+          <el-radio-button label="up">上</el-radio-button>
+          <el-radio-button label="down">下</el-radio-button>
+          <el-radio-button label="left">左</el-radio-button>
+          <el-radio-button label="right">右</el-radio-button>
         </el-radio-group>
       </div>
     </div>

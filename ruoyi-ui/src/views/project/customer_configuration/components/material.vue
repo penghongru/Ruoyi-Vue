@@ -87,7 +87,21 @@ export default {
       } else if (this.obj.color === 'blue') {
         style.background = '#bbdef7'
       }
-      style.borderRadius = '5px'
+      if (this.obj.line === 'dot') {
+        style.backgroundSize = '100% 100%'
+        style.borderRadius = '50%'
+        style.border = '3px dashed '
+
+        if (this.obj.color === 'red') {
+          style.borderColor = 'rgb(255 65 65)'
+        } else if (this.obj.color === 'green') {
+          style.borderColor = 'rgb(115 183 154)'
+        } else if (this.obj.color === 'blue') {
+          style.borderColor = 'rgb(115 154 183)'
+        }
+      } else {
+        style.borderRadius = '5px'
+      }
       style.padding = '3px 0'
       return style
     },
@@ -105,6 +119,35 @@ export default {
         style.marginLeft = '3%'
         style.height = 'calc(50% + 1.5px)'
         style.borderBottom = '3px dashed'
+      }
+      if (this.obj.line === 'dot') {
+        if (this.obj.dot === 'down') {
+          style.transform = 'rotate(90deg)'
+          style.transformOrigin = 'left center'
+          style.marginTop = '10px'
+          style.marginLeft = '7px'
+        } else if (this.obj.dot === 'left') {
+          style.transform = 'rotate(180deg)'
+          style.transformOrigin = 'left center'
+          style.marginTop = '3px'
+          style.marginLeft = '0px'
+        } else if (this.obj.dot === 'right') {
+          style.transform = 'rotate(0deg)'
+          style.transformOrigin = 'left center'
+          style.marginTop = '3px'
+          style.marginLeft = '13px'
+        } else if (this.obj.dot === 'up') {
+          style.transform = 'rotate(270deg)'
+          style.transformOrigin = 'left center'
+          style.marginTop = '-5px'
+          style.marginLeft = '7px'
+        }
+
+        style.borderBottom = '3px dashed'
+        style.borderColor = 'rgb(255 65 65)'
+
+        style.width = this.obj.length + 'px'
+        style.height = '3px'
       }
       if (this.obj.color === 'red') {
         style.borderColor = 'rgb(255 65 65)'

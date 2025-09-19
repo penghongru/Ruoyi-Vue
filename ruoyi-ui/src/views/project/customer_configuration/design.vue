@@ -273,7 +273,17 @@ export default {
           line: 'down-right',
           width: 12,
           height: 12
-        }
+        },
+        {
+          url: require('@/assets/line/dot.png'),
+          name: '自定义标注',
+          color: 'red',
+          line: 'dot',
+          width: 20,
+          height: 20,
+          length: 50,
+          dot: 'down'
+        },
       ],
       metadata: {
         list: []
