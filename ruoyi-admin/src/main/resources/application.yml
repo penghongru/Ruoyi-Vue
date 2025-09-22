@@ -223,7 +223,8 @@ adapter:
       getStorageFacility: http://113.57.151.5:8050/hlwjjg/external/getStorageFacility,
       getQrcode: http://113.57.151.5:8050/hlwjjg/external/getQrcode,
       inbound: http://113.57.151.5:8050/hlwjjg/external/inbound,
-      cancel: http://113.57.151.5:8050/hlwjjg/external/cancel
+      cancel: http://113.57.151.5:8050/hlwjjg/external/cancel,
+      outbound: http://113.57.151.5:8050/hlwjjg/external/outbound,
     }
   sh:
     urlMap: {

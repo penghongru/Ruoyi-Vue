@@ -1,49 +1,53 @@
-平台标识（tpOpenId）：gm1504c49ukaoo2a19adut0vxyspe91s
+???????tpOpenId????gm1504c49ukaoo2a19adut0vxyspe91s
 
-企业名称：绍兴弗迪电池有限公司
-省用户名（tpwUserName）：BYDYZB
-企业标识（bciOpenId）：7lg6ibjwe7c7omvjk1aytab8fkg6gyzg
+???????????????????????
+????????tpwUserName????BYDYZB
+????????bciOpenId????7lg6ibjwe7c7omvjk1aytab8fkg6gyzg
 
-企业名称：宁波弗迪电池有限公司
-省用户名：xuyanglong
-bciOpenId：zb9u7izndhz2sd4j9ouixpkdcei2myjf
+????????????????????????
+????????xuyanglong
+bciOpenId??zb9u7izndhz2sd4j9ouixpkdcei2myjf
 
 
 
-省平台
+???
 https://gfmh.meescc.cn/solidPortal/#/
-绍兴弗迪电池有限公司
-账户：BYDYZB
-密码：Szfd123@
+???????????????
+?????BYDYZB
+????Szfd123@
 
------------------ 生产环境----------------------------------
-台州弗迪电池有限公司
-平台密钥：gm1504c49ukaoo2a19adut0vxyspe91s
-企业密钥：bsq56mh8kn8v77s1zq5k7ifyblupssvw
-用户名：TZfd12345678
-宁波弗迪电池有限公司
-平台密钥：gm1504c49ukaoo2a19adut0vxyspe91s
-企业密钥：kd1s9ve1j4igcqes2k9snt7nxmharbv9
-用户名：xuyanglong
-温州弗迪电池有限公司
-平台密钥：gm1504c49ukaoo2a19adut0vxyspe91s
-企业密钥：tjmggjnnlvd326ziuz5wsr6zjq06b2f5
-用户名：WZfd2024
-绍兴弗迪电池有限公司
-平台密钥：gm1504c49ukaoo2a19adut0vxyspe91s
-企业密钥：xu5qxuedrust1ezqwnfylglx8jkmpq68
-用户名：BYDYZB
-
-
-
-https://gfmh.meescc.cn/solidPortal/#/；
-账号：TZfd12345678
-密码：TZfd123456@
+----------------- ????????----------------------------------
+??????????????
+???????gm1504c49ukaoo2a19adut0vxyspe91s
+????????bsq56mh8kn8v77s1zq5k7ifyblupssvw
+???????TZfd12345678
+????????????????
+???????gm1504c49ukaoo2a19adut0vxyspe91s
+????????kd1s9ve1j4igcqes2k9snt7nxmharbv9
+???????xuyanglong
+???????????????
+???????gm1504c49ukaoo2a19adut0vxyspe91s
+????????tjmggjnnlvd326ziuz5wsr6zjq06b2f5
+???????WZfd2024
+???????????????
+???????gm1504c49ukaoo2a19adut0vxyspe91s
+????????xu5qxuedrust1ezqwnfylglx8jkmpq68
+???????BYDYZB
 
 
 
+https://gfmh.meescc.cn/solidPortal/#/??
+????TZfd12345678
+????TZfd123456@
 
-{"code":"00000","message":"ok","data":{"id":7193292,"batteryContent":null,"wlpgId":2038145,"bciId":457003,"wpiId":654974,"wlprBatchCode":"HWCS10241739279248227891","wlprProduce":0.0,"wlprJldw":1,"wlprJldwStr":null,"wlprBcode":"HW13","wlprScode":"900-014-13","wlprName":"废胶","wlprShape":"L","wlprShapeStr":null,"wlprScssbm":"MF0001","wlprRqbzbm":"TS002","wlprPackType":1,"wlprPackTypeStr":null,"wlprPackNum":1,"wlprJbr":"张植利","wlprFeature":null,"wlprStatus":0,"wlprStatusStr":null,"wlprQx":1,"wlprIsUpload":0,"wlprIsUploadStr":null,"wlprCartonNumber":null,"wlprZxyy":null,"wlerId":null,"wldrId":null,"wlsrId":null,"wlprLyczwbsj":null,"wlprLyczjbr":null,"wlprRemark":null,"wlprDelivery":null,"wlprProduceTime":"2025-02-11 21:07:28","wlprQxStr":null,"wlprCreator":"admin","wlprCreateTime":"2025-02-11 21:07:28","wlprModifier":null,"wlprModifiedTime":null,"modifier":null,"modifierCause":null,"wlprAddress":null,"wlprNumberCode":"91331024MA7LCX49339000141320250211007","wlprComponents":null,"wlprHarmfulIngredient":null,"wlprMattersNeedingAttention":null,"wlprWorkShopId":null,"wlprWorkShopName":null,"wdesMac":null,"wldbEndFrom":3,"userKey":null,"token":null,"wlprUrl":null,"bdsName":null,"wlprDataId":null,"wlprBqgjsxm":null,"wlprEwmwb":null,"wlprType":null,"wlprIsHistory":null,"bciNational":null},"ok":true}
+
+https://gfmh.meescc.cn/solidPortal/#/
+WZfd2024
+WZfd2024@
 
 
-{"bciId":"457003","palnStroageId":"855765","produceRegistrationList":[{"id":7193292}],"wldbEndFrom":"1","wlerAddress":"杭州市余杭区临平街道","wlerComponents":"e","wlerCreator":"admin","wlerHarmfulIngredient":"废油","wlerMattersNeedingAttention":"密封保存","wlpgId":"654974","ysDepartmentId":"340122","zcDepartmentId":"220563"}
+
+{"code":"00000","message":"ok","data":{"id":7193292,"batteryContent":null,"wlpgId":2038145,"bciId":457003,"wpiId":654974,"wlprBatchCode":"HWCS10241739279248227891","wlprProduce":0.0,"wlprJldw":1,"wlprJldwStr":null,"wlprBcode":"HW13","wlprScode":"900-014-13","wlprName":"???","wlprShape":"L","wlprShapeStr":null,"wlprScssbm":"MF0001","wlprRqbzbm":"TS002","wlprPackType":1,"wlprPackTypeStr":null,"wlprPackNum":1,"wlprJbr":"?????","wlprFeature":null,"wlprStatus":0,"wlprStatusStr":null,"wlprQx":1,"wlprIsUpload":0,"wlprIsUploadStr":null,"wlprCartonNumber":null,"wlprZxyy":null,"wlerId":null,"wldrId":null,"wlsrId":null,"wlprLyczwbsj":null,"wlprLyczjbr":null,"wlprRemark":null,"wlprDelivery":null,"wlprProduceTime":"2025-02-11 21:07:28","wlprQxStr":null,"wlprCreator":"admin","wlprCreateTime":"2025-02-11 21:07:28","wlprModifier":null,"wlprModifiedTime":null,"modifier":null,"modifierCause":null,"wlprAddress":null,"wlprNumberCode":"91331024MA7LCX49339000141320250211007","wlprComponents":null,"wlprHarmfulIngredient":null,"wlprMattersNeedingAttention":null,"wlprWorkShopId":null,"wlprWorkShopName":null,"wdesMac":null,"wldbEndFrom":3,"userKey":null,"token":null,"wlprUrl":null,"bdsName":null,"wlprDataId":null,"wlprBqgjsxm":null,"wlprEwmwb":null,"wlprType":null,"wlprIsHistory":null,"bciNational":null},"ok":true}
+
+
+{"bciId":"457003","palnStroageId":"855765","produceRegistrationList":[{"id":7193292}],"wldbEndFrom":"1","wlerAddress":"????????????????","wlerComponents":"e","wlerCreator":"admin","wlerHarmfulIngredient":"????","wlerMattersNeedingAttention":"?????","wlpgId":"654974","ysDepartmentId":"340122","zcDepartmentId":"220563"}

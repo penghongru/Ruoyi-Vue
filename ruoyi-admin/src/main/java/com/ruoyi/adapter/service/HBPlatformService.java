@@ -213,6 +213,40 @@ public class HBPlatformService {
 
     }
 
+    public Object wasteOutbound(WarehouseRecordWrapper warehouseRecord, OutboundRecord outboundRecord) {
+        HttpResponse<String> response = null;
+        try {
+            HashMap<String, Object> params = new HashMap<>();
+            params.put("dataId", UUID.randomUUID().toString());
+            params.put("enterId", getEnterId());
+            params.put("outboundType", "1");
+            Date now = new Date();
+            params.put("outTime", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", now));
+
+            params.put("inboundArrays", "贮存入库");
+            String accountId = Optional.of(warehouseRecord)
+                    .map(WarehouseRecord::getUploadInfo)
+                    .map(JSONObject::parseObject)
+                    .map(job -> job.getString("accountId"))
+                    .orElse(null);
+            if (accountId == null) {
+                throw new ServiceException("当前入库记录未上报省平台");
+            }
+            params.put("accountId", accountId);
+            TreeMap<String, Object> body = new TreeMap<>();
+            body.put("key", key);
+            body.put("json", encrypt(JSONObject.toJSONString(params)));
+            Unirest.setTimeouts(0, 0);
+            response = Unirest.post(urlMap.get("outbound"))
+                    .header("Content-Type", "application/json")
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+        } catch (Exception e) {
+            throw new ServiceException("获取标签二维码失败: " + e.getMessage());
+        }
+        return response.getBody();
+    }
+
 
     public String reportWeight(WarehouseRecord warehouseRecord) {
         HttpResponse<String> response = null;
