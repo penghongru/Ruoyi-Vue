@@ -93,6 +93,6 @@ export function dispatchRepaire_bill(id, data) {
   return request({
     url: '/after/repaire_bill/' + id + '/dispatch',
     method: 'post',
-    data: data
+    params: data
   })
 }

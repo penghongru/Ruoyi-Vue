@@ -228,12 +228,126 @@
                   </el-col>
                   <el-col :span="24">
                     <el-form-item label="故障图片" prop="faultImg">
-                      <image-upload v-model="form.faultImg"/>
+                      <image-upload v-model="form.faultImg" :disabled="true"/>
                     </el-form-item>
                   </el-col>
                 </el-row>
               </div>
             </el-card>
+            <el-card shadow="never" class="m-t">
+              <div slot="header" class="clearfix">
+                <span>故障解决</span>
+              </div>
+              <div class="m-t p-r-lg">
+                <el-row :gutter="20">
+                  <el-col :span="12">
+                    <el-form-item label="解决方案" prop="solveMethod">
+                      <el-input v-model="form.solveMethod" type="textarea" placeholder="请输入解决方案" :disabled="true" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="24">
+                    <el-form-item label="解决图片" prop="solveImg">
+                      <image-upload v-model="form.solveImg" :disabled="true"/>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </div>
+            </el-card>
+          </el-tab-pane>
+          <el-tab-pane label="付款及验收">
+            <el-card shadow="never">
+              <div slot="header" class="clearfix">
+                <span>客户付款</span>
+              </div>
+              <div class="m-t p-r-lg">
+                <el-row :gutter="20">
+                  <el-col :span="12">
+                    <el-form-item label="维修金额" prop="repairAmount">
+                      <el-input v-model="form.repairAmount" placeholder="" :disabled="true" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12">
+                    <el-form-item label="付款时间" prop="payTime">
+                      <el-input v-model="form.payTime" placeholder="" :disabled="true" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12">
+                    <el-form-item label="付款单号" prop="payNumber">
+                      <el-input v-model="form.payNumber" placeholder="" :disabled="true" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12">
+                    <el-form-item label="付款流水号" prop="paySerialNumber">
+                      <el-input v-model="form.paySerialNumber" placeholder="" :disabled="true" />
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </div>
+            </el-card>
+            <el-card shadow="never" class="m-t">
+              <div slot="header" class="clearfix">
+                <span>客户验收</span>
+              </div>
+              <div class="m-t p-r-lg">
+                <el-row :gutter="20">
+                  <el-col :span="12">
+                    <el-form-item label="验收时间" prop="checkTime">
+                      <el-date-picker clearable
+                                      v-model="form.checkTime"
+                                      type="date"
+                                      value-format="yyyy-MM-dd"
+                                      placeholder="请选择验收时间" :disabled="true" >
+                      </el-date-picker>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                  <el-col :span="12">
+                    <el-form-item label="验收评分" prop="checkRate">
+                      <el-rate v-model="form.checkRate" placeholder="请输入验收评分" :disabled="true" class="m-t" />
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                  <el-col :span="12">
+                    <el-form-item label="验收描述" prop="checkDescription">
+                      <el-input v-model="form.checkDescription" type="textarea" placeholder="请输入内容" :disabled="true" />
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                  <el-col :span="24">
+                    <el-form-item label="验收书" prop="checkImg">
+                      <image-upload v-model="form.checkImg" :disabled="true" />
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </div>
+            </el-card>
+          </el-tab-pane>
+          <el-tab-pane label="配件信息">
+            <div class="m-t p-r-lg">
+              <el-table :data="[]">
+                <el-table-column align="center" label="#" prop="id" width="65"/>
+                <el-table-column align="center" label="配件编号" prop="partCode"/>
+                <el-table-column align="center" label="配件名称" prop="partName"/>
+                <el-table-column align="center" label="配件单位" prop="num"/>
+                <el-table-column align="center" label="配件规格" prop="price"/>
+                <el-table-column align="center" label="配件数量" prop="price"/>
+                <el-table-column align="center" label="操作" prop="totalPrice"/>
+              </el-table>
+            </div>
+          </el-tab-pane>
+          <el-tab-pane label="操作日志">
+            <div class="m-t p-r-lg">
+              <el-table :data="[]">
+                <el-table-column align="center" label="#" prop="id" width="65"/>
+                <el-table-column align="center" label="操作类型" prop="partCode" width="120"/>
+                <el-table-column align="center" label="操作人员" prop="partName" width="120"/>
+                <el-table-column align="center" label="操作描述" prop="num"/>
+                <el-table-column align="center" label="操作时间" prop="price" width="120"/>
+              </el-table>
+            </div>
           </el-tab-pane>
         </el-tabs>
 
@@ -327,11 +441,6 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="维修金额" prop="repairAmount">
-              <el-input v-model="form.repairAmount" placeholder="请输入维修金额" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
             <el-form-item label="维修工程师编号" prop="repairEngineerId">
               <el-input v-model="form.repairEngineerId" placeholder="请输入维修工程师编号" />
             </el-form-item>
@@ -346,41 +455,6 @@
               <el-input v-model="form.repairEngineerContract" placeholder="请输入维修工程师联系方式" />
             </el-form-item>
           </el-col> -->
-          <el-col :span="12">
-            <el-form-item label="解决方案" prop="solveMethod">
-              <el-input v-model="form.solveMethod" placeholder="请输入解决方案" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="解决图片" prop="solveImg">
-              <image-upload v-model="form.solveImg"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="验收时间" prop="checkTime">
-              <el-date-picker clearable
-                              v-model="form.checkTime"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择验收时间">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="验收评分" prop="checkRate">
-              <el-input v-model="form.checkRate" placeholder="请输入验收评分" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="验收描述" prop="checkDescription">
-              <el-input v-model="form.checkDescription" type="textarea" placeholder="请输入内容" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="验收书" prop="checkImg">
-              <image-upload v-model="form.checkImg"/>
-            </el-form-item>
-          </el-col>
           <el-col :span="24">
             <el-form-item label="验收签名" prop="checkSignImg">
               <image-upload v-model="form.checkSignImg"/>
