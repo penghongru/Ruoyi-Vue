@@ -603,9 +603,9 @@ export default {
 
       const path = this.$route.path;
       if (path === '/after_sale/repaire_bill') {
-        this.form.faultType = 1
+        this.form.billType = 'tenant'
       } else {
-        this.form.faultType = 2
+        this.form.billType = 'beiteng'
       }
       this.resetForm("form");
     },
