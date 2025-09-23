@@ -201,23 +201,23 @@
     <el-table v-loading="loading" :data="part_request_billList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="编号" align="center" prop="id" />
-      <!-- <el-table-column label="配件申请单号" align="center" prop="code" /> -->
-      <!-- <el-table-column label="故障单编号" align="center" prop="faultBillId" /> -->
+      <el-table-column label="配件申请单号" align="center" prop="code" />
+      <!-- <el-table-column label="故障单编号" align="center" prop="faultBillId" />
       <el-table-column label="故障单号" align="center" prop="faultBillCode" />
-      <!-- <el-table-column label="维修单编号" align="center" prop="repairBillId" /> -->
+      <el-table-column label="维修单编号" align="center" prop="repairBillId" />
       <el-table-column label="维修单号" align="center" prop="repairBillCode" />
-      <!-- <el-table-column label="项目编号" align="center" prop="projectId" /> -->
-      <el-table-column label="项目名称" align="center" prop="projectName" />
-      <!-- <el-table-column label="设备编号" align="center" prop="deviceId" /> -->
+      <el-table-column label="项目编号" align="center" prop="projectId" />
+      <el-table-column label="项目名称" align="center" prop="projectName" /> -->
+      <el-table-column label="设备编号" align="center" prop="deviceId" />
       <el-table-column label="设备名称" align="center" prop="deviceName" />
-      <!-- <el-table-column label="代理商编号" align="center" prop="agentId" /> -->
+      <el-table-column label="代理商编号" align="center" prop="agentId" />
       <el-table-column label="代理商名称" align="center" prop="agentName" />
-      <!-- <el-table-column label="客户编号" align="center" prop="customerId" /> -->
+      <el-table-column label="客户编号" align="center" prop="customerId" />
       <el-table-column label="客户名称" align="center" prop="customerName" />
-      <el-table-column label="客户联系人" align="center" prop="customerContract" />
+      <!-- <el-table-column label="客户联系人" align="center" prop="customerContract" />
       <el-table-column label="客户联系电话" align="center" prop="customerPhone" />
-      <!-- <el-table-column label="配件状态" align="center" prop="partStatus" /> -->
-      <!-- <el-table-column label="申请时间" align="center" prop="requestDate" width="180">
+      <el-table-column label="配件状态" align="center" prop="partStatus" />
+      <el-table-column label="申请时间" align="center" prop="requestDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.requestDate, '{y}-{m}-{d}') }}</span>
         </template>
@@ -282,12 +282,12 @@
             <el-row :gutter="20">
               <el-col :span="12">
                 <el-form-item label="设备" prop="deviceId">
-                  <ChoiceDevice v-model="form.deviceId" placeholder="请输入设备编号" />
+                  <ChoiceDevice v-model="form.deviceId" :obj="form" placeholder="请输入设备编号" />
                 </el-form-item>
               </el-col>
               <el-col :span="12">
                 <el-form-item label="设备名称" prop="deviceName">
-                  <el-input v-model="form.deviceName" placeholder="请输入设备名称" :disabled="true" />
+                  <el-input v-model="form.deviceName" :obj="form" placeholder="请输入设备名称" :disabled="true" />
                 </el-form-item>
               </el-col>
             </el-row>

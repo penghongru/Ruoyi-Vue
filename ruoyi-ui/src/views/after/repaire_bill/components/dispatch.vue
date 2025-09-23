@@ -100,13 +100,15 @@
                     </el-form-item>
                   </el-col>
                   <el-col :span="12">
-                    <el-form-item label="维修人员" prop="targetUserId">
-                      <el-input v-model="query.targetUserId" placeholder="请选择维修人员" />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12">
-                    <el-form-item label="维修人员" prop="targetUserName">
-                      <el-input v-model="query.targetUserName" placeholder="自动生成" />
+                    <el-form-item label="维修人员" prop="targetUserId" v-if="query.dispatchType === 'customer'">
+                      <el-select v-model="query.targetUserId" placeholder="请选择维修人员" @change="handleTargetUserIdChange">
+                        <el-option
+                          v-for="item in employeeList"
+                          :key="item.userId"
+                          :label="item.userName"
+                          :value="item.userId"
+                        />
+                      </el-select>
                     </el-form-item>
                   </el-col>
                 </el-row>
@@ -411,6 +413,7 @@
 
 <script>
 import { listRepaire_bill, getRepaire_bill, delRepaire_bill, dispatchRepaire_bill } from "@/api/after/repaire_bill";
+import { getDevice, getEmployeeList } from "@/api/business/device";
 import { ChoiceDevice } from "@/components/DeviceManage";
 import { ChoiceAgent } from "@/components/AgentManage";
 import { ChoiceCustomer } from "@/components/CustomerManage";
@@ -523,6 +526,8 @@ export default {
         targetUserId: '',
         targetUserName: ''
       },
+      employeeList: [],
+      device: {},
       // 表单参数
       form: {},
       // 表单校验
@@ -531,6 +536,24 @@ export default {
     };
   },
   methods: {
+    getDevice() {
+      if (this.form.deviceId) {
+        getDevice(this.form.deviceId).then(response => {
+          this.device = response.data;
+          console.log(this.device)
+        });
+      }
+    },
+    getEmployeeList() {
+      getEmployeeList().then(response => {
+        this.employeeList = response.data;
+      });
+    },
+    handleTargetUserIdChange () {
+      if (this.query.targetUserId) {
+        this.query.targetUserName = this.employeeList.find(item => item.userId === this.query.targetUserId)?.userName || ''
+      }
+    },
     /** 查询维修单列表 */
     getList() {
       this.loading = true;
@@ -681,13 +704,21 @@ export default {
         this.form = response.data;
         this.open = true;
         this.title = "处理工单";
+        this.getDevice()
       });
+      this.getEmployeeList()
     },
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.id != null) {
+            if (this.query.dispatchType === 'beiteng') {
+              this.query.targetUserId = this.device.salesId
+              this.query.targetUserName = this.device.salesName
+            }
+            this.query.targetUserId = this.device.salesId
+            this.query.targetUserName = this.device.salesName
             dispatchRepaire_bill(this.form.id, this.query).then(response => {
               this.$modal.msgSuccess("派工成功");
               this.open = false;
