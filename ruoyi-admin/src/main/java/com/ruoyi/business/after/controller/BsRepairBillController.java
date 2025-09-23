@@ -15,7 +15,9 @@ import com.ruoyi.common.utils.StreamUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.after.domain.BsRepairBill;
+import com.ruoyi.business.after.domain.BsRepairBillStatusLog;
 import com.ruoyi.business.after.service.IBsRepairBillService;
+import com.ruoyi.business.after.service.IBsRepairBillStatusLogService;
 import com.ruoyi.business.after.service.IDispatchOrderDataService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -32,6 +34,9 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsRepairBillController extends BaseController {
     @Resource
     private IBsRepairBillService bsRepairBillService;
+
+    @Resource
+    private IBsRepairBillStatusLogService repairBillStatusLogService;
 
     @Resource
     private IDispatchOrderDataService dispatchOrderDataService;
@@ -249,5 +254,15 @@ public class BsRepairBillController extends BaseController {
     @GetMapping("/dispatch-order-by-code")
     public AjaxResult generateDispatchOrderDataByCode(@RequestParam String repairBillCode) {
         return dispatchOrderDataService.generateDispatchOrderDataByCode(repairBillCode);
+    }
+
+    // ==================== 维修单状态流转日志接口 ====================
+
+    @ApiOperation("获取维修单状态流转日志列表")
+    @PreAuthorize("@ss.hasPermi('after:repaire_bill:query')")
+    @GetMapping("/{id}/status-logs")
+    public AjaxResult getRepairBillStatusLogs(@PathVariable Long id) {
+        List<BsRepairBillStatusLog> statusLogs = repairBillStatusLogService.selectBsRepairBillStatusLogByRepairBillId(id);
+        return success(statusLogs);
     }
 }
