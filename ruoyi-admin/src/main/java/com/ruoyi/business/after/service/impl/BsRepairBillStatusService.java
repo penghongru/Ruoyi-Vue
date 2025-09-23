@@ -352,8 +352,12 @@ public class BsRepairBillStatusService {
      */
     private String generateRepairBillCode() {
         String dateStr = DateUtils.dateTimeNow("yyyyMMdd");
-        long seqId = Long.parseLong(Seq.getId());
-        return "WX" + dateStr + String.format("%04d", seqId % 10000);
+
+        // 使用当前时间戳的后4位作为序号，确保基本唯一性
+        long timestamp = System.currentTimeMillis();
+        long seqId = timestamp % 10000;
+
+        return "WX" + dateStr + String.format("%04d", seqId);
     }
 
     /**
