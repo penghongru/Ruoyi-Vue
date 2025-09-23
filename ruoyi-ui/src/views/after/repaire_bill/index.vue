@@ -527,6 +527,15 @@
       <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width" width="120">
         <template slot-scope="scope">
           <el-button
+            v-if="scope.row.repairStatus === '待派工'"
+            size="mini"
+            type="text"
+            @click="handleDispatch(scope.row)"
+            v-hasPermi="['after:repaire_bill:dispatch']"
+          >派工</el-button>
+
+          <el-button
+            v-else
             size="mini"
             type="text"
             @click="handleView(scope.row)"
@@ -558,6 +567,8 @@
     />
 
     <AddRepaireBill ref="add" @getList="getList" />
+    <DispatchRepaireBill ref="dispatch" @getList="getList" />
+    <infoRepaireBill ref="info" />
 
     <!-- 添加或修改维修单对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
@@ -897,6 +908,8 @@ import { ChoiceDevice } from "@/components/DeviceManage";
 import { ChoiceAgent } from "@/components/AgentManage";
 import { ChoiceCustomer } from "@/components/CustomerManage";
 import AddRepaireBill from './components/add.vue'
+import DispatchRepaireBill from './components/dispatch.vue'
+import infoRepaireBill from "./components/info.vue";
 
 export default {
   name: "Repaire_bill",
@@ -904,7 +917,9 @@ export default {
     ChoiceDevice,
     ChoiceAgent,
     ChoiceCustomer,
-    AddRepaireBill
+    AddRepaireBill,
+    DispatchRepaireBill,
+    infoRepaireBill
   },
   props: {
     // 数量限制
@@ -1049,9 +1064,9 @@ export default {
       // 当前路由地址
       const path = this.$route.path;
       if (path === '/after_sale/repaire_bill') {
-        this.queryParams.faultType = 1
+        this.queryParams.billType = 'tenant'
       } else {
-        this.queryParams.faultType = 2
+        this.queryParams.billType = 'beiteng'
       }
 
       listRepaire_bill(this.queryParams).then(response => {
@@ -1164,8 +1179,11 @@ export default {
       // this.open = true;
       // this.title = "添加维修单";
     },
+    handleDispatch (row) {
+      this.$refs.dispatch.handleDispatch(row)
+    },
     handleView (row) {
-      
+      this.$refs.info.handleView(row)
     },
     /** 修改按钮操作 */
     handleUpdate(row) {

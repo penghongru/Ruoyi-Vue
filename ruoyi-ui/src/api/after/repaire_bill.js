@@ -87,3 +87,12 @@ export function generateDispatchOrderDataByCode(repairBillCode) {
     params: { repairBillCode: repairBillCode }
   })
 }
+
+// POST /{id}/dispatch - 维修单派工
+export function dispatchRepaire_bill(id, data) {
+  return request({
+    url: '/after/repaire_bill/' + id + '/dispatch',
+    method: 'post',
+    data: data
+  })
+}

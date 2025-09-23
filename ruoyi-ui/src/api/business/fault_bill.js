@@ -69,7 +69,6 @@ export function createRepairBillFromFault(faultBillId) {
   })
 }
 
-
 export function cancelFaultBill(faultBillId) {
   return request({
     url: '/business/fault_bill/' + faultBillId + '/cancel',
