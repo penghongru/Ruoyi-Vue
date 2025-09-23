@@ -1,5 +1,8 @@
 package com.ruoyi.business.basic.service.impl;
 
+import com.ruoyi.business.after.service.IBsRepairBillService;
+import com.ruoyi.business.after.service.IBsRepairBillStatusLogService;
+import com.ruoyi.business.after.domain.BsRepairBill;
 import com.ruoyi.business.basic.domain.*;
 import com.ruoyi.business.basic.service.*;
 import com.ruoyi.common.utils.DateUtils;
@@ -39,6 +42,12 @@ public class ApprovalStatusSyncServiceImpl implements IApprovalStatusSyncService
     @Resource
     private IndexBasicService indexBasicService;
 
+    @Resource
+    private IBsRepairBillService repairBillService;
+
+    @Resource
+    private IBsRepairBillStatusLogService repairBillStatusLogService;
+
     
     @Override
     public void syncApprovalStatus(String approvalType, Long beApprovalId, String approvalStatus, Long approvalOrderId) {
@@ -61,6 +70,9 @@ public class ApprovalStatusSyncServiceImpl implements IApprovalStatusSyncService
                 case "water_cost":
                     syncWaterCostStatus(beApprovalId, approvalStatus, approvalOrderId);
                     break;
+                case "dispatch_repair":
+                    syncDispatchRepairStatus(beApprovalId, approvalStatus, approvalOrderId);
+                    break;
                 default:
                     log.warn("未知的审批类型: {}", approvalType);
             }
@@ -71,7 +83,77 @@ public class ApprovalStatusSyncServiceImpl implements IApprovalStatusSyncService
             log.error("同步审批状态失败，审批类型: {}, 数据ID: {}", approvalType, beApprovalId, e);
         }
     }
-    
+
+    /**
+     * 同步派工审批状态到维修单
+     */
+    private void syncDispatchRepairStatus(Long beApprovalId, String approvalStatus, Long approvalOrderId) {
+        try {
+            BsRepairBill repairBill = repairBillService.selectBsRepairBillById(beApprovalId);
+            if (repairBill == null) {
+                log.warn("维修单不存在，维修单ID: {}", beApprovalId);
+                return;
+            }
+
+            String originalStatus = repairBill.getRepairStatus();
+            String originalDispatchApprovalStatus = repairBill.getDispatchApprovalStatus();
+
+            // 根据审批状态更新维修单状态
+            switch (approvalStatus) {
+                case "processing":
+                    // 审批中
+                    repairBill.setDispatchApprovalStatus("审批中");
+                    break;
+                case "approved":
+                    // 审批通过 - 派工审批完成，维修单状态从"待派工"变为"已派工"
+                    repairBill.setDispatchApprovalStatus("审批通过");
+                    if ("待派工".equals(repairBill.getRepairStatus())) {
+                        repairBill.setRepairStatus("已派工");
+                        repairBill.setDispatchTime(DateUtils.getNowDate()); // 设置派工时间
+                    }
+                    break;
+                case "rejected":
+                    // 审批驳回
+                    repairBill.setDispatchApprovalStatus("审批驳回");
+                    break;
+                default:
+                    log.warn("未知的审批状态: {}", approvalStatus);
+                    return;
+            }
+
+            // 设置审批单ID
+            repairBill.setApprovalId(approvalOrderId);
+            repairBill.setUpdateBy("system");
+            repairBill.setUpdateTime(DateUtils.getNowDate());
+
+            // 更新维修单
+            int result = repairBillService.updateBsRepairBill(repairBill);
+            if (result > 0) {
+                log.info("维修单派工审批状态已更新，维修单ID: {}, 原状态: {} -> {}, 原派工审批状态: {} -> {}",
+                    beApprovalId, originalStatus, repairBill.getRepairStatus(),
+                    originalDispatchApprovalStatus, repairBill.getDispatchApprovalStatus());
+
+                // 记录状态流转日志
+                if (!originalStatus.equals(repairBill.getRepairStatus())) {
+                    repairBillStatusLogService.logStatusChange(
+                        beApprovalId,
+                        repairBill.getCode(),
+                        originalStatus,
+                        repairBill.getRepairStatus(),
+                        "dispatch_approve",
+                        "派工审批完成，状态自动更新",
+                        "审批单ID: " + approvalOrderId
+                    );
+                }
+            } else {
+                log.error("更新维修单派工审批状态失败，维修单ID: {}", beApprovalId);
+            }
+
+        } catch (Exception e) {
+            log.error("同步维修单派工审批状态失败，维修单ID: {}", beApprovalId, e);
+        }
+    }
+
     @Override
     public void onApprovalApproved(String approvalType, Long beApprovalId, Long approvalOrderId) {
         syncApprovalStatus(approvalType, beApprovalId, "approved", approvalOrderId);
