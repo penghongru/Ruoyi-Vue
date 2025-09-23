@@ -92,29 +92,25 @@
               <div class="p-r-lg">
                 <el-row :gutter="20">
                   <el-col :span="12">
-                    <el-form-item label="维修人员" prop="repairEngineerName">
-                      <el-input v-model="form.repairEngineerName" placeholder="自动生成" :disabled="true" />
+                    <el-form-item label="维修方式" prop="dispatchType">
+                      <el-radio-group v-model="query.dispatchType">
+                        <el-radio label="customer">自行维修</el-radio>
+                        <el-radio label="beiteng">贝腾维修</el-radio>
+                      </el-radio-group>
                     </el-form-item>
                   </el-col>
                   <el-col :span="12">
-                    <el-form-item label="联系电话" prop="agentId">
-                      <ChoiceAgent v-model="form.agentId" placeholder="请输入代理商编号" :disabled="true" />
+                    <el-form-item label="维修人员" prop="targetUserId">
+                      <el-input v-model="query.targetUserId" placeholder="请选择维修人员" />
                     </el-form-item>
                   </el-col>
-                </el-row>
-                <el-row :gutter="20">
                   <el-col :span="12">
-                    <el-form-item label="要求到达时间" prop="requireArriveTime">
-                      <el-date-picker clearable
-                                      v-model="form.requireArriveTime"
-                                      type="date"
-                                      value-format="yyyy-MM-dd"
-                                      placeholder="请选择要求到达时间">
-                      </el-date-picker>
+                    <el-form-item label="维修人员" prop="targetUserName">
+                      <el-input v-model="query.targetUserName" placeholder="自动生成" />
                     </el-form-item>
                   </el-col>
                 </el-row>
-                <el-row :gutter="20">
+                <!-- <el-row :gutter="20">
                   <el-col :span="12">
                     <el-form-item label="是否更换配件" prop="isChangePart">
                       <el-radio-group v-model="form.isChangePart">
@@ -159,11 +155,11 @@
                       </el-radio-group>
                     </el-form-item>
                   </el-col>
-                </el-row>
+                </el-row> -->
               </div>
             </el-card>
           </el-tab-pane>
-          <el-tab-pane label="配件信息">
+          <!-- <el-tab-pane label="配件信息">
             <div class="m-t p-r-lg">
               <el-table :data="[]">
                 <el-table-column align="center" label="#" prop="id" width="65"/>
@@ -175,7 +171,7 @@
                 <el-table-column align="center" label="操作" prop="totalPrice"/>
               </el-table>
             </div>
-          </el-tab-pane>
+          </el-tab-pane> -->
         </el-tabs>
 
         <el-row :gutter="20" v-if="false">
@@ -522,6 +518,11 @@ export default {
         paymentLog: null,
         operationLog: null,
       },
+      query: {
+        dispatchType: '',
+        targetUserId: '',
+        targetUserName: ''
+      },
       // 表单参数
       form: {},
       // 表单校验
@@ -687,7 +688,7 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.id != null) {
-            dispatchRepaire_bill(this.form.id, this.form).then(response => {
+            dispatchRepaire_bill(this.form.id, this.query).then(response => {
               this.$modal.msgSuccess("派工成功");
               this.open = false;
               this.$emit('getList');
