@@ -1,7 +1,7 @@
 <template>
-  <div class="w100" style="height: 188px; margin-top: -10px;">
-    <el-carousel height="205px" :interval="5000" arrow="always">
-      <el-carousel-item v-for="item in list" :key="item.id" style="height: 170px;">
+  <div class="w100" style="height: 220px; margin-top: -10px;">
+    <el-carousel height="215px" :interval="5000" arrow="always">
+      <el-carousel-item v-for="item in list" :key="item.id" style="height: 210px; overflow: hidden;">
         <!-- <div style="height: 188px;" class="df-c t-c">
           <div v-for="(device, idx) in item.metadata.list" v-if="device.type === 'device'" :key="'device-' + idx" class="m-l m-r">
             <img :src="device.img" style="height: 120px;" />

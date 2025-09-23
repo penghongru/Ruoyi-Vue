@@ -68,6 +68,28 @@
         </el-radio-group>
       </div>
     </div>
+    <div class="m-t-lg" v-if="obj.type === 'line'">
+      <label>
+          边框样式
+      </label>
+      <div class="m-t-xs">
+        <el-radio-group v-model="obj.borderStyle" size="mini">
+          <el-radio-button label="dashed">虚线</el-radio-button>
+          <el-radio-button label="solid">实线</el-radio-button>
+        </el-radio-group>
+      </div>
+    </div>
+    <div class="m-t-lg" v-if="obj.type === 'line'">
+      <label>
+          粗细
+      </label>
+      <div class="m-t-xs">
+        <el-radio-group v-model="obj.size" size="mini">
+          <el-radio-button label="thick">粗</el-radio-button>
+          <el-radio-button label="thin">细</el-radio-button>
+        </el-radio-group>
+      </div>
+    </div>
     <div class="m-t-lg" v-if="obj.type === 'line' && obj.line === 'dot'">
       <label>
           方向

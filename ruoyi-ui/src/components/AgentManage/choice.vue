@@ -3,7 +3,7 @@
     <div clearable class="user-select w100">
       <div v-if="!model" class="pl5">请选择代理商</div>
       <AgentInfo v-else :agent-id="model" placeholder="请选择代理商" style="transform: scale(0.86)"></AgentInfo>
-      <el-button slot="append" icon="el-icon-search" @click="clickOpen" size="mini"></el-button>
+      <el-button slot="append" icon="el-icon-search" @click="clickOpen" size="mini" :disabled="disabled"></el-button>
     </div>
 
     <el-dialog title="选择代理商" :visible.sync="open" width="70%" append-to-body>
@@ -93,6 +93,10 @@ export default {
   props: {
     value: {
       type: [Number, String, Array]
+    },
+    disabled: {
+      type: Boolean,
+      default: false
     }
   },
 	data() {

@@ -10,7 +10,7 @@
               <el-row :gutter="20">
                 <el-col :span="12">
                   <el-form-item label="维修单号" prop="code">
-                    <el-input v-model="form.code" placeholder="请输入维修单号" />
+                    <el-input v-model="form.code" placeholder="自动生成" :disabled="true"  />
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
@@ -28,7 +28,7 @@
               <el-row :gutter="20">
                 <el-col :span="12">
                   <el-form-item label="设备" prop="deviceId">
-                    <ChoiceDevice v-model="form.deviceId" placeholder="请输入设备编号" />
+                    <ChoiceDevice v-model="form.deviceId" :obj="form" placeholder="请输入设备编号" />
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
@@ -70,10 +70,16 @@
           </el-tab-pane>
           <el-tab-pane label="故障信息">
             <div class="m-t p-r-lg">
-              <el-row :gutter="20">
-                <el-col :span="24">
-                  <el-form-item label="故障类型" prop="faultType">
-                    <el-input v-model="form.faultType" placeholder="请输入故障类型" />
+                <el-col :span="12">
+                  <el-form-item label="故障类型" prop="type">
+                    <el-select v-model="form.type" clearable placeholder="请选择故障类型">
+                      <el-option
+                        v-for="dict in dict.type.fault_type"
+                        :key="dict.value"
+                        :label="dict.label"
+                        :value="dict.value"
+                      />
+                    </el-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
@@ -404,7 +410,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['sys_int_yes_no', 'beta_repaire_bill_type', 'beta_repaire_part_request_approval_status', 'beta_repaire_dispatch_approval_status', 'beta_repaire_status', 'beta_repaire_type'],
+  dicts: ['fault_type', 'beta_repaire_bill_type', 'beta_repaire_part_request_approval_status', 'beta_repaire_dispatch_approval_status', 'beta_repaire_status', 'beta_repaire_type'],
   data() {
     return {
       selection: [],
@@ -595,6 +601,7 @@ export default {
         updateTime: null
       };
 
+      const path = this.$route.path;
       if (path === '/after_sale/repaire_bill') {
         this.form.faultType = 1
       } else {

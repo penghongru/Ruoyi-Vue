@@ -16,10 +16,10 @@
           <el-col :span="8" v-for="(device, idx) in homeMetadata.list" :key="'device-' + idx">
             <div class="t-c p-5" @click="addMaterial('home-device', device)">
               <div class="b-all p-10 def-br pointer">
-                <div :style="'width: 100%; height: 66px; background-image: url(' + device.url + '); background-size: contain; background-position: center; background-repeat: no-repeat;'">
+                <div :style="'width: 100%; height: 60px; background-image: url(' + device.url + '); background-size: contain; background-position: center; background-repeat: no-repeat;'">
                 </div>
                 <el-tooltip effect="dark" :content="device.name" placement="top">
-                  <div class="f11 ws-n t-c" style="overflow: hidden;">
+                  <div class="f11 ws-n t-c" style="overflow: hidden; margin-top: 3px;">
                     {{ device.name }}
                   </div>
                 </el-tooltip>
@@ -201,7 +201,7 @@ export default {
         list: [
           {
             url: require('@/assets/dashboard/device/流量计.png'),
-            name: '流量计'
+            name: '露点仪'
           },
           {
             url: require('@/assets/dashboard/device/智能电表.png'),
@@ -217,11 +217,19 @@ export default {
           },
           {
             url: require('@/assets/dashboard/device/传感器1.png'),
-            name: '传感器'
+            name: '水表'
           },
           {
             url: require('@/assets/dashboard/device/fm.png'),
-            name: 'FM'
+            name: '流里计'
+          },
+          {
+            url: require('@/assets/dashboard/device/储气罐.png'),
+            name: '储气罐'
+          },
+          {
+            url: require('@/assets/dashboard/device/厂房.png'),
+            name: '厂房'
           }
         ]
       },
@@ -231,6 +239,8 @@ export default {
           name: '竖线',
           color: 'red',
           line: 'horizontal',
+          borderStyle: 'dashed',
+          size: 'thick',
           width: 12,
           height: 100
         },
@@ -239,6 +249,8 @@ export default {
           name: '横线',
           color: 'red',
           line: 'vertical',
+          borderStyle: 'dashed',
+          size: 'thick',
           width: 100,
           height: 12
         },
@@ -247,6 +259,8 @@ export default {
           name: '上左',
           color: 'red',
           line: 'up-left',
+          borderStyle: 'dashed',
+          size: 'thick',
           width: 12,
           height: 12
         },
@@ -255,6 +269,8 @@ export default {
           name: '上右',
           color: 'red',
           line: 'up-right',
+          borderStyle: 'dashed',
+          size: 'thick',
           width: 12,
           height: 12
         },
@@ -263,6 +279,8 @@ export default {
           name: '下左',
           color: 'red',
           line: 'down-left',
+          borderStyle: 'dashed',
+          size: 'thick',
           width: 12,
           height: 12
         },
@@ -271,6 +289,8 @@ export default {
           name: '下右',
           color: 'red',
           line: 'down-right',
+          borderStyle: 'dashed',
+          size: 'thick',
           width: 12,
           height: 12
         },
@@ -279,6 +299,8 @@ export default {
           name: '自定义标注',
           color: 'red',
           line: 'dot',
+          borderStyle: 'dashed',
+          size: 'thick',
           width: 20,
           height: 20,
           length: 50,

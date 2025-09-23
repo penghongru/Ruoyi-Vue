@@ -49,7 +49,14 @@ export default {
         getEnd_customer(this.customerId).then((response) => {
           console.log(response)
           if (response.code === 200) {
-            window.customerInfoList['customer-' + this.customerId] = response.data
+            if (response.data) {
+              window.customerInfoList['customer-' + this.customerId] = response.data
+            } else {
+              window.customerInfoList['customer-' + this.customerId] = {
+                id: this.customerId,
+                name: '-'
+              }
+            }
           } else {
             window.customerInfoList['customer-' + this.customerId] = {
               id: this.customerId,

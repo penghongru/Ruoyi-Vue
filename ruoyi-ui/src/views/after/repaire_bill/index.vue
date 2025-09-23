@@ -524,7 +524,7 @@
       </el-table-column>
       <el-table-column label="付款信息" align="center" prop="paymentLog" />
       <el-table-column label="操作日志" align="center" prop="operationLog" /> -->
-      <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width" width="120">
         <template slot-scope="scope">
           <el-button
             size="mini"

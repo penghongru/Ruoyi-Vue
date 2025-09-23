@@ -102,52 +102,114 @@ export default {
       } else {
         style.borderRadius = '5px'
       }
-      style.padding = '3px 0'
+      if (this.obj.size === 'thick') {
+        style.padding = '3px 0'
+      } else {
+        style.padding = '0'
+      }
       return style
     },
     getPageInLineStyle () {
       let style = {}
       style.height = '100%'
       if (this.obj.line === 'horizontal') {
-        style.width = 'calc(50% + 1.5px)'
-        style.height = '94%'
-        style.marginTop = '3%'
-        style.borderRight = '3px dashed'
+        style.height = 'calc(100% - 3px)'
+        style.marginTop = '2px'
+        if (this.obj.size === 'thick') {
+          style.width = 'calc(50% + 1.5px)'
+          style.borderRightWidth = '3px'
+          style.borderLeftWidth = '0px'
+          style.borderTopWidth = '0px'
+          style.borderBottomWidth = '0px'
+        } else {
+          style.width = 'calc(50% + 1px)'
+          style.borderRightWidth = '2px'
+          style.borderLeftWidth = '0px'
+          style.borderTopWidth = '0px'
+          style.borderBottomWidth = '0px'
+        }
       }
       if (this.obj.line === 'vertical') {
-        style.width = '94%'
-        style.marginLeft = '3%'
         style.height = 'calc(50% + 1.5px)'
-        style.borderBottom = '3px dashed'
+        style.width = 'calc(100% - 6px)'
+        style.marginLeft = '3px'
+        if (this.obj.size === 'thick') {
+          style.borderTopWidth = '0px'
+          style.borderRightWidth = '0px'
+          style.borderLeftWidth = '0px'
+          style.borderBottomWidth = '3px'
+        } else {
+          style.borderTopWidth = '0px'
+          style.borderRightWidth = '0px'
+          style.borderLeftWidth = '0px'
+          style.borderBottomWidth = '2px'
+        }
       }
       if (this.obj.line === 'dot') {
+      
         if (this.obj.dot === 'down') {
           style.transform = 'rotate(90deg)'
           style.transformOrigin = 'left center'
-          style.marginTop = '10px'
-          style.marginLeft = '7px'
+          if (this.obj.size === 'thick') {
+            style.marginTop = '10px'
+            style.marginLeft = '7px'
+          } else {
+            style.marginTop = '8px'
+            style.marginLeft = '3px'
+          }
         } else if (this.obj.dot === 'left') {
           style.transform = 'rotate(180deg)'
           style.transformOrigin = 'left center'
-          style.marginTop = '3px'
-          style.marginLeft = '0px'
+          
+          if (this.obj.size === 'thick') {
+            style.marginTop = '3px'
+            style.marginLeft = '0px'
+          } else {
+            style.marginTop = '2px'
+            style.marginLeft = '0px'
+          }
         } else if (this.obj.dot === 'right') {
           style.transform = 'rotate(0deg)'
           style.transformOrigin = 'left center'
-          style.marginTop = '3px'
-          style.marginLeft = '13px'
+          if (this.obj.size === 'thick') {
+            style.marginTop = '3px'
+            style.marginLeft = '13px'
+          } else {
+            style.marginTop = '1px'
+            style.marginLeft = '11px'
+          }
         } else if (this.obj.dot === 'up') {
           style.transform = 'rotate(270deg)'
           style.transformOrigin = 'left center'
-          style.marginTop = '-5px'
-          style.marginLeft = '7px'
+          if (this.obj.size === 'thick') {
+            style.marginTop = '-5px'
+            style.marginLeft = '7px'
+          } else {
+            style.marginTop = '-5px'
+            style.marginLeft = '3px'
+          }
         }
 
-        style.borderBottom = '3px dashed'
-        style.borderColor = 'rgb(255 65 65)'
+        if (this.obj.size === 'thick') {
+          style.borderTopWidth = '0px'
+          style.borderRightWidth = '0px'
+          style.borderLeftWidth = '0px'
+          style.borderBottomWidth = '3px'
+        } else {
+          style.borderTopWidth = '0px'
+          style.borderRightWidth = '0px'
+          style.borderLeftWidth = '0px'
+          style.borderBottomWidth = '2px'
+        }
+        // style.borderColor = 'rgb(255 65 65)'
 
         style.width = this.obj.length + 'px'
         style.height = '3px'
+      }
+      if (this.obj.borderStyle === 'solid') {
+        style.borderStyle = 'solid'
+      } else {
+        style.borderStyle = 'dashed'
       }
       if (this.obj.color === 'red') {
         style.borderColor = 'rgb(255 65 65)'
@@ -366,8 +428,27 @@ export default {
       style.position = 'absolute'
       style.top = this.obj.top + 'px'
       style.left = this.obj.left + 'px'
-      style.width = this.obj.width + 'px'
-      style.height = this.obj.height + 'px'
+      if (this.obj.type === 'line') {
+        
+        if (this.obj.size === 'thin') {
+          if (this.obj.line === 'horizontal') {
+            style.width = (this.obj.width / 2) + 'px'
+            style.height = this.obj.height + 'px'
+          } else if (this.obj.line === 'vertical') {
+            style.width = this.obj.width + 'px'
+            style.height = (this.obj.height / 2) + 'px'
+          } else if (this.obj.line === 'dot') {
+            style.width = (this.obj.width * 0.6) + 'px'
+            style.height = (this.obj.height * 0.6) + 'px'
+          }
+        } else {
+          style.width = this.obj.width + 'px'
+          style.height = this.obj.height + 'px'
+        }
+      } else {
+        style.width = this.obj.width + 'px'
+        style.height = this.obj.height + 'px'
+      }
       style.transform = 'rotate(' + this.obj.rotate + 'deg)'
       if (this.isDragging) {
         style.zIndex = 9999
