@@ -93,10 +93,10 @@
           size="mini"
           type="primary"
           @click="handleAdd"
-        >新增
+        >申请序列号
         </el-button>
       </el-col>
-      <el-col :span="1.5">
+      <!-- <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:sequence_apply:edit']"
           :disabled="single"
@@ -131,7 +131,7 @@
           @click="handleExport"
         >导出
         </el-button>
-      </el-col>
+      </el-col> -->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -148,7 +148,12 @@
       <el-table-column align="center" label="序列号" prop="sequenceCode"/>
       <el-table-column align="center" label="状态" prop="status">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.beta_sequence_apply_status" :value="scope.row.status"/>
+          <div v-if="scope.row.status === '0'">
+            待回复
+          </div>
+          <div v-else>
+            已通过
+          </div>
         </template>
       </el-table-column>
       <el-table-column align="center" label="回复时间" prop="replyDate" width="180">
@@ -158,24 +163,24 @@
       </el-table-column>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="120" fixed="right">
         <template slot-scope="scope">
-          {{ scope.row.status }}
-          <div v-if="scope.row.status === 0 || scope.row.status === ''">
+          <div v-if="scope.row.status === '0'">
             <el-button
               v-hasPermi="['business:sequence_apply:edit']"
-              icon="el-icon-edit"
               size="mini"
               type="text"
               @click="handleUpdate(scope.row)"
-            >修改
+            >回复
             </el-button>
             <el-button
               v-hasPermi="['business:sequence_apply:remove']"
-              icon="el-icon-delete"
               size="mini"
               type="text"
               @click="handleDelete(scope.row)"
             >删除
             </el-button>
+          </div>
+          <div v-else>
+
           </div>
         </template>
       </el-table-column>
@@ -197,75 +202,92 @@
     />
 
     <!-- 添加或修改序列号申请对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <!-- <el-row :gutter="20">
-          <el-col :span="24">
-            <el-form-item label="申请单号" prop="code">
-              <el-input v-model="form.code" placeholder="请输入申请单号"/>
-            </el-form-item>
-          </el-col>
-        </el-row> -->
-        <el-row :gutter="20">
-          <el-col :span="24">
-            <el-form-item label="客户编号" prop="customerId">
-              <ChoiceCustomer v-model="form.customerId" :obj="form" placeholder="请输入客户编号"/>
-            </el-form-item>
-          </el-col>
-          <!-- <el-col :span="24">
-            <el-form-item label="客户名称" prop="customerName">
-              <el-input v-model="form.customerName" placeholder="请输入客户名称"/>
-            </el-form-item>
-          </el-col> -->
-          <el-col :span="24">
-            <el-form-item label="设备编号" prop="deviceId">
-              <ChoiceDevice v-model="form.deviceId" :obj="form" placeholder="请输入设备编号" />
-              <!-- <el-input v-model="form.deviceId" placeholder="请输入设备编号"/> -->
-            </el-form-item>
-          </el-col>
-          <!-- <el-col :span="24">
-            <el-form-item label="设备名称" prop="deviceName">
-              <el-input v-model="form.deviceName" placeholder="请输入设备名称"/>
-            </el-form-item>
-          </el-col> -->
-          <el-col :span="24">
-            <el-form-item label="识别号" prop="identifyCode">
-              <el-input v-model="form.identifyCode" placeholder="请输入识别号"/>
-            </el-form-item>
-          </el-col>
-          <!-- <el-col :span="24">
-            <el-form-item label="序列号" prop="sequenceCode">
-              <el-input v-model="form.sequenceCode" placeholder="请输入序列号"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="状态" prop="status">
-              <el-select v-model="form.status" placeholder="请选择状态">
-                <el-option
-                  v-for="dict in dict.type.beta_sequence_apply_status"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="回复时间" prop="replyDate">
-              <el-date-picker v-model="form.replyDate"
-                              clearable
-                              placeholder="请选择回复时间"
-                              type="date"
-                              value-format="yyyy-MM-dd">
-              </el-date-picker>
-            </el-form-item>
-          </el-col> -->
-          <!-- <el-col :span="24">
-            <el-form-item label="删除标志" prop="delFlag">
-              <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
-            </el-form-item>
-          </el-col> -->
-        </el-row>
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="760px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="m-t">
+        <el-card shadow="never">
+          <div slot="header" class="clearfix">
+            <span>基本信息</span>
+          </div>
+          <!-- <el-row :gutter="20">
+            <el-col :span="24">
+              <el-form-item label="申请单号" prop="code">
+                <el-input v-model="form.code" placeholder="请输入申请单号"/>
+              </el-form-item>
+            </el-col>
+          </el-row> -->
+          <el-row :gutter="20">
+            <el-col :span="24">
+              <el-form-item label="客户编号" prop="customerId">
+                <ChoiceCustomer v-model="form.customerId" :obj="form" placeholder="请输入客户编号" :disabled="form.id !== null" />
+              </el-form-item>
+            </el-col>
+            <!-- <el-col :span="24">
+              <el-form-item label="客户名称" prop="customerName">
+                <el-input v-model="form.customerName" placeholder="请输入客户名称"/>
+              </el-form-item>
+            </el-col> -->
+            <el-col :span="24">
+              <el-form-item label="设备编号" prop="deviceId">
+                <ChoiceDevice v-model="form.deviceId" :obj="form" placeholder="请输入设备编号" :disabled="form.id !== null" />
+                <!-- <el-input v-model="form.deviceId" placeholder="请输入设备编号"/> -->
+              </el-form-item>
+            </el-col>
+            <!-- <el-col :span="24">
+              <el-form-item label="设备名称" prop="deviceName">
+                <el-input v-model="form.deviceName" placeholder="请输入设备名称"/>
+              </el-form-item>
+            </el-col> -->
+            <el-col :span="24">
+              <el-form-item label="识别号" prop="identifyCode">
+                <el-input v-model="form.identifyCode" placeholder="请输入识别号" :disabled="form.id !== null" />
+              </el-form-item>
+            </el-col>
+            <!-- <el-col :span="24">
+              <el-form-item label="序列号" prop="sequenceCode">
+                <el-input v-model="form.sequenceCode" placeholder="请输入序列号"/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="状态" prop="status">
+                <el-select v-model="form.status" placeholder="请选择状态">
+                  <el-option
+                    v-for="dict in dict.type.beta_sequence_apply_status"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  ></el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="回复时间" prop="replyDate">
+                <el-date-picker v-model="form.replyDate"
+                                clearable
+                                placeholder="请选择回复时间"
+                                type="date"
+                                value-format="yyyy-MM-dd">
+                </el-date-picker>
+              </el-form-item>
+            </el-col> -->
+            <!-- <el-col :span="24">
+              <el-form-item label="删除标志" prop="delFlag">
+                <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
+              </el-form-item>
+            </el-col> -->
+          </el-row>
+        </el-card>
+        <el-card shadow="never" class="m-t" v-if="form.id !== null">
+          <div slot="header" class="clearfix">
+            <span>序列号</span>
+          </div>
+          <el-row :gutter="20">
+            <el-col :span="24">
+              <el-form-item label="序列号" prop="sequenceCode">
+                <el-input v-model="form.sequenceCode" placeholder="请输入序列号"/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-card>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -426,7 +448,7 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加序列号申请";
+      this.title = "申请序列号";
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -435,7 +457,7 @@ export default {
       getSequence_apply(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "修改序列号申请";
+        this.title = "申请序列号";
       });
     },
     /** 提交按钮 */
@@ -443,14 +465,19 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.id != null) {
+            if (!this.form.sequenceCode) {
+              this.$modal.msgError("请输入序列号");
+              return;
+            }
+            this.form.status = 1;
             updateSequence_apply(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
+              this.$modal.msgSuccess("回复成功");
               this.open = false;
               this.getList();
             });
           } else {
             addSequence_apply(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功");
+              this.$modal.msgSuccess("申请成功");
               this.open = false;
               this.getList();
             });

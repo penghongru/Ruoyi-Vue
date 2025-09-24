@@ -96,3 +96,10 @@ export function dispatchRepaire_bill(id, data) {
     params: data
   })
 }
+
+export function getRepaire_billStatusLogs(id) {
+  return request({
+    url: '/after/repaire_bill/' + id + '/status-logs',
+    method: 'get'
+  })
+}

@@ -340,7 +340,7 @@
           </el-tab-pane>
           <el-tab-pane label="操作日志">
             <div class="m-t p-r-lg">
-              <el-table :data="[]">
+              <el-table :data="logList">
                 <el-table-column align="center" label="#" prop="id" width="65"/>
                 <el-table-column align="center" label="操作类型" prop="partCode" width="120"/>
                 <el-table-column align="center" label="操作人员" prop="partName" width="120"/>
@@ -350,132 +350,6 @@
             </div>
           </el-tab-pane>
         </el-tabs>
-
-        <el-row :gutter="20" v-if="false">
-          <el-col :span="12">
-            <el-form-item label="故障单编号" prop="faultBillId">
-              <el-input v-model="form.faultBillId" placeholder="请输入故障单编号" />
-            </el-form-item>
-          </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="故障单号" prop="faultBillCode">
-              <el-input v-model="form.faultBillCode" placeholder="请输入故障单号" />
-            </el-form-item>
-          </el-col> -->
-          <el-col :span="12">
-            <el-form-item label="维修单号" prop="code">
-              <el-input v-model="form.code" placeholder="请输入维修单号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="维修单类型" prop="billType">
-              <el-select v-model="form.billType" placeholder="请选择维修单类型">
-                <el-option
-                  v-for="dict in dict.type.beta_repaire_bill_type"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="设备" prop="deviceId">
-              <ChoiceDevice v-model="form.deviceId" placeholder="请输入设备编号" />
-              <!-- <el-input v-model="form.deviceId" placeholder="请输入设备编号"/> -->
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20" v-if="false">
-          <!-- <el-col :span="12">
-            <el-form-item label="设备名称" prop="deviceName">
-              <el-input v-model="form.deviceName" placeholder="请输入设备名称" />
-            </el-form-item>
-          </el-col> -->
-          <!-- <el-col :span="12">
-            <el-form-item label="代理商名称" prop="agentName">
-              <el-input v-model="form.agentName" placeholder="请输入代理商名称" />
-            </el-form-item>
-          </el-col> -->
-          <el-col :span="12">
-            <el-form-item label="客户" prop="customerId">
-              <ChoiceCustomer v-model="form.customerId" placeholder="请输入客户编号"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="项目编号" prop="projectId">
-              <el-input v-model="form.projectId" placeholder="请输入项目编号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="派工审核状态" prop="dispatchApprovalStatus">
-              <el-radio-group v-model="form.dispatchApprovalStatus">
-                <el-radio
-                  v-for="dict in dict.type.beta_repaire_dispatch_approval_status"
-                  :key="dict.value"
-                  :label="dict.value"
-                >{{dict.label}}</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="配件审核状态" prop="partApprovalStatus">
-              <el-radio-group v-model="form.partApprovalStatus">
-                <el-radio
-                  v-for="dict in dict.type.beta_repaire_part_request_approval_status"
-                  :key="dict.value"
-                  :label="dict.value"
-                >{{dict.label}}</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="维修状态" prop="repairStatus">
-              <el-radio-group v-model="form.repairStatus">
-                <el-radio
-                  v-for="dict in dict.type.beta_repaire_status"
-                  :key="dict.value"
-                  :label="dict.value"
-                >{{dict.label}}</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="维修工程师编号" prop="repairEngineerId">
-              <el-input v-model="form.repairEngineerId" placeholder="请输入维修工程师编号" />
-            </el-form-item>
-          </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="维修工程师名称" prop="repairEngineerName">
-              <el-input v-model="form.repairEngineerName" placeholder="请输入维修工程师名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="维修工程师联系方式" prop="repairEngineerContract">
-              <el-input v-model="form.repairEngineerContract" placeholder="请输入维修工程师联系方式" />
-            </el-form-item>
-          </el-col> -->
-          <el-col :span="24">
-            <el-form-item label="验收签名" prop="checkSignImg">
-              <image-upload v-model="form.checkSignImg"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="付款信息" prop="paymentLog">
-              <el-input v-model="form.paymentLog" placeholder="请输入付款信息" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="操作日志" prop="operationLog">
-              <el-input v-model="form.operationLog" placeholder="请输入操作日志" />
-            </el-form-item>
-          </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="删除标志" prop="delFlag">
-              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-            </el-form-item>
-          </el-col> -->
-        </el-row>
       </el-form>
       <!-- <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -486,7 +360,7 @@
 </template>
 
 <script>
-import { listRepaire_bill, getRepaire_bill, delRepaire_bill, dispatchRepaire_bill } from "@/api/after/repaire_bill";
+import { listRepaire_bill, getRepaire_bill, delRepaire_bill, dispatchRepaire_bill, getRepaire_billStatusLogs } from "@/api/after/repaire_bill";
 import { ChoiceDevice } from "@/components/DeviceManage";
 import { ChoiceAgent } from "@/components/AgentManage";
 import { ChoiceCustomer } from "@/components/CustomerManage";
@@ -595,6 +469,7 @@ export default {
         operationLog: null,
       },
       // 表单参数
+      logList: [],
       form: {},
       // 表单校验
       rules: {
@@ -751,7 +626,13 @@ export default {
         this.form = response.data;
         this.open = true;
         this.title = "维修管理";
+        this.getRepaire_billStatusLogs(this.form.id)
       });
+    },
+    getRepaire_billStatusLogs (id) {
+      getRepaire_billStatusLogs(id).then(response => {
+        this.logList = response.data;
+      })
     },
     /** 提交按钮 */
     submitForm() {
