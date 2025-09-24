@@ -2,6 +2,7 @@ package com.ruoyi.business.after.domain;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.common.utils.IDataBelong;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
@@ -16,7 +17,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * @date 2025-02-19
  */
 @ApiModel(value = "故障管理")
-public class BsFaultBill extends BaseEntity {
+public class BsFaultBill extends BaseEntity implements IDataBelong {
     private static final long serialVersionUID = 1L;
 
     @ApiModelProperty(value = "编号")

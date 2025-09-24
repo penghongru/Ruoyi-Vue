@@ -128,6 +128,18 @@
               </el-dropdown-item>
             </el-dropdown-menu>
           </el-dropdown>
+
+          <el-button
+            type="info"
+            plain
+            icon="el-icon-setting"
+            size="small"
+            @click="handleApprovalConfig"
+            v-hasPermi="['basic:module_approval_config:list']"
+            style="margin-left: 12px"
+          >
+            审批配置
+          </el-button>
         </div>
 
         <div class="toolbar-right">
@@ -624,6 +636,12 @@
       :selected-ids="ids"
       :selected-data="selection"
     />
+
+    <!-- 审批配置对话框 -->
+    <module-approval-config
+      :visible.sync="configVisible"
+      @success="handleConfigSuccess"
+    />
   </div>
 </template>
 
@@ -641,6 +659,7 @@ import {
 import UserSelector from './components/UserSelector.vue';
 import JsonImportDialog from './components/JsonImportDialog.vue';
 import JsonExportDialog from './components/JsonExportDialog.vue';
+import ModuleApprovalConfig from '@/components/ModuleApprovalConfig';
 import draggable from 'vuedraggable';
 
 export default {
@@ -649,6 +668,7 @@ export default {
     UserSelector,
     JsonImportDialog,
     JsonExportDialog,
+    ModuleApprovalConfig,
     draggable
   },
   data() {
@@ -705,6 +725,8 @@ export default {
       // JSON导入导出对话框
       jsonImportVisible: false,
       jsonExportVisible: false,
+      // 审批配置对话框
+      configVisible: false,
       // 列标签
       columnLabels: {
         code: '审批编号',
@@ -941,6 +963,14 @@ export default {
     /** 导入成功回调 */
     handleImportSuccess() {
       this.getList();
+    },
+    /** 审批配置按钮操作 */
+    handleApprovalConfig() {
+      this.configVisible = true;
+    },
+    /** 审批配置成功回调 */
+    handleConfigSuccess() {
+      this.$modal.msgSuccess('审批配置保存成功');
     },
     /** 预览配置 */
     handlePreview(row) {
