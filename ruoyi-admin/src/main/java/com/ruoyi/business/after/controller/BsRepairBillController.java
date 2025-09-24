@@ -21,6 +21,9 @@ import com.ruoyi.business.after.service.IBsRepairBillStatusLogService;
 import com.ruoyi.business.after.service.IDispatchOrderDataService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.utils.BelongUtil;
+import com.ruoyi.constants.SpecialUser;
+import com.ruoyi.common.utils.SecurityUtils;
 
 /**
  * 维修单Controller
@@ -41,10 +44,17 @@ public class BsRepairBillController extends BaseController {
     @Resource
     private IDispatchOrderDataService dispatchOrderDataService;
 
+    @Resource
+    private BelongUtil belongUtil;
+
     @ApiOperation("查询维修单列表")
     @PreAuthorize("@ss.hasPermi('after:repaire_bill:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsRepairBill bsRepairBill) {
+        // 非管理员用户只能查看归属当前用户的设备的维修单
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsRepairBill, belongUtil.getBelong());
+        }
         startPage();
         List<BsRepairBill> list = bsRepairBillService.selectBsRepairBillList(bsRepairBill);
         return getDataTable(list);
@@ -55,6 +65,10 @@ public class BsRepairBillController extends BaseController {
     @Log(title = "维修单", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsRepairBill bsRepairBill) {
+        // 非管理员用户只能导出归属当前用户的设备的维修单
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsRepairBill, belongUtil.getBelong());
+        }
         List<BsRepairBill> list = bsRepairBillService.selectBsRepairBillList(bsRepairBill);
         ExcelUtil<BsRepairBill> util = new ExcelUtil<BsRepairBill>(BsRepairBill.class);
         util.exportExcel(response, list, "维修单数据");
