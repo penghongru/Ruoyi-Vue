@@ -1287,6 +1287,62 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
     }
 
     /**
+     * 获取指定日期前7天的设备属性历史数据（按天采样）
+     *
+     * @param deviceId 设备ID
+     * @param propertyId 属性ID
+     * @param endDate 结束日期（包含该日期）
+     * @return 包含数据和统计信息的响应
+     */
+    @Override
+    public PropertyHistoryResponse getPropertyHistoryByWeek(Long deviceId, Long propertyId, Date endDate) {
+        try {
+            // 1. 构建7天的时间范围（包含结束日期）
+            Calendar calendar = Calendar.getInstance();
+            calendar.setTime(endDate);
+            calendar.set(Calendar.HOUR_OF_DAY, 23);
+            calendar.set(Calendar.MINUTE, 59);
+            calendar.set(Calendar.SECOND, 59);
+            calendar.set(Calendar.MILLISECOND, 999);
+            Date actualEndTime = calendar.getTime();
+
+            // 开始时间为7天前的00:00:00
+            calendar.add(Calendar.DAY_OF_MONTH, -6); // 包含结束日期，所以是-6天
+            calendar.set(Calendar.HOUR_OF_DAY, 0);
+            calendar.set(Calendar.MINUTE, 0);
+            calendar.set(Calendar.SECOND, 0);
+            calendar.set(Calendar.MILLISECOND, 0);
+            Date startTime = calendar.getTime();
+
+            log.info("查询设备{}属性{}的周历史数据，时间范围：{} 至 {}",
+                     deviceId, propertyId, startTime, actualEndTime);
+
+            // 2. 查询7天的所有原始数据，按天聚合
+            List<BsDeviceData> rawData = tdengineJdbcUtil.getPropertyHistoryWithTimeRange(
+                    deviceId, propertyId, startTime, actualEndTime, "1d"); // 按天聚合
+
+            if (rawData == null || rawData.isEmpty()) {
+                log.warn("设备{}属性{}在{}前7天没有历史数据", deviceId, propertyId, endDate);
+                return new PropertyHistoryResponse(Collections.emptyList(),
+                        new PropertyHistoryResponse.Statistics(null, null, null, 0));
+            }
+
+            // 3. 按天采样数据
+            List<PropertyHistoryResponse.PropertyHistoryData> sampledData = sampleDataByDay(rawData, startTime, endDate);
+
+            // 4. 计算统计信息
+            PropertyHistoryResponse.Statistics statistics = calculateStatistics(rawData);
+
+            return new PropertyHistoryResponse(sampledData, statistics);
+
+        } catch (Exception e) {
+            log.error("获取设备{}属性{}周历史数据失败", deviceId, propertyId, e);
+            return new PropertyHistoryResponse(Collections.emptyList(),
+                    new PropertyHistoryResponse.Statistics(null, null, null, 0));
+        }
+    }
+
+    /**
      * 按20分钟间隔采样数据
      *
      * @param rawData 原始数据
@@ -1411,5 +1467,76 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         BigDecimal average = sum.divide(new BigDecimal(values.size()), 2, RoundingMode.HALF_UP);
 
         return new PropertyHistoryResponse.Statistics(max, min, average, values.size());
+    }
+
+    /**
+     * 按天采样数据
+     *
+     * @param rawData 原始数据（已按天聚合）
+     * @param startDate 开始日期
+     * @param endDate 结束日期
+     * @return 采样后的数据
+     */
+    private List<PropertyHistoryResponse.PropertyHistoryData> sampleDataByDay(List<BsDeviceData> rawData, Date startDate, Date endDate) {
+        List<PropertyHistoryResponse.PropertyHistoryData> sampledData = new ArrayList<>();
+
+        // 创建7天的日期点
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(startDate);
+
+        // 将原始数据按日期分组
+        Map<String, BsDeviceData> dataMap = new HashMap<>();
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
+        for (BsDeviceData data : rawData) {
+            if (data.getLoadDate() != null) {
+                String dateKey = dateFormat.format(data.getLoadDate());
+                dataMap.put(dateKey, data);
+            }
+        }
+
+        // 生成7天的数据点
+        for (int i = 0; i < 7; i++) {
+            Date currentDate = calendar.getTime();
+            String dateKey = dateFormat.format(currentDate);
+
+            BsDeviceData data = dataMap.get(dateKey);
+
+            if (data != null && data.getValue() != null) {
+                try {
+                    BigDecimal value = new BigDecimal(data.getValue());
+
+                    // 格式化时间为 MM-dd 格式
+                    SimpleDateFormat timeFormat = new SimpleDateFormat("MM-dd");
+                    String timeStr = timeFormat.format(currentDate);
+
+                    // 完整时间戳
+                    SimpleDateFormat timestampFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                    String timestamp = timestampFormat.format(currentDate);
+
+                    sampledData.add(new PropertyHistoryResponse.PropertyHistoryData(timeStr, value, timestamp));
+                } catch (NumberFormatException e) {
+                    log.warn("跳过无效数据值: {}", data.getValue());
+                    // 添加空数据点
+                    SimpleDateFormat timeFormat = new SimpleDateFormat("MM-dd");
+                    String timeStr = timeFormat.format(currentDate);
+                    SimpleDateFormat timestampFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                    String timestamp = timestampFormat.format(currentDate);
+                    sampledData.add(new PropertyHistoryResponse.PropertyHistoryData(timeStr, null, timestamp));
+                }
+            } else {
+                // 没有数据的日期，添加空数据点
+                SimpleDateFormat timeFormat = new SimpleDateFormat("MM-dd");
+                String timeStr = timeFormat.format(currentDate);
+                SimpleDateFormat timestampFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                String timestamp = timestampFormat.format(currentDate);
+                sampledData.add(new PropertyHistoryResponse.PropertyHistoryData(timeStr, BigDecimal.ZERO, timestamp));
+            }
+
+            // 移动到下一天
+            calendar.add(Calendar.DAY_OF_MONTH, 1);
+        }
+
+        return sampledData;
     }
 }

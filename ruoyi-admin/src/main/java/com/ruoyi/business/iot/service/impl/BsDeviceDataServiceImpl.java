@@ -138,4 +138,9 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
     public PropertyHistoryResponse getPropertyHistoryByDate(Long deviceId, Long propertyId, Date date) {
         return tdengineDeviceDataService.getPropertyHistoryByDate(deviceId, propertyId, date);
     }
+
+    @Override
+    public PropertyHistoryResponse getPropertyHistoryByWeek(Long deviceId, Long propertyId, Date endDate) {
+        return tdengineDeviceDataService.getPropertyHistoryByWeek(deviceId, propertyId, endDate);
+    }
 }
