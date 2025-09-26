@@ -101,7 +101,7 @@
                 size="mini"
                 type="text"
                 icon="el-icon-user-solid"
-                @click="setValue(scope.row.userId)"
+                @click="setValue(scope.row)"
                 >选择用户</el-button
               >
             </template>
@@ -130,6 +130,18 @@ export default {
   props: {
     value: {
       type: [Number, String, Array]
+    },
+    obj: {
+      type: Object,
+      required: false
+    },
+    userNameKey: {
+      type: String,
+      default: ''
+    },
+    phoneKey: {
+      type: String,
+      default: ''
     }
   },
 	data() {
@@ -147,10 +159,13 @@ export default {
 	},
 	watch: {
     'model': function () {
-      this.setValue(this.model)
+      if (this.model) {
+        this.setValue({userId: this.model, init: true})
+      }
     },
     'value': function () {
       this.model = this.value
+      console.log(this.model)
     }
 	},
 	methods: {
@@ -159,8 +174,17 @@ export default {
       this.getList()
     },
     setValue (value) {
-      this.$emit('input', value)
+      this.model = value.userId
+      this.$emit('input', value.userId)
       this.open = false
+      if (this.obj) {
+        if (this.userNameKey && !value.init) {
+          this.obj[this.userNameKey] = value.nickName
+        }
+        if (this.phoneKey && !value.init) {
+          this.obj[this.phoneKey] = value.phonenumber
+        }
+      }
     },
     /** 搜索按钮操作 */
     handleQuery() {

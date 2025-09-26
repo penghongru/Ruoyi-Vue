@@ -96,7 +96,7 @@
 
     <el-table v-loading="loading" :data="customer_configurationList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="id" />
+      <!-- <el-table-column label="编号" align="center" prop="id" /> -->
       <el-table-column label="组态编号" align="center" prop="code" />
       <el-table-column label="组态名称" align="center" prop="name" />
       <el-table-column label="设备客户名称" align="center" prop="deviceCustomerName" />

@@ -97,12 +97,9 @@ export function dispatchRepaire_bill(id, data) {
   })
 }
 
-// ==================== 维修单状态流转日志接口 ====================
-
-// 获取维修单状态流转日志列表
-export function getRepairBillStatusLogs(repairBillId) {
+export function getRepaire_billStatusLogs(id) {
   return request({
-    url: '/after/repaire_bill/' + repairBillId + '/status-logs',
+    url: '/after/repaire_bill/' + id + '/status-logs',
     method: 'get'
   })
 }

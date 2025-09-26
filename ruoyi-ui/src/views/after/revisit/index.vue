@@ -142,9 +142,9 @@
     </el-row>
 
     <el-table v-loading="loading" :data="revisitList" @selection-change="handleSelectionChange" @row-click="onRowClick">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="id" />
-      <!-- <el-table-column label="回访巡检保养编号" align="center" prop="code" /> -->
+      <!-- <el-table-column type="selection" width="55" align="center" /> -->
+      <!-- <el-table-column label="编号" align="center" prop="id" /> -->
+      <el-table-column label="回访巡检保养编号" align="center" prop="code" />
       <!-- <el-table-column label="客户编号" align="center" prop="customerId" /> -->
       <el-table-column label="客户名称" align="center" prop="customerName" />
       <!-- <el-table-column label="回访人编号" align="center" prop="visitorId" />
@@ -165,9 +165,13 @@
           <span>{{ parseTime(scope.row.visitDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <!-- <el-table-column label="回访描述" align="center" prop="description" /> -->
-      <!-- <el-table-column label="客户评价" align="center" prop="customerRate" /> -->
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="回访描述" align="center" prop="description" />
+      <el-table-column label="客户评价" align="center" prop="customerRate">
+        <template slot-scope="scope">
+          <el-rate :value="scope.row.customerRate" :disabled="true" />
+        </template>
+      </el-table-column>
+      <!-- <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
               size="mini"
@@ -184,7 +188,7 @@
               v-hasPermi="['after:revisit:remove']"
           >删除</el-button>
         </template>
-      </el-table-column>
+      </el-table-column> -->
     </el-table>
 
     <el-row :gutter="20" v-if="multipleSelect">
@@ -216,12 +220,12 @@
               <el-input v-model="form.customerName" placeholder="请输入客户名称" />
             </el-form-item>
           </el-col> -->
-          <!-- <el-col :span="24">
+          <el-col :span="24">
             <el-form-item label="回访人编号" prop="visitorId">
-              <el-input v-model="form.visitorId" placeholder="请输入回访人编号" />
+              <ChoiceUser v-model="form.visitorId" :obj="form" user-name-key="visitorName" phone-key="contact" placeholder="请输入回访人编号" />
             </el-form-item>
           </el-col>
-          <el-col :span="24">
+          <!-- <el-col :span="24">
             <el-form-item label="回访人名称" prop="visitorName">
               <el-input v-model="form.visitorName" placeholder="请输入回访人名称" />
             </el-form-item>
@@ -272,7 +276,7 @@
           </el-col>
           <el-col :span="24">
             <el-form-item label="客户评价" prop="customerRate">
-              <el-input v-model="form.customerRate" placeholder="请输入客户评价" />
+              <el-rate v-model="form.customerRate" class="m-t" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -288,11 +292,13 @@
 <script>
   import { listRevisit, getRevisit, delRevisit, addRevisit, updateRevisit } from "@/api/after/revisit";
   import { ChoiceCustomer } from "@/components/CustomerManage";
+  import { ChoiceUser } from "@/components/UserManage";
 
   export default {
     name: "Revisit",
     components: {
       ChoiceCustomer,
+      ChoiceUser,
     },
     props: {
       // 数量限制
