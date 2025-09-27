@@ -99,7 +99,11 @@
       <!-- <el-table-column label="编号" align="center" prop="id" /> -->
       <el-table-column label="组态编号" align="center" prop="code" />
       <el-table-column label="组态名称" align="center" prop="name" />
-      <el-table-column label="设备客户名称" align="center" prop="deviceCustomerName" />
+      <el-table-column label="设备客户名称" align="center" prop="deviceCustomerName">
+        <template slot-scope="scope">
+          <CustomerInfo :customer-id="scope.row.deviceCustomerName" />
+        </template>
+      </el-table-column>
       <el-table-column label="代理商名称" align="center" prop="agentName" />
       <el-table-column label="背景图" align="center" prop="backgroundImg" width="100">
         <template slot-scope="scope">
@@ -189,7 +193,8 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="设备客户名称" prop="deviceCustomerName">
-              <el-input v-model="form.deviceCustomerName" placeholder="请输入设备客户名称" />
+              <!-- <el-input v-model="form.deviceCustomerName" placeholder="请输入设备客户名称" /> -->
+              <ChoiceCustomer v-model="form.deviceCustomerName" placeholder="请输入客户"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -224,9 +229,14 @@
 
 <script>
   import { listCustomer_configuration, getCustomer_configuration, delCustomer_configuration, addCustomer_configuration, updateCustomer_configuration } from "@/api/project/customer_configuration";
+  import { ChoiceCustomer, CustomerInfo } from "@/components/CustomerManage";
 
   export default {
     name: "Customer_configuration",
+    components: {
+      ChoiceCustomer,
+      CustomerInfo,
+    },
     props: {
       // 数量限制
       singleSelect: {
