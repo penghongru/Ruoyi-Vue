@@ -1,11 +1,14 @@
 package com.ruoyi.statistic.service.impl;
 
+import com.google.common.collect.ImmutableSet;
 import com.ruoyi.business.basic.domain.BsCustomerInfoConfig;
 import com.ruoyi.business.basic.domain.BsDeviceStopRecord;
 import com.ruoyi.business.basic.service.*;
 import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.service.IBsDeviceAlertService;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
+import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
@@ -13,6 +16,7 @@ import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -20,10 +24,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.DayOfWeek;
-import java.time.LocalDate;
-import java.time.YearMonth;
-import java.time.ZoneId;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -55,6 +56,104 @@ public class IndexBasicService {
     protected IBsAgentService agentService;
     @Resource
     private IBsCustomerInfoConfigService customerInfoConfigService;
+    @Resource
+    private IBsDeviceAlertService deviceAlertService;
+
+    public Double getAlarmTrendByDay(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:alarmTrend", getDeptId(), day);
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumAlarmTrendByDay))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    private Double sumAlarmTrendByDay(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceAlertService.getAlarmCount(deviceIds, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    public Double getAlarmTrendByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:alarmTrend", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumAlarmTrendByHour))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    private Double sumAlarmTrendByHour(String hour) {
+        String start = hour + ":00:00";
+        String end = hour + ":59:59";
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceAlertService.getAlarmCount(deviceIds, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    public Double getAirSupplierByDay(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:airSupplier", getDeptId(), day);
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumAirSupplierByDay))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    private Double sumAirSupplierByDay(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("供气压力", deviceIds, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    public Double getAirSupplierByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:airSupplier", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumAirSupplierByHour))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    private Double sumAirSupplierByHour(String hour) {
+        String start = hour + ":00:00";
+        String end = hour + ":59:59";
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("供气压力", deviceIds, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    public Double getAirWorkByDay(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:airWork", getDeptId(), day);
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumAirWorkByDay))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    private Double sumAirWorkByDay(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    public Double getAirWorkByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:airWork", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumAirWorkByHour))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    private Double sumAirWorkByHour(String hour) {
+        String start = hour + ":00:00";
+        String end = hour + ":59:59";
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
 
     public void clearDeviceStopRateDayCache(String day) {
         String cacheKey = String.format("index_cache:%s:%s:deviceStopRate", getDeptId(), day);
@@ -77,6 +176,11 @@ public class IndexBasicService {
         return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumDeviceStopRateByMonth)).orElse(0.0);
     }
 
+    public Double getDeviceStopRateByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:deviceStopRate", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumDeviceStopRateByHour)).orElse(0.0);
+    }
+
     private Double sumDeviceStopRateByMonth(String month) {
         List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
         Authentication authentication = SecurityUtils.getAuthentication();
@@ -85,7 +189,6 @@ public class IndexBasicService {
                 .mapToDouble(this::sumDeviceStopRateByDay)
                 .average()
                 .orElse(0.0);
-
     }
 
     private Double sumDeviceStopRateByDay(String day) {
@@ -102,6 +205,24 @@ public class IndexBasicService {
                             Optional.ofNullable(record.getStartTime()).map(Date::getTime).orElse(0L))
                     .sum();
             totalStopRate += todayStopTime / (24 * 60 * 60 * 1000.0);
+        }
+        return roundDouble(totalStopRate / deviceIds.size(), 4);
+    }
+
+    private Double sumDeviceStopRateByHour(String hour) {
+        String start = hour + ":00:00";
+        String end = hour + ":59:59";
+        List<Long> deviceIds = getDeviceIds();
+        List<BsDeviceStopRecord> records = Optional.ofNullable(deviceStopRecordService.selectBsDeviceStopRecordByRange(deviceIds, start, end)).orElse(Collections.emptyList());
+        double totalStopRate = 0.0;
+        for (Long deviceId : deviceIds) {
+            long todayStopTime = records.stream()
+                    .filter(record -> record.getDeviceId().equals(deviceId))
+                    .mapToLong(record -> Optional.ofNullable(record.getEndTime()).map(Date::getTime).orElse(0L)
+                            -
+                            Optional.ofNullable(record.getStartTime()).map(Date::getTime).orElse(0L))
+                    .sum();
+            totalStopRate += todayStopTime / (60 * 60 * 1000.0);
         }
         return roundDouble(totalStopRate / deviceIds.size(), 4);
     }
@@ -127,6 +248,11 @@ public class IndexBasicService {
         return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumMaterialCostByMonth)).orElse(0.0);
     }
 
+    public Double getMaterialCostByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:materialCost", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumMaterialCostByHour)).orElse(0.0);
+    }
+
     private Double sumMaterialCostByMonth(String month) {
         List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
         Authentication authentication = SecurityUtils.getAuthentication();
@@ -139,6 +265,16 @@ public class IndexBasicService {
     private Double sumMaterialCostByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
+        Long customerId = getCustomerId();
+        Long agentId = getAgentId();
+        return Optional.ofNullable(materialCostRecordService.getSumCostByTime(agentId, customerId, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    private Double sumMaterialCostByHour(String hour) {
+        String start = hour + ":00:00";
+        String end = hour + ":59:59";
         Long customerId = getCustomerId();
         Long agentId = getAgentId();
         return Optional.ofNullable(materialCostRecordService.getSumCostByTime(agentId, customerId, start, end))
@@ -169,6 +305,11 @@ public class IndexBasicService {
         return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumProductionValueByDay)).orElse(0.0);
     }
 
+    public Double getProductionValueByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:production", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumProductionValueByHour)).orElse(0.0);
+    }
+
 
     private Double sumProductionValueByMonth(String month) {
         List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
@@ -183,6 +324,12 @@ public class IndexBasicService {
     private Double sumProductionValueByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
+        return roundDouble(Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(getAgentId(), getCustomerId(), start, end)).orElse(0.0), 2);
+    }
+
+    private Double sumProductionValueByHour(String hour) {
+        String start = hour + ":00:00";
+        String end = hour + ":59:59";
         return roundDouble(Optional.ofNullable(productionRecordService.getSumProductionByTimeRange(getAgentId(), getCustomerId(), start, end)).orElse(0.0), 2);
     }
 
@@ -207,6 +354,22 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
+    private Double sumDewPointByDay(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("压力露点", deviceIds, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    public Double getDewPointByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:dewPoint", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumDewPointByHour))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
     private Double sumDewPointByMonth(String month) {
         List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
         Authentication authentication = SecurityUtils.getAuthentication();
@@ -217,9 +380,9 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
-    private Double sumDewPointByDay(String day) {
-        String start = day + " 00:00:00";
-        String end = day + " 23:59:59";
+    private Double sumDewPointByHour(String hour) {
+        String start = hour + ":00:00";
+        String end = hour + ":59:59";
         List<Long> deviceIds = getDeviceIds();
         return Optional.ofNullable(deviceDataService.getPropertyAvg("压力露点", deviceIds, start, end))
                 .map(v -> roundDouble(v, 2))
@@ -251,6 +414,13 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
+    public Double getAirReactByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:dewPoint", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumAirReactByHour))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
     private Double sumAirReactByMonth(String month) {
         List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
         Authentication authentication = SecurityUtils.getAuthentication();
@@ -270,11 +440,29 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
+    private Double sumAirReactByHour(String hour) {
+        String start = hour + ":00:00";
+        String end = hour + ":59:59";
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("再生气耗", deviceIds, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
     public Double getElectricityCostByMonth(String month) {
         String cacheKey = String.format("index_cache:%s:%s:electricityCost", getDeptId(), month);
         return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumElectricityCostByMonth))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
+    }
+
+    private Double sumElectricityCostByMonth(String month) {
+        List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
+        Authentication authentication = SecurityUtils.getAuthentication();
+        return daysOfMonth.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getElectricityCostByHour)
+                .sum();
     }
 
     public void clearElectricityCostDayCache(String day) {
@@ -294,15 +482,6 @@ public class IndexBasicService {
         return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumElectricityCostByDay)).orElse(0.0);
     }
 
-    private Double sumElectricityCostByMonth(String month) {
-        List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
-        Authentication authentication = SecurityUtils.getAuthentication();
-        return daysOfMonth.parallelStream()
-                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
-                .mapToDouble(this::getElectricityCostByDay)
-                .sum();
-    }
-
     private Double sumElectricityCostByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
@@ -317,6 +496,29 @@ public class IndexBasicService {
         return roundDouble(handleCost + purchaseCost, 2);
     }
 
+    public Double getElectricityCostByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:electricityCost", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumElectricityCostByHour)).orElse(0.0);
+    }
+
+    private Double sumElectricityCostByHour(String hour) {
+        String start = hour + ":00:00";
+        String end = hour + ":59:59";
+        List<Long> deviceIds = getDeviceIds();
+        Long customerId = getCustomerId();
+        Long agentId = getAgentId();
+        Double handleCost = Optional.ofNullable(electricityCostService.sumElectricityCost(agentId, customerId, start, end))
+                .orElse(0.0);
+        Double purchaseCost = Optional.ofNullable(
+                        deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, start, end))
+                .orElse(0.0);
+        return roundDouble(handleCost + purchaseCost, 2);
+    }
+
+    public void clearWaterCostDayCache(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:waterCost", getDeptId(), day);
+        redisCache.deleteObject(cacheKey);
+    }
 
     public Double getWaterCostByMonth(String month) {
         String cacheKey = String.format("index_cache:%s:%s:waterCost", getDeptId(), month);
@@ -325,9 +527,13 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
-    public void clearWaterCostDayCache(String day) {
-        String cacheKey = String.format("index_cache:%s:%s:waterCost", getDeptId(), day);
-        redisCache.deleteObject(cacheKey);
+    private Double sumWaterCostByMonth(String month) {
+        List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
+        Authentication authentication = SecurityUtils.getAuthentication();
+        return daysOfMonth.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getWaterCostByDay)
+                .sum();
     }
 
     /**
@@ -343,18 +549,29 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
-    private Double sumWaterCostByMonth(String month) {
-        List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
-        Authentication authentication = SecurityUtils.getAuthentication();
-        return daysOfMonth.parallelStream()
-                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
-                .mapToDouble(this::getWaterCostByDay)
-                .sum();
-    }
-
     private Double sumWaterCostByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
+        List<Long> deviceIds = getDeviceIds();
+        Long customerId = getCustomerId();
+        Long agentId = getAgentId();
+        Double handleCost = Optional.ofNullable(waterCostService.sumWaterCost(agentId, customerId, start, end))
+                .orElse(0.0);
+        Double purchaseCost = Optional.ofNullable(deviceDataService.getPropertyDiff("总用水量", deviceIds, start, end))
+                .orElse(0.0);
+        return roundDouble(handleCost + purchaseCost, 2);
+    }
+
+    public Double getWaterCostByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:waterCost", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumWaterCostByHour))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    private Double sumWaterCostByHour(String hour) {
+        String start = hour + ":00:00";
+        String end = hour + ":59:59";
         List<Long> deviceIds = getDeviceIds();
         Long customerId = getCustomerId();
         Long agentId = getAgentId();
@@ -408,6 +625,22 @@ public class IndexBasicService {
     public Double sumGasCostByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceDataService.getPropertyDiff("累积流量", deviceIds, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    public Double getGasCostByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:gasCost", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumGasCostByHour))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    public Double sumGasCostByHour(String hour) {
+        String start = hour + ":00:00";
+        String end = hour + ":59:59";
         List<Long> deviceIds = getDeviceIds();
         return Optional.ofNullable(deviceDataService.getPropertyDiff("累积流量", deviceIds, start, end))
                 .map(v -> roundDouble(v, 2))
@@ -521,7 +754,7 @@ public class IndexBasicService {
     }
 
 
-    private Long getDeptId() {
+    public Long getDeptId() {
         return Optional.ofNullable(SecurityUtils.getLoginUser())
                 .map(LoginUser::getUser)
                 .map(SysUser::getDept)
@@ -535,53 +768,51 @@ public class IndexBasicService {
     /**
      * 处理缓存逻辑
      *
-     * @param day
-     * @param cacheKey
-     * @param handleStatistic
-     * @param <T>
-     * @return
-     */
-    private <T> T handleCacheDay(@Nonnull String day, @Nonnull String cacheKey, @Nonnull IndexService.HandleStatistic<T> handleStatistic) {
-        if (day.equals(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()))) {
-            String currentCacheKey = cacheKey + ":current";
-            T cost = redisCache.getCacheObject(currentCacheKey);
-            if (cost != null) {
-                return cost;
-            }
-            cost = handleStatistic.handle(day);
-            if (cost != null) {
-                redisCache.setCacheObject(currentCacheKey, cost, 1, TimeUnit.MINUTES);
-            }
-            return cost;
-        } else {
-            T cacheCost = redisCache.getCacheObject(cacheKey);
-            if (cacheCost != null) {
-                return cacheCost;
-            } else {
-                T cost = concurrentSum(day, cacheKey, handleStatistic);
-                redisCache.setCacheObject(cacheKey, cost);
-                return cost;
-            }
-        }
-    }
-
-    /**
-     * 处理缓存逻辑
-     *
      * @param month
      * @param cacheKey
      * @param handleStatistic
      * @param <T>
      * @return
      */
-    private <T> T handleCacheMonth(@Nonnull String month, @Nonnull String cacheKey, @Nonnull IndexService.HandleStatistic<T> handleStatistic) {
-        if (month.equals(DateUtils.parseDateToStr("yyyy-MM", new Date()))) {
+    private <T> T handleCacheMonth(@Nonnull String month, @Nonnull String cacheKey, @Nonnull HandleStatistic<T> handleStatistic) {
+        return handleCache(month, "yyyy-MM", cacheKey, handleStatistic);
+    }
+
+    /**
+     * 处理缓存逻辑
+     *
+     * @param day
+     * @param cacheKey
+     * @param handleStatistic
+     * @param <T>
+     * @return
+     */
+    private <T> T handleCacheDay(@Nonnull String day, @Nonnull String cacheKey, @Nonnull HandleStatistic<T> handleStatistic) {
+        return handleCache(day, "yyyy-MM-dd", cacheKey, handleStatistic);
+    }
+
+    /**
+     * 处理缓存逻辑
+     *
+     * @param hour
+     * @param cacheKey
+     * @param handleStatistic
+     * @param <T>
+     * @return
+     */
+    private <T> T handleCacheHour(@Nonnull String hour, @Nonnull String cacheKey, @Nonnull HandleStatistic<T> handleStatistic) {
+        return handleCache(hour, "yyyy-MM-dd HH", cacheKey, handleStatistic);
+    }
+
+
+    private <T> T handleCache(@Nonnull String date,@Nonnull String format, @Nonnull String cacheKey, @Nonnull HandleStatistic<T> handleStatistic) {
+        if (date.equals(DateUtils.parseDateToStr(format, new Date()))) {
             String currentCacheKey = cacheKey + ":current";
             T cost = redisCache.getCacheObject(currentCacheKey);
             if (cost != null) {
                 return cost;
             }
-            cost = handleStatistic.handle(month);
+            cost = handleStatistic.handle(date);
             if (cost != null) {
                 redisCache.setCacheObject(currentCacheKey, cost, 1, TimeUnit.MINUTES);
             }
@@ -591,7 +822,7 @@ public class IndexBasicService {
             if (cacheCost != null) {
                 return cacheCost;
             } else {
-                T cost = concurrentSum(month, cacheKey, handleStatistic);
+                T cost = concurrentSum(date, cacheKey, handleStatistic);
                 redisCache.setCacheObject(cacheKey, cost);
                 return cost;
             }
@@ -607,7 +838,7 @@ public class IndexBasicService {
      * @param <T>
      * @return
      */
-    private <T> T concurrentSum(String range, String cacheKey, IndexService.HandleStatistic<T> handleStatistic) {
+    private <T> T concurrentSum(String range, String cacheKey, HandleStatistic<T> handleStatistic) {
         // 在主线程中获取安全上下文
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         CompletableFuture<?> future = computationCache.get(cacheKey);
@@ -661,6 +892,50 @@ public class IndexBasicService {
 
     public interface HandleStatistic<T> {
         T handle(String day);
+    }
+
+    /**
+     * 生成两个日期之间的小时时间序列（可指定格式）
+     *
+     * @param start 开始时间
+     * @param end 结束时间
+     * @param format 时间格式（如："yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:00"等）
+     * @return 小时时间序列的字符串列表
+     */
+    public static List<String> parseTimeRange2HourSerial(Date start, Date end, String format) {
+        List<String> timeSeries = new ArrayList<>();
+
+        // 验证输入参数
+        if (start == null || end == null) {
+            throw new IllegalArgumentException("开始时间和结束时间不能为null");
+        }
+
+        if (start.after(end)) {
+            throw new IllegalArgumentException("开始时间不能晚于结束时间");
+        }
+
+        // 设置日期时间格式化器
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format);
+
+        // 将Date转换为LocalDateTime
+        LocalDateTime startDateTime = start.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+        LocalDateTime endDateTime = end.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+
+        // 将开始时间对齐到整点小时
+        LocalDateTime currentHour = startDateTime.withMinute(0).withSecond(0).withNano(0);
+
+        // 如果开始时间不是整点，则从下一个整点小时开始
+        if (startDateTime.getMinute() > 0 || startDateTime.getSecond() > 0 || startDateTime.getNano() > 0) {
+            currentHour = currentHour.plusHours(1);
+        }
+
+        // 生成时间序列
+        while (!currentHour.isAfter(endDateTime)) {
+            timeSeries.add(currentHour.format(formatter));
+            currentHour = currentHour.plusHours(1);
+        }
+
+        return timeSeries;
     }
 
     /**

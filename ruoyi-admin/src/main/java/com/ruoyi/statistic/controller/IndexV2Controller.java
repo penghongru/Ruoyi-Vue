@@ -26,7 +26,7 @@ public class IndexV2Controller {
     @ApiOperation("获取数据钻取数据")
     @PostMapping("/data/analysis")
     public AjaxResult getDataAnalysis(@RequestBody Map<String, String> params) {
-        return AjaxResult.success();
+        return AjaxResult.success(indexService.getDataAnalysis(params));
     }
 
 

@@ -1,8 +1,6 @@
 package com.ruoyi.business.device.service.impl;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import com.ruoyi.business.device.domain.BsDevice;
@@ -160,5 +158,10 @@ public class BsDeviceAlertServiceImpl implements IBsDeviceAlertService {
             return Collections.emptyList();
         }
         return bsDeviceAlertMapper.getAlarmTrend(deviceIds, startTime, endTime);
+    }
+
+    @Override
+    public Double getAlarmCount(List<Long> deviceIds, String startTime, String endTime) {
+        return Optional.ofNullable(bsDeviceAlertMapper.getAlarmCount(deviceIds, startTime, endTime)).map(Double::valueOf).orElse(0.0);
     }
 }
