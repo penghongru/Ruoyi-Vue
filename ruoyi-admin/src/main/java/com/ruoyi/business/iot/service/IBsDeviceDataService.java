@@ -102,6 +102,16 @@ public interface IBsDeviceDataService {
      */
     PropertyHistoryResponse getPropertyHistoryByDate(Long deviceId, Long propertyId, Date date);
 
+    /**
+     * 获取指定日期前7天的设备属性历史数据（按天采样）
+     *
+     * @param deviceId 设备ID
+     * @param propertyId 属性ID
+     * @param endDate 结束日期（包含该日期）
+     * @return 包含数据和统计信息的响应
+     */
+    PropertyHistoryResponse getPropertyHistoryByWeek(Long deviceId, Long propertyId, Date endDate);
+
     List<PropertyHistory> getTotalPropertyHistory(Long deviceId);
 
     int deleteDataBefore(Date date);

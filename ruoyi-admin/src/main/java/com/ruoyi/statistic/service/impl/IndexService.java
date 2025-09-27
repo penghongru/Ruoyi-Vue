@@ -1,15 +1,21 @@
 package com.ruoyi.statistic.service.impl;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
 import com.ruoyi.business.basic.domain.BsCarbonEmission;
 import com.ruoyi.business.basic.domain.BsCustomerInfoConfig;
 import com.ruoyi.business.basic.service.IBsCarbonEmissionService;
 import com.ruoyi.business.basic.service.IBsElectricityTariffService;
 import com.ruoyi.business.basic.service.IBsWaterFeeService;
+import com.ruoyi.business.device.service.IBsDeviceAlertService;
+import com.ruoyi.common.cache.DataDrillCacheManager;
+import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -19,16 +25,500 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Service
 public class IndexService extends IndexBasicService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(IndexService.class);
+
     @Resource
     private IBsCarbonEmissionService carbonEmissionService;
     @Resource
     private IBsElectricityTariffService electricityTariffService;
     @Resource
     private IBsWaterFeeService waterFeeService;
+
+
+    private final Set<String> groupOptionSet = ImmutableSet.of("hour", "day");
+
+    public Object getDataAnalysis(Map<String, String> params) {
+        long startTime = System.currentTimeMillis();
+
+        // 参数验证
+        String timeStartParam = params.get("timeStart");
+        if (StringUtils.isBlank(timeStartParam)) {
+            return AjaxResult.error("开始时间 timeStart 不能为空");
+        }
+        String timeStart = timeStartParam + " 00:00:00";
+        Date startDate = DateUtils.parseDate(timeStart);
+
+        String timeEndParam = params.get("timeEnd");
+        if (StringUtils.isBlank(timeEndParam)) {
+            return AjaxResult.error("结束时间 timeEnd 不能为空");
+        }
+        String timeEnd = timeEndParam + " 23:59:59";
+        Date endDate = DateUtils.parseDate(timeEnd);
+
+        String groupOption = params.get("groupOption");
+        if (StringUtils.isBlank(groupOption)) {
+            return AjaxResult.error("聚合选项 groupOption 不能为空");
+        }
+        if (!groupOptionSet.contains(groupOption)) {
+            return AjaxResult.error("聚合选项 groupOption 必须为 hour、day 或 month");
+        }
+
+        String dataFlags = params.get("dataFlags");
+        if (StringUtils.isBlank(dataFlags)) {
+            return AjaxResult.error("数据标识 dataFlags 不能为空");
+        }
+        Long customerId = getCustomerId();
+        Long agentId = getAgentId();
+        List<Long> deviceIds = getDeviceIds();
+
+        // 检查时间范围，对于大时间范围进行优化
+        long diffInMillies = endDate.getTime() - startDate.getTime();
+        long diffInDays = TimeUnit.DAYS.convert(diffInMillies, TimeUnit.MILLISECONDS);
+
+        // 对于30天以上的查询，强制使用天级聚合
+        if (diffInDays > 7 && "hour".equals(groupOption)) {
+            LOGGER.warn("时间范围超过30天（{}天），自动调整聚合粒度从小时改为天", diffInDays);
+            groupOption = "day";
+        }
+        Long deptId = getDeptId();
+        LOGGER.info("数据钻取查询：时间范围{}天，聚合粒度：{}", diffInDays, groupOption);
+        // 解析数据标识并独立处理每个数据类型
+        Set<String> flagSet = ImmutableSet.copyOf(dataFlags.split(","));
+        ConcurrentHashMap<String, Object> result = new ConcurrentHashMap<>();
+        // 获取时间序列
+        final List<String> timeSerial = new ArrayList<>();
+        if ("hour".equals(groupOption)) {
+            timeSerial.addAll(parseTimeRange2HourSerial(startDate, endDate, "yyyy-MM-dd HH"));
+        } else if ("day".equals(groupOption)) {
+            timeSerial.addAll(parseTimeRange2DaySerial(startDate, endDate));
+        }
+        final String group = groupOption;
+        // 获取登录信息
+        Authentication authentication = SecurityUtils.getAuthentication();
+        flagSet.stream().parallel()
+                .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .forEach(dataFlag -> {
+                    result.putAll(getDataDrillData(dataFlag, group, timeSerial, authentication));
+                });
+        return result;
+    }
+
+    public Map<String, Object> getDataDrillData(String dataFlag, String group, List<String> timeSerial, Authentication authentication) {
+        ConcurrentHashMap<String, Object> result = new ConcurrentHashMap<>();
+        // 获取碳排放配置
+        BsCarbonEmission carbonEmissionConfig = getCarbonEmissionConfig();
+        Double electricityCoe = Optional.ofNullable(carbonEmissionConfig)
+                .map(BsCarbonEmission::getElectricityCoefficient)
+                .orElse(0.0);
+        Double waterCoe = Optional.ofNullable(carbonEmissionConfig)
+                .map(BsCarbonEmission::getWaterCoefficient)
+                .orElse(0.0);
+        // 查询水电费价格
+        Double electricityTariff = Optional.ofNullable(
+                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
+                .orElse(0.0);
+        Double waterFee = Optional.ofNullable(
+                        waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
+                .orElse(0.0);
+        switch (dataFlag) {
+            case "用水量":
+                List<Map<String, Object>> waterUse = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getWaterCostByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getWaterCostByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("waterUse", waterUse);
+                break;
+            case "用电量":
+                List<Map<String, Object>> electricityUseData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getElectricityCostByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getElectricityCostByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("electricityUse", electricityUseData);
+                break;
+            case "用气量":
+                List<Map<String, Object>> gasUseData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getGasCostByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getGasCostByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("gasUse", gasUseData);
+                break;
+            case "压力露点":
+                List<Map<String, Object>> airPressData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getDewPointByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getDewPointByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("airPress", airPressData);
+                break;
+            case "供气压力":
+                List<Map<String, Object>> airWorkData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getAirWorkByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getAirWorkByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                List<Map<String, Object>> airSupplierData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getAirSupplierByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getAirSupplierByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("airWork", airWorkData);
+                result.put("airSupplier", airSupplierData);
+                break;
+            case "产值":
+                List<Map<String, Object>> productionData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getProductionValueByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getProductionValueByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("production", productionData);
+                break;
+            case "总用水量":
+                List<Map<String, Object>> totalWaterUseData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getWaterCostByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getWaterCostByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("totalWaterUse", totalWaterUseData);
+                break;
+            case "总用电量":
+                List<Map<String, Object>> totalElectricityUseData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getElectricityCostByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getElectricityCostByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("totalElectricityUse", totalElectricityUseData);
+                break;
+            case "水费":
+                List<Map<String, Object>> waterFeeData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", roundDouble(getWaterCostByHour(time) * waterFee, 2));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", roundDouble(getWaterCostByDay(time) * waterFee, 2));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("waterFee", waterFeeData);
+                break;
+            case "电费":
+                List<Map<String, Object>> electricityFeeData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", roundDouble(getElectricityCostByHour(time) * electricityTariff, 2));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", roundDouble(getElectricityCostByDay(time) * electricityTariff, 2));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("electricityFee", electricityFeeData);
+                break;
+            case "总能耗费用":
+                List<Map<String, Object>> energyCostData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", roundDouble(getWaterCostByHour(time) * waterFee + getElectricityCostByHour(time) * electricityTariff, 2));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", roundDouble(getWaterCostByDay(time) * waterFee + getElectricityCostByDay(time) * electricityTariff, 2));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("energyCost", energyCostData);
+                break;
+            case "碳排放量":
+                List<Map<String, Object>> carbonEmissionData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", roundDouble(getWaterCostByHour(time) * waterFee * waterCoe + getElectricityCostByHour(time) * electricityTariff * electricityCoe, 2));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", roundDouble(getWaterCostByDay(time) * waterFee * waterCoe + getElectricityCostByDay(time) * electricityTariff * electricityCoe, 2));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("carbonEmission", carbonEmissionData);
+                break;
+            case "单位产值能耗":
+                List<Map<String, Object>> unitEnergyCostData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                Double production = getProductionValueByHour(time);
+                                double value;
+                                if (production == 0.0) {
+                                    value = 0.0;
+                                } else {
+                                    value = roundDouble((getWaterCostByHour(time) * waterFee + getElectricityCostByHour(time) * electricityTariff) / production, 2);
+                                }
+                                dataMap.put("value", value);
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                Double production = getProductionValueByDay(time);
+                                double value;
+                                if (production == 0.0) {
+                                    value = 0.0;
+                                } else {
+                                    value = roundDouble((getWaterCostByDay(time) * waterFee + getElectricityCostByDay(time) * electricityTariff) / production, 2);
+                                }
+                                dataMap.put("value", value);
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("unitEnergyCost", unitEnergyCostData);
+                break;
+            case "材料损耗率":
+                List<Map<String, Object>> materialLossRateData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                Double production = getProductionValueByHour(time);
+                                double value;
+                                if (production == 0.0) {
+                                    value = 0.0;
+                                } else {
+                                    value = roundDouble(getMaterialCostByHour(time) / production, 2);
+                                }
+                                dataMap.put("value", value);
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                Double production = getProductionValueByDay(time);
+                                double value;
+                                if (production == 0.0) {
+                                    value = 0.0;
+                                } else {
+                                    value = roundDouble(getMaterialCostByDay(time) / production, 2);
+                                }
+                                dataMap.put("value", value);
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("materialLossRate", materialLossRateData);
+                break;
+            case "损耗分析":
+                List<Map<String, Object>> materialLossAnalysisData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getMaterialCostByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getMaterialCostByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("materialLossAnalysis", materialLossAnalysisData);
+                break;
+            case "非计划停机时间":
+                List<Map<String, Object>> deviceStopTimeData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getDeviceStopRateByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getDeviceStopRateByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("deviceStopTime", deviceStopTimeData);
+                break;
+            case "报警数据":
+                List<Map<String, Object>> alarmTrendData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getAlarmTrendByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getAlarmTrendByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("alarmTrend", alarmTrendData);
+                break;
+            default:
+                LOGGER.warn("未知的数据标识: {}", dataFlag);
+                break;
+        }
+        return result;
+    }
 
     public List<Map<String, Object>> getGasUseData() {
         // 查询水电费价格

@@ -89,4 +89,8 @@ public interface BsDeviceAlertMapper {
     List<java.util.Map<String, Object>> getAlarmTrend(@Param("deviceIds") List<Long> deviceIds, 
                                                       @Param("startTime") String startTime, 
                                                       @Param("endTime") String endTime);
+
+    Integer getAlarmCount(@Param("deviceIds") List<Long> deviceIds,
+                          @Param("startTime") String startTime,
+                          @Param("endTime") String endTime);
 }

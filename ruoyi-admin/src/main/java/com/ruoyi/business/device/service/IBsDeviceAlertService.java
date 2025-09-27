@@ -102,4 +102,5 @@ public interface IBsDeviceAlertService {
      * @return 报警趋势数据
      */
     List<java.util.Map<String, Object>> getAlarmTrend(List<Long> deviceIds, String startTime, String endTime);
+    Double getAlarmCount(List<Long> deviceIds, String startTime, String endTime);
 }

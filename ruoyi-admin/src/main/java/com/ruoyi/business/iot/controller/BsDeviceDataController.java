@@ -288,7 +288,7 @@ public class BsDeviceDataController extends BaseController {
         return AjaxResult.success(propertyHistories);
     }
 
-    @ApiOperation("获取参数的历史数据（按20分钟间隔采样）")
+    @ApiOperation("获取参数的历史数据（支持日/周模式）")
     @GetMapping("/history/{deviceId}/{propertyId}")
     public AjaxResult getPropertyHistory(
             @ApiParam(value = "设备ID", required = true)
@@ -296,14 +296,23 @@ public class BsDeviceDataController extends BaseController {
             @ApiParam(value = "属性ID", required = true)
             @PathVariable("propertyId") Long propertyId,
             @ApiParam(value = "查询日期（YYYY-MM-DD格式）", example = "2025-08-20", required = true)
-            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startTime) {
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startTime,
+            @ApiParam(value = "日期类型：day=日（按20分钟采样），week=周（按天采样）", allowableValues = "day,week", example = "day")
+            @RequestParam(defaultValue = "day") String dateType) {
 
         try {
-            // 调用Service获取20分钟间隔的历史数据
-            PropertyHistoryResponse response = bsDeviceDataService.getPropertyHistoryByDate(deviceId, propertyId, startTime);
+            PropertyHistoryResponse response;
+            if ("week".equals(dateType)) {
+                // 获取最近7天的数据（按天采样）
+                response = bsDeviceDataService.getPropertyHistoryByWeek(deviceId, propertyId, startTime);
+            } else {
+                // 默认获取指定日期的数据（按20分钟采样）
+                response = bsDeviceDataService.getPropertyHistoryByDate(deviceId, propertyId, startTime);
+            }
             return AjaxResult.success(response);
         } catch (Exception e) {
-            log.error("获取设备参数历史数据失败: deviceId={}, propertyId={}, date={}", deviceId, propertyId, startTime, e);
+            log.error("获取设备参数历史数据失败: deviceId={}, propertyId={}, date={}, dateType={}",
+                     deviceId, propertyId, startTime, dateType, e);
             return AjaxResult.error("获取历史数据失败: " + e.getMessage());
         }
     }
