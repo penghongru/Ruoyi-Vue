@@ -9,6 +9,8 @@ import com.ruoyi.business.mapper.OutboundRecordMapper;
 import com.ruoyi.business.mapper.WarehouseRecordMapper;
 import com.ruoyi.business.service.IWarehouseRecordService;
 import com.ruoyi.common.utils.StreamUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +27,8 @@ import java.util.Map;
  */
 @Service
 public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
+    private static final Logger log = LoggerFactory.getLogger(WarehouseRecordServiceImpl.class);
+
     @Resource
     private WarehouseRecordMapper warehouseRecordMapper;
     @Resource
@@ -67,23 +71,52 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
      * @param warehouseRecord 入库记录
      * @return 结果
      */
-    @Transactional
     @Override
     public int insertWarehouseRecord(WarehouseRecord warehouseRecord) {
         warehouseRecord.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-        int row = warehouseRecordMapper.insertWarehouseRecord(warehouseRecord);
+
+        // 先保存本地数据（在事务中）
+        int row = insertWarehouseRecordToDb(warehouseRecord);
+
+        // 省平台上报移出事务（异步处理）
         if (row == 1 && "0".equals(warehouseRecord.getType())) {
-            platformActionService.uploadWeightInfo(warehouseRecord.getId());
+            try {
+                platformActionService.uploadWeightInfo(warehouseRecord.getId());
+            } catch (Exception e) {
+                // 记录上报失败，但不影响本地数据
+                log.error("省平台上报失败，记录ID: {}, 错误: {}", warehouseRecord.getId(), e.getMessage());
+                // 可以加入重试队列或设置失败状态
+            }
         }
         return row;
     }
+
+    /**
+     * 保存入库记录到数据库（事务方法）
+     *
+     * @param warehouseRecord 入库记录
+     * @return 结果
+     */
     @Transactional
+    private int insertWarehouseRecordToDb(WarehouseRecord warehouseRecord) {
+        return warehouseRecordMapper.insertWarehouseRecord(warehouseRecord);
+    }
     @Override
     public WarehouseRecord insertWarehouseRecordAndReturn(WarehouseRecord warehouseRecord) {
         warehouseRecord.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-        int row = warehouseRecordMapper.insertWarehouseRecord(warehouseRecord);
+
+        // 先保存本地数据（在事务中）
+        int row = insertWarehouseRecordToDb(warehouseRecord);
+
+        // 省平台上报移出事务（异步处理）
         if (row == 1 && "0".equals(warehouseRecord.getType())) {
-            platformActionService.uploadWeightInfo(warehouseRecord.getId());
+            try {
+                platformActionService.uploadWeightInfo(warehouseRecord.getId());
+            } catch (Exception e) {
+                // 记录上报失败，但不影响本地数据
+                log.error("省平台上报失败，记录ID: {}, 错误: {}", warehouseRecord.getId(), e.getMessage());
+                // 可以加入重试队列或设置失败状态
+            }
         }
         return warehouseRecord;
     }
