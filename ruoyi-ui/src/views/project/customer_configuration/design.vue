@@ -5,11 +5,11 @@
         设备列表
       </div>
 
-      <div class="p-l p-r">
+      <!-- <div class="p-l p-r">
         <el-input placeholder="按编号客户名称进行搜索" v-model="queryParams.name" class="m-t" size="mini">
           <el-button @click="getDeviceList" slot="append" icon="el-icon-search"></el-button>
         </el-input>
-      </div>
+      </div> -->
       
       <div class="project-monitor-box b-t m-t p-10">
         <el-row>
@@ -322,6 +322,7 @@ export default {
       queryParams: {
         name: ''
       },
+      deviceCustomerId: null,
       deviceLoading: false,
       deviceList: [],
       monitorLoading: false,
@@ -334,33 +335,32 @@ export default {
       this.id = id
       this.getCustomer_configuration(id)
     }
-    this.getDeviceList()
     this.getMaterialList()
   },
   methods: {
     getDeviceImg (device) {
       switch (device.flag) {
         case '空压机':
-          return require('@/assets/images/compressor.png')
+          return require('@/assets/dashboard/device/空压机.png')
         case '干燥机':
-          if (device.name.indexOf('干燥机') > 0) {
-            return require('@/assets/images/drying-1.png')
-          } else if (device.name.indexOf('一体机') > 0) {
-            return require('@/assets/images/drying-2.png')
-          } else {
-            return require('@/assets/images/drying-3.png')
-          }
+          return require('@/assets/dashboard/device/干燥机.png')
+          // if (device.name.indexOf('干燥机') > 0) {
+          // } else if (device.name.indexOf('一体机') > 0) {
+          //   return require('@/assets/dashboard/device/一体机.png')
+          // } else {
+          //   return require('@/assets/dashboard/device/干燥机.png')
+          // }
         case '传感器':
           if (device.name.indexOf('流量计') > 0) {
-            return require('@/assets/images/sensor-1.png')
-          } else if (device.name.indexOf('水表') > 0) {
-            return require('@/assets/images/sensor-3.png')
-          } else if (device.name.indexOf('露点') > 0) {
-            return require('@/assets/images/sensor-4.png')
-          } else if (device.name.indexOf('压力') > 0) {
-            return require('@/assets/images/sensor-5.png')
+            return require('@/assets/dashboard/device/传感器1.png')
+          // } else if (device.name.indexOf('水表') > 0) {
+          //   return require('@/assets/images/sensor-3.png')
+          // } else if (device.name.indexOf('露点') > 0) {
+          //   return require('@/assets/images/sensor-4.png')
+          // } else if (device.name.indexOf('压力') > 0) {
+          //   return require('@/assets/images/sensor-5.png')
           } else {
-            return require('@/assets/images/sensor-2.png')
+            return require('@/assets/dashboard/device/传感器1.png')
           }
       }
     },
@@ -371,6 +371,7 @@ export default {
       queryParams.pageSize = 500;
       queryParams.delFlag = 0;
       queryParams.name = this.queryParams.name
+      queryParams.customerId = this.deviceCustomerId
       this.deviceLoading = true;
       listMonitorDevice(queryParams).then(response => {
         this.deviceList = response.rows;
@@ -523,6 +524,8 @@ export default {
             this.metadata = JSON.parse(response.data.metadata)
           }
           this.type = response.data.type
+          this.deviceCustomerId = response.data.deviceCustomerName
+          this.getDeviceList()
         } catch (error) {
           this.metadata = {
             list: []
