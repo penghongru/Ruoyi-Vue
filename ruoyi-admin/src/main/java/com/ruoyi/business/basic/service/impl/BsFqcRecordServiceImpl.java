@@ -2,7 +2,6 @@ package com.ruoyi.business.basic.service.impl;
 
 import java.math.BigDecimal;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Resource;
@@ -16,6 +15,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.basic.mapper.BsFqcRecordMapper;
 import com.ruoyi.business.basic.domain.BsFqcRecord;
+import com.ruoyi.business.basic.domain.BsFqcRecordExportVO;
 import com.ruoyi.business.basic.service.IBsFqcRecordService;
 import com.ruoyi.business.basic.service.IBsFqcRecordItemService;
 import com.ruoyi.business.basic.service.IBsModuleApprovalConfigService;
@@ -294,6 +294,31 @@ public class BsFqcRecordServiceImpl implements IBsFqcRecordService {
         return Optional.ofNullable(calculateDefectRate(customerId, agentId, startDate, endDate))
                 .map(BigDecimal::doubleValue)
                 .orElse(0.0);
+    }
+
+    /**
+     * 查询FQC不良记录导出列表（主子表数据展开）
+     *
+     * @param bsFqcRecord FQC不良记录查询条件
+     * @return FQC不良记录导出VO列表
+     */
+    @Override
+    public List<BsFqcRecordExportVO> selectFqcRecordExportList(BsFqcRecord bsFqcRecord) {
+        log.info("开始查询FQC不良记录导出列表");
+
+        try {
+            // 应用数据权限过滤
+            BelongUtil.belongSet(bsFqcRecord,belongUtil.getBelong());
+
+            // 查询导出数据
+            List<BsFqcRecordExportVO> exportList = bsFqcRecordMapper.selectFqcRecordExportList(bsFqcRecord);
+
+            log.info("FQC不良记录导出列表查询完成，共 {} 条数据", exportList.size());
+            return exportList;
+        } catch (Exception e) {
+            log.error("查询FQC不良记录导出列表失败", e);
+            throw new RuntimeException("查询FQC不良记录导出列表失败: " + e.getMessage());
+        }
     }
 }
 

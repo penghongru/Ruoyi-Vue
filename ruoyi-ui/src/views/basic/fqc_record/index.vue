@@ -9,6 +9,17 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="日期范围" prop="recordDay">
+        <el-date-picker
+          v-model="dateRange"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          value-format="yyyy-MM-dd"
+          @change="handleDateRangeChange"
+        />
+      </el-form-item>
       <el-form-item label="审批状态" prop="approvalStatus">
         <el-select v-model="queryParams.approvalStatus" placeholder="请选择审批状态" clearable>
           <el-option
@@ -61,6 +72,16 @@
       <el-col :span="1.5">
         <el-button
           type="warning"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleExport"
+          v-hasPermi="['basic:fqc_record:export']"
+        >导出</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="info"
           plain
           icon="el-icon-setting"
           size="mini"
@@ -190,6 +211,8 @@ export default {
       open: false,
       // 审批配置弹窗显示状态
       configVisible: false,
+      // 日期范围
+      dateRange: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -313,6 +336,23 @@ export default {
     /** 审批配置成功回调 */
     handleConfigSuccess() {
       this.$modal.msgSuccess('审批配置保存成功');
+    },
+    /** 日期范围变化处理 */
+    handleDateRangeChange(value) {
+      if (value && value.length === 2) {
+        this.queryParams.params = {
+          beginRecordDay: value[0],
+          endRecordDay: value[1]
+        };
+      } else {
+        this.queryParams.params = {};
+      }
+    },
+    /** 导出按钮操作 */
+    handleExport() {
+      this.download('basic/fqc_record/export', {
+        ...this.queryParams
+      }, `FQC不良记录_${new Date().getTime()}.xlsx`)
     },
   }
 };

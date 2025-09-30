@@ -42,7 +42,7 @@ VALUES('FQC不良记录删除', @parentId, '4', '#', '', 1, 0, 'F', '0', '0', 'b
 
 -- 导出按钮
 INSERT INTO sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-VALUES('FQC不良记录导出', @parentId, '5', '#', '', 1, 0, 'F', '0', '0', 'basic:fqc_record:export', '#', 'admin', NOW(), '', NULL, '');
+VALUES('FQC不良记录导出', 2334, '5', '#', '', 1, 0, 'F', '0', '0', 'basic:fqc_record:export', '#', 'admin', NOW(), '', NULL, '');
 
 -- ----------------------------
 -- 5. 为管理员角色分配权限（可选）

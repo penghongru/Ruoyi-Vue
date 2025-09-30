@@ -1,6 +1,7 @@
 package com.ruoyi.business.basic.controller;
 
 import com.ruoyi.business.basic.domain.BsFqcRecord;
+import com.ruoyi.business.basic.domain.BsFqcRecordExportVO;
 import com.ruoyi.business.basic.domain.BsFqcRecordItem;
 import com.ruoyi.business.basic.service.IBsFqcRecordService;
 import com.ruoyi.business.basic.service.IBsFqcRecordItemService;
@@ -75,16 +76,6 @@ public class BsFqcRecordController extends BaseController {
         startPage();
         List<BsFqcRecord> list = bsFqcRecordService.selectBsFqcRecordList(bsFqcRecord);
         return getDataTable(list);
-    }
-
-    @ApiOperation("导出FQC不良记录列表")
-    @PreAuthorize("@ss.hasPermi('basic:fqc_record:export')")
-    @Log(title = "FQC不良记录", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, BsFqcRecord bsFqcRecord) {
-        List<BsFqcRecord> list = bsFqcRecordService.selectBsFqcRecordList(bsFqcRecord);
-        ExcelUtil<BsFqcRecord> util = new ExcelUtil<BsFqcRecord>(BsFqcRecord.class);
-        util.exportExcel(response, list, "FQC不良记录数据");
     }
 
     @ApiOperation("获取FQC不良记录详细信息")
@@ -214,6 +205,19 @@ public class BsFqcRecordController extends BaseController {
         String username = getUsername();
         int result = bsFqcRecordItemService.saveFqcRecordItems(recordId, itemList, username);
         return toAjax(result);
+    }
+
+    /**
+     * 导出FQC不良记录列表
+     */
+    @ApiOperation("导出FQC不良记录")
+    @PreAuthorize("@ss.hasPermi('basic:fqc_record:export')")
+    @Log(title = "FQC不良记录", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(HttpServletResponse response, BsFqcRecord bsFqcRecord) {
+        List<BsFqcRecordExportVO> list = bsFqcRecordService.selectFqcRecordExportList(bsFqcRecord);
+        ExcelUtil<BsFqcRecordExportVO> util = new ExcelUtil<>(BsFqcRecordExportVO.class);
+        util.exportExcel(response, list, "FQC不良记录");
     }
 }
 

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 import com.ruoyi.business.basic.domain.BsFqcRecord;
+import com.ruoyi.business.basic.domain.BsFqcRecordExportVO;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -82,5 +83,13 @@ public interface BsFqcRecordMapper {
                                     @Param("agentId") Long agentId,
                                     @Param("startTime") Date startTime,
                                     @Param("endTime") Date endTime);
+
+    /**
+     * 查询FQC不良记录导出列表（主子表数据展开）
+     *
+     * @param bsFqcRecord FQC不良记录查询条件
+     * @return FQC不良记录导出VO列表
+     */
+    List<BsFqcRecordExportVO> selectFqcRecordExportList(BsFqcRecord bsFqcRecord);
 }
 
