@@ -61,6 +61,11 @@ public class IndexBasicService {
     @Resource
     private IBsFqcRecordService fqcRecordService;
 
+    public void clearFqcDayCache(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:fqc", getDeptId(), day);
+        redisCache.deleteObject(cacheKey);
+    }
+
     public Double getFqcByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:fqc", getDeptId(), day);
         return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumFqcByDay))
