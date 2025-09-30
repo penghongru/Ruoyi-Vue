@@ -119,11 +119,48 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteBsFqcRecordByIds" parameterType="String">
-        update bs_fqc_record set del_flag = '2' where id in 
+        update bs_fqc_record set del_flag = '2' where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
     </delete>
+
+    <!-- 统计时间范围内的FQC不良率 -->
+    <select id="calculateDefectRate" resultType="java.math.BigDecimal">
+        SELECT
+            IFNULL(AVG(product_defect_rate), 0) AS avg_defect_rate
+        FROM (
+            SELECT
+                item.finished_product_id,
+                item.finished_product_name,
+                SUM(item.quantity) AS total_defect_quantity,
+                SUM(item.total_value) AS total_quantity,
+                CASE
+                    WHEN SUM(item.total_value) > 0 THEN
+                        (SUM(item.quantity) / SUM(item.total_value)) * 100
+                    ELSE 0
+                END AS product_defect_rate
+            FROM bs_fqc_record_item item
+            INNER JOIN bs_fqc_record record ON item.fqc_record_id = record.id
+            WHERE record.del_flag = '0'
+              and record.approval_status = 'approved'
+              AND item.del_flag = '0'
+              <if test="customerId != null">
+                  AND record.customer_id = #{customerId}
+              </if>
+              <if test="agentId != null">
+                  AND record.agent_id = #{agentId}
+              </if>
+              <if test="startTime != null">
+                  AND record.record_day &gt;= #{startTime}
+              </if>
+              <if test="endTime != null">
+                  AND record.record_day &lt;= #{endTime}
+              </if>
+            GROUP BY item.finished_product_id, item.finished_product_name
+            HAVING SUM(item.total_value) > 0
+        ) AS product_rates
+    </select>
 
 </mapper>
 

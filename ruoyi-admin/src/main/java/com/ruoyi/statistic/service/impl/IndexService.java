@@ -655,6 +655,16 @@ public class IndexService extends IndexBasicService {
                 materialLossRates.add(0.0);
             }
         }
+        // 获取fqc不良率
+        List<Double> fqcRates = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            if (!isAfterToday(day)) {
+                fqcRates.add(getFqcByDay(day));
+            } else {
+                fqcRates.add(0.0);
+            }
+        }
         // 获取环比数据
         Double todayMaterialCost = getMaterialCostByDay(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
         Double todayProduction = getMaterialCostByDay(DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1)));
@@ -672,6 +682,7 @@ public class IndexService extends IndexBasicService {
                 .put("productions", productions)
                 .put("dewPoints", dewPoints)
                 .put("materialLossRates", materialLossRates)
+                .put("fqcRates", fqcRates)
                 .build();
     }
 

@@ -1,5 +1,7 @@
 package com.ruoyi.business.basic.service;
 
+import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.business.basic.domain.BsFqcRecord;
 
@@ -68,10 +70,23 @@ public interface IBsFqcRecordService {
 
     /**
      * 删除FQC不良记录信息
-     * 
+     *
      * @param id FQC不良记录主键
      * @return 结果
      */
     int deleteBsFqcRecordById(Long id);
+
+    /**
+     * 统计时间范围内的FQC不良率
+     *
+     * @param customerId 客户ID
+     * @param agentId 代理商ID
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return 不良率（百分比，如：5.23表示5.23%）
+     */
+    BigDecimal calculateDefectRate(Long customerId, Long agentId, Date startTime, Date endTime);
+
+    double calculateDefectRate(Long customerId, Long agentId, String start, String end);
 }
 

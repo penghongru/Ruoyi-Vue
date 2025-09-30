@@ -1,5 +1,7 @@
 package com.ruoyi.business.basic.mapper;
 
+import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.business.basic.domain.BsFqcRecord;
 import org.apache.ibatis.annotations.Param;
@@ -61,10 +63,24 @@ public interface BsFqcRecordMapper {
 
     /**
      * 检查记录是否存在
-     * 
+     *
      * @param record FQC不良记录
      * @return 结果
      */
     Integer checkRecordExists(@Param("record") BsFqcRecord record);
+
+    /**
+     * 统计时间范围内的FQC不良率
+     *
+     * @param customerId 客户ID
+     * @param agentId 代理商ID
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return 不良率（0-100的小数）
+     */
+    BigDecimal calculateDefectRate(@Param("customerId") Long customerId,
+                                    @Param("agentId") Long agentId,
+                                    @Param("startTime") Date startTime,
+                                    @Param("endTime") Date endTime);
 }
 

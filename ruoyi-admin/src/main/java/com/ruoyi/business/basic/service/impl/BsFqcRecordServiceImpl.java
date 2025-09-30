@@ -1,8 +1,10 @@
 package com.ruoyi.business.basic.service.impl;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Resource;
 
 import com.ruoyi.common.utils.uuid.Seq;
@@ -250,6 +252,48 @@ public class BsFqcRecordServiceImpl implements IBsFqcRecordService {
      */
     private Long getApprovalIdForFqcRecord(Long customerId, Long agentId) {
         return bsModuleApprovalConfigService.getApprovalIdByTenantAndModule(customerId, agentId, "fqc_record");
+    }
+
+    /**
+     * 统计时间范围内的FQC不良率
+     *
+     * @param customerId 客户ID
+     * @param agentId 代理商ID
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return 不良率（百分比，如：5.23表示5.23%）
+     */
+    @Override
+    public BigDecimal calculateDefectRate(Long customerId, Long agentId, Date startTime, Date endTime) {
+        log.info("开始统计FQC不良率 - customerId: {}, agentId: {}, startTime: {}, endTime: {}",
+                 customerId, agentId, startTime, endTime);
+
+        try {
+            BigDecimal defectRate = bsFqcRecordMapper.calculateDefectRate(customerId, agentId, startTime, endTime);
+
+            // 如果返回null，设置为0
+            if (defectRate == null) {
+                defectRate = BigDecimal.ZERO;
+            }
+
+            // 保留2位小数
+            defectRate = defectRate.setScale(2, BigDecimal.ROUND_HALF_UP);
+
+            log.info("FQC不良率统计完成 - 不良率: {}%", defectRate);
+            return defectRate;
+        } catch (Exception e) {
+            log.error("统计FQC不良率失败", e);
+            throw new RuntimeException("统计FQC不良率失败: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public double calculateDefectRate(Long customerId, Long agentId, String start, String end) {
+        Date startDate = DateUtils.parseDate(start);
+        Date endDate = DateUtils.parseDate(end);
+        return Optional.ofNullable(calculateDefectRate(customerId, agentId, startDate, endDate))
+                .map(BigDecimal::doubleValue)
+                .orElse(0.0);
     }
 }
 
