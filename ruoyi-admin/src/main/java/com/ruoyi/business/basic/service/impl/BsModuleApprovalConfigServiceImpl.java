@@ -40,11 +40,11 @@ public class BsModuleApprovalConfigServiceImpl implements IBsModuleApprovalConfi
 
     // 模块类型常量
     private static final String[] MODULE_TYPES = {
-        "material_cost", "device_stop", "electricity_cost", "water_cost", "production_record", "dispatch_repair"
+        "material_cost", "device_stop", "electricity_cost", "water_cost", "production_record", "dispatch_repair", "fqc_record"
     };
 
     private static final String[] MODULE_NAMES = {
-        "物料损耗", "设备停机记录", "电耗", "水耗", "产值记录", "派工审批"
+        "物料损耗", "设备停机记录", "电耗", "水耗", "产值记录", "派工审批", "FQC不良"
     };
 
     /**
