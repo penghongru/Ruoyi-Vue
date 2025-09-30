@@ -79,13 +79,13 @@ public class BsFqcRecordServiceImpl implements IBsFqcRecordService {
     @Transactional
     public int insertBsFqcRecord(BsFqcRecord bsFqcRecord) {
         // 检查当天是否已有记录
-        bsFqcRecord.setParams(new HashMap<>());
-        Date nowDate = DateUtils.getNowDate();
-        bsFqcRecord.getParams().put("beginRecordDay", DateUtils.parseDateToStr("yyyy-MM-dd", nowDate) + " 00:00:00");
-        bsFqcRecord.getParams().put("endRecordDay", DateUtils.parseDateToStr("yyyy-MM-dd", nowDate) + " 23:59:59");
-        if (bsFqcRecordMapper.checkRecordExists(bsFqcRecord) > 0) {
-            throw new RuntimeException("当天记录已存在,不可重复录入");
-        }
+//        bsFqcRecord.setParams(new HashMap<>());
+//        Date nowDate = DateUtils.getNowDate();
+//        bsFqcRecord.getParams().put("beginRecordDay", DateUtils.parseDateToStr("yyyy-MM-dd", nowDate) + " 00:00:00");
+//        bsFqcRecord.getParams().put("endRecordDay", DateUtils.parseDateToStr("yyyy-MM-dd", nowDate) + " 23:59:59");
+//        if (bsFqcRecordMapper.checkRecordExists(bsFqcRecord) > 0) {
+//            throw new RuntimeException("当天记录已存在,不可重复录入");
+//        }
 
         // 设置归属信息
         Long customerId = bsFqcRecord.getCustomerId();
