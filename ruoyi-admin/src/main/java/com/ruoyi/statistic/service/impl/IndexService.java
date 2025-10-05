@@ -7,8 +7,6 @@ import com.ruoyi.business.basic.domain.BsCustomerInfoConfig;
 import com.ruoyi.business.basic.service.IBsCarbonEmissionService;
 import com.ruoyi.business.basic.service.IBsElectricityTariffService;
 import com.ruoyi.business.basic.service.IBsWaterFeeService;
-import com.ruoyi.business.device.service.IBsDeviceAlertService;
-import com.ruoyi.common.cache.DataDrillCacheManager;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
@@ -73,9 +71,6 @@ public class IndexService extends IndexBasicService {
         if (StringUtils.isBlank(dataFlags)) {
             return AjaxResult.error("数据标识 dataFlags 不能为空");
         }
-        Long customerId = getCustomerId();
-        Long agentId = getAgentId();
-        List<Long> deviceIds = getDeviceIds();
 
         // 检查时间范围，对于大时间范围进行优化
         long diffInMillies = endDate.getTime() - startDate.getTime();
