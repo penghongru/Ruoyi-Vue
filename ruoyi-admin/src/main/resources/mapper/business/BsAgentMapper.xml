@@ -37,45 +37,81 @@
     </resultMap>
 
     <sql id="selectBsAgentVo">
-        select id, code, name, dept_id, dept_name, user_id, user_name, charger_id, charger_name, customer_count, air_compress_count, dry_compress_count, ext_count, sales_id, sales_name, phone, address, description, province, city, area, area_type, air_compress_ratio, coordinate, del_flag, create_by, create_time, update_by, update_time from bs_agent
+        select
+            a.id,
+            a.code,
+            a.name,
+            a.dept_id,
+            a.dept_name,
+            a.user_id,
+            a.user_name,
+            a.charger_id,
+            a.charger_name,
+            -- 统计终端客户数量
+            (select count(*) from bs_end_customer ec where ec.agent_id = a.id and ec.del_flag = '0') as customer_count,
+            -- 统计空压机数量
+            (select count(*) from bs_device d
+             inner join bs_product p on d.product_id = p.id
+             where d.agent_id = a.id and p.flag = '空压机' and d.del_flag = '0' and p.del_flag = '0') as air_compress_count,
+            -- 统计干燥机数量
+            (select count(*) from bs_device d
+             inner join bs_product p on d.product_id = p.id
+             where d.agent_id = a.id and p.flag = '干燥机' and d.del_flag = '0' and p.del_flag = '0') as dry_compress_count,
+            -- 统计其他件数量(传感器)
+            (select count(*) from bs_device d
+             inner join bs_product p on d.product_id = p.id
+             where d.agent_id = a.id and p.flag = '传感器' and d.del_flag = '0' and p.del_flag = '0') as ext_count,
+            a.sales_id,
+            a.sales_name,
+            a.phone,
+            a.address,
+            a.description,
+            a.province,
+            a.city,
+            a.area,
+            a.area_type,
+            a.air_compress_ratio,
+            a.coordinate,
+            a.del_flag,
+            a.create_by,
+            a.create_time,
+            a.update_by,
+            a.update_time
+        from bs_agent a
     </sql>
 
     <select id="selectBsAgentList" parameterType="BsAgent" resultMap="BsAgentResult">
         <include refid="selectBsAgentVo"/>
         <where>
-            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
-            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
-            <if test="deptId != null "> and dept_id = #{deptId}</if>
-            <if test="deptName != null  and deptName != ''"> and dept_name like concat('%', #{deptName}, '%')</if>
-            <if test="userId != null "> and user_id = #{userId}</if>
-            <if test="userName != null  and userName != ''"> and user_name like concat('%', #{userName}, '%')</if>
-            <if test="chargerId != null "> and charger_id = #{chargerId}</if>
-            <if test="chargerName != null  and chargerName != ''"> and charger_name like concat('%', #{chargerName}, '%')</if>
-            <if test="customerCount != null "> and customer_count = #{customerCount}</if>
-            <if test="airCompressCount != null "> and air_compress_count = #{airCompressCount}</if>
-            <if test="dryCompressCount != null "> and dry_compress_count = #{dryCompressCount}</if>
-            <if test="extCount != null "> and ext_count = #{extCount}</if>
-            <if test="salesId != null "> and sales_id = #{salesId}</if>
-            <if test="salesName != null  and salesName != ''"> and sales_name like concat('%', #{salesName}, '%')</if>
-            <if test="phone != null  and phone != ''"> and phone like concat('%', #{phone}, '%')</if>
-            <if test="address != null  and address != ''"> and address = #{address}</if>
-            <if test="description != null  and description != ''"> and description = #{description}</if>
-            <if test="province != null  and province != ''"> and province = #{province}</if>
-            <if test="city != null  and city != ''"> and city = #{city}</if>
-            <if test="area != null  and area != ''"> and area = #{area}</if>
-            <if test="areaType != null  and areaType != ''"> and area_type = #{areaType}</if>
-            <if test="airCompressRatio != null  and airCompressRatio != ''"> and air_compress_ratio = #{airCompressRatio}</if>
-            <if test="coordinate != null  and coordinate != ''"> and coordinate = #{coordinate}</if>
+            <if test="code != null  and code != ''"> and a.code like concat('%', #{code}, '%')</if>
+            <if test="name != null  and name != ''"> and a.name like concat('%', #{name}, '%')</if>
+            <if test="deptId != null "> and a.dept_id = #{deptId}</if>
+            <if test="deptName != null  and deptName != ''"> and a.dept_name like concat('%', #{deptName}, '%')</if>
+            <if test="userId != null "> and a.user_id = #{userId}</if>
+            <if test="userName != null  and userName != ''"> and a.user_name like concat('%', #{userName}, '%')</if>
+            <if test="chargerId != null "> and a.charger_id = #{chargerId}</if>
+            <if test="chargerName != null  and chargerName != ''"> and a.charger_name like concat('%', #{chargerName}, '%')</if>
+            <if test="salesId != null "> and a.sales_id = #{salesId}</if>
+            <if test="salesName != null  and salesName != ''"> and a.sales_name like concat('%', #{salesName}, '%')</if>
+            <if test="phone != null  and phone != ''"> and a.phone like concat('%', #{phone}, '%')</if>
+            <if test="address != null  and address != ''"> and a.address = #{address}</if>
+            <if test="description != null  and description != ''"> and a.description = #{description}</if>
+            <if test="province != null  and province != ''"> and a.province = #{province}</if>
+            <if test="city != null  and city != ''"> and a.city = #{city}</if>
+            <if test="area != null  and area != ''"> and a.area = #{area}</if>
+            <if test="areaType != null  and areaType != ''"> and a.area_type = #{areaType}</if>
+            <if test="airCompressRatio != null  and airCompressRatio != ''"> and a.air_compress_ratio = #{airCompressRatio}</if>
+            <if test="coordinate != null  and coordinate != ''"> and a.coordinate = #{coordinate}</if>
             <!-- 数据筛选逻辑：agentId对应id，agentName对应name -->
-            <if test="agentId != null "> and id = #{agentId}</if>
-            <if test="agentName != null  and agentName != ''"> and name like concat('%', #{agentName}, '%')</if>
+            <if test="agentId != null "> and a.id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and a.name like concat('%', #{agentName}, '%')</if>
         </where>
-        order by create_time desc
+        order by a.create_time desc
     </select>
 
     <select id="selectBsAgentById" parameterType="Long" resultMap="BsAgentResult">
         <include refid="selectBsAgentVo"/>
-        where id = #{id}
+        where a.id = #{id}
     </select>
 
     <insert id="insertBsAgent" parameterType="BsAgent">
@@ -196,7 +232,7 @@
 
     <select id="selectBsAgentByUserId" parameterType="Long" resultMap="BsAgentResult">
         <include refid="selectBsAgentVo"/>
-        where user_id = #{userId} and del_flag = '0'
+        where a.user_id = #{userId} and a.del_flag = '0'
     </select>
     <select id="countAgentByDeptId" resultType="java.lang.Integer">
         select count(*) from bs_agent where id = #{deptId}
