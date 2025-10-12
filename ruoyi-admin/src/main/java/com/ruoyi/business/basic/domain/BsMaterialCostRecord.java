@@ -63,6 +63,10 @@ public class BsMaterialCostRecord extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "损耗原因")
     private String reason;
 
+    @Excel(name = "损耗原因补充说明")
+    @ApiModelProperty(value = "损耗原因补充说明")
+    private String reasonRemark;
+
     @Excel(name = "关联生产设备ID")
     @ApiModelProperty(value = "关联生产设备ID")
     private Long productionDeviceId;
@@ -163,6 +167,13 @@ public class BsMaterialCostRecord extends BaseEntity implements IDataBelong {
     public String getReason() {
         return reason;
     }
+    public void setReasonRemark(String reasonRemark) {
+        this.reasonRemark = reasonRemark;
+    }
+
+    public String getReasonRemark() {
+        return reasonRemark;
+    }
     public void setProductionDeviceId(Long productionDeviceId) {
         this.productionDeviceId = productionDeviceId;
     }
@@ -222,6 +233,7 @@ public class BsMaterialCostRecord extends BaseEntity implements IDataBelong {
                 .append("price", getPrice())
                 .append("count", getCount())
                 .append("reason", getReason())
+                .append("reasonRemark", getReasonRemark())
                 .append("productionDeviceId", getProductionDeviceId())
                 .append("productionDeviceName", getProductionDeviceName())
                 .append("day", getDay())
