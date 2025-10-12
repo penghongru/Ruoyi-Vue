@@ -71,6 +71,23 @@
           </el-select>
         </template>
       </el-table-column>
+
+      <el-table-column label="生产设备" align="center" min-width="140">
+        <template slot-scope="scope">
+          <div v-if="scope.row.reason === '生成不良'">
+            <ChoiceDevice v-model="scope.row.productionDeviceId" :obj="scope.row" name-key="productionDeviceName" placeholder="请选择生产设备" />
+          </div>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="损耗原因" align="center" min-width="140">
+        <template slot-scope="scope">
+          <div v-if="scope.row.reason === '其他'">
+            <el-input v-model="scope.row.reasonRemark" type="textarea" :autosize="{ minRows: 2, maxRows: 4}" placeholder="请输入损耗原因" />
+          </div>
+        </template>
+      </el-table-column>
+
       <el-table-column label="日期" align="center" width="160">
         <template slot-scope="scope">
           <el-date-picker
@@ -116,12 +133,14 @@
 import { addMaterial_cost_recordBatch } from "@/api/basic/material_cost_record";
 import { MultiChoiceMaterialConfig } from "@/components/MaterialManage";
 import { parseTime } from "@/utils/ruoyi";
+import { ChoiceDevice } from "@/components/DeviceManage";
 
 export default {
   name: 'BatchAddMaterialCostRecord',
   dicts: ['beta_material_cost_reason'],
   components: {
-    MultiChoiceMaterialConfig
+    MultiChoiceMaterialConfig,
+    ChoiceDevice
   },
   props: {
     visible: {
@@ -338,6 +357,9 @@ export default {
         price: item.materialPrice,
         count: item.count,
         reason: item.reason,
+        reasonRemark: item.reasonRemark,
+        productionDeviceId: item.productionDeviceId,
+        productionDeviceName: item.productionDeviceName,
         day: item.day
       }));
 

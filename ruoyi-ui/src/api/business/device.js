@@ -34,10 +34,11 @@ export function getDeviceRealtimeByGatewayCode(gatewayCode) {
   })
 }
 
-export function getDeviceHistory(id) {
+export function getDeviceHistory(id, params) {
   return request({
     url: '/business/device_data/total/history/' + id,
-    method: 'get'
+    method: 'get',
+    params: params
   })
 }
 
