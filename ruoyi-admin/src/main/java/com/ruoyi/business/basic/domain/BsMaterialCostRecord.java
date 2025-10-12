@@ -63,6 +63,14 @@ public class BsMaterialCostRecord extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "损耗原因")
     private String reason;
 
+    @Excel(name = "关联生产设备ID")
+    @ApiModelProperty(value = "关联生产设备ID")
+    private Long productionDeviceId;
+
+    @Excel(name = "关联生产设备名称")
+    @ApiModelProperty(value = "关联生产设备名称")
+    private String productionDeviceName;
+
     @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
     @Excel(name = "日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "日期")
@@ -155,6 +163,20 @@ public class BsMaterialCostRecord extends BaseEntity implements IDataBelong {
     public String getReason() {
         return reason;
     }
+    public void setProductionDeviceId(Long productionDeviceId) {
+        this.productionDeviceId = productionDeviceId;
+    }
+
+    public Long getProductionDeviceId() {
+        return productionDeviceId;
+    }
+    public void setProductionDeviceName(String productionDeviceName) {
+        this.productionDeviceName = productionDeviceName;
+    }
+
+    public String getProductionDeviceName() {
+        return productionDeviceName;
+    }
     public void setDay(Date day) {
         this.day = day;
     }
@@ -200,6 +222,8 @@ public class BsMaterialCostRecord extends BaseEntity implements IDataBelong {
                 .append("price", getPrice())
                 .append("count", getCount())
                 .append("reason", getReason())
+                .append("productionDeviceId", getProductionDeviceId())
+                .append("productionDeviceName", getProductionDeviceName())
                 .append("day", getDay())
                 .append("approvalStatus", getApprovalStatus())
                 .append("approvalOrderId", getApprovalOrderId())
