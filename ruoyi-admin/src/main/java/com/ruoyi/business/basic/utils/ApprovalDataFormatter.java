@@ -164,6 +164,24 @@ public class ApprovalDataFormatter {
     }
 
     /**
+     * 格式化FQC不良记录审批数据
+     * 格式参考：记录编号: ${code}\n客户名称: ${customerName}\n记录日期: ${recordDay}
+     */
+    public static String formatFqcRecordData(BsFqcRecord record) {
+        try {
+            StringBuilder sb = new StringBuilder();
+            sb.append("记录编号: ").append(record.getCode()).append("\n");
+            sb.append("客户名称: ").append(record.getCustomerName()).append("\n");
+            sb.append("记录日期: ").append(formatDate(record.getRecordDay()));
+
+            return sb.toString();
+        } catch (Exception e) {
+            log.error("格式化FQC不良记录审批数据失败", e);
+            return "数据格式化失败";
+        }
+    }
+
+    /**
      * 格式化通用审批数据
      */
     public static String formatGenericData(Object record, String recordType) {

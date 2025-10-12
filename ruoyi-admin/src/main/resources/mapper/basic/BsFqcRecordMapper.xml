@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.basic.mapper.BsFqcRecordMapper">
+    
+    <resultMap type="BsFqcRecord" id="BsFqcRecordResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
+        <result property="recordDay"    column="record_day"    />
+        <result property="approvalStatus"    column="approval_status"    />
+        <result property="approvalOrderId"    column="approval_order_id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectBsFqcRecordVo">
+        select id, code, customer_id, customer_name, agent_id, agent_name, record_day, approval_status, approval_order_id, del_flag, create_by, create_time, update_by, update_time, remark from bs_fqc_record
+    </sql>
+
+    <select id="selectBsFqcRecordList" parameterType="BsFqcRecord" resultMap="BsFqcRecordResult">
+        <include refid="selectBsFqcRecordVo"/>
+        <where>  
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="agentId != null "> and agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="params.beginRecordDay != null and params.beginRecordDay != '' and params.endRecordDay != null and params.endRecordDay != ''"> and record_day between #{params.beginRecordDay} and #{params.endRecordDay}</if>
+            <if test="approvalStatus != null  and approvalStatus != ''"> and approval_status = #{approvalStatus}</if>
+            and del_flag = '0'
+        </where>
+        order by record_day desc, create_time desc
+    </select>
+    
+    <select id="selectBsFqcRecordById" parameterType="Long" resultMap="BsFqcRecordResult">
+        <include refid="selectBsFqcRecordVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="checkRecordExists" resultType="java.lang.Integer">
+        select count(1)
+        from bs_fqc_record
+        where approval_status = '审批通过'
+          and del_flag = '0'
+          and customer_id = #{record.customerId}
+          and agent_id = #{record.agentId}
+          and record_day &gt;= #{record.params.beginRecordDay}
+          and record_day &lt;= #{record.params.endRecordDay}
+    </select>
+        
+    <insert id="insertBsFqcRecord" parameterType="BsFqcRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_fqc_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">code,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null and customerName != ''">customer_name,</if>
+            <if test="agentId != null">agent_id,</if>
+            <if test="agentName != null and agentName != ''">agent_name,</if>
+            <if test="recordDay != null">record_day,</if>
+            <if test="approvalStatus != null">approval_status,</if>
+            <if test="approvalOrderId != null">approval_order_id,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">#{code},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null and customerName != ''">#{customerName},</if>
+            <if test="agentId != null">#{agentId},</if>
+            <if test="agentName != null and agentName != ''">#{agentName},</if>
+            <if test="recordDay != null">#{recordDay},</if>
+            <if test="approvalStatus != null">#{approvalStatus},</if>
+            <if test="approvalOrderId != null">#{approvalOrderId},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsFqcRecord" parameterType="BsFqcRecord">
+        update bs_fqc_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null and code != ''">code = #{code},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="agentName != null and agentName != ''">agent_name = #{agentName},</if>
+            <if test="recordDay != null">record_day = #{recordDay},</if>
+            <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
+            <if test="approvalOrderId != null">approval_order_id = #{approvalOrderId},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsFqcRecordById" parameterType="Long">
+        update bs_fqc_record set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteBsFqcRecordByIds" parameterType="String">
+        update bs_fqc_record set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 统计时间范围内的FQC不良率 -->
+    <select id="calculateDefectRate" resultType="java.math.BigDecimal">
+        SELECT
+            IFNULL(AVG(product_defect_rate), 0) AS avg_defect_rate
+        FROM (
+            SELECT
+                item.finished_product_id,
+                item.finished_product_name,
+                SUM(item.quantity) AS total_defect_quantity,
+                SUM(item.total_value) AS total_quantity,
+                CASE
+                    WHEN SUM(item.total_value) > 0 THEN
+                        (SUM(item.quantity) / SUM(item.total_value)) * 100
+                    ELSE 0
+                END AS product_defect_rate
+            FROM bs_fqc_record_item item
+            INNER JOIN bs_fqc_record record ON item.fqc_record_id = record.id
+            WHERE record.del_flag = '0'
+              and record.approval_status = 'approved'
+              AND item.del_flag = '0'
+              <if test="customerId != null">
+                  AND record.customer_id = #{customerId}
+              </if>
+              <if test="agentId != null">
+                  AND record.agent_id = #{agentId}
+              </if>
+              <if test="startTime != null">
+                  AND record.record_day &gt;= #{startTime}
+              </if>
+              <if test="endTime != null">
+                  AND record.record_day &lt;= #{endTime}
+              </if>
+            GROUP BY item.finished_product_id, item.finished_product_name
+            HAVING SUM(item.total_value) > 0
+        ) AS product_rates
+    </select>
+
+    <!-- FQC不良记录导出VO结果映射 -->
+    <resultMap type="com.ruoyi.business.basic.domain.BsFqcRecordExportVO" id="BsFqcRecordExportVOResult">
+        <result property="code"                  column="code"                    />
+        <result property="recordDay"             column="record_day"              />
+        <result property="customerName"          column="customer_name"           />
+        <result property="agentName"             column="agent_name"              />
+        <result property="finishedProductCode"   column="finished_product_code"   />
+        <result property="finishedProductName"   column="finished_product_name"   />
+        <result property="spec"                  column="spec"                    />
+        <result property="quantity"              column="quantity"                />
+        <result property="totalValue"            column="total_value"             />
+        <result property="approvalStatus"        column="approval_status"         />
+        <result property="createBy"              column="create_by"               />
+        <result property="createTime"            column="create_time"             />
+    </resultMap>
+
+    <!-- 查询FQC不良记录导出列表（主子表数据展开） -->
+    <select id="selectFqcRecordExportList" parameterType="BsFqcRecord" resultMap="BsFqcRecordExportVOResult">
+        SELECT
+            r.code,
+            r.record_day,
+            r.customer_name,
+            r.agent_name,
+            i.finished_product_code,
+            i.finished_product_name,
+            i.spec,
+            i.quantity,
+            i.total_value,
+            r.approval_status,
+            r.create_by,
+            r.create_time
+        FROM bs_fqc_record r
+        INNER JOIN bs_fqc_record_item i ON r.id = i.fqc_record_id
+        <where>
+            r.del_flag = '0'
+            AND i.del_flag = '0'
+            <if test="code != null and code != ''">
+                AND r.code LIKE CONCAT('%', #{code}, '%')
+            </if>
+            <if test="customerId != null">
+                AND r.customer_id = #{customerId}
+            </if>
+            <if test="customerName != null and customerName != ''">
+                AND r.customer_name LIKE CONCAT('%', #{customerName}, '%')
+            </if>
+            <if test="agentId != null">
+                AND r.agent_id = #{agentId}
+            </if>
+            <if test="agentName != null and agentName != ''">
+                AND r.agent_name LIKE CONCAT('%', #{agentName}, '%')
+            </if>
+            <if test="params.beginRecordDay != null and params.beginRecordDay != '' and params.endRecordDay != null and params.endRecordDay != ''">
+                AND r.record_day BETWEEN #{params.beginRecordDay} AND #{params.endRecordDay}
+            </if>
+            <if test="approvalStatus != null and approvalStatus != ''">
+                AND r.approval_status = #{approvalStatus}
+            </if>
+        </where>
+        ORDER BY r.record_day DESC, r.create_time DESC, i.id ASC
+    </select>
+
+</mapper>
+

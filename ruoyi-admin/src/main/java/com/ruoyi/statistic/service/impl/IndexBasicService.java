@@ -58,6 +58,28 @@ public class IndexBasicService {
     private IBsCustomerInfoConfigService customerInfoConfigService;
     @Resource
     private IBsDeviceAlertService deviceAlertService;
+    @Resource
+    private IBsFqcRecordService fqcRecordService;
+
+    public void clearFqcDayCache(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:fqc", getDeptId(), day);
+        redisCache.deleteObject(cacheKey);
+    }
+
+    public Double getFqcByDay(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:fqc", getDeptId(), day);
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumFqcByDay))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    private Double sumFqcByDay(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        return Optional.of(fqcRecordService.calculateDefectRate(getCustomerId(), getAgentId(), start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
 
     public Double getAlarmTrendByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:alarmTrend", getDeptId(), day);

@@ -48,7 +48,10 @@ public class ApprovalStatusSyncServiceImpl implements IApprovalStatusSyncService
     @Resource
     private IBsRepairBillStatusLogService repairBillStatusLogService;
 
-    
+    @Resource
+    private IBsFqcRecordService bsFqcRecordService;
+
+
     @Override
     public void syncApprovalStatus(String approvalType, Long beApprovalId, String approvalStatus, Long approvalOrderId) {
         try {
@@ -72,6 +75,9 @@ public class ApprovalStatusSyncServiceImpl implements IApprovalStatusSyncService
                     break;
                 case "dispatch_repair":
                     syncDispatchRepairStatus(beApprovalId, approvalStatus, approvalOrderId);
+                    break;
+                case "fqc_record":
+                    syncFqcRecordStatus(beApprovalId, approvalStatus, approvalOrderId);
                     break;
                 default:
                     log.warn("未知的审批类型: {}", approvalType);
@@ -241,6 +247,22 @@ public class ApprovalStatusSyncServiceImpl implements IApprovalStatusSyncService
             log.info("水耗记录审批状态已更新，记录ID: {}, 状态: {}", recordId, approvalStatus);
         } else {
             log.warn("水耗记录不存在，记录ID: {}", recordId);
+        }
+    }
+
+    /**
+     * 同步FQC不良记录审批状态
+     */
+    private void syncFqcRecordStatus(Long recordId, String approvalStatus, Long approvalOrderId) {
+        BsFqcRecord record = bsFqcRecordService.selectBsFqcRecordById(recordId);
+        if (record != null) {
+            record.setApprovalStatus(approvalStatus);
+            record.setApprovalOrderId(approvalOrderId);
+            bsFqcRecordService.updateBsFqcRecord(record);
+            indexBasicService.clearFqcDayCache(DateUtils.parseDateToStr("yyyy-MM-dd", record.getRecordDay()));
+            log.info("FQC不良记录审批状态已更新，记录ID: {}, 状态: {}", recordId, approvalStatus);
+        } else {
+            log.warn("FQC不良记录不存在，记录ID: {}", recordId);
         }
     }
 }
