@@ -38,7 +38,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="params.beginRecordDay != null"> and record_day &gt; #{params.beginRecordDay}</if>
             <if test="params.endRecordDay != null"> and record_day &lt; #{params.endRecordDay}</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsElectricityCostById" parameterType="Long" resultMap="BsElectricityCostResult">

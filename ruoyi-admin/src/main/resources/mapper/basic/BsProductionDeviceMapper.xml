@@ -41,7 +41,7 @@
             <if test="installDate != null "> and install_date = #{installDate}</if>
             <if test="affectDeviceCount != null "> and affect_device_count = #{affectDeviceCount}</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsProductionDeviceById" parameterType="Long" resultMap="BsProductionDeviceResult">
@@ -102,7 +102,7 @@
             #{code}
         </foreach>
         and del_flag = '0'
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <update id="updateBsProductionDevice" parameterType="BsProductionDevice">

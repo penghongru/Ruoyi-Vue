@@ -63,7 +63,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="name != null  and name != ''"> and a.name like concat('%', #{name}, '%')</if>
             <if test="status != null  and status != ''"> and a.status = #{status}</if>
         </where>
-        order by a.create_time desc
+        order by a.create_time desc, a.id
     </select>
 
     <select id="selectBsApprovalById" parameterType="Long" resultMap="BsApprovalBsApprovalStepResult">

@@ -36,7 +36,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="qualifiedCount != null "> and qualified_count = #{qualifiedCount}</if>
             <if test="unqualifiedCount != null "> and unqualified_count = #{unqualifiedCount}</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsProductMonitorById" parameterType="Long" resultMap="BsProductMonitorResult">

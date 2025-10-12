@@ -36,7 +36,7 @@
             <if test="params.beginOperationTime != null"> and operation_time &gt;= #{params.beginOperationTime}</if>
             <if test="params.endOperationTime != null"> and operation_time &lt;= #{params.endOperationTime}</if>
         </where>
-        order by operation_time desc
+        order by operation_time desc, id
     </select>
 
     <select id="selectBsRepairBillStatusLogById" parameterType="Long" resultMap="BsRepairBillStatusLogResult">
@@ -47,7 +47,7 @@
     <select id="selectBsRepairBillStatusLogByRepairBillId" parameterType="Long" resultMap="BsRepairBillStatusLogResult">
         <include refid="selectBsRepairBillStatusLogVo"/>
         where repair_bill_id = #{repairBillId}
-        order by operation_time desc
+        order by operation_time desc, id
     </select>
 
     <insert id="insertBsRepairBillStatusLog" parameterType="BsRepairBillStatusLog" useGeneratedKeys="true" keyProperty="id">

@@ -42,7 +42,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="deptId != null "> and dept_id = #{deptId}</if>
             <if test="deptName != null  and deptName != ''"> and dept_name like concat('%', #{deptName}, '%')</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsSalesById" parameterType="Long" resultMap="BsSalesResult">

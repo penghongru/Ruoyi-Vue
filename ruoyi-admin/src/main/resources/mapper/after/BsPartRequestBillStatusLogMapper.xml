@@ -44,7 +44,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="operationTime != null "> and operation_time = #{operationTime}</if>
             and del_flag = '0'
         </where>
-        order by operation_time desc
+        order by operation_time desc, id
     </select>
 
     <select id="selectBsPartRequestBillStatusLogById" parameterType="Long" resultMap="BsPartRequestBillStatusLogResult">
@@ -55,7 +55,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectByPartRequestBillId" parameterType="Long" resultMap="BsPartRequestBillStatusLogResult">
         <include refid="selectBsPartRequestBillStatusLogVo"/>
         where part_request_bill_id = #{partRequestBillId} and del_flag = '0'
-        order by operation_time desc
+        order by operation_time desc, id
     </select>
 
     <insert id="insertBsPartRequestBillStatusLog" parameterType="BsPartRequestBillStatusLog" useGeneratedKeys="true" keyProperty="id">

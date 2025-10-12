@@ -112,7 +112,7 @@
             <if test="customerId != null "> and ec.id = #{customerId}</if>
             <if test="customerName != null  and customerName != ''"> and ec.name like concat('%', #{customerName}, '%')</if>
         </where>
-        order by ec.create_time desc
+        order by ec.create_time desc, ec.id
     </select>
 
     <select id="selectBsEndCustomerById" parameterType="Long" resultMap="BsEndCustomerResult">

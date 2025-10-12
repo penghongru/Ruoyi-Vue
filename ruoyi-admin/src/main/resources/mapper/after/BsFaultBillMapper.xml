@@ -51,7 +51,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="fixCode != null  and fixCode != ''"> and fix_code = #{fixCode}</if>
             <if test="fixType != null  and fixType != ''"> and fix_type = #{fixType}</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsFaultBillById" parameterType="Long" resultMap="BsFaultBillResult">
@@ -160,7 +160,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where device_id = #{deviceId}
         and status = #{status}
         and del_flag = '0'
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <!-- 根据设备ID和描述查询进行中的故障管理单 -->
@@ -170,7 +170,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         and description like concat('%', #{description}, '%')
         and status = #{status}
         and del_flag = '0'
-        order by create_time desc
+        order by create_time desc, id
         limit 1
     </select>
 </mapper>

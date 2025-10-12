@@ -106,7 +106,7 @@
             <if test="agentId != null "> and a.id = #{agentId}</if>
             <if test="agentName != null  and agentName != ''"> and a.name like concat('%', #{agentName}, '%')</if>
         </where>
-        order by a.create_time desc
+        order by a.create_time desc, a.id
     </select>
 
     <select id="selectBsAgentById" parameterType="Long" resultMap="BsAgentResult">

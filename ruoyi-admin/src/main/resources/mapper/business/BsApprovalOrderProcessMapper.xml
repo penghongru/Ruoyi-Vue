@@ -37,7 +37,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="status != null  and status != ''"> and status = #{status}</if>
             <if test="approvalDate != null "> and approval_date = #{approvalDate}</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsApprovalOrderProcessById" parameterType="Long" resultMap="BsApprovalOrderProcessResult">

@@ -47,7 +47,7 @@
             <if test="params.beginRecordTime != null"> and record_time &gt; #{params.beginRecordTime}</if>
             <if test="params.endRecordTime != null"> and record_time &lt; #{params.endRecordTime}</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsDeviceStopRecordById" parameterType="Long" resultMap="BsDeviceStopRecordResult">

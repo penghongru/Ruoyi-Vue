@@ -126,7 +126,7 @@
             <if test="sourceRepairId != null"> and source_repair_id = #{sourceRepairId}</if>
             <if test="rejectionReason != null  and rejectionReason != ''"> and rejection_reason like concat('%', #{rejectionReason}, '%')</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsRepairBillById" parameterType="Long" resultMap="BsRepairBillResult">

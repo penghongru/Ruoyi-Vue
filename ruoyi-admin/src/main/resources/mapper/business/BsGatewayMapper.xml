@@ -103,7 +103,7 @@
 
              </if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsGatewayById" parameterType="Long" resultMap="BsGatewayResult">

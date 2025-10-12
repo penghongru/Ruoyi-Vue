@@ -33,7 +33,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
             <if test="value != null "> and value = #{value}</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsElectricityTariffById" parameterType="Long" resultMap="BsElectricityTariffResult">
@@ -46,7 +46,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null "> and agent_id = #{agentId}</if>
             <if test="customerId != null "> and customer_id = #{customerId}</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
         limit 1
     </select>
 

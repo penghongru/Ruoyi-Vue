@@ -115,6 +115,7 @@
         </if>
         <!-- 数据范围过滤 -->
         ${params.dataScope}
+        order by u.user_id
     </select>
 
     <select id="selectAllocatedList" parameterType="SysUser" resultMap="SysUserResult">
@@ -132,6 +133,7 @@
         </if>
         <!-- 数据范围过滤 -->
         ${params.dataScope}
+        order by u.user_id
     </select>
 
     <select id="selectUnallocatedList" parameterType="SysUser" resultMap="SysUserResult">
@@ -150,6 +152,7 @@
         </if>
         <!-- 数据范围过滤 -->
         ${params.dataScope}
+        order by u.user_id
     </select>
 
     <select id="selectUserByUserName" parameterType="String" resultMap="SysUserResult">

@@ -37,7 +37,7 @@
             <if test="spec != null  and spec != ''"> and spec = #{spec}</if>
             <if test="price != null "> and price = #{price}</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsMaterialConfigById" parameterType="Long" resultMap="BsMaterialConfigResult">
@@ -51,7 +51,7 @@
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsMaterialConfigByCodes" parameterType="java.util.List" resultMap="BsMaterialConfigResult">
@@ -61,7 +61,7 @@
             #{code}
         </foreach>
         and del_flag = '0'
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <insert id="insertBsMaterialConfig" parameterType="BsMaterialConfig" useGeneratedKeys="true" keyProperty="id">

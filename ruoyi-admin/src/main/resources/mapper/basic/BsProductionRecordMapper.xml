@@ -39,7 +39,7 @@
             <if test="params.endRecordDay != null"> and record_day &lt; #{params.endRecordDay}</if>
             <if test="approvalStatus != null  and approvalStatus != ''"> and approval_status = #{approvalStatus}</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsProductionRecordById" parameterType="Long" resultMap="BsProductionRecordResult">

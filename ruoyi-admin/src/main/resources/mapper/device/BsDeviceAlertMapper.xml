@@ -38,7 +38,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="alertLevel != null  and alertLevel != ''"> and alert_level = #{alertLevel}</if>
             <if test="alertTime != null "> and alert_time = #{alertTime}</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <!-- 查询设备报警记录列表（带设备权限筛选） -->
@@ -61,7 +61,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 </foreach>
             </if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsDeviceAlertById" parameterType="Long" resultMap="BsDeviceAlertResult">

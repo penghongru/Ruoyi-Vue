@@ -285,7 +285,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="relatedDryerCode != null  and relatedDryerCode != ''"> and related_dryer_code = #{relatedDryerCode}</if>
             <if test="isDeviceRelated != null  and isDeviceRelated != ''"> and is_device_related = #{isDeviceRelated}</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsDeviceById" parameterType="Long" resultMap="BsDeviceBsDeviceAlarmResult">
@@ -651,7 +651,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 <bind name="productIdList" value="productIdList.subList(0, 100)" />
             </if>
         </where>
-        order by bs_device.code desc
+        order by bs_device.code desc, bs_device.id
     </select>
     <select id="getDeviceStatus" resultType="java.util.Map">
         SELECT

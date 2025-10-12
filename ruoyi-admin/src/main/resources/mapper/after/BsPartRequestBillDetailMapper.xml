@@ -39,7 +39,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="totalPrice != null "> and total_price = #{totalPrice}</if>
             and del_flag = '0'
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsPartRequestBillDetailById" parameterType="Long" resultMap="BsPartRequestBillDetailResult">
@@ -50,7 +50,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectByPartRequestBillId" parameterType="Long" resultMap="BsPartRequestBillDetailResult">
         <include refid="selectBsPartRequestBillDetailVo"/>
         where part_request_bill_id = #{partRequestBillId} and del_flag = '0'
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <insert id="insertBsPartRequestBillDetail" parameterType="BsPartRequestBillDetail" useGeneratedKeys="true" keyProperty="id">

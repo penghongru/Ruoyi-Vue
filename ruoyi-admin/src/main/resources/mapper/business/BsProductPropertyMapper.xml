@@ -61,7 +61,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="errorFlag != null  and errorFlag != ''"> and error_flag = #{errorFlag}</if>
             <if test="allowCustomerAlarm != null  and allowCustomerAlarm != ''"> and allow_customer_alarm = #{allowCustomerAlarm}</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsProductPropertyById" parameterType="Long" resultMap="BsProductPropertyResult">

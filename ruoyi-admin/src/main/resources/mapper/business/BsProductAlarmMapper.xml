@@ -33,7 +33,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="alarm2 != null  and alarm2 != ''"> and alarm_2 = #{alarm2}</if>
             <if test="alarm3 != null  and alarm3 != ''"> and alarm_3 = #{alarm3}</if>
         </where>
-        order by create_time desc
+        order by create_time desc, id
     </select>
 
     <select id="selectBsProductAlarmById" parameterType="Long" resultMap="BsProductAlarmResult">

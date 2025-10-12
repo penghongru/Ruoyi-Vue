@@ -38,7 +38,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="approvalStatus != null  and approvalStatus != ''"> and approval_status = #{approvalStatus}</if>
             and del_flag = '0'
         </where>
-        order by record_day desc, create_time desc
+        order by record_day desc, create_time desc, id
     </select>
     
     <select id="selectBsFqcRecordById" parameterType="Long" resultMap="BsFqcRecordResult">
