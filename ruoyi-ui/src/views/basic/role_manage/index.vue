@@ -260,7 +260,7 @@
               show-checkbox
               ref="menu"
               node-key="id"
-              :check-strictly="!form.menuCheckStrictly"
+              :check-strictly="form.menuCheckStrictly"
               empty-text="加载中，请稍候"
               :props="defaultProps"
               @check="handlePermissionChange"
@@ -622,11 +622,10 @@ export default {
             menuTreePromise.then(() => {
               roleManageMenuTreeselect(roleId).then(response => {
                 let checkedKeys = response.checkedKeys
-                checkedKeys.forEach((v) => {
-                  this.$nextTick(()=>{
-                    this.$refs.menu.setChecked(v, true ,false);
-                  })
-                })
+                if (checkedKeys && checkedKeys.length > 0) {
+                  // 使用 setCheckedKeys 一次性设置所有勾选节点
+                  this.$refs.menu.setCheckedKeys(checkedKeys);
+                }
                 // 获取继承的权限
                 this.getInheritedPermissions(roleId);
               });
