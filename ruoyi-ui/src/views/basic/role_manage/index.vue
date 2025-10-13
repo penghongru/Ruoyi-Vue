@@ -609,22 +609,29 @@ export default {
         return;
       }
 
+      // 先调用获取菜单树，保存Promise以便后续等待
+      const menuTreePromise = this.getMenuTreeselect();
+
       getRoleManage(roleId).then(response => {
         if (response && response.role) {
           this.form = response.role;
-          this.getMenuTreeselect();
           this.open = true;
           this.title = "修改角色";
           this.$nextTick(() => {
-            roleManageMenuTreeselect(roleId).then(response => {
-              let checkedKeys = response.checkedKeys
-              checkedKeys.forEach((v) => {
-                this.$nextTick(()=>{
-                  this.$refs.menu.setChecked(v, true ,false);
+            // 等待菜单树加载完成后再设置勾选状态
+            menuTreePromise.then(() => {
+              roleManageMenuTreeselect(roleId).then(response => {
+                let checkedKeys = response.checkedKeys
+                checkedKeys.forEach((v) => {
+                  this.$nextTick(()=>{
+                    this.$refs.menu.setChecked(v, true ,false);
+                  })
                 })
-              })
-              // 获取继承的权限
-              this.getInheritedPermissions(roleId);
+                // 获取继承的权限
+                this.getInheritedPermissions(roleId);
+              });
+            }).catch(error => {
+              console.error("加载菜单树失败:", error);
             });
           });
         } else {
@@ -717,13 +724,15 @@ export default {
     },
     /** 获取菜单下拉树结构 */
     getMenuTreeselect() {
-      menuTreeselectRoleManage().then(response => {
+      return menuTreeselectRoleManage().then(response => {
         this.menuOptions = response.data || [];
         this.calculateAvailablePermissionCount();
+        return response;
       }).catch(error => {
         this.$modal.msgError("获取菜单权限树失败：" + (error.msg || "未知错误"));
         this.menuOptions = [];
         this.availablePermissionCount = 0;
+        throw error;
       });
     },
     /** 计算可分配权限数量 */
