@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div @click="open = true" class="dashboard-button pointer">
+    <div @click="open = true" class="dashboard-button pointer" v-hasPermi="['home:data:drilling']">
       数据钻取
     </div>
 

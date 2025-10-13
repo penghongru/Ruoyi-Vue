@@ -112,7 +112,29 @@
           <el-empty v-if="deviceList.length === 0" description="暂无设备" :image-size="160"></el-empty>
         </div>
       </div>
+
       <div class="title p-10 b-b b-t l-h-32">
+        线条
+      </div>
+      <div class="project-monitor-box">
+        <el-row class="p-10">
+          <el-col :span="8" v-for="(line, idx) in lineList" :key="'monitor-' + idx">
+            <div class="t-c p-5" @click="addMaterial('line', line)">
+              <div class="b-all p-10 def-br pointer">
+                <div class="w100 df-c">
+                  <div :style="'width: 50px; height: 50px; background-image: url(' + line.url + '); background-size: auto; background-position: center; background-repeat: no-repeat; '">
+                  </div>
+                </div>
+                <div class="f11 ws-n">
+                  {{ line.name }}
+                </div>
+              </div>
+            </div>
+          </el-col>
+        </el-row>
+      </div>
+
+      <!-- <div class="title p-10 b-b b-t l-h-32">
         <el-button icon="el-icon-plus" circle type="primary" size="small" @click="handleAdd" class="pull-right"></el-button>
         素材管理
       </div>
@@ -135,7 +157,7 @@
           </el-row>
           <el-empty v-if="materialList.length === 0" description="暂无素材" :image-size="160"></el-empty>
         </div>
-      </div>
+      </div> -->
     </div>
     <div class="body xh-ya" id="pc-container" :style="'padding: 20px 0; background: #e8edf0;'">
       <!-- :style="'background-image: url(\'' + this.backgroundImg + '\'); background-repeat: no-repeat;'" -->
@@ -331,7 +353,7 @@ export default {
   },
   created() {
     const id = this.$route.params && this.$route.params.id
-    if (id) {
+    if (id !== ':id') {
       this.id = id
       this.getCustomer_configuration(id)
     }

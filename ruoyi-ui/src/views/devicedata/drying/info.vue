@@ -55,10 +55,18 @@
                 </el-row>
               </el-col>
               <el-col :span="16" class="f12">
-                <Mia v-if="modelKey === 'A'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
-                <Mib v-if="modelKey === 'B'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
-                <Mitw v-if="modelKey === 'TW'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
-                <Minfgc v-if="modelKey === 'NFGC'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Mi01 v-if="modelKey === '01'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Mi02 v-if="modelKey === '02'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Mi03 v-if="modelKey === '03'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Mi04 v-if="modelKey === '04'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Mi05 v-if="modelKey === '05'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Mi06 v-if="modelKey === '06'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Mi07 v-if="modelKey === '07'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Mi08 v-if="modelKey === '08'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Mi09 v-if="modelKey === '09'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Mi10 v-if="modelKey === '10'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Mi11 v-if="modelKey === '11'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Mi12 v-if="modelKey === '12'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
               </el-col>
             </el-row>
           </div>
@@ -67,7 +75,6 @@
       <el-col :span="12">
         <div class="p-20">
           <LineChart :chart-data="chartData" height="375px" />
-          <!-- {{ list }} -->
         </div>
       </el-col>
     </el-row>
@@ -77,20 +84,36 @@
 import { getProduct } from "@/api/business/product";
 import { getDeviceHistory } from '@/api/business/device'
 import LineChart from '../../dashboard/LineChart.vue'
-import Mia from './mi/a.vue'
-import Mib from './mi/b.vue'
-import Mitw from './mi/tw.vue'
-import Minfgc from './mi/nfgc.vue'
+import Mi01 from './mi/01.vue'
+import Mi02 from './mi/02.vue'
+import Mi03 from './mi/03.vue'
+import Mi04 from './mi/04.vue'
+import Mi05 from './mi/05.vue'
+import Mi06 from './mi/06.vue'
+import Mi07 from './mi/07.vue'
+import Mi08 from './mi/08.vue'
+import Mi09 from './mi/09.vue'
+import Mi10 from './mi/10.vue'
+import Mi11 from './mi/11.vue'
+import Mi12 from './mi/12.vue'
 import dryingBg from '@/assets/images/drying-bg.png'
 
 export default {
   name: "DryingInfo",
   components: {
     LineChart,
-    Mia,
-    Mib,
-    Mitw,
-    Minfgc
+    Mi01,
+    Mi02,
+    Mi03,
+    Mi04,
+    Mi05,
+    Mi06,
+    Mi07,
+    Mi08,
+    Mi09,
+    Mi10,
+    Mi11,
+    Mi12,
   },
   props: {
     device: {
@@ -226,15 +249,18 @@ export default {
         getProduct(this.device.productId).then(response => {
           this.product = response.data
           this.getDeviceHistory()
+          for (var idx in this.product.models) {
+            if (this.product.models[idx].code === this.device.model) {
+              this.modelKey = this.product.models[idx].type
+            }
+          }
+          // this.modelKey = '12'
         })
       }
     }
   },
   created() {
     this.getProduct()
-    // this.refChartData()
-    var modelArr = this.device.model.split('-')
-    this.modelKey = modelArr[1]
   }
 }
 </script>

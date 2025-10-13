@@ -14,6 +14,9 @@
         <Dashboard4 v-if="activeName === '3'" />
       </el-tab-pane>
       <el-tab-pane label="图表5">
+        <Dashboard5 v-if="activeName === '4'" />
+      </el-tab-pane>
+      <el-tab-pane label="图表6">
         <img src="@/assets/dashboard/mf.jpg" class="w100" style="" />
       </el-tab-pane>
     </el-tabs>
@@ -22,6 +25,7 @@
       <Dashboard2 v-else-if="rolesKey === 't2'" />
       <Dashboard3 v-else-if="rolesKey === 't3'" />
       <Dashboard4 v-else-if="rolesKey === 't4'" />
+      <Dashboard5 v-else-if="rolesKey === 't5'" />
       <img src="@/assets/dashboard/mf.jpg" class="w100" v-else />
     </div>
   </div>
@@ -33,6 +37,7 @@ import Dashboard1 from "./components/dashboard1.vue";
 import Dashboard2 from "./components/dashboard2.vue";
 import Dashboard3 from "./components/dashboard3.vue";
 import Dashboard4 from "./components/dashboard4.vue";
+import Dashboard5 from "./components/dashboard5.vue";
 
 export default {
   name: "Index",
@@ -41,12 +46,13 @@ export default {
     Dashboard2,
     Dashboard3,
     Dashboard4,
+    Dashboard5,
   },
   data() {
     return {
       // 版本号
       isAdmin: false,
-      rolesKey: 't5',
+      rolesKey: 't6',
       activeName: '',
       version: "3.8.7"
     };

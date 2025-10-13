@@ -111,6 +111,10 @@ export default {
       type: Object,
       required: false
     },
+    nameKey: {
+      type: String,
+      default: 'deviceName'
+    },
     disabled: {
       type: Boolean,
       default: false
@@ -145,7 +149,7 @@ export default {
     setValue (value) {
       this.$emit('input', value.id)
       if (this.obj && value.name) {
-        this.obj.deviceName = value.name
+        this.obj[this.nameKey] = value.name
       }
       this.open = false
     },

@@ -1,6 +1,6 @@
 <template>
   <div class="app-container body-h">
-    <Preview :title="title" :background-img="backgroundImg" :metadata="metadata" :active="0" @setActive="setActive" :is-show="true" />
+    <Preview v-if="id" :title="title" :background-img="backgroundImg" :metadata="metadata" :active="0" @setActive="setActive" :is-show="true" />
   </div>
 </template>
 <script>
@@ -28,7 +28,7 @@ export default {
   },
   created() {
     const id = this.$route.params && this.$route.params.id
-    if (id) {
+    if (id !== ':id') {
       this.id = id
       this.getCustomer_configuration(id)
     }

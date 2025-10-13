@@ -2,7 +2,7 @@
   <div class="dashboard-box-info">
     <div class="dashboard-header">
       贝腾压缩空气动力系统管理平台
-      <div class="f12 pos-a" style="right: 10px; top: 8px;">
+      <div class="f12 pos-a" style="right: 10px; top: 25px;">
         {{ nowData }}
         {{ nowTime }}
       </div>

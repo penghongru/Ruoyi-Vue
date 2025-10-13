@@ -1,5 +1,7 @@
 <template>
   <div class="dashboard-box-info">
+    <data-drilling></data-drilling>
+    
     <div class="dashboard-header">
       XXX综合能耗及质量管控驾驶舱
     </div>
@@ -325,12 +327,14 @@
 
 <script>
 import { energyConsumptionV2, energyAnalysisSeasonV2, energyElectricityCostCategoryV2, energyGasElectricityUseDataV2, energyUnitCostTrendV2, energyMaterialCostAnalysisV2, energyUseRateAnalysisV2, deviceRunningAnalysisV2, energyCostTrend, energyCostTbale } from '@/api/dashboard'
+import DataDrilling from './dataDrilling.vue'
 import LineChart from '../dashboard/LineChart.vue'
 import Monitor from './monitor.vue'
 
 export default {
   name: "Index",
   components: {
+    DataDrilling,
     LineChart,
     Monitor
   },

@@ -87,7 +87,7 @@ export default {
     handleSearch () {
       this.loading = true
       this.list = []
-      getDeviceHistory(this.id).then(response => {
+      getDeviceHistory(this.id, { dateType: this.type }).then(response => {
         this.loading = false
         this.list = response.data
       })

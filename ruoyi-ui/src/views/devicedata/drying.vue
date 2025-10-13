@@ -259,12 +259,12 @@ export default {
           this.deviceObj = [];
         }
 
-        // 每3秒执行一次，但需要检查设备状态
+        // 每10秒执行一次，但需要检查设备状态
         this.realtimeTimer = setTimeout(() => {
           if (this.deviceList[this.active] && this.deviceList[this.active].gatewayStatus !== '离线') {
             this.getDeviceRealtime(this.deviceList[this.active].id)
           }
-        }, 3 * 1000)
+        }, 10 * 1000)
       }).catch((error) => {
         console.error('Error fetching device realtime data:', error);
         // 出错时也要继续定时任务，但需要检查设备状态
@@ -272,7 +272,7 @@ export default {
           if (this.deviceList[this.active] && this.deviceList[this.active].gatewayStatus !== '离线') {
             this.getDeviceRealtime(this.deviceList[this.active].id)
           }
-        }, 3 * 1000)
+        }, 10 * 1000)
       })
     },
     // 清除定时器
