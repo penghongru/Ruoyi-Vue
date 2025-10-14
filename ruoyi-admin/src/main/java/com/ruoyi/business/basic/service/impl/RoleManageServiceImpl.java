@@ -253,8 +253,8 @@ public class RoleManageServiceImpl implements IRoleManageService
         // 设置租户信息
         setTenantInfo(role);
 
-        // 注意：权限范围验证已在构建权限树时进行限制，所有可选择的权限都是允许的
-        // 因此这里不再进行权限范围检查
+        // 验证菜单权限范围（防止前端绕过限制）
+        validateMenuPermissions(role.getMenuIds());
 
         role.setCreateBy(SecurityUtils.getUsername());
         return roleService.insertRole(role);
@@ -273,8 +273,8 @@ public class RoleManageServiceImpl implements IRoleManageService
         // 验证权限
         checkRoleAllowed(role);
 
-        // 注意：权限范围验证已在构建权限树时进行限制，所有可选择的权限都是允许的
-        // 因此这里不再进行权限范围检查
+        // 验证菜单权限范围（防止前端绕过限制）
+        validateMenuPermissions(role.getMenuIds());
 
         role.setUpdateBy(SecurityUtils.getUsername());
 
@@ -326,7 +326,7 @@ public class RoleManageServiceImpl implements IRoleManageService
 
     /**
      * 获取当前用户可分配的菜单权限树
-     * 
+     *
      * @return 菜单权限树
      */
     @Override
@@ -334,7 +334,112 @@ public class RoleManageServiceImpl implements IRoleManageService
     {
         Long userId = SecurityUtils.getUserId();
         List<SysMenu> menus = menuService.selectMenuList(userId);
+
+        // 如果是租户用户（客户或代理商），需要过滤掉系统级菜单
+        if (!SecurityUtils.isAdmin(userId))
+        {
+            String userType = getCurrentUserType();
+            if ("customer".equals(userType) || "agent".equals(userType))
+            {
+                menus = filterMenusForTenant(menus);
+            }
+        }
+
         return menuService.buildMenuTreeSelect(menus);
+    }
+
+    /**
+     * 为租户用户过滤菜单，移除系统级菜单
+     *
+     * @param menus 原始菜单列表
+     * @return 过滤后的菜单列表
+     */
+    private List<SysMenu> filterMenusForTenant(List<SysMenu> menus)
+    {
+        if (menus == null || menus.isEmpty())
+        {
+            return menus;
+        }
+
+        return menus.stream()
+            .filter(menu -> !isSystemManagementMenu(menu))
+            .collect(Collectors.toList());
+    }
+
+    /**
+     * 判断是否为系统管理菜单
+     *
+     * @param menu 菜单对象
+     * @return true-系统管理菜单，false-业务菜单
+     */
+    private boolean isSystemManagementMenu(SysMenu menu)
+    {
+        if (menu == null || menu.getPerms() == null)
+        {
+            return false;
+        }
+
+        String perms = menu.getPerms();
+
+        // 系统管理、系统监控、系统工具相关的权限不允许租户分配
+        return perms.startsWith("system:")
+            || perms.startsWith("monitor:")
+            || perms.startsWith("tool:");
+    }
+
+    /**
+     * 验证菜单权限是否在当前用户权限范围内
+     *
+     * @param menuIds 要分配的菜单ID数组
+     * @throws ServiceException 如果权限超出范围
+     */
+    private void validateMenuPermissions(Long[] menuIds)
+    {
+        if (menuIds == null || menuIds.length == 0)
+        {
+            return; // 空权限总是有效的
+        }
+
+        // 超级管理员不需要验证
+        if (SecurityUtils.isAdmin(SecurityUtils.getUserId()))
+        {
+            return;
+        }
+
+        // 获取当前用户类型
+        String userType = getCurrentUserType();
+
+        // 系统用户不需要额外验证（已经通过SQL过滤）
+        if ("system".equals(userType))
+        {
+            return;
+        }
+
+        // 租户用户需要验证
+        if ("customer".equals(userType) || "agent".equals(userType))
+        {
+            // 获取当前用户可以访问的所有菜单ID
+            Long userId = SecurityUtils.getUserId();
+            List<SysMenu> userMenus = menuService.selectMenuList(userId);
+
+            // 过滤掉系统级菜单
+            userMenus = filterMenusForTenant(userMenus);
+
+            Set<Long> allowedMenuIds = userMenus.stream()
+                .map(SysMenu::getMenuId)
+                .collect(Collectors.toSet());
+
+            // 验证每个要分配的菜单是否在允许范围内
+            for (Long menuId : menuIds)
+            {
+                if (!allowedMenuIds.contains(menuId))
+                {
+                    SysMenu menu = menuService.selectMenuById(menuId);
+                    String menuName = menu != null ? menu.getMenuName() : "ID:" + menuId;
+                    throw new ServiceException("菜单 [" + menuName + "] 超出当前用户权限范围，无法分配");
+                }
+            }
+        }
     }
 
     /**

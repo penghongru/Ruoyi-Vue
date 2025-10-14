@@ -249,7 +249,7 @@
           <div style="margin-bottom: 8px; padding: 6px 8px; background: #fafafa; border-radius: 4px; font-size: 12px;">
             <el-checkbox v-model="menuExpand" @change="handleCheckedTreeExpand($event, 'menu')" size="mini">展开/折叠</el-checkbox>
             <el-checkbox v-model="menuNodeAll" @change="handleCheckedTreeNodeAll($event, 'menu')" size="mini" style="margin-left: 15px;">全选/全不选</el-checkbox>
-            <el-checkbox v-model="form.menuCheckStrictly" @change="handleCheckedTreeConnect($event, 'menu')" size="mini" style="margin-left: 15px;">父子联动</el-checkbox>
+            <el-checkbox v-model="menuCheckLinked" @change="handleCheckedTreeConnect($event, 'menu')" size="mini" style="margin-left: 15px;">父子联动</el-checkbox>
           </div>
 
           <!-- 权限树 -->
@@ -384,6 +384,7 @@ export default {
       // 菜单树选项
       menuExpand: false,
       menuNodeAll: false,
+      menuCheckLinked: true,  // 父子联动复选框的状态（true表示勾选联动）
       // 日期范围
       dateRange: [],
       // 当前用户信息
@@ -481,6 +482,7 @@ export default {
       }
       this.menuExpand = false,
       this.menuNodeAll = false,
+      this.menuCheckLinked = true,  // 默认勾选父子联动
       this.inheritedMenuIds = [];
       this.form = {
         roleId: undefined,
@@ -489,7 +491,7 @@ export default {
         roleSort: 0,
         status: "0",
         menuIds: [],
-        menuCheckStrictly: true,
+        menuCheckStrictly: false,  // false表示父子联动，true表示不联动
         remark: undefined
       };
       this.resetForm("form");
@@ -550,7 +552,10 @@ export default {
     // 树权限（父子联动）
     handleCheckedTreeConnect(value, type) {
       if (type == 'menu') {
-        this.form.menuCheckStrictly = value ? true: false;
+        // value为true表示勾选"父子联动"，此时menuCheckStrictly应为false（联动模式）
+        // value为false表示不勾选"父子联动"，此时menuCheckStrictly应为true（不联动模式）
+        this.menuCheckLinked = value;
+        this.form.menuCheckStrictly = !value;
       }
     },
     /** 实时权限验证 */
