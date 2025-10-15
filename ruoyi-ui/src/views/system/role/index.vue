@@ -100,10 +100,23 @@
 
     <el-table v-loading="loading" :data="roleList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="角色编号" prop="roleId" width="120" />
-      <el-table-column label="角色名称" prop="roleName" :show-overflow-tooltip="true" />
-      <el-table-column label="权限字符" prop="roleKey" :show-overflow-tooltip="true" />
-      <el-table-column label="显示顺序" prop="roleSort" width="100" />
+      <el-table-column label="角色编号" prop="roleId" min-width="100" />
+      <el-table-column label="角色名称" prop="roleName" :show-overflow-tooltip="true" min-width="150" />
+      <el-table-column label="权限字符" prop="roleKey" :show-overflow-tooltip="true" min-width="150" />
+      <el-table-column label="显示顺序" prop="roleSort" min-width="100" />
+      <el-table-column label="所属租户" align="center" :show-overflow-tooltip="true" min-width="180">
+        <template slot-scope="scope">
+          <span v-if="scope.row.customerName" class="tenant-tag customer-tag">
+            <i class="el-icon-user"></i> {{ scope.row.customerName }}
+          </span>
+          <span v-else-if="scope.row.agentName" class="tenant-tag agent-tag">
+            <i class="el-icon-office-building"></i> {{ scope.row.agentName }}
+          </span>
+          <span v-else class="tenant-tag system-tag">
+            <i class="el-icon-setting"></i> 系统角色
+          </span>
+        </template>
+      </el-table-column>
       <el-table-column label="状态" align="center" width="100">
         <template slot-scope="scope">
           <el-switch
@@ -114,7 +127,7 @@
           ></el-switch>
         </template>
       </el-table-column>
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+      <el-table-column label="创建时间" align="center" prop="createTime" min-width="160">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
@@ -604,3 +617,40 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+/* 租户标签样式 */
+.tenant-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tenant-tag i {
+  margin-right: 4px;
+}
+
+/* 终端客户标签 */
+.customer-tag {
+  background-color: #e1f3d8;
+  color: #67c23a;
+  border: 1px solid #b3e19d;
+}
+
+/* 渠道伙伴标签 */
+.agent-tag {
+  background-color: #d9ecff;
+  color: #409eff;
+  border: 1px solid #a0cfff;
+}
+
+/* 系统角色标签 */
+.system-tag {
+  background-color: #f4f4f5;
+  color: #909399;
+  border: 1px solid #d3d4d6;
+}
+</style>
