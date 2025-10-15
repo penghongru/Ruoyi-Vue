@@ -59,12 +59,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		<if test="customerId != null">
 			AND r.customer_id = #{customerId}
 		</if>
-		<if test="customerId == null and customerName == null and agentId == null and agentName == null">
-			AND r.customer_id IS NULL AND r.agent_id IS NULL
-		</if>
 		<if test="agentId != null">
 			AND r.agent_id = #{agentId}
 		</if>
+		<!-- 注释掉自动过滤租户角色的逻辑，允许系统管理员查看所有角色 -->
+		<!--
+		<if test="customerId == null and customerName == null and agentId == null and agentName == null">
+			AND r.customer_id IS NULL AND r.agent_id IS NULL
+		</if>
+		-->
 		<!-- 数据范围过滤 -->
 		${params.dataScope}
 		order by r.role_sort, r.role_id
