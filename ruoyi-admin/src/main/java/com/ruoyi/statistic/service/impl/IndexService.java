@@ -523,7 +523,7 @@ public class IndexService extends IndexBasicService {
         Double waterFee = Optional.ofNullable(
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
-        return getLast30Days().stream().map(day -> {
+        return getLast7Days().stream().map(day -> {
                     Double production = getProductionValueByDay(day);
                     Double electricityCost = getElectricityCostByDay(day);
                     Double waterCost = getWaterCostByDay(day);

@@ -420,6 +420,24 @@ public class IndexBasicService {
         redisCache.deleteObject(cacheKey);
     }
 
+
+    public Double getAirCompressorByDay(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:airCompressor", getDeptId(), day);
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumAirCompressorByDay))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+
+    private Double sumAirCompressorByDay(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("当前总有功电能", deviceIds, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
     /**
      * 获取指定日期的平均再生气耗
      *
@@ -427,14 +445,14 @@ public class IndexBasicService {
      * @return
      */
     public Double getAirReactByDay(String day) {
-        String cacheKey = String.format("index_cache:%s:%s:dewPoint", getDeptId(), day);
+        String cacheKey = String.format("index_cache:%s:%s:airReact", getDeptId(), day);
         return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumAirReactByDay))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
     }
 
     public Double getAirReactByHour(String hour) {
-        String cacheKey = String.format("index_cache:%s:%s:dewPoint", getDeptId(), hour);
+        String cacheKey = String.format("index_cache:%s:%s:airReact", getDeptId(), hour);
         return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumAirReactByHour))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
@@ -454,7 +472,7 @@ public class IndexBasicService {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
-        return Optional.ofNullable(deviceDataService.getPropertyAvg("再生气耗", deviceIds, start, end, 1000000, 0))
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("再生气耗", deviceIds, start, end,10000000, 0))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
     }
@@ -463,7 +481,7 @@ public class IndexBasicService {
         String start = hour + ":00:00";
         String end = hour + ":59:59";
         List<Long> deviceIds = getDeviceIds();
-        return Optional.ofNullable(deviceDataService.getPropertyAvg("再生气耗", deviceIds, start, end, 1000000, 0))
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("再生气耗", deviceIds, start, end,10000000, 0))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
     }
@@ -504,7 +522,8 @@ public class IndexBasicService {
     private Double sumElectricityCostByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
-        List<Long> deviceIds = getDeviceIds();
+        BsDevice deviceQuery = new BsDevice();
+        List<Long> deviceIds = getDeviceIds(deviceQuery);
         Long customerId = getCustomerId();
         Long agentId = getAgentId();
         Double handleCost = Optional.ofNullable(electricityCostService.sumElectricityCost(agentId, customerId, start, end))
@@ -523,7 +542,8 @@ public class IndexBasicService {
     private Double sumElectricityCostByHour(String hour) {
         String start = hour + ":00:00";
         String end = hour + ":59:59";
-        List<Long> deviceIds = getDeviceIds();
+        BsDevice deviceQuery = new BsDevice();
+        List<Long> deviceIds = getDeviceIds(deviceQuery);
         Long customerId = getCustomerId();
         Long agentId = getAgentId();
         Double handleCost = Optional.ofNullable(electricityCostService.sumElectricityCost(agentId, customerId, start, end))
@@ -666,22 +686,23 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
-    public List<Long> getDeviceIds() {
-        Long deptId = getDeptId();
-        String cacheKey = String.format("index_cache:%s:deviceIds", deptId);
-        List<Long> deviceIds = redisCache.getCacheObject(cacheKey);
-        if (deviceIds != null) {
-            return deviceIds;
+    public List<Long> getDeviceIds(BsDevice deviceQuery) {
+        if (deviceQuery == null) {
+            deviceQuery = new BsDevice();
         }
-        BsDevice deviceQuery = new BsDevice();
+        Long deptId = getDeptId();
+        List<Long> deviceIds;
         deviceQuery.setCustomerId(getCustomerId());
         deviceQuery.setAgentId(getAgentId());
         deviceIds = Optional.ofNullable(deviceService.getBelongDeviceIds(deviceQuery)).orElseGet(ArrayList::new);
         if (deviceIds.isEmpty()) {
             deviceIds.add(-1L);
         }
-        redisCache.setCacheObject(cacheKey, deviceIds, 3, TimeUnit.MINUTES);
         return deviceIds;
+    }
+
+    public List<Long> getDeviceIds() {
+        return getDeviceIds(null);
     }
 
     public List<Long> getLiftUseDeviceIds() {
