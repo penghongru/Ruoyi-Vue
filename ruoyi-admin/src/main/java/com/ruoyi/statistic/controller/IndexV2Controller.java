@@ -80,7 +80,7 @@ public class IndexV2Controller {
         return AjaxResult.success();
     }
 
-    @ApiOperation("获取电量表数据")
+    @ApiOperation("获取气量电表数据")
     @GetMapping("/gas/electricity/use/data")
     public AjaxResult getGasUseData() {
         return AjaxResult.success(indexService.getGasUseData());

@@ -529,11 +529,14 @@ public class IndexService extends IndexBasicService {
                     Double waterCost = getWaterCostByDay(day);
                     Double gasCost = getGasCostByDay(day);
                     Double airReact = getAirReactByDay(day);
+                    Double airCompressor = getAirCompressorByDay(day);
                     Double unitCost = roundDouble(production == 0.0 ? 0.0 : (electricityTariff * electricityCost + waterFee * waterCost) / production, 2);
                     return ImmutableMap.<String, Object>builder()
                             .put("time", day.substring(5))
+                            .put("electricityCost", electricityCost)
                             .put("gasUse", gasCost)
                             .put("airReact", airReact)
+                            .put("airCompressor",airCompressor)
                             .put("unitCost", unitCost)
                             .build();
                 })

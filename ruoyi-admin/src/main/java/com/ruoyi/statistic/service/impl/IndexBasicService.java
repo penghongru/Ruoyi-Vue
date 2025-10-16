@@ -1,6 +1,5 @@
 package com.ruoyi.statistic.service.impl;
 
-import com.google.common.collect.ImmutableSet;
 import com.ruoyi.business.basic.domain.BsCustomerInfoConfig;
 import com.ruoyi.business.basic.domain.BsDeviceStopRecord;
 import com.ruoyi.business.basic.service.*;
@@ -8,7 +7,6 @@ import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.service.IBsDeviceAlertService;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
-import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
@@ -16,7 +14,6 @@ import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
-import com.ruoyi.common.utils.StringUtils;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -457,7 +454,7 @@ public class IndexBasicService {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
-        return Optional.ofNullable(deviceDataService.getPropertyAvg("再生气耗", deviceIds, start, end))
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("再生气耗", deviceIds, start, end, 1000000, 0))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
     }
@@ -466,7 +463,7 @@ public class IndexBasicService {
         String start = hour + ":00:00";
         String end = hour + ":59:59";
         List<Long> deviceIds = getDeviceIds();
-        return Optional.ofNullable(deviceDataService.getPropertyAvg("再生气耗", deviceIds, start, end))
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("再生气耗", deviceIds, start, end, 1000000, 0))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
     }
@@ -827,7 +824,7 @@ public class IndexBasicService {
     }
 
 
-    private <T> T handleCache(@Nonnull String date,@Nonnull String format, @Nonnull String cacheKey, @Nonnull HandleStatistic<T> handleStatistic) {
+    private <T> T handleCache(@Nonnull String date, @Nonnull String format, @Nonnull String cacheKey, @Nonnull HandleStatistic<T> handleStatistic) {
         if (date.equals(DateUtils.parseDateToStr(format, new Date()))) {
             String currentCacheKey = cacheKey + ":current";
             T cost = redisCache.getCacheObject(currentCacheKey);
@@ -906,7 +903,7 @@ public class IndexBasicService {
         } catch (InterruptedException | ExecutionException e) {
             Thread.currentThread().interrupt();
             throw new RuntimeException("计算日期序列时出错", e);
-        }  finally {
+        } finally {
             computationCache.remove(cacheKey);
         }
     }
@@ -919,8 +916,8 @@ public class IndexBasicService {
     /**
      * 生成两个日期之间的小时时间序列（可指定格式）
      *
-     * @param start 开始时间
-     * @param end 结束时间
+     * @param start  开始时间
+     * @param end    结束时间
      * @param format 时间格式（如："yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:00"等）
      * @return 小时时间序列的字符串列表
      */
