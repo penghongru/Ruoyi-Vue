@@ -47,31 +47,26 @@ public class RealTimeDataCacheService {
     // 设备信息缓存，缓存30秒
     private final Cache<Long, BsDevice> deviceCache = CacheBuilder.newBuilder()
             .expireAfterWrite(30, TimeUnit.SECONDS)
-            .maximumSize(1000)
             .build();
 
     // 网关信息缓存，缓存30秒
     private final Cache<String, BsGateway> gatewayCache = CacheBuilder.newBuilder()
             .expireAfterWrite(30, TimeUnit.SECONDS)
-            .maximumSize(1000)
             .build();
 
     // 硬件信息缓存，缓存30秒
     private final Cache<Long, BsHardware> hardwareCache = CacheBuilder.newBuilder()
             .expireAfterWrite(30, TimeUnit.SECONDS)
-            .maximumSize(200)
             .build();
 
     // 产品属性配置缓存，缓存60秒
     private final Cache<String, Map<String, BsProductProperty>> productPropertyCache = CacheBuilder.newBuilder()
             .expireAfterWrite(60, TimeUnit.SECONDS)
-            .maximumSize(2000)
             .build();
 
     // 设备数据缓存
     private final Cache<Long, List<BsDeviceData>> deviceDataCache = CacheBuilder.newBuilder()
             .expireAfterWrite(3, TimeUnit.SECONDS)
-            .maximumSize(500)
             .build();
 
     public void cacheDeviceData(BsDevice device, List<BsDeviceData> freshData) {
