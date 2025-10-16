@@ -185,7 +185,7 @@
               </el-col>
             </el-row>
           </el-tab-pane>
-          <el-tab-pane label="设备设置">
+          <el-tab-pane label="设备设置" v-if="hasPermi('device:device_manage:setting')">
             <el-row :gutter="20">
               <el-col :span="24">
                 <el-form-item label="设备图片" prop="deviceImg">
@@ -514,6 +514,7 @@
 
 <script>
 import {addDevice, delDevice, getDevice, listDevice, updateDevice} from "@/api/business/device";
+import { checkPermi } from "@/utils/permission";
 import { ChoiceCustomer } from "@/components/CustomerManage";
 import { ChoiceAgent } from "@/components/AgentManage";
 import { ChoiceDevice } from "@/components/DeviceManage";
@@ -559,6 +560,9 @@ export default {
   created() {
   },
   methods: {
+    hasPermi(perm) {
+      return checkPermi(perm);
+    },
     getList () {
       this.$emit("getList");
     },

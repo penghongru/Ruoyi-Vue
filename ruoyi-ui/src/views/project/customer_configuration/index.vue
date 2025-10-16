@@ -118,6 +118,15 @@
             <el-button
                 size="mini"
                 type="text"
+                icon="el-icon-copy-document"
+                @click="handleCopy(scope.row)"
+                v-hasPermi="['project:customer_configuration:add']"
+            >复制组态</el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
                 icon="el-icon-edit"
                 @click="handleUpdate(scope.row)"
                 v-hasPermi="['project:customer_configuration:edit']"
@@ -361,6 +370,16 @@
         this.reset();
         this.open = true;
         this.title = "添加组态管理";
+      },
+      handleCopy (row) {
+        this.reset();
+        const id = row.id || this.ids
+        getCustomer_configuration(id).then(response => {
+          this.form = response.data;
+          this.form.id = null;
+          this.open = true;
+          this.title = "复制组态管理";
+        });
       },
       /** 修改按钮操作 */
       handleUpdate(row) {
