@@ -84,6 +84,14 @@
             @keyup.enter.native="getProductList"
           />
         </el-form-item>
+        <el-form-item label="规格" prop="spec">
+          <el-input
+            v-model="queryParams.spec"
+            placeholder="请输入规格"
+            clearable
+            @keyup.enter.native="getProductList"
+          />
+        </el-form-item>
         <el-form-item>
           <el-button type="primary" icon="el-icon-search" size="mini" @click="getProductList">搜索</el-button>
           <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
