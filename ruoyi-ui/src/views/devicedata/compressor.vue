@@ -201,6 +201,9 @@ export default {
 
     // 获取实时数据，每3秒执行一次
     getDeviceRealtime (id) {
+      if (id !== this.deviceList[this.active].id) {
+        return
+      }
       // 检查设备状态，如果设备离线则不执行实时数据请求
       if (this.deviceList[this.active] && this.deviceList[this.active].gatewayStatus === '离线') {
         this.$message({
@@ -216,6 +219,9 @@ export default {
       this.clearTimers()
       this.isRun = true;
       getDeviceRealtime(id).then(response => {
+        if (id !== this.deviceList[this.active].id) {
+          return
+        }
         try {
           let newData = response.data || [];
 
@@ -243,7 +249,7 @@ export default {
           if (this.deviceList[this.active] && this.deviceList[this.active].gatewayStatus !== '离线') {
             this.getDeviceRealtime(this.deviceList[this.active].id)
           }
-        }, 5 * 1000)
+        }, 10 * 1000)
       }).catch((error) => {
         console.error('Error fetching device realtime data:', error);
         this.loading = false;
@@ -252,7 +258,7 @@ export default {
           if (this.deviceList[this.active] && this.deviceList[this.active].gatewayStatus !== '离线') {
             this.getDeviceRealtime(this.deviceList[this.active].id)
           }
-        }, 5 * 1000)
+        }, 10 * 1000)
       })
     },
     // 清除定时器
