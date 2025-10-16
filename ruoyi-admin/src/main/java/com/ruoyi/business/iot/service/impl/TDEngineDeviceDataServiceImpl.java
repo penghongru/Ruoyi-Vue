@@ -730,24 +730,191 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         if (deviceIds == null || deviceIds.isEmpty()) {
             return 0.0;
         }
-        String waterUseSql = "SELECT SUM(max_min_diff) AS total_diff_sum \n" +
-                "FROM (\n" +
-                "  SELECT \n" +
-                "    device_id,\n" +
-                "    MAX(CAST(data_value AS DOUBLE)) - MIN(CAST(data_value AS DOUBLE)) AS max_min_diff\n" +
-                "  FROM device_data\n" +
-                "  WHERE \n" +
-                "    device_id IN (%s)  \n" +
-                "    and data_value < 10000000\n" +
-                "    and data_value > 0" +
-                "    AND property_name = '%s'" +
-                "    AND load_date BETWEEN '%s' AND '%s'  \n" +
-                "  GROUP BY device_id  \n" +
-                ") ";
-        String sql = String.format(waterUseSql, deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")), propertyName, timeStart, timeEnd);
-        
-        // 使用新的查询方法，确保资源正确关闭
-        return tdengineJdbcUtil.queryForDouble(sql, "total_diff_sum");
+
+        // 先查询原始数据，然后在应用层过滤异常值
+        String querySql =
+                "SELECT \n" +
+                "  device_id,\n" +
+                "  load_date,\n" +
+                "  CAST(data_value AS DOUBLE) AS data_value\n" +
+                "FROM device_data\n" +
+                "WHERE \n" +
+                "  device_id IN (%s)\n" +
+                "  AND data_value < 10000000\n" +
+                "  AND data_value > 0\n" +
+                "  AND property_name = '%s'\n" +
+                "  AND load_date BETWEEN '%s' AND '%s'\n" +
+                "ORDER BY device_id, load_date";
+
+        String sql = String.format(querySql,
+                deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")),
+                propertyName,
+                timeStart,
+                timeEnd);
+
+        log.debug("执行getPropertyDiff查询（应用层过滤异常数据）: {}", sql);
+
+        // 查询数据并在应用层过滤
+        return tdengineJdbcUtil.executeQuery(sql, rs -> {
+            try {
+                // 按设备分组存储数据
+                Map<Long, List<DataPoint>> deviceDataMap = new LinkedHashMap<>();
+
+                while (rs.next()) {
+                    Long deviceId = rs.getLong("device_id");
+                    String loadDate = rs.getString("load_date");
+                    Double value = rs.getDouble("data_value");
+
+                    deviceDataMap.computeIfAbsent(deviceId, k -> new ArrayList<>())
+                            .add(new DataPoint(loadDate, value));
+                }
+
+                // 对每个设备的数据进行异常值过滤，然后计算差值
+                double totalDiff = 0.0;
+                for (Map.Entry<Long, List<DataPoint>> entry : deviceDataMap.entrySet()) {
+                    List<DataPoint> dataPoints = entry.getValue();
+
+                    // 过滤异常值
+                    List<DataPoint> filteredData = filterAnomalies(dataPoints);
+
+                    // 计算差值
+                    if (!filteredData.isEmpty()) {
+                        double max = filteredData.stream().mapToDouble(dp -> dp.value).max().orElse(0.0);
+                        double min = filteredData.stream().mapToDouble(dp -> dp.value).min().orElse(0.0);
+                        totalDiff += (max - min);
+                    }
+                }
+
+                return totalDiff;
+            } catch (SQLException e) {
+                log.error("处理查询结果失败", e);
+                return 0.0;
+            }
+        });
+    }
+
+    /**
+     * 过滤异常数据点
+     * 核心逻辑：过滤掉"凹陷"和"凸起"的异常点
+     *
+     * @param dataPoints 原始数据点列表（已按时间排序）
+     * @return 过滤后的数据点列表
+     */
+    private List<DataPoint> filterAnomalies(List<DataPoint> dataPoints) {
+        if (dataPoints == null || dataPoints.size() <= 2) {
+            // 数据点太少，无法判断异常，直接返回
+            return dataPoints;
+        }
+
+        List<DataPoint> filtered = new ArrayList<>();
+
+        for (int i = 0; i < dataPoints.size(); i++) {
+            DataPoint current = dataPoints.get(i);
+
+            // 边界点直接保留
+            if (i == 0 || i == dataPoints.size() - 1) {
+                filtered.add(current);
+                continue;
+            }
+
+            DataPoint prev = dataPoints.get(i - 1);
+            DataPoint next = dataPoints.get(i + 1);
+
+            // 检查是否是异常点
+            boolean isConcave = current.value < prev.value && current.value < next.value;  // 凹陷
+            boolean isConvex = current.value > prev.value && current.value > next.value;   // 凸起
+
+            if (!isConcave && !isConvex) {
+                // 不是异常点，保留
+                filtered.add(current);
+            } else {
+                // 是异常点，过滤掉
+                log.debug("过滤异常数据点: time={}, value={}, prev={}, next={}, type={}",
+                        current.time, current.value, prev.value, next.value,
+                        isConcave ? "凹陷" : "凸起");
+            }
+        }
+
+        return filtered;
+    }
+
+    /**
+     * 数据点内部类
+     */
+    private static class DataPoint {
+        String time;
+        Double value;
+
+        DataPoint(String time, Double value) {
+            this.time = time;
+            this.value = value;
+        }
+    }
+
+    /**
+     * 设备数据点集合类
+     */
+    private class DeviceDataPoints {
+        Long deviceId;
+        String deviceName;
+        List<DataPoint> dataPoints = new ArrayList<>();
+        List<DataPoint> filteredDataPoints = new ArrayList<>();
+
+        DeviceDataPoints(Long deviceId, String deviceName) {
+            this.deviceId = deviceId;
+            this.deviceName = deviceName;
+        }
+
+        void addDataPoint(String time, Double value) {
+            dataPoints.add(new DataPoint(time, value));
+        }
+
+        void filterAnomalies() {
+            filteredDataPoints = TDEngineDeviceDataServiceImpl.this.filterAnomalies(dataPoints);
+        }
+
+        List<DataPoint> getFilteredDataPoints() {
+            return filteredDataPoints;
+        }
+    }
+
+    /**
+     * 按时间窗口分组数据点
+     *
+     * @param dataPoints 数据点列表
+     * @param groupOption 分组选项（hour/day/month）
+     * @return 按时间窗口分组的数据点
+     */
+    private Map<String, List<DataPoint>> groupByTimeWindow(List<DataPoint> dataPoints, String groupOption) {
+        Map<String, List<DataPoint>> groups = new LinkedHashMap<>();
+        SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        SimpleDateFormat outputFormat;
+
+        switch (groupOption.toLowerCase()) {
+            case "hour":
+                outputFormat = new SimpleDateFormat("yyyy-MM-dd HH:00");
+                break;
+            case "day":
+                outputFormat = new SimpleDateFormat("yyyy-MM-dd");
+                break;
+            case "month":
+                outputFormat = new SimpleDateFormat("yyyy-MM-dd");
+                break;
+            default:
+                outputFormat = new SimpleDateFormat("yyyy-MM-dd");
+        }
+
+        for (DataPoint dp : dataPoints) {
+            try {
+                Date date = inputFormat.parse(dp.time);
+                String timeWindow = outputFormat.format(date);
+                groups.computeIfAbsent(timeWindow, k -> new ArrayList<>()).add(dp);
+            } catch (Exception e) {
+                log.warn("解析时间失败: {}", dp.time, e);
+            }
+        }
+
+        return groups;
     }
 
     public Double getPropertyAvg(String propertyName, List<Long> deviceIds, String timeStart, String timeEnd) {
@@ -842,94 +1009,94 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         String startTimeStr = sdf.format(startDate);
         String endTimeStr = sdf.format(endDate);
 
-        // 根据groupOption确定TDEngine的INTERVAL参数和时间格式
-        String intervalStr;
-        String timeFormatStr;
-        switch (groupOption.toLowerCase()) {
-            case "hour":
-                intervalStr = "1h";
-                timeFormatStr = "MM-dd-HH"; // 月-日-时
-                break;
-            case "day":
-                intervalStr = "1d";
-                timeFormatStr = "yyyy-MM-dd"; // 年-月-日
-                break;
-            case "month":
-                intervalStr = "1n";
-                timeFormatStr = "yyyy-MM"; // 年-月
-                break;
-            default:
-                intervalStr = "1d";
-                timeFormatStr = "yyyy-MM-dd";
-                break;
-        }
-
-        // 构建SQL查询，使用TDengine 3.0语法
-        String sql = String.format(
+        // 先查询原始数据，然后在应用层过滤异常值后再进行时间窗口聚合
+        String querySql = String.format(
                 "SELECT \n" +
-                        "  _wstart AS time_window,\n" +
                         "  device_id,\n" +
-                        "  FIRST(device_name) AS device_name,\n" +
-                        "  MAX(CAST(data_value AS DOUBLE)) - MIN(CAST(data_value AS DOUBLE)) AS diff_value\n" +
+                        "  device_name,\n" +
+                        "  load_date,\n" +
+                        "  CAST(data_value AS DOUBLE) AS data_value\n" +
                         "FROM device_data\n" +
                         "WHERE \n" +
                         "  device_id IN (%s)\n" +
                         "  AND property_name = '%s'\n" +
                         "  AND load_date >= '%s' AND load_date <= '%s'\n" +
-                        "PARTITION BY device_id\n" +
-                        "INTERVAL(%s)\n" +
-                        "ORDER BY _wstart ASC",
+                        "ORDER BY device_id, load_date",
                 deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")),
                 propertyName,
                 startTimeStr,
-                endTimeStr,
-                intervalStr
+                endTimeStr
         );
 
-        List<Map<String, Object>> result = new ArrayList<>();
-        Map<String, List<Map<String, Object>>> timeGroupMap = new LinkedHashMap<>();
+        log.debug("执行getPropertyDiffByDevice查询（应用层过滤异常数据）: {}", querySql);
 
-        // 使用新的executeQuery方法，确保资源正确关闭
-        Map<String, List<Map<String, Object>>> queryResult = tdengineJdbcUtil.executeQuery(sql, rs -> {
-            Map<String, List<Map<String, Object>>> tempTimeGroupMap = new LinkedHashMap<>();
+        // 查询原始数据并在应用层处理
+        return tdengineJdbcUtil.executeQuery(querySql, rs -> {
             try {
+                // 按设备分组存储数据点
+                Map<Long, DeviceDataPoints> deviceDataMap = new LinkedHashMap<>();
+
                 while (rs.next()) {
-                    String timeWindow = rs.getString("time_window");
-                    String deviceId = rs.getString("device_id");
+                    Long deviceId = rs.getLong("device_id");
                     String deviceName = rs.getString("device_name");
-                    Double diffValue = rs.getDouble("diff_value");
+                    String loadDate = rs.getString("load_date");
+                    Double value = rs.getDouble("data_value");
 
-                    // 格式化时间
-                    String formattedTime = formatTimeByOption(timeWindow, groupOption);
-
-                    // 构建设备数据
-                    Map<String, Object> deviceData = new HashMap<>();
-                    deviceData.put("deviceId", deviceId);
-                    deviceData.put("deviceName", deviceName);
-                    deviceData.put("value", diffValue);
-
-                    // 按时间分组
-                    tempTimeGroupMap.computeIfAbsent(formattedTime, k -> new ArrayList<>()).add(deviceData);
+                    DeviceDataPoints deviceData = deviceDataMap.computeIfAbsent(deviceId,
+                            k -> new DeviceDataPoints(deviceId, deviceName));
+                    deviceData.addDataPoint(loadDate, value);
                 }
+
+                // 对每个设备的数据进行异常值过滤
+                for (DeviceDataPoints deviceData : deviceDataMap.values()) {
+                    deviceData.filterAnomalies();
+                }
+
+                // 按时间窗口分组并计算差值
+                Map<String, List<Map<String, Object>>> timeGroupMap = new LinkedHashMap<>();
+
+                for (DeviceDataPoints deviceData : deviceDataMap.values()) {
+                    // 按时间窗口分组数据点
+                    Map<String, List<DataPoint>> timeWindowGroups = groupByTimeWindow(
+                            deviceData.getFilteredDataPoints(), groupOption);
+
+                    // 计算每个时间窗口的差值
+                    for (Map.Entry<String, List<DataPoint>> entry : timeWindowGroups.entrySet()) {
+                        String timeWindow = entry.getKey();
+                        List<DataPoint> points = entry.getValue();
+
+                        if (!points.isEmpty()) {
+                            double max = points.stream().mapToDouble(dp -> dp.value).max().orElse(0.0);
+                            double min = points.stream().mapToDouble(dp -> dp.value).min().orElse(0.0);
+                            double diffValue = max - min;
+
+                            // 构建设备数据
+                            Map<String, Object> deviceDataMap2 = new HashMap<>();
+                            deviceDataMap2.put("deviceId", String.valueOf(deviceData.deviceId));
+                            deviceDataMap2.put("deviceName", deviceData.deviceName);
+                            deviceDataMap2.put("value", diffValue);
+
+                            // 按时间分组
+                            timeGroupMap.computeIfAbsent(timeWindow, k -> new ArrayList<>()).add(deviceDataMap2);
+                        }
+                    }
+                }
+
+                // 转换为最终格式
+                List<Map<String, Object>> result = new ArrayList<>();
+                for (Map.Entry<String, List<Map<String, Object>>> entry : timeGroupMap.entrySet()) {
+                    Map<String, Object> timeData = new HashMap<>();
+                    timeData.put("time", entry.getKey());
+                    timeData.put("data", entry.getValue());
+                    result.add(timeData);
+                }
+
+                return result;
             } catch (SQLException e) {
                 log.error("处理查询结果失败", e);
+                return new ArrayList<>();
             }
-            return tempTimeGroupMap;
         });
-
-        if (queryResult != null) {
-            timeGroupMap = queryResult;
-        }
-
-        // 转换为最终格式
-        for (Map.Entry<String, List<Map<String, Object>>> entry : timeGroupMap.entrySet()) {
-            Map<String, Object> timeData = new HashMap<>();
-            timeData.put("time", entry.getKey());
-            timeData.put("data", entry.getValue());
-            result.add(timeData);
-        }
-
-        return result;
     }
 
     /**
@@ -1171,67 +1338,70 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         String startTimeStr = sdf.format(startDate);
         String endTimeStr = sdf.format(endDate);
 
-        // 根据groupOption确定TDEngine的INTERVAL参数
-        String intervalStr;
-        switch (groupOption.toLowerCase()) {
-            case "hour":
-                intervalStr = "1h";
-                break;
-            case "day":
-                intervalStr = "1d";
-                break;
-            case "month":
-                intervalStr = "1n";
-                break;
-            default:
-                intervalStr = "1d";
-                break;
-        }
-
-        // 构建SQL查询，使用TDengine 3.0语法
-        String sql = String.format(
+        // 先查询原始数据，然后在应用层过滤异常值后再进行时间窗口聚合
+        String querySql = String.format(
                 "SELECT \n" +
-                        "  _wstart AS time_window,\n" +
-                        "  MAX(CAST(data_value AS DOUBLE)) - MIN(CAST(data_value AS DOUBLE)) AS diff_value\n" +
+                        "  device_id,\n" +
+                        "  load_date,\n" +
+                        "  CAST(data_value AS DOUBLE) AS data_value\n" +
                         "FROM device_data\n" +
                         "WHERE \n" +
                         "  device_id IN (%s)\n" +
                         "  AND property_name = '%s'\n" +
                         "  AND load_date >= '%s' AND load_date <= '%s'\n" +
-                        "INTERVAL(%s)\n" +
-                        "ORDER BY _wstart ASC",
+                        "ORDER BY device_id, load_date",
                 deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")),
                 propertyName,
                 startTimeStr,
-                endTimeStr,
-                intervalStr
+                endTimeStr
         );
 
-        // 使用新的executeQuery方法，确保资源正确关闭
-        List<Map<String, Object>> result = tdengineJdbcUtil.executeQuery(sql, rs -> {
-            List<Map<String, Object>> tempResult = new ArrayList<>();
+        log.debug("执行getPropertyDiff查询（应用层过滤异常数据）: {}", querySql);
+
+        // 查询原始数据并在应用层处理
+        return tdengineJdbcUtil.executeQuery(querySql, rs -> {
             try {
+                // 收集所有数据点
+                List<DataPoint> allDataPoints = new ArrayList<>();
+
                 while (rs.next()) {
-                    String timeWindow = rs.getString("time_window");
-                    Double diffValue = rs.getDouble("diff_value");
-
-                    // 格式化时间
-                    String formattedTime = formatTimeByOption(timeWindow, groupOption);
-
-                    // 构建数据项
-                    Map<String, Object> timeData = new HashMap<>();
-                    timeData.put("time", formattedTime);
-                    timeData.put("value", diffValue);
-
-                    tempResult.add(timeData);
+                    String loadDate = rs.getString("load_date");
+                    Double value = rs.getDouble("data_value");
+                    allDataPoints.add(new DataPoint(loadDate, value));
                 }
+
+                // 过滤异常值
+                List<DataPoint> filteredData = filterAnomalies(allDataPoints);
+
+                // 按时间窗口分组并计算差值
+                Map<String, List<DataPoint>> timeWindowGroups = groupByTimeWindow(filteredData, groupOption);
+
+                // 计算每个时间窗口的差值
+                List<Map<String, Object>> result = new ArrayList<>();
+                for (Map.Entry<String, List<DataPoint>> entry : timeWindowGroups.entrySet()) {
+                    String timeWindow = entry.getKey();
+                    List<DataPoint> points = entry.getValue();
+
+                    if (!points.isEmpty()) {
+                        double max = points.stream().mapToDouble(dp -> dp.value).max().orElse(0.0);
+                        double min = points.stream().mapToDouble(dp -> dp.value).min().orElse(0.0);
+                        double diffValue = max - min;
+
+                        // 构建数据项
+                        Map<String, Object> timeData = new HashMap<>();
+                        timeData.put("time", timeWindow);
+                        timeData.put("value", diffValue);
+
+                        result.add(timeData);
+                    }
+                }
+
+                return result;
             } catch (SQLException e) {
                 log.error("处理查询结果失败", e);
+                return Collections.emptyList();
             }
-            return tempResult;
         });
-
-        return result != null ? result : Collections.emptyList();
     }
 
     /**
