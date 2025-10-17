@@ -302,7 +302,7 @@
               </el-col>
               <el-col :span="8">
                 <div class="m-t el-input el-input-group el-input-group--prepend">
-                  <div class="el-input-group__prepend">是否总耗统计</div>
+                  <div class="el-input-group__prepend">是否总电耗统计</div>
                   <div class="el-input__inner">
                     <el-radio-group v-model="form.isTotalPowerCost">
                       <el-radio

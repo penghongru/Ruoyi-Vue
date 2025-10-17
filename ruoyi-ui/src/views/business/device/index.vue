@@ -393,8 +393,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="是否总耗统计" prop="isTotalPowerCost">
-        <el-select v-model="queryParams.isTotalPowerCost" clearable placeholder="请选择是否总耗统计">
+      <el-form-item label="是否总电耗统计" prop="isTotalPowerCost">
+        <el-select v-model="queryParams.isTotalPowerCost" clearable placeholder="请选择是否总电耗统计">
           <el-option
             v-for="dict in dict.type.sys_int_yes_no"
             :key="dict.value"
@@ -604,7 +604,7 @@
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isGasRegenerate"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="是否总耗统计" prop="isTotalPowerCost">
+      <el-table-column align="center" label="是否总电耗统计" prop="isTotalPowerCost">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isTotalPowerCost"/>
         </template>

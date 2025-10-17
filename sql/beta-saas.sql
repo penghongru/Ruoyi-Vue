@@ -410,7 +410,7 @@ CREATE TABLE `bs_device`  (
   `is_pressure_point` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否显示压力露点',
   `is_pressure_diff` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否显示压差',
   `is_gas_regenerate` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否显示再生气耗',
-  `is_total_power_cost` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否总耗统计',
+  `is_total_power_cost` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否总电耗统计',
   `is_total_flow` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否总流量统计',
   `is_air_power_cost` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否空压机电耗统计',
   `is_dryer_flow` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '0' COMMENT '是否干燥机电耗统计',
@@ -81912,7 +81912,7 @@ INSERT INTO `gen_table_column` VALUES (382, 24, 'is_fix', '是否维修中', 'ch
 INSERT INTO `gen_table_column` VALUES (383, 24, 'is_pressure_point', '是否显示压力露点', 'char(1)', 'String', 'isPressurePoint', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 51, 'admin', '2025-02-19 05:26:13', '', '2025-06-21 05:56:07');
 INSERT INTO `gen_table_column` VALUES (384, 24, 'is_pressure_diff', '是否显示压差', 'char(1)', 'String', 'isPressureDiff', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 52, 'admin', '2025-02-19 05:26:13', '', '2025-06-21 05:56:07');
 INSERT INTO `gen_table_column` VALUES (385, 24, 'is_gas_regenerate', '是否显示再生气耗', 'char(1)', 'String', 'isGasRegenerate', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 53, 'admin', '2025-02-19 05:26:13', '', '2025-06-21 05:56:08');
-INSERT INTO `gen_table_column` VALUES (386, 24, 'is_total_power_cost', '是否总耗统计', 'char(1)', 'String', 'isTotalPowerCost', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 54, 'admin', '2025-02-19 05:26:14', '', '2025-06-21 05:56:08');
+INSERT INTO `gen_table_column` VALUES (386, 24, 'is_total_power_cost', '是否总电耗统计', 'char(1)', 'String', 'isTotalPowerCost', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 54, 'admin', '2025-02-19 05:26:14', '', '2025-06-21 05:56:08');
 INSERT INTO `gen_table_column` VALUES (387, 24, 'is_total_flow', '是否总流量统计', 'char(1)', 'String', 'isTotalFlow', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 55, 'admin', '2025-02-19 05:26:14', '', '2025-06-21 05:56:08');
 INSERT INTO `gen_table_column` VALUES (388, 24, 'is_air_power_cost', '是否空压机电耗统计', 'char(1)', 'String', 'isAirPowerCost', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 56, 'admin', '2025-02-19 05:26:14', '', '2025-06-21 05:56:08');
 INSERT INTO `gen_table_column` VALUES (389, 24, 'is_dryer_flow', '是否干燥机电耗统计', 'char(1)', 'String', 'isDryerFlow', '0', '0', '0', '1', '1', '1', '1', 'EQ', 'radio', 'sys_int_yes_no', 57, 'admin', '2025-02-19 05:26:14', '', '2025-06-21 05:56:08');

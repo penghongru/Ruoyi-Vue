@@ -432,10 +432,19 @@ public class IndexBasicService {
     private Double sumAirCompressorByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
-        List<Long> deviceIds = getDeviceIds();
-        return Optional.ofNullable(deviceDataService.getPropertyAvg("当前总有功电能", deviceIds, start, end))
-                .map(v -> roundDouble(v, 2))
+        BsDevice query = new BsDevice();
+        query.setIsAirPowerCost("1");
+        List<Long> deviceIds = getDeviceIds(query);
+        Double airCost = Optional.ofNullable(
+                        deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, start, end))
                 .orElse(0.0);
+        query = new BsDevice();
+        query.setIsDryerFlow("1");
+        deviceIds = getDeviceIds(query);
+        Double dryCost = Optional.ofNullable(
+                        deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, start, end))
+                .orElse(0.0);
+        return roundDouble(airCost + dryCost, 2);
     }
 
     /**
@@ -523,7 +532,9 @@ public class IndexBasicService {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         BsDevice deviceQuery = new BsDevice();
-        List<Long> deviceIds = getDeviceIds(deviceQuery);
+        BsDevice query = new BsDevice();
+        query.setIsTotalPowerCost("1");
+        List<Long> deviceIds = getDeviceIds(query);
         Long customerId = getCustomerId();
         Long agentId = getAgentId();
         Double handleCost = Optional.ofNullable(electricityCostService.sumElectricityCost(agentId, customerId, start, end))
@@ -542,8 +553,9 @@ public class IndexBasicService {
     private Double sumElectricityCostByHour(String hour) {
         String start = hour + ":00:00";
         String end = hour + ":59:59";
-        BsDevice deviceQuery = new BsDevice();
-        List<Long> deviceIds = getDeviceIds(deviceQuery);
+        BsDevice query = new BsDevice();
+        query.setIsTotalPowerCost("1");
+        List<Long> deviceIds = getDeviceIds(query);
         Long customerId = getCustomerId();
         Long agentId = getAgentId();
         Double handleCost = Optional.ofNullable(electricityCostService.sumElectricityCost(agentId, customerId, start, end))
@@ -664,7 +676,9 @@ public class IndexBasicService {
     public Double sumGasCostByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
-        List<Long> deviceIds = getDeviceIds();
+        BsDevice query = new BsDevice();
+        query.setIsTotalFlow("1");
+        List<Long> deviceIds = getDeviceIds(query);
         return Optional.ofNullable(deviceDataService.getPropertyDiff("累积流量", deviceIds, start, end))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
@@ -680,7 +694,9 @@ public class IndexBasicService {
     public Double sumGasCostByHour(String hour) {
         String start = hour + ":00:00";
         String end = hour + ":59:59";
-        List<Long> deviceIds = getDeviceIds();
+        BsDevice query = new BsDevice();
+        query.setIsTotalFlow("1");
+        List<Long> deviceIds = getDeviceIds(query);
         return Optional.ofNullable(deviceDataService.getPropertyDiff("累积流量", deviceIds, start, end))
                 .map(v -> roundDouble(v, 2))
                 .orElse(0.0);
