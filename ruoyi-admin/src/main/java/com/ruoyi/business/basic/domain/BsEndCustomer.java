@@ -9,6 +9,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.utils.IDataBelong;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Pattern;
+import java.util.Optional;
 
 /**
  * 终端客户对象 bs_end_customer
@@ -327,8 +328,9 @@ public class BsEndCustomer extends BaseEntity implements IDataBelong {
     // 实现IDataBelong接口方法
     @Override
     public void setCustomerId(Long customerId) {
-        // 使用自身的id作为customerId
-        this.id = customerId;
+        // 终端客户的 customerId 就是自身的 id，不需要额外设置
+        // 避免覆盖前端提交的 id 值
+        // this.id = customerId;
     }
 
     @Override
@@ -339,8 +341,10 @@ public class BsEndCustomer extends BaseEntity implements IDataBelong {
 
     @Override
     public void setCustomerName(String customerName) {
-        // 使用自身的name作为customerName
-        this.name = customerName;
+        // 终端客户的 customerName 就是自身的 name，不需要额外设置
+        // 避免覆盖前端提交的 name 值
+        // this.name = customerName;
+        
     }
 
     @Override
