@@ -185,7 +185,7 @@
               </el-col>
             </el-row>
           </el-tab-pane>
-          <el-tab-pane label="设备设置" v-if="hasPermi('device:device_manage:setting')">
+          <el-tab-pane label="设备设置" v-hasPermi="['device:device_manage:setting']">
             <el-row :gutter="20">
               <el-col :span="24">
                 <el-form-item label="设备图片" prop="deviceImg">
