@@ -240,8 +240,16 @@ public class TDengineCollectorJdbcUtil {
 
         List<String> valuesList = new ArrayList<>(batch.size());
         for (BsDeviceData data : batch) {
+            // 防御性编程：如果formattedDate为null，使用当前时间
+            String formattedDate = data.getFormattedDate();
+            if (formattedDate == null) {
+                formattedDate = DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss.SSS", DateUtils.getNowDate());
+                log.warn("设备数据的formattedDate为null，使用当前时间: deviceCode={}, propertyCode={}",
+                    data.getDeviceCode(), data.getPropertyCode());
+            }
+
             String values = String.format("('%s','%s','%s','%s')",
-                    data.getFormattedDate(),
+                    formattedDate,
                     escapeString(data.getValue() != null ? data.getValue() : ""),
                     escapeString(data.getOriginValue() != null ? data.getOriginValue() : ""),
                     escapeString(data.getBatchNo() != null ? data.getBatchNo() : ""));

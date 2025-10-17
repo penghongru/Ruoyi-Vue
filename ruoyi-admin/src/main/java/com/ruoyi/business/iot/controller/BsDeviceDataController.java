@@ -90,9 +90,14 @@ public class BsDeviceDataController extends BaseController {
     @PostMapping("/manual/entry/{deviceId}/{propertyId}/{value}")
     public AjaxResult addDeviceData(@PathVariable("deviceId") Long deviceId, @PathVariable("propertyId") Long propertyId, @PathVariable("value") String value) {
         BsDeviceData data = new BsDeviceData();
-        data.setLoadDate(new Date());
+        Date now = new Date();
+        data.setLoadDate(now);
         data.setValue(value);
         data.setOriginValue("手动录入");
+
+        // 修复：设置formattedDate，避免TDengine插入时出现'null'错误
+        data.setFormattedDate(DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss.SSS", now));
+
         BsDevice device = deviceService.selectBsDeviceById(deviceId);
         if (device == null) {
             throw new ServiceException("未能查询到deviceId 对应的设备数据");
