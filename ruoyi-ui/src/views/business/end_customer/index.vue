@@ -42,10 +42,10 @@
             @keyup.enter.native="handleQuery"
         />
       </el-form-item> -->
-      <el-form-item label="用户名称" prop="userName">
+      <el-form-item label="管理员登录账号" prop="userName">
         <el-input
           v-model="queryParams.userName"
-          placeholder="请输入用户名称"
+          placeholder="请输入管理员登录账号"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -194,70 +194,56 @@
     <el-table v-loading="loading" :data="end_customerList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="编号" align="center" prop="id"/>
       <el-table-column label="终端客户编码" align="center" prop="code"/>
       <el-table-column label="终端客户名称" align="center" prop="name"/>
-      <el-table-column label="用户名称" align="center" prop="userName"/>
+      <el-table-column label="管理员登录账号" align="center" prop="userName"/>
       <el-table-column label="负责人名称" align="center" prop="chargerName"/>
-      <el-table-column label="联系电话" align="center" prop="phone"/>
-      <el-table-column label="空压机数量" align="center" prop="airCompressCount"/>
-      <el-table-column label="干燥机数量" align="center" prop="dryCompressCount"/>
-      <el-table-column label="其他件数量" align="center" prop="extCount"/>
+      <el-table-column label="数据统计" align="center">
+        <el-table-column label="空压机数量" align="center" prop="airCompressCount"/>
+        <el-table-column label="干燥机数量" align="center" prop="dryCompressCount"/>
+        <el-table-column label="其他件数量" align="center" prop="extCount"/>
+      </el-table-column>
       <el-table-column label="代理商名称" align="center" prop="agentName"/>
-      <el-table-column label="销售人员编号" align="center" prop="salesId"/>
       <el-table-column label="销售人员名称" align="center" prop="salesName"/>
+      <el-table-column label="联系电话" align="center" prop="phone"/>
       <el-table-column label="行业" align="center" prop="industry">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.beta_custoemr_industry" :value="scope.row.industry"/>
         </template>
       </el-table-column>
-      <el-table-column label="联系地址" align="center" prop="address"/>
-      <el-table-column label="描述" align="center" prop="description"/>
       <el-table-column label="级别" align="center" prop="level">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.beta_end_customer_leve" :value="scope.row.level"/>
         </template>
       </el-table-column>
-      <el-table-column label="客户标识" align="center" prop="flag"/>
-      <el-table-column label="组态图片" align="center" prop="materialImg" width="100">
-        <template slot-scope="scope">
-          <image-preview :src="scope.row.materialImg" :width="50" :height="50"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="组态链接" align="center" prop="materialLink"/>
-      <el-table-column label="坐标" align="center" prop="coordinate"/>
+      <el-table-column label="联系地址" align="center" prop="address"/>
+      <el-table-column label="描述" align="center" prop="description"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <div>
-            <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleEmployee(scope.row)"
-              v-hasPermi="['business:customer:employee:manage']"
-            >账户管理
-            </el-button>
-          </div>
-          <div>
-            <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleUpdate(scope.row)"
-              v-hasPermi="['business:end_customer:edit']"
-            >修改
-            </el-button>
-          </div>
-          <div>
-            <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
-              v-hasPermi="['business:end_customer:remove']"
-            >删除
-            </el-button>
-          </div>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="handleEmployee(scope.row)"
+            v-hasPermi="['business:customer:employee:manage']"
+          >账户管理
+          </el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="handleUpdate(scope.row)"
+            v-hasPermi="['business:end_customer:edit']"
+          >修改
+          </el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="handleDelete(scope.row)"
+            v-hasPermi="['business:end_customer:remove']"
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -447,7 +433,7 @@
         </el-col>
       </el-row>
       <el-table v-if="form.deptId" v-loading="loading" :data="employeeDialog.userList">
-        <el-table-column label="用户名称" align="center" key="userName" prop="userName" :show-overflow-tooltip="true"/>
+        <el-table-column label="登录账号" align="center" key="userName" prop="userName" :show-overflow-tooltip="true"/>
         <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" :show-overflow-tooltip="true"/>
         <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" width="120"/>
         <el-table-column label="用户类型" align="center" width="100">

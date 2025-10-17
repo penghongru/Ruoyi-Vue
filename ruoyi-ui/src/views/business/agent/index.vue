@@ -17,10 +17,10 @@
             @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="用户名称" prop="userName">
+      <el-form-item label="管理员登录账号" prop="userName">
         <el-input
             v-model="queryParams.userName"
-            placeholder="请输入用户名称"
+            placeholder="请输入管理员登录账号"
             clearable
             @keyup.enter.native="handleQuery"
         />
@@ -102,7 +102,7 @@
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="代理商编码" align="center" prop="code"/>
       <el-table-column label="代理商名称" align="center" prop="name"/>
-      <el-table-column label="用户名称" align="center" prop="userName"/>
+      <el-table-column label="管理员登录账号" align="center" prop="userName"/>
       <el-table-column label="负责人名称" align="center" prop="chargerName"/>
       <el-table-column label="数据统计" align="center">
         <el-table-column label="客户数量" align="center" prop="customerCount"/>
@@ -245,7 +245,7 @@
         </el-col>
       </el-row>
       <el-table v-loading="loading" :data="employeeDialog.userList">
-        <el-table-column label="用户名称" align="center" key="userName" prop="userName"  :show-overflow-tooltip="true" />
+        <el-table-column label="登录账号" align="center" key="userName" prop="userName"  :show-overflow-tooltip="true" />
         <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName"  :show-overflow-tooltip="true" />
         <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber"  width="120" />
         <el-table-column label="用户类型" align="center" width="100">
