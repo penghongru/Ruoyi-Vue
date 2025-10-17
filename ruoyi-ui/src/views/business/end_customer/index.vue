@@ -10,15 +10,15 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <!-- <el-form-item label="终端客户名称" prop="name">
+      <el-form-item label="终端客户名称" prop="name">
         <el-input
-            v-model="queryParams.name"
-            placeholder="请输入终端客户名称"
-            clearable
-            @keyup.enter.native="handleQuery"
+          v-model="queryParams.name"
+          placeholder="请输入终端客户名称"
+          clearable
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="部门编号" prop="deptId">
+      <!-- <el-form-item label="部门编号" prop="deptId">
         <el-input
             v-model="queryParams.deptId"
             placeholder="请输入部门编号"
