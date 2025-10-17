@@ -38,6 +38,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.concurrent.TimeoutException;
 import javax.servlet.http.HttpServletResponse;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -226,7 +227,12 @@ public class BsDeviceDataController extends BaseController {
         CompletableFuture<?> future = computationCache.get(cacheKey);
         if (future != null) {
             try {
-                return (List<PropertyHistory>) future.get();
+                // 优化：添加8秒超时控制，避免无限等待
+                return (List<PropertyHistory>) future.get(8, TimeUnit.SECONDS);
+            } catch (TimeoutException e) {
+                log.warn("获取缓存结果超时: deviceId={}, timeout=8s", deviceId);
+                computationCache.remove(cacheKey);
+                throw new ServiceException("获取设备数据超时，请稍后重试");
             } catch (InterruptedException | ExecutionException e) {
                 // 如果计算过程中出现异常，移除缓存并继续执行
                 Thread.currentThread().interrupt(); // 重置中断状态
@@ -253,7 +259,12 @@ public class BsDeviceDataController extends BaseController {
         if (existingFuture != null) {
             // 如果其他线程已经创建了任务，使用已有任务
             try {
-                return (List<PropertyHistory>) existingFuture.get();
+                // 优化：添加8秒超时控制，避免无限等待
+                return (List<PropertyHistory>) existingFuture.get(8, TimeUnit.SECONDS);
+            } catch (TimeoutException e) {
+                log.warn("获取已有任务结果超时: deviceId={}, timeout=8s", deviceId);
+                computationCache.remove(cacheKey);
+                throw new ServiceException("获取设备数据超时，请稍后重试");
             } catch (InterruptedException | ExecutionException e) {
                 Thread.currentThread().interrupt();
                 throw new RuntimeException("获取缓存结果时出错", e);
@@ -264,7 +275,12 @@ public class BsDeviceDataController extends BaseController {
 
         // 使用新创建的任务并等待结果
         try {
-            return (List<PropertyHistory>) newFuture.get();
+            // 优化：添加8秒超时控制，避免无限等待
+            return (List<PropertyHistory>) newFuture.get(8, TimeUnit.SECONDS);
+        } catch (TimeoutException e) {
+            log.warn("执行新任务超时: deviceId={}, timeout=8s", deviceId);
+            computationCache.remove(cacheKey);
+            throw new ServiceException("获取设备数据超时，请稍后重试");
         } catch (InterruptedException | ExecutionException e) {
             Thread.currentThread().interrupt();
             throw new RuntimeException("计算日期序列时出错", e);

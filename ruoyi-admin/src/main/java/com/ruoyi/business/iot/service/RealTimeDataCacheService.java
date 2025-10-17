@@ -44,21 +44,21 @@ public class RealTimeDataCacheService {
     @Resource
     private IBsProductPropertyService productPropertyService;
 
-    // 设备信息缓存，缓存30秒
+    // 设备信息缓存，缓存60秒（优化：延长缓存时间，减少数据库查询）
     private final Cache<Long, BsDevice> deviceCache = CacheBuilder.newBuilder()
-            .expireAfterWrite(30, TimeUnit.SECONDS)
+            .expireAfterWrite(60, TimeUnit.SECONDS)
             .maximumSize(1000)
             .build();
 
-    // 网关信息缓存，缓存30秒
+    // 网关信息缓存，缓存60秒（优化：延长缓存时间，减少数据库查询）
     private final Cache<String, BsGateway> gatewayCache = CacheBuilder.newBuilder()
-            .expireAfterWrite(30, TimeUnit.SECONDS)
+            .expireAfterWrite(60, TimeUnit.SECONDS)
             .maximumSize(1000)
             .build();
 
-    // 硬件信息缓存，缓存30秒
+    // 硬件信息缓存，缓存60秒（优化：延长缓存时间，减少数据库查询）
     private final Cache<Long, BsHardware> hardwareCache = CacheBuilder.newBuilder()
-            .expireAfterWrite(30, TimeUnit.SECONDS)
+            .expireAfterWrite(60, TimeUnit.SECONDS)
             .maximumSize(200)
             .build();
 
