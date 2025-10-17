@@ -1196,7 +1196,7 @@ public class IndexService extends IndexBasicService {
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
         // 获取当天数据
-        String today = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
+        String today = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1));
         Double todayProduction = getProductionValueByDay(today);
         Double todayDewPoint = getDewPointByDay(today);
         Double todayElectricityCost = getElectricityCostByDay(today);
@@ -1204,7 +1204,7 @@ public class IndexService extends IndexBasicService {
         Double todayGasCost = getGasCostByDay(today);
         Double todayUnitCost = roundDouble(todayProduction == 0.0 ? 0.0 : (electricityTariff * todayElectricityCost + waterFee * todayWaterCost) / todayProduction, 2);
         // 获取环比数据
-        String yesterday = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1));
+        String yesterday = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 2));
         Double yesterdayProduction = getProductionValueByDay(yesterday);
         Double yesterdayDewPoint = getDewPointByDay(yesterday);
         Double yesterdayElectricityCost = getElectricityCostByDay(yesterday);
