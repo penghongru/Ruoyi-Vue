@@ -146,6 +146,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         if (checkCodeExist(bsDevice.getCode())) {
             throw new ServiceException("设备编码已存在");
         }
+        // 校验排气压力和末端压力开关的租户唯一性
+        validatePressureSwitchUniqueness(bsDevice, null);
         // 自动设置设备关联状态
         setDeviceRelatedStatus(bsDevice);
         int rows = bsDeviceMapper.insertBsDevice(bsDevice);
@@ -170,6 +172,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Transactional
     @Override
     public int updateBsDevice(BsDevice bsDevice) {
+        // 校验排气压力和末端压力开关的租户唯一性（编辑时排除自己）
+        validatePressureSwitchUniqueness(bsDevice, bsDevice.getId());
         // 自动设置设备关联状态
         setDeviceRelatedStatus(bsDevice);
         bsDeviceMapper.deleteBsDeviceAlarmByDeviceId(bsDevice.getId());
@@ -592,6 +596,43 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         }
 
         return String.format("批量取消授权完成，成功: %d, 总数: %d", successCount, deviceIds.size());
+    }
+
+    /**
+     * 校验排气压力和末端压力开关的租户唯一性
+     *
+     * @param bsDevice 设备对象
+     * @param excludeDeviceId 排除的设备ID（编辑时排除自己，新增时传null）
+     */
+    private void validatePressureSwitchUniqueness(BsDevice bsDevice, Long excludeDeviceId) {
+        // 如果客户ID为空，无法校验租户唯一性
+        if (bsDevice.getCustomerId() == null) {
+            return;
+        }
+
+        // 校验排气压力开关
+        if ("1".equals(bsDevice.getIsExhaustPressure())) {
+            List<BsDevice> existingDevices = bsDeviceMapper.selectExhaustPressureDevices(
+                    bsDevice.getCustomerId(), excludeDeviceId);
+            if (!existingDevices.isEmpty()) {
+                BsDevice existingDevice = existingDevices.get(0);
+                throw new ServiceException(String.format(
+                        "该租户下已有设备【%s】开启了排气压力开关，一个租户只能有一个设备开启排气压力",
+                        existingDevice.getName()));
+            }
+        }
+
+        // 校验末端压力开关
+        if ("1".equals(bsDevice.getIsTerminalPressure())) {
+            List<BsDevice> existingDevices = bsDeviceMapper.selectTerminalPressureDevices(
+                    bsDevice.getCustomerId(), excludeDeviceId);
+            if (!existingDevices.isEmpty()) {
+                BsDevice existingDevice = existingDevices.get(0);
+                throw new ServiceException(String.format(
+                        "该租户下已有设备【%s】开启了末端压力开关，一个租户只能有一个设备开启末端压力",
+                        existingDevice.getName()));
+            }
+        }
     }
 
 }

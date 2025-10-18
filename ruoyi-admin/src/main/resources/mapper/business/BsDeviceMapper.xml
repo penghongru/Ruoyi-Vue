@@ -887,4 +887,30 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where bs_device.id = #{deviceId}
     </select>
 
+    <!-- 查询租户下已开启排气压力的设备（排除指定设备ID） -->
+    <select id="selectExhaustPressureDevices" resultMap="BsDeviceResult">
+        SELECT
+            id, code, name, customer_id, customer_name, is_exhaust_pressure
+        FROM bs_device
+        WHERE customer_id = #{customerId}
+          AND is_exhaust_pressure = '1'
+          AND del_flag = '0'
+          <if test="excludeDeviceId != null">
+              AND id != #{excludeDeviceId}
+          </if>
+    </select>
+
+    <!-- 查询租户下已开启末端压力的设备（排除指定设备ID） -->
+    <select id="selectTerminalPressureDevices" resultMap="BsDeviceResult">
+        SELECT
+            id, code, name, customer_id, customer_name, is_terminal_pressure
+        FROM bs_device
+        WHERE customer_id = #{customerId}
+          AND is_terminal_pressure = '1'
+          AND del_flag = '0'
+          <if test="excludeDeviceId != null">
+              AND id != #{excludeDeviceId}
+          </if>
+    </select>
+
 </mapper>
