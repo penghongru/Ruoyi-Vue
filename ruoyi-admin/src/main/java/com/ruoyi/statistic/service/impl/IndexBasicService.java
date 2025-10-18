@@ -706,7 +706,6 @@ public class IndexBasicService {
         if (deviceQuery == null) {
             deviceQuery = new BsDevice();
         }
-        Long deptId = getDeptId();
         List<Long> deviceIds;
         deviceQuery.setCustomerId(getCustomerId());
         deviceQuery.setAgentId(getAgentId());
