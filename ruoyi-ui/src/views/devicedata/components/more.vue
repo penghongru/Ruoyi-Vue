@@ -51,8 +51,18 @@
           <el-table-column align="center" label="属性编号" prop="code" />
           <el-table-column align="center" label="属性名称" prop="name" />
           <el-table-column align="center" label="属性单位" prop="unit" />
-          <el-table-column align="center" label="原始数据" prop="value" width="120"/>
-          <el-table-column align="center" label="实际数据" prop="value" width="120"/>
+          <el-table-column align="center" label="原始数据" width="120">
+            <template slot-scope="scope">
+              {{ getOriginValue(scope.row.code) }}
+              <!-- {{ scope.row.history.length > 0 ? scope.row.history[0].value : '-' }} -->
+            </template>
+          </el-table-column>
+          <el-table-column align="center" label="实际数据" prop="value" width="120">
+            <template slot-scope="scope">
+              {{ getValue(scope.row.code) }}
+              <!-- {{ scope.row.history.length > 0 ? scope.row.history[0].value : '-' }} -->
+            </template>
+          </el-table-column>
           <el-table-column align="center" label="操作" width="120">
             <template slot-scope="scope">
               <!-- <el-button type="primary" size="mini" @click="handleEdit(scope.row)">编辑</el-button> -->
@@ -102,6 +112,9 @@ export default {
     title: {
       type: String,
       default: ''
+    },
+    deviceObj: {
+      type: Array
     }
   },
   data() {
@@ -121,6 +134,42 @@ export default {
   watch: {
   },
   methods: {
+    getOriginValue (key) {
+      for (let i = 0; i < this.deviceObj.length; i++) {
+        if (this.deviceObj[i].code.indexOf(key) !== -1) {
+          if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
+            var ret = parseFloat(parseFloat(this.deviceObj[i].history[0].originValue).toFixed(2))
+            if (ret) {
+              return ret
+            }
+          }
+        }
+      }
+      return '--'
+    },
+    getValue (key) {
+      for (let i = 0; i < this.deviceObj.length; i++) {
+        if (this.deviceObj[i].code.indexOf(key) !== -1) {
+          if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
+            var ret = parseFloat(parseFloat(this.deviceObj[i].history[0].value).toFixed(2))
+            if (ret) {
+              return ret
+            }
+          }
+        }
+      }
+      return '--'
+    },
+    getUnit (key) {
+      for (let i = 0; i < this.deviceObj.length; i++) {
+        if (this.deviceObj[i].code.indexOf(key) !== -1) {
+          if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
+            return this.deviceObj[i].history[0].propertyUnit
+          }
+        }
+      }
+      return 'ㅤ'
+    },
     handleConfirm (data) {
       console.log(data)
     },
