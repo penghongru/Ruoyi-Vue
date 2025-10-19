@@ -28,6 +28,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 public class IndexBasicService {
 
@@ -57,6 +58,44 @@ public class IndexBasicService {
     private IBsDeviceAlertService deviceAlertService;
     @Resource
     private IBsFqcRecordService fqcRecordService;
+
+
+    public double getOutAirCompressTodayByDeviceIds(List<Long> deviceIds) {
+        String day = DateUtils.getDate();
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        deviceIds = Optional.ofNullable(deviceService.selectBsDeviceByIds(deviceIds))
+                .orElse(Collections.emptyList())
+                .stream().filter(device -> "1".equals(device.getIsExhaustPressure()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    public double getRealtimeFlowTodayByDeviceIds(List<Long> deviceIds) {
+        String day = DateUtils.getDate();
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        deviceIds = Optional.ofNullable(deviceService.selectBsDeviceByIds(deviceIds))
+                .orElse(Collections.emptyList())
+                .stream().filter(device -> "1".equals(device.getIsTotalFlow()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("瞬时流量", deviceIds, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
+
+    public double getDewPointTodayByDeviceIds(List<Long> deviceIds) {
+        String day = DateUtils.getDate();
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("压力露点", deviceIds, start, end))
+                .map(v -> roundDouble(v, 2))
+                .orElse(0.0);
+    }
 
     public void clearFqcDayCache(String day) {
         String cacheKey = String.format("index_cache:%s:%s:fqc", getDeptId(), day);

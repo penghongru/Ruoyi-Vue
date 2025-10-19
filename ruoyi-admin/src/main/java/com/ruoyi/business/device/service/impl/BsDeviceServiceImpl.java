@@ -635,4 +635,18 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         }
     }
 
+    /**
+     * 根据设备ID集合批量查询设备
+     *
+     * @param deviceIds 设备ID集合
+     * @return 设备列表
+     */
+    @Override
+    public List<BsDevice> selectBsDeviceByIds(List<Long> deviceIds) {
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return bsDeviceMapper.selectBsDeviceByIds(deviceIds);
+    }
+
 }

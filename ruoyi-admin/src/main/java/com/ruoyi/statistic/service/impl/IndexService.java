@@ -536,7 +536,7 @@ public class IndexService extends IndexBasicService {
                             .put("electricityCost", electricityCost)
                             .put("gasUse", gasCost)
                             .put("airReact", airReact)
-                            .put("airCompressor",airCompressor)
+                            .put("airCompressor", airCompressor)
                             .put("unitCost", unitCost)
                             .build();
                 })
@@ -1324,4 +1324,16 @@ public class IndexService extends IndexBasicService {
         Long agentId = getAgentId();
         return carbonEmissionService.getCurrentCarbonEmissionConfig(customerId, agentId);
     }
+
+    public Map<String, Object> getMetrialDeviceStatus(List<Long> deviceIds) {
+        double dewPoint = getDewPointTodayByDeviceIds(deviceIds);
+        double realtimeFlow = getRealtimeFlowTodayByDeviceIds(deviceIds);
+        double outAirCompress = getOutAirCompressTodayByDeviceIds(deviceIds);
+        return ImmutableMap.of(
+                "dewPoint", dewPoint,
+                "realtimeFlow", realtimeFlow,
+                "outAirCompress", outAirCompress
+        );
+    }
+
 }

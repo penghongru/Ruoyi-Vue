@@ -168,4 +168,12 @@ public interface BsDeviceMapper {
      */
     List<BsDevice> selectTerminalPressureDevices(@Param("customerId") Long customerId,
                                                  @Param("excludeDeviceId") Long excludeDeviceId);
+
+    /**
+     * 根据设备ID集合批量查询设备
+     *
+     * @param deviceIds 设备ID集合
+     * @return 设备列表
+     */
+    List<BsDevice> selectBsDeviceByIds(@Param("deviceIds") List<Long> deviceIds);
 }
