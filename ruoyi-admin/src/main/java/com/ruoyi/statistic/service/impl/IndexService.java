@@ -523,17 +523,20 @@ public class IndexService extends IndexBasicService {
         Double waterFee = Optional.ofNullable(
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
-        return getLast30Days().stream().map(day -> {
+        return getLast7Days().stream().map(day -> {
                     Double production = getProductionValueByDay(day);
                     Double electricityCost = getElectricityCostByDay(day);
                     Double waterCost = getWaterCostByDay(day);
                     Double gasCost = getGasCostByDay(day);
                     Double airReact = getAirReactByDay(day);
+                    Double airCompressor = getAirCompressorByDay(day);
                     Double unitCost = roundDouble(production == 0.0 ? 0.0 : (electricityTariff * electricityCost + waterFee * waterCost) / production, 2);
                     return ImmutableMap.<String, Object>builder()
                             .put("time", day.substring(5))
+                            .put("electricityCost", electricityCost)
                             .put("gasUse", gasCost)
                             .put("airReact", airReact)
+                            .put("airCompressor", airCompressor)
                             .put("unitCost", unitCost)
                             .build();
                 })
@@ -1193,7 +1196,7 @@ public class IndexService extends IndexBasicService {
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
         // 获取当天数据
-        String today = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
+        String today = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1));
         Double todayProduction = getProductionValueByDay(today);
         Double todayDewPoint = getDewPointByDay(today);
         Double todayElectricityCost = getElectricityCostByDay(today);
@@ -1201,7 +1204,7 @@ public class IndexService extends IndexBasicService {
         Double todayGasCost = getGasCostByDay(today);
         Double todayUnitCost = roundDouble(todayProduction == 0.0 ? 0.0 : (electricityTariff * todayElectricityCost + waterFee * todayWaterCost) / todayProduction, 2);
         // 获取环比数据
-        String yesterday = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1));
+        String yesterday = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 2));
         Double yesterdayProduction = getProductionValueByDay(yesterday);
         Double yesterdayDewPoint = getDewPointByDay(yesterday);
         Double yesterdayElectricityCost = getElectricityCostByDay(yesterday);
@@ -1321,4 +1324,16 @@ public class IndexService extends IndexBasicService {
         Long agentId = getAgentId();
         return carbonEmissionService.getCurrentCarbonEmissionConfig(customerId, agentId);
     }
+
+    public Map<String, Object> getMetrialDeviceStatus(List<Long> deviceIds) {
+        double dewPoint = getDewPointTodayByDeviceIds(deviceIds);
+        double realtimeFlow = getRealtimeFlowTodayByDeviceIds(deviceIds);
+        double outAirCompress = getOutAirCompressTodayByDeviceIds(deviceIds);
+        return ImmutableMap.of(
+                "dewPoint", dewPoint,
+                "realtimeFlow", realtimeFlow,
+                "outAirCompress", outAirCompress
+        );
+    }
+
 }

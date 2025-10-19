@@ -29,11 +29,11 @@ iot:
   # 设备数据采集器
   collector:
     # 核心线程数量
-    corePoolSize: 10
+    corePoolSize: 20
     # 最大线程数量
-    maxPoolSize: 20
+    maxPoolSize: 50
     # 任务队列长度
-    queueCapacity: 3000
+    queueCapacity: 5000
     # 超时时间（秒）
     timeout: 30
 
@@ -196,11 +196,11 @@ spring:
         # 禁用所有过滤器
         filters: none
         # 采集数据源连接池配置（优化写入性能）
-        initialSize: 20
+        initialSize: 50
         # 最小连接池数量
-        minIdle: 30
+        minIdle: 80
         # 最大连接池数量（写入需要更多连接）
-        maxActive: 200
+        maxActive: 300
         # 获取连接等待超时时间
         maxWait: 10000
         # 连接超时时间
@@ -297,13 +297,13 @@ spring:
   # redis 配置
   redis:
     # 地址
-    host: localhost
+    host: 47.107.230.14
     # 端口，默认为6379
     port: 6379
     # 数据库索引
     database: 0
     # 密码
-    password:
+    password: 123456
     # 连接超时时间
     timeout: 10s
     lettuce:

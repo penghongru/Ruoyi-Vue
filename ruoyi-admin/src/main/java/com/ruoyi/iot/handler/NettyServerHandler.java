@@ -280,9 +280,9 @@ public class NettyServerHandler extends BaseHandler<Object> {
                         gateway.getName(), commandQueue.size());
             }
             
-            // 等待响应或超时
+            // 等待响应或超时（优化：从3秒降低到1.5秒，提升响应速度）
             try {
-                return future.get(3, TimeUnit.SECONDS);
+                return future.get(1500, TimeUnit.MILLISECONDS);
             } catch (TimeoutException e) {
                 // 从队列中移除任务
                 commandQueue.remove(task);

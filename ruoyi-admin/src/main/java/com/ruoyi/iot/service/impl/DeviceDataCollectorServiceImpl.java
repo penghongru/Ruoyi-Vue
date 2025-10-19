@@ -1,5 +1,11 @@
 package com.ruoyi.iot.service.impl;
 
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
+import com.ruoyi.business.device.domain.BsHardware;
+import com.ruoyi.business.device.domain.BsProductProperty;
+import com.ruoyi.business.device.service.IBsHardwareService;
+import com.ruoyi.business.device.service.IBsProductPropertyService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.util.TDengineCollectorJdbcUtil;
 import com.ruoyi.iot.service.IDeviceDataCollectorService;
@@ -9,12 +15,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
@@ -30,9 +36,30 @@ public class DeviceDataCollectorServiceImpl implements IDeviceDataCollectorServi
     @Resource
     private TDengineCollectorJdbcUtil tdengineCollectorJdbcUtil;
 
+    @Resource
+    private IBsHardwareService hardwareService;
+
+    @Resource
+    private IBsProductPropertyService productPropertyService;
+
+    // 硬件信息缓存（缓存5分钟，减少数据库查询）
+    private final Cache<Long, BsHardware> hardwareCache = CacheBuilder.newBuilder()
+            .expireAfterWrite(5, TimeUnit.MINUTES)
+            .maximumSize(1000)
+            .recordStats() // 记录缓存统计信息
+            .build();
+
+    // 产品属性配置缓存（缓存5分钟，减少数据库查询）
+    private final Cache<String, BsProductProperty> propertyConfigCache = CacheBuilder.newBuilder()
+            .expireAfterWrite(5, TimeUnit.MINUTES)
+            .maximumSize(5000)
+            .recordStats() // 记录缓存统计信息
+            .build();
+
     /**
      * 批量新增设备采集数据
      * 使用采集数据源进行存储
+     * 优化：使用本地缓存过滤 is_chart='1' 的属性数据
      *
      * @param bsDeviceDataList 设备数据集合
      * @return 成功插入的数量
@@ -44,10 +71,27 @@ public class DeviceDataCollectorServiceImpl implements IDeviceDataCollectorServi
             return 0;
         }
 
-        log.info("采集数据服务：开始批量插入设备数据，数量={}", bsDeviceDataList.size());
+        int originalSize = bsDeviceDataList.size();
+        log.info("采集数据服务：开始批量插入设备数据，原始数量={}", originalSize);
+
+        // ✅ 使用本地缓存过滤数据（只保存 is_chart='1' 的属性）
+        List<BsDeviceData> filteredDataList = filterDataByIsChartWithCache(bsDeviceDataList);
+
+        if (filteredDataList.isEmpty()) {
+            log.info("采集数据服务：所有数据都被过滤，无需保存到TDengine");
+            return 0;
+        }
+
+        int filteredSize = filteredDataList.size();
+        int filteredCount = originalSize - filteredSize;
+        if (filteredCount > 0) {
+            log.info("采集数据服务：过滤了{}条数据（is_chart=0），保留{}条数据（is_chart=1），过滤比例={}%",
+                filteredCount, filteredSize,
+                String.format("%.2f", filteredCount * 100.0 / originalSize));
+        }
 
         // 按完整子表名分组 - 修正关键逻辑
-        Map<String, List<BsDeviceData>> subTableGroupMap = bsDeviceDataList.stream()
+        Map<String, List<BsDeviceData>> subTableGroupMap = filteredDataList.stream()
                 .filter(data -> data.getDeviceCode() != null && !data.getDeviceCode().isEmpty())
                 .collect(Collectors.groupingBy(this::generateSubTableName));
 
@@ -170,4 +214,79 @@ public class DeviceDataCollectorServiceImpl implements IDeviceDataCollectorServi
 
         return result ? 1 : 0;
     }
-} 
+
+    /**
+     * 使用本地缓存过滤数据（只保留 is_chart='1' 的属性）
+     * 优化：使用Guava Cache缓存硬件信息和产品属性配置，减少数据库查询
+     *
+     * @param dataList 原始数据列表
+     * @return 过滤后的数据列表
+     */
+    private List<BsDeviceData> filterDataByIsChartWithCache(List<BsDeviceData> dataList) {
+        if (dataList == null || dataList.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        List<BsDeviceData> result = new ArrayList<>();
+
+        for (BsDeviceData data : dataList) {
+            try {
+                // 检查必要字段
+                if (data.getHardwareId() == null || data.getPropertyCode() == null) {
+                    continue;
+                }
+
+                // 从缓存获取硬件信息（缓存未命中时自动查询数据库）
+                BsHardware hardware = hardwareCache.get(data.getHardwareId(), () -> {
+                    BsHardware hw = hardwareService.selectBsHardwareById(data.getHardwareId());
+                    if (hw == null) {
+                        log.warn("未找到硬件信息: hardwareId={}", data.getHardwareId());
+                    }
+                    return hw;
+                });
+
+                if (hardware == null || hardware.getProductId() == null) {
+                    continue;
+                }
+
+                // 从缓存获取产品属性配置（缓存未命中时自动查询数据库）
+                String cacheKey = hardware.getProductId() + ":" + data.getPropertyCode();
+                BsProductProperty config = propertyConfigCache.get(cacheKey, () -> {
+                    BsProductProperty prop = productPropertyService.selectBsProductPropertyByCode(
+                        hardware.getProductId(), data.getPropertyCode());
+                    if (prop == null) {
+                        log.debug("未找到产品属性配置: productId={}, propertyCode={}",
+                            hardware.getProductId(), data.getPropertyCode());
+                    }
+                    return prop;
+                });
+
+                // 检查 is_chart 字段
+                if (config != null && "1".equals(config.getIsChart())) {
+                    result.add(data);
+                }
+
+            } catch (Exception e) {
+                log.error("过滤数据失败: hardwareId={}, propertyCode={}",
+                    data.getHardwareId(), data.getPropertyCode(), e);
+            }
+        }
+
+        // 定期输出缓存统计信息（每100条数据输出一次）
+        if (dataList.size() >= 100) {
+            log.debug("缓存过滤统计 - 硬件缓存: {}, 属性配置缓存: {}",
+                hardwareCache.stats(), propertyConfigCache.stats());
+        }
+
+        return result;
+    }
+
+    /**
+     * 清空缓存（用于配置更新后刷新缓存）
+     */
+    public void clearCache() {
+        hardwareCache.invalidateAll();
+        propertyConfigCache.invalidateAll();
+        log.info("已清空硬件和产品属性配置缓存");
+    }
+}

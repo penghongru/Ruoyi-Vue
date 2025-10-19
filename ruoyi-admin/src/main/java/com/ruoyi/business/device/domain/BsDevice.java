@@ -237,8 +237,8 @@ public class BsDevice extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "是否显示再生气耗")
     private String isGasRegenerate;
 
-    @Excel(name = "是否总耗统计")
-    @ApiModelProperty(value = "是否总耗统计")
+    @Excel(name = "是否总电耗统计")
+    @ApiModelProperty(value = "是否总电耗统计")
     private String isTotalPowerCost;
 
     @Excel(name = "是否总流量统计")

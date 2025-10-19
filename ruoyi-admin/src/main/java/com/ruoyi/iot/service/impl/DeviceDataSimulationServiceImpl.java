@@ -1,6 +1,7 @@
 package com.ruoyi.iot.service.impl;
 
 import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.domain.BsHardware;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
@@ -34,6 +35,12 @@ public class DeviceDataSimulationServiceImpl implements DeviceDataSimulationServ
 
     @Resource(name = "bsDeviceDataServiceImpl")
     private IBsDeviceDataService deviceDataService;
+
+    @Resource
+    private com.ruoyi.business.device.service.IBsGatewayService gatewayService;
+
+    @Resource
+    private com.ruoyi.business.device.service.IBsHardwareService hardwareService;
 
     // 从配置文件读取属性编码映射
     @Value("${device.simulation.compressor.supply-pressure-code:supply_pressure}")
@@ -218,10 +225,52 @@ public class DeviceDataSimulationServiceImpl implements DeviceDataSimulationServ
         deviceData.setBatchNo(batchNo);
         deviceData.setLoadDate(DateUtils.getNowDate());
 
-        // 设置网关信息
+        // 修复：设置formattedDate，避免TDengine插入时出现'null'错误
+        deviceData.setFormattedDate(DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss.SSS", DateUtils.getNowDate()));
+
+        // 修复：设置网关信息（包括gatewayCode，避免表名中出现unknown）
         if (device.getGatewayId() != null) {
-            deviceData.setGatewayId(Long.parseLong(device.getGatewayId()));
-            deviceData.setGatewayName(device.getGatewayName());
+            try {
+                Long gatewayId = Long.parseLong(device.getGatewayId());
+                deviceData.setGatewayId(gatewayId);
+                deviceData.setGatewayName(device.getGatewayName());
+
+                // 查询网关获取gatewayCode
+                com.ruoyi.business.device.domain.BsGateway gateway = gatewayService.selectBsGatewayById(String.valueOf(gatewayId));
+                if (gateway != null) {
+                    deviceData.setGatewayCode(gateway.getCode());
+                } else {
+                    LOGGER.warn("未找到网关信息: gatewayId={}", gatewayId);
+                }
+            } catch (Exception e) {
+                LOGGER.error("设置网关信息失败: deviceId={}, gatewayId={}", device.getId(), device.getGatewayId(), e);
+            }
+        }
+
+        // 修复：设置硬件信息（包括hardwareCode，避免表名中出现unknown）
+        if (device.getHardwareId() != null) {
+            try {
+                deviceData.setHardwareId(device.getHardwareId());
+
+                // 查询硬件获取hardwareCode和hardwareName
+                BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
+                if (hardware != null) {
+                    deviceData.setHardwareCode(hardware.getCode());
+                    deviceData.setHardwareName(hardware.getName());
+
+                    // 修复：设置propertyId（从硬件属性列表中查找）
+                    if (hardware.getBsHardwarePropertyList() != null) {
+                        hardware.getBsHardwarePropertyList().stream()
+                            .filter(prop -> propertyCode.equals(prop.getCode()))
+                            .findFirst()
+                            .ifPresent(prop -> deviceData.setPropertyId(prop.getId()));
+                    }
+                } else {
+                    LOGGER.warn("未找到硬件信息: hardwareId={}", device.getHardwareId());
+                }
+            } catch (Exception e) {
+                LOGGER.error("设置硬件信息失败: deviceId={}, hardwareId={}", device.getId(), device.getHardwareId(), e);
+            }
         }
 
         return deviceData;

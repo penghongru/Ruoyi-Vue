@@ -125,7 +125,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <!-- <el-form-item label="派工审核状态" prop="dispatchApprovalStatus">
+      <el-form-item label="派工审核状态" prop="dispatchApprovalStatus">
         <el-select v-model="queryParams.dispatchApprovalStatus" placeholder="请选择派工审核状态" clearable>
           <el-option
             v-for="dict in dict.type.beta_repaire_dispatch_approval_status"
@@ -144,7 +144,7 @@
             :value="dict.value"
           />
         </el-select>
-      </el-form-item> -->
+      </el-form-item>
       <el-form-item label="维修状态" prop="repairStatus">
         <el-select v-model="queryParams.repairStatus" placeholder="请选择维修状态" clearable>
           <el-option

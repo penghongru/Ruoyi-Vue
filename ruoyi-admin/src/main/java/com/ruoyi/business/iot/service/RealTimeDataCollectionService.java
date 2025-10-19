@@ -13,6 +13,9 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 
 /**
@@ -97,14 +100,65 @@ public class RealTimeDataCollectionService {
 
             // 7. 检查是否有关联电表，如果有则同时采集电表数据并合并
             if (hasRelatedMeter(device)) {
-                List<PropertyHistory> meterData = collectRelatedMeterData(device);
-                if (meterData != null && !meterData.isEmpty()) {
+                BsDevice meterDevice = findRelatedMeterDevice(device);
+
+                if (meterDevice != null) {
+                    // 检查主设备和电表是否在同一网关
+                    boolean sameGateway = device.getGatewayId().equals(meterDevice.getGatewayId());
+
+                    List<PropertyHistory> meterData = null;
+
+                    if (!sameGateway) {
+                        // 不同网关，异步采集（并行）
+                        log.info("主设备和电表在不同网关，异步采集: deviceId={}, deviceGateway={}, meterId={}, meterGateway={}",
+                            device.getId(), device.getGatewayId(), meterDevice.getId(), meterDevice.getGatewayId());
+
+                        try {
+                            // 使用CompletableFuture异步采集电表数据
+                            CompletableFuture<List<PropertyHistory>> meterFuture =
+                                CompletableFuture.supplyAsync(() -> collectRelatedMeterData(device));
+
+                            // 等待电表数据采集完成，最多等待8秒
+                            meterData = meterFuture.get(8, TimeUnit.SECONDS);
+
+                            if (meterData != null && !meterData.isEmpty()) {
+                                log.info("异步采集电表数据成功: deviceId={}, meterId={}, meterDataCount={}",
+                                    device.getId(), meterDevice.getId(), meterData.size());
+                            } else {
+                                log.warn("异步采集电表数据为空: deviceId={}, meterId={}",
+                                    device.getId(), meterDevice.getId());
+                            }
+                        } catch (TimeoutException e) {
+                            log.warn("异步采集电表数据超时: deviceId={}, meterId={}, timeout=8s",
+                                device.getId(), meterDevice.getId());
+                        } catch (Exception e) {
+                            log.error("异步采集电表数据异常: deviceId={}, meterId={}",
+                                device.getId(), meterDevice.getId(), e);
+                        }
+                    } else {
+                        // 同一网关，串行采集（保持现有逻辑，避免并发发送命令）
+                        log.info("主设备和电表在同一网关，串行采集: deviceId={}, meterId={}, gatewayId={}",
+                            device.getId(), meterDevice.getId(), device.getGatewayId());
+
+                        meterData = collectRelatedMeterData(device);
+
+                        if (meterData != null && !meterData.isEmpty()) {
+                            log.info("串行采集电表数据成功: deviceId={}, meterId={}, meterDataCount={}",
+                                device.getId(), meterDevice.getId(), meterData.size());
+                        } else {
+                            log.warn("串行采集电表数据为空: deviceId={}, meterId={}",
+                                device.getId(), meterDevice.getId());
+                        }
+                    }
+
                     // 合并主设备数据和电表数据
-                    List<PropertyHistory> combinedData = new ArrayList<>(deviceData);
-                    combinedData.addAll(meterData);
-                    log.info("合并设备和关联电表数据: deviceId={}, 主设备数据条数={}, 电表数据条数={}",
-                             deviceId, deviceData.size(), meterData.size());
-                    return combinedData;
+                    if (meterData != null && !meterData.isEmpty()) {
+                        List<PropertyHistory> combinedData = new ArrayList<>(deviceData);
+                        combinedData.addAll(meterData);
+                        log.info("合并设备和关联电表数据: deviceId={}, 主设备数据条数={}, 电表数据条数={}",
+                                 deviceId, deviceData.size(), meterData.size());
+                        return combinedData;
+                    }
                 }
             }
 

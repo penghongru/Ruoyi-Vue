@@ -148,4 +148,32 @@ public interface BsDeviceMapper {
     Long selectDeptIdByCustomerId(@Param("customerId") Long customerId);
 
     List<BsProductAlarm> getFaultList(Long deviceId);
+
+    /**
+     * 查询租户下已开启排气压力的设备（排除指定设备ID）
+     *
+     * @param customerId 客户ID
+     * @param excludeDeviceId 排除的设备ID（编辑时排除自己）
+     * @return 已开启排气压力的设备列表
+     */
+    List<BsDevice> selectExhaustPressureDevices(@Param("customerId") Long customerId,
+                                                @Param("excludeDeviceId") Long excludeDeviceId);
+
+    /**
+     * 查询租户下已开启末端压力的设备（排除指定设备ID）
+     *
+     * @param customerId 客户ID
+     * @param excludeDeviceId 排除的设备ID（编辑时排除自己）
+     * @return 已开启末端压力的设备列表
+     */
+    List<BsDevice> selectTerminalPressureDevices(@Param("customerId") Long customerId,
+                                                 @Param("excludeDeviceId") Long excludeDeviceId);
+
+    /**
+     * 根据设备ID集合批量查询设备
+     *
+     * @param deviceIds 设备ID集合
+     * @return 设备列表
+     */
+    List<BsDevice> selectBsDeviceByIds(@Param("deviceIds") List<Long> deviceIds);
 }

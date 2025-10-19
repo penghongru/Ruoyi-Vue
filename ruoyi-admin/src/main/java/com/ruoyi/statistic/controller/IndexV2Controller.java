@@ -8,6 +8,7 @@ import io.swagger.annotations.ApiParam;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.List;
 import java.util.Map;
 
 @Api(tags = "首页统计")
@@ -16,6 +17,12 @@ import java.util.Map;
 public class IndexV2Controller {
     @Resource
     private IndexService indexService;
+
+    @ApiOperation("获取组态设备运行状态")
+    @PostMapping("/material/device/status")
+    public AjaxResult getMetrialDeviceStatus(@RequestBody List<Long> deviceIds) {
+        return AjaxResult.success(indexService.getMetrialDeviceStatus(deviceIds));
+    }
 
     @ApiOperation("获取当前用户标识")
     @GetMapping("/current/user/flag")
@@ -80,7 +87,7 @@ public class IndexV2Controller {
         return AjaxResult.success();
     }
 
-    @ApiOperation("获取电量表数据")
+    @ApiOperation("获取气量电表数据")
     @GetMapping("/gas/electricity/use/data")
     public AjaxResult getGasUseData() {
         return AjaxResult.success(indexService.getGasUseData());

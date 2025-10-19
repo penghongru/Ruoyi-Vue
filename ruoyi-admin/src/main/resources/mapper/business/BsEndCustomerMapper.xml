@@ -196,9 +196,11 @@
             <if test="code != null">code = #{code},</if>
             <if test="name != null">name = #{name},</if>
             <if test="deptId != null">dept_id = #{deptId},</if>
-            <if test="deptName != null">dept_name = #{deptName},</if>
+            <!-- dept_name 由 updateDept() 方法同步更新，不从前端接收 -->
+            <if test="deptName != null and deptName != ''">dept_name = #{deptName},</if>
             <if test="userId != null">user_id = #{userId},</if>
-            <if test="userName != null">user_name = #{userName},</if>
+            <!-- user_name 由 updateUser() 方法同步更新，不从前端接收 -->
+            <if test="userName != null and userName != ''">user_name = #{userName},</if>
             <if test="chargerId != null">charger_id = #{chargerId},</if>
             <if test="chargerName != null">charger_name = #{chargerName},</if>
             <if test="phone != null">phone = #{phone},</if>

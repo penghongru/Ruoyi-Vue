@@ -917,7 +917,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         return groups;
     }
 
-    public Double getPropertyAvg(String propertyName, List<Long> deviceIds, String timeStart, String timeEnd) {
+    public Double getPropertyAvg(String propertyName, List<Long> deviceIds, String timeStart, String timeEnd, double top, double bottom) {
         if (deviceIds == null || deviceIds.isEmpty()) {
             return 0.0;
         }
@@ -927,14 +927,19 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                         "  FROM device_data\n" +
                         "  WHERE \n" +
                         "    device_id IN (%s)  \n" +
-                        "    and data_value < 10000000\n" +
-                        "    and data_value >= -10000000\n" +
+                        "    and data_value <= " + top + "\n" +
+                        "    and data_value >= " + bottom + "\n" +
                         "    AND property_name = '%s'" +
                         "    AND load_date BETWEEN '%s' AND '%s'  \n";
         String sql = String.format(waterUseSql, deviceIds.stream().map(String::valueOf).collect(Collectors.joining(",")), propertyName, timeStart, timeEnd);
-        
+
         // 使用新的查询方法，确保资源正确关闭
         return tdengineJdbcUtil.queryForDouble(sql, "property_avg");
+    }
+
+
+    public Double getPropertyAvg(String propertyName, List<Long> deviceIds, String timeStart, String timeEnd) {
+        return getPropertyAvg(propertyName, deviceIds, timeStart, timeEnd, 10000000, -10000000);
     }
 
     public Map<String, Map<String, Double>> getEnergyCostTrend(List<Long> deviceIds) {

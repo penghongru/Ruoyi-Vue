@@ -93,15 +93,28 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
             throw new RuntimeException("终端客户ID不能为空");
         }
 
-        SysDept dept = new SysDept();
-        dept.setDeptId(customer.getId()); // 关键：部门ID使用终端客户ID
-        dept.setParentId(SysDeptConstant.ROOT_DEPT_ID);
-        dept.setDeptName(customer.getName());
-        dept.setStatus("0");
-        dept.setOrderNum(1);
-        sysDeptService.insertDept(dept);
-        customer.setDeptId(customer.getId()); // 设置部门ID为终端客户ID
-        customer.setDeptName(dept.getDeptName());
+        // 检查部门是否已存在
+        SysDept existingDept = sysDeptService.selectDeptById(customer.getId());
+
+        if (existingDept != null) {
+            // 部门已存在，更新部门信息
+            existingDept.setDeptName(customer.getName());
+            existingDept.setStatus("0"); // 确保部门状态为正常
+            sysDeptService.updateDept(existingDept);
+            customer.setDeptId(existingDept.getDeptId());
+            customer.setDeptName(existingDept.getDeptName());
+        } else {
+            // 部门不存在，创建新部门
+            SysDept dept = new SysDept();
+            dept.setDeptId(customer.getId()); // 关键：部门ID使用终端客户ID
+            dept.setParentId(SysDeptConstant.ROOT_DEPT_ID);
+            dept.setDeptName(customer.getName());
+            dept.setStatus("0");
+            dept.setOrderNum(1);
+            sysDeptService.insertDept(dept);
+            customer.setDeptId(customer.getId()); // 设置部门ID为终端客户ID
+            customer.setDeptName(dept.getDeptName());
+        }
     }
 
     public void createUser(BsEndCustomer customer) {
@@ -113,27 +126,43 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
             throw new RuntimeException("终端客户部门ID不能为空");
         }
 
-        SysUser user = new SysUser();
-        user.setUserId(customer.getId()); // 用户ID使用终端客户ID
-        user.setUserName(customer.getPhone()); // 用户名使用联系电话
-        user.setNickName(customer.getName()); // 昵称使用终端客户名称
-        user.setDeptId(customer.getDeptId()); // 关联部门
-        user.setEmail(""); // 邮箱为空
-        user.setPhonenumber(customer.getPhone() != null ? customer.getPhone() : ""); // 手机号
-        user.setSex("0"); // 性别：0男 1女 2未知
-        user.setStatus("0"); // 状态：0正常 1停用
-        user.setUserType("00"); // 用户类型：00系统用户
+        // 检查用户是否已存在
+        SysUser existingUser = sysUserService.selectUserById(customer.getId());
 
-        // 获取系统默认密码
-        String defaultPassword = configService.selectConfigByKey("sys.user.initPassword");
-        user.setPassword(SecurityUtils.encryptPassword(defaultPassword));
+        if (existingUser != null) {
+            // 用户已存在，更新用户信息
+            existingUser.setUserName(customer.getPhone()); // 更新用户名
+            existingUser.setNickName(customer.getName()); // 更新昵称
+            existingUser.setDeptId(customer.getDeptId()); // 更新部门
+            existingUser.setPhonenumber(customer.getPhone() != null ? customer.getPhone() : ""); // 更新手机号
+            existingUser.setStatus("0"); // 确保用户状态为正常
+            sysUserService.updateUser(existingUser);
+            customer.setUserId(existingUser.getUserId());
+            customer.setUserName(existingUser.getUserName());
+        } else {
+            // 用户不存在，创建新用户
+            SysUser user = new SysUser();
+            user.setUserId(customer.getId()); // 用户ID使用终端客户ID
+            user.setUserName(customer.getPhone()); // 用户名使用联系电话
+            user.setNickName(customer.getName()); // 昵称使用终端客户名称
+            user.setDeptId(customer.getDeptId()); // 关联部门
+            user.setEmail(""); // 邮箱为空
+            user.setPhonenumber(customer.getPhone() != null ? customer.getPhone() : ""); // 手机号
+            user.setSex("0"); // 性别：0男 1女 2未知
+            user.setStatus("0"); // 状态：0正常 1停用
+            user.setUserType("00"); // 用户类型：00系统用户
 
-        // 插入用户
-        sysUserService.insertUser(user);
+            // 获取系统默认密码
+            String defaultPassword = configService.selectConfigByKey("sys.user.initPassword");
+            user.setPassword(SecurityUtils.encryptPassword(defaultPassword));
 
-        // 设置终端客户的用户信息
-        customer.setUserId(user.getUserId()); // 使用创建后的用户ID
-        customer.setUserName(user.getUserName()); // 使用创建后的用户名
+            // 插入用户
+            sysUserService.insertUser(user);
+
+            // 设置终端客户的用户信息
+            customer.setUserId(user.getUserId()); // 使用创建后的用户ID
+            customer.setUserName(user.getUserName()); // 使用创建后的用户名
+        }
     }
 
     /**
@@ -161,7 +190,12 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
                 .ifPresent(c -> {
                     SysDept dept = sysDeptService.selectDeptById(c.getDeptId());
                     if (dept != null) {
+                        // 只更新部门名称，保持其他字段不变
                         dept.setDeptName(c.getName()); // 同步终端客户名称到部门名称
+                        // 确保 parentId 不为空（updateDept 方法需要）
+                        if (dept.getParentId() == null) {
+                            dept.setParentId(SysDeptConstant.ROOT_DEPT_ID);
+                        }
                         sysDeptService.updateDept(dept);
                         // 更新终端客户的部门名称字段
                         c.setDeptName(c.getName());
@@ -236,14 +270,12 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
     @Override
     @Transactional
     public int updateBsEndCustomer(BsEndCustomer bsEndCustomer) {
-        // 先更新终端客户基本信息
-        int result = bsEndCustomerMapper.updateBsEndCustomer(bsEndCustomer);
+        // 先同步更新部门和用户信息（这会设置 deptName 和 userName）
+        updateDept(bsEndCustomer); // 同步更新部门信息
+        updateUser(bsEndCustomer); // 同步更新用户信息
 
-        // 然后同步更新部门和用户信息
-        if (result > 0) {
-            updateDept(bsEndCustomer); // 同步更新部门信息
-            updateUser(bsEndCustomer); // 同步更新用户信息
-        }
+        // 然后更新终端客户基本信息（包括同步后的 deptName 和 userName）
+        int result = bsEndCustomerMapper.updateBsEndCustomer(bsEndCustomer);
 
         return result;
     }

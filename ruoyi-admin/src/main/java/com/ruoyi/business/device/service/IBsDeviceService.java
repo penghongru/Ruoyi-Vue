@@ -142,4 +142,12 @@ public interface IBsDeviceService {
                                      Long agentId, String agentName, String updateBy, java.util.Date updateTime);
 
     List<BsProductAlarm> getFaultList(Long deviceId);
+
+    /**
+     * 根据设备ID集合批量查询设备
+     *
+     * @param deviceIds 设备ID集合
+     * @return 设备列表
+     */
+    List<BsDevice> selectBsDeviceByIds(List<Long> deviceIds);
 }
