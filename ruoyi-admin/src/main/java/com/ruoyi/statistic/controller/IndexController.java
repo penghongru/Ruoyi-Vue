@@ -1178,20 +1178,30 @@ public class IndexController {
         List<BsRepairBill> repairBills = Optional.ofNullable(repairBillService.selectBsRepairBillList(query))
                 .orElse(Collections.emptyList());
 
-        // 定义所有可能的维修状态
+        // 定义所有可能的维修状态（与 BsRepairBillStatusService 中的常量保持一致）
         List<String> allRepairStatus = Arrays.asList(
-                "待派工", "待接单", "维修中", "待验收", "已完成", "已取消"
+                "待派工", "配件申请中", "已派工", "维修实施中", "客户验收", "已完成", "已取消"
+        );
+
+        // 定义所有可能的派工审核状态（只保留核心状态）
+        List<String> allDispatchApprovalStatus = Arrays.asList(
+                "无需审批", "审核中", "审核通过"
         );
 
         // 定义所有可能的配件审核状态
         List<String> allPartApprovalStatus = Arrays.asList(
-                "待审批", "已批准", "已拒绝", "无需配件"
+                "无需配件", "配件申请中", "配件已到货"
         );
 
         // 初始化状态统计Map，确保所有状态都存在，默认数量为0
         Map<String, Long> repairStatusStatistic = new HashMap<>();
         for (String status : allRepairStatus) {
             repairStatusStatistic.put(status, 0L);
+        }
+
+        Map<String, Long> dispatchApprovalStatusStatistic = new HashMap<>();
+        for (String status : allDispatchApprovalStatus) {
+            dispatchApprovalStatusStatistic.put(status, 0L);
         }
 
         Map<String, Long> partApprovalStatusStatistic = new HashMap<>();
@@ -1209,6 +1219,16 @@ public class IndexController {
                     repairStatusStatistic.put(status, repairStatusStatistic.getOrDefault(status, 0L) + 1);
                 });
 
+        // 统计派工审核状态，更新已有状态的计数
+        repairBills.stream()
+                .filter(bill -> Optional.ofNullable(bill.getDispatchApprovalStatus())
+                        .map(status -> !status.isEmpty())
+                        .orElse(false))
+                .forEach(bill -> {
+                    String status = bill.getDispatchApprovalStatus();
+                    dispatchApprovalStatusStatistic.put(status, dispatchApprovalStatusStatistic.getOrDefault(status, 0L) + 1);
+                });
+
         // 统计配件审核状态，更新已有状态的计数
         repairBills.stream()
                 .filter(bill -> Optional.ofNullable(bill.getPartApprovalStatus())
@@ -1222,6 +1242,7 @@ public class IndexController {
             // 返回结果
             Map<String, Object> cacheResult = new HashMap<>();
             cacheResult.put("repairStatusStatistic", repairStatusStatistic);
+            cacheResult.put("dispatchApprovalStatusStatistic", dispatchApprovalStatusStatistic);
             cacheResult.put("partApprovalStatusStatistic", partApprovalStatusStatistic);
 
             return cacheResult;
