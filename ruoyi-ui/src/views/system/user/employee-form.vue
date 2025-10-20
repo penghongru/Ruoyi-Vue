@@ -78,32 +78,33 @@
         </el-col>
         <el-col :span="12">
            <el-form-item label="角色">
-             <!-- 管理员用户角色字段不可编辑 -->
-             <div v-if="isAdminUser">
-               <div class="admin-role-tip">
-                 <i class="el-icon-info"></i>
-                 <span>该用户为管理员用户，角色不可修改</span>
-               </div>
+             <!-- 管理员用户：隐藏角色选择器，显示提示信息 -->
+             <div v-if="isAdminUser" class="admin-role-tip">
+               <i class="el-icon-info"></i>
+               <span>该用户为管理员用户，角色不可修改</span>
              </div>
-             <!-- 普通用户角色字段可编辑 -->
-             <div v-else>
-               <el-select v-model="form.roleIds" multiple placeholder="请选择角色">
-                 <el-option
-                   v-for="item in roleOptions"
-                   :key="item.roleId"
-                   :label="item.roleName"
-                   :value="item.roleId"
-                   :disabled="item.status == 1"
-                 ></el-option>
-               </el-select>
-             </div>
+             <!-- 普通用户：显示角色选择器 -->
+             <el-select
+               v-else
+               v-model="form.roleIds"
+               multiple
+               placeholder="请选择角色"
+             >
+               <el-option
+                 v-for="item in roleOptions"
+                 :key="item.roleId"
+                 :label="item.roleName"
+                 :value="item.roleId"
+                 :disabled="item.status == 1"
+               ></el-option>
+             </el-select>
            </el-form-item>
          </el-col>
       </el-row>
       <el-row>
         <el-col :span="24">
-          <el-form-item label="大屏显示配置" prop="dashboardFlag">
-            <el-select v-model="form.dashboardFlag" placeholder="请选择大屏显示配置" style="width: 100%">
+          <el-form-item label="大屏类型" prop="dashboardFlag">
+            <el-select v-model="form.dashboardFlag" placeholder="请选择大屏类型" style="width: 100%">
               <el-option
                 v-for="dict in dict.type.end_customer_dashboard_flag"
                 :key="dict.value"
@@ -211,10 +212,10 @@ export default {
          this.roleOptions = response.roles;
          this.$set(this.form, "postIds", response.postIds);
          this.$set(this.form, "roleIds", response.roleIds);
-         
+
          // 判断是否为管理员用户 - 使用严格比较，确保类型一致
          this.isAdminUser = this.adminUserId && String(this.form.userId) === String(this.adminUserId);
-         
+
          this.open = true;
          this.title = "修改员工";
          this.form.password = "";
@@ -266,24 +267,14 @@ export default {
        this.$refs["form"].validate(valid => {
          if (valid) {
            if (this.form.userId != undefined) {
-             // 如果是管理员用户，不更新角色信息
-             if (this.isAdminUser) {
-               // 从表单中移除角色信息，避免被修改
-               const updateData = { ...this.form };
-               delete updateData.roleIds;
-               updateUser(updateData).then(response => {
-                 this.$modal.msgSuccess("修改成功");
-                 this.open = false;
-                 this.callback(response)
-               });
-             } else {
-               updateUser(this.form).then(response => {
-                 this.$modal.msgSuccess("修改成功");
-                 this.open = false;
-                 this.callback(response)
-               });
-             }
+             // 修改用户
+             updateUser(this.form).then(response => {
+               this.$modal.msgSuccess("修改成功");
+               this.open = false;
+               this.callback(response)
+             });
            } else {
+             // 新增用户
              addUser(this.form).then(response => {
                this.$modal.msgSuccess("新增成功");
                this.open = false;
@@ -346,18 +337,18 @@ export default {
   font-size: 14px;
   box-shadow: 0 2px 8px rgba(123, 31, 162, 0.1);
   transition: all 0.3s ease;
-  
+
   &:hover {
     box-shadow: 0 4px 12px rgba(123, 31, 162, 0.15);
     transform: translateY(-1px);
   }
-  
+
   i {
     margin-right: 8px;
     font-size: 16px;
     color: #9c27b0;
   }
-  
+
   span {
     font-weight: 500;
     line-height: 1.4;
