@@ -93,7 +93,12 @@ public class BsMaterialConfigServiceImpl implements IBsMaterialConfigService {
         }
         bsMaterialConfig.setCustomerId(customerId);
         bsMaterialConfig.setAgentId(agentId);
-        bsMaterialConfig.setCode(Seq.getId());
+
+        // 如果用户没有填写编码，则自动生成
+        if (StringUtils.isEmpty(bsMaterialConfig.getCode())) {
+            bsMaterialConfig.setCode(Seq.getId());
+        }
+
         return bsMaterialConfigMapper.insertBsMaterialConfig(bsMaterialConfig);
     }
 
