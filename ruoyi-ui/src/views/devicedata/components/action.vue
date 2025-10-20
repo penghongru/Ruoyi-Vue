@@ -30,7 +30,7 @@
     </div>
 
     <History ref="history" :title="obj.name" />
-    <More ref="more" :title="obj.name" />
+    <More ref="more" :title="obj.name" :device-obj="deviceObj" />
     <GatewayEdit ref="gatewayEdit" />
     <DeviceEdit ref="deviceEdit" />
   </div>
@@ -55,6 +55,9 @@ export default {
     },
     permiKey: {
       type: String
+    },
+    deviceObj: {
+      type: Array
     },
     isAfterSales: {
       type: Boolean,

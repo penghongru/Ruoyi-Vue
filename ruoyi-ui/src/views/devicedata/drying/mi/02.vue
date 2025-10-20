@@ -154,13 +154,13 @@
             <div class="p-l-xs">
               再生气耗
               <div class="m-t-xs t-c small-br b-black-1">
-                {{ getHistoryValue(3) }}
+                {{ getValue('A001086') }}
               </div>
             </div>
           </el-col>
           <el-col :span="2" v-if="device.isGasRegenerate === 1">
             <div style="margin-top: 27px; margin-left: 3px;">
-              {{ getHistoryUnit(3) }}
+              {{ getUnit('A001086') }}
             </div>
           </el-col>
         </el-row>
