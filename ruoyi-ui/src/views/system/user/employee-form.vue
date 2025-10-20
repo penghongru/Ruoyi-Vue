@@ -102,6 +102,24 @@
       </el-row>
       <el-row>
         <el-col :span="24">
+          <el-form-item label="大屏显示配置" prop="dashboardFlag">
+            <el-select v-model="form.dashboardFlag" placeholder="请选择大屏显示配置" style="width: 100%">
+              <el-option
+                v-for="dict in dict.type.end_customer_dashboard_flag"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              ></el-option>
+            </el-select>
+            <div class="el-form-item-tip" v-if="adminDashboardInfo">
+              <i class="el-icon-info"></i>
+              <span>默认继承管理员（{{ adminDashboardInfo.adminUserName }}）的配置</span>
+            </div>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row>
+        <el-col :span="24">
           <el-form-item label="备注">
             <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"></el-input>
           </el-form-item>
@@ -116,10 +134,10 @@
 </template>
 <script>
 
-import {addUser, getUser, updateUser} from "@/api/system/user";
+import {addUser, getUser, updateUser, getAdminDashboardFlag} from "@/api/system/user";
 
 export default {
-  dicts: ['sys_normal_disable', 'sys_user_sex'],
+  dicts: ['sys_normal_disable', 'sys_user_sex', 'end_customer_dashboard_flag'],
   data() {
     return {
       open: false,
@@ -157,16 +175,18 @@ export default {
       },
       // 岗位选项
       postOptions: [],
-             // 角色选项
-       roleOptions: [],
-       // 回调函数
-       callback:() => {},
-       // 默认密码
-       initPassword: undefined,
-       // 是否为管理员用户
-       isAdminUser: false,
-       // 当前部门的管理员用户ID
-       adminUserId: null
+      // 角色选项
+      roleOptions: [],
+      // 回调函数
+      callback:() => {},
+      // 默认密码
+      initPassword: undefined,
+      // 是否为管理员用户
+      isAdminUser: false,
+      // 当前部门的管理员用户ID
+      adminUserId: null,
+      // 管理员大屏配置信息
+      adminDashboardInfo: null
     }
   },
   created() {
@@ -209,15 +229,36 @@ export default {
       getUser().then(response => {
         this.postOptions = response.posts;
         this.roleOptions = response.roles;
-        
+
         this.open = true;
         this.title = "添加员工";
         this.form.password = this.initPassword;
+
+        // 获取租户管理员的大屏配置
+        this.loadAdminDashboardFlag();
 
         // 初始化表单
         if (formInit) {
           formInit(this.form);
         }
+      });
+    },
+    /** 加载租户管理员的大屏配置 */
+    loadAdminDashboardFlag() {
+      getAdminDashboardFlag().then(response => {
+        if (response.code === 200) {
+          this.adminDashboardInfo = {
+            dashboardFlag: response.data.dashboardFlag,
+            adminUserName: response.data.adminUserName
+          };
+          // 默认继承管理员的大屏配置
+          if (!this.form.dashboardFlag && this.adminDashboardInfo.dashboardFlag) {
+            this.form.dashboardFlag = this.adminDashboardInfo.dashboardFlag;
+          }
+        }
+      }).catch(() => {
+        // 如果获取失败，不影响表单的其他功能
+        this.adminDashboardInfo = null;
       });
     },
          /** 提交按钮 */
@@ -266,18 +307,34 @@ export default {
          status: "0",
          remark: undefined,
          postIds: [],
-         roleIds: []
+         roleIds: [],
+         dashboardFlag: undefined
        };
        this.resetForm("form");
        // 重置管理员用户状态
        this.isAdminUser = false;
        this.adminUserId = null;
+       // 重置管理员大屏配置信息
+       this.adminDashboardInfo = null;
      }
   }
 }
 </script>
 
 <style scoped lang="scss">
+.el-form-item-tip {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #909399;
+  display: flex;
+  align-items: center;
+
+  i {
+    margin-right: 4px;
+    color: #409EFF;
+  }
+}
+
 .admin-role-tip {
   display: flex;
   align-items: center;

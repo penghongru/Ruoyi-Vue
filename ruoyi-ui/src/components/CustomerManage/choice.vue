@@ -146,14 +146,17 @@ export default {
       this.loading = true
       listEnd_customer(this.queryParams).then((response) => {
         this.dataList = response.rows
-        this.total = response.total - 1
+        this.total = response.total
+        this.loading = false
+      }).catch(() => {
         this.loading = false
       })
     },
 	},
   created() {
     this.model = this.value
-    this.getList()
+    // 移除 created 钩子中的 getList() 调用
+    // 只在用户点击打开弹窗时才加载数据，确保租户过滤生效
 	}
 }
 </script>

@@ -1,5 +1,6 @@
 package com.ruoyi.business.basic.domain;
 
+import com.ruoyi.common.utils.StringUtils;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
@@ -331,6 +332,9 @@ public class BsEndCustomer extends BaseEntity implements IDataBelong {
         // 终端客户的 customerId 就是自身的 id，不需要额外设置
         // 避免覆盖前端提交的 id 值
         // this.id = customerId;
+        if (id == null) {
+            this.id = customerId;
+        }
     }
 
     @Override
@@ -344,6 +348,9 @@ public class BsEndCustomer extends BaseEntity implements IDataBelong {
         // 终端客户的 customerName 就是自身的 name，不需要额外设置
         // 避免覆盖前端提交的 name 值
         // this.name = customerName;
+        if (StringUtils.isEmpty(this.name)) {
+            this.name = customerName;
+        }
         
     }
 
