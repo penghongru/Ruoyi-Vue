@@ -90,21 +90,45 @@ public class AlertService {
     
     /**
      * 添加告警任务
-     * 
+     *
      * @param device 设备
      * @param property 属性
      * @param value 值
      */
     public void addAlertTask(BsDevice device, BsProductProperty property, String value) {
-        if (property == null || "0".equals(property.getIsAlarm())) {
-            return; // 不需要告警
+        if (property == null) {
+            return; // 属性为空，不需要告警
         }
-        
+
+        // 优先检查设备告警配置的is_alarm字段（优先级高于产品属性的isAlarm）
+        if ("1".equals(property.getAllowCustomerAlarm()) && device.getBsDeviceAlarmList() != null) {
+            Optional<BsDeviceAlarm> deviceAlarm = StreamUtil.of(device.getBsDeviceAlarmList())
+                    .filter(alarm -> alarm.getProductPropertyId().equals(property.getId()))
+                    .findFirst();
+            if (deviceAlarm.isPresent()) {
+                // 设备告警配置存在，检查其is_alarm字段
+                if ("0".equals(deviceAlarm.get().getIsAlarm())) {
+                    return; // 设备告警配置关闭，不需要告警
+                }
+                // 设备告警配置开启，继续处理
+            } else {
+                // 设备告警配置不存在，检查产品属性的isAlarm
+                if ("0".equals(property.getIsAlarm())) {
+                    return; // 产品属性告警关闭，不需要告警
+                }
+            }
+        } else {
+            // 不允许客户配置告警，检查产品属性的isAlarm
+            if ("0".equals(property.getIsAlarm())) {
+                return; // 产品属性告警关闭，不需要告警
+            }
+        }
+
         AlertTask task = new AlertTask();
         task.setDevice(device);
         task.setProperty(property);
         task.setValue(value);
-        
+
         // 设置优先级，可以根据告警级别或设备重要性设置
         int priority = 3; // 默认优先级
         if (StringUtils.isNotEmpty(property.getAlarm3())) {
@@ -113,10 +137,10 @@ public class AlertService {
             priority = 2; // 中优先级
         }
         task.setPriority(priority);
-        
+
         boolean offered = alertQueue.offer(task);
         if (!offered) {
-            LOGGER.warn("告警队列已满，告警任务可能丢失: 设备={}, 属性={}, 值={}", 
+            LOGGER.warn("告警队列已满，告警任务可能丢失: 设备={}, 属性={}, 值={}",
                       device.getName(), property.getName(), value);
         }
     }

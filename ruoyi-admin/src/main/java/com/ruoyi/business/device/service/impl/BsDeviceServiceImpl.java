@@ -8,6 +8,7 @@ import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductFitService;
+import com.ruoyi.business.device.service.IBsProductPropertyService;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.exception.ServiceException;
@@ -68,6 +69,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     private ISysUserService sysUserService;
     @Resource
     private BelongUtil belongUtil;
+    @Resource
+    private IBsProductPropertyService productPropertyService;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -101,9 +104,56 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         return Optional.ofNullable(bsDeviceMapper.selectBsDeviceById(id))
                 .map(device -> {
                     device.setParams(ImmutableMap.of("authorization", checkAuthorization(device)));
+
+                    // 如果客户没有配置设备告警，则根据产品属性构造默认告警配置
+                    if ((device.getBsDeviceAlarmList() == null || device.getBsDeviceAlarmList().isEmpty())
+                            && device.getProductId() != null) {
+                        List<BsDeviceAlarm> defaultAlarms = constructDefaultDeviceAlarms(device);
+                        device.setBsDeviceAlarmList(defaultAlarms);
+                    }
+
                     return device;
                 })
                 .orElse(null);
+    }
+
+    /**
+     * 根据产品属性构造默认设备告警配置
+     *
+     * @param device 设备对象
+     * @return 默认告警配置列表
+     */
+    private List<BsDeviceAlarm> constructDefaultDeviceAlarms(BsDevice device) {
+        // 查询产品的所有属性
+        BsProductProperty queryParam = new BsProductProperty();
+        queryParam.setProductId(device.getProductId());
+        queryParam.setAllowCustomerAlarm("1"); // 只查询允许客户配置告警的属性
+
+        List<BsProductProperty> properties = productPropertyService.selectBsProductPropertyList(queryParam);
+
+        // 构造默认告警配置
+        return StreamUtil.of(properties)
+                .map(property -> {
+                    BsDeviceAlarm alarm = new BsDeviceAlarm();
+                    alarm.setProductId(device.getProductId());
+                    alarm.setProductPropertyId(property.getId());
+                    alarm.setDeviceId(device.getId());
+                    alarm.setCode(property.getCode());
+                    alarm.setName(property.getName());
+                    alarm.setUnit(property.getUnit());
+                    alarm.setMax(property.getMax());
+                    alarm.setMin(property.getMin());
+                    alarm.setIcon(property.getIcon());
+                    alarm.setGro(property.getGro());
+                    alarm.setType(property.getType());
+                    alarm.setAlarm1(property.getAlarm1());
+                    alarm.setAlarm2(property.getAlarm2());
+                    alarm.setAlarm3(property.getAlarm3());
+                    alarm.setIsAlarm("0"); // 默认关闭
+                    alarm.setDelFlag("0");
+                    return alarm;
+                })
+                .collect(Collectors.toList());
     }
 
     /**

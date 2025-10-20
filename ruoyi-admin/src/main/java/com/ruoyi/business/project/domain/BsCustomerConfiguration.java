@@ -58,6 +58,9 @@ public class BsCustomerConfiguration extends BaseEntity {
     @ApiModelProperty(value = "组态使用场景类型")
     private String type;
 
+    @ApiModelProperty(value = "跳转组态id")
+    private Long jumpConfigurationId;
+
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
@@ -138,6 +141,13 @@ public class BsCustomerConfiguration extends BaseEntity {
     public String getType() {
         return type;
     }
+    public void setJumpConfigurationId(Long jumpConfigurationId) {
+        this.jumpConfigurationId = jumpConfigurationId;
+    }
+
+    public Long getJumpConfigurationId() {
+        return jumpConfigurationId;
+    }
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -160,6 +170,7 @@ public class BsCustomerConfiguration extends BaseEntity {
             .append("metadata", getMetadata())
             .append("status", getStatus())
             .append("type", getType())
+            .append("jumpConfigurationId", getJumpConfigurationId())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())
