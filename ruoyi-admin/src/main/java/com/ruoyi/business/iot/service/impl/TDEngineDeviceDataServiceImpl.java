@@ -795,7 +795,12 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
 
     /**
      * 过滤异常数据点
-     * 核心逻辑：过滤掉"凹陷"和"凸起"的异常点
+     * 核心逻辑：使用多轮过滤策略,逐步识别并移除异常点
+     *
+     * 过滤策略:
+     * 1. 第一轮: 识别明显的数量级异常点(与大部分数据相差2个数量级以上)
+     * 2. 第二轮: 识别凹陷和凸起异常点
+     * 3. 第三轮: 识别大幅偏离异常点
      *
      * @param dataPoints 原始数据点列表（已按时间排序）
      * @return 过滤后的数据点列表
@@ -803,6 +808,118 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
     private List<DataPoint> filterAnomalies(List<DataPoint> dataPoints) {
         if (dataPoints == null || dataPoints.size() <= 2) {
             // 数据点太少，无法判断异常，直接返回
+            return dataPoints;
+        }
+
+        // 第一轮: 过滤数量级异常点
+        List<DataPoint> round1 = filterMagnitudeAnomalies(dataPoints);
+
+        // 第二轮: 过滤凹陷和凸起异常点
+        List<DataPoint> round2 = filterConcaveConvexAnomalies(round1);
+
+        // 第三轮: 过滤大幅偏离异常点
+        List<DataPoint> round3 = filterDeviationAnomalies(round2);
+
+        return round3;
+    }
+
+    /**
+     * 第一轮过滤: 识别数量级异常点和离群点
+     *
+     * 策略: 使用四分位数(IQR)方法识别离群点
+     * 1. 计算Q1(25%分位数)和Q3(75%分位数)
+     * 2. 计算IQR = Q3 - Q1
+     * 3. 过滤掉 < Q1 - 3*IQR 或 > Q3 + 3*IQR 的点
+     * 4. 同时过滤数量级差异超过2的点
+     *
+     * @param dataPoints 原始数据点列表
+     * @return 过滤后的数据点列表
+     */
+    private List<DataPoint> filterMagnitudeAnomalies(List<DataPoint> dataPoints) {
+        if (dataPoints.size() <= 3) {
+            return dataPoints;
+        }
+
+        // 计算排序后的数值列表
+        List<Double> values = dataPoints.stream()
+            .map(dp -> dp.value)
+            .sorted()
+            .collect(java.util.stream.Collectors.toList());
+
+        int size = values.size();
+
+        // 计算Q1(25%分位数)
+        int q1Index = size / 4;
+        double q1 = values.get(q1Index);
+
+        // 计算Q3(75%分位数)
+        int q3Index = size * 3 / 4;
+        double q3 = values.get(q3Index);
+
+        // 计算IQR(四分位距)
+        double iqr = q3 - q1;
+
+        // 计算中位数
+        double median;
+        if (size % 2 == 0) {
+            median = (values.get(size / 2 - 1) + values.get(size / 2)) / 2.0;
+        } else {
+            median = values.get(size / 2);
+        }
+
+        // 计算离群点阈值(使用3倍IQR,更严格)
+        double lowerBound = q1 - 3 * iqr;
+        double upperBound = q3 + 3 * iqr;
+
+        log.debug("异常点检测参数: Q1={}, Q3={}, IQR={}, median={}, lowerBound={}, upperBound={}",
+            q1, q3, iqr, median, lowerBound, upperBound);
+
+        // 过滤异常点
+        List<DataPoint> filtered = new ArrayList<>();
+        for (DataPoint dp : dataPoints) {
+            boolean isOutlier = false;
+            String reason = "";
+
+            // 检查1: IQR离群点检测
+            if (dp.value < lowerBound || dp.value > upperBound) {
+                isOutlier = true;
+                reason = "IQR离群";
+            }
+
+            // 检查2: 数量级差异检测
+            if (!isOutlier) {
+                double magnitudeDiff = Math.abs(
+                    Math.log10(Math.max(Math.abs(dp.value), 1.0)) -
+                    Math.log10(Math.max(Math.abs(median), 1.0))
+                );
+
+                if (magnitudeDiff > 2.0) {
+                    isOutlier = true;
+                    reason = "数量级差异";
+                }
+            }
+
+            if (!isOutlier) {
+                // 不是异常点,保留
+                filtered.add(dp);
+            } else {
+                // 是异常点,过滤
+                log.debug("过滤{}异常点: time={}, value={}, Q1={}, Q3={}, median={}",
+                    reason, dp.time, dp.value, q1, q3, median);
+            }
+        }
+
+        return filtered;
+    }
+
+    /**
+     * 第二轮过滤: 识别凹陷和凸起异常点
+     *
+     * @param dataPoints 第一轮过滤后的数据点列表
+     * @return 过滤后的数据点列表
+     */
+    private List<DataPoint> filterConcaveConvexAnomalies(List<DataPoint> dataPoints) {
+        if (dataPoints.size() <= 2) {
             return dataPoints;
         }
 
@@ -829,13 +946,137 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
                 filtered.add(current);
             } else {
                 // 是异常点，过滤掉
-                log.debug("过滤异常数据点: time={}, value={}, prev={}, next={}, type={}",
-                        current.time, current.value, prev.value, next.value,
-                        isConcave ? "凹陷" : "凸起");
+                String type = isConcave ? "凹陷" : "凸起";
+                log.debug("过滤{}异常点: time={}, value={}, prev={}, next={}",
+                    type, current.time, current.value, prev.value, next.value);
             }
         }
 
         return filtered;
+    }
+
+    /**
+     * 第三轮过滤: 识别大幅偏离异常点
+     *
+     * @param dataPoints 第二轮过滤后的数据点列表
+     * @return 过滤后的数据点列表
+     */
+    private List<DataPoint> filterDeviationAnomalies(List<DataPoint> dataPoints) {
+        if (dataPoints.size() <= 2) {
+            return dataPoints;
+        }
+
+        List<DataPoint> filtered = new ArrayList<>();
+
+        for (int i = 0; i < dataPoints.size(); i++) {
+            DataPoint current = dataPoints.get(i);
+
+            // 边界点直接保留
+            if (i == 0 || i == dataPoints.size() - 1) {
+                filtered.add(current);
+                continue;
+            }
+
+            DataPoint prev = dataPoints.get(i - 1);
+            DataPoint next = dataPoints.get(i + 1);
+
+            // 检查是否是大幅偏离的异常点
+            boolean isLargeDeviation = isLargeDeviation(prev, current, next);
+
+            if (!isLargeDeviation) {
+                // 不是异常点，保留
+                filtered.add(current);
+            } else {
+                // 是异常点，过滤掉
+                log.debug("过滤大幅偏离异常点: time={}, value={}, prev={}, next={}",
+                    current.time, current.value, prev.value, next.value);
+            }
+        }
+
+        return filtered;
+    }
+
+    /**
+     * 检查当前数据点是否大幅偏离正常趋势
+     *
+     * 判断逻辑:
+     * 1. 计算前后值的平均值作为期望值
+     * 2. 计算当前值与期望值的偏离比例
+     * 3. 如果偏离比例超过阈值,且数值量级差异大,则认为是异常
+     *
+     * 特殊处理:
+     * - 对于单调递增序列,如果当前值远小于前后值,认为是异常
+     * - 对于单调递减序列,如果当前值远大于前后值,认为是异常
+     *
+     * @param prev 前一个数据点
+     * @param current 当前数据点
+     * @param next 后一个数据点
+     * @return true-是大幅偏离的异常点, false-正常点
+     */
+    private boolean isLargeDeviation(DataPoint prev, DataPoint current, DataPoint next) {
+        // 计算前后值的平均值作为期望值
+        double expectedValue = (prev.value + next.value) / 2.0;
+
+        // 计算前后值的差值,判断趋势
+        double prevNextDiff = Math.abs(next.value - prev.value);
+
+        // 如果前后值差异很小(接近稳定),使用绝对差值判断
+        if (prevNextDiff < 10) {
+            // 稳定序列,允许小幅波动
+            double deviation = Math.abs(current.value - expectedValue);
+            return deviation > 100; // 绝对偏离超过100认为异常
+        }
+
+        // 计算当前值与期望值的偏离比例
+        double deviationRatio = Math.abs(current.value - expectedValue) / Math.max(Math.abs(expectedValue), 1.0);
+
+        // 偏离比例阈值: 50%
+        double DEVIATION_THRESHOLD = 0.5;
+
+        if (deviationRatio > DEVIATION_THRESHOLD) {
+            // 进一步检查: 数值量级是否差异巨大
+            // 如果当前值的数量级与期望值相差超过2个数量级,认为是异常
+            double magnitudeDiff = Math.abs(Math.log10(Math.max(Math.abs(current.value), 1.0)) -
+                                           Math.log10(Math.max(Math.abs(expectedValue), 1.0)));
+
+            if (magnitudeDiff > 2.0) {
+                // 数量级差异超过2个(例如: 100000 vs 100)
+                return true;
+            }
+
+            // 检查是否打破单调性趋势
+            // 如果前后值都很大(>10000),当前值却很小(<1000),认为是异常
+            if (prev.value > 10000 && next.value > 10000 && current.value < 1000) {
+                return true;
+            }
+
+            // 如果前后值都很小(<1000),当前值却很大(>10000),认为是异常
+            if (prev.value < 1000 && next.value < 1000 && current.value > 10000) {
+                return true;
+            }
+
+            // 检查单调递增序列中的异常下降
+            // 如果前后值都在递增,当前值却大幅下降
+            if (next.value >= prev.value) {
+                // 单调递增或稳定序列
+                if (current.value < prev.value * 0.5) {
+                    // 当前值小于前值的50%,认为是异常下降
+                    return true;
+                }
+            }
+
+            // 检查单调递减序列中的异常上升
+            // 如果前后值都在递减,当前值却大幅上升
+            if (next.value <= prev.value) {
+                // 单调递减或稳定序列
+                if (current.value > prev.value * 1.5) {
+                    // 当前值大于前值的150%,认为是异常上升
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
