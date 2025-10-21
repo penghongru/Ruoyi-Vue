@@ -29,6 +29,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.business.basic.domain.BsTenantApprovalOrder;
 import com.ruoyi.business.basic.domain.BsTenantApprovalOrderProcess;
 import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
+import com.ruoyi.constants.SpecialUser;
 import com.ruoyi.utils.BelongUtil;
 
 /**
@@ -51,8 +52,10 @@ public class BsTenantApprovalOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('basic:tenant_approval_order:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsTenantApprovalOrder bsTenantApprovalOrder) {
-        // 设置租户筛选条件
-        BelongUtil.belongSet(bsTenantApprovalOrder, belongUtil.getBelong());
+        // 非管理员用户只能查看归属当前租户的审批单
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsTenantApprovalOrder, belongUtil.getBelong());
+        }
         startPage();
         List<BsTenantApprovalOrder> list = bsTenantApprovalOrderService.selectBsTenantApprovalOrderList(bsTenantApprovalOrder);
         return getDataTable(list);
@@ -63,8 +66,10 @@ public class BsTenantApprovalOrderController extends BaseController {
     @Log(title = "租户审批单", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsTenantApprovalOrder bsTenantApprovalOrder) {
-        // 设置租户筛选条件
-        BelongUtil.belongSet(bsTenantApprovalOrder, belongUtil.getBelong());
+        // 非管理员用户只能导出归属当前租户的审批单
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsTenantApprovalOrder, belongUtil.getBelong());
+        }
         List<BsTenantApprovalOrder> list = bsTenantApprovalOrderService.selectBsTenantApprovalOrderList(bsTenantApprovalOrder);
         ExcelUtil<BsTenantApprovalOrder> util = new ExcelUtil<BsTenantApprovalOrder>(BsTenantApprovalOrder.class);
         util.exportExcel(response, list, "租户审批单数据");
