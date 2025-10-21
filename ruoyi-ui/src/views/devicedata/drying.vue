@@ -113,7 +113,8 @@
 
         <el-tabs class="m-t">
           <el-tab-pane label="实时数据">
-            <DryingInfo :device="deviceList[active]" :device-obj="deviceObj" />
+            <div v-if="loading" v-loading="loading" element-loading-text="实时数据读取中..." element-loading-spinner="el-icon-loading" element-loading-background="rgba(255, 255, 255, 0.8)" style="min-height: 400px;"></div>
+            <DryingInfo v-else :device="deviceList[active]" :device-obj="deviceObj" />
           </el-tab-pane>
           <el-tab-pane label="故障预警">
             <FaultWarning :device="deviceList[active]" :device-obj="deviceObj" />
@@ -182,6 +183,10 @@ export default {
         this.clearTimers()
         // 重置更新时间
         this.lastUpdateTime = null
+        // 立即清空设备数据,避免显示上一个设备的数据
+        this.deviceObj = []
+        // 设置加载状态
+        this.loading = true
         // 使用$nextTick确保DOM更新完成后再执行，避免快速切换时的重复请求
         this.$nextTick(() => {
           // 再次确认当前active值和设备存在，防止异步过程中值发生变化
@@ -233,6 +238,8 @@ export default {
           duration: 3000
         });
         this.clearTimers();
+        // 关闭加载状态
+        this.loading = false;
         return;
       }
 
@@ -258,11 +265,16 @@ export default {
           // 更新最后更新时间
           this.lastUpdateTime = new Date().toISOString()
 
+          // 关闭加载状态
+          this.loading = false
+
           // 强制更新组件以确保UI刷新
           this.$forceUpdate()
         } catch (error) {
           console.error('Error processing device realtime data:', error);
           this.deviceObj = [];
+          // 出错时也要关闭加载状态
+          this.loading = false
         }
 
         // 每10秒执行一次，但需要检查设备状态
@@ -273,6 +285,8 @@ export default {
         }, 10 * 1000)
       }).catch((error) => {
         console.error('Error fetching device realtime data:', error);
+        // 出错时也要关闭加载状态
+        this.loading = false
         // 出错时也要继续定时任务，但需要检查设备状态
         this.realtimeTimer = setTimeout(() => {
           if (this.deviceList[this.active] && this.deviceList[this.active].gatewayStatus !== '离线') {
