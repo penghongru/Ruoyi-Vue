@@ -12,6 +12,7 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysPostService;
 import com.ruoyi.system.service.ISysRoleService;
@@ -52,6 +53,9 @@ public class SysUserController extends BaseController {
     private IRoleManageService roleManageService;
     @Resource
     private BelongUtil belongUtil;
+
+    @Autowired
+    private SysUserMapper userMapper;
 
     /**
      * 获取用户列表
@@ -272,10 +276,11 @@ public class SysUserController extends BaseController {
             }
 
             // 查询该部门下的管理员用户（通常是第一个创建的用户或userId最小的用户）
+            // 直接使用 Mapper 查询，绕过数据权限过滤
             SysUser queryUser = new SysUser();
             queryUser.setDeptId(currentDeptId);
             queryUser.setStatus("0"); // 只查询正常状态的用户
-            List<SysUser> userList = userService.selectUserList(queryUser);
+            List<SysUser> userList = userMapper.selectUserList(queryUser);
 
             if (userList == null || userList.isEmpty()) {
                 return error("未找到租户管理员用户");
