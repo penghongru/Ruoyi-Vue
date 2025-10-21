@@ -3,6 +3,7 @@ package com.ruoyi.business.basic.controller;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import com.ruoyi.business.basic.service.impl.RoleManageServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -18,7 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.business.basic.service.IRoleManageService;
 import com.ruoyi.business.basic.service.IRoleCascadeService;
 import com.ruoyi.business.basic.service.IPermissionInheritanceService;
-import com.ruoyi.business.basic.service.impl.RoleManageServiceImpl;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
