@@ -82,7 +82,27 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectBsTenantApprovalOrderList" parameterType="BsTenantApprovalOrder" resultMap="BsTenantApprovalOrderResult">
         <include refid="selectBsTenantApprovalOrderVo"/>
-        <where>  
+        <where>
+            and del_flag = '0'
+
+            <!-- 权限筛选：非租户管理员只能看到与自己相关的审批单 -->
+            <if test="params.currentUserId != null and params.isTenantAdmin != null and params.isTenantAdmin == false">
+                and (
+                    <!-- 当前用户申请的 -->
+                    applier_id = #{params.currentUserId}
+                    <!-- 待当前用户审批的 -->
+                    or current_approval_people_id = #{params.currentUserId}
+                    <!-- 当前用户审批过的 -->
+                    or exists (
+                        select 1 from bs_tenant_approval_order_process p
+                        where p.approval_order_id = id
+                        and p.approval_people_id = #{params.currentUserId}
+                        and p.status in ('approved', 'rejected')
+                        and p.del_flag = '0'
+                    )
+                )
+            </if>
+
             <if test="approvalId != null "> and approval_id = #{approvalId}</if>
             <if test="approvalName != null  and approvalName != ''"> and approval_name like concat('%', #{approvalName}, '%')</if>
             <if test="code != null  and code != ''"> and code = #{code}</if>
@@ -99,7 +119,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="applyTime != null "> and apply_time = #{applyTime}</if>
             <if test="currentApprovalPeopleId != null "> and current_approval_people_id = #{currentApprovalPeopleId}</if>
             <if test="currentApprovalPeopleName != null  and currentApprovalPeopleName != ''"> and current_approval_people_name like concat('%', #{currentApprovalPeopleName}, '%')</if>
-            and del_flag = '0'
         </where>
         order by create_time desc, id
     </select>
