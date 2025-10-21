@@ -189,13 +189,22 @@ public class BsModuleApprovalConfigServiceImpl implements IBsModuleApprovalConfi
         BsModuleApprovalConfig queryConfig = new BsModuleApprovalConfig();
         setTenantInfo(queryConfig);
 
+        // 添加日志,帮助调试
+        log.info("查询模块配置 - customerId: {}, customerName: {}, agentId: {}, agentName: {}",
+            queryConfig.getCustomerId(), null,
+            queryConfig.getAgentId(), null);
+
         List<BsModuleApprovalConfig> existingConfigs = bsModuleApprovalConfigMapper.selectBsModuleApprovalConfigList(queryConfig);
+
+        log.info("查询到的配置数量: {}", existingConfigs.size());
 
         // 如果没有配置，创建默认配置并保存到数据库
         if (existingConfigs.isEmpty()) {
+            log.info("未找到配置,创建默认配置");
             existingConfigs = createAndSaveDefaultConfigs();
         } else {
             // 检查是否有缺失的模块配置，如果有则补充并保存
+            log.info("找到配置,检查是否需要补充");
             existingConfigs = ensureAndSaveAllModuleConfigs(existingConfigs);
         }
 
@@ -231,10 +240,8 @@ public class BsModuleApprovalConfigServiceImpl implements IBsModuleApprovalConfi
             Belong belong = belongUtil.getBelong();
             if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
                 config.setCustomerId(belong.getEndCustomer().getId());
-                config.setCustomerName(belong.getEndCustomer().getName());
             } else if (BelongType.AGENT.equals(belong.getBelongType())) {
                 config.setAgentId(belong.getAgent().getId());
-                config.setAgentName(belong.getAgent().getName());
             }
         } catch (Exception e) {
             log.warn("获取租户信息失败", e);

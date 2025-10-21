@@ -29,17 +29,22 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectBsModuleApprovalConfigList" parameterType="BsModuleApprovalConfig" resultMap="BsModuleApprovalConfigResult">
         <include refid="selectBsModuleApprovalConfigVo"/>
-        <where>  
-            <if test="customerId != null "> and customer_id = #{customerId}</if>
+        <where>
+            and del_flag = '0'
+            <!-- 租户过滤条件 -->
+            <if test="customerId != null">
+                and customer_id = #{customerId}
+            </if>
+            <if test="agentId != null">
+                and agent_id = #{agentId}
+            </if>
             <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
-            <if test="agentId != null "> and agent_id = #{agentId}</if>
             <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
             <if test="moduleType != null  and moduleType != ''"> and module_type = #{moduleType}</if>
             <if test="moduleName != null  and moduleName != ''"> and module_name like concat('%', #{moduleName}, '%')</if>
             <if test="approvalId != null "> and approval_id = #{approvalId}</if>
             <if test="approvalName != null  and approvalName != ''"> and approval_name like concat('%', #{approvalName}, '%')</if>
             <if test="status != null  and status != ''"> and status = #{status}</if>
-            and del_flag = '0'
         </where>
         order by create_time desc, id
     </select>
