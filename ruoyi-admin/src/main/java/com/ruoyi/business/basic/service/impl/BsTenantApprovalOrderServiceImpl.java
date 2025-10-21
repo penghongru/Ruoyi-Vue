@@ -693,7 +693,12 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
         order.setAgentName(agentName);
         order.setStatus("processing");
         order.setApplierId(SecurityUtils.getUserId());
-        order.setApplierName(SecurityUtils.getUsername());
+        // 使用用户昵称而不是登录账号
+        String applierName = Optional.ofNullable(SecurityUtils.getLoginUser())
+                .map(LoginUser::getUser)
+                .map(SysUser::getNickName)
+                .orElse("未知用户");
+        order.setApplierName(applierName);
         order.setApplyTime(new Date());
         order.setPreApprovalCount(0);
         order.setCreateBy(SecurityUtils.getUsername());
