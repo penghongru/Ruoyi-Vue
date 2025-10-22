@@ -763,9 +763,15 @@ export default {
     getMenuAllCheckedKeys() {
       // 目前被选中的菜单节点
       let checkedKeys = this.$refs.menu.getCheckedKeys();
-      // 半选中的菜单节点
-      let halfCheckedKeys = this.$refs.menu.getHalfCheckedKeys();
-      checkedKeys.unshift.apply(checkedKeys, halfCheckedKeys);
+
+      // 只有在父子不联动模式（menuCheckStrictly=true）时，才需要包含半选中的节点
+      // 在父子联动模式（menuCheckStrictly=false）时，只返回完全选中的节点
+      if (this.form.menuCheckStrictly) {
+        // 半选中的菜单节点
+        let halfCheckedKeys = this.$refs.menu.getHalfCheckedKeys();
+        checkedKeys.unshift.apply(checkedKeys, halfCheckedKeys);
+      }
+
       return checkedKeys;
     },
     /** 验证权限范围 */

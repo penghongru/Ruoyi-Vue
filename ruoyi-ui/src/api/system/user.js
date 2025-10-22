@@ -133,3 +133,11 @@ export function deptTreeSelect() {
     method: 'get'
   })
 }
+
+// 获取租户管理员的大屏配置
+export function getAdminDashboardFlag() {
+  return request({
+    url: '/system/user/getAdminDashboardFlag',
+    method: 'get'
+  })
+}

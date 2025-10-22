@@ -135,7 +135,6 @@
             icon="el-icon-setting"
             size="small"
             @click="handleApprovalConfig"
-            v-hasPermi="['basic:module_approval_config:list']"
             style="margin-left: 12px"
           >
             审批配置

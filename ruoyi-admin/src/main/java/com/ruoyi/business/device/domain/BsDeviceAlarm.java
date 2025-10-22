@@ -77,6 +77,10 @@ public class BsDeviceAlarm extends BaseEntity {
     @Excel(name = "报警标识")
     private String errorFlag;
 
+    /** 是否报警 */
+    @Excel(name = "是否报警")
+    private String isAlarm;
+
     /** 删除标志（0代表存在 2代表删除） */
     private String delFlag;
 
@@ -192,6 +196,13 @@ public class BsDeviceAlarm extends BaseEntity {
     public String getErrorFlag() {
         return errorFlag;
     }
+    public void setIsAlarm(String isAlarm) {
+        this.isAlarm = isAlarm;
+    }
+
+    public String getIsAlarm() {
+        return isAlarm;
+    }
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -219,6 +230,7 @@ public class BsDeviceAlarm extends BaseEntity {
             .append("alarm2", getAlarm2())
             .append("alarm3", getAlarm3())
             .append("errorFlag", getErrorFlag())
+            .append("isAlarm", getIsAlarm())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())

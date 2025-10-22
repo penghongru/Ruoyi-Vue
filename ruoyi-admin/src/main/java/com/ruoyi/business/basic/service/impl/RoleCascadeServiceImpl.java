@@ -17,16 +17,21 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import com.ruoyi.business.basic.domain.BsAgent;
+import com.ruoyi.business.basic.domain.BsEndCustomer;
+import com.ruoyi.business.basic.mapper.BsAgentMapper;
+import com.ruoyi.business.basic.mapper.BsEndCustomerMapper;
 import com.ruoyi.business.basic.service.IRoleCascadeService;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.system.mapper.SysRoleMapper;
+import com.ruoyi.system.mapper.SysUserRoleMapper;
 import com.ruoyi.system.service.ISysMenuService;
 import com.ruoyi.system.service.ISysRoleService;
 
 /**
  * 角色权限级联更新服务实现
- * 
+ *
  * @author ruoyi
  */
 @Service
@@ -52,6 +57,15 @@ public class RoleCascadeServiceImpl implements IRoleCascadeService
 
     @Autowired
     private ISysMenuService menuService;
+
+    @Autowired
+    private BsEndCustomerMapper endCustomerMapper;
+
+    @Autowired
+    private BsAgentMapper agentMapper;
+
+    @Autowired
+    private SysUserRoleMapper userRoleMapper;
 
     /**
      * 权限级联更新：当管理员角色权限被移除时，自动检查并移除下级角色的相应权限
@@ -173,7 +187,10 @@ public class RoleCascadeServiceImpl implements IRoleCascadeService
 
     /**
      * 获取角色管理的所有下级角色
-     * 
+     *
+     * 注意：只有管理员角色的权限删除才会同步到当前租户下的所有角色，
+     * 其他角色的权限变更只影响自己。
+     *
      * @param adminRoleId 管理员角色ID
      * @return 下级角色列表
      */
@@ -187,15 +204,28 @@ public class RoleCascadeServiceImpl implements IRoleCascadeService
         }
 
         SysRole searchRole = new SysRole();
-        
+        Long tenantAdminUserId = null;
+
         // 根据管理员角色类型查找下级角色
         if (adminRole.isCustomerRole())
         {
             searchRole.setCustomerId(adminRole.getCustomerId());
+            // 获取终端客户的管理员用户ID
+            BsEndCustomer customer = endCustomerMapper.selectBsEndCustomerById(adminRole.getCustomerId());
+            if (customer != null)
+            {
+                tenantAdminUserId = customer.getUserId();
+            }
         }
         else if (adminRole.isAgentRole())
         {
             searchRole.setAgentId(adminRole.getAgentId());
+            // 获取代理商的管理员用户ID
+            BsAgent agent = agentMapper.selectBsAgentById(adminRole.getAgentId());
+            if (agent != null)
+            {
+                tenantAdminUserId = agent.getUserId();
+            }
         }
         else
         {
@@ -203,11 +233,37 @@ public class RoleCascadeServiceImpl implements IRoleCascadeService
             return new ArrayList<>();
         }
 
+        // 检查当前修改的角色是否是管理员角色
+        // 只有管理员角色的权限删除才会同步到其他角色
+        boolean isAdminRole = false;
+        if (tenantAdminUserId != null)
+        {
+            Set<Long> adminUserRoleIds = userRoleMapper.selectRoleIdsByUserId(tenantAdminUserId);
+            isAdminRole = adminUserRoleIds.contains(adminRoleId);
+        }
+
+        // 如果不是管理员角色，不进行级联更新
+        if (!isAdminRole)
+        {
+            log.info("角色ID={} 不是管理员角色，不进行权限级联更新", adminRoleId);
+            return new ArrayList<>();
+        }
+
         List<SysRole> allRoles = roleMapper.selectRoleList(searchRole);
-        
-        // 排除管理员角色自身
+
+        // 获取管理员用户的所有角色ID
+        Set<Long> adminUserRoleIds = new HashSet<>();
+        if (tenantAdminUserId != null)
+        {
+            adminUserRoleIds = userRoleMapper.selectRoleIdsByUserId(tenantAdminUserId);
+        }
+
+        final Set<Long> finalAdminUserRoleIds = adminUserRoleIds;
+
+        // 排除管理员角色自身和管理员用户的所有角色
         return allRoles.stream()
             .filter(role -> !role.getRoleId().equals(adminRoleId))
+            .filter(role -> !finalAdminUserRoleIds.contains(role.getRoleId()))
             .collect(Collectors.toList());
     }
 

@@ -116,7 +116,6 @@ public class BsModuleApprovalConfigController extends BaseController
      * 获取当前租户的所有模块配置
      */
     @ApiOperation("获取当前租户的所有模块配置")
-    @PreAuthorize("@ss.hasPermi('basic:module_approval_config:list')")
     @GetMapping("/current")
     public AjaxResult getCurrentTenantConfigs()
     {
@@ -128,7 +127,6 @@ public class BsModuleApprovalConfigController extends BaseController
      * 批量保存或更新配置
      */
     @ApiOperation("批量保存或更新配置")
-    @PreAuthorize("@ss.hasPermi('basic:module_approval_config:edit')")
     @Log(title = "基础数据模块审批配置", businessType = BusinessType.UPDATE)
     @PostMapping("/batch")
     public AjaxResult batchSave(@RequestBody List<BsModuleApprovalConfig> configs)

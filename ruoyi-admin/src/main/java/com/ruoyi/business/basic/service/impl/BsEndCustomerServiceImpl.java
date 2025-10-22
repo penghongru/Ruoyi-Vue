@@ -4,9 +4,13 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.business.basic.mapper.BsEndCustomerMapper;
+import com.ruoyi.business.basic.mapper.BsAgentMapper;
 import com.ruoyi.business.basic.domain.BsEndCustomer;
+import com.ruoyi.business.basic.domain.BsAgent;
 import com.ruoyi.business.basic.service.IBsEndCustomerService;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
@@ -29,6 +33,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
     @Resource
     private BsEndCustomerMapper bsEndCustomerMapper;
+
+    @Resource
+    private BsAgentMapper bsAgentMapper;
 
     @Resource
     private ISysDeptService sysDeptService;
@@ -70,6 +77,9 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
     @Override
     @Transactional
     public int insertBsEndCustomer(BsEndCustomer bsEndCustomer) {
+        // 检查手机号是否已被其他终端客户或代理商使用
+        checkPhoneUnique(bsEndCustomer.getPhone(), null);
+
         bsEndCustomer.setCode(Seq.getId());
 
         // 为终端客户分配指定范围内的ID（2000000000-2999999999）
@@ -270,6 +280,9 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
     @Override
     @Transactional
     public int updateBsEndCustomer(BsEndCustomer bsEndCustomer) {
+        // 检查手机号是否已被其他终端客户或代理商使用
+        checkPhoneUnique(bsEndCustomer.getPhone(), bsEndCustomer.getId());
+
         // 先同步更新部门和用户信息（这会设置 deptName 和 userName）
         updateDept(bsEndCustomer); // 同步更新部门信息
         updateUser(bsEndCustomer); // 同步更新用户信息
@@ -327,5 +340,40 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
     @Override
     public boolean containsCustomer(Long deptId) {
         return bsEndCustomerMapper.countByDeptId(deptId) > 0;
+    }
+
+    /**
+     * 检查手机号是否已被其他终端客户或代理商使用
+     *
+     * @param phone 手机号
+     * @param excludeId 排除的ID（编辑时排除自己，新增时传null）
+     */
+    private void checkPhoneUnique(String phone, Long excludeId) {
+        if (StringUtils.isEmpty(phone)) {
+            return;
+        }
+
+        // 检查是否有其他终端客户使用了这个手机号
+        BsEndCustomer queryCustomer = new BsEndCustomer();
+        queryCustomer.setPhone(phone);
+        List<BsEndCustomer> customers = bsEndCustomerMapper.selectBsEndCustomerList(queryCustomer);
+
+        for (BsEndCustomer customer : customers) {
+            // 排除自己
+            if (excludeId != null && customer.getId().equals(excludeId)) {
+                continue;
+            }
+            throw new ServiceException("手机号 " + phone + " 已被终端客户【" + customer.getName() + "】使用，不能重复配置");
+        }
+
+        // 检查是否有代理商使用了这个手机号
+        BsAgent queryAgent = new BsAgent();
+        queryAgent.setPhone(phone);
+        List<BsAgent> agents = bsAgentMapper.selectBsAgentList(queryAgent);
+
+        if (!agents.isEmpty()) {
+            BsAgent agent = agents.get(0);
+            throw new ServiceException("手机号 " + phone + " 已被代理商【" + agent.getName() + "】使用，不能重复配置");
+        }
     }
 }

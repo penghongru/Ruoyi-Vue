@@ -29,6 +29,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.business.basic.domain.BsTenantApprovalOrder;
 import com.ruoyi.business.basic.domain.BsTenantApprovalOrderProcess;
 import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
+import com.ruoyi.constants.SpecialUser;
 import com.ruoyi.utils.BelongUtil;
 
 /**
@@ -51,8 +52,17 @@ public class BsTenantApprovalOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('basic:tenant_approval_order:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsTenantApprovalOrder bsTenantApprovalOrder) {
-        // 设置租户筛选条件
-        BelongUtil.belongSet(bsTenantApprovalOrder, belongUtil.getBelong());
+        // 非系统管理员需要应用租户过滤
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsTenantApprovalOrder, belongUtil.getBelong());
+
+            // 判断是否是租户管理员
+            boolean isTenantAdmin = isTenantAdmin();
+
+            // 设置权限过滤参数
+            bsTenantApprovalOrder.getParams().put("currentUserId", SecurityUtils.getUserId());
+            bsTenantApprovalOrder.getParams().put("isTenantAdmin", isTenantAdmin);
+        }
         startPage();
         List<BsTenantApprovalOrder> list = bsTenantApprovalOrderService.selectBsTenantApprovalOrderList(bsTenantApprovalOrder);
         return getDataTable(list);
@@ -63,8 +73,17 @@ public class BsTenantApprovalOrderController extends BaseController {
     @Log(title = "租户审批单", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsTenantApprovalOrder bsTenantApprovalOrder) {
-        // 设置租户筛选条件
-        BelongUtil.belongSet(bsTenantApprovalOrder, belongUtil.getBelong());
+        // 非系统管理员需要应用租户过滤
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsTenantApprovalOrder, belongUtil.getBelong());
+
+            // 判断是否是租户管理员
+            boolean isTenantAdmin = isTenantAdmin();
+
+            // 设置权限过滤参数
+            bsTenantApprovalOrder.getParams().put("currentUserId", SecurityUtils.getUserId());
+            bsTenantApprovalOrder.getParams().put("isTenantAdmin", isTenantAdmin);
+        }
         List<BsTenantApprovalOrder> list = bsTenantApprovalOrderService.selectBsTenantApprovalOrderList(bsTenantApprovalOrder);
         ExcelUtil<BsTenantApprovalOrder> util = new ExcelUtil<BsTenantApprovalOrder>(BsTenantApprovalOrder.class);
         util.exportExcel(response, list, "租户审批单数据");
@@ -241,6 +260,43 @@ public class BsTenantApprovalOrderController extends BaseController {
         } catch (Exception e) {
             logger.error("获取审批数据列表失败", e);
             return getDataTable(new ArrayList<>());
+        }
+    }
+
+    /**
+     * 判断当前用户是否是租户管理员
+     * 通过终端客户或代理商表中配置的userId字段判断
+     *
+     * @return true-是租户管理员, false-不是租户管理员
+     */
+    private boolean isTenantAdmin() {
+        try {
+            Long currentUserId = SecurityUtils.getUserId();
+            if (currentUserId == null) {
+                return false;
+            }
+
+            // 获取当前租户信息
+            com.ruoyi.utils.Belong belong = belongUtil.getBelong();
+            if (belong == null) {
+                return false;
+            }
+
+            // 判断是终端客户还是代理商
+            if (com.ruoyi.constants.BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+                // 终端客户:判断当前用户ID是否等于终端客户的userId
+                com.ruoyi.business.basic.domain.BsEndCustomer customer = belong.getEndCustomer();
+                return customer != null && currentUserId.equals(customer.getUserId());
+            } else if (com.ruoyi.constants.BelongType.AGENT.equals(belong.getBelongType())) {
+                // 代理商:判断当前用户ID是否等于代理商的userId
+                com.ruoyi.business.basic.domain.BsAgent agent = belong.getAgent();
+                return agent != null && currentUserId.equals(agent.getUserId());
+            }
+
+            return false;
+        } catch (Exception e) {
+            logger.warn("判断租户管理员失败", e);
+            return false;
         }
     }
 }

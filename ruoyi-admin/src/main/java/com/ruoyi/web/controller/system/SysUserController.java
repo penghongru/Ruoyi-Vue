@@ -12,6 +12,7 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysPostService;
 import com.ruoyi.system.service.ISysRoleService;
@@ -52,6 +53,9 @@ public class SysUserController extends BaseController {
     private IRoleManageService roleManageService;
     @Resource
     private BelongUtil belongUtil;
+
+    @Autowired
+    private SysUserMapper userMapper;
 
     /**
      * 获取用户列表
@@ -256,5 +260,43 @@ public class SysUserController extends BaseController {
         ajax.put("isTenantUser", currentDeptId != null && !SysUser.isAdmin(currentUserId));
 
         return ajax;
+    }
+
+    /**
+     * 获取租户管理员的大屏配置
+     * 用于员工新增时默认继承管理员的大屏配置
+     */
+    @GetMapping("/getAdminDashboardFlag")
+    public AjaxResult getAdminDashboardFlag() {
+        try {
+            // 获取当前用户的部门ID（租户ID）
+            Long currentDeptId = SecurityUtils.getDeptId();
+            if (currentDeptId == null) {
+                return error("无法获取当前用户部门信息");
+            }
+
+            // 查询该部门下的管理员用户（通常是第一个创建的用户或userId最小的用户）
+            // 直接使用 Mapper 查询，绕过数据权限过滤
+            SysUser queryUser = new SysUser();
+            queryUser.setDeptId(currentDeptId);
+            queryUser.setStatus("0"); // 只查询正常状态的用户
+            List<SysUser> userList = userMapper.selectUserList(queryUser);
+
+            if (userList == null || userList.isEmpty()) {
+                return error("未找到租户管理员用户");
+            }
+
+            // 获取第一个用户（管理员）的大屏配置
+            SysUser adminUser = userList.get(0);
+            String dashboardFlag = adminUser.getDashboardFlag();
+
+            AjaxResult ajax = AjaxResult.success();
+            ajax.put("dashboardFlag", dashboardFlag != null ? dashboardFlag : "");
+            ajax.put("adminUserName", adminUser.getNickName());
+            return ajax;
+        } catch (Exception e) {
+            logger.error("获取租户管理员大屏配置失败", e);
+            return error("获取租户管理员大屏配置失败：" + e.getMessage());
+        }
     }
 }

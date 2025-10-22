@@ -2,7 +2,6 @@ package com.ruoyi.business.basic.service.impl;
 
 import java.util.List;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -184,19 +183,29 @@ public class BsModuleApprovalConfigServiceImpl implements IBsModuleApprovalConfi
      * @return 配置列表
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public List<BsModuleApprovalConfig> getCurrentTenantConfigs()
     {
         BsModuleApprovalConfig queryConfig = new BsModuleApprovalConfig();
         setTenantInfo(queryConfig);
 
+        // 添加日志,帮助调试
+        log.info("查询模块配置 - customerId: {}, customerName: {}, agentId: {}, agentName: {}",
+            queryConfig.getCustomerId(), null,
+            queryConfig.getAgentId(), null);
+
         List<BsModuleApprovalConfig> existingConfigs = bsModuleApprovalConfigMapper.selectBsModuleApprovalConfigList(queryConfig);
 
-        // 如果没有配置，创建默认配置
+        log.info("查询到的配置数量: {}", existingConfigs.size());
+
+        // 如果没有配置，创建默认配置并保存到数据库
         if (existingConfigs.isEmpty()) {
-            existingConfigs = createDefaultConfigs();
+            log.info("未找到配置,创建默认配置");
+            existingConfigs = createAndSaveDefaultConfigs();
         } else {
-            // 检查是否有缺失的模块配置，如果有则补充
-            existingConfigs = ensureAllModuleConfigs(existingConfigs);
+            // 检查是否有缺失的模块配置，如果有则补充并保存
+            log.info("找到配置,检查是否需要补充");
+            existingConfigs = ensureAndSaveAllModuleConfigs(existingConfigs);
         }
 
         return existingConfigs;
@@ -231,10 +240,8 @@ public class BsModuleApprovalConfigServiceImpl implements IBsModuleApprovalConfi
             Belong belong = belongUtil.getBelong();
             if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
                 config.setCustomerId(belong.getEndCustomer().getId());
-                config.setCustomerName(belong.getEndCustomer().getName());
             } else if (BelongType.AGENT.equals(belong.getBelongType())) {
                 config.setAgentId(belong.getAgent().getId());
-                config.setAgentName(belong.getAgent().getName());
             }
         } catch (Exception e) {
             log.warn("获取租户信息失败", e);
@@ -242,27 +249,40 @@ public class BsModuleApprovalConfigServiceImpl implements IBsModuleApprovalConfi
     }
 
     /**
-     * 创建默认配置
+     * 创建默认配置并保存到数据库
      */
-    private List<BsModuleApprovalConfig> createDefaultConfigs() {
+    private List<BsModuleApprovalConfig> createAndSaveDefaultConfigs() {
         List<BsModuleApprovalConfig> configs = new ArrayList<>();
-        
+        String username = SecurityUtils.getUsername();
+
         for (int i = 0; i < MODULE_TYPES.length; i++) {
             BsModuleApprovalConfig config = new BsModuleApprovalConfig();
             setTenantInfo(config);
             config.setModuleType(MODULE_TYPES[i]);
             config.setModuleName(MODULE_NAMES[i]);
             config.setStatus("1"); // 默认停用，需要用户配置
+            config.setCreateBy(username);
+            config.setCreateTime(DateUtils.getNowDate());
+            config.setDelFlag("0");
+
+            // 保存到数据库
+            try {
+                bsModuleApprovalConfigMapper.insertBsModuleApprovalConfig(config);
+                log.info("为租户创建默认模块配置: {}", MODULE_NAMES[i]);
+            } catch (Exception e) {
+                log.error("创建默认模块配置失败: {}", MODULE_NAMES[i], e);
+            }
+
             configs.add(config);
         }
-        
+
         return configs;
     }
 
     /**
-     * 确保所有模块配置都存在，如果有缺失则补充
+     * 确保所有模块配置都存在，如果有缺失则补充并保存
      */
-    private List<BsModuleApprovalConfig> ensureAllModuleConfigs(List<BsModuleApprovalConfig> existingConfigs) {
+    private List<BsModuleApprovalConfig> ensureAndSaveAllModuleConfigs(List<BsModuleApprovalConfig> existingConfigs) {
         // 获取已存在的模块类型
         Set<String> existingTypes = existingConfigs.stream()
                 .map(BsModuleApprovalConfig::getModuleType)
@@ -270,6 +290,7 @@ public class BsModuleApprovalConfigServiceImpl implements IBsModuleApprovalConfi
 
         // 检查是否有缺失的模块类型
         List<BsModuleApprovalConfig> allConfigs = new ArrayList<>(existingConfigs);
+        String username = SecurityUtils.getUsername();
 
         for (int i = 0; i < MODULE_TYPES.length; i++) {
             String moduleType = MODULE_TYPES[i];
@@ -280,9 +301,18 @@ public class BsModuleApprovalConfigServiceImpl implements IBsModuleApprovalConfi
                 config.setModuleType(moduleType);
                 config.setModuleName(MODULE_NAMES[i]);
                 config.setStatus("1"); // 默认停用，需要用户配置
-                allConfigs.add(config);
+                config.setCreateBy(username);
+                config.setCreateTime(DateUtils.getNowDate());
+                config.setDelFlag("0");
 
-                log.info("为租户补充缺失的模块配置: {}", MODULE_NAMES[i]);
+                // 保存到数据库
+                try {
+                    bsModuleApprovalConfigMapper.insertBsModuleApprovalConfig(config);
+                    allConfigs.add(config);
+                    log.info("为租户补充缺失的模块配置: {}", MODULE_NAMES[i]);
+                } catch (Exception e) {
+                    log.error("补充模块配置失败: {}", MODULE_NAMES[i], e);
+                }
             }
         }
 

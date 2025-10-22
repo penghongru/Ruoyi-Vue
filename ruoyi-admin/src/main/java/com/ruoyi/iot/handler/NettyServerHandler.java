@@ -5,6 +5,7 @@ import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.iot.util.GatewayStatus;
+import com.ruoyi.iot.util.ModbusResponseValidator;
 import com.ruoyi.iot.util.ModbusRtuUtils;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -83,22 +84,67 @@ public class NettyServerHandler extends BaseHandler<Object> {
                             return;
                         }
                         LOGGER.debug("消息前8个字节: {}", bytesToDebugHex(rawBytes, 8));
-                        // CRC校验
-                        if (!ModbusRtuUtils.validateCrcEither(rawBytes)) {
-                            LOGGER.warn("来自网关 {} 的CRC校验失败", getGatewayCode(ctx.channel()));
-//                            return;
-                        }
+
+                        // 转换为十六进制字符串
                         String hexData = ModbusRtuUtils.bytesToHex(rawBytes);
-                        LOGGER.info("接收到网关 {} 返回数据:{}", 
-                                Optional.of(ctx).map(ChannelHandlerContext::channel)
-                                       .map(channel -> channel.attr(GATEWAY_CODE).get())
-                                       .orElse(""), 
-                                hexData);
-                        future.complete(hexData);
-                        ctx.channel().attr(RESPONSE_FUTURE).set(null);
-                        
-                        // 信道完成了一个响应，检查是否有下一个待处理的指令
-                        processNextCommandInQueue(ctx.channel());
+                        String gatewayCode = Optional.of(ctx).map(ChannelHandlerContext::channel)
+                                .map(channel -> channel.attr(GATEWAY_CODE).get())
+                                .orElse("");
+
+                        LOGGER.info("接收到网关 {} 返回数据:{}", gatewayCode, hexData);
+
+                        // 获取发送的指令
+                        String sentCommand = ctx.channel().attr(SENT_COMMAND).get();
+
+                        // 校验响应数据
+                        boolean validationPassed = false;
+                        if (sentCommand != null && !sentCommand.isEmpty()) {
+                            ModbusResponseValidator.ValidationResult validationResult =
+                                ModbusResponseValidator.validate(sentCommand, hexData);
+
+                            if (validationResult.isValid()) {
+                                LOGGER.debug("响应数据校验通过: 网关={}", gatewayCode);
+                                validationPassed = true;
+                            } else {
+                                LOGGER.error("响应数据校验失败: 网关={}, 原因={}, 发送指令={}, 响应数据={}",
+                                    gatewayCode, validationResult.getMessage(), sentCommand, hexData);
+
+                                // 校验失败,不解析数据,返回空字符串
+                                future.complete("");
+                                ctx.channel().attr(RESPONSE_FUTURE).set(null);
+                                ctx.channel().attr(SENT_COMMAND).set(null);
+
+                                // 处理下一个命令
+                                processNextCommandInQueue(ctx.channel());
+                                return;
+                            }
+                        } else {
+                            // 没有记录发送的指令,只进行CRC校验
+                            LOGGER.warn("未找到发送的指令记录,仅进行CRC校验: 网关={}", gatewayCode);
+                            if (!ModbusRtuUtils.validateCrcEither(rawBytes)) {
+                                LOGGER.error("CRC校验失败: 网关={}, 响应数据={}", gatewayCode, hexData);
+
+                                // CRC校验失败,返回空字符串
+                                future.complete("");
+                                ctx.channel().attr(RESPONSE_FUTURE).set(null);
+                                ctx.channel().attr(SENT_COMMAND).set(null);
+
+                                // 处理下一个命令
+                                processNextCommandInQueue(ctx.channel());
+                                return;
+                            }
+                            validationPassed = true;
+                        }
+
+                        // 校验通过,返回数据
+                        if (validationPassed) {
+                            future.complete(hexData);
+                            ctx.channel().attr(RESPONSE_FUTURE).set(null);
+                            ctx.channel().attr(SENT_COMMAND).set(null);
+
+                            // 信道完成了一个响应，检查是否有下一个待处理的指令
+                            processNextCommandInQueue(ctx.channel());
+                        }
                     } catch (Exception e) {
                         LOGGER.error("处理消息时发生错误", e);
                     }
@@ -139,11 +185,14 @@ public class NettyServerHandler extends BaseHandler<Object> {
                     if (queue.remove(nextTask)) {
                         // 设置新的Future
                         channel.attr(RESPONSE_FUTURE).set(nextTask.getFuture());
-                        
+
                         // 转换命令并添加CRC校验
                         String sendCommand = ModbusRtuUtils.transform(nextTask.getCommand().replaceAll(" ",""));
                         LOGGER.info("从队列处理下一条指令，向网关发送指令:{}", sendCommand);
-                        
+
+                        // 保存发送的指令,用于后续响应校验
+                        channel.attr(SENT_COMMAND).set(sendCommand);
+
                         // 转换为字节数组并发送
                         byte[] commandBytes = hexStringToByteArray(sendCommand);
                         channel.writeAndFlush(Unpooled.wrappedBuffer(commandBytes));
@@ -263,15 +312,18 @@ public class NettyServerHandler extends BaseHandler<Object> {
             if (activeFuture == null) {
                 // 没有活跃请求，直接处理
                 channel.attr(RESPONSE_FUTURE).set(future);
-                
+
                 // 转换命令并添加CRC校验
                 String sendCommand = ModbusRtuUtils.transform(command.replaceAll(" ",""));
                 LOGGER.info("向网关: {} 发送指令:{}", gateway.getName(), sendCommand);
-                
+
+                // 保存发送的指令,用于后续响应校验
+                channel.attr(SENT_COMMAND).set(sendCommand);
+
                 // 转换为字节数组并发送
                 byte[] commandBytes = hexStringToByteArray(sendCommand);
                 LOGGER.debug("发送字节: {}", Arrays.toString(commandBytes));
-                
+
                 channel.writeAndFlush(Unpooled.wrappedBuffer(commandBytes));
             } else {
                 // 已有活跃请求，加入队列等待
@@ -286,26 +338,29 @@ public class NettyServerHandler extends BaseHandler<Object> {
             } catch (TimeoutException e) {
                 // 从队列中移除任务
                 commandQueue.remove(task);
-                
+
                 // 如果是当前活跃的任务超时，需要清除并处理下一个任务
                 if (channel.attr(RESPONSE_FUTURE).get() == future) {
                     channel.attr(RESPONSE_FUTURE).set(null);
+                    channel.attr(SENT_COMMAND).set(null);
                     processNextCommandInQueue(channel);
                 }
-                
+
                 throw new ServiceException("终端响应超时");
             } catch (ExecutionException e) {
                 // 检查是否是当前活跃的任务
                 if (channel.attr(RESPONSE_FUTURE).get() == future) {
                     channel.attr(RESPONSE_FUTURE).set(null);
+                    channel.attr(SENT_COMMAND).set(null);
                     processNextCommandInQueue(channel);
                 }
-                
+
                 throw new ServiceException("指令发送执行异常");
             } catch (InterruptedException e) {
                 // 检查是否是当前活跃的任务
                 if (channel.attr(RESPONSE_FUTURE).get() == future) {
                     channel.attr(RESPONSE_FUTURE).set(null);
+                    channel.attr(SENT_COMMAND).set(null);
                     processNextCommandInQueue(channel);
                 }
                 

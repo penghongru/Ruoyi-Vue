@@ -78,27 +78,46 @@
         </el-col>
         <el-col :span="12">
            <el-form-item label="角色">
-             <!-- 管理员用户角色字段不可编辑 -->
-             <div v-if="isAdminUser">
-               <div class="admin-role-tip">
-                 <i class="el-icon-info"></i>
-                 <span>该用户为管理员用户，角色不可修改</span>
-               </div>
+             <!-- 管理员用户：隐藏角色选择器，显示提示信息 -->
+             <div v-if="isAdminUser" class="admin-role-tip">
+               <i class="el-icon-info"></i>
+               <span>该用户为管理员用户，角色不可修改</span>
              </div>
-             <!-- 普通用户角色字段可编辑 -->
-             <div v-else>
-               <el-select v-model="form.roleIds" multiple placeholder="请选择角色">
-                 <el-option
-                   v-for="item in roleOptions"
-                   :key="item.roleId"
-                   :label="item.roleName"
-                   :value="item.roleId"
-                   :disabled="item.status == 1"
-                 ></el-option>
-               </el-select>
-             </div>
+             <!-- 普通用户：显示角色选择器 -->
+             <el-select
+               v-else
+               v-model="form.roleIds"
+               multiple
+               placeholder="请选择角色"
+             >
+               <el-option
+                 v-for="item in roleOptions"
+                 :key="item.roleId"
+                 :label="item.roleName"
+                 :value="item.roleId"
+                 :disabled="item.status == 1"
+               ></el-option>
+             </el-select>
            </el-form-item>
          </el-col>
+      </el-row>
+      <el-row>
+        <el-col :span="24">
+          <el-form-item label="大屏类型" prop="dashboardFlag">
+            <el-select v-model="form.dashboardFlag" placeholder="请选择大屏类型" style="width: 100%">
+              <el-option
+                v-for="dict in dict.type.end_customer_dashboard_flag"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              ></el-option>
+            </el-select>
+            <div class="el-form-item-tip" v-if="adminDashboardInfo">
+              <i class="el-icon-info"></i>
+              <span>默认继承管理员（{{ adminDashboardInfo.adminUserName }}）的配置</span>
+            </div>
+          </el-form-item>
+        </el-col>
       </el-row>
       <el-row>
         <el-col :span="24">
@@ -116,10 +135,10 @@
 </template>
 <script>
 
-import {addUser, getUser, updateUser} from "@/api/system/user";
+import {addUser, getUser, updateUser, getAdminDashboardFlag} from "@/api/system/user";
 
 export default {
-  dicts: ['sys_normal_disable', 'sys_user_sex'],
+  dicts: ['sys_normal_disable', 'sys_user_sex', 'end_customer_dashboard_flag'],
   data() {
     return {
       open: false,
@@ -157,16 +176,18 @@ export default {
       },
       // 岗位选项
       postOptions: [],
-             // 角色选项
-       roleOptions: [],
-       // 回调函数
-       callback:() => {},
-       // 默认密码
-       initPassword: undefined,
-       // 是否为管理员用户
-       isAdminUser: false,
-       // 当前部门的管理员用户ID
-       adminUserId: null
+      // 角色选项
+      roleOptions: [],
+      // 回调函数
+      callback:() => {},
+      // 默认密码
+      initPassword: undefined,
+      // 是否为管理员用户
+      isAdminUser: false,
+      // 当前部门的管理员用户ID
+      adminUserId: null,
+      // 管理员大屏配置信息
+      adminDashboardInfo: null
     }
   },
   created() {
@@ -191,10 +212,10 @@ export default {
          this.roleOptions = response.roles;
          this.$set(this.form, "postIds", response.postIds);
          this.$set(this.form, "roleIds", response.roleIds);
-         
+
          // 判断是否为管理员用户 - 使用严格比较，确保类型一致
          this.isAdminUser = this.adminUserId && String(this.form.userId) === String(this.adminUserId);
-         
+
          this.open = true;
          this.title = "修改员工";
          this.form.password = "";
@@ -209,10 +230,13 @@ export default {
       getUser().then(response => {
         this.postOptions = response.posts;
         this.roleOptions = response.roles;
-        
+
         this.open = true;
         this.title = "添加员工";
         this.form.password = this.initPassword;
+
+        // 获取租户管理员的大屏配置
+        this.loadAdminDashboardFlag();
 
         // 初始化表单
         if (formInit) {
@@ -220,29 +244,37 @@ export default {
         }
       });
     },
+    /** 加载租户管理员的大屏配置 */
+    loadAdminDashboardFlag() {
+      getAdminDashboardFlag().then(response => {
+        if (response.code === 200) {
+          this.adminDashboardInfo = {
+            dashboardFlag: response.data.dashboardFlag,
+            adminUserName: response.data.adminUserName
+          };
+          // 默认继承管理员的大屏配置
+          if (!this.form.dashboardFlag && this.adminDashboardInfo.dashboardFlag) {
+            this.form.dashboardFlag = this.adminDashboardInfo.dashboardFlag;
+          }
+        }
+      }).catch(() => {
+        // 如果获取失败，不影响表单的其他功能
+        this.adminDashboardInfo = null;
+      });
+    },
          /** 提交按钮 */
      submitForm: function() {
        this.$refs["form"].validate(valid => {
          if (valid) {
            if (this.form.userId != undefined) {
-             // 如果是管理员用户，不更新角色信息
-             if (this.isAdminUser) {
-               // 从表单中移除角色信息，避免被修改
-               const updateData = { ...this.form };
-               delete updateData.roleIds;
-               updateUser(updateData).then(response => {
-                 this.$modal.msgSuccess("修改成功");
-                 this.open = false;
-                 this.callback(response)
-               });
-             } else {
-               updateUser(this.form).then(response => {
-                 this.$modal.msgSuccess("修改成功");
-                 this.open = false;
-                 this.callback(response)
-               });
-             }
+             // 修改用户
+             updateUser(this.form).then(response => {
+               this.$modal.msgSuccess("修改成功");
+               this.open = false;
+               this.callback(response)
+             });
            } else {
+             // 新增用户
              addUser(this.form).then(response => {
                this.$modal.msgSuccess("新增成功");
                this.open = false;
@@ -266,18 +298,34 @@ export default {
          status: "0",
          remark: undefined,
          postIds: [],
-         roleIds: []
+         roleIds: [],
+         dashboardFlag: undefined
        };
        this.resetForm("form");
        // 重置管理员用户状态
        this.isAdminUser = false;
        this.adminUserId = null;
+       // 重置管理员大屏配置信息
+       this.adminDashboardInfo = null;
      }
   }
 }
 </script>
 
 <style scoped lang="scss">
+.el-form-item-tip {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #909399;
+  display: flex;
+  align-items: center;
+
+  i {
+    margin-right: 4px;
+    color: #409EFF;
+  }
+}
+
 .admin-role-tip {
   display: flex;
   align-items: center;
@@ -289,18 +337,18 @@ export default {
   font-size: 14px;
   box-shadow: 0 2px 8px rgba(123, 31, 162, 0.1);
   transition: all 0.3s ease;
-  
+
   &:hover {
     box-shadow: 0 4px 12px rgba(123, 31, 162, 0.15);
     transform: translateY(-1px);
   }
-  
+
   i {
     margin-right: 8px;
     font-size: 16px;
     color: #9c27b0;
   }
-  
+
   span {
     font-weight: 500;
     line-height: 1.4;

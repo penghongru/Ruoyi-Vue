@@ -1,12 +1,16 @@
 package com.ruoyi.business.basic.service.impl;
 
 import com.ruoyi.business.basic.domain.BsAgent;
+import com.ruoyi.business.basic.domain.BsEndCustomer;
 import com.ruoyi.business.basic.mapper.BsAgentMapper;
+import com.ruoyi.business.basic.mapper.BsEndCustomerMapper;
 import com.ruoyi.business.basic.service.IBsAgentService;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.uuid.Seq;
 import com.ruoyi.constants.SysDeptConstant;
 import com.ruoyi.system.service.ISysConfigService;
@@ -29,6 +33,8 @@ import java.util.Optional;
 public class BsAgentServiceImpl implements IBsAgentService {
     @Resource
     private BsAgentMapper bsAgentMapper;
+    @Resource
+    private BsEndCustomerMapper endCustomerMapper;
     @Resource
     private ISysDeptService sysDeptService;
     @Resource
@@ -67,6 +73,9 @@ public class BsAgentServiceImpl implements IBsAgentService {
     @Override
     @Transactional
     public int insertBsAgent(BsAgent bsAgent) {
+        // 检查手机号是否已被其他代理商或终端客户使用
+        checkPhoneUnique(bsAgent.getPhone(), null);
+
         bsAgent.setCode(Seq.getId());
 
         // 为渠道伙伴分配指定范围内的ID（1000000000-1999999999）
@@ -227,6 +236,9 @@ public class BsAgentServiceImpl implements IBsAgentService {
     @Override
     @Transactional
     public int updateBsAgent(BsAgent bsAgent) {
+        // 检查手机号是否已被其他代理商或终端客户使用
+        checkPhoneUnique(bsAgent.getPhone(), bsAgent.getId());
+
         // 先更新代理商基本信息
         int result = bsAgentMapper.updateBsAgent(bsAgent);
 
@@ -286,5 +298,40 @@ public class BsAgentServiceImpl implements IBsAgentService {
     @Override
     public boolean containsAgent(Long deptId) {
         return bsAgentMapper.countAgentByDeptId(deptId) > 0;
+    }
+
+    /**
+     * 检查手机号是否已被其他代理商或终端客户使用
+     *
+     * @param phone 手机号
+     * @param excludeId 排除的ID（编辑时排除自己，新增时传null）
+     */
+    private void checkPhoneUnique(String phone, Long excludeId) {
+        if (StringUtils.isEmpty(phone)) {
+            return;
+        }
+
+        // 检查是否有其他代理商使用了这个手机号
+        BsAgent queryAgent = new BsAgent();
+        queryAgent.setPhone(phone);
+        List<BsAgent> agents = bsAgentMapper.selectBsAgentList(queryAgent);
+
+        for (BsAgent agent : agents) {
+            // 排除自己
+            if (excludeId != null && agent.getId().equals(excludeId)) {
+                continue;
+            }
+            throw new ServiceException("手机号 " + phone + " 已被代理商【" + agent.getName() + "】使用，不能重复配置");
+        }
+
+        // 检查是否有终端客户使用了这个手机号
+        BsEndCustomer queryCustomer = new BsEndCustomer();
+        queryCustomer.setPhone(phone);
+        List<BsEndCustomer> customers = endCustomerMapper.selectBsEndCustomerList(queryCustomer);
+
+        if (!customers.isEmpty()) {
+            BsEndCustomer customer = customers.get(0);
+            throw new ServiceException("手机号 " + phone + " 已被终端客户【" + customer.getName() + "】使用，不能重复配置");
+        }
     }
 }
