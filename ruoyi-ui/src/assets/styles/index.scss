@@ -500,7 +500,7 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   }
 
   .project-monitor-box {
-    height: calc((100vh - 75px) / 2 - 75px) !important;
+    height: calc((100vh - 105px) / 2 - 105px) !important;
     overflow: auto;
   }
 }
@@ -1315,6 +1315,15 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   background: url('../../assets/dashboard/quan2.png') center center / 100% 100% no-repeat;
   width: 99px;
   height: 77px;
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  justify-content: center;
+}
+.quan2 {
+  background: url('../../assets/dashboard/quan2.png') center center / 100% 100% no-repeat;
+  width: 158.4px;
+  height: 123.2px;
   display: flex;
   flex-direction: column;
   margin: 0 auto;

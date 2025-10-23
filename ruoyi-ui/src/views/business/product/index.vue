@@ -337,6 +337,14 @@
                   </el-switch>
                 </template>
               </el-table-column>
+              <el-table-column align="center" label="是否允许客户报警" width="130">
+                <template slot-scope="scope">
+                  <el-switch v-model="scope.row.allowCustomerAlarm" active-value="1" inactive-value="0"> 
+                    <template slot="active">是</template>
+                    <template slot="inactive">否</template>
+                  </el-switch>
+                </template>
+              </el-table-column>
               <el-table-column align="center" label="报警标识" width="100">
                 <template slot-scope="scope">
                   <el-select v-model="scope.row.errorFlag" size="mini">

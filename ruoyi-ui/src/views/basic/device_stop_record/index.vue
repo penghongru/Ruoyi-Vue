@@ -173,6 +173,11 @@
       <el-table-column label="设备编号" align="center" prop="deviceId"/>
       <el-table-column label="设备名称" align="center" prop="deviceName" show-overflow-tooltip/>
       <el-table-column label="关联影响设备数" align="center" prop="linkCount"/>
+      <el-table-column label="记录时间" align="center" prop="recordTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.recordTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="停机开始时间" align="center" prop="startTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.startTime, '{h}:{i}:{s}') }}</span>
@@ -181,11 +186,6 @@
       <el-table-column label="停机结束时间" align="center" prop="endTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.endTime, '{h}:{i}:{s}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="记录时间" align="center" prop="recordTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.recordTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="审批状态" align="center" prop="approvalStatus" width="100">
@@ -288,6 +288,17 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
+            <el-form-item label="记录时间" prop="recordTime">
+              <el-date-picker clearable
+                              v-model="form.recordTime"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择记录时间"
+                              @change="handleFormRecordTimeChange">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
             <el-form-item label="停机开始时间" prop="startTime">
               <el-time-picker
                 v-model="form.startTimeOnly"
@@ -321,17 +332,6 @@
               <div v-if="!form.recordTime" style="color: #909399; font-size: 12px; margin-top: 4px;">
                 请先选择记录时间
               </div>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="记录时间" prop="recordTime">
-              <el-date-picker clearable
-                              v-model="form.recordTime"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择记录时间"
-                              @change="handleFormRecordTimeChange">
-              </el-date-picker>
             </el-form-item>
           </el-col>
         </el-row>

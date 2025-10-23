@@ -206,6 +206,15 @@
               <ChoiceCustomer v-model="form.deviceCustomerName" placeholder="请输入客户"/>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="跳转组态" prop="jumpConfigurationId">
+              <el-select v-model="form.jumpConfigurationId" placeholder="请选择跳转组态">
+                <el-option v-for="item in customer_configurationList" :key="item.id" :label="'#' + item.id + ' / ' + item.name" :value="item.id" />
+              </el-select>
+            </el-form-item>
+          </el-col>
           <el-col :span="12">
             <el-form-item label="代理商名称" prop="agentName">
               <el-input v-model="form.agentName" placeholder="请输入代理商名称" />

@@ -6,6 +6,8 @@
           <el-select v-model="nowPc" style="width: 220px;" size="small" @change="getPcSize" class="t-l">
             <el-option v-for="(pc, idx) in pcModel" :value="idx" :label="pc.name + '(' + pc.width + ' x ' + pc.height + ')'" :key="idx">{{ pc.name }} ({{ pc.width }} x {{ pc.height }})</el-option>
           </el-select>
+
+          <el-button type="primary" class="m-l" size="small" @click="setActive(null)">设置组态界面</el-button>
         </div>
 
         <div class="pos-r b-white" :style="' margin: 0 auto; border-radius: 0 0 5px 5px; overflow: hidden;' + pageStyle">
@@ -21,6 +23,9 @@
               <div style="width: 200%; height: 200%; transform: scale(0.5); position: absolute; left: -50%; bottom: -50%;">
                 <div :style="'position: relative; width: 100%; height: 100%; background-image: url(\'' + backgroundImg + '\'); background-repeat: no-repeat; background-size: 100%;'">
                   <Material :obj="item" :idx="idx" v-for="(item, idx) in metadata.list" :key="idx" @setActive="setActive" :class="active === idx ? 'b-all' : 'material-item'" />
+                  <div v-if="metadata.show_box === 'true'" class="pos-a" style="top: 0px; right: 0px; height: 100%; padding: 10px; background-color: rgb(0 35 115 / 70%); width: 30%; min-width: 390px;">
+                    <ShowBox />
+                  </div>
                 </div>
               </div>
             </div>
@@ -49,10 +54,12 @@
 <script>
 import { pcModel } from '@/utils/enumeration.js'
 import Material from './material.vue'
+import ShowBox from './showBox.vue'
 
 export default {
   components: {
-    Material
+    Material,
+    ShowBox
   },
   props: {
     title: {
