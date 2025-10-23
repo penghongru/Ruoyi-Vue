@@ -9,6 +9,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="code"    column="code"    />
         <result property="customerId"    column="customer_id"    />
         <result property="customerName"    column="customer_name"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
         <result property="deviceId"    column="device_id"    />
         <result property="deviceName"    column="device_name"    />
         <result property="identifyCode"    column="identify_code"    />
@@ -23,14 +25,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsSequenceApplyVo">
-        select id, code, customer_id, customer_name, device_id, device_name, identify_code, sequence_code, status, reply_date, del_flag, create_by, create_time, update_by, update_time from bs_sequence_apply
+        select id, code, customer_id, customer_name, agent_id, agent_name, device_id, device_name, identify_code, sequence_code, status, reply_date, del_flag, create_by, create_time, update_by, update_time from bs_sequence_apply
     </sql>
 
     <select id="selectBsSequenceApplyList" parameterType="BsSequenceApply" resultMap="BsSequenceApplyResult">
         <include refid="selectBsSequenceApplyVo"/>
         <where>
             <if test="code != null  and code != ''"> and code = #{code}</if>
+            <if test="customerId != null"> and customer_id = #{customerId}</if>
             <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="agentId != null"> and agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
             <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
             <if test="identifyCode != null  and identifyCode != ''"> and identify_code like concat('%', #{identifyCode}, '%')</if>
             <if test="sequenceCode != null  and sequenceCode != ''"> and sequence_code like concat('%', #{sequenceCode}, '%')</if>
@@ -52,6 +57,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="code != null and code != ''">code,</if>
             <if test="customerId != null">customer_id,</if>
             <if test="customerName != null and customerName != ''">customer_name,</if>
+            <if test="agentId != null">agent_id,</if>
+            <if test="agentName != null and agentName != ''">agent_name,</if>
             <if test="deviceId != null">device_id,</if>
             <if test="deviceName != null and deviceName != ''">device_name,</if>
             <if test="identifyCode != null and identifyCode != ''">identify_code,</if>
@@ -68,6 +75,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="code != null and code != ''">#{code},</if>
             <if test="customerId != null">#{customerId},</if>
             <if test="customerName != null and customerName != ''">#{customerName},</if>
+            <if test="agentId != null">#{agentId},</if>
+            <if test="agentName != null and agentName != ''">#{agentName},</if>
             <if test="deviceId != null">#{deviceId},</if>
             <if test="deviceName != null and deviceName != ''">#{deviceName},</if>
             <if test="identifyCode != null and identifyCode != ''">#{identifyCode},</if>
@@ -88,6 +97,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="code != null and code != ''">code = #{code},</if>
             <if test="customerId != null">customer_id = #{customerId},</if>
             <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="agentName != null and agentName != ''">agent_name = #{agentName},</if>
             <if test="deviceId != null">device_id = #{deviceId},</if>
             <if test="deviceName != null and deviceName != ''">device_name = #{deviceName},</if>
             <if test="identifyCode != null and identifyCode != ''">identify_code = #{identifyCode},</if>

@@ -6,15 +6,16 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.common.utils.IDataBelong;
 
 /**
  * 反馈评价管理对象 bs_feedback
- * 
+ *
  * @author hongru
  * @date 2025-02-19
  */
 @ApiModel(value = "反馈评价管理")
-public class BsFeedback extends BaseEntity {
+public class BsFeedback extends BaseEntity implements IDataBelong {
     private static final long serialVersionUID = 1L;
 
     @ApiModelProperty(value = "编号")
@@ -27,6 +28,14 @@ public class BsFeedback extends BaseEntity {
     @Excel(name = "客户名称")
     @ApiModelProperty(value = "客户名称")
     private String customerName;
+
+    @Excel(name = "代理商编号")
+    @ApiModelProperty(value = "代理商编号")
+    private Long agentId;
+
+    @Excel(name = "代理商名称")
+    @ApiModelProperty(value = "代理商名称")
+    private String agentName;
 
     @Excel(name = "反馈类型")
     @ApiModelProperty(value = "反馈类型")
@@ -60,6 +69,20 @@ public class BsFeedback extends BaseEntity {
     public String getCustomerName() {
         return customerName;
     }
+    public void setAgentId(Long agentId) {
+        this.agentId = agentId;
+    }
+
+    public Long getAgentId() {
+        return agentId;
+    }
+    public void setAgentName(String agentName) {
+        this.agentName = agentName;
+    }
+
+    public String getAgentName() {
+        return agentName;
+    }
     public void setType(String type) {
         this.type = type;
     }
@@ -88,6 +111,8 @@ public class BsFeedback extends BaseEntity {
             .append("id", getId())
             .append("customerId", getCustomerId())
             .append("customerName", getCustomerName())
+            .append("agentId", getAgentId())
+            .append("agentName", getAgentName())
             .append("type", getType())
             .append("content", getContent())
             .append("delFlag", getDelFlag())
