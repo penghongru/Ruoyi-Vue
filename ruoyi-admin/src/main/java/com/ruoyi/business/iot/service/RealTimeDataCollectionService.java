@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.ruoyi.business.device.domain.*;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.device.service.IBsDeviceService;
+import com.ruoyi.business.device.service.IBsProductService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.collector.DeviceDataCollector;
@@ -37,6 +38,9 @@ public class RealTimeDataCollectionService {
 
     @Resource
     private IBsDeviceService deviceService;
+
+    @Resource
+    private IBsProductService productService;
 
 
 
@@ -99,7 +103,8 @@ public class RealTimeDataCollectionService {
             List<PropertyHistory> deviceData = buildPropertyHistoryList(hardware, propertyList, freshData);
 
             // 7. 检查是否有关联电表，如果有则同时采集电表数据并合并
-            if (hasRelatedMeter(device)) {
+            // 注意：关联设备数据读取只对'空压机'设备生效
+            if (isCompressorDevice(device) && hasRelatedMeter(device)) {
                 BsDevice meterDevice = findRelatedMeterDevice(device);
 
                 if (meterDevice != null) {
@@ -284,6 +289,41 @@ public class RealTimeDataCollectionService {
         } catch (Exception e) {
             log.error("构建设备{}的空PropertyHistory失败", device.getName(), e);
             return Collections.emptyList();
+        }
+    }
+
+    /**
+     * 判断设备是否为空压机
+     * 通过设备关联的产品的flag字段判断
+     *
+     * @param device 设备信息
+     * @return 是否为空压机设备
+     */
+    private boolean isCompressorDevice(BsDevice device) {
+        try {
+            // 1. 检查设备是否有产品ID
+            if (device.getProductId() == null) {
+                log.debug("设备{}没有关联产品，不是空压机设备", device.getName());
+                return false;
+            }
+
+            // 2. 查询产品信息
+            BsProduct product = cacheService.getProduct(device.getProductId());
+            if (product == null) {
+                log.warn("设备{}关联的产品不存在: productId={}", device.getName(), device.getProductId());
+                return false;
+            }
+
+            // 3. 判断产品的flag字段是否为"空压机"
+            boolean isCompressor = "空压机".equals(product.getFlag());
+            log.debug("设备{}的产品标识为: {}, 是否为空压机: {}",
+                     device.getName(), product.getFlag(), isCompressor);
+
+            return isCompressor;
+
+        } catch (Exception e) {
+            log.error("判断设备{}是否为空压机时发生异常", device.getName(), e);
+            return false;
         }
     }
 

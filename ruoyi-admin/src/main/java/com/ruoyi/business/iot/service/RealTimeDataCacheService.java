@@ -5,11 +5,13 @@ import com.google.common.cache.CacheBuilder;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.domain.BsHardware;
+import com.ruoyi.business.device.domain.BsProduct;
 import com.ruoyi.business.device.domain.BsProductProperty;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductPropertyService;
+import com.ruoyi.business.device.service.IBsProductService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,6 +46,9 @@ public class RealTimeDataCacheService {
     @Resource
     private IBsProductPropertyService productPropertyService;
 
+    @Resource
+    private IBsProductService productService;
+
     // 设备信息缓存，缓存60秒（优化：延长缓存时间，减少数据库查询）
     private final Cache<Long, BsDevice> deviceCache = CacheBuilder.newBuilder()
             .expireAfterWrite(60, TimeUnit.SECONDS)
@@ -58,6 +63,12 @@ public class RealTimeDataCacheService {
 
     // 硬件信息缓存，缓存60秒（优化：延长缓存时间，减少数据库查询）
     private final Cache<Long, BsHardware> hardwareCache = CacheBuilder.newBuilder()
+            .expireAfterWrite(60, TimeUnit.SECONDS)
+            .maximumSize(200)
+            .build();
+
+    // 产品信息缓存，缓存60秒
+    private final Cache<Long, BsProduct> productCache = CacheBuilder.newBuilder()
             .expireAfterWrite(60, TimeUnit.SECONDS)
             .maximumSize(200)
             .build();
@@ -141,6 +152,24 @@ public class RealTimeDataCacheService {
     }
 
     /**
+     * 获取产品信息（带缓存）
+     *
+     * @param productId 产品ID
+     * @return 产品信息
+     */
+    public BsProduct getProduct(Long productId) {
+        try {
+            return productCache.get(productId, () -> {
+                log.debug("缓存未命中，从数据库查询产品信息: {}", productId);
+                return productService.selectBsProductById(productId);
+            });
+        } catch (Exception e) {
+            log.error("获取产品信息失败: {}", productId, e);
+            return null;
+        }
+    }
+
+    /**
      * 批量获取产品属性配置（带缓存）
      *
      * @param productId 产品ID
@@ -191,12 +220,23 @@ public class RealTimeDataCacheService {
     }
 
     /**
+     * 清除指定产品的缓存
+     *
+     * @param productId 产品ID
+     */
+    public void evictProduct(Long productId) {
+        productCache.invalidate(productId);
+        log.debug("清除产品缓存: {}", productId);
+    }
+
+    /**
      * 清除所有缓存
      */
     public void evictAll() {
         deviceCache.invalidateAll();
         gatewayCache.invalidateAll();
         hardwareCache.invalidateAll();
+        productCache.invalidateAll();
         productPropertyCache.invalidateAll();
         log.info("清除所有实时数据查询缓存");
     }
@@ -208,10 +248,11 @@ public class RealTimeDataCacheService {
      */
     public String getCacheStats() {
         return String.format(
-                "设备缓存: %s, 网关缓存: %s, 硬件缓存: %s, 产品属性缓存: %s",
+                "设备缓存: %s, 网关缓存: %s, 硬件缓存: %s, 产品缓存: %s, 产品属性缓存: %s",
                 deviceCache.stats(),
                 gatewayCache.stats(),
                 hardwareCache.stats(),
+                productCache.stats(),
                 productPropertyCache.stats()
         );
     }
