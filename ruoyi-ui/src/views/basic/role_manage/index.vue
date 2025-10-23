@@ -628,8 +628,9 @@ export default {
               roleManageMenuTreeselect(roleId).then(response => {
                 let checkedKeys = response.checkedKeys
                 if (checkedKeys && checkedKeys.length > 0) {
-                  // 使用 setCheckedKeys 一次性设置所有勾选节点
-                  this.$refs.menu.setCheckedKeys(checkedKeys);
+                  // 过滤掉父节点,只设置叶子节点,避免父节点被勾选导致所有子节点都被勾选
+                  let leafKeys = this.filterLeafKeys(checkedKeys);
+                  this.$refs.menu.setCheckedKeys(leafKeys);
                 }
                 // 获取继承的权限
                 this.getInheritedPermissions(roleId);
@@ -764,15 +765,43 @@ export default {
       // 目前被选中的菜单节点
       let checkedKeys = this.$refs.menu.getCheckedKeys();
 
-      // 只有在父子不联动模式（menuCheckStrictly=true）时，才需要包含半选中的节点
-      // 在父子联动模式（menuCheckStrictly=false）时，只返回完全选中的节点
-      if (this.form.menuCheckStrictly) {
-        // 半选中的菜单节点
-        let halfCheckedKeys = this.$refs.menu.getHalfCheckedKeys();
-        checkedKeys.unshift.apply(checkedKeys, halfCheckedKeys);
-      }
+      // 半选中的菜单节点(父节点)
+      // 无论是否父子联动,都需要包含半选中的节点,否则会导致父菜单丢失
+      let halfCheckedKeys = this.$refs.menu.getHalfCheckedKeys();
+      checkedKeys.unshift.apply(checkedKeys, halfCheckedKeys);
 
       return checkedKeys;
+    },
+    /** 过滤出叶子节点 */
+    filterLeafKeys(keys) {
+      // 从菜单树中找出所有节点
+      const allNodes = this.getAllNodes(this.menuOptions);
+      const nodeMap = new Map();
+      allNodes.forEach(node => {
+        nodeMap.set(node.id, node);
+      });
+
+      // 过滤出叶子节点(没有子节点的节点)
+      return keys.filter(key => {
+        const node = nodeMap.get(key);
+        if (!node) return false;
+        // 如果节点没有children或children为空,则为叶子节点
+        return !node.children || node.children.length === 0;
+      });
+    },
+    /** 获取所有节点(递归) */
+    getAllNodes(nodes) {
+      let result = [];
+      if (!nodes || nodes.length === 0) return result;
+
+      nodes.forEach(node => {
+        result.push(node);
+        if (node.children && node.children.length > 0) {
+          result = result.concat(this.getAllNodes(node.children));
+        }
+      });
+
+      return result;
     },
     /** 验证权限范围 */
     validatePermissions(menuIds) {
