@@ -5,13 +5,53 @@
         设备列表
       </div>
 
+      <div class="p-l p-r">
+        <el-input placeholder="按编号客户名称进行搜索" v-model="queryParams.name" class="m-t" size="mini">
+          <el-button @click="getDeviceList" slot="append" icon="el-icon-search"></el-button>
+        </el-input>
+      </div>
+      
+      <div class="project-monitor-box b-t m-t p-10">
+        <div v-if="deviceLoading" style="height: 100%;" class="df-c">
+          <i class="el-icon-loading" size="60"></i>
+        </div>
+        <div v-else>
+          <el-row>
+            <el-col :span="8" v-for="(device, idx) in deviceList" :key="'device-' + idx">
+              <div class="t-c p-5" @click="addMaterial('home-device', device)">
+                <div class="b-all p-10 def-br pointer">
+                  <div :style="'width: 80%; height: 62px; background-image: url(' + getDeviceImg(device) + '); background-size: 80%; background-position: center; background-repeat: no-repeat; background-size: contain; margin: 0 auto;'">
+                  </div>
+                  <el-tooltip effect="dark" :content="device.name" placement="top">
+                    <div class="f11 ws-n t-c" style="overflow: hidden;">
+                      {{ device.name }}
+                    </div>
+                  </el-tooltip>
+                  <el-tooltip effect="dark" :content="device.customerName" placement="top">
+                    <div class="f11 ws-n t-c" style="overflow: hidden;">
+                      {{ device.customerName }}
+                    </div>
+                  </el-tooltip>
+                  <el-tooltip effect="dark" :content="device.code" placement="top">
+                    <div class="f11 ws-n t-c" style="overflow: hidden;">
+                      {{ device.code }}
+                    </div>
+                  </el-tooltip>
+                </div>
+              </div>
+            </el-col>
+          </el-row>
+          <el-empty v-if="deviceList.length === 0" description="暂无设备" :image-size="160"></el-empty>
+        </div>
+      </div>
+
       <!-- <div class="p-l p-r">
         <el-input placeholder="按编号客户名称进行搜索" v-model="queryParams.name" class="m-t" size="mini">
           <el-button @click="getDeviceList" slot="append" icon="el-icon-search"></el-button>
         </el-input>
       </div> -->
       
-      <div class="project-monitor-box b-t m-t p-10">
+      <div class="project-monitor-box b-t p-10" style="height: 130px !important;">
         <el-row>
           <el-col :span="8" v-for="(device, idx) in homeMetadata.list" :key="'device-' + idx">
             <div class="t-c p-5" @click="addMaterial('home-device', device)">
@@ -113,6 +153,24 @@
         </div>
       </div>
 
+      <div class="project-monitor-box b-t p-10" style="height: 130px !important;">
+        <el-row>
+          <el-col :span="8" v-for="(device, idx) in homeMetadata.list" :key="'device-' + idx">
+            <div class="t-c p-5" @click="addMaterial('home-device', device)">
+              <div class="b-all p-10 def-br pointer">
+                <div :style="'width: 100%; height: 60px; background-image: url(' + device.url + '); background-size: contain; background-position: center; background-repeat: no-repeat;'">
+                </div>
+                <el-tooltip effect="dark" :content="device.name" placement="top">
+                  <div class="f11 ws-n t-c" style="overflow: hidden; margin-top: 3px;">
+                    {{ device.name }}
+                  </div>
+                </el-tooltip>
+              </div>
+            </div>
+          </el-col>
+        </el-row>
+      </div>
+
       <div class="title p-10 b-b b-t l-h-32">
         线条
       </div>
@@ -160,8 +218,8 @@
       </div> -->
     </div>
     <div class="body xh-ya" id="pc-container" :style="'padding: 20px 0; background: #e8edf0;'">
-      <!-- :style="'background-image: url(\'' + this.backgroundImg + '\'); background-repeat: no-repeat;'" -->
       <Preview :title="title" :background-img="backgroundImg" :metadata="metadata" :active="active" @setActive="setActive" />
+      <!-- :style="'background-image: url(\'' + this.backgroundImg + '\'); background-repeat: no-repeat;'" -->
     </div>
     <div class="right">
       <div class="title b-b">
@@ -171,8 +229,23 @@
         </label>
       </div>
 
-      <div class="title" v-if="metadata.list && metadata.list[active]">
-        <Setting :obj="metadata.list[active]" :idx="active" @copy="copyMaterial" @remove="removeMaterial" />
+      <div class="title" v-if="metadata.list">
+        <Setting v-if="metadata.list[active]" :obj="metadata.list[active]" :idx="active" @copy="copyMaterial" @remove="removeMaterial" />
+        <div class="l-h-22 f12" v-else>
+          <div v-if="type === '1'">
+            <div class="m-t">
+              <label>
+                是否显示详情
+              </label>
+              <div class="m-t-xs">
+                <el-radio-group v-model="metadata.show_box" size="mini">
+                  <el-radio-button label="true">显示</el-radio-button>
+                  <el-radio-button label="false">隐藏</el-radio-button>
+                </el-radio-group>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -221,30 +294,30 @@ export default {
       backgroundImg: '',
       homeMetadata: {
         list: [
-          {
-            url: require('@/assets/dashboard/device/流量计.png'),
-            name: '露点仪'
-          },
-          {
-            url: require('@/assets/dashboard/device/智能电表.png'),
-            name: '智能电表'
-          },
-          {
-            url: require('@/assets/dashboard/device/空压机.png'),
-            name: '空压机'
-          },
-          {
-            url: require('@/assets/dashboard/device/干燥机.png'),
-            name: '干燥机'
-          },
-          {
-            url: require('@/assets/dashboard/device/传感器1.png'),
-            name: '水表'
-          },
-          {
-            url: require('@/assets/dashboard/device/fm.png'),
-            name: '流里计'
-          },
+          // {
+          //   url: require('@/assets/dashboard/device/流量计.png'),
+          //   name: '露点仪'
+          // },
+          // {
+          //   url: require('@/assets/dashboard/device/智能电表.png'),
+          //   name: '智能电表'
+          // },
+          // {
+          //   url: require('@/assets/dashboard/device/空压机.png'),
+          //   name: '空压机'
+          // },
+          // {
+          //   url: require('@/assets/dashboard/device/干燥机.png'),
+          //   name: '干燥机'
+          // },
+          // {
+          //   url: require('@/assets/dashboard/device/传感器1.png'),
+          //   name: '水表'
+          // },
+          // {
+          //   url: require('@/assets/dashboard/device/fm.png'),
+          //   name: '流里计'
+          // },
           {
             url: require('@/assets/dashboard/device/储气罐.png'),
             name: '储气罐'
@@ -330,6 +403,7 @@ export default {
         },
       ],
       metadata: {
+        show_box: false,
         list: []
       },
       // 弹出层标题
@@ -523,7 +597,12 @@ export default {
         item.productId = material.productId
         item.img = this.getDeviceImg(material)
       } else {
-        item.img = this.baseUrl + material.img
+        if (material.img) {
+          item.img = this.baseUrl + material.img
+        } else {
+          item.productId = material.productId
+          item.img = this.getDeviceImg(material)
+        }
       }
       if (material.url) {
         item.img = material.url

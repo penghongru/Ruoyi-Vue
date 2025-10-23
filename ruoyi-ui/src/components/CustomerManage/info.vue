@@ -21,7 +21,7 @@ export default {
   },
   props: {
     customerId: {
-      type: Number,
+      type: [Number, String],
       default: 0
     }
   },

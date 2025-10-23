@@ -206,6 +206,7 @@
                   <table class="w100 t-c f12" style="border-collapse: collapse; border-spacing: 0;">
                     <tr class="item">
                       <th style="height: 45px;">时间</th>
+                      <th>空压用电</th>
                       <th>总用气</th>
                       <th>再生气耗</th>
                       <th>单位能耗</th>
@@ -213,6 +214,9 @@
                     <tr style="border-bottom: 1px solid #48382778;" v-for="(item, idx) in energyGasElectricityUseDataData" :key="'table-' + idx">
                        <td style="height: 32px;">
                         {{ item.time }}
+                      </td>
+                      <td>
+                        {{ toFixed(item.electricityCost, 3) }}
                       </td>
                       <td>
                         {{ toFixed(item.gasUse, 3) }}
