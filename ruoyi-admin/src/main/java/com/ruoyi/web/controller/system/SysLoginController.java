@@ -1,14 +1,20 @@
 package com.ruoyi.web.controller.system;
 
+import com.ruoyi.business.basic.domain.BsAgent;
+import com.ruoyi.business.basic.domain.BsEndCustomer;
+import com.ruoyi.business.basic.mapper.BsAgentMapper;
+import com.ruoyi.business.basic.mapper.BsEndCustomerMapper;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysMenu;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginBody;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.framework.web.service.SysLoginService;
 import com.ruoyi.framework.web.service.SysPermissionService;
+import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.system.service.ISysMenuService;
 import com.ruoyi.system.service.ISysUserService;
 import io.swagger.annotations.Api;
@@ -40,6 +46,12 @@ public class SysLoginController {
     private SysPermissionService permissionService;
     @Resource
     private ISysUserService userService;
+    @Resource
+    private TokenService tokenService;
+    @Resource
+    private BsEndCustomerMapper endCustomerMapper;
+    @Resource
+    private BsAgentMapper agentMapper;
 
     @ApiOperation("登录方法")
     @PostMapping("/login")
@@ -84,35 +96,34 @@ public class SysLoginController {
     @ApiOperation("获取用户信息")
     @GetMapping("getInfo")
     public AjaxResult getInfo() {
-        SysUser user = SecurityUtils.getLoginUser().getUser();
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        SysUser user = loginUser.getUser();
 
-        // 如果用户的 dashboardFlag 为空，自动继承租户管理员的配置
-        if (StringUtils.isEmpty(user.getDashboardFlag())) {
+        // 如果用户的 dashboardFlag 为空或为"-1"(继承管理员配置)，自动继承租户管理员的配置
+        if (StringUtils.isEmpty(user.getDashboardFlag()) || "-1".equals(user.getDashboardFlag())) {
             try {
                 Long deptId = user.getDeptId();
                 // 只有非系统管理员且有部门ID的用户才需要继承配置
                 if (deptId != null && !SysUser.isAdmin(user.getUserId())) {
-                    // 查询该部门下的第一个用户（管理员）
-                    SysUser queryUser = new SysUser();
-                    queryUser.setDeptId(deptId);
-                    queryUser.setStatus("0"); // 只查询正常状态的用户
-                    List<SysUser> userList = userService.selectUserList(queryUser);
+                    // 获取租户管理员的用户ID
+                    Long adminUserId = getAdminUserIdByDeptId(deptId);
 
-                    if (userList != null && !userList.isEmpty()) {
-                        SysUser adminUser = userList.get(0);
-                        String adminDashboardFlag = adminUser.getDashboardFlag();
+                    if (adminUserId != null) {
+                        // 查询管理员用户信息
+                        SysUser adminUser = userService.selectUserById(adminUserId);
 
-                        // 如果管理员有配置，则继承
-                        if (StringUtils.isNotEmpty(adminDashboardFlag)) {
-                            user.setDashboardFlag(adminDashboardFlag);
-                            // 更新数据库中的用户配置
-                            SysUser updateUser = new SysUser();
-                            updateUser.setUserId(user.getUserId());
-                            updateUser.setDashboardFlag(adminDashboardFlag);
-                            userService.updateUser(updateUser);
+                        if (adminUser != null) {
+                            String adminDashboardFlag = adminUser.getDashboardFlag();
 
-                            log.info("用户 {} 自动继承管理员 {} 的大屏配置: {}",
-                                    user.getUserName(), adminUser.getUserName(), adminDashboardFlag);
+                            // 如果管理员有配置且不是"-1"(避免循环继承)，则继承
+                            if (StringUtils.isNotEmpty(adminDashboardFlag) && !"-1".equals(adminDashboardFlag)) {
+                                user.setDashboardFlag(adminDashboardFlag);
+                                // 更新Redis缓存中的LoginUser对象，确保前端能获取到最新的dashboardFlag
+                                tokenService.setLoginUser(loginUser);
+
+                                log.info("用户 {} 动态继承管理员 {} 的大屏配置: {}",
+                                        user.getUserName(), adminUser.getUserName(), adminDashboardFlag);
+                            }
                         }
                     }
                 }
@@ -131,6 +142,30 @@ public class SysLoginController {
         ajax.put("roles", roles);
         ajax.put("permissions", permissions);
         return ajax;
+    }
+
+    /**
+     * 根据部门ID获取租户管理员的用户ID
+     * 优先查询终端客户，如果没有则查询渠道伙伴
+     * 注意: deptId 等于终端客户/渠道伙伴的 id
+     *
+     * @param deptId 部门ID
+     * @return 管理员用户ID
+     */
+    private Long getAdminUserIdByDeptId(Long deptId) {
+        // 先查询终端客户 (deptId 就是终端客户的 id)
+        BsEndCustomer endCustomer = endCustomerMapper.selectBsEndCustomerById(deptId);
+        if (endCustomer != null && endCustomer.getUserId() != null) {
+            return endCustomer.getUserId();
+        }
+
+        // 如果不是终端客户，查询渠道伙伴 (deptId 就是渠道伙伴的 id)
+        BsAgent agent = agentMapper.selectBsAgentById(deptId);
+        if (agent != null && agent.getUserId() != null) {
+            return agent.getUserId();
+        }
+
+        return null;
     }
 
     @ApiOperation("获取路由信息")
