@@ -137,10 +137,15 @@ public class SysLoginController {
         Set<String> roles = permissionService.getRolePermission(user);
         // 权限集合
         Set<String> permissions = permissionService.getMenuPermission(user);
+
+        // 获取用户类型(终端客户/渠道伙伴/系统管理员)
+        String userType = getUserType(user);
+
         AjaxResult ajax = AjaxResult.success();
         ajax.put("user", user);
         ajax.put("roles", roles);
         ajax.put("permissions", permissions);
+        ajax.put("userType", userType);  // 添加用户类型字段
         return ajax;
     }
 
@@ -166,6 +171,40 @@ public class SysLoginController {
         }
 
         return null;
+    }
+
+    /**
+     * 获取用户类型
+     * 判断当前用户是终端客户、渠道伙伴还是系统管理员
+     *
+     * @param user 用户对象
+     * @return 用户类型: "end_customer"(终端客户) / "agent"(渠道伙伴) / "admin"(系统管理员)
+     */
+    private String getUserType(SysUser user) {
+        // 系统管理员判断
+        if (SysUser.isAdmin(user.getUserId())) {
+            return "admin";
+        }
+
+        Long deptId = user.getDeptId();
+        if (deptId == null) {
+            return "admin";  // 没有部门ID的用户视为系统管理员
+        }
+
+        // 先查询是否为终端客户 (deptId 等于终端客户的 id)
+        BsEndCustomer endCustomer = endCustomerMapper.selectBsEndCustomerById(deptId);
+        if (endCustomer != null) {
+            return "end_customer";
+        }
+
+        // 如果不是终端客户，查询是否为渠道伙伴 (deptId 等于渠道伙伴的 id)
+        BsAgent agent = agentMapper.selectBsAgentById(deptId);
+        if (agent != null) {
+            return "agent";
+        }
+
+        // 默认返回系统管理员
+        return "admin";
     }
 
     @ApiOperation("获取路由信息")
