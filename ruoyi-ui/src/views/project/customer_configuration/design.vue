@@ -233,7 +233,16 @@
         <Setting v-if="metadata.list[active]" :obj="metadata.list[active]" :idx="active" @copy="copyMaterial" @remove="removeMaterial" />
         <div class="l-h-22 f12" v-else>
           <div v-if="type === '1'">
-            <div class="m-t">
+            <div>
+              <label>
+                标题
+              </label>
+              <div class="m-t-xs">
+                <el-input v-model="metadata.title" size="mini" />
+              </div>
+            </div>
+
+            <div class="m-t-lg">
               <label>
                 是否显示详情
               </label>

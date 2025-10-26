@@ -164,3 +164,10 @@ export const realtimeStatistics = () => {
     method: 'get'
   })
 }
+
+export const materialDeviceStatus = () => {
+  return request({
+    url: '/index/v2/material/device/status',
+    method: 'post'
+  })
+}
