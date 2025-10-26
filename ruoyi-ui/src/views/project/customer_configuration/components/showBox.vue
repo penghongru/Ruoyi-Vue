@@ -110,11 +110,17 @@
   </div>
 </template>
 <script>
-import { energyUseRateAnalysisV2 } from '@/api/dashboard'
+import { energyUseRateAnalysisV2, materialDeviceStatus } from '@/api/dashboard'
 import LineChart from '../../../dashboard/LineChart.vue'
 export default {
   components: {
     LineChart
+  },
+  props: {
+    list: {
+      type: Array,
+      default: () => []
+    }
   },
   data () {
     return {
@@ -123,8 +129,21 @@ export default {
     }
   },
   methods: {
+    materialDeviceStatus () {
+      var postData = []
+      for (var idx in this.list) {
+        if (this.list[idx].type === 'type') {
+          postData.push(this.list[idx].id)
+        }
+      }
+      materialDeviceStatus(postData).then(res => {
+        console.log(res)
+        this.$emit('upRefTime')
+      })
+    },
     getEnergyUseRateAnalysisData () {
       energyUseRateAnalysisV2().then(res => {
+        this.$emit('upRefTime')
         this.energyUseRateAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
@@ -169,6 +188,7 @@ export default {
     }
   },
   mounted () {
+    this.materialDeviceStatus()
     this.getEnergyUseRateAnalysisData()
   }
 }
