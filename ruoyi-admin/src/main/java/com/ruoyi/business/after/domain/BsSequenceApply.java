@@ -8,15 +8,16 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.common.utils.IDataBelong;
 
 /**
  * 序列号申请对象 bs_sequence_apply
- * 
+ *
  * @author hongru
  * @date 2025-02-19
  */
 @ApiModel(value = "序列号申请")
-public class BsSequenceApply extends BaseEntity {
+public class BsSequenceApply extends BaseEntity implements IDataBelong {
     private static final long serialVersionUID = 1L;
 
     @ApiModelProperty(value = "编号")
@@ -33,6 +34,14 @@ public class BsSequenceApply extends BaseEntity {
     @Excel(name = "客户名称")
     @ApiModelProperty(value = "客户名称")
     private String customerName;
+
+    @Excel(name = "代理商编号")
+    @ApiModelProperty(value = "代理商编号")
+    private Long agentId;
+
+    @Excel(name = "代理商名称")
+    @ApiModelProperty(value = "代理商名称")
+    private String agentName;
 
     @Excel(name = "设备编号")
     @ApiModelProperty(value = "设备编号")
@@ -89,6 +98,20 @@ public class BsSequenceApply extends BaseEntity {
 
     public String getCustomerName() {
         return customerName;
+    }
+    public void setAgentId(Long agentId) {
+        this.agentId = agentId;
+    }
+
+    public Long getAgentId() {
+        return agentId;
+    }
+    public void setAgentName(String agentName) {
+        this.agentName = agentName;
+    }
+
+    public String getAgentName() {
+        return agentName;
     }
     public void setDeviceId(Long deviceId) {
         this.deviceId = deviceId;
@@ -147,6 +170,8 @@ public class BsSequenceApply extends BaseEntity {
             .append("code", getCode())
             .append("customerId", getCustomerId())
             .append("customerName", getCustomerName())
+            .append("agentId", getAgentId())
+            .append("agentName", getAgentName())
             .append("deviceId", getDeviceId())
             .append("deviceName", getDeviceName())
             .append("identifyCode", getIdentifyCode())

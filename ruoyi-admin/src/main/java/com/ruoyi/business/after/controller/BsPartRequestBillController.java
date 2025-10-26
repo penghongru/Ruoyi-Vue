@@ -19,7 +19,10 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.constants.SpecialUser;
+import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.after.domain.BsPartRequestBill;
@@ -49,10 +52,17 @@ public class BsPartRequestBillController extends BaseController {
     @Resource
     private IPartRequestOrderDataService partRequestOrderDataService;
 
+    @Resource
+    private BelongUtil belongUtil;
+
     @ApiOperation("查询配件申请列表")
     @PreAuthorize("@ss.hasPermi('after:part_request_bill:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsPartRequestBill bsPartRequestBill) {
+        // 非管理员用户只能查看归属当前用户的设备的配件申请
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsPartRequestBill, belongUtil.getBelong());
+        }
         startPage();
         List<BsPartRequestBill> list = bsPartRequestBillService.selectBsPartRequestBillList(bsPartRequestBill);
         return getDataTable(list);
@@ -63,6 +73,10 @@ public class BsPartRequestBillController extends BaseController {
     @Log(title = "配件申请", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsPartRequestBill bsPartRequestBill) {
+        // 非管理员用户只能导出归属当前用户的设备的配件申请
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsPartRequestBill, belongUtil.getBelong());
+        }
         List<BsPartRequestBill> list = bsPartRequestBillService.selectBsPartRequestBillList(bsPartRequestBill);
         ExcelUtil<BsPartRequestBill> util = new ExcelUtil<BsPartRequestBill>(BsPartRequestBill.class);
         util.exportExcel(response, list, "配件申请数据");

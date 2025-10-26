@@ -18,7 +18,10 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.constants.SpecialUser;
+import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.after.domain.BsFeedback;
@@ -39,10 +42,17 @@ public class BsFeedbackController extends BaseController {
     @Resource
     private IBsFeedbackService bsFeedbackService;
 
+    @Resource
+    private BelongUtil belongUtil;
+
     @ApiOperation("查询反馈评价管理列表")
     @PreAuthorize("@ss.hasPermi('business:feedback:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsFeedback bsFeedback) {
+        // 非管理员用户只能查看归属当前用户的反馈评价
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsFeedback, belongUtil.getBelong());
+        }
         startPage();
         List<BsFeedback> list = bsFeedbackService.selectBsFeedbackList(bsFeedback);
         return getDataTable(list);
@@ -53,6 +63,10 @@ public class BsFeedbackController extends BaseController {
     @Log(title = "反馈评价管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsFeedback bsFeedback) {
+        // 非管理员用户只能导出归属当前用户的反馈评价
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsFeedback, belongUtil.getBelong());
+        }
         List<BsFeedback> list = bsFeedbackService.selectBsFeedbackList(bsFeedback);
         ExcelUtil<BsFeedback> util = new ExcelUtil<BsFeedback>(BsFeedback.class);
         util.exportExcel(response, list, "反馈评价管理数据");

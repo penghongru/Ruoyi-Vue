@@ -18,7 +18,10 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.constants.SpecialUser;
+import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.after.domain.BsRevisitBill;
@@ -39,10 +42,17 @@ public class BsRevisitBillController extends BaseController {
     @Resource
     private IBsRevisitBillService bsRevisitBillService;
 
+    @Resource
+    private BelongUtil belongUtil;
+
     @ApiOperation("查询回访巡检保养列表")
     @PreAuthorize("@ss.hasPermi('after:revisit:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsRevisitBill bsRevisitBill) {
+        // 非管理员用户只能查看归属当前用户的回访巡检保养
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsRevisitBill, belongUtil.getBelong());
+        }
         startPage();
         List<BsRevisitBill> list = bsRevisitBillService.selectBsRevisitBillList(bsRevisitBill);
         return getDataTable(list);
@@ -53,6 +63,10 @@ public class BsRevisitBillController extends BaseController {
     @Log(title = "回访巡检保养", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsRevisitBill bsRevisitBill) {
+        // 非管理员用户只能导出归属当前用户的回访巡检保养
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsRevisitBill, belongUtil.getBelong());
+        }
         List<BsRevisitBill> list = bsRevisitBillService.selectBsRevisitBillList(bsRevisitBill);
         ExcelUtil<BsRevisitBill> util = new ExcelUtil<BsRevisitBill>(BsRevisitBill.class);
         util.exportExcel(response, list, "回访巡检保养数据");

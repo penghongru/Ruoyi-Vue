@@ -18,7 +18,10 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.constants.SpecialUser;
+import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.after.domain.BsSequenceApply;
@@ -39,6 +42,9 @@ public class BsSequenceApplyController extends BaseController {
     @Resource
     private IBsSequenceApplyService bsSequenceApplyService;
 
+    @Resource
+    private BelongUtil belongUtil;
+
     @ApiOperation(("回复序列号"))
     @PostMapping("/reply/{id}/{sequenceCode}")
     public AjaxResult reply(@PathVariable("id") Long id,@PathVariable("sequenceCode") String sequenceCode) {
@@ -49,6 +55,10 @@ public class BsSequenceApplyController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:sequence_apply:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsSequenceApply bsSequenceApply) {
+        // 非管理员用户只能查看归属当前用户的设备的序列号申请
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsSequenceApply, belongUtil.getBelong());
+        }
         startPage();
         List<BsSequenceApply> list = bsSequenceApplyService.selectBsSequenceApplyList(bsSequenceApply);
         return getDataTable(list);
@@ -59,6 +69,10 @@ public class BsSequenceApplyController extends BaseController {
     @Log(title = "序列号申请", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsSequenceApply bsSequenceApply) {
+        // 非管理员用户只能导出归属当前用户的设备的序列号申请
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsSequenceApply, belongUtil.getBelong());
+        }
         List<BsSequenceApply> list = bsSequenceApplyService.selectBsSequenceApplyList(bsSequenceApply);
         ExcelUtil<BsSequenceApply> util = new ExcelUtil<BsSequenceApply>(BsSequenceApply.class);
         util.exportExcel(response, list, "序列号申请数据");

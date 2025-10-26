@@ -18,7 +18,10 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.constants.SpecialUser;
+import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.after.domain.BsMaintenanceConsume;
@@ -39,10 +42,17 @@ public class BsMaintenanceConsumeController extends BaseController {
     @Resource
     private IBsMaintenanceConsumeService bsMaintenanceConsumeService;
 
+    @Resource
+    private BelongUtil belongUtil;
+
     @ApiOperation("查询维保耗材列表")
     @PreAuthorize("@ss.hasPermi('after:maintenance_consume:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsMaintenanceConsume bsMaintenanceConsume) {
+        // 非管理员用户只能查看归属当前用户的设备的维保耗材
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsMaintenanceConsume, belongUtil.getBelong());
+        }
         startPage();
         List<BsMaintenanceConsume> list = bsMaintenanceConsumeService.selectBsMaintenanceConsumeList(bsMaintenanceConsume);
         return getDataTable(list);
@@ -53,6 +63,10 @@ public class BsMaintenanceConsumeController extends BaseController {
     @Log(title = "维保耗材", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsMaintenanceConsume bsMaintenanceConsume) {
+        // 非管理员用户只能导出归属当前用户的设备的维保耗材
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsMaintenanceConsume, belongUtil.getBelong());
+        }
         List<BsMaintenanceConsume> list = bsMaintenanceConsumeService.selectBsMaintenanceConsumeList(bsMaintenanceConsume);
         ExcelUtil<BsMaintenanceConsume> util = new ExcelUtil<BsMaintenanceConsume>(BsMaintenanceConsume.class);
         util.exportExcel(response, list, "维保耗材数据");
