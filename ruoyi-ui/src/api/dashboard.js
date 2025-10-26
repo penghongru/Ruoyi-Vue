@@ -165,9 +165,10 @@ export const realtimeStatistics = () => {
   })
 }
 
-export const materialDeviceStatus = () => {
+export const materialDeviceStatus = (deviceIds) => {
   return request({
     url: '/index/v2/material/device/status',
-    method: 'post'
+    method: 'post',
+    data: deviceIds
   })
 }
