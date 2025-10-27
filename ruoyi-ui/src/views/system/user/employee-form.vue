@@ -61,8 +61,32 @@
             </el-radio-group>
           </el-form-item>
         </el-col>
+        <el-col :span="12">
+           <el-form-item label="角色">
+             <!-- 管理员用户：隐藏角色选择器，显示提示信息 -->
+             <div v-if="isAdminUser" class="admin-role-tip">
+               <i class="el-icon-info"></i>
+               <span>该用户为管理员用户，角色不可修改</span>
+             </div>
+             <!-- 普通用户：显示角色选择器 -->
+             <el-select
+               v-else
+               v-model="form.roleIds"
+               multiple
+               placeholder="请选择角色"
+             >
+               <el-option
+                 v-for="item in roleOptions"
+                 :key="item.roleId"
+                 :label="item.roleName"
+                 :value="item.roleId"
+                 :disabled="item.status == 1"
+               ></el-option>
+             </el-select>
+           </el-form-item>
+         </el-col>
       </el-row>
-      <el-row>
+      <el-row v-if="false">
         <el-col :span="12">
           <el-form-item label="岗位">
             <el-select v-model="form.postIds" multiple placeholder="请选择岗位">
