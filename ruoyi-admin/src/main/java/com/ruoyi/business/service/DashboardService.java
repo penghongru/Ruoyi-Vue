@@ -71,21 +71,29 @@ public class DashboardService {
         for (Map<String, Object> generate : generates) {
             totalGenerate += Double.parseDouble(String.valueOf(generate.get("weight")));
         }
+        totalGenerate = Math.round(totalGenerate * 100.0) / 100.0;
+
         double totalWarehouse = 0.0;
         List<Map<String, Object>> warehouses = warehouseRecordService.sumWarehouse(start, end,platformConfigId);
         for (Map<String, Object> warehouse : warehouses) {
             totalWarehouse += Double.parseDouble(String.valueOf(warehouse.get("weight")));
         }
+        totalWarehouse = Math.round(totalWarehouse * 100.0) / 100.0;
+
         double totalStorage = 0.0;
         List<Map<String, Object>> storages = warehouseRecordService.sumStorage(start, end,platformConfigId);
         for (Map<String, Object> storage : storages) {
             totalStorage += Double.parseDouble(String.valueOf(storage.get("weight")));
         }
+        totalStorage = Math.round(totalStorage * 100.0) / 100.0;
+
         double totalOutbound = 0.0;
         List<Map<String, Object>> outbounds = outboundRecordService.sumOutBound(start, end,platformConfigId);
         for (Map<String, Object> outbound : outbounds) {
             totalOutbound += Double.parseDouble(String.valueOf(outbound.get("weight")));
         }
+        totalOutbound = Math.round(totalOutbound * 100.0) / 100.0;
+
         return ImmutableMap.of(
                 "generate", ImmutableMap.of(
                         "list",generates,

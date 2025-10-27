@@ -63,17 +63,18 @@
         where id = #{id}
     </select>
     <select id="realTimeStorage" resultType="java.util.Map">
-        select waste_id,
-               waste_name,
-               round(sum(weight) - ifnull((select sum(hw_outbound_record.weight) from hw_outbound_record where hw_warehouse_record.waste_id = hw_outbound_record.waste_id),0),6) as weight
-        from hw_warehouse_record
-        where type = '0' and platform_config_id = #{currentPlatformId}
-        group by waste_id,waste_name
+        select w.waste_id,
+               w.waste_name,
+               round(sum(w.weight) - ifnull(sum(o.weight), 0), 2) as weight
+        from hw_warehouse_record w
+                 left join hw_outbound_record o on w.id = o.record_id
+        where w.type = '0' and w.platform_config_id = #{currentPlatformId}
+        group by w.waste_id, w.waste_name
     </select>
     <select id="sumGenerate" resultType="java.util.Map">
         select waste_id,
                waste_name,
-               sum(weight) as weight
+               round(sum(weight), 2) as weight
         from hw_warehouse_record
         where type = '0'
           and platform_config_id = #{platformConfigId}
@@ -84,7 +85,7 @@
     <select id="sumWarehouse" resultType="java.util.Map">
         select waste_id,
                waste_name,
-               sum(weight) as weight
+               round(sum(weight), 2) as weight
         from hw_warehouse_record
         where platform_config_id = #{platformConfigId}
           and create_time &gt;= #{start}
@@ -94,7 +95,7 @@
     <select id="sumStorage" resultType="java.util.Map">
         select waste_id,
                waste_name,
-               sum(weight) as weight
+               round(sum(weight), 2) as weight
         from hw_warehouse_record
         where type = '0'
           and platform_config_id = #{platformConfigId}
