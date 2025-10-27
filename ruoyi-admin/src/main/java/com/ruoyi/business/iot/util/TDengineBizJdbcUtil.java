@@ -495,8 +495,6 @@ public class TDengineBizJdbcUtil {
                 deviceId, propertyId, startTimeStr, endTimeStr, interval
         );
 
-        log.info("执行TDengine聚合查询SQL: {}", sql);
-
         List<BsDeviceData> dataList = new ArrayList<>();
         Connection conn = null;
         Statement stmt = null;

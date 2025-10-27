@@ -4,10 +4,13 @@ import com.google.common.collect.ImmutableList;
 import com.ruoyi.business.device.domain.*;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.device.service.IBsDeviceService;
+import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsProductService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.collector.DeviceDataCollector;
+import com.ruoyi.iot.util.GatewayStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -41,6 +44,9 @@ public class RealTimeDataCollectionService {
 
     @Resource
     private IBsProductService productService;
+
+    @Resource
+    private IBsGatewayService gatewayService;
 
 
 
@@ -87,12 +93,35 @@ public class RealTimeDataCollectionService {
 
             // 5. 实时采集设备数据
             log.info("开始实时采集设备数据: deviceId={}, deviceName={}", deviceId, device.getName());
-            List<BsDeviceData> freshData = deviceDataCollector.collectDataFromDevice(gateway, device);
+            List<BsDeviceData> freshData = null;
+
+            try {
+                freshData = deviceDataCollector.collectDataFromDevice(gateway, device);
+            } catch (Exception e) {
+                // 捕获采集过程中的异常（包括超时异常）
+                log.error("采集设备数据异常: deviceId={}, deviceName={}, error={}",
+                    deviceId, device.getName(), e.getMessage());
+
+                // 检查是否是超时异常
+                if (e.getMessage() != null && e.getMessage().contains("终端响应超时")) {
+                    // 将网关状态设置为故障
+                    handleGatewayTimeout(gateway);
+                    // 向上抛出异常，让接口返回错误信息
+                    throw new ServiceException("硬件设备响应超时");
+                }
+
+                // 其他异常也抛出
+                throw new ServiceException("设备数据采集失败: " + e.getMessage());
+            }
 
             if (freshData == null || freshData.isEmpty()) {
-                log.warn("未采集到设备数据: deviceId={}", deviceId);
-                // 即使没有采集到数据，也返回属性结构，只是没有数据值
-                return buildPropertyHistoryList(hardware, propertyList, Optional.ofNullable(cacheService.getCacheDeviceData(deviceId)).orElse(Collections.emptyList()));
+                log.warn("未采集到设备数据: deviceId={}, deviceName={}", deviceId, device.getName());
+
+                // 将网关状态设置为故障
+                handleGatewayTimeout(gateway);
+
+                // 抛出异常，让接口返回错误信息
+                throw new ServiceException("硬件设备响应超时");
             } else {
                 cacheService.cacheDeviceData(device, freshData);
             }
@@ -169,7 +198,12 @@ public class RealTimeDataCollectionService {
 
             return deviceData;
 
+        } catch (ServiceException e) {
+            // ServiceException 直接抛出，让上层处理
+            log.error("实时采集设备数据失败: deviceId={}", deviceId, e);
+            throw e;
         } catch (Exception e) {
+            // 其他异常记录日志并返回空集合
             log.error("实时采集设备数据失败: deviceId={}", deviceId, e);
             return Collections.emptyList();
         }
@@ -425,6 +459,38 @@ public class RealTimeDataCollectionService {
             log.error("查找关联电表设备失败: deviceId={}, relatedMeterId={}",
                       device.getId(), device.getRelatedMeterId(), e);
             return null;
+        }
+    }
+
+    /**
+     * 处理网关超时，将网关状态设置为故障
+     *
+     * @param gateway 网关对象
+     */
+    private void handleGatewayTimeout(BsGateway gateway) {
+        try {
+            if (gateway == null) {
+                log.warn("网关对象为空，无法更新状态");
+                return;
+            }
+
+            // 检查当前网关状态是否已经是故障
+            if (GatewayStatus.ERROR.equals(gateway.getGatewayStatus())) {
+                log.debug("网关[{}]状态已经是故障，无需重复更新", gateway.getName());
+                return;
+            }
+
+            log.warn("检测到硬件设备响应超时或无数据，将网关[{}]状态设置为故障", gateway.getName());
+
+            // 更新网关状态为故障
+            gateway.setGatewayStatus(GatewayStatus.ERROR);
+            gatewayService.updateBsGatewayOrigin(gateway);
+
+            log.info("网关[{}]状态已更新为故障", gateway.getName());
+
+        } catch (Exception e) {
+            log.error("更新网关[{}]状态为故障时发生异常: {}",
+                gateway != null ? gateway.getName() : "unknown", e.getMessage(), e);
         }
     }
 }

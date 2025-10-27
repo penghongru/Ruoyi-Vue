@@ -403,17 +403,8 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
             // 判断归属信息是否发生变更
             boolean belongChanged = isBelongChanged(originalGateway, gateway);
             if (!belongChanged) {
-                log.debug("网关[{}]归属信息未发生变更，跳过设备归属同步", gateway.getCode());
                 return;
             }
-
-            log.info("开始同步网关[{}]下设备归属信息，网关归属变更：客户ID={}->{}, 客户名称={}->{}, 代理商ID={}->{}, 代理商名称={}->{}",
-                    gateway.getCode(),
-                    originalGateway.getCustomerId(), gateway.getCustomerId(),
-                    originalGateway.getCustomerName(), gateway.getCustomerName(),
-                    originalGateway.getAgentId(), gateway.getAgentId(),
-                    originalGateway.getAgentName(), gateway.getAgentName());
-
             // 获取当前用户和时间
             String updateBy = SecurityUtils.getUsername();
             Date updateTime = DateUtils.getNowDate();
