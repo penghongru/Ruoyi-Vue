@@ -2,8 +2,9 @@
   <div class="dashboard-box-info">
     <data-drilling></data-drilling>
     
+    <img :src="customerInfo.logo" class="pos-a" style="top: 0px; left: 20px; width: 60px; z-index: 99;" />
     <div class="dashboard-header">
-      XXX综合能耗及质量管控驾驶舱
+        {{ customerInfo.systemName }}
     </div>
     <div class="dashboard-main p-l-lg p-r-lg">
       <el-row :gutter="10">
@@ -330,6 +331,7 @@
 </template>
 
 <script>
+import { listCustomer_info_config } from "@/api/basic/customer_info_config";
 import { energyConsumptionV2, energyAnalysisSeasonV2, energyElectricityCostCategoryV2, energyGasElectricityUseDataV2, energyUnitCostTrendV2, energyMaterialCostAnalysisV2, energyUseRateAnalysisV2, deviceRunningAnalysisV2, energyCostTrend, energyCostTbale } from '@/api/dashboard'
 import DataDrilling from './dataDrilling.vue'
 import LineChart from '../dashboard/LineChart.vue'
@@ -373,11 +375,19 @@ export default {
       energyMaterialCostAnalysisData: {},
       energyUseRateAnalysisData: {},
       deviceRunningAnalysisData: {},
-      energyCostTbaleData: {
-      }
+      energyCostTbaleData: {},
+      customerInfo: {}
     };
   },
   methods: {
+    listCustomer_info_config () {
+      listCustomer_info_config().then(res => {
+        if (res.code === 200) {
+          this.customerInfo = res.rows.length > 0 ? res.rows[0] : {}
+          this.customerInfo.logo = process.env.VUE_APP_BASE_API + this.customerInfo.logo
+        }
+      })
+    },
     formatLargeNumber(num) {
       // 中文大数单位体系 (每级相差10^4)
       const units = [
@@ -873,6 +883,7 @@ export default {
     }
   },
   created() {
+    this.listCustomer_info_config();
     this.runNowTime();
     this.energyConsumption();
     this.energyAnalysisSeason();

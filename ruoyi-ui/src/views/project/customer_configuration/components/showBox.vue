@@ -1,6 +1,6 @@
 <template>
   <div class="p-10" style="color: #fff;">
-    <div class="f18">
+    <div class="f16">
       设备状态
     </div>
     <div class="df-c w100 m-t">
@@ -50,17 +50,17 @@
       </div>
     </div>
 
-    <div class="f18 m-t-lg2">
+    <div class="f16 m-t-lg">
       设备状态
     </div>
     <div class="df-c">
-      <el-row :gutter="20" class="t-c m-t-lg">
+      <el-row :gutter="20" class="t-c m-t">
         <el-col :span="8">
           <div class="quan2">
             <div class="f30 label">
-              6.0
+              {{ materialDeviceStatusData.outAirCompress }}
             </div>
-            <div class="f14 m-t-xs">
+            <div class="f12 m-t-xs">
               排气压力（bar）
             </div>
           </div>
@@ -68,9 +68,9 @@
         <el-col :span="8">
           <div class="quan2">
             <div class="f30 label">
-              -44.0
+              {{ materialDeviceStatusData.dewPoint }}
             </div>
-            <div class="f14 m-t-xs">
+            <div class="f12 m-t-xs">
               压力露点（`C）
             </div>
           </div>
@@ -78,9 +78,9 @@
         <el-col :span="8">
           <div class="quan2">
             <div class="f30 label">
-              383
+              {{ materialDeviceStatusData.realtimeFlow }}
             </div>
-            <div class="f14 m-t-xs">
+            <div class="f12 m-t-xs">
               瞬时流量（m/h）
             </div>
           </div>
@@ -88,17 +88,17 @@
       </el-row>
     </div>
 
-    <div class="f18 m-t-lg2">
+    <div class="f16 m-t-lg">
       单位能耗
     </div>
-    <div class="p-10 m-t">
-      <LineChart :chart-data="energyUseRateAnalysisData" :height="(bottomHeight - 80) + 'px'" />
+    <div class="m-t">
+      <LineChart :chart-data="energyUseRateAnalysisData" :height="(bottomHeight - 120) + 'px'" />
     </div>
 
-    <div class="f18 m-t-lg2">
+    <div class="f16 m-t-lg">
       设备管理
     </div>
-    <div class="p-10 m-t">
+    <div class="m-t">
       <el-table>
         <el-table-column prop="name" label="设备名称" width="100" />
         <el-table-column prop="status" label="设备型号" />
@@ -125,6 +125,7 @@ export default {
   data () {
     return {
       energyUseRateAnalysisData: {},
+      materialDeviceStatusData: {},
       bottomHeight: 300
     }
   },
@@ -132,12 +133,13 @@ export default {
     materialDeviceStatus () {
       var postData = []
       for (var idx in this.list) {
-        if (this.list[idx].type === 'type') {
+        if (this.list[idx].type === 'device') {
           postData.push(this.list[idx].id)
         }
       }
       materialDeviceStatus(postData).then(res => {
-        console.log(res)
+        // console.log(res)
+        this.materialDeviceStatusData = res.data
         this.$emit('upRefTime')
       })
     },
