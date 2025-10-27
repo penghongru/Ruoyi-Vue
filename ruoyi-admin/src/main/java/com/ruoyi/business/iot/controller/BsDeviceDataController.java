@@ -238,10 +238,20 @@ public class BsDeviceDataController extends BaseController {
                 log.warn("获取缓存结果超时: deviceId={}, timeout=8s", deviceId);
                 computationCache.remove(cacheKey);
                 throw new ServiceException("获取设备数据超时，请稍后重试");
-            } catch (InterruptedException | ExecutionException e) {
+            } catch (InterruptedException e) {
                 // 如果计算过程中出现异常，移除缓存并继续执行
                 Thread.currentThread().interrupt(); // 重置中断状态
                 throw new RuntimeException("获取运算结果时出错", e);
+            } catch (ExecutionException e) {
+                // 提取原始异常并重新抛出
+                Throwable cause = e.getCause();
+                if (cause instanceof ServiceException) {
+                    throw (ServiceException) cause;
+                } else if (cause instanceof RuntimeException) {
+                    throw (RuntimeException) cause;
+                } else {
+                    throw new RuntimeException("获取运算结果时出错", e);
+                }
             } finally {
                 computationCache.remove(cacheKey);
             }
@@ -253,8 +263,11 @@ public class BsDeviceDataController extends BaseController {
                 return handleStatistic.handle(String.valueOf(deviceId));
             } catch (Exception e) {
                 SecurityContextHolder.clearContext();
-                // 如果计算过程中出现异常，移除缓存并继续执行
-                Thread.currentThread().interrupt();
+                // 如果是ServiceException，直接抛出
+                if (e instanceof ServiceException) {
+                    throw (ServiceException) e;
+                }
+                // 其他异常包装后抛出
                 throw new RuntimeException("执行计算时出错", e);
             } finally {
                 computationCache.remove(cacheKey);
@@ -270,9 +283,19 @@ public class BsDeviceDataController extends BaseController {
                 log.warn("获取已有任务结果超时: deviceId={}, timeout=8s", deviceId);
                 computationCache.remove(cacheKey);
                 throw new ServiceException("获取设备数据超时，请稍后重试");
-            } catch (InterruptedException | ExecutionException e) {
+            } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 throw new RuntimeException("获取缓存结果时出错", e);
+            } catch (ExecutionException e) {
+                // 提取原始异常并重新抛出
+                Throwable cause = e.getCause();
+                if (cause instanceof ServiceException) {
+                    throw (ServiceException) cause;
+                } else if (cause instanceof RuntimeException) {
+                    throw (RuntimeException) cause;
+                } else {
+                    throw new RuntimeException("获取缓存结果时出错", e);
+                }
             } finally {
                 computationCache.remove(cacheKey);
             }
@@ -286,9 +309,19 @@ public class BsDeviceDataController extends BaseController {
             log.warn("执行新任务超时: deviceId={}, timeout=8s", deviceId);
             computationCache.remove(cacheKey);
             throw new ServiceException("获取设备数据超时，请稍后重试");
-        } catch (InterruptedException | ExecutionException e) {
+        } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new RuntimeException("计算日期序列时出错", e);
+        } catch (ExecutionException e) {
+            // 提取原始异常并重新抛出
+            Throwable cause = e.getCause();
+            if (cause instanceof ServiceException) {
+                throw (ServiceException) cause;
+            } else if (cause instanceof RuntimeException) {
+                throw (RuntimeException) cause;
+            } else {
+                throw new RuntimeException("计算日期序列时出错", e);
+            }
         } finally {
             computationCache.remove(cacheKey);
             // 可选：计算完成后保留结果一段时间，然后移除Future
