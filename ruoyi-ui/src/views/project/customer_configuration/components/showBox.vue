@@ -132,7 +132,7 @@ export default {
     materialDeviceStatus () {
       var postData = []
       for (var idx in this.list) {
-        if (this.list[idx].type === 'type') {
+        if (this.list[idx].type === 'device') {
           postData.push(this.list[idx].id)
         }
       }
