@@ -318,4 +318,75 @@ public class BsModuleApprovalConfigServiceImpl implements IBsModuleApprovalConfi
 
         return allConfigs;
     }
+
+    /**
+     * 根据审批配置ID查询关联的模块类型列表
+     *
+     * @param approvalId 审批配置ID
+     * @return 模块类型列表
+     */
+    public List<String> getModuleTypesByApprovalId(Long approvalId)
+    {
+        BsModuleApprovalConfig queryConfig = new BsModuleApprovalConfig();
+        queryConfig.setApprovalId(approvalId);
+        setTenantInfo(queryConfig);
+
+        List<BsModuleApprovalConfig> configs = bsModuleApprovalConfigMapper.selectBsModuleApprovalConfigList(queryConfig);
+        return configs.stream()
+                .map(BsModuleApprovalConfig::getModuleType)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 更新模块与审批配置的关联关系
+     *
+     * @param approvalId 审批配置ID
+     * @param approvalName 审批配置名称
+     * @param moduleTypes 要关联的模块类型列表
+     */
+    public void updateModuleApprovalRelations(Long approvalId, String approvalName, List<String> moduleTypes)
+    {
+        if (moduleTypes == null) {
+            return;
+        }
+
+        String username = SecurityUtils.getUsername();
+
+        // 获取当前租户的所有模块配置
+        List<BsModuleApprovalConfig> allConfigs = getCurrentTenantConfigs();
+
+        for (BsModuleApprovalConfig config : allConfigs) {
+            boolean shouldLink = moduleTypes.contains(config.getModuleType());
+            boolean isLinked = approvalId.equals(config.getApprovalId());
+
+            // 如果需要关联且当前未关联，或者不需要关联但当前已关联，则需要更新
+            if (shouldLink && !isLinked) {
+                // 关联到当前审批配置
+                config.setApprovalId(approvalId);
+                config.setApprovalName(approvalName);
+                config.setUpdateBy(username);
+                config.setUpdateTime(DateUtils.getNowDate());
+
+                if (config.getId() != null) {
+                    bsModuleApprovalConfigMapper.updateBsModuleApprovalConfig(config);
+                } else {
+                    bsModuleApprovalConfigMapper.insertBsModuleApprovalConfig(config);
+                }
+
+                log.info("模块 {} 关联到审批配置 {}", config.getModuleName(), approvalName);
+            } else if (!shouldLink && isLinked) {
+                // 取消关联
+                config.setApprovalId(null);
+                config.setApprovalName(null);
+                config.setUpdateBy(username);
+                config.setUpdateTime(DateUtils.getNowDate());
+
+                if (config.getId() != null) {
+                    bsModuleApprovalConfigMapper.updateBsModuleApprovalConfig(config);
+                }
+
+                log.info("模块 {} 取消关联审批配置 {}", config.getModuleName(), approvalName);
+            }
+        }
+    }
 }
