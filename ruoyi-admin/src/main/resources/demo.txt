@@ -1,0 +1,195 @@
+/**
+* Sm4Util.java（SM4加密工具类）
+**/
+import cn.hutool.core.util.HexUtil;
+import cn.hutool.crypto.SmUtil;
+import cn.hutool.crypto.symmetric.SM4;
+import javax.crypto.SecretKey;
+
+public class Sm4Util {
+    public Sm4Util() {
+    }
+
+    public static String getSm4Key() {
+        SM4 sm4 = SmUtil.sm4();
+        SecretKey secretKey = sm4.getSecretKey();
+        byte[] encoded = secretKey.getEncoded();
+        return HexUtil.encodeHexStr(encoded);
+    }
+
+    public static String encrypt(String content, String sm4Key) {
+        SM4 sm4 = new SM4(HexUtil.decodeHex(sm4Key));
+        return sm4.encryptHex(content);
+    }
+
+    public static String decrypt(String content, String sm4Key) {
+        SM4 sm4 = new SM4(HexUtil.decodeHex(sm4Key));
+        return sm4.decryptStr(content);
+    }
+}
+
+/**
+* OpenSignUtil.java（加密工具类）
+**/
+import cn.hutool.crypto.SmUtil;
+
+public class OpenSignUtil {
+
+    private static final String SM4KEY_DATA = "54391658533f30ea8d5c961c15650b25";
+
+    public static String encodeData(String dataJsonStr) {
+        return Sm4Util.encrypt(dataJsonStr, SM4KEY_DATA);
+    }
+    public static String decodeData(String encodedData) {
+        return Sm4Util.decrypt(encodedData, SM4KEY_DATA);
+    }
+
+    /**
+     * 生成签名
+     * @param data
+     * @param secretKey
+     * @param nonce
+     * @param timestamp
+     * @return
+     */
+    public static String createOpenSign(String data,String secretKey,String nonce,String timestamp) {
+        StringBuilder sb = new StringBuilder();
+        String signStr = sb.append("data=").append(data)
+                .append("&").append("nonce=").append(nonce)
+                .append("&").append("timestamp=").append(timestamp)
+                .append("&").append("secretKey=").append(secretKey).toString();
+        return SmUtil.sm3(signStr).toUpperCase();
+    }
+
+}
+
+/**
+* HttpClientUtil.java（http请求工具类）
+**/
+public class HttpClientUtil {
+    public static String postJson(String url, Map headerMap, String content) throws Exception {
+    	//System.out.println(content);
+        CloseableHttpClient httpClient = null;
+        CloseableHttpResponse httpResponse = null;
+        String result = "";
+        // 创建httpClient实例
+        httpClient = HttpClients.custom()
+    		    .setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)
+    		    .setSSLContext(new SSLContextBuilder().loadTrustMaterial(null, new TrustStrategy() {
+    		        @Override
+    		        public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
+    		            return true;
+    		        }
+    		    }).build())
+    		    .build();
+        
+        // 创建httpPost远程连接实例
+        HttpPost httpPost = new HttpPost(url);
+        // 配置请求参数实例
+        RequestConfig requestConfig = RequestConfig.custom().setConnectTimeout(350000)// 设置连接主机服务超时时间
+                .setConnectionRequestTimeout(350000)// 设置连接请求超时时间
+                .setSocketTimeout(600000)// 设置读取数据连接超时时间
+                .build();
+        // 为httpPost实例设置配置
+        httpPost.setConfig(requestConfig);
+        
+        // 设置请求头
+        httpPost.addHeader("Content-Type", "application/json");
+        httpPost.setProtocolVersion(HttpVersion.HTTP_1_0);
+        
+        if(null != headerMap && headerMap.size() > 0) {
+        	 Set> entrySet = headerMap.entrySet();
+             Iterator> iterator = entrySet.iterator();
+             while (iterator.hasNext()) {
+                 Entry mapEntry = iterator.next();
+                 httpPost.addHeader(mapEntry.getKey(), mapEntry.getValue().toString());
+             }
+        }
+
+       
+        try {
+        	StringEntity s = new StringEntity(content, "utf-8");
+        	s.setContentType(new BasicHeader(HTTP.CONTENT_TYPE, "application/json"));
+        	httpPost.setEntity(s);
+        	
+            // httpClient对象执行post请求,并返回响应参数对象
+            httpResponse = httpClient.execute(httpPost);
+            if (200 == httpResponse.getStatusLine().getStatusCode()) {
+                // 从响应对象中获取响应内容
+                HttpEntity entity = httpResponse.getEntity();
+                result = EntityUtils.toString(entity);
+            } else {
+                throw new Exception("请求出错");
+            }
+
+        } catch (ClientProtocolException e) {
+        	System.out.println(url);
+            e.printStackTrace();
+        } catch (IOException e) {
+        	System.out.println(url);
+            e.printStackTrace();
+        } finally {
+            // 关闭资源
+            if (null != httpResponse) {
+                try {
+                    httpResponse.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+            if (null != httpClient) {
+                try {
+                    httpClient.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        return result;
+    }
+}
+
+/**
+* HttpAPIUtil.java（API请求工具类）
+**/
+public class HttpAPIUtil {
+	
+	private static String secretKey = "分配给各省的secretKey";
+	private static String accessKey = "分配给各省的accessKey";
+
+	public static Result put(String apiUrl, String data) throws Exception {
+		//设置请求头
+		Map headerMap = new HashMap();
+		headerMap.put("x-access-key", HttpAPIUtil.accessKey);
+
+		JSONObject sendData = new JSONObject();
+		sendData.put("json", data);
+
+		//传送数据
+		String result = HttpClientUtil.postJson(apiUrl , headerMap, generateRequestInfo(sendData.toJSONString()));
+		String print = SystemConfigCache.get("print");
+		if ( print != null && print.equals("true")) {
+			System.out.println(result);
+		}
+
+		return Result.generateResult(result);
+	}
+
+	/**
+	 * 生成请求体的方法
+	 * @param data
+	 * @return
+	 */
+	private static String generateRequestInfo(String data) {
+		JSONObject resultMap  = new JSONObject();
+		String dataEncrypt = OpenSignUtil.encodeData(data);
+		String nonce = UUID.randomUUID().toString().replaceAll("-", "");
+		String timestamp = String.valueOf(System.currentTimeMillis()/1000);
+		resultMap.put("data", dataEncrypt);
+		resultMap.put("nonce", nonce);
+		resultMap.put("timestamp", timestamp);
+		resultMap.put("sign", OpenSignUtil.createOpenSign(dataEncrypt, HttpAPIUtil.secretKey, nonce, timestamp));
+
+		return resultMap.toJSONString();
+	}
+}

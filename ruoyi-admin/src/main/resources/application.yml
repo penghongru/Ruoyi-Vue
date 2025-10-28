@@ -214,6 +214,7 @@ adapter:
       wasteList: https://test-iotapi.cswm.org.cn/iot-server/iot/listWasteInfo,
       storageList: https://test-iotapi.cswm.org.cn/iot-server/iot/listStorageInfo,
       productionList: https://test-iotapi.cswm.org.cn/iot-server/iot/listProductionInfo,
+      reportWeight: https://test-gfapi.cswm.org.cn/openapi/api/Account/saveCsrktz,
     }
   sd:
     urlMap: {

@@ -263,6 +263,21 @@
                         <el-form-item label="token" prop="token">
                           <el-input v-model="form.content.token" placeholder="请输入token" style="width: 300px;" />
                         </el-form-item>
+                        <el-form-item label="省平台唯一键" prop="sptwyj">
+                          <el-input v-model="form.content.sptwyj" placeholder="请输入省平台唯一键" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="企业ID" prop="qyid">
+                          <el-input v-model="form.content.qyid" placeholder="请输入企业ID" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="产生部门经办人" prop="csbmjbr">
+                          <el-input v-model="form.content.csbmjbr" placeholder="请输入产生部门经办人" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="运送部门经办人" prop="ysbmjbr">
+                          <el-input v-model="form.content.ysbmjbr" placeholder="请输入运送部门经办人" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="贮存部门经办人" prop="zcbmjbr">
+                          <el-input v-model="form.content.zcbmjbr" placeholder="请输入贮存部门经办人" style="width: 300px;" />
+                        </el-form-item>
                       </template>
                     </div>
 

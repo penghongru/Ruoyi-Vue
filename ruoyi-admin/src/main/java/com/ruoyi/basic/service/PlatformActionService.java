@@ -12,7 +12,6 @@ import com.ruoyi.common.utils.SecurityUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.stream.Stream;
 
 @Service
 public class PlatformActionService {
@@ -68,9 +67,18 @@ public class PlatformActionService {
                 return uploadHBWeightInfo(warehouseRecord);
             case "山东":
                 return uploadSDWeightInfo(warehouseRecord);
+            case "山西":
+                return uploadSXWeightInfo(warehouseRecord);
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private String uploadSXWeightInfo(WarehouseRecord warehouseRecord) {
+        sxPlatformService.init();
+        sxPlatformService.reportWeight(warehouseRecord);
+        warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        return "success";
     }
 
     private String uploadSDWeightInfo(WarehouseRecord warehouseRecord) {

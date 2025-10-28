@@ -98,7 +98,7 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
      * @return 结果
      */
     @Transactional
-    private int insertWarehouseRecordToDb(WarehouseRecord warehouseRecord) {
+    public int insertWarehouseRecordToDb(WarehouseRecord warehouseRecord) {
         return warehouseRecordMapper.insertWarehouseRecord(warehouseRecord);
     }
     @Override
