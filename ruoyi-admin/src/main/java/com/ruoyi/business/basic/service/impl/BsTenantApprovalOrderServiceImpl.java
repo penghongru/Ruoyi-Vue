@@ -816,4 +816,34 @@ public class BsTenantApprovalOrderServiceImpl implements IBsTenantApprovalOrderS
             throw new ServiceException("获取审批数据列表失败: " + e.getMessage());
         }
     }
+
+    /**
+     * 更新审批单的数据和内容
+     * 只更新状态为pending或processing的审批单
+     *
+     * @param approvalOrderId 审批单ID
+     * @param data 审批数据
+     * @param content 审批内容
+     * @return 结果
+     */
+    @Override
+    public int updateApprovalOrderData(Long approvalOrderId, String data, String content) {
+        if (approvalOrderId == null) {
+            log.warn("审批单ID为空，无法更新审批单数据");
+            return 0;
+        }
+
+        try {
+            int result = bsTenantApprovalOrderMapper.updateApprovalOrderData(approvalOrderId, data, content);
+            if (result > 0) {
+                log.info("成功更新审批单数据，审批单ID: {}", approvalOrderId);
+            } else {
+                log.warn("未更新审批单数据，可能审批单不存在或状态不允许更新，审批单ID: {}", approvalOrderId);
+            }
+            return result;
+        } catch (Exception e) {
+            log.error("更新审批单数据失败，审批单ID: {}", approvalOrderId, e);
+            throw new ServiceException("更新审批单数据失败: " + e.getMessage());
+        }
+    }
 }

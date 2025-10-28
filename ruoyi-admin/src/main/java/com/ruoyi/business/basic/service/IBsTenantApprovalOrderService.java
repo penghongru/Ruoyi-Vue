@@ -152,4 +152,15 @@ public interface IBsTenantApprovalOrderService {
      * @return 数据列表
      */
     List<Map<String, Object>> getApprovalDataList(String approvalType, String keyword);
+
+    /**
+     * 更新审批单的数据和内容
+     * 只更新状态为pending或processing的审批单
+     *
+     * @param approvalOrderId 审批单ID
+     * @param data 审批数据
+     * @param content 审批内容
+     * @return 结果
+     */
+    int updateApprovalOrderData(Long approvalOrderId, String data, String content);
 }

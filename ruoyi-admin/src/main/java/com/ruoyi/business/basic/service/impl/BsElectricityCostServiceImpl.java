@@ -4,6 +4,7 @@ import java.util.List;
 import java.text.SimpleDateFormat;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.business.basic.mapper.BsElectricityCostMapper;
 import com.ruoyi.business.basic.domain.BsElectricityCost;
 import com.ruoyi.business.basic.service.IBsElectricityCostService;
@@ -123,8 +124,39 @@ public class BsElectricityCostServiceImpl implements IBsElectricityCostService {
      * @return 结果
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int updateBsElectricityCost(BsElectricityCost bsElectricityCost) {
-        return bsElectricityCostMapper.updateBsElectricityCost(bsElectricityCost);
+        int result = bsElectricityCostMapper.updateBsElectricityCost(bsElectricityCost);
+
+        // 如果更新成功且有关联的审批单，同步更新审批单数据
+        if (result > 0 && bsElectricityCost.getApprovalOrderId() != null) {
+            try {
+                // 格式化审批数据
+                String updatedData = ApprovalDataFormatter.formatElectricityCostData(bsElectricityCost);
+
+                // 构建审批内容
+                String updatedContent = String.format("电耗记录审批 - 电耗值：%.2f，记录日期：%s",
+                    bsElectricityCost.getValue() != null ? bsElectricityCost.getValue().doubleValue() : 0.0,
+                    bsElectricityCost.getRecordDay() != null ?
+                        DateUtils.parseDateToStr("yyyy-MM-dd", bsElectricityCost.getRecordDay()) : "");
+
+                // 同步更新审批单数据
+                bsTenantApprovalOrderService.updateApprovalOrderData(
+                    bsElectricityCost.getApprovalOrderId(),
+                    updatedData,
+                    updatedContent
+                );
+
+                log.info("电耗记录更新后同步审批单数据成功，记录ID: {}, 审批单ID: {}",
+                    bsElectricityCost.getId(), bsElectricityCost.getApprovalOrderId());
+            } catch (Exception e) {
+                log.error("同步审批单数据失败，记录ID: {}, 审批单ID: {}",
+                    bsElectricityCost.getId(), bsElectricityCost.getApprovalOrderId(), e);
+                // 不抛出异常，避免影响主业务流程
+            }
+        }
+
+        return result;
     }
 
     @Transactional
