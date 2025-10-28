@@ -215,6 +215,7 @@ adapter:
       storageList: https://test-iotapi.cswm.org.cn/iot-server/iot/listStorageInfo,
       productionList: https://test-iotapi.cswm.org.cn/iot-server/iot/listProductionInfo,
       reportWeight: https://test-iotapi.cswm.org.cn/iot-server/iot/prodInStorage,
+      outStorage: https://test-iotapi.cswm.org.cn/iot-server/iot/outStorage,
     }
   sd:
     urlMap: {

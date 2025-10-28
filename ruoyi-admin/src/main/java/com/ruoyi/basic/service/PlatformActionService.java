@@ -317,9 +317,18 @@ public class PlatformActionService {
                 return hbOutBound(outboundId);
             case "上海":
                 return shOutBound(outboundId);
+            case "山西":
+                return sxOutBound(outboundId);
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private Object sxOutBound(Long outboundId) {
+        OutboundRecord outboundRecord = outboundRecordService.selectOutboundRecordById(outboundId);
+        WarehouseRecordWrapper warehouseRecord = warehouseRecordService.selectWarehouseRecordById(outboundRecord.getRecordId());
+        sxPlatformService.init();
+        return sxPlatformService.wasteOutbound(warehouseRecord, outboundRecord);
     }
 
     private Object hbOutBound(Long outboundId) {

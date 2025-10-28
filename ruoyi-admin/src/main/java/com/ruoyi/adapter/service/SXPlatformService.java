@@ -40,6 +40,8 @@ public class SXPlatformService {
     private IStorageService storageService;
     @Resource
     private IWarehouseRecordService warehouseRecordService;
+    @Resource
+    private com.ruoyi.business.service.IOutboundRecordService outboundRecordService;
 
     private Map<String, String> urlMap;
     private String token;
@@ -49,6 +51,140 @@ public class SXPlatformService {
     private String ysbmjbr;
     private String zcbmjbr;
 
+
+    /**
+     * 废物出库（山西平台）
+     * @param warehouseRecord 入库记录
+     * @param outboundRecord 出库记录
+     * @return 响应结果
+     */
+    public Object wasteOutbound(WarehouseRecordWrapper warehouseRecord, OutboundRecord outboundRecord) {
+        HttpResponse<String> response = null;
+        try {
+            // 获取贮存设施信息
+            Storage storage = storageService.selectStorageById(outboundRecord.getStorageId());
+            if (storage == null) {
+                throw new ServiceException("贮存设施不存在");
+            }
+
+            // 从入库记录的uploadInfo中解析szsbm（数字识别码）
+            String szsbm = parseSzsbmFromUploadInfo(warehouseRecord.getUploadInfo());
+            if (szsbm == null || szsbm.isEmpty()) {
+                throw new ServiceException("入库记录未包含数字识别码，请确认入库时已成功上报省平台");
+            }
+
+            // 构建出库接口入参
+            Map<String, Object> data = new HashMap<>();
+            // 数据唯一键：使用出库记录ID
+            data.put("sjwyj", outboundRecord.getId().toString());
+            // 物联网设备统一编号：从平台配置获取
+            data.put("wlwsbtybh", wlwsbtybh);
+            // 企业ID：从平台配置获取
+            data.put("qyid", qyid);
+            // 贮存设施统一编号：贮存设施的平台ID
+            data.put("zcsstybh", storage.getPlatformId());
+            // 数字识别码：从入库记录的uploadInfo中解析
+            data.put("szsbm", szsbm);
+            // 出库时间：使用出库记录的创建时间
+            data.put("cksj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss",
+                    outboundRecord.getCreateTime()));
+            // 去向：根据处置方式映射
+            data.put("qx", mapDealMethodToQx(outboundRecord.getDealMethod()));
+            // 扩展字段：可选，传空字符串
+            data.put("kzzd", "");
+
+            // 使用和IOT接口一样的调用逻辑
+            String jsonBody = JSONUtil.toJsonStr(generateParam(data));
+
+            // 设置请求头
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Content-Type", "application/json");
+            headers.put("token", token);
+
+            // 发送请求
+            Unirest.setTimeouts(0, 0);
+            response = Unirest.post(urlMap.get("outStorage"))
+                    .headers(headers)
+                    .body(jsonBody)
+                    .asString();
+
+            // 保存响应结果到出库记录的备注中
+            outboundRecord.setRemark("出库上报响应：" + response.getBody());
+            outboundRecordService.updateOutboundRecord(outboundRecord);
+
+            LOGGER.info("山西平台出库上报成功，响应：{}", response.getBody());
+        } catch (Exception e) {
+            LOGGER.error("山西平台出库上报失败", e);
+            throw new ServiceException("出库失败: " + e.getMessage());
+        }
+        return response.getBody();
+    }
+
+    /**
+     * 从入库记录的uploadInfo中解析szsbm（数字识别码）
+     * @param uploadInfo 上报信息JSON字符串
+     * @return 数字识别码
+     */
+    private String parseSzsbmFromUploadInfo(String uploadInfo) {
+        try {
+            if (uploadInfo == null || uploadInfo.isEmpty()) {
+                return null;
+            }
+            // 解析uploadInfo JSON
+            JSONObject uploadInfoJson = JSONObject.parseObject(uploadInfo);
+
+            // 检查是否有code字段，判断是否成功
+            String code = uploadInfoJson.getString("code");
+            if (!"1000".equals(code)) {
+                LOGGER.warn("入库记录上报未成功，code: {}", code);
+                return null;
+            }
+
+            // 从data字段中解析szsbm
+            String dataStr = uploadInfoJson.getString("data");
+            if (dataStr != null && !dataStr.isEmpty()) {
+                JSONObject dataJson = JSONObject.parseObject(dataStr);
+                return dataJson.getString("szsbm");
+            }
+
+            return null;
+        } catch (Exception e) {
+            LOGGER.error("解析uploadInfo失败", e);
+            return null;
+        }
+    }
+
+    /**
+     * 将处置方式映射为山西平台的去向编码
+     * @param dealMethod 处置方式
+     * @return 去向编码
+     */
+    private String mapDealMethodToQx(String dealMethod) {
+        if (dealMethod == null || dealMethod.isEmpty()) {
+            // 默认返回委外利用处置
+            return "zxlycz";
+        }
+
+        // 根据处置方式映射到山西平台的去向编码
+        // zxlycz - 自行利用处置
+        // lycz - 利用处置
+        // wwlycz - 委外利用处置
+        switch (dealMethod) {
+            case "自行利用":
+            case "自行处置":
+            case "自行利用处置":
+                return "zxlycz";
+            case "利用":
+            case "处置":
+            case "利用处置":
+                return "lycz";
+            case "委外利用":
+            case "委外处置":
+            case "委外利用处置":
+            default:
+                return "wwlycz";
+        }
+    }
 
     /**
      * 称重上报（使用和IOT接口一样的调用逻辑）
@@ -292,4 +428,5 @@ public class SXPlatformService {
 
         return param;
     }
+
 }
