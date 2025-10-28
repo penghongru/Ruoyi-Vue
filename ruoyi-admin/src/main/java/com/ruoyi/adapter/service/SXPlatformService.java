@@ -377,10 +377,6 @@ public class SXPlatformService {
     }
 
 
-    public void checkUnStorageWasteCreate() {
-//        fixWasteCreate("1733318996039XUWQC89M","HWCS2024120421295339I3GFWB5","TS001","S02-贮存仓库","A4危废仓","80","0.01");
-    }
-
     public String getRandomId() {
         return String.valueOf((int) (Math.random() * 100000));
     }
@@ -610,18 +606,18 @@ public class SXPlatformService {
      * @return
      */
     public String storageList() {
+
         HttpResponse<String> response = null;
         try {
-            TreeMap<String, String> header = new TreeMap<>();
-            header.put("token", token);
-            header.put("sctype", "qypost");
-            Map<String, String> body = new HashMap<>();
-            body.put("sslx", "贮存");
+            // 发送POST请求
+            Map headers = new HashMap<>();
+            headers.put("Content-Type", "application/json");
+            headers.put("token", token);
+            String jsonBody = JSONUtil.toJsonStr(generateParam(new HashMap<>()));
             Unirest.setTimeouts(0, 0);
-            String encryptEcb = Sm4util.encryptEcb(token, JSONObject.toJSONString(body));
-            response = Unirest.post(urlMap.get("wrfzssQueryService"))
-                    .headers(header)
-                    .body(encryptEcb)
+            response = Unirest.post(urlMap.get("storageList"))
+                    .headers(headers)
+                    .body(jsonBody)
                     .asString();
         } catch (Exception e) {
             throw new ServiceException("获取省平台贮存设施列表失败");

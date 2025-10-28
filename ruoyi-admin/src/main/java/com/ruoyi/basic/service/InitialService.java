@@ -109,6 +109,7 @@ public class InitialService {
             item.setFlag("山西");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+            item.setAvailable("Y");
             if (Optional.of(item)
                     .map(wasteService::selectWasteList)
                     .map(List::size)
@@ -634,10 +635,44 @@ public class InitialService {
             case "湖北":
                 return initialSHBasteStorage();
             case "山西":
-                return 1;
+                return initialSXWasteStorage();
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private int initialSXWasteStorage() {
+        sxPlatformService.init();
+        String response = sxPlatformService.storageList();
+        JSONObject jsonObject = JSONObject.parseObject(response);
+        JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
+        List<Storage> storages = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            Storage item = new Storage();
+            item.setPlatformId(from.getString("zcsstybh"));      // 贮存设施统一编号
+            item.setStorageName(from.getString("ssmc"));         // 设施名称
+            item.setFacilityCode(from.getString("ssbm"));        // 设施编码
+            item.setStorageType(from.getString("sslx"));         // 设施类型
+            item.setPersonLiable(from.getString("fzr"));         // 负责人
+            item.setTelephone(from.getString("lxdh"));           // 联系电话
+            item.setSize(from.getString("ssdx"));                // 设施大小
+            item.setCapacity(from.getString("zcnl"));            // 贮存能力
+            item.setFlag("山西");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+            if (Optional.of(item)
+                    .map(storageService::selectStorageList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                storages.add(item);
+            }
+        }
+        return storageService.insertStorageBatch(storages);
     }
 
     private int initialSHBasteStorage() {

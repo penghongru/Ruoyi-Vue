@@ -212,6 +212,7 @@ adapter:
   sx:
     urlMap: {
       wasteList: https://test-iotapi.cswm.org.cn/iot-server/iot/listWasteInfo,
+      storageList: https://test-iotapi.cswm.org.cn/iot-server/iot/listStorageInfo,
     }
   sd:
     urlMap: {
