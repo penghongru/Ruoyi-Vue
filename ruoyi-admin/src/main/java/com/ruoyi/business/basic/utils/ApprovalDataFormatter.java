@@ -245,13 +245,13 @@ public class ApprovalDataFormatter {
     }
 
     /**
-     * 格式化日期时间 (yyyy-MM-dd HH:mm)
+     * 格式化日期时间 (yyyy-MM-dd HH:mm:ss)
      */
     private static String formatDateTime(Date date) {
         if (date == null) {
             return "";
         }
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         return sdf.format(date);
     }
 }
