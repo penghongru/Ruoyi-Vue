@@ -43,18 +43,21 @@ public class SXPlatformService {
 
     private Map<String, String> urlMap;
     private String token;
-    private String accessKey;
-    private String secretKey;
+    private String qyid;
+    private String wlwsbtybh;
     private String csbmjbr;
     private String ysbmjbr;
     private String zcbmjbr;
-    private String sptwyj;
-    private String qyid;
 
 
+    /**
+     * 称重上报（使用和IOT接口一样的调用逻辑）
+     * @param warehouseRecord 入库记录
+     */
     public void reportWeight(WarehouseRecord warehouseRecord) {
         HttpResponse<String> response = null;
         try {
+            // 获取关联数据
             Storage storage = storageService.selectStorageById(warehouseRecord.getStorageId());
             if (storage == null) {
                 throw new ServiceException("贮存设施不存在");
@@ -67,46 +70,70 @@ public class SXPlatformService {
             if (wasteSource == null) {
                 throw new ServiceException("产废源不存在");
             }
-            // 发送POST请求
-            Map headers = new HashMap<>();
-            headers.put("Content-Type", "application/json");
-            headers.put("x-access-key", accessKey);
+
+            // 构建业务数据
             Map<String, Object> data = new HashMap<>();
-            // 填充接口入参数据
-            // ⚠️ 需要从平台配置中获取
-            data.put("sptwyj", sptwyj);  // 省平台唯一键 - 需要补充
-            data.put("qyid", qyid);    // 企业ID - 需要补充
+            // 数据唯一键：使用入库记录ID
+            data.put("sjwyj", warehouseRecord.getId().toString());
+            // 物联网设备统一编号：从平台配置获取
+            data.put("wlwsbtybh", wlwsbtybh);
+            // 企业ID：从平台配置获取
+            data.put("qyid", qyid);
+            // 生产设施统一编号：产废源的平台ID
+            data.put("scsstybh", wasteSource.getPlatformId());
+            // 产废信息统一编号：废物的平台ID
+            data.put("cfxxtybh", waste.getPlatformId());
+            // 贮存设施统一编号：贮存设施的平台ID
+            data.put("zcsstybh", storage.getPlatformId());
+            // 产生量：入库记录的重量
+            data.put("csl", warehouseRecord.getWeight().toString());
+//            data.put("csl", "0.01");
+            // 产生时间：入库记录的产生时间
+            data.put("cssj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", new Date()));
+//            data.put("cssj", "2025-10-28 15:30:00");
+            // 计量单位：入库记录的计量单位
+            data.put("jldw", warehouseRecord.getUnit());
+            // 产生部门经办人：从平台配置获取
+            data.put("csbmjbr", csbmjbr);
+            // 贮存部门经办人：从平台配置获取
+            data.put("zcbmjbr", zcbmjbr);
+            // 运送部门经办人：从平台配置获取
+            data.put("ysbmjbr", ysbmjbr);
+            // 备注：入库记录的备注
+            data.put("bz", warehouseRecord.getRemark() != null ? warehouseRecord.getRemark() : "");
+            // 扩展字段：可选，传空字符串
+            data.put("kzzd", "");
+            // 虚拟标签类型：固定值"1"
+            data.put("xnbqlx", "1");
+            // 密度和流量：可选，传空字符串
+            data.put("mdhll", "");
+            // 车辆类型，规格和载重量：可选，传空字符串
+            data.put("cllxgghzzl", "");
 
-            // 从数据库表中获取
-            data.put("cfxxtybh", waste.getPlatformId());                    // 产废信息统一编号
-            data.put("cssj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss",
-                    warehouseRecord.getGenerateDate()));            // 产生时间
-            data.put("csl", warehouseRecord.getWeight().toString());        // 产生量
-            data.put("jldw", warehouseRecord.getUnit());                    // 计量单位
-            data.put("sstybh", wasteSource.getPlatformId());                // 设施统一编号
-            data.put("zcsstybh", storage.getPlatformId());                  // 贮存设施统一编号
-
-            // ⚠️ 需要从平台配置中获取（之前已删除的字段）
-            data.put("csbmjbr", csbmjbr);  // 产生部门经办人 - 需要补充
-            data.put("ysbmjbr", ysbmjbr);  // 运送部门经办人 - 需要补充
-            data.put("zcbmjbr", zcbmjbr);  // 贮存部门经办人 - 需要补充
-
-            // ⚠️ 需要确认业务规则
-            data.put("xnbqlx", "1");   // 虚拟标签类型 - 需要确认
-//            data.put("mdhll", "");    // 密度和流量 - 需要确认
-//            data.put("clms", "");     // 车辆描述 - 需要确认
+            // 使用和IOT接口一样的调用逻辑
             String jsonBody = JSONUtil.toJsonStr(generateParam(data));
+
+            // 设置请求头
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Content-Type", "application/json");
+            headers.put("token", token);
+
+            // 发送请求
             Unirest.setTimeouts(0, 0);
             response = Unirest.post(urlMap.get("reportWeight"))
                     .headers(headers)
                     .body(jsonBody)
                     .asString();
+
+            // 保存响应结果
             warehouseRecord.setUploadInfo(response.getBody());
             warehouseRecordService.updateWarehouseRecord(warehouseRecord);
-        } catch (Exception e) {
-            throw new ServiceException("上报省平台产废信息失败");
-        }
 
+            LOGGER.info("山西平台称重上报成功，响应：{}", response.getBody());
+        } catch (Exception e) {
+            LOGGER.error("上报省平台产废信息失败", e);
+            throw new ServiceException("上报省平台产废信息失败：" + e.getMessage());
+        }
     }
 
     /**
@@ -184,11 +211,11 @@ public class SXPlatformService {
         HwPlatformConfig hwPlatformConfig = hwPlatformConfigService.getDefaultPlatformConfig(SecurityUtils.getUserId().toString());
         JSONObject jsonObject = JSONObject.parseObject(hwPlatformConfig.getContent());
         token = jsonObject.getString("token");
+        qyid = jsonObject.getString("qyid");
+        wlwsbtybh = jsonObject.getString("wlwsbtybh");
         csbmjbr = jsonObject.getString("csbmjbr");
         ysbmjbr = jsonObject.getString("ysbmjbr");
         zcbmjbr = jsonObject.getString("zcbmjbr");
-        sptwyj = jsonObject.getString("sptwyj");
-        qyid = jsonObject.getString("qyid");
     }
 
 
@@ -264,22 +291,5 @@ public class SXPlatformService {
         param.put("sign", sign);
 
         return param;
-    }
-
-
-    public void setAccessKey(String accessKey) {
-        this.accessKey = accessKey;
-    }
-
-    public void setSecretKey(String secretKey) {
-        this.secretKey = secretKey;
-    }
-
-    public void setSptwyj(String sptwyj) {
-        this.sptwyj = sptwyj;
-    }
-
-    public void setQyid(String qyid) {
-        this.qyid = qyid;
     }
 }

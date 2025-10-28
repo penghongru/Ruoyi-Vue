@@ -7,7 +7,9 @@
 企业id：14017100000000000001
 省平台唯一键：GL202514017100000000000001
 token: 683703dc63fe8469719a03579fe2ea14
+物联网设备统一编号： 14017100000000000001WL0002
 
+ZJL-2025-SX-001
 
 省级接口：https://test-gfapi.cswm.org.cn/openapi/
 物联网接口：https://test-iotapi.cswm.org.cn/iot-server/
