@@ -381,72 +381,6 @@ public class SXPlatformService {
         return String.valueOf((int) (Math.random() * 100000));
     }
 
-    public void fixWasteCreate(String sid, String cspch, String zcssbm, String zcsslx, String ssmc, String sjzcnl, String rkl) {
-        HttpResponse<String> response = null;
-        Map<String, String> uploadInfo = new HashMap<>();
-        try {
-            TreeMap<String, String> header = new TreeMap<>();
-            Map<String, String> body = new HashMap<>();
-            String encryptEcb = "";
-            uploadInfo.put("sid", sid);
-            uploadInfo.put("cspch", cspch);
-
-            // 危废入库基本信息
-            header = new TreeMap<>();
-            header.put("token", token);
-            header.put("sctype", "qypost");
-            body = new HashMap<>();
-            body.put("sid", "");
-            body.put("zjxtid", getRandomId());
-            body.put("lx", "0");
-            String rkpch = generateRkpch();
-            uploadInfo.put("rkpch", rkpch);
-            body.put("rkpch", rkpch);
-            body.put("rksj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", DateUtils.getNowDate()));
-            body.put("zcssbm", zcssbm);
-            body.put("zcsslx", zcsslx);
-            body.put("ysjbr", ysjbr);
-            body.put("zcjbr", zcjbr);
-            body.put("create_user_id", SecurityUtils.getUsername());
-            body.put("update_user_id", "");
-            body.put("ssmc", ssmc);
-            body.put("sjzcnl", sjzcnl);
-            Unirest.setTimeouts(0, 0);
-            encryptEcb = Sm4util.encryptEcb(token, JSONObject.toJSONString(body));
-            response = Unirest.post(urlMap.get("rkTzJbxxService"))
-                    .headers(header)
-                    .body(encryptEcb)
-                    .asString();
-            LOGGER.info("rkTzJbxxService: {}", response.getBody());
-            String basicId = JSONObject.parseObject(response.getBody()).getJSONObject("info").getString("sid");
-            uploadInfo.put("rkBasicSid", basicId);
-
-            // 危废入库废物信息
-            header = new TreeMap<>();
-            header.put("token", token);
-            header.put("sctype", "qypost");
-            body = new HashMap<>();
-            body.put("sid", "");
-            body.put("msid", basicId);
-            body.put("lx", "0");
-            body.put("zjxtid", getRandomId());
-            body.put("cspch", cspch);
-            body.put("create_user_id", SecurityUtils.getUsername());
-            body.put("update_user_id", "");
-            body.put("rkl", rkl);
-            Unirest.setTimeouts(0, 0);
-            encryptEcb = Sm4util.encryptEcb(token, JSONObject.toJSONString(body));
-            response = Unirest.post(urlMap.get("rkTzFwxxService"))
-                    .headers(header)
-                    .body(encryptEcb)
-                    .asString();
-            LOGGER.info("rkTzFwxxService: {}", response.getBody());
-            uploadInfo.put("rkWasteSid", JSONObject.parseObject(response.getBody()).getJSONObject("info").getString("sid"));
-        } catch (Exception e) {
-            LOGGER.error("省平台危险废物入库失败", e);
-            throw new ServiceException("省平台危险废物入库失败");
-        }
-    }
 
     /**
      * 危险废物产生
@@ -600,13 +534,36 @@ public class SXPlatformService {
         }
     }
 
+
+    /**
+     * 产废设施列表
+     * @return
+     */
+    public String productionsList() {
+        HttpResponse<String> response = null;
+        try {
+            // 发送POST请求
+            Map headers = new HashMap<>();
+            headers.put("Content-Type", "application/json");
+            headers.put("token", token);
+            String jsonBody = JSONUtil.toJsonStr(generateParam(new HashMap<>()));
+            Unirest.setTimeouts(0, 0);
+            response = Unirest.post(urlMap.get("productionList"))
+                    .headers(headers)
+                    .body(jsonBody)
+                    .asString();
+        } catch (Exception e) {
+            throw new ServiceException("获取省平台产废设施列表失败");
+        }
+        return response.getBody();
+    }
+
     /**
      * 贮存设施列表
      *
      * @return
      */
     public String storageList() {
-
         HttpResponse<String> response = null;
         try {
             // 发送POST请求

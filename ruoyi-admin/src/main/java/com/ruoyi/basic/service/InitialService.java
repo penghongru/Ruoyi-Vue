@@ -418,10 +418,41 @@ public class InitialService {
             case "湖北":
                 return initialHBWasteSource();
             case "山西":
-                return 1;
+                return initialSXWasteSource();
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private int initialSXWasteSource() {
+        sxPlatformService.init();
+        String response = sxPlatformService.productionsList();
+        JSONObject jsonObject = JSONObject.parseObject(response);
+        JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
+        List<WasteSource> sources = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            WasteSource item = new WasteSource();
+            item.setPlatformId(from.getString("cfsstybh"));      // 产废设施统一编号
+            item.setFacilityName(from.getString("ssmc"));        // 设施名称
+            item.setFacilityCode(from.getString("ssbm"));        // 设施编码
+            item.setProduceCount(from.getString("yjcsl"));       // 预计产生量
+            item.setCapacityUnit(from.getString("jldw"));        // 计量单位
+            item.setFlag("山西");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+            if (Optional.of(item)
+                    .map(wasteSourceService::selectWasteSourceList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                sources.add(item);
+            }
+        }
+        return wasteSourceService.insertWasteSourceBatch(sources);
     }
 
     private int initialHBWasteSource() {
