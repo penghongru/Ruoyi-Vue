@@ -214,6 +214,11 @@
       <el-table-column label="代理商名称" align="center" prop="agentName" v-if="isAdmin" />
       <el-table-column label="客户编号" align="center" prop="customerId" v-if="isAdmin" />
       <el-table-column label="客户名称" align="center" prop="customerName" v-if="isAdmin" />
+      <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+        </template>
+      </el-table-column>
       <!-- <el-table-column label="客户联系人" align="center" prop="customerContract" />
       <el-table-column label="客户联系电话" align="center" prop="customerPhone" />
       <el-table-column label="配件状态" align="center" prop="partStatus" />
