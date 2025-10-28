@@ -258,6 +258,12 @@
                           <el-input v-model="form.content.ysbmjbr" placeholder="请输入运送部门经办人" style="width: 300px;" />
                         </el-form-item>
                       </template>
+
+                      <template v-if="form.flag === '山西'">
+                        <el-form-item label="token" prop="token">
+                          <el-input v-model="form.content.token" placeholder="请输入token" style="width: 300px;" />
+                        </el-form-item>
+                      </template>
                     </div>
 
                   </el-form-item>
@@ -365,7 +371,7 @@ export default {
       rules: {
       },
       configObj: {},
-      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海', '湖北', '山东'],
+      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海', '湖北', '山东', '山西'],
       uploadTypeObj: {
         isOpen: false,
         isPost: false,

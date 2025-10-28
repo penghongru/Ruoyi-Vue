@@ -39,6 +39,8 @@ public class PlatformActionService {
     private HBPlatformService hbPlatformService;
     @Resource
     private SDPlatformService sdPlatformService;
+    @Resource
+    private SXPlatformService sxPlatformService;
 
     public String uploadWeightInfo(long recordId) {
         HwPlatformConfig currentConfig = getCurrentPlatformConfig();

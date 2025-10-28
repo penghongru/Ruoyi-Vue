@@ -47,6 +47,8 @@ public class InitialService {
     private SHPlatformService shPlatformService;
     @Resource
     private HBPlatformService hbPlatformService;
+    @Resource
+    private SXPlatformService sxPlatformService;
 
     @Transactional
     public int initialWaste() {
@@ -69,9 +71,45 @@ public class InitialService {
                 return initialSHWaste();
             case "湖北":
                 return initialHBWaste();
+            case "山西":
+                return initialSXWaste();
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private int initialSXWaste() {
+        sxPlatformService.init();
+        String response = sxPlatformService.getWasteList();
+        JSONObject jsonObject = JSONObject.parseObject(response);
+        JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
+        List<Waste> wastes = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            Waste item = new Waste();
+            item.setType(from.getString("fwdlmc"));
+            item.setName(from.getString("fwxxmc"));
+            item.setDangerous(from.getString("fwxlmc"));
+            item.setDangerFeature(from.getString("fwtx"));
+            item.setBigNo(from.getString("fwdldm"));
+            item.setLittleNo(from.getString("fwxldm"));
+            item.setPattern(from.getString("fwxz"));
+            item.setFlag("山西");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+            if (Optional.of(item)
+                    .map(wasteService::selectWasteList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                wastes.add(item);
+            }
+        }
+        return wasteService.insertWasteBatch(wastes);
+
     }
 
     private int initialHBWaste() {

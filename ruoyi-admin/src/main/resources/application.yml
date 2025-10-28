@@ -209,6 +209,10 @@ wx:
   # 退款回调地址
   v3BackNotifyUrl: http://xxxxx/wechatpay/back_notify
 adapter:
+  sx:
+    urlMap: {
+      wasteList: https://test-iotapi.cswm.org.cn/iot-server/iot/listWasteInfo,
+    }
   sd:
     urlMap: {
       weight: http://117.73.252.128:8124/iot/weight,
