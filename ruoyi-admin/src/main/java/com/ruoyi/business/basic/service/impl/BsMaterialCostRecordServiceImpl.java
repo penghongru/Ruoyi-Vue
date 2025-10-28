@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.utils.Belong;
 import com.ruoyi.utils.BelongUtil;
@@ -124,8 +125,40 @@ public class BsMaterialCostRecordServiceImpl implements IBsMaterialCostRecordSer
      * @return 结果
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int updateBsMaterialCostRecord(BsMaterialCostRecord bsMaterialCostRecord) {
-        return bsMaterialCostRecordMapper.updateBsMaterialCostRecord(bsMaterialCostRecord);
+        int result = bsMaterialCostRecordMapper.updateBsMaterialCostRecord(bsMaterialCostRecord);
+
+        // 如果更新成功且有关联的审批单，同步更新审批单数据
+        if (result > 0 && bsMaterialCostRecord.getApprovalOrderId() != null) {
+            try {
+                // 格式化审批数据
+                String updatedData = ApprovalDataFormatter.formatMaterialCostData(bsMaterialCostRecord);
+
+                // 构建审批内容（与新增时格式保持一致）
+                String updatedContent = String.format("物料损耗记录审批 - 物料：%s，数量：%d，单价：%.2f，总金额：%.2f",
+                    bsMaterialCostRecord.getName(),
+                    bsMaterialCostRecord.getCount(),
+                    bsMaterialCostRecord.getPrice(),
+                    bsMaterialCostRecord.getPrice().multiply(java.math.BigDecimal.valueOf(bsMaterialCostRecord.getCount())));
+
+                // 同步更新审批单数据
+                bsTenantApprovalOrderService.updateApprovalOrderData(
+                    bsMaterialCostRecord.getApprovalOrderId(),
+                    updatedData,
+                    updatedContent
+                );
+
+                log.info("物料损耗记录更新后同步审批单数据成功，记录ID: {}, 审批单ID: {}",
+                    bsMaterialCostRecord.getId(), bsMaterialCostRecord.getApprovalOrderId());
+            } catch (Exception e) {
+                log.error("同步审批单数据失败，记录ID: {}, 审批单ID: {}",
+                    bsMaterialCostRecord.getId(), bsMaterialCostRecord.getApprovalOrderId(), e);
+                // 不抛出异常，避免影响主业务流程
+            }
+        }
+
+        return result;
     }
 
     @Transactional

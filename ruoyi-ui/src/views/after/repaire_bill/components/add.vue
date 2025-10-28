@@ -43,18 +43,20 @@
                     <el-input v-model="form.projectName" placeholder="请输入项目名称" />
                   </el-form-item>
                 </el-col>
-                <el-col :span="12">
+                <el-col :span="12" v-if="isAdmin">
                   <el-form-item label="代理商" prop="agentId">
                     <ChoiceAgent v-model="form.agentId" placeholder="请输入代理商编号"/>
                   </el-form-item>
                 </el-col>
               </el-row>
-              <el-row :gutter="20">
+              <el-row :gutter="20" v-if="isAdmin">
                 <el-col :span="12">
-                  <el-form-item label="客户名称" prop="customerName">
-                    <el-input v-model="form.customerName" placeholder="请输入客户名称" />
+                  <el-form-item label="客户" prop="customerId">
+                    <ChoiceCustomer v-model="form.customerId" placeholder="请输入客户编号"/>
                   </el-form-item>
                 </el-col>
+              </el-row>
+              <el-row :gutter="20">
                 <el-col :span="12">
                   <el-form-item label="客户联系人" prop="customerContract">
                     <el-input v-model="form.customerContract" placeholder="请输入客户联系人" />
@@ -501,6 +503,14 @@ export default {
       rules: {
       }
     };
+  },
+  computed: {
+    userType() {
+      return this.$store.getters.userType || 'admin';
+    },
+    isAdmin() {
+      return this.userType === 'admin';
+    }
   },
   methods: {
     /** 查询维修单列表 */

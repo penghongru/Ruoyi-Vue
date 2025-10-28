@@ -88,7 +88,7 @@ public interface IBsModuleApprovalConfigService
 
     /**
      * 批量保存或更新配置
-     * 
+     *
      * @param configs 配置列表
      * @return 结果
      */

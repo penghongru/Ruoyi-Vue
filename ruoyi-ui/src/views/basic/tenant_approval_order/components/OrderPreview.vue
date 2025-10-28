@@ -92,8 +92,21 @@
       <!-- 审批数据 -->
       <el-card class="data-card" shadow="never" v-if="orderData.data">
         <div slot="header">
-          <i class="el-icon-data-line"></i>
-          <span>审批数据</span>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <i class="el-icon-data-line"></i>
+              <span>审批数据</span>
+            </div>
+            <el-button
+              v-if="canViewDetail"
+              type="primary"
+              size="mini"
+              icon="el-icon-view"
+              @click="handleViewDetail"
+            >
+              查看详情
+            </el-button>
+          </div>
         </div>
         <div class="data-section">
           <pre class="data-content">{{ orderData.data }}</pre>
@@ -135,11 +148,185 @@
     <div slot="footer" class="dialog-footer">
       <el-button @click="handleClose">关 闭</el-button>
     </div>
+
+    <!-- 详情弹窗 -->
+    <el-dialog
+      :title="detailDialogTitle"
+      :visible.sync="detailVisible"
+      :width="detailDialogWidth"
+      append-to-body
+      :close-on-click-modal="false"
+    >
+      <div v-loading="detailLoading">
+        <!-- 产值记录详情 -->
+        <el-form v-if="orderData.approvalType === 'production_record' && detailData" label-width="100px" class="m-t-lg p-r-lg">
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="日期">
+                <el-input :value="detailData.recordDay" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="产值">
+                <el-input :value="detailData.productionValue" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="产成品选择">
+                <el-table :data="detailData.itemList || []" border>
+                  <el-table-column label="产成品名称" prop="finishedProductName" />
+                  <el-table-column label="数量" prop="quantity" width="100" />
+                  <el-table-column label="单价" prop="marketPrice" width="100" />
+                  <el-table-column label="小计" prop="totalValue" width="100" />
+                </el-table>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+
+        <!-- 物料损耗详情 -->
+        <el-form v-else-if="orderData.approvalType === 'material_cost' && detailData" label-width="100px">
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="物料编码">
+                <el-input :value="detailData.name" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="增领数量">
+                <el-input :value="detailData.count" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="增领原因">
+                <el-input :value="formatReason(detailData.reason)" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="日期">
+                <el-input :value="detailData.day" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12" v-if="detailData.reason === '生成不良'">
+              <el-form-item label="生产设备">
+                <el-input :value="detailData.productionDeviceName" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12" v-if="detailData.reason === '其他'">
+              <el-form-item label="损耗原因">
+                <el-input type="textarea" :value="detailData.reasonRemark" disabled :autosize="{ minRows: 2, maxRows: 4}" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+
+        <!-- 设备停机记录详情 -->
+        <el-form v-else-if="orderData.approvalType === 'device_stop' && detailData" label-width="140px">
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="设备编号">
+                <el-input :value="detailData.deviceName" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="关联影响设备数">
+                <el-input :value="detailData.linkCount" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="记录时间">
+                <el-input :value="detailData.recordTime" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="停机开始时间">
+                <el-input :value="parseTime(detailData.startTime, '{y}-{m}-{d} {h}:{i}:{s}')" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="停机结束时间">
+                <el-input :value="parseTime(detailData.endTime, '{y}-{m}-{d} {h}:{i}:{s}')" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="停机原因">
+                <el-input :value="detailData.reason" disabled />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+
+        <!-- 电耗详情 -->
+        <el-form v-else-if="orderData.approvalType === 'electricity_cost' && detailData" label-width="120px" class="m-t-lg p-r-lg">
+          <el-row :gutter="20">
+            <el-col :span="24">
+              <el-form-item label="电耗">
+                <el-input :value="detailData.value" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="记录时间">
+                <el-input :value="detailData.recordDay" disabled />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+
+        <!-- 水耗详情 -->
+        <el-form v-else-if="orderData.approvalType === 'water_cost' && detailData" label-width="120px" class="m-t-lg p-r-lg">
+          <el-row :gutter="20">
+            <el-col :span="24">
+              <el-form-item label="水耗">
+                <el-input :value="detailData.value" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="记录时间">
+                <el-input :value="detailData.recordDay" disabled />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+
+        <!-- FQC不良记录详情 -->
+        <el-form v-else-if="orderData.approvalType === 'fqc_record' && detailData" label-width="100px" class="m-t-lg p-r-lg">
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="日期">
+                <el-input :value="detailData.recordDay" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="产成品选择">
+                <el-table :data="detailData.itemList || []" border>
+                  <el-table-column label="产成品编号" prop="finishedProductCode" />
+                  <el-table-column label="产成品名称" prop="finishedProductName" show-overflow-tooltip />
+                  <el-table-column label="规格" prop="spec" show-overflow-tooltip />
+                  <el-table-column label="不良数量" prop="quantity" width="140" align="center" />
+                  <el-table-column label="总数量" prop="totalValue" width="140" align="center" />
+                </el-table>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+
+        <el-empty v-else description="暂无详情数据"></el-empty>
+      </div>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="detailVisible = false">关 闭</el-button>
+      </div>
+    </el-dialog>
   </el-dialog>
 </template>
 
 <script>
 import { parseTime } from '@/utils/ruoyi'
+import { getProduction_record } from '@/api/basic/production_record'
+import { getMaterial_cost_record } from '@/api/basic/material_cost_record'
+import { getDevice_stop_record } from '@/api/basic/device_stop_record'
+import { getElectricity_cost } from '@/api/basic/electricity_cost'
+import { getWater_cost } from '@/api/basic/water_cost'
+import { getFqc_record } from '@/api/basic/fqc_record'
 
 export default {
   name: 'OrderPreview',
@@ -159,7 +346,10 @@ export default {
   },
   data() {
     return {
-      loading: false
+      loading: false,
+      detailVisible: false,
+      detailLoading: false,
+      detailData: null
     }
   },
   computed: {
@@ -170,6 +360,38 @@ export default {
       set(val) {
         this.$emit('input', val)
       }
+    },
+
+    /** 是否可以查看详情 */
+    canViewDetail() {
+      // 只有当有审批类型和待审批数据ID时才显示查看详情按钮
+      return this.orderData.approvalType && this.orderData.beApprovalId
+    },
+
+    /** 详情弹窗标题 */
+    detailDialogTitle() {
+      const titleMap = {
+        'production_record': '产值记录详情',
+        'material_cost': '物料损耗详情',
+        'device_stop': '设备停机记录详情',
+        'electricity_cost': '电耗详情',
+        'water_cost': '水耗详情',
+        'fqc_record': 'FQC不良记录详情'
+      }
+      return titleMap[this.orderData.approvalType] || '审批对象详情'
+    },
+
+    /** 详情弹窗宽度 */
+    detailDialogWidth() {
+      const widthMap = {
+        'production_record': '1200px',
+        'material_cost': '80vw',
+        'device_stop': '80vw',
+        'electricity_cost': '620px',
+        'water_cost': '620px',
+        'fqc_record': '1200px'
+      }
+      return widthMap[this.orderData.approvalType] || '800px'
     }
   },
   methods: {
@@ -184,6 +406,7 @@ export default {
         'electricity_cost': '电耗',
         'water_cost': '水耗',
         'dispatch_repair': '派工审批',
+        'fqc_record': 'FQC不良记录',
         // 兼容旧的类型名称
         'material_loss': '物料损耗',
         'device_downtime': '设备停机记录',
@@ -270,6 +493,61 @@ export default {
     /** 关闭对话框 */
     handleClose() {
       this.visible = false
+    },
+
+    /** 查看详情 */
+    async handleViewDetail() {
+      const { approvalType, beApprovalId } = this.orderData
+
+      if (!approvalType || !beApprovalId) {
+        this.$message.warning('缺少必要的审批信息')
+        return
+      }
+
+      // 根据审批类型调用对应的API
+      const apiMap = {
+        'production_record': getProduction_record,
+        'material_cost': getMaterial_cost_record,
+        'device_stop': getDevice_stop_record,
+        'electricity_cost': getElectricity_cost,
+        'water_cost': getWater_cost,
+        'fqc_record': getFqc_record
+      }
+
+      const apiFunc = apiMap[approvalType]
+
+      if (!apiFunc) {
+        this.$message.warning('暂不支持查看该类型的详情')
+        return
+      }
+
+      try {
+        this.detailLoading = true
+        this.detailVisible = true
+
+        const response = await apiFunc(beApprovalId)
+        this.detailData = response.data
+
+        // 调试：打印详情数据
+        console.log('详情数据:', this.detailData)
+        console.log('审批类型:', approvalType)
+        console.log('itemList:', this.detailData.itemList)
+      } catch (error) {
+        console.error('获取详情失败:', error)
+        this.$message.error('获取详情失败，请稍后重试')
+        this.detailVisible = false
+      } finally {
+        this.detailLoading = false
+      }
+    },
+
+    /** 格式化原因 */
+    formatReason(reason) {
+      const reasonMap = {
+        '生成不良': '生成不良',
+        '其他': '其他'
+      }
+      return reasonMap[reason] || reason
     }
   }
 }

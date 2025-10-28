@@ -146,8 +146,45 @@ public class BsDeviceStopRecordServiceImpl implements IBsDeviceStopRecordService
      * @return 结果
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int updateBsDeviceStopRecord(BsDeviceStopRecord bsDeviceStopRecord) {
-        return bsDeviceStopRecordMapper.updateBsDeviceStopRecord(bsDeviceStopRecord);
+        int result = bsDeviceStopRecordMapper.updateBsDeviceStopRecord(bsDeviceStopRecord);
+
+        // 如果更新成功且有关联的审批单，同步更新审批单数据
+        if (result > 0 && bsDeviceStopRecord.getApprovalOrderId() != null) {
+            try {
+                // 计算停机时长（秒）
+                long stopDuration = 0;
+                if (bsDeviceStopRecord.getStartTime() != null && bsDeviceStopRecord.getEndTime() != null) {
+                    stopDuration = (bsDeviceStopRecord.getEndTime().getTime() - bsDeviceStopRecord.getStartTime().getTime()) / 1000;
+                }
+
+                // 格式化审批数据
+                String updatedData = ApprovalDataFormatter.formatDeviceStopData(bsDeviceStopRecord);
+
+                // 构建审批内容
+                String updatedContent = String.format("设备停机记录审批 - 设备：%s，停机时长：%d秒，关联影响设备数：%d",
+                    bsDeviceStopRecord.getDeviceName() != null ? bsDeviceStopRecord.getDeviceName() : "",
+                    stopDuration,
+                    bsDeviceStopRecord.getLinkCount() != null ? bsDeviceStopRecord.getLinkCount() : 0);
+
+                // 同步更新审批单数据
+                bsTenantApprovalOrderService.updateApprovalOrderData(
+                    bsDeviceStopRecord.getApprovalOrderId(),
+                    updatedData,
+                    updatedContent
+                );
+
+                log.info("设备停机记录更新后同步审批单数据成功，记录ID: {}, 审批单ID: {}",
+                    bsDeviceStopRecord.getId(), bsDeviceStopRecord.getApprovalOrderId());
+            } catch (Exception e) {
+                log.error("同步审批单数据失败，记录ID: {}, 审批单ID: {}",
+                    bsDeviceStopRecord.getId(), bsDeviceStopRecord.getApprovalOrderId(), e);
+                // 不抛出异常，避免影响主业务流程
+            }
+        }
+
+        return result;
     }
 
     @Transactional

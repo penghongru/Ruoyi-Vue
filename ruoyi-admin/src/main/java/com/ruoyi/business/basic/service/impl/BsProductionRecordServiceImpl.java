@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -168,7 +169,7 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
      * @return 结果
      */
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public int updateBsProductionRecord(BsProductionRecord bsProductionRecord) {
         // 如果有子表数据，先保存子表数据
         if (bsProductionRecord.getItemList() != null) {
@@ -188,7 +189,37 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
             updateProductionValue(bsProductionRecord.getId());
         }
 
-        return bsProductionRecordMapper.updateBsProductionRecord(bsProductionRecord);
+        int result = bsProductionRecordMapper.updateBsProductionRecord(bsProductionRecord);
+
+        // 如果更新成功且有关联的审批单，同步更新审批单数据
+        if (result > 0 && bsProductionRecord.getApprovalOrderId() != null) {
+            try {
+                // 格式化审批数据
+                String updatedData = ApprovalDataFormatter.formatProductionRecordData(bsProductionRecord);
+
+                // 构建审批内容
+                String updatedContent = String.format("产值记录审批 - 产值：%.2f，记录日期：%s",
+                    bsProductionRecord.getProductionValue() != null ? bsProductionRecord.getProductionValue().doubleValue() : 0.0,
+                    bsProductionRecord.getRecordDay() != null ?
+                        DateUtils.parseDateToStr("yyyy-MM-dd", bsProductionRecord.getRecordDay()) : "");
+
+                // 同步更新审批单数据
+                bsTenantApprovalOrderService.updateApprovalOrderData(
+                    bsProductionRecord.getApprovalOrderId(),
+                    updatedData,
+                    updatedContent
+                );
+
+                log.info("产值记录更新后同步审批单数据成功，记录ID: {}, 审批单ID: {}",
+                    bsProductionRecord.getId(), bsProductionRecord.getApprovalOrderId());
+            } catch (Exception e) {
+                log.error("同步审批单数据失败，记录ID: {}, 审批单ID: {}",
+                    bsProductionRecord.getId(), bsProductionRecord.getApprovalOrderId(), e);
+                // 不抛出异常，避免影响主业务流程
+            }
+        }
+
+        return result;
     }
 
     @Transactional
@@ -334,9 +365,13 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
      */
     private void createApprovalOrderForProductionRecord(BsProductionRecord record) {
         try {
+            // 格式化日期
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            String recordDayStr = record.getRecordDay() != null ? sdf.format(record.getRecordDay()) : sdf.format(new Date());
+
             // 构建审批内容
             String content = String.format("产值记录审批 - 产值：%.2f，记录日期：%s",
-                record.getProductionValue(), record.getRecordDay());
+                record.getProductionValue(), recordDayStr);
 
             // 构建格式化的审批数据
             String data = ApprovalDataFormatter.formatProductionRecordData(record);

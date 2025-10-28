@@ -414,4 +414,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         ORDER BY record_day DESC
     </select>
 
+    <update id="updateApprovalOrderData">
+        update bs_tenant_approval_order
+        set data = #{data},
+            content = #{content},
+            update_time = now()
+        where id = #{id}
+          and status in ('pending', 'processing')
+          and del_flag = '0'
+    </update>
+
 </mapper>

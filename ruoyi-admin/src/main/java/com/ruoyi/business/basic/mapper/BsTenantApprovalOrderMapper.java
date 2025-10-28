@@ -187,4 +187,14 @@ public interface BsTenantApprovalOrderMapper {
      * @return 结果
      */
     int updateBsTenantApprovalOrderProcess(BsTenantApprovalOrderProcess bsTenantApprovalOrderProcess);
+
+    /**
+     * 更新审批单的数据和内容
+     *
+     * @param id 审批单ID
+     * @param data 审批数据
+     * @param content 审批内容
+     * @return 结果
+     */
+    int updateApprovalOrderData(@Param("id") Long id, @Param("data") String data, @Param("content") String content);
 }

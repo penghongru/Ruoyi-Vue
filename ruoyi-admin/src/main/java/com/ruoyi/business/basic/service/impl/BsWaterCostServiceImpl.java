@@ -1,8 +1,10 @@
 package com.ruoyi.business.basic.service.impl;
 
 import java.util.List;
+import java.text.SimpleDateFormat;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.business.basic.mapper.BsWaterCostMapper;
 import com.ruoyi.business.basic.domain.BsWaterCost;
 import com.ruoyi.business.basic.service.IBsWaterCostService;
@@ -122,8 +124,39 @@ public class BsWaterCostServiceImpl implements IBsWaterCostService {
      * @return 结果
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int updateBsWaterCost(BsWaterCost bsWaterCost) {
-        return bsWaterCostMapper.updateBsWaterCost(bsWaterCost);
+        int result = bsWaterCostMapper.updateBsWaterCost(bsWaterCost);
+
+        // 如果更新成功且有关联的审批单，同步更新审批单数据
+        if (result > 0 && bsWaterCost.getApprovalOrderId() != null) {
+            try {
+                // 格式化审批数据
+                String updatedData = ApprovalDataFormatter.formatWaterCostData(bsWaterCost);
+
+                // 构建审批内容
+                String updatedContent = String.format("水耗记录审批 - 水耗值：%.2f，记录日期：%s",
+                    bsWaterCost.getValue() != null ? bsWaterCost.getValue().doubleValue() : 0.0,
+                    bsWaterCost.getRecordDay() != null ?
+                        DateUtils.parseDateToStr("yyyy-MM-dd", bsWaterCost.getRecordDay()) : "");
+
+                // 同步更新审批单数据
+                bsTenantApprovalOrderService.updateApprovalOrderData(
+                    bsWaterCost.getApprovalOrderId(),
+                    updatedData,
+                    updatedContent
+                );
+
+                log.info("水耗记录更新后同步审批单数据成功，记录ID: {}, 审批单ID: {}",
+                    bsWaterCost.getId(), bsWaterCost.getApprovalOrderId());
+            } catch (Exception e) {
+                log.error("同步审批单数据失败，记录ID: {}, 审批单ID: {}",
+                    bsWaterCost.getId(), bsWaterCost.getApprovalOrderId(), e);
+                // 不抛出异常，避免影响主业务流程
+            }
+        }
+
+        return result;
     }
 
     @Transactional
@@ -168,9 +201,13 @@ public class BsWaterCostServiceImpl implements IBsWaterCostService {
      */
     private void createApprovalOrderForWaterCost(BsWaterCost record) {
         try {
+            // 格式化日期
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            String recordDayStr = record.getRecordDay() != null ? sdf.format(record.getRecordDay()) : "";
+
             // 构建审批内容
             String content = String.format("水耗记录审批 - 水耗值：%.2f，记录日期：%s",
-                record.getValue(), record.getRecordDay());
+                record.getValue(), recordDayStr);
 
             // 构建格式化的审批数据
             String data = ApprovalDataFormatter.formatWaterCostData(record);

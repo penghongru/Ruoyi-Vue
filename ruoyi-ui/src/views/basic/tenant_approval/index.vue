@@ -557,6 +557,29 @@
             </draggable>
           </div>
         </el-card>
+
+        <!-- 模块关联配置 -->
+        <el-card class="form-card module-card" shadow="never">
+          <div slot="header" class="card-header">
+            <i class="el-icon-connection section-icon"></i>
+            <span>基础数据模块关联配置</span>
+            <el-tooltip content="选择需要使用此审批配置的基础数据模块" placement="top">
+              <i class="el-icon-question" style="margin-left: 8px; color: #909399; cursor: help;"></i>
+            </el-tooltip>
+          </div>
+
+          <div class="module-container">
+            <el-checkbox-group v-model="form.linkedModuleTypes">
+              <el-row :gutter="16">
+                <el-col :span="8" v-for="module in moduleOptions" :key="module.type">
+                  <el-checkbox :label="module.type" class="module-checkbox">
+                    <span class="module-name">{{ module.name }}</span>
+                  </el-checkbox>
+                </el-col>
+              </el-row>
+            </el-checkbox-group>
+          </div>
+        </el-card>
       </el-form>
 
       <!-- 对话框底部 -->
@@ -758,7 +781,17 @@ export default {
         approvalPeopleId: [
           { required: true, message: "审批人员不能为空", trigger: "change" }
         ]
-      }
+      },
+      // 模块选项
+      moduleOptions: [
+        { type: 'material_cost', name: '物料损耗' },
+        { type: 'device_stop', name: '设备停机记录' },
+        { type: 'electricity_cost', name: '电耗' },
+        { type: 'water_cost', name: '水耗' },
+        { type: 'production_record', name: '产值记录' },
+        { type: 'dispatch_repair', name: '派工审批' },
+        { type: 'fqc_record', name: 'FQC不良' }
+      ]
     };
   },
   created() {
@@ -796,7 +829,8 @@ export default {
         updateBy: null,
         updateTime: null,
         remark: null,
-        bsTenantApprovalStepList: []
+        bsTenantApprovalStepList: [],
+        linkedModuleTypes: []
       };
       this.bsTenantApprovalStepList = [];
       this.bsTenantApprovalStepSelection = [];
@@ -847,6 +881,8 @@ export default {
         });
         // 同步设置表单数据中的步骤列表
         this.form.bsTenantApprovalStepList = [...this.bsTenantApprovalStepList];
+        // 设置关联的模块类型列表
+        this.form.linkedModuleTypes = response.data.linkedModuleTypes || [];
         this.open = true;
         this.title = "修改租户审批配置";
       });
@@ -1689,5 +1725,39 @@ export default {
   margin: 0 8px;
   color: #c0c4cc;
   font-size: 18px;
+}
+
+/* 模块关联配置 */
+.module-card {
+  margin-top: 16px;
+}
+
+.module-container {
+  padding: 16px;
+}
+
+.module-checkbox {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid #ebeef5;
+  border-radius: 4px;
+  transition: all 0.3s;
+}
+
+.module-checkbox:hover {
+  border-color: #409eff;
+  background-color: #f5f7fa;
+}
+
+.module-checkbox.is-checked {
+  border-color: #409eff;
+  background-color: #ecf5ff;
+}
+
+.module-name {
+  font-size: 14px;
+  color: #606266;
+  font-weight: 500;
 }
 </style>

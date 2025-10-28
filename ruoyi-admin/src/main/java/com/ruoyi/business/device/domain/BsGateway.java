@@ -159,8 +159,17 @@ public class BsGateway extends BaseEntity implements IDataBelong {
     private List<Long> onlineGatewayIds;
 
     private int deviceCount;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "签到时间")
     private Date signDate;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "心跳时间")
     private Date heartbeatDate;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "读取时间")
     private Date readDate;
 
     public void setId(String id) {

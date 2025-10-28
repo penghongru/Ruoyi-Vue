@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
 
+import com.ruoyi.business.basic.service.impl.BsModuleApprovalConfigServiceImpl;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +22,7 @@ import com.ruoyi.common.utils.DateUtils;
 
 /**
  * 租户审批配置Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2025-01-14
  */
@@ -33,9 +34,12 @@ public class BsTenantApprovalServiceImpl implements IBsTenantApprovalService {
     @Resource
     private SysUserMapper userMapper;
 
+    @Resource
+    private BsModuleApprovalConfigServiceImpl moduleApprovalConfigService;
+
     /**
      * 查询租户审批配置
-     * 
+     *
      * @param id 租户审批配置主键
      * @return 租户审批配置
      */
@@ -46,6 +50,10 @@ public class BsTenantApprovalServiceImpl implements IBsTenantApprovalService {
             // 查询步骤数量
             int stepCount = bsTenantApprovalMapper.selectStepCountByApprovalId(id);
             approval.setStepCount(stepCount);
+
+            // 查询关联的模块类型列表
+            List<String> linkedModuleTypes = moduleApprovalConfigService.getModuleTypesByApprovalId(id);
+            approval.setLinkedModuleTypes(linkedModuleTypes);
         }
         return approval;
     }
@@ -69,7 +77,7 @@ public class BsTenantApprovalServiceImpl implements IBsTenantApprovalService {
 
     /**
      * 新增租户审批配置
-     * 
+     *
      * @param bsTenantApproval 租户审批配置
      * @return 结果
      */
@@ -80,15 +88,25 @@ public class BsTenantApprovalServiceImpl implements IBsTenantApprovalService {
         if (StringUtils.isEmpty(bsTenantApproval.getCode())) {
             bsTenantApproval.setCode(generateCode());
         }
-        
+
         int rows = bsTenantApprovalMapper.insertBsTenantApproval(bsTenantApproval);
         insertBsTenantApprovalStep(bsTenantApproval);
+
+        // 处理模块关联关系
+        if (bsTenantApproval.getLinkedModuleTypes() != null) {
+            moduleApprovalConfigService.updateModuleApprovalRelations(
+                bsTenantApproval.getId(),
+                bsTenantApproval.getName(),
+                bsTenantApproval.getLinkedModuleTypes()
+            );
+        }
+
         return rows;
     }
 
     /**
      * 修改租户审批配置
-     * 
+     *
      * @param bsTenantApproval 租户审批配置
      * @return 结果
      */
@@ -97,6 +115,16 @@ public class BsTenantApprovalServiceImpl implements IBsTenantApprovalService {
     public int updateBsTenantApproval(BsTenantApproval bsTenantApproval) {
         bsTenantApprovalMapper.deleteBsTenantApprovalStepByApprovalId(bsTenantApproval.getId());
         insertBsTenantApprovalStep(bsTenantApproval);
+
+        // 处理模块关联关系
+        if (bsTenantApproval.getLinkedModuleTypes() != null) {
+            moduleApprovalConfigService.updateModuleApprovalRelations(
+                bsTenantApproval.getId(),
+                bsTenantApproval.getName(),
+                bsTenantApproval.getLinkedModuleTypes()
+            );
+        }
+
         return bsTenantApprovalMapper.updateBsTenantApproval(bsTenantApproval);
     }
 

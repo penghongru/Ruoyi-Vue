@@ -59,6 +59,9 @@ public class BsTenantApproval extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "步骤数量")
     private Integer stepCount;
 
+    @ApiModelProperty(value = "关联的模块类型列表")
+    private List<String> linkedModuleTypes;
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -145,6 +148,14 @@ public class BsTenantApproval extends BaseEntity implements IDataBelong {
 
     public void setStepCount(Integer stepCount) {
         this.stepCount = stepCount;
+    }
+
+    public List<String> getLinkedModuleTypes() {
+        return linkedModuleTypes;
+    }
+
+    public void setLinkedModuleTypes(List<String> linkedModuleTypes) {
+        this.linkedModuleTypes = linkedModuleTypes;
     }
 
     @Override

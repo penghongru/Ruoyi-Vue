@@ -9,7 +9,8 @@ const user = {
     avatar: '',
     roles: [],
     dashboardFlag: '',
-    permissions: []
+    permissions: [],
+    userType: ''
   },
 
   mutations: {
@@ -33,6 +34,9 @@ const user = {
     },
     SET_PERMISSIONS: (state, permissions) => {
       state.permissions = permissions
+    },
+    SET_USER_TYPE: (state, userType) => {
+      state.userType = userType
     }
   },
 
@@ -70,6 +74,7 @@ const user = {
           commit('SET_NAME', user.userName)
           commit('SET_DASHBOARD_FLAG', user.dashboardFlag)
           commit('SET_AVATAR', avatar)
+          commit('SET_USER_TYPE', res.userType || 'admin')
           console.log(user)
           resolve(res)
         }).catch(error => {
