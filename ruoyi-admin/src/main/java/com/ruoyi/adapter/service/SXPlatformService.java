@@ -1,5 +1,9 @@
 package com.ruoyi.adapter.service;
 
+import cn.hutool.core.util.HexUtil;
+import cn.hutool.crypto.SmUtil;
+import cn.hutool.crypto.symmetric.SM4;
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson2.JSONObject;
 import com.google.common.collect.ImmutableList;
 import com.mashape.unirest.http.HttpResponse;
@@ -82,19 +86,48 @@ public class SXPlatformService {
     public String getWasteList() {
         HttpResponse<String> response = null;
         try {
-            TreeMap<String, String> header = new TreeMap<>();
-            header.put("token", token);
-            Map<String, String> body = new HashMap<>();
-            String encryptEcb = Sm4util.encryptEcb(token, JSONObject.toJSONString(body));
+            // 发送POST请求
+            Map headers = new HashMap<>();
+            headers.put("Content-Type", "application/json");
+            headers.put("token", token);
+            String jsonBody = JSONUtil.toJsonStr(generateParam(new HashMap<>()));
             Unirest.setTimeouts(0, 0);
             response = Unirest.post(urlMap.get("wasteList"))
-                    .headers(header)
-                    .body(encryptEcb)
+                    .headers(headers)
+                    .body(jsonBody)
                     .asString();
         } catch (Exception e) {
             throw new ServiceException("获取省平台废物列表失败");
         }
         return response.getBody();
+    }
+
+
+    public Map<String, Object> generateParam(Map<String,Object> params) {
+        // 第一步：获取token凭证
+        // token凭证（此为示例，需替换为实际凭证）
+        // 接口入参
+        // 使用SM4加密请求数据
+        String data = encrypt(JSONUtil.toJsonStr(params), token);
+
+        // 第二步：生成签名
+        // 随机字符串（最大不超过36位）
+        String nonce = UUID.randomUUID().toString().replace("-", "");
+        // 当前时间戳（10位整数；单位：秒）
+        String timestamp = String.valueOf((int) (System.currentTimeMillis() / 1000));
+
+        // 生成签名
+        String sign = createOpenSign(data, nonce, timestamp);
+
+        // 第三步：调用请求体
+        // 调用请求体
+        Map param = new HashMap<>();
+        param.put("data", data);
+        param.put("nonce", nonce);
+        param.put("timestamp", timestamp);
+        param.put("sign", sign);
+
+        return param;
     }
 
 
@@ -352,7 +385,7 @@ public class SXPlatformService {
         return String.valueOf((int) (Math.random() * 100000));
     }
 
-    public void fixWasteCreate(String sid,String cspch,String zcssbm,String zcsslx,String ssmc,String sjzcnl,String rkl) {
+    public void fixWasteCreate(String sid, String cspch, String zcssbm, String zcsslx, String ssmc, String sjzcnl, String rkl) {
         HttpResponse<String> response = null;
         Map<String, String> uploadInfo = new HashMap<>();
         try {
@@ -414,7 +447,7 @@ public class SXPlatformService {
             LOGGER.info("rkTzFwxxService: {}", response.getBody());
             uploadInfo.put("rkWasteSid", JSONObject.parseObject(response.getBody()).getJSONObject("info").getString("sid"));
         } catch (Exception e) {
-            LOGGER.error("省平台危险废物入库失败",e);
+            LOGGER.error("省平台危险废物入库失败", e);
             throw new ServiceException("省平台危险废物入库失败");
         }
     }
@@ -637,4 +670,21 @@ public class SXPlatformService {
     public void setCkjbr(String ckjbr) {
         this.ckjbr = ckjbr;
     }
+
+
+    public String encrypt(String content, String sm4Key) {
+        SM4 sm4 = new SM4(HexUtil.decodeHex(sm4Key));
+        return sm4.encryptHex(content);
+    }
+
+    public String createOpenSign(String data, String nonce, String timestamp) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("data=").append(data)
+                .append("&").append("nonce=").append(nonce)
+                .append("&").append("timestamp=").append(timestamp);
+        String signStr = sb.toString();
+        return SmUtil.sm3(signStr).toUpperCase();
+    }
+
+
 }

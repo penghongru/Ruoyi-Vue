@@ -90,13 +90,22 @@ public class InitialService {
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
             Waste item = new Waste();
-            item.setType(from.getString("fwdlmc"));
-            item.setName(from.getString("fwxxmc"));
-            item.setDangerous(from.getString("fwxlmc"));
-            item.setDangerFeature(from.getString("fwtx"));
-            item.setBigNo(from.getString("fwdldm"));
-            item.setLittleNo(from.getString("fwxldm"));
-            item.setPattern(from.getString("fwxz"));
+            item.setPlatformId(from.getString("cfxxtybh"));      // 产废信息统一编号
+            item.setName(from.getString("fwmc"));                // 废物名称
+            item.setType(from.getString("fwlx"));                // 废物类型
+            item.setBigNo(from.getString("fwlb"));               // 废物类别 → 大类编码
+            item.setLittleNo(from.getString("fwdm"));            // 废物代码 → 小类编码
+            item.setDangerous(from.getString("yhcf"));           // 有害成分
+            item.setDangerFeature(from.getString("wxtx"));       // 危险特性
+            item.setPattern(from.getString("fwxt"));             // 废物形态
+            item.setUnit(from.getString("jldw"));                // 计量单位
+            item.setMainComponents(from.getString("zycf"));      // 主要成分
+            item.setDangerSituation(from.getString("wxqk"));     // 危险情况
+            item.setEmergencyMeasure(from.getString("zysx"));    // 注意事项
+            item.setContainerType(from.getString("rqlx"));       // 容器类型
+            item.setContainerMaterial(from.getString("rqcz"));   // 容器材质
+            item.setContainerSize(from.getString("rqrl"));       // 容器容量
+            item.setPlatformInfo(JSONObject.toJSONString(from)); // 完整JSON数据
             item.setFlag("山西");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
@@ -407,6 +416,8 @@ public class InitialService {
                 return initialSHWasteSource();
             case "湖北":
                 return initialHBWasteSource();
+            case "山西":
+                return 1;
             default:
                 throw new ServiceException("平台标识不正确");
         }
@@ -622,6 +633,8 @@ public class InitialService {
                 return initialSHWasteStorage();
             case "湖北":
                 return initialSHBasteStorage();
+            case "山西":
+                return 1;
             default:
                 throw new ServiceException("平台标识不正确");
         }
