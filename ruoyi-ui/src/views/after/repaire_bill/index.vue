@@ -416,9 +416,9 @@
       <el-table-column label="设备编号" align="center" prop="deviceId" width="200" />
       <el-table-column label="设备名称" align="center" prop="deviceName" width="200" />
       <!-- <el-table-column label="代理商编号" align="center" prop="agentId" /> -->
-      <el-table-column label="代理商名称" align="center" prop="agentName" width="220" />
+      <el-table-column label="代理商名称" align="center" prop="agentName" width="220" v-if="isAdmin" />
       <!-- <el-table-column label="客户编号" align="center" prop="customerId" /> -->
-      <el-table-column label="客户名称" align="center" prop="customerName" width="220" />
+      <el-table-column label="客户名称" align="center" prop="customerName" width="220" v-if="isAdmin" />
       <!-- <el-table-column label="客户联系人" align="center" prop="customerContract" /> -->
       <!-- <el-table-column label="客户联系人电话" align="center" prop="customerContractPhone" /> -->
       <!-- <el-table-column label="项目编号" align="center" prop="projectId" /> -->
@@ -1023,6 +1023,14 @@ export default {
       rules: {
       }
     };
+  },
+  computed: {
+    userType() {
+      return this.$store.getters.userType || 'admin';
+    },
+    isAdmin() {
+      return this.userType === 'admin';
+    }
   },
   created() {
     this.getList();

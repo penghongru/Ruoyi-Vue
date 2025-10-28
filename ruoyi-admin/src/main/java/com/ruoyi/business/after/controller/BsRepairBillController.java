@@ -19,6 +19,10 @@ import com.ruoyi.business.after.domain.BsRepairBillStatusLog;
 import com.ruoyi.business.after.service.IBsRepairBillService;
 import com.ruoyi.business.after.service.IBsRepairBillStatusLogService;
 import com.ruoyi.business.after.service.IDispatchOrderDataService;
+import com.ruoyi.business.basic.domain.BsAgent;
+import com.ruoyi.business.basic.domain.BsEndCustomer;
+import com.ruoyi.business.basic.service.IBsAgentService;
+import com.ruoyi.business.basic.service.IBsEndCustomerService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.utils.BelongUtil;
@@ -46,6 +50,12 @@ public class BsRepairBillController extends BaseController {
 
     @Resource
     private BelongUtil belongUtil;
+
+    @Resource
+    private IBsAgentService bsAgentService;
+
+    @Resource
+    private IBsEndCustomerService bsEndCustomerService;
 
     @ApiOperation("查询维修单列表")
     @PreAuthorize("@ss.hasPermi('after:repaire_bill:list')")
@@ -92,6 +102,15 @@ public class BsRepairBillController extends BaseController {
         bsRepairBill.setCreateTime(nowDate);
         bsRepairBill.setUpdateBy(username);
         bsRepairBill.setUpdateTime(nowDate);
+
+        // 对于非admin用户，自动填充终端客户/渠道伙伴信息
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsRepairBill, belongUtil.getBelong());
+        }
+
+        // 补全代理商和客户名称
+        fillAgentAndCustomerName(bsRepairBill);
+
         return toAjax(bsRepairBillService.insertBsRepairBill(bsRepairBill));
     }
 
@@ -107,6 +126,14 @@ public class BsRepairBillController extends BaseController {
             bsRepairBill.setCreateTime(nowDate);
             bsRepairBill.setUpdateBy(username);
             bsRepairBill.setUpdateTime(nowDate);
+
+            // 对于非admin用户，自动填充终端客户/渠道伙伴信息
+            if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+                BelongUtil.belongSet(bsRepairBill, belongUtil.getBelong());
+            }
+
+            // 补全代理商和客户名称
+            fillAgentAndCustomerName(bsRepairBill);
         });
         return toAjax(bsRepairBillService.insertBsRepairBillBatch(bsRepairBillList));
     }
@@ -120,6 +147,15 @@ public class BsRepairBillController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         bsRepairBill.setUpdateBy(username);
         bsRepairBill.setUpdateTime(nowDate);
+
+        // 对于非admin用户，自动填充终端客户/渠道伙伴信息
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsRepairBill, belongUtil.getBelong());
+        }
+
+        // 补全代理商和客户名称
+        fillAgentAndCustomerName(bsRepairBill);
+
         return toAjax(bsRepairBillService.updateBsRepairBill(bsRepairBill));
     }
 
@@ -133,6 +169,14 @@ public class BsRepairBillController extends BaseController {
         StreamUtil.of(bsRepairBillList).forEach(bsRepairBill -> {
             bsRepairBill.setUpdateBy(username);
             bsRepairBill.setUpdateTime(nowDate);
+
+            // 对于非admin用户，自动填充终端客户/渠道伙伴信息
+            if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+                BelongUtil.belongSet(bsRepairBill, belongUtil.getBelong());
+            }
+
+            // 补全代理商和客户名称
+            fillAgentAndCustomerName(bsRepairBill);
         });
         return toAjax(bsRepairBillService.updateBsRepairBillBatch(bsRepairBillList));
     }
@@ -278,5 +322,28 @@ public class BsRepairBillController extends BaseController {
     public AjaxResult getRepairBillStatusLogs(@PathVariable Long id) {
         List<BsRepairBillStatusLog> statusLogs = repairBillStatusLogService.selectBsRepairBillStatusLogByRepairBillId(id);
         return success(statusLogs);
+    }
+
+    /**
+     * 补全代理商和客户名称
+     *
+     * @param bsRepairBill 维修单
+     */
+    private void fillAgentAndCustomerName(BsRepairBill bsRepairBill) {
+        // 补全代理商名称
+        if (bsRepairBill.getAgentId() != null) {
+            BsAgent agent = bsAgentService.selectBsAgentById(bsRepairBill.getAgentId());
+            if (agent != null) {
+                bsRepairBill.setAgentName(agent.getName());
+            }
+        }
+
+        // 补全客户名称
+        if (bsRepairBill.getCustomerId() != null) {
+            BsEndCustomer customer = bsEndCustomerService.selectBsEndCustomerById(bsRepairBill.getCustomerId());
+            if (customer != null) {
+                bsRepairBill.setCustomerName(customer.getName());
+            }
+        }
     }
 }
