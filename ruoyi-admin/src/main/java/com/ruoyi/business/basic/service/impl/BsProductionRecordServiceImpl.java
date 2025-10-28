@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -334,9 +335,13 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
      */
     private void createApprovalOrderForProductionRecord(BsProductionRecord record) {
         try {
+            // 格式化日期
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            String recordDayStr = record.getRecordDay() != null ? sdf.format(record.getRecordDay()) : sdf.format(new Date());
+
             // 构建审批内容
             String content = String.format("产值记录审批 - 产值：%.2f，记录日期：%s",
-                record.getProductionValue(), record.getRecordDay());
+                record.getProductionValue(), recordDayStr);
 
             // 构建格式化的审批数据
             String data = ApprovalDataFormatter.formatProductionRecordData(record);

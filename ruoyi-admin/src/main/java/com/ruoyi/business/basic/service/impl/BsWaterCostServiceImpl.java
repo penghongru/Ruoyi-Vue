@@ -1,6 +1,7 @@
 package com.ruoyi.business.basic.service.impl;
 
 import java.util.List;
+import java.text.SimpleDateFormat;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.basic.mapper.BsWaterCostMapper;
@@ -168,9 +169,13 @@ public class BsWaterCostServiceImpl implements IBsWaterCostService {
      */
     private void createApprovalOrderForWaterCost(BsWaterCost record) {
         try {
+            // 格式化日期
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            String recordDayStr = record.getRecordDay() != null ? sdf.format(record.getRecordDay()) : "";
+
             // 构建审批内容
             String content = String.format("水耗记录审批 - 水耗值：%.2f，记录日期：%s",
-                record.getValue(), record.getRecordDay());
+                record.getValue(), recordDayStr);
 
             // 构建格式化的审批数据
             String data = ApprovalDataFormatter.formatWaterCostData(record);
