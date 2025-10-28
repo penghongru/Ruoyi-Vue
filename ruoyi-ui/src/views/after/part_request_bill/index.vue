@@ -210,10 +210,10 @@
       <el-table-column label="项目名称" align="center" prop="projectName" /> -->
       <el-table-column label="设备编号" align="center" prop="deviceId" />
       <el-table-column label="设备名称" align="center" prop="deviceName" />
-      <el-table-column label="代理商编号" align="center" prop="agentId" />
-      <el-table-column label="代理商名称" align="center" prop="agentName" />
-      <el-table-column label="客户编号" align="center" prop="customerId" />
-      <el-table-column label="客户名称" align="center" prop="customerName" />
+      <el-table-column label="代理商编号" align="center" prop="agentId" v-if="isAdmin" />
+      <el-table-column label="代理商名称" align="center" prop="agentName" v-if="isAdmin" />
+      <el-table-column label="客户编号" align="center" prop="customerId" v-if="isAdmin" />
+      <el-table-column label="客户名称" align="center" prop="customerName" v-if="isAdmin" />
       <!-- <el-table-column label="客户联系人" align="center" prop="customerContract" />
       <el-table-column label="客户联系电话" align="center" prop="customerPhone" />
       <el-table-column label="配件状态" align="center" prop="partStatus" />
@@ -274,13 +274,6 @@
           <el-tab-pane label="配件信息">
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item label="配件单号" prop="code">
-                  <el-input v-model="form.code" placeholder="请输入配件单号" />
-                </el-form-item>
-              </el-col>
-            </el-row>
-            <el-row :gutter="20">
-              <el-col :span="12">
                 <el-form-item label="设备" prop="deviceId">
                   <ChoiceDevice v-model="form.deviceId" :obj="form" placeholder="请输入设备编号" />
                 </el-form-item>
@@ -298,7 +291,7 @@
                 </el-form-item>
               </el-col>
             </el-row>
-            <el-row :gutter="20">
+            <el-row :gutter="20" v-if="isAdmin">
               <el-col :span="12">
                 <el-form-item label="代理商" prop="agentId">
                   <ChoiceAgent v-model="form.agentId" placeholder="请输入代理商编号"/>
@@ -309,6 +302,8 @@
                   <ChoiceCustomer v-model="form.customerId" placeholder="请输入客户编号"/>
                 </el-form-item>
               </el-col>
+            </el-row>
+            <el-row :gutter="20">
               <el-col :span="12">
                 <el-form-item label="客户联系人" prop="customerContract">
                   <el-input v-model="form.customerContract" placeholder="请输入客户联系人" />
@@ -468,6 +463,16 @@
         type: Boolean,
         default: false,
       },
+    },
+    computed: {
+      // 获取用户类型
+      userType() {
+        return this.$store.getters.userType || 'admin';
+      },
+      // 是否为admin用户
+      isAdmin() {
+        return this.userType === 'admin';
+      }
     },
     data() {
       return {

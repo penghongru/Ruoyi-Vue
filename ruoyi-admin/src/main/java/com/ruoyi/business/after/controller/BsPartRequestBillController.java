@@ -30,6 +30,10 @@ import com.ruoyi.business.after.domain.BsPartRequestBillDetail;
 import com.ruoyi.business.after.service.IBsPartRequestBillService;
 import com.ruoyi.business.after.service.IBsPartRequestBillStatusService;
 import com.ruoyi.business.after.service.IPartRequestOrderDataService;
+import com.ruoyi.business.basic.domain.BsAgent;
+import com.ruoyi.business.basic.domain.BsEndCustomer;
+import com.ruoyi.business.basic.service.IBsAgentService;
+import com.ruoyi.business.basic.service.IBsEndCustomerService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 
@@ -54,6 +58,12 @@ public class BsPartRequestBillController extends BaseController {
 
     @Resource
     private BelongUtil belongUtil;
+
+    @Resource
+    private IBsAgentService bsAgentService;
+
+    @Resource
+    private IBsEndCustomerService bsEndCustomerService;
 
     @ApiOperation("查询配件申请列表")
     @PreAuthorize("@ss.hasPermi('after:part_request_bill:list')")
@@ -100,6 +110,15 @@ public class BsPartRequestBillController extends BaseController {
         bsPartRequestBill.setCreateTime(nowDate);
         bsPartRequestBill.setUpdateBy(username);
         bsPartRequestBill.setUpdateTime(nowDate);
+
+        // 对于非admin用户，自动填充终端客户/渠道伙伴信息
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsPartRequestBill, belongUtil.getBelong());
+        }
+
+        // 补全代理商和客户名称
+        fillAgentAndCustomerName(bsPartRequestBill);
+
         return toAjax(bsPartRequestBillService.insertBsPartRequestBill(bsPartRequestBill));
     }
 
@@ -115,6 +134,14 @@ public class BsPartRequestBillController extends BaseController {
             bsPartRequestBill.setCreateTime(nowDate);
             bsPartRequestBill.setUpdateBy(username);
             bsPartRequestBill.setUpdateTime(nowDate);
+
+            // 对于非admin用户，自动填充终端客户/渠道伙伴信息
+            if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+                BelongUtil.belongSet(bsPartRequestBill, belongUtil.getBelong());
+            }
+
+            // 补全代理商和客户名称
+            fillAgentAndCustomerName(bsPartRequestBill);
         });
         return toAjax(bsPartRequestBillService.insertBsPartRequestBillBatch(bsPartRequestBillList));
     }
@@ -128,6 +155,15 @@ public class BsPartRequestBillController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         bsPartRequestBill.setUpdateBy(username);
         bsPartRequestBill.setUpdateTime(nowDate);
+
+        // 对于非admin用户，自动填充终端客户/渠道伙伴信息
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsPartRequestBill, belongUtil.getBelong());
+        }
+
+        // 补全代理商和客户名称
+        fillAgentAndCustomerName(bsPartRequestBill);
+
         return toAjax(bsPartRequestBillService.updateBsPartRequestBill(bsPartRequestBill));
     }
 
@@ -141,6 +177,14 @@ public class BsPartRequestBillController extends BaseController {
         StreamUtil.of(bsPartRequestBillList).forEach(bsPartRequestBill -> {
             bsPartRequestBill.setUpdateBy(username);
             bsPartRequestBill.setUpdateTime(nowDate);
+
+            // 对于非admin用户，自动填充终端客户/渠道伙伴信息
+            if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+                BelongUtil.belongSet(bsPartRequestBill, belongUtil.getBelong());
+            }
+
+            // 补全代理商和客户名称
+            fillAgentAndCustomerName(bsPartRequestBill);
         });
         return toAjax(bsPartRequestBillService.updateBsPartRequestBillBatch(bsPartRequestBillList));
     }
@@ -249,5 +293,28 @@ public class BsPartRequestBillController extends BaseController {
     @GetMapping("/validate-part-request-order/{id}")
     public AjaxResult validatePartRequestOrder(@PathVariable("id") Long id) {
         return partRequestOrderDataService.validatePartRequestOrder(id);
+    }
+
+    /**
+     * 补全代理商和客户名称
+     *
+     * @param bsPartRequestBill 配件申请单
+     */
+    private void fillAgentAndCustomerName(BsPartRequestBill bsPartRequestBill) {
+        // 补全代理商名称
+        if (bsPartRequestBill.getAgentId() != null) {
+            BsAgent agent = bsAgentService.selectBsAgentById(bsPartRequestBill.getAgentId());
+            if (agent != null) {
+                bsPartRequestBill.setAgentName(agent.getName());
+            }
+        }
+
+        // 补全客户名称
+        if (bsPartRequestBill.getCustomerId() != null) {
+            BsEndCustomer customer = bsEndCustomerService.selectBsEndCustomerById(bsPartRequestBill.getCustomerId());
+            if (customer != null) {
+                bsPartRequestBill.setCustomerName(customer.getName());
+            }
+        }
     }
 }
