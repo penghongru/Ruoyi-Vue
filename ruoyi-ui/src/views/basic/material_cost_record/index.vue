@@ -429,8 +429,15 @@
       },
       /** 提交按钮 */
       submitForm() {
+        if (this.form.reason === '其他') {
+          if (!this.form.reasonRemark || this.form.reasonRemark === '') {
+            this.$modal.msgError("请输入其他原因");
+            return;
+          }
+        }
         this.$refs["form"].validate(valid => {
           if (valid) {
+
             if (this.form.id != null) {
               updateMaterial_cost_record(this.form).then(response => {
                 this.$modal.msgSuccess("修改成功");

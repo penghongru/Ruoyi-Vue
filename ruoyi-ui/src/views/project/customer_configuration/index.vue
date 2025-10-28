@@ -1,14 +1,14 @@
 <template>
   <div class="app-container">
     <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="组态编号" prop="code">
+      <!-- <el-form-item label="组态编号" prop="code">
         <el-input
             v-model="queryParams.code"
             placeholder="请输入组态编号"
             clearable
             @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="组态名称" prop="name">
         <el-input
             v-model="queryParams.name"
