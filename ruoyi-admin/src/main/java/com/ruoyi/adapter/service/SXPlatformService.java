@@ -223,6 +223,7 @@ public class SXPlatformService {
             data.put("zcsstybh", storage.getPlatformId());
             // 产生量：入库记录的重量
             data.put("csl", warehouseRecord.getWeight().toString());
+//            data.put("csl", "0.116");
 //            data.put("csl", "0.01");
             // 产生时间：入库记录的产生时间
             data.put("cssj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", new Date()));
