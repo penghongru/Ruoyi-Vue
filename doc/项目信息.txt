@@ -43,6 +43,10 @@ ssh -N -R *:9000:localhost:9000 -R *:8081:localhost:8080 root@47.107.230.14
 root密码：ktxc@123
 ssh -N -R *:9000:localhost:9000 root@47.107.230.14 -p 20022
 
+将客户服务器的tdengine转发至服务器
+ssh -N -R 47.107.230.14:26041:localhost:6041 -R 47.107.230.14:20022:localhost:22 -R 47.107.230.14:20080:localhost:80 -R 47.107.230.14:26060:localhost:6060 -R 47.107.230.14:22222:localhost:2222 root@47.107.230.14
+root密码：ktxc@123
+
 原数据库:
 jdbc:mysql//124.71.213.7:3306
 username: root
@@ -81,7 +85,7 @@ docker run -d --name tdengine -v ~/tdengine/data:/var/lib/taos -v ~/tdengine/log
 docker exec -it tdengine /bin/bash  # 进入容器
 taos  # 启动TDengine CLI
 # 在CLI中执行以下SQL
-ALTER USER root PASS 'Your_Strong_Password123!';  # 密码需符合复杂度要求
+ALTER USER root PASS 'DXhqfY6RPUaDQRM32frTjZppHM8Vjstb';  # 密码需符合复杂度要求
 
 
 TDengine 建库
@@ -90,7 +94,7 @@ create database iot_data
   VGROUPS 8
   REPLICA 1
   s3_keeplocal 480
-  DURATION 120d;
+  DURATION 800d;
 
 TDengine 建表
 CREATE STABLE IF NOT EXISTS iot_data.device_data (
