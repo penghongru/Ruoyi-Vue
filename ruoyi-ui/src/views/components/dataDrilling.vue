@@ -4,7 +4,7 @@
       数据钻取
     </div>
 
-    <el-dialog title="多数据源钻取分析" :visible.sync="open" width="80vw" append-to-body>
+    <el-dialog title="多数据源钻取分析" :visible.sync="open" width="80vw" append-to-body @close="handleDialogClose">
       <el-row :gutter="20" class="m-t">
         <el-col :span="5">
           <el-checkbox-group v-model="lables" size="mini" class="m-t">
@@ -355,6 +355,64 @@ export default {
         },
         series: []
       };
+    },
+    /**
+     * 弹窗关闭时的处理
+     * 清空所有查询条件和数据,恢复初始状态
+     */
+    handleDialogClose() {
+      console.log('=== 数据钻取弹窗关闭事件触发 ===');
+      console.log('关闭前状态:', {
+        dayType: this.dayType,
+        daterange: this.daterange,
+        groupOption: this.groupOption,
+        lables: this.lables,
+        loading: this.loading,
+        isShow: this.isShow,
+        chartData: this.chartData
+      });
+
+      // 重置时间范围为默认值(最近7天)
+      this.dayType = '最近7天';
+      this.refDayType();
+
+      // 重置分组选项为默认值
+      this.groupOption = '天';
+
+      // 清空选中的数据标签
+      this.lables = [];
+
+      // 先隐藏图表组件,强制重新渲染
+      this.isShow = false;
+
+      // 清空所有数据缓存
+      this.indexDataAnalysisData = {};
+      this.energyCostTrendData = {};
+      this.energyConsumptionData = {};
+      this.energyAnalysisSeasonData = {};
+
+      // 重置图表数据为空状态
+      this.resetChart();
+
+      // 重置加载状态
+      this.loading = false;
+
+      // 使用 $nextTick 确保数据重置后再显示图表
+      this.$nextTick(() => {
+        this.isShow = true;
+        console.log('图表组件已重新渲染');
+      });
+
+      console.log('重置后状态:', {
+        dayType: this.dayType,
+        daterange: this.daterange,
+        groupOption: this.groupOption,
+        lables: this.lables,
+        loading: this.loading,
+        isShow: this.isShow,
+        chartData: this.chartData
+      });
+      console.log('=== 数据钻取弹窗关闭处理完成 ===');
     },
     energyConsumption () {
       energyConsumption().then(res => {
