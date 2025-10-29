@@ -45,3 +45,16 @@ nbdist/
 !*/build/*.java
 !*/build/*.html
 !*/build/*.xml
+
+######################################################################
+# Large Files (avoid pushing to remote)
+*.zip
+*.rar
+*.7z
+*.tar.gz
+*.mp4
+*.avi
+*.mov
+doc/项目资料/
+doc/*.sql
+sql/beta-saas.sql
