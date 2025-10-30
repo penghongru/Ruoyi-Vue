@@ -516,21 +516,12 @@ public class IndexService extends IndexBasicService {
     }
 
     public List<Map<String, Object>> getGasUseData() {
-        // 查询水电费价格
-        Double electricityTariff = Optional.ofNullable(
-                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
-                .orElse(0.0);
-        Double waterFee = Optional.ofNullable(
-                        waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
-                .orElse(0.0);
         return getLast7Days().stream().map(day -> {
-                    Double production = getProductionValueByDay(day);
                     Double electricityCost = getElectricityCostByDay(day);
-                    Double waterCost = getWaterCostByDay(day);
                     Double gasCost = getGasCostByDay(day);
                     Double airReact = getAirReactByDay(day);
                     Double airCompressor = getAirCompressorByDay(day);
-                    Double unitCost = roundDouble(production == 0.0 ? 0.0 : (electricityTariff * electricityCost + waterFee * waterCost) / production, 2);
+                    Double unitCost = roundDouble(gasCost == 0.0 ? 0.0 : electricityCost / gasCost, 2);
                     return ImmutableMap.<String, Object>builder()
                             .put("time", day.substring(5))
                             .put("electricityCost", electricityCost)
@@ -545,21 +536,13 @@ public class IndexService extends IndexBasicService {
     }
 
     public Map<String, Object> getUnitCost() {
-        // 查询水电费价格
-        Double electricityTariff = Optional.ofNullable(
-                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
-                .orElse(0.0);
-        Double waterFee = Optional.ofNullable(
-                        waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
-                .orElse(0.0);
         List<String> days = getLast7Days();
         List<Double> unitCosts = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
-            Double production = getProductionValueByDay(day);
+            Double gasCost = getGasCostByDay(day);
             Double electricityCost = getElectricityCostByDay(day);
-            Double waterCost = getWaterCostByDay(day);
-            Double unitCost = roundDouble(production == 0.0 ? 0.0 : (electricityTariff * electricityCost + waterFee * waterCost) / production, 2);
+            Double unitCost = roundDouble(gasCost == 0.0 ? 0.0 : electricityCost / gasCost, 2);
             unitCosts.add(unitCost);
         }
         return ImmutableMap.<String, Object>builder()

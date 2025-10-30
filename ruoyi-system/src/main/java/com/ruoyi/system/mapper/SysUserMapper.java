@@ -132,4 +132,13 @@ public interface SysUserMapper
     List<Map<String, String>> getAgentUserCount(@Param("deviceIds") List<Long> deviceIds);
 
     List<Map<String, String>> getCustomerUserCount(@Param("deviceIds") List<Long> deviceIds);
+
+    /**
+     * 查询指定范围内用户的最大ID
+     *
+     * @param minId 最小ID
+     * @param maxId 最大ID
+     * @return 最大ID
+     */
+    Long selectMaxUserIdInRange(@Param("minId") Long minId, @Param("maxId") Long maxId);
 }

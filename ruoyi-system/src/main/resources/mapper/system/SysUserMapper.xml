@@ -228,6 +228,10 @@
             GROUP BY agent_id
         ) ec ON a.id = ec.agent_id;
     </select>
+    <select id="selectMaxUserIdInRange" resultType="Long">
+        select max(user_id) from sys_user where user_id between #{minId} and #{maxId}
+    </select>
+
     <select id="getCustomerUserCount" resultType="java.util.Map">
         select
             bs_end_customer.id as id,

@@ -211,4 +211,13 @@ public interface ISysUserService
     List<Map<String, String>> getAgentUserCount(List<Long> deviceIds);
 
     List<Map<String, String>> getCustomerUserCount(List<Long> deviceIds);
+
+    /**
+     * 查询指定范围内用户的最大ID
+     *
+     * @param minId 最小ID
+     * @param maxId 最大ID
+     * @return 最大ID
+     */
+    Long selectMaxUserIdInRange(Long minId, Long maxId);
 }

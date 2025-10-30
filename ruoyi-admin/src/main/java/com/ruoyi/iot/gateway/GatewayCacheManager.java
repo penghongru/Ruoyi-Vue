@@ -23,10 +23,6 @@ public class GatewayCacheManager {
     // 修复1: 使用ConcurrentHashMap替代HashMap，确保线程安全
     private static final Map<String, Date> gatewayRealTimeRead = new ConcurrentHashMap<>();
 
-    public final Map<String, Date> gatewaySignCache = new HashMap<>();
-    public final Map<String, Date> gatewayHeartBeatCache = new HashMap<>();
-    public final Map<String, Date> gatewayReadCache = new HashMap<>();
-
     // 网关缓存
     private final Map<String, BsGateway> gatewayMap = new ConcurrentHashMap<>();
     

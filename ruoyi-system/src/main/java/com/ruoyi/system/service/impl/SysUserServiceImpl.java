@@ -618,4 +618,16 @@ public class SysUserServiceImpl implements ISysUserService
     public List<Map<String, String>> getCustomerUserCount(List<Long> deviceIds) {
         return userMapper.getCustomerUserCount(deviceIds);
     }
+
+    /**
+     * 查询指定范围内用户的最大ID
+     *
+     * @param minId 最小ID
+     * @param maxId 最大ID
+     * @return 最大ID
+     */
+    @Override
+    public Long selectMaxUserIdInRange(Long minId, Long maxId) {
+        return userMapper.selectMaxUserIdInRange(minId, maxId);
+    }
 }

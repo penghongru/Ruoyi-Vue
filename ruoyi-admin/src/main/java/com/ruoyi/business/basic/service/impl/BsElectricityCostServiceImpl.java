@@ -1,5 +1,6 @@
 package com.ruoyi.business.basic.service.impl;
 
+import java.util.Date;
 import java.util.List;
 import java.text.SimpleDateFormat;
 import org.springframework.stereotype.Service;
@@ -138,7 +139,7 @@ public class BsElectricityCostServiceImpl implements IBsElectricityCostService {
                 String updatedContent = String.format("电耗记录审批 - 电耗值：%.2f，记录日期：%s",
                     bsElectricityCost.getValue() != null ? bsElectricityCost.getValue().doubleValue() : 0.0,
                     bsElectricityCost.getRecordDay() != null ?
-                        DateUtils.parseDateToStr("yyyy-MM-dd", bsElectricityCost.getRecordDay()) : "");
+                        DateUtils.parseDateToStr("yyyy-MM-dd", bsElectricityCost.getRecordDay()) : DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
 
                 // 同步更新审批单数据
                 bsTenantApprovalOrderService.updateApprovalOrderData(
@@ -203,7 +204,7 @@ public class BsElectricityCostServiceImpl implements IBsElectricityCostService {
         try {
             // 格式化日期
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-            String recordDayStr = record.getRecordDay() != null ? sdf.format(record.getRecordDay()) : "";
+            String recordDayStr = record.getRecordDay() != null ? sdf.format(record.getRecordDay()) : DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
 
             // 构建审批内容
             String content = String.format("电耗记录审批 - 电耗值：%.2f，记录日期：%s",

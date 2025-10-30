@@ -320,12 +320,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                 .ifPresent(bsGateway::setDeviceCount);
         bsGateway.setGatewayStatus(BaseHandler.isGatewayOnline(bsGateway.getId()) ? GatewayStatus.RUNNING : GatewayStatus.OFFLINE);
 
-        Optional.ofNullable(bsGateway.getId())
-                .ifPresent(id -> {
-                    bsGateway.setSignDate(gatewayCacheManager.gatewaySignCache.get(id));
-                    bsGateway.setHeartbeatDate(gatewayCacheManager.gatewayHeartBeatCache.get(id));
-                    bsGateway.setReadDate(gatewayCacheManager.gatewayReadCache.get(id));
-                });
+        // 签到时间、心跳时间、读取时间已从数据库查询中获取,无需从缓存读取
 
         return bsGateway;
     }

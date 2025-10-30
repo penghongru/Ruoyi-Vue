@@ -31,6 +31,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectBsCustomerConfigurationList" parameterType="BsCustomerConfiguration" resultMap="BsCustomerConfigurationResult">
         <include refid="selectBsCustomerConfigurationVo"/>
         <where>
+            <if test="deviceCustomerId != null"> and device_customer_id = #{deviceCustomerId}</if>
+            <if test="agentId != null"> and agent_id = #{agentId}</if>
             <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
             <if test="deviceCustomerName != null  and deviceCustomerName != ''"> and device_customer_name like concat('%', #{deviceCustomerName}, '%')</if>

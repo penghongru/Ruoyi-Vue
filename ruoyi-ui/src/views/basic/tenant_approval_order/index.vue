@@ -191,7 +191,11 @@
 
         <el-table-column label="审批配置" prop="approvalName" width="180" show-overflow-tooltip />
 
-        <el-table-column label="审批内容" prop="content" min-width="250" show-overflow-tooltip />
+        <el-table-column label="审批内容" min-width="250" show-overflow-tooltip>
+          <template slot-scope="scope">
+            {{ filterContentPrice(scope.row.content, scope.row.approvalType) }}
+          </template>
+        </el-table-column>
 
         <el-table-column label="审批类型" prop="approvalType" width="120" align="center">
           <template slot-scope="scope">
@@ -505,12 +509,15 @@ export default {
         beApprovalId: [
           { required: true, message: "待审批数据不能为空", trigger: "change" }
         ]
-      }
+      },
+      // 价格查看权限
+      hasViewPricePermission: false
     };
   },
   created() {
     this.getList();
     this.getApprovalConfigList();
+    this.checkViewPricePermission();
   },
   methods: {
     /** 查询租户审批单列表 */
@@ -849,6 +856,40 @@ export default {
           this.getList();
         });
       }
+    },
+
+    /** 检查价格查看权限 */
+    checkViewPricePermission() {
+      this.hasViewPricePermission = this.$auth.hasPermi('basic:tenant_approval_order:view_price')
+    },
+
+    /** 过滤审批内容中的价格信息 */
+    filterContentPrice(content, approvalType) {
+      if (!content) {
+        return ''
+      }
+
+      // 如果有价格查看权限，直接返回原内容
+      if (this.hasViewPricePermission) {
+        return content
+      }
+
+      // 根据审批类型过滤价格信息
+      let filteredContent = content
+
+      if (approvalType === 'production_record') {
+        // 产值记录：移除"产值：xxx"部分
+        filteredContent = filteredContent.replace(/产值：[0-9.]+元?，?/g, '')
+        filteredContent = filteredContent.replace(/产值金额：[0-9.]+元?，?/g, '')
+      } else if (approvalType === 'material_cost') {
+        // 物料损耗：移除价格相关信息
+        filteredContent = filteredContent.replace(/单价：[0-9.]+，?/g, '')
+        filteredContent = filteredContent.replace(/总金额：[0-9.]+，?/g, '')
+        filteredContent = filteredContent.replace(/价格：[0-9.]+元?，?/g, '')
+        filteredContent = filteredContent.replace(/金额：[0-9.]+元?，?/g, '')
+      }
+
+      return filteredContent
     }
   }
 };

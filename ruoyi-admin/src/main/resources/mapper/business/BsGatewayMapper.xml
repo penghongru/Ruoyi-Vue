@@ -36,6 +36,9 @@
         <result property="cardOpenDate"    column="card_open_date"    />
         <result property="cardExpireDate"    column="card_expire_date"    />
         <result property="cardStatus"    column="card_status"    />
+        <result property="signDate"    column="sign_date"    />
+        <result property="heartbeatDate"    column="heartbeat_date"    />
+        <result property="readDate"    column="read_date"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -44,7 +47,7 @@
     </resultMap>
 
     <sql id="selectBsGatewayVo">
-        select id, code, name, customer_id, customer_name, agent_id, agent_name, project_id, project_name, is_test, read_interval, description, gateway_img, province, city, area, area_data, coordinate, street, community, end_community, detail_address, ccid, sign_strength, gateway_status, card_number, combo, used_traffic, card_open_date, card_expire_date, card_status, del_flag, create_by, create_time, update_by, update_time from bs_gateway
+        select id, code, name, customer_id, customer_name, agent_id, agent_name, project_id, project_name, is_test, read_interval, description, gateway_img, province, city, area, area_data, coordinate, street, community, end_community, detail_address, ccid, sign_strength, gateway_status, card_number, combo, used_traffic, card_open_date, card_expire_date, card_status, sign_date, heartbeat_date, read_date, del_flag, create_by, create_time, update_by, update_time from bs_gateway
     </sql>
 
     <select id="selectBsGatewayList" parameterType="BsGateway" resultMap="BsGatewayResult">
@@ -155,6 +158,9 @@
             <if test="cardOpenDate != null">card_open_date,</if>
             <if test="cardExpireDate != null">card_expire_date,</if>
             <if test="cardStatus != null">card_status,</if>
+            <if test="signDate != null">sign_date,</if>
+            <if test="heartbeatDate != null">heartbeat_date,</if>
+            <if test="readDate != null">read_date,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -192,6 +198,9 @@
             <if test="cardOpenDate != null">#{cardOpenDate},</if>
             <if test="cardExpireDate != null">#{cardExpireDate},</if>
             <if test="cardStatus != null">#{cardStatus},</if>
+            <if test="signDate != null">#{signDate},</if>
+            <if test="heartbeatDate != null">#{heartbeatDate},</if>
+            <if test="readDate != null">#{readDate},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -233,6 +242,9 @@
             <if test="cardOpenDate != null">card_open_date = #{cardOpenDate},</if>
             <if test="cardExpireDate != null">card_expire_date = #{cardExpireDate},</if>
             <if test="cardStatus != null">card_status = #{cardStatus},</if>
+            <if test="signDate != null">sign_date = #{signDate},</if>
+            <if test="heartbeatDate != null">heartbeat_date = #{heartbeatDate},</if>
+            <if test="readDate != null">read_date = #{readDate},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
