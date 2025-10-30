@@ -521,7 +521,7 @@ public class IndexService extends IndexBasicService {
                     Double gasCost = getGasCostByDay(day);
                     Double airReact = getAirReactByDay(day);
                     Double airCompressor = getAirCompressorByDay(day);
-                    Double unitCost = roundDouble(electricityCost == 0.0 ? 0.0 : gasCost / electricityCost, 2);
+                    Double unitCost = roundDouble(gasCost == 0.0 ? 0.0 : electricityCost / gasCost, 2);
                     return ImmutableMap.<String, Object>builder()
                             .put("time", day.substring(5))
                             .put("electricityCost", electricityCost)
@@ -542,7 +542,7 @@ public class IndexService extends IndexBasicService {
             String day = days.get(i);
             Double gasCost = getGasCostByDay(day);
             Double electricityCost = getElectricityCostByDay(day);
-            Double unitCost = roundDouble(electricityCost == 0.0 ? 0.0 : gasCost / electricityCost, 2);
+            Double unitCost = roundDouble(gasCost == 0.0 ? 0.0 : electricityCost / gasCost, 2);
             unitCosts.add(unitCost);
         }
         return ImmutableMap.<String, Object>builder()
