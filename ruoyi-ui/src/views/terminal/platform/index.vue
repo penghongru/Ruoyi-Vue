@@ -27,7 +27,7 @@
                   v-hasPermi="['basic:config:add']"
               >新增</el-button>
             </el-col>
-            <el-col :span="1.5" v-if="configObj.flag === '江西' || configObj.flag === '广东' || configObj.flag === '浙江' || configObj.flag === '上海' || configObj.flag === '湖北'">
+            <el-col :span="1.5" v-if="configObj.flag === '江西' || configObj.flag === '广东' || configObj.flag === '浙江' || configObj.flag === '上海' || configObj.flag === '湖北' || configObj.flag === '山西'">
               <el-button
                   type="primary"
                   plain
@@ -258,6 +258,27 @@
                           <el-input v-model="form.content.ysbmjbr" placeholder="请输入运送部门经办人" style="width: 300px;" />
                         </el-form-item>
                       </template>
+
+                      <template v-if="form.flag === '山西'">
+                        <el-form-item label="token" prop="token">
+                          <el-input v-model="form.content.token" placeholder="请输入token" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="企业ID" prop="qyid">
+                          <el-input v-model="form.content.qyid" placeholder="请输入企业ID" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="物联网设备编号" prop="wlwsbtybh">
+                          <el-input v-model="form.content.wlwsbtybh" placeholder="请输入物联网设备统一编号" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="产生部门经办人" prop="csbmjbr">
+                          <el-input v-model="form.content.csbmjbr" placeholder="请输入产生部门经办人" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="运送部门经办人" prop="ysbmjbr">
+                          <el-input v-model="form.content.ysbmjbr" placeholder="请输入运送部门经办人" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="贮存部门经办人" prop="zcbmjbr">
+                          <el-input v-model="form.content.zcbmjbr" placeholder="请输入贮存部门经办人" style="width: 300px;" />
+                        </el-form-item>
+                      </template>
                     </div>
 
                   </el-form-item>
@@ -365,7 +386,7 @@ export default {
       rules: {
       },
       configObj: {},
-      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海', '湖北', '山东'],
+      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海', '湖北', '山东', '山西'],
       uploadTypeObj: {
         isOpen: false,
         isPost: false,

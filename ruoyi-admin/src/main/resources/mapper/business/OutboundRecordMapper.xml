@@ -62,7 +62,7 @@
     <select id="sumOutBound" resultType="java.util.Map">
         select waste_id,
                waste_name,
-               sum(weight) as weight
+               round(sum(weight), 2) as weight
         from hw_outbound_record
         where platform_config_id = #{platformConfigId}
           and create_time &gt;= #{start}

@@ -1,0 +1,17 @@
+汕尾比亚迪电子有限公司
+https://www-app.gdeei.cn/gfjgqy-rz/login
+SWZ00002
+david1993
+
+bydldc_0755
+byd075589888888
+
+Token:fde10c82a361fafdc9f6ee74ca77bbdb
+企业key:SWZ00002
+
+
+
+{"code":"200","info":{"ewmwb":"GF87818484878D84878680808D8181858585858584B5","szsbm":"91440300192317458F00090004149202411280001","sid":"1732725358401VMKC44EI"}}
+
+
+WC5FAX9H

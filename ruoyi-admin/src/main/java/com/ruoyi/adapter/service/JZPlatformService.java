@@ -2,6 +2,7 @@ package com.ruoyi.adapter.service;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.mashape.unirest.http.HttpResponse;
 import com.mashape.unirest.http.Unirest;
@@ -14,9 +15,11 @@ import com.ruoyi.business.domain.WarehouseRecord;
 import com.ruoyi.business.domain.Waste;
 import com.ruoyi.business.domain.WasteSource;
 import com.ruoyi.business.service.IStorageService;
+import com.ruoyi.business.service.IWarehouseRecordService;
 import com.ruoyi.business.service.IWasteService;
 import com.ruoyi.business.service.IWasteSourceService;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.sign.Md5Utils;
@@ -45,6 +48,8 @@ public class JZPlatformService {
     private IStorageService storageService;
     @Resource
     private IWasteSourceService wasteSourceService;
+    @Resource
+    private IWarehouseRecordService warehouseRecordService;
 
     private String tpOpenId;
     private String tpwUserName;
@@ -52,8 +57,6 @@ public class JZPlatformService {
     private String bciName;
     private String bciId;
     private Map<String, String> urlMap;
-    private String deptId;
-    private String recordId;
 
     public void init() {
         HwPlatformConfig hwPlatformConfig = hwPlatformConfigService.getDefaultPlatformConfig(SecurityUtils.getUserId().toString());
@@ -64,43 +67,109 @@ public class JZPlatformService {
         bciName = jsonObject.getString("bciName");
     }
 
-    public synchronized String getRecordId() {
-        if (StringUtils.isBlank(recordId)) {
-            HttpResponse<String> response = null;
-            try {
-                TreeMap<String, Object> body = new TreeMap<>();
-                body.put("page", ImmutableMap.of(
-                        "current", "1", "size", "10"
-                ));
-                body.put("bciId", getBciId());
-                Map<String, String> headers = generateHeader(body);
-                Unirest.setTimeouts(0, 0);
-                response = Unirest.post(urlMap.get("gather"))
-                        .headers(headers)
-                        .body(JSONObject.toJSONString(body))
-                        .asString();
-                JSONObject jsonObject = JSONObject.parseObject(response.getBody());
-                JSONObject data = jsonObject.getJSONObject("data");
-                JSONArray records = data.getJSONArray("records");
-                JSONObject record = JSONObject.from(records.get(0));
-                recordId = record.getString("id");
-                return recordId;
-            } catch (UnirestException e) {
-                throw new ServiceException("获取台账部门列表失败");
-            }
+
+    public Object printLabel(WarehouseRecord data) {
+        JSONObject jsonObject = JSONObject.parseObject(data.getUploadInfo());
+        Map uploadInfo = jsonObject.getJSONObject("data");
+        if (uploadInfo == null) {
+            throw new ServiceException(data.getUploadInfo());
         }
-        return recordId;
+        TreeMap<String, Object> body = new TreeMap<>();
+        Waste waste = wasteService.selectWasteById(data.getWasteId());
+        if (waste == null) {
+            throw new ServiceException("废物不存在");
+        }
+        body.put("bciId", getBciId());
+        body.put("ysDepartmentId", getYsDepartmentId());
+        body.put("zcDepartmentId", getZcDepartmentId());
+        body.put("wlpgId", getRecordId(waste));
+        body.put("wldbEndFrom", "1");
+        body.put("wlerComponents", waste.getName());
+        body.put("wlerHarmfulIngredient", waste.getDangerous());
+        body.put("wlerMattersNeedingAttention", "密封保存");
+        Storage storage = storageService.selectStorageById(data.getStorageId());
+        if (storage == null) {
+            throw new ServiceException("贮存设施不存在");
+        }
+        body.put("palnStroageId", storage.getPlatformId());
+        body.put("wlerAddress", "");
+        body.put("wlerCreator", SecurityUtils.getUsername());
+        WasteSource wasteSource = wasteSourceService.selectWasteSourceById(data.getWasteSourceId());
+        if (wasteSource == null) {
+            throw new ServiceException("产废源不存在");
+        }
+        Long registrationId = Optional.of(data)
+                .map(WarehouseRecord::getUploadInfo)
+                .map(JSONObject::parseObject)
+                .map(obj -> obj.getJSONObject("data"))
+                .map(obj -> obj.getLong("id"))
+                .orElse(0L);
+        body.put("produceRegistrationList", ImmutableList.of(ImmutableMap.of("id", registrationId)));
+        Map<String, String> headers = generateHeader(body);
+        Unirest.setTimeouts(0, 0);
+        HttpResponse<String> response = null;
+        try {
+            response = Unirest.post(urlMap.get("addEntryRegistration"))
+                    .headers(headers)
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+            JSONObject object = JSONObject.parseObject(response.getBody());
+            Map res = object.getJSONObject("data");
+            uploadInfo.putAll(res);
+            data.setUploadInfo(jsonObject.toJSONString(uploadInfo));
+            warehouseRecordService.updateWarehouseRecord(data);
+        } catch (UnirestException e) {
+            throw new ServiceException("入库失败");
+        }
+        return response.getBody();
     }
 
-    public synchronized String requestDeptId() {
-        if (StringUtils.isNotBlank(deptId)) {
-            return deptId;
+    private String getZcDepartmentId() {
+        return requestDeptId("2");
+    }
+
+    public String getYsDepartmentId() {
+        return requestDeptId("3");
+    }
+
+
+    public synchronized String getRecordId(Waste waste) {
+        String recordId = null;
+        HttpResponse<String> response = null;
+        try {
+            TreeMap<String, Object> body = new TreeMap<>();
+            body.put("page", ImmutableMap.of(
+                    "current", "1", "size", "10"
+            ));
+            body.put("bciId", getBciId());
+            body.put("wlpgBcode", waste.getBigNo());
+            body.put("wlpgScode", waste.getLittleNo());
+            body.put("wlpgName", waste.getName());
+            body.put("wlpgYear", DateUtils.parseDateToStr("yyyy", DateUtils.getNowDate()));
+            body.put("type", "11");
+            Map<String, String> headers = generateHeader(body);
+            Unirest.setTimeouts(0, 0);
+            response = Unirest.post(urlMap.get("gather"))
+                    .headers(headers)
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+            JSONObject jsonObject = JSONObject.parseObject(response.getBody());
+            JSONObject data = jsonObject.getJSONObject("data");
+            JSONArray records = data.getJSONArray("records");
+            JSONObject record = JSONObject.from(records.get(0));
+            recordId = record.getString("id");
+            return recordId;
+        } catch (UnirestException e) {
+            throw new ServiceException("获取台账部门列表失败");
         }
+    }
+
+    public synchronized String requestDeptId(String type) {
         HttpResponse<String> response = null;
         try {
             TreeMap<String, String> body = new TreeMap<>();
             body.put("bciId", getBciId());
-            body.put("wldType", "1");
+            body.put("wldType", type);
             Map<String, String> headers = generateHeader(body);
             Unirest.setTimeouts(0, 0);
             response = Unirest.post(urlMap.get("dept"))
@@ -109,8 +178,7 @@ public class JZPlatformService {
                     .asString();
             JSONObject jsonObject = JSONObject.parseObject(response.getBody());
             JSONArray data = jsonObject.getJSONArray("data");
-            deptId = JSONObject.from(data.get(0)).getString("id");
-            return deptId;
+            return JSONObject.from(data.get(0)).getString("id");
         } catch (UnirestException e) {
             throw new ServiceException("获取台账部门列表失败");
         }
@@ -153,9 +221,13 @@ public class JZPlatformService {
             throw new ServiceException("废物不存在");
         }
         body.put("bciId", getBciId());
-        body.put("wlpgId", getRecordId());
+        body.put("wlpgId", getRecordId(waste));
         body.put("wlprQx", "1");
-        body.put("wlprShape", waste.getPattern());
+        String shape = waste.getPattern();
+        if (StringUtils.isEmpty(shape)) {
+            shape = "S";
+        }
+        body.put("wlprShape", shape);
         body.put("wlprProduce", Optional.of(data).map(WarehouseRecord::getWeight).map(String::valueOf).orElse(""));
         body.put("wlprPackNum", "1");
         Storage storage = storageService.selectStorageById(data.getStorageId());
@@ -169,7 +241,7 @@ public class JZPlatformService {
             throw new ServiceException("产废源不存在");
         }
         body.put("facilitiesId", wasteSource.getPlatformId());
-        body.put("departmentId", requestDeptId());
+        body.put("departmentId", requestDeptId("1"));
         body.put("wldbEndFrom", "3");
         body.put("wlprCreator", SecurityUtils.getUsername());
         Map<String, String> headers = generateHeader(body);
@@ -292,6 +364,7 @@ public class JZPlatformService {
         body.put("bciName", bciName);
         body.put("tpwUserName", tpwUserName);
         body.put("bciOpenId", bciOpenId);
+        LOGGER.info("获取 enter 参数: {}", body);
         Map<String, String> headers = generateHeader(body);
         Unirest.setTimeouts(0, 0);
         HttpResponse<String> response = null;
@@ -309,7 +382,7 @@ public class JZPlatformService {
     public synchronized String getBciId() {
         if (StringUtils.isEmpty(bciId)) {
             String result = getEnter();
-            LOGGER.info("获取bciId: {}", result);
+            LOGGER.info("获取enter: {}", result);
             JSONObject jsonObject = JSONObject.parseObject(result);
             JSONObject data = jsonObject.getJSONObject("data");
             if (data == null) {
@@ -345,11 +418,4 @@ public class JZPlatformService {
         this.urlMap = urlMap;
     }
 
-    public String getDeptId() {
-        return deptId;
-    }
-
-    public void setDeptId(String deptId) {
-        this.deptId = deptId;
-    }
 }

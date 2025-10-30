@@ -32,6 +32,14 @@ public class PlatformActionService {
     private HNPlatformService hnPlatformService;
     @Resource
     private AHPlatformService ahPlatformService;
+    @Resource
+    private SHPlatformService shPlatformService;
+    @Resource
+    private HBPlatformService hbPlatformService;
+    @Resource
+    private SDPlatformService sdPlatformService;
+    @Resource
+    private SXPlatformService sxPlatformService;
 
     public String uploadWeightInfo(long recordId) {
         HwPlatformConfig currentConfig = getCurrentPlatformConfig();
@@ -53,9 +61,46 @@ public class PlatformActionService {
                 return uploadHNWeightInfo(warehouseRecord);
             case "安徽":
                 return uploadAHWeightInfo(warehouseRecord);
+            case "上海":
+                return uploadSHWeightInfo(warehouseRecord);
+            case "湖北":
+                return uploadHBWeightInfo(warehouseRecord);
+            case "山东":
+                return uploadSDWeightInfo(warehouseRecord);
+            case "山西":
+                return uploadSXWeightInfo(warehouseRecord);
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private String uploadSXWeightInfo(WarehouseRecord warehouseRecord) {
+        sxPlatformService.init();
+        sxPlatformService.reportWeight(warehouseRecord);
+        warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        return "success";
+    }
+
+    private String uploadSDWeightInfo(WarehouseRecord warehouseRecord) {
+        sdPlatformService.init();
+        sdPlatformService.reportWeight(warehouseRecord);
+        warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        return "success";
+    }
+
+    private String uploadHBWeightInfo(WarehouseRecord warehouseRecord) {
+        hbPlatformService.init();
+        hbPlatformService.reportWeight(warehouseRecord);
+        warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        return "success";
+    }
+
+
+    private String uploadSHWeightInfo(WarehouseRecord warehouseRecord) {
+        shPlatformService.init();
+        shPlatformService.reportWeight(warehouseRecord);
+        warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        return "success";
     }
 
     private String uploadAHWeightInfo(WarehouseRecord warehouseRecord) {
@@ -90,6 +135,7 @@ public class PlatformActionService {
         jzPlatformService.init();
         jzPlatformService.weightReport(warehouseRecord);
         warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        jzPlatformService.printLabel(warehouseRecord);
         return "success";
     }
 
@@ -113,9 +159,33 @@ public class PlatformActionService {
                 return cancelHNWeightInfo(warehouseRecord);
             case "安徽":
                 return cancelAHWeightInfo(warehouseRecord);
+            case "上海":
+                return cancelSHWeightInfo(warehouseRecord);
+            case "湖北":
+                return cancelHBWeightInfo(warehouseRecord);
+            case "山东":
+                return cancelSDWeightInfo(warehouseRecord);
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private String cancelSDWeightInfo(WarehouseRecord warehouseRecord) {
+        sdPlatformService.init();
+        sdPlatformService.cancelWeight(warehouseRecord);
+        return "success";
+    }
+
+    private String cancelHBWeightInfo(WarehouseRecord warehouseRecord) {
+        hbPlatformService.init();
+        hbPlatformService.cancel(warehouseRecord);
+        return "success";
+    }
+
+    private String cancelSHWeightInfo(WarehouseRecord warehouseRecord) {
+        shPlatformService.init();
+        shPlatformService.cancelWeight(warehouseRecord);
+        return "success";
     }
 
     private String cancelAHWeightInfo(WarehouseRecord warehouseRecord) {
@@ -174,7 +244,7 @@ public class PlatformActionService {
         }
         switch (currentConfig.getFlag()) {
             case "浙江":
-                throw new ServiceException("该接口不支持浙江平台");
+                return jzPrintLabel(warehouseRecord);
             case "广东":
                 throw new ServiceException("该接口不支持广东平台");
             case "江西":
@@ -183,9 +253,28 @@ public class PlatformActionService {
                 return hnPrintLabel(warehouseRecord);
             case "安徽":
                 return ahPrintLabel(warehouseRecord);
+            case "上海":
+                return shPrintLabel(warehouseRecord);
+            case "山东":
+                return sdPrintLabel(warehouseRecord);
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private Object sdPrintLabel(WarehouseRecord warehouseRecord) {
+        sdPlatformService.init();
+        return sdPlatformService.printLabel(warehouseRecord);
+    }
+
+    private Object jzPrintLabel(WarehouseRecord warehouseRecord) {
+        jzPlatformService.init();
+        return jzPlatformService.printLabel(warehouseRecord);
+    }
+
+    private Object shPrintLabel(WarehouseRecord warehouseRecord) {
+        shPlatformService.init();
+        return shPlatformService.printLabel(warehouseRecord);
     }
 
     private Object ahPrintLabel(WarehouseRecord warehouseRecord) {
@@ -224,9 +313,36 @@ public class PlatformActionService {
                 return null;
             case "安徽":
                 return null;
+            case "湖北":
+                return hbOutBound(outboundId);
+            case "上海":
+                return shOutBound(outboundId);
+            case "山西":
+                return sxOutBound(outboundId);
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private Object sxOutBound(Long outboundId) {
+        OutboundRecord outboundRecord = outboundRecordService.selectOutboundRecordById(outboundId);
+        WarehouseRecordWrapper warehouseRecord = warehouseRecordService.selectWarehouseRecordById(outboundRecord.getRecordId());
+        sxPlatformService.init();
+        return sxPlatformService.wasteOutbound(warehouseRecord, outboundRecord);
+    }
+
+    private Object hbOutBound(Long outboundId) {
+        OutboundRecord outboundRecord = outboundRecordService.selectOutboundRecordById(outboundId);
+        WarehouseRecordWrapper warehouseRecord = warehouseRecordService.selectWarehouseRecordById(outboundRecord.getRecordId());
+        hbPlatformService.init();
+        return hbPlatformService.wasteOutbound(warehouseRecord, outboundRecord);
+    }
+
+    private Object shOutBound(Long outboundId) {
+        OutboundRecord outboundRecord = outboundRecordService.selectOutboundRecordById(outboundId);
+        WarehouseRecordWrapper warehouseRecord = warehouseRecordService.selectWarehouseRecordById(outboundRecord.getRecordId());
+        shPlatformService.init();
+        return shPlatformService.wasteOutbound(warehouseRecord, outboundRecord);
     }
 
     private Object gdOutBound(Long outboundId) {
@@ -240,7 +356,6 @@ public class PlatformActionService {
     private HwPlatformConfig getCurrentPlatformConfig() {
         return platformConfigService.getDefaultPlatformConfig(SecurityUtils.getUserId().toString());
     }
-
 
 
 }

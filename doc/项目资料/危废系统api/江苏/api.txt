@@ -1,0 +1,8 @@
+比亚迪汽车工业有限公司淮安分公司
+省平台：http://180.101.234.11:20002/login.jsp
+账户：hybyd2023
+密码：Habyd2023
+
+密钥：5974a9503bec4058a89caadc3cd2ceb7
+entId: 3b1efb194d04470d8dec2c470929e65f
+iotToken: 5070358c36574eb38db8ec97d0f7132a

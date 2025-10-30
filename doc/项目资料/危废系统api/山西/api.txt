@@ -1,0 +1,19 @@
+国家系统：https://test.cswm.org.cn
+省级接口文档：https://docs.cswm.org.cn/http/
+物联网接口文档：https://docs.cswm.org.cn/iot/
+省级接口：https://test-gfapi.cswm.org.cn/openapi/
+物联网接口：https://test-iotapi.cswm.org.cn/iot-server/
+
+企业id：14017100000000000001
+省平台唯一键：GL202514017100000000000001
+token: 683703dc63fe8469719a03579fe2ea14
+物联网设备统一编号： 14017100000000000001WL0002
+
+ZJL-2025-SX-001
+
+省级接口：https://test-gfapi.cswm.org.cn/openapi/
+物联网接口：https://test-iotapi.cswm.org.cn/iot-server/
+
+危废全国系统  https://gfmh.meescc.cn/solidPortal/#/
+账号：tybiyadi
+统一修改后密码：Gf@18536680668

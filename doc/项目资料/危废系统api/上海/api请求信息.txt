@@ -1,0 +1,5 @@
+http://223.4.68.8:18079/out/main/ledger/registration/entry/registration/addEntryRegistration
+body:
+{"bciId":"457003","palnStroageId":"TS002","produceRegistrationList":"[\"7176828\"]","wldbEndFrom":"1","wlerAddress":"杭州市余杭区临平街道","wlerComponents":"主要成分","wlerHarmfulIngredient":"有害成分","wlerMattersNeedingAttention":"密封保存","wlpgId":"220564","ysDepartmentId":"340122","zcDepartmentId":"220563"}
+response:
+{"code":"B0001","message":"系统执行出错","ok":false}

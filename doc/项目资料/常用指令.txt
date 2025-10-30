@@ -1,0 +1,21 @@
+手动启动后台服务
+C:\workspace\jdk\bin\java  -Xmx1024M -Xms256M  -Dspring.config.location=C:\workspace\server\application.yml -jar C:\workspace\server\ruoyi-admin.jar
+
+在系统目录  C:\Program Files\MySQL\MySQL Server 5.7\bin 下执行, 获取当前数据库备份
+mysqldump -uroot -p --databases hazardous-waste  >bak.sql
+密码: admin
+
+
+���ݿ���£�
+---------------------------------------------------------------------------------------------------------------------------
+��Ӳ���ԴĬ��ֵ��
+alter table hw_warehouse_record
+    alter column waste_source_id set default -1;
+
+alter table hw_warehouse_record
+    alter column waste_source_name set default '-';
+---------------------------------------------------------------------------------------------------------------------------
+����¼��ӱ�ע�ֶΣ�
+ALTER TABLE `hw_warehouse_record` 
+ADD COLUMN `remark` varchar(512) NULL COMMENT '��ע' AFTER `package_count`;
+---------------------------------------------------------------------------------------------------------------------------

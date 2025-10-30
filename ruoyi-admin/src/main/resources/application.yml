@@ -53,15 +53,15 @@ spring:
     driverClassName: com.mysql.cj.jdbc.Driver
     druid:
       # 主库数据源
-      master:
-        url: jdbc:mysql://47.107.230.14:3306/hazardous-waste?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-        username: hazardous-waste
-        password: WxTHXJBkdSHrWRFP
-      # 主库数据源
 #      master:
-#        url: jdbc:mysql://47.107.230.14:3306/hazardous-waste-bak?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-#        username: hazardous-waste-bak
-#        password: mZLP5tyk78Ptfn8m
+#        url: jdbc:mysql://47.107.230.14:3306/hazardous-waste?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+#        username: hazardous-waste
+#        password: WxTHXJBkdSHrWRFP
+      # 主库数据源
+      master:
+        url: jdbc:mysql://127.0.0.1:3306/hazardous-waste?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+        username: root
+        password: 123456
       # 从库数据源
       slave:
         # 从数据源开关/默认关闭
@@ -208,8 +208,48 @@ wx:
   v3PayNotifyUrl: http://xxxxxx/wechatpay/pay_notify
   # 退款回调地址
   v3BackNotifyUrl: http://xxxxx/wechatpay/back_notify
-
 adapter:
+  sx:
+    urlMap: {
+      wasteList: https://test-iotapi.cswm.org.cn/iot-server/iot/listWasteInfo,
+      storageList: https://test-iotapi.cswm.org.cn/iot-server/iot/listStorageInfo,
+      productionList: https://test-iotapi.cswm.org.cn/iot-server/iot/listProductionInfo,
+      reportWeight: https://test-iotapi.cswm.org.cn/iot-server/iot/prodInStorage,
+      outStorage: https://test-iotapi.cswm.org.cn/iot-server/iot/outStorage,
+    }
+  sd:
+    urlMap: {
+      weight: http://117.73.252.128:8124/iot/weight,
+      cancelWeight: http://117.73.252.128:8124/iot/cancelweight,
+      printLabel: http://117.73.252.128:8124/iot/package/label
+    }
+  hb:
+    urlMap: {
+      getEnter: http://113.57.151.5:8050/hlwjjg/external/getEnter,
+      getWaste: http://113.57.151.5:8050/hlwjjg/external/getWaste,
+      getProduceFacility: http://113.57.151.5:8050/hlwjjg/external/getProduceFacility,
+      getStorageFacility: http://113.57.151.5:8050/hlwjjg/external/getStorageFacility,
+      getQrcode: http://113.57.151.5:8050/hlwjjg/external/getQrcode,
+      inbound: http://113.57.151.5:8050/hlwjjg/external/inbound,
+      cancel: http://113.57.151.5:8050/hlwjjg/external/cancel,
+      outbound: http://113.57.151.5:8050/hlwjjg/external/outbound
+    }
+  sh:
+    urlMap: {
+      url: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/,
+      listWasteInfo: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/listWasteInfo,
+      listStorageInfo: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/listStorageInfo,
+      listProduceFacilities: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/listProduceFacilities,
+      product: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/product,
+      inStorage: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/inStorage,
+      weight: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/weight,
+      cancelweight: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/cancelweight,
+      operatePackage: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/operate/package,
+      packageLabel: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/package/label,
+      outInventory: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/outInventory,
+      cancelOutInventory: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/cancelOutInventory,
+      adjustedInventory: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/adjustedInventory
+    }
   gd:
     urlMap: {
       wrfzssQueryService: https://www-app.gdeei.cn/gfjgqy-ysb/webService/jxhglYbqyXxba/wrfzssQueryService,
@@ -259,7 +299,8 @@ adapter:
       facilities: http://223.4.68.8:18079/out/main/plan/info/facilities,
       danger: http://223.4.68.8:18079/out/main/plan/info/danger,
       platforms: http://223.4.68.8:18079/out/platforms/platforms/getEnter,
-      gather: http://223.4.68.8:18079/out/main/ledger/produce/gather/list
+      gather: http://223.4.68.8:18079/out/main/ledger/produce/gather/list,
+      addEntryRegistration: http://223.4.68.8:18079/out/main/ledger/registration/entry/registration/addEntryRegistration
     }
 
 

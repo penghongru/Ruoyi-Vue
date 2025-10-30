@@ -78,7 +78,7 @@ public interface IWarehouseRecordService {
      */
     int deleteWarehouseRecordById(Long id);
 
-    List<Map<String, Object>> realTimeStorage();
+    List<Map<String, Object>> realTimeStorage(Long currentPlatformId);
 
     List<Map<String,Object>> sumGenerate(Date start, Date end, long platformConfigId);
 

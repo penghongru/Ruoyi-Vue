@@ -64,7 +64,7 @@ public interface WarehouseRecordMapper {
     int deleteWarehouseRecordByIds(Long[] ids);
 
     @MapKey("waste_id")
-    List<Map<String, Object>> realTimeStorage();
+    List<Map<String, Object>> realTimeStorage(@Param("currentPlatformId") Long currentPlatformId);
 
     @MapKey("waste_id")
     List<Map<String, Object>> sumGenerate(@Param("start") Date start, @Param("end") Date end,@Param("platformConfigId") long platformConfigId);

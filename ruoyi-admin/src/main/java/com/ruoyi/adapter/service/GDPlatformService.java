@@ -341,8 +341,8 @@ public class GDPlatformService {
             }
             body.put("zcssbm", storage.getFacilityCode());
             body.put("zcsslx", storage.getStorageType());
-            body.put("ysjbr", "吴");
-            body.put("zcjbr", "吴");
+            body.put("ysjbr", ysjbr);
+            body.put("zcjbr", zcjbr);
             body.put("create_user_id", SecurityUtils.getUsername());
             body.put("update_user_id", "");
             body.put("ssmc", storage.getStorageName());
@@ -487,7 +487,7 @@ public class GDPlatformService {
             body.put("qx", "1");
             body.put("mlnf", "2021");
             body.put("fwtx", waste.getDangerFeature());
-            body.put("wxcf", waste.getDangerous());
+            body.put("wxcf", waste.getDangerFeature());
             body.put("zycf", waste.getMainComponents());
             body.put("zysx", waste.getEmergencyMeasure());
             body.put("remark", "");
@@ -560,10 +560,34 @@ public class GDPlatformService {
                     .body(encryptEcb)
                     .asString();
             LOGGER.info("rkTzFwxxService: {}", response.getBody());
-            uploadInfo.put("rkWasteSid", JSONObject.parseObject(response.getBody()).getJSONObject("info").getString("sid"));
+
+            // 增强JSON解析的异常处理
+            try {
+                JSONObject responseJson = JSONObject.parseObject(response.getBody());
+                if (responseJson != null && responseJson.getJSONObject("info") != null) {
+                    uploadInfo.put("rkWasteSid", responseJson.getJSONObject("info").getString("sid"));
+                } else {
+                    LOGGER.warn("省平台返回数据格式异常: {}", response.getBody());
+                    uploadInfo.put("rkWasteSid", "PARSE_ERROR");
+                    uploadInfo.put("error", "省平台返回数据格式异常");
+                }
+            } catch (Exception parseEx) {
+                LOGGER.error("解析省平台返回数据失败: {}", response.getBody(), parseEx);
+                uploadInfo.put("rkWasteSid", "PARSE_ERROR");
+                uploadInfo.put("error", "解析省平台返回数据失败: " + parseEx.getMessage());
+            }
+
             warehouseRecord.setUploadInfo(JSONObject.toJSONString(uploadInfo));
         } catch (Exception e) {
-            throw new ServiceException(e.getMessage());
+            LOGGER.error("省平台危险废物入库失败", e);
+            // 设置失败状态，但不抛出异常，让调用方处理
+            Map<String, String> errorInfo = new HashMap<>();
+            errorInfo.put("error", e.getMessage());
+            errorInfo.put("timestamp", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", DateUtils.getNowDate()));
+            errorInfo.put("status", "UPLOAD_FAILED");
+            warehouseRecord.setUploadInfo(JSONObject.toJSONString(errorInfo));
+            // 抛出异常，让调用方决定如何处理
+            throw new ServiceException("省平台危险废物入库失败: " + e.getMessage());
         }
     }
 

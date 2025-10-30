@@ -3,6 +3,7 @@ package com.ruoyi.business.service.impl;
 import com.ruoyi.basic.service.IHwPlatformConfigService;
 import com.ruoyi.basic.service.PlatformActionService;
 import com.ruoyi.business.domain.OutboundRecord;
+import com.ruoyi.business.domain.WarehouseRecord;
 import com.ruoyi.business.mapper.OutboundRecordMapper;
 import com.ruoyi.business.mapper.WarehouseRecordMapper;
 import com.ruoyi.business.service.IOutboundRecordService;
@@ -70,6 +71,9 @@ public class OutboundRecordServiceImpl implements IOutboundRecordService {
         if (outboundRecords != null && !outboundRecords.isEmpty()) {
             throw new ServiceException("该入库记录已出库");
         }
+        WarehouseRecord warehouseRecord = warehouseRecordMapper.selectWarehouseRecordById(outboundRecord.getRecordId());
+        warehouseRecord.setStatus("-1");
+        warehouseRecordMapper.updateWarehouseRecord(warehouseRecord);
         outboundRecord.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
         int row = outboundRecordMapper.insertOutboundRecord(outboundRecord);
         platformActionService.outbound(outboundRecord.getId());
