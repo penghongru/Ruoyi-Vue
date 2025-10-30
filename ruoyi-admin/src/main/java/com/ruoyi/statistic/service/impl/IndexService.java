@@ -516,13 +516,12 @@ public class IndexService extends IndexBasicService {
     }
 
     public List<Map<String, Object>> getGasUseData() {
-        // 查询水电费价格
         return getLast7Days().stream().map(day -> {
                     Double electricityCost = getElectricityCostByDay(day);
                     Double gasCost = getGasCostByDay(day);
                     Double airReact = getAirReactByDay(day);
                     Double airCompressor = getAirCompressorByDay(day);
-                    Double unitCost = roundDouble(gasCost == 0.0 ? 0.0 : electricityCost/ gasCost, 2);
+                    Double unitCost = roundDouble(electricityCost == 0.0 ? 0.0 : gasCost / electricityCost, 2);
                     return ImmutableMap.<String, Object>builder()
                             .put("time", day.substring(5))
                             .put("electricityCost", electricityCost)
