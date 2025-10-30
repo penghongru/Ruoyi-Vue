@@ -39,7 +39,7 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
       uploadInfo = data.uploadInfo
     }
   } else {
-    console.log(data)
+    // console.log(data)
     if (!data.uploadInfo) {
       throw new Error('数据未上报数据');
       return
@@ -61,8 +61,8 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
     waste.dangerFeature = dangerous
   }
 
-  console.log(' - data ', data);
-  console.log(' - uploadInfo ', uploadInfo);
+  // console.log(' - data ', data);
+  // console.log(' - uploadInfo ', uploadInfo);
 
   const canvas = document.createElement('canvas');
   const qrCanvas = document.createElement('canvas');
@@ -99,7 +99,7 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   // decrypt.setPrivateKey(privateKey); // 设置私钥
   // console.log('decrypt： ', decrypt.decrypt(text))
 
-  console.log(uploadInfo)
+  // console.log(uploadInfo)
   var qrCode = '{"ewmwb": "' + uploadInfo.ewmwb + '"}'
   if (!uploadInfo.ewmwb && uploadInfo.data && uploadInfo.data.id) {
     qrCode = '{"ewmwb": "' + uploadInfo.data.id + '"}'
@@ -117,7 +117,7 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
     qrCode = uploadInfo.wlerEwmwb
   }
 
-  console.log(qrCode)
+  // console.log(qrCode)
   QRCode.toCanvas(qrCanvas, qrCode, {
     width: canvas.width / 5,
     height: canvas.height / 5,
@@ -132,7 +132,7 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
 
 
   // wasteName
-  ctx.font = "19px Arial";
+  ctx.font = "20px '黑体'";
   ctx.fillStyle = "black";
 
   var mainComponents1 = waste.mainComponents.substr(0, 20)
@@ -175,7 +175,7 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
     numberNs = uploadInfo.identifyCode
   }
   
-  console.log(waste)
+  // console.log(waste)
 
   ctx.fillText(data.wasteName, w1, h1 + 15);
   if (flag === '浙江') {
@@ -204,6 +204,11 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   var arr = []
   if (waste.dangerFeature) {
     arr = waste.dangerFeature.split(',')
+    if (flag === '湖北') {
+      var dangerous = waste.dangerous
+      waste.dangerous = waste.dangerFeature
+      waste.dangerFeature = dangerous
+    }
   }
 
   // 设置线条样式
@@ -214,6 +219,8 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   var x2 = mmToPx(135) + mmToPx(5.2) + mmToPx(6) + mmToPx(27.5)
   var y1 = mmToPx(26.8) + mmToPx(38)
   var y2 = mmToPx(26.8) + mmToPx(37.5) + mmToPx(6) + mmToPx(32)
+  // console.log(waste.dangerFeature)
+  // console.log(arr)
   for (var idx in arr) {
     switch (arr[idx]) {
       case 'T':

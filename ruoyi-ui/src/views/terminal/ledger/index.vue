@@ -590,9 +590,11 @@ export default {
         var isIn = false
         for (var idx in this.wasteList) {
           if (this.wasteList[idx].id === this.printObj.data.wasteId) {
+
             isIn = true
-            console.log(this.configObj)
-            console.log(this.printObj)
+            // console.log(this.configObj)
+            // console.log(this.wasteList[idx].id)
+            // console.log(this.wasteList[idx].dangerous)
             var image = generateImages(this.configObj.flag, this.printObj.printType, this.printObj.data, this.wasteList[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
             this.printObj.image = image
           }
