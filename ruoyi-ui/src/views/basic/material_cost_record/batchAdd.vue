@@ -80,13 +80,13 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="损耗原因" align="center" min-width="140">
+      <!-- <el-table-column label="损耗原因" align="center" min-width="140">
         <template slot-scope="scope">
           <div v-if="scope.row.reason === '其他'">
             <el-input v-model="scope.row.reasonRemark" type="textarea" :autosize="{ minRows: 2, maxRows: 4}" placeholder="请输入损耗原因" />
           </div>
         </template>
-      </el-table-column>
+      </el-table-column> -->
 
       <el-table-column label="日期" align="center" width="160">
         <template slot-scope="scope">
