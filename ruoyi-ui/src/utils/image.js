@@ -99,7 +99,7 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   // decrypt.setPrivateKey(privateKey); // 设置私钥
   // console.log('decrypt： ', decrypt.decrypt(text))
 
-  // console.log(uploadInfo)
+  console.log(uploadInfo)
   var qrCode = '{"ewmwb": "' + uploadInfo.ewmwb + '"}'
   if (!uploadInfo.ewmwb && uploadInfo.data && uploadInfo.data.id) {
     qrCode = '{"ewmwb": "' + uploadInfo.data.id + '"}'
@@ -116,8 +116,11 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   if (uploadInfo.wlerEwmwb) {
     qrCode = uploadInfo.wlerEwmwb
   }
+  if (uploadInfo?.data?.wxfwbqewm) {
+    qrCode = uploadInfo.data.wxfwbqewm
+  }
 
-  // console.log(qrCode)
+  console.log(qrCode)
   QRCode.toCanvas(qrCanvas, qrCode, {
     width: canvas.width / 5,
     height: canvas.height / 5,
@@ -173,6 +176,9 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   }
   if (uploadInfo.identifyCode) {
     numberNs = uploadInfo.identifyCode
+  }
+  if (uploadInfo?.data?.szsbm) {
+    numberNs = uploadInfo.data.szsbm
   }
   
   // console.log(waste)
