@@ -479,6 +479,11 @@
           <span>{{ parseTime(scope.row.reportTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column> -->
+      <el-table-column label="做单时间" align="center" prop="createTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="维修时间" align="center" prop="repairTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.repairTime, '{y}-{m}-{d}') }}</span>

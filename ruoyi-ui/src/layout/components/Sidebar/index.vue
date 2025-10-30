@@ -3,7 +3,7 @@
         <!-- <logo v-if="showLogo" :collapse="isCollapse" /> -->
 
         <div style="display: flex;">
-          <main-menu id="main-menu" class="main-menu" />
+          <main-menu id="main-menu" class="main-menu" :processing-total="processingTotal" />
 
           <div class="sidebar-box">
             <el-scrollbar :class="settings.sideTheme" wrap-class="scrollbar-wrapper">22
@@ -22,6 +22,7 @@
                       :key="route.path  + index"
                       :item="route"
                       :base-path="route.path"
+                      :processing-total="processingTotal"
                   />
               </el-menu>
             </el-scrollbar>
@@ -36,9 +37,15 @@ import Logo from "./Logo";
 import MainMenu from '@/components/MainMenu'
 import SidebarItem from "./SidebarItem";
 import variables from "@/assets/styles/variables.scss";
+import { listTenantApprovalOrder } from "@/api/basic/tenantApprovalOrder";
 
 export default {
     components: { SidebarItem, Logo, MainMenu },
+    data () {
+        return {
+            processingTotal: 0
+        }
+    },
     computed: {
         ...mapState(["settings"]),
         ...mapGetters(["sidebarRouters", "sidebar"]),
@@ -60,6 +67,17 @@ export default {
         isCollapse() {
             return !this.sidebar.opened;
         }
-    }
+    },
+    methods: {
+        /** 查询租户审批单列表 */
+        getList() {
+            listTenantApprovalOrder({ status: 'processing' }).then(response => {
+                this.processingTotal = response.total;
+            });
+        },
+    },
+    created() {
+        this.getList();
+    },
 };
 </script>

@@ -16,7 +16,7 @@
       <el-table-column label="规格" prop="spec" show-overflow-tooltip />
       <el-table-column label="市场价" prop="marketPrice" width="120" align="right">
         <template slot-scope="scope">
-          <span>¥{{ parseFloat(scope.row.marketPrice).toFixed(2) }}</span>
+          <span v-hasPermi="['basic:finished_product:price']">¥{{ parseFloat(scope.row.marketPrice).toFixed(2) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="数量" width="140" align="center">
@@ -33,7 +33,7 @@
       </el-table-column>
       <el-table-column label="小计" prop="totalValue" width="120" align="right">
         <template slot-scope="scope">
-          <span style="color: #E6A23C; font-weight: bold;">¥{{ parseFloat(scope.row.totalValue || 0).toFixed(2) }}</span>
+          <span v-hasPermi="['basic:finished_product:price']" style="color: #E6A23C; font-weight: bold;">¥{{ parseFloat(scope.row.totalValue || 0).toFixed(2) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="80" align="center">
@@ -67,7 +67,7 @@
       append-to-body
       :close-on-click-modal="false"
     >
-      <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="120px">
+      <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="120px">
         <el-form-item label="产成品编号" prop="code">
           <el-input
             v-model="queryParams.code"
@@ -110,7 +110,7 @@
         <el-table-column label="规格" prop="spec" show-overflow-tooltip />
         <el-table-column label="市场价" prop="marketPrice">
           <template slot-scope="scope">
-            <span>¥{{ parseFloat(scope.row.marketPrice).toFixed(2) }}</span>
+            <span v-hasPermi="['basic:finished_product:price']">¥{{ parseFloat(scope.row.marketPrice).toFixed(2) }}</span>
           </template>
         </el-table-column>
 

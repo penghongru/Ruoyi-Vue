@@ -3,7 +3,11 @@
     <template v-if="hasOneShowingChild(item.children,item) && (!onlyOneChild.children||onlyOneChild.noShowingChildren)&&!item.alwaysShow">
       <app-link v-if="onlyOneChild.meta" :to="resolvePath(onlyOneChild.path, onlyOneChild.query)">
         <el-menu-item :index="resolvePath(onlyOneChild.path)" :class="{'submenu-title-noDropdown':!isNest}">
-          <item :icon="onlyOneChild.meta.icon||(item.meta&&item.meta.icon)" :title="onlyOneChild.meta.title" />
+          {{ onlyOneChild.meta.title }}
+          <div class="badge-container" v-if="onlyOneChild.meta.title === '租户审批单' && processingTotal > 0">
+            {{ processingTotal }}
+          </div>
+          <!-- <item :icon="onlyOneChild.meta.icon||(item.meta&&item.meta.icon)" :title="onlyOneChild.meta.title" /> -->
         </el-menu-item>
       </app-link>
     </template>
@@ -50,6 +54,10 @@ export default {
   mixins: [FixiOSBug],
   props: {
     // route object
+    processingTotal: {
+      type: Number,
+      default: 0
+    },
     item: {
       type: Object,
       required: true

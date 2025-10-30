@@ -124,6 +124,11 @@
       <el-table-column label="编号" align="center" prop="id" width="120" />
       <el-table-column label="增领材料编号" align="center" prop="code" />
       <el-table-column label="物料编码" align="center" prop="name" show-overflow-tooltip />
+      <el-table-column label="物料名称" align="center">
+        <template slot-scope="scope">
+          <MaterialConfigInfo :material-code="scope.row.name" />
+        </template>
+      </el-table-column>
       <el-table-column label="增领数量" align="center" prop="count" />
       <el-table-column label="增领原因" align="center" prop="reason">
         <template slot-scope="scope">

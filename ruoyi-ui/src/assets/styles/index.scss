@@ -1480,3 +1480,24 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   background-color: rgb(255 65 65);
   border-radius: 2px;
 }
+
+.badge-container {
+  background-color: #f56c6c;
+  border-radius: 10px;
+  color: #fff;
+  display: inline-block;
+  font-size: 10px;
+  line-height: 18px;
+  padding: 0 3px;
+  text-align: center;
+  white-space: nowrap;
+  border: 1px solid #fff;
+}
+
+.badge-dot {
+  height: 8px;
+  width: 8px;
+  padding: 0;
+  right: 0;
+  border-radius: 50%;
+}

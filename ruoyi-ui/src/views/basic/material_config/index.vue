@@ -137,7 +137,11 @@
 <!--      <el-table-column label="代理商名称" align="center" prop="agentName"/>-->
       <el-table-column label="物料名称" align="center" prop="name"/>
       <el-table-column label="物料规格" align="center" prop="spec"/>
-      <el-table-column label="物料价格" align="center" prop="price"/>
+      <el-table-column label="物料价格" align="center" prop="price">
+        <template slot-scope="scope">
+          <span v-hasPermi="['basic:material_config:price']">{{ scope.row.price }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button

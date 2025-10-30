@@ -8,7 +8,10 @@
       <el-menu-item :style="{'--theme': theme}" index="home" key="home">首页</el-menu-item>
 
       <template v-for="(item, index) in topMenus">
-        <el-menu-item :style="{'--theme': theme}" :index="item.path" :key="index" v-if="index < visibleNumber" v-html="toBr(item.meta.title)"></el-menu-item>
+        <div class="pos-r">
+          <el-menu-item :style="{'--theme': theme}" :index="item.path" :key="index" v-if="index < visibleNumber" v-html="toBr(item.meta.title)"></el-menu-item>
+          <div class="badge-container badge-dot" style="position: absolute; top: 0; right: 0;" v-if="item.meta.title === '基础数据' && processingTotal > 0"></div>
+        </div>
       </template>
 
       <!-- 顶部菜单超出数量折叠 -->
@@ -29,6 +32,12 @@
 import { constantRoutes } from "@/router"
 
 export default {
+  props: {
+    processingTotal: {
+      type: Number,
+      default: 0
+    }
+  },
   data () {
     return {
       init: true,

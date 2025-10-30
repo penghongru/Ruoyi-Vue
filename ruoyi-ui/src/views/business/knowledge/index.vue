@@ -94,6 +94,11 @@
           </el-link>
         </template>
       </el-table-column>
+      <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="描述" prop="description"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="95">
         <template slot-scope="scope">

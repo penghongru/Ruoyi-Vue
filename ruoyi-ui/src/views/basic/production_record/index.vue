@@ -138,7 +138,11 @@
 <!--      <el-table-column label="客户名称" align="center" prop="customerName" />-->
 <!--      <el-table-column label="代理商编号" align="center" prop="agentId" />-->
 <!--      <el-table-column label="代理商名称" align="center" prop="agentName" />-->
-      <el-table-column label="产值" align="center" prop="productionValue" />
+      <el-table-column label="产值" align="center" prop="productionValue">
+        <template slot-scope="scope">
+          <span v-hasPermi="['basic:finished_product:price']">¥{{ parseFloat(scope.row.productionValue || 0).toFixed(2) }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="日期" align="center" prop="recordDay" />
       <el-table-column label="审批状态" align="center" prop="approvalStatus" width="100">
         <template slot-scope="scope">
@@ -210,7 +214,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="产值" prop="productionValue">
+            <el-form-item label="产值" prop="productionValue" v-hasPermi="['basic:finished_product:price']">
               <el-input v-model="form.productionValue" placeholder="系统自动计算" readonly />
               <div class="el-form-item__help">产值将根据选择的产成品自动计算</div>
             </el-form-item>
