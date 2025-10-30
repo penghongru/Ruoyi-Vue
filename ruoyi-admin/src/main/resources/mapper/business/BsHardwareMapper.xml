@@ -96,7 +96,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="readCommand != null  and readCommand != ''"> and read_command = #{readCommand}</if>
             <if test="checkMethod != null  and checkMethod != ''"> and check_method = #{checkMethod}</if>
         </where>
-        order by create_time desc, id
+        order by code
     </select>
 
     <select id="selectBsHardwareById" parameterType="Long" resultMap="BsHardwareBsHardwarePropertyResult">
