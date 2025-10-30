@@ -145,13 +145,22 @@ public class BsAgentServiceImpl implements IBsAgentService {
         // 查询渠道伙伴ID范围内的最大ID
         Long maxAgentId = bsAgentMapper.selectMaxAgentIdInRange(1000000000L, 1999999999L);
 
+        // 查询用户表中该范围内的最大ID(因为用户ID使用代理商ID)
+        Long maxUserId = sysUserService.selectMaxUserIdInRange(1000000000L, 1999999999L);
+
+        // 取两者中的较大值,确保生成的ID不会与现有用户冲突
+        Long maxId = maxAgentId;
+        if (maxUserId != null && (maxId == null || maxUserId > maxId)) {
+            maxId = maxUserId;
+        }
+
         // 如果没有数据，从1000000000开始
-        if (maxAgentId == null || maxAgentId < 1000000000L) {
+        if (maxId == null || maxId < 1000000000L) {
             return 1000000000L;
         }
 
         // 如果已有数据，在最大ID基础上+1
-        return maxAgentId + 1;
+        return maxId + 1;
     }
 
     public void updateDept(BsAgent agent) {

@@ -185,13 +185,22 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
         // 查询终端客户ID范围内的最大ID
         Long maxCustomerId = bsEndCustomerMapper.selectMaxCustomerIdInRange(2000000000L, 2999999999L);
 
+        // 查询用户表中该范围内的最大ID(因为用户ID使用终端客户ID)
+        Long maxUserId = sysUserService.selectMaxUserIdInRange(2000000000L, 2999999999L);
+
+        // 取两者中的较大值,确保生成的ID不会与现有用户冲突
+        Long maxId = maxCustomerId;
+        if (maxUserId != null && (maxId == null || maxUserId > maxId)) {
+            maxId = maxUserId;
+        }
+
         // 如果没有数据，从2000000000开始
-        if (maxCustomerId == null || maxCustomerId < 2000000000L) {
+        if (maxId == null || maxId < 2000000000L) {
             return 2000000000L;
         }
 
         // 如果已有数据，在最大ID基础上+1
-        return maxCustomerId + 1;
+        return maxId + 1;
     }
 
     public void updateDept(BsEndCustomer customer) {
