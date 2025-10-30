@@ -3,7 +3,7 @@ package com.ruoyi.iot.collector;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.ruoyi.business.device.domain.BsGateway;
-import com.ruoyi.iot.gateway.GatewayCacheManager;
+import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.iot.handler.NettyServerHandler;
 import com.ruoyi.iot.util.HardwareCollectionLogger;
 import org.slf4j.Logger;
@@ -23,7 +23,7 @@ public class CommandExecutor {
     private static final Logger LOGGER = LoggerFactory.getLogger("iot-collector");
 
     @Resource
-    private GatewayCacheManager gatewayCacheManager;
+    private IBsGatewayService gatewayService;
 
     @Resource
     private HardwareCollectionLogger hardwareCollectionLogger;
@@ -43,7 +43,10 @@ public class CommandExecutor {
      */
     public String sendCommandWithRetry(BsGateway gateway, String command) {
         String cacheKey = gateway.getCode() + "_" + command;
-        gatewayCacheManager.gatewayReadCache.put(gateway.getId(), new Date());
+
+        // 更新网关读取时间到数据库
+        gateway.setReadDate(new Date());
+        gatewayService.updateBsGatewayOrigin(gateway);
 
         // 先查缓存
         String cachedResponse = commandResultCache.getIfPresent(cacheKey);

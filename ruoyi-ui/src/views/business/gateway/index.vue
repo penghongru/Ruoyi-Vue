@@ -325,6 +325,26 @@
         </template>
       </el-table-column>
       <!-- <el-table-column align="center" label="物联网卡状态" prop="cardStatus"/> -->
+      <el-table-column align="center" label="签到时间" prop="signDate" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.signDate, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="心跳时间" prop="heartbeatDate" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.heartbeatDate, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="读取时间" prop="readDate" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.readDate, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="添加时间" prop="createTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+        </template>
+      </el-table-column>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="95">
         <template slot-scope="scope">
           <div>
