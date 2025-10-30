@@ -1,6 +1,10 @@
 package com.ruoyi.business.device.service.impl;
 
 import com.google.common.collect.ImmutableMap;
+import com.ruoyi.business.basic.domain.BsAgent;
+import com.ruoyi.business.basic.domain.BsEndCustomer;
+import com.ruoyi.business.basic.service.IBsAgentService;
+import com.ruoyi.business.basic.service.IBsEndCustomerService;
 import com.ruoyi.business.device.domain.*;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
 import com.ruoyi.business.device.mapper.BsDeviceMapper;
@@ -71,6 +75,10 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     private BelongUtil belongUtil;
     @Resource
     private IBsProductPropertyService productPropertyService;
+    @Resource
+    private IBsEndCustomerService endCustomerService;
+    @Resource
+    private IBsAgentService agentService;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -196,6 +204,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         if (checkCodeExist(bsDevice.getCode())) {
             throw new ServiceException("设备编码已存在");
         }
+        // 同步终端客户和代理商名称
+        syncCustomerAndAgentNames(bsDevice);
         // 校验排气压力和末端压力开关的租户唯一性
         validatePressureSwitchUniqueness(bsDevice, null);
         // 自动设置设备关联状态
@@ -222,6 +232,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Transactional
     @Override
     public int updateBsDevice(BsDevice bsDevice) {
+        // 同步终端客户和代理商名称
+        syncCustomerAndAgentNames(bsDevice);
         // 校验排气压力和末端压力开关的租户唯一性（编辑时排除自己）
         validatePressureSwitchUniqueness(bsDevice, bsDevice.getId());
         // 自动设置设备关联状态
@@ -646,6 +658,30 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         }
 
         return String.format("批量取消授权完成，成功: %d, 总数: %d", successCount, deviceIds.size());
+    }
+
+    /**
+     * 同步终端客户和代理商名称
+     * 根据customerId和agentId自动获取对应的名称并设置到设备对象中
+     *
+     * @param bsDevice 设备对象
+     */
+    private void syncCustomerAndAgentNames(BsDevice bsDevice) {
+        // 同步终端客户名称
+        if (bsDevice.getCustomerId() != null) {
+            BsEndCustomer endCustomer = endCustomerService.selectBsEndCustomerById(bsDevice.getCustomerId());
+            if (endCustomer != null) {
+                bsDevice.setCustomerName(endCustomer.getName());
+            }
+        }
+
+        // 同步代理商名称
+        if (bsDevice.getAgentId() != null) {
+            BsAgent agent = agentService.selectBsAgentById(bsDevice.getAgentId());
+            if (agent != null) {
+                bsDevice.setAgentName(agent.getName());
+            }
+        }
     }
 
     /**
