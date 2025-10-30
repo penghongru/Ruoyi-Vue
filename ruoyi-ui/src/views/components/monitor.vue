@@ -10,7 +10,7 @@
         </div> -->
         
         <div @click="handleClick(item)">
-          <Preview :metadata="item.metadata" show="home" :background-img="bgNone" :is-show="true" :hide-box="true" />
+          <Preview :metadata="item.metadata" type="2" show="home" :background-img="bgNone" :is-show="true" :hide-box="true" />
         </div>
       </el-carousel-item>
     </el-carousel>
@@ -47,7 +47,7 @@
     methods: {
       handleClick (item) {
         this.$router.push({
-          path: '/project_monitor/customer_configuration/info/' + item.id
+          path: '/project_monitor/customer_configuration/info/' + item.jumpConfigurationId
         })
       },
       init() {
@@ -55,8 +55,7 @@
           for (var idx in res.rows) {
             res.rows[idx].metadata = JSON.parse(res.rows[idx].metadata)
           }
-          // this.list = res.rows
-          this.list = [res.rows[0]]
+          this.list = res.rows
         });
       }
     },
