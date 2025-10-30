@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletResponse;
 import javax.annotation.Resource;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -65,6 +66,14 @@ public class BsTenantApprovalOrderController extends BaseController {
         }
         startPage();
         List<BsTenantApprovalOrder> list = bsTenantApprovalOrderService.selectBsTenantApprovalOrderList(bsTenantApprovalOrder);
+
+        // 如果用户没有价格查看权限，过滤价格信息
+        if (!hasViewPricePermission()) {
+            list = list.stream()
+                    .map(this::filterPriceInfo)
+                    .collect(Collectors.toList());
+        }
+
         return getDataTable(list);
     }
 
@@ -93,7 +102,14 @@ public class BsTenantApprovalOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('basic:tenant_approval_order:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(bsTenantApprovalOrderService.selectBsTenantApprovalOrderById(id));
+        BsTenantApprovalOrder order = bsTenantApprovalOrderService.selectBsTenantApprovalOrderById(id);
+
+        // 如果用户没有价格查看权限，过滤价格信息
+        if (!hasViewPricePermission()) {
+            order = filterPriceInfo(order);
+        }
+
+        return success(order);
     }
 
     @ApiOperation("新增租户审批单")
@@ -109,6 +125,13 @@ public class BsTenantApprovalOrderController extends BaseController {
         bsTenantApprovalOrder.setUpdateTime(nowDate);
         // 设置租户信息
         BelongUtil.belongSet(bsTenantApprovalOrder, belongUtil.getBelong());
+
+        // 如果用户没有价格查看权限，过滤价格信息
+        if (!hasViewPricePermission()) {
+            String filteredData = filterPriceByType(bsTenantApprovalOrder.getData(), bsTenantApprovalOrder.getApprovalType());
+            bsTenantApprovalOrder.setData(filteredData);
+        }
+
         // 审批单编号由Service层自动生成，前端传入的code值将被忽略
         return toAjax(bsTenantApprovalOrderService.insertBsTenantApprovalOrder(bsTenantApprovalOrder));
     }
@@ -176,8 +199,14 @@ public class BsTenantApprovalOrderController extends BaseController {
                                          @RequestParam(value = "agentId", required = false) Long agentId,
                                          @RequestParam(value = "agentName", required = false) String agentName) {
         try {
-            int result = bsTenantApprovalOrderService.createApprovalOrder(approvalId, approvalType, beApprovalId, 
-                                                                         content, data, customerId, customerName, agentId, agentName);
+            // 如果用户没有价格查看权限，过滤价格信息
+            String filteredData = data;
+            if (!hasViewPricePermission()) {
+                filteredData = filterPriceByType(data, approvalType);
+            }
+
+            int result = bsTenantApprovalOrderService.createApprovalOrder(approvalId, approvalType, beApprovalId,
+                                                                         content, filteredData, customerId, customerName, agentId, agentName);
             return toAjax(result);
         } catch (Exception e) {
             return error("创建审批单失败：" + e.getMessage());
@@ -297,6 +326,98 @@ public class BsTenantApprovalOrderController extends BaseController {
         } catch (Exception e) {
             logger.warn("判断租户管理员失败", e);
             return false;
+        }
+    }
+
+    /**
+     * 判断当前用户是否有价格查看权限
+     *
+     * @return true-有权限, false-无权限
+     */
+    private boolean hasViewPricePermission() {
+        try {
+            // 系统管理员默认有权限
+            if (SecurityUtils.getDeptId() == SpecialUser.ADMIN_ID) {
+                return true;
+            }
+
+            // 检查是否有价格查看权限
+            return SecurityUtils.getLoginUser().getPermissions().contains("basic:tenant_approval_order:view_price");
+        } catch (Exception e) {
+            logger.warn("判断价格查看权限失败", e);
+            return false;
+        }
+    }
+
+    /**
+     * 过滤审批单中的价格信息
+     *
+     * @param order 审批单对象
+     * @return 过滤后的审批单对象
+     */
+    private BsTenantApprovalOrder filterPriceInfo(BsTenantApprovalOrder order) {
+        if (order == null || order.getData() == null || order.getData().isEmpty()) {
+            return order;
+        }
+
+        try {
+            String data = order.getData();
+            String approvalType = order.getApprovalType();
+
+            // 根据审批类型过滤价格字段
+            String filteredData = filterPriceByType(data, approvalType);
+            order.setData(filteredData);
+
+        } catch (Exception e) {
+            logger.warn("过滤价格信息失败", e);
+        }
+
+        return order;
+    }
+
+    /**
+     * 根据审批类型过滤价格字段
+     *
+     * @param data JSON数据
+     * @param approvalType 审批类型
+     * @return 过滤后的JSON数据
+     */
+    private String filterPriceByType(String data, String approvalType) {
+        if (data == null || data.isEmpty()) {
+            return data;
+        }
+
+        try {
+            com.alibaba.fastjson2.JSONObject jsonObject = com.alibaba.fastjson2.JSON.parseObject(data);
+
+            if ("production_record".equals(approvalType)) {
+                // 产值记录：移除 marketPrice, totalValue, productionValue
+                jsonObject.remove("marketPrice");
+                jsonObject.remove("totalValue");
+                jsonObject.remove("productionValue");
+
+                // 处理子表数据
+                if (jsonObject.containsKey("itemList")) {
+                    com.alibaba.fastjson2.JSONArray itemList = jsonObject.getJSONArray("itemList");
+                    if (itemList != null) {
+                        for (int i = 0; i < itemList.size(); i++) {
+                            com.alibaba.fastjson2.JSONObject item = itemList.getJSONObject(i);
+                            item.remove("marketPrice");
+                            item.remove("totalValue");
+                        }
+                    }
+                }
+            } else if ("material_cost".equals(approvalType)) {
+                // 物料损耗：移除 price
+                jsonObject.remove("price");
+            }
+
+            return jsonObject.toJSONString();
+        } catch (Exception e) {
+            // 如果不是JSON格式（如纯文本格式），直接返回原数据
+            // 纯文本格式的data字段不包含敏感价格信息，或者由前端过滤
+            logger.debug("data字段不是JSON格式，跳过过滤: {}", approvalType);
+            return data;
         }
     }
 }

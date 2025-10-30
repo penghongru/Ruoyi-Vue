@@ -85,7 +85,7 @@
           <span>审批内容</span>
         </div>
         <div class="content-section">
-          <div class="content-text">{{ orderData.content }}</div>
+          <div class="content-text">{{ filteredContent }}</div>
         </div>
       </el-card>
 
@@ -109,7 +109,7 @@
           </div>
         </div>
         <div class="data-section">
-          <pre class="data-content">{{ orderData.data }}</pre>
+          <pre class="data-content">{{ filteredData }}</pre>
         </div>
       </el-card>
 
@@ -166,7 +166,7 @@
                 <el-input :value="detailData.recordDay" disabled />
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <el-col :span="12" v-if="hasViewPricePermission">
               <el-form-item label="产值">
                 <el-input :value="detailData.productionValue" disabled />
               </el-form-item>
@@ -176,8 +176,8 @@
                 <el-table :data="detailData.itemList || []" border>
                   <el-table-column label="产成品名称" prop="finishedProductName" />
                   <el-table-column label="数量" prop="quantity" width="100" />
-                  <el-table-column label="单价" prop="marketPrice" width="100" />
-                  <el-table-column label="小计" prop="totalValue" width="100" />
+                  <el-table-column v-if="hasViewPricePermission" label="单价" prop="marketPrice" width="100" />
+                  <el-table-column v-if="hasViewPricePermission" label="小计" prop="totalValue" width="100" />
                 </el-table>
               </el-form-item>
             </el-col>
@@ -349,8 +349,14 @@ export default {
       loading: false,
       detailVisible: false,
       detailLoading: false,
-      detailData: null
+      detailData: null,
+      // 价格查看权限
+      hasViewPricePermission: false
     }
+  },
+  created() {
+    // 检查价格查看权限
+    this.checkViewPricePermission()
   },
   computed: {
     visible: {
@@ -392,6 +398,91 @@ export default {
         'fqc_record': '1200px'
       }
       return widthMap[this.orderData.approvalType] || '800px'
+    },
+
+    /** 过滤后的审批内容 */
+    filteredContent() {
+      if (!this.orderData || !this.orderData.content) {
+        return ''
+      }
+
+      // 如果有价格查看权限，直接返回原内容
+      if (this.hasViewPricePermission) {
+        return this.orderData.content
+      }
+
+      // 根据审批类型过滤价格信息
+      let content = this.orderData.content
+      const approvalType = this.orderData.approvalType
+
+      if (approvalType === 'production_record') {
+        // 产值记录：移除"产值：xxx"部分
+        content = content.replace(/产值：[0-9.]+元?，?/g, '')
+        content = content.replace(/产值金额：[0-9.]+元?，?/g, '')
+      } else if (approvalType === 'material_cost') {
+        // 物料损耗：移除价格相关信息
+        content = content.replace(/单价：[0-9.]+，?/g, '')
+        content = content.replace(/总金额：[0-9.]+，?/g, '')
+        content = content.replace(/价格：[0-9.]+元?，?/g, '')
+        content = content.replace(/金额：[0-9.]+元?，?/g, '')
+      }
+
+      return content
+    },
+
+    /** 过滤后的审批数据 */
+    filteredData() {
+      if (!this.orderData || !this.orderData.data) {
+        return ''
+      }
+
+      // 如果有价格查看权限，直接返回原数据
+      if (this.hasViewPricePermission) {
+        return this.orderData.data
+      }
+
+      try {
+        // 尝试解析JSON数据
+        const dataObj = JSON.parse(this.orderData.data)
+        const approvalType = this.orderData.approvalType
+
+        if (approvalType === 'production_record') {
+          // 产值记录：移除价格字段
+          delete dataObj.marketPrice
+          delete dataObj.totalValue
+          delete dataObj.productionValue
+
+          // 处理子表数据
+          if (dataObj.itemList && Array.isArray(dataObj.itemList)) {
+            dataObj.itemList.forEach(item => {
+              delete item.marketPrice
+              delete item.totalValue
+            })
+          }
+        } else if (approvalType === 'material_cost') {
+          // 物料损耗：移除价格字段
+          delete dataObj.price
+        }
+
+        // 格式化JSON输出
+        return JSON.stringify(dataObj, null, 2)
+      } catch (e) {
+        // 如果不是JSON格式（纯文本格式），使用正则过滤价格信息
+        const approvalType = this.orderData.approvalType
+        let filteredData = this.orderData.data
+
+        if (approvalType === 'production_record') {
+          // 产值记录：移除"产值: xxx元"这样的行
+          filteredData = filteredData.replace(/产值:\s*[0-9.]+元?\n?/g, '')
+        } else if (approvalType === 'material_cost') {
+          // 物料损耗：移除价格相关的行
+          filteredData = filteredData.replace(/单价:\s*[0-9.]+\n?/g, '')
+          filteredData = filteredData.replace(/价格:\s*[0-9.]+元?\n?/g, '')
+          filteredData = filteredData.replace(/总金额:\s*[0-9.]+\n?/g, '')
+        }
+
+        return filteredData
+      }
     }
   },
   methods: {
@@ -548,6 +639,12 @@ export default {
         '其他': '其他'
       }
       return reasonMap[reason] || reason
+    },
+
+    /** 检查价格查看权限 */
+    checkViewPricePermission() {
+      // 使用Vue的权限检查方法
+      this.hasViewPricePermission = this.$auth.hasPermi('basic:tenant_approval_order:view_price')
     }
   }
 }
