@@ -6,15 +6,16 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.common.utils.IDataBelong;
 
 /**
  * 组态管理对象 bs_customer_configuration
- * 
+ *
  * @author hongru
  * @date 2025-04-04
  */
 @ApiModel(value = "组态管理")
-public class BsCustomerConfiguration extends BaseEntity {
+public class BsCustomerConfiguration extends BaseEntity implements IDataBelong {
     private static final long serialVersionUID = 1L;
 
     @ApiModelProperty(value = "编号")
@@ -154,6 +155,27 @@ public class BsCustomerConfiguration extends BaseEntity {
 
     public String getDelFlag() {
         return delFlag;
+    }
+
+    // 实现IDataBelong接口方法 - 映射到deviceCustomerId/deviceCustomerName
+    @Override
+    public void setCustomerId(Long customerId) {
+        this.deviceCustomerId = customerId;
+    }
+
+    @Override
+    public Long getCustomerId() {
+        return this.deviceCustomerId;
+    }
+
+    @Override
+    public void setCustomerName(String customerName) {
+        this.deviceCustomerName = customerName;
+    }
+
+    @Override
+    public String getCustomerName() {
+        return this.deviceCustomerName;
     }
 
     @Override

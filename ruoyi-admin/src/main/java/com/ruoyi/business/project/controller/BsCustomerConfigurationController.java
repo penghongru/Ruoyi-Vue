@@ -18,9 +18,16 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.constants.SpecialUser;
+import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import com.ruoyi.business.basic.domain.BsAgent;
+import com.ruoyi.business.basic.domain.BsEndCustomer;
+import com.ruoyi.business.basic.service.IBsAgentService;
+import com.ruoyi.business.basic.service.IBsEndCustomerService;
 import com.ruoyi.business.project.domain.BsCustomerConfiguration;
 import com.ruoyi.business.project.service.IBsCustomerConfigurationService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
@@ -39,10 +46,23 @@ public class BsCustomerConfigurationController extends BaseController {
     @Resource
     private IBsCustomerConfigurationService bsCustomerConfigurationService;
 
+    @Resource
+    private BelongUtil belongUtil;
+
+    @Resource
+    private IBsEndCustomerService endCustomerService;
+
+    @Resource
+    private IBsAgentService agentService;
+
     @ApiOperation("查询组态管理列表")
     @PreAuthorize("@ss.hasPermi('project:customer_configuration:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsCustomerConfiguration bsCustomerConfiguration) {
+        // 非管理员用户只能查看归属当前租户的组态配置
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsCustomerConfiguration, belongUtil.getBelong());
+        }
         startPage();
         List<BsCustomerConfiguration> list = bsCustomerConfigurationService.selectBsCustomerConfigurationList(bsCustomerConfiguration);
         return getDataTable(list);
@@ -53,6 +73,10 @@ public class BsCustomerConfigurationController extends BaseController {
     @Log(title = "组态管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsCustomerConfiguration bsCustomerConfiguration) {
+        // 非管理员用户只能导出归属当前租户的组态配置
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsCustomerConfiguration, belongUtil.getBelong());
+        }
         List<BsCustomerConfiguration> list = bsCustomerConfigurationService.selectBsCustomerConfigurationList(bsCustomerConfiguration);
         ExcelUtil<BsCustomerConfiguration> util = new ExcelUtil<BsCustomerConfiguration>(BsCustomerConfiguration.class);
         util.exportExcel(response, list, "组态管理数据");
@@ -76,6 +100,14 @@ public class BsCustomerConfigurationController extends BaseController {
         bsCustomerConfiguration.setCreateTime(nowDate);
         bsCustomerConfiguration.setUpdateBy(username);
         bsCustomerConfiguration.setUpdateTime(nowDate);
+
+        // 管理员:根据ID填充最新的名称;非管理员:自动设置当前租户信息
+        if (SecurityUtils.getDeptId() == SpecialUser.ADMIN_ID) {
+            fillTenantNames(bsCustomerConfiguration);
+        } else {
+            BelongUtil.belongSet(bsCustomerConfiguration, belongUtil.getBelong());
+        }
+
         return toAjax(bsCustomerConfigurationService.insertBsCustomerConfiguration(bsCustomerConfiguration));
     }
 
@@ -86,11 +118,20 @@ public class BsCustomerConfigurationController extends BaseController {
     public AjaxResult addBatch(@RequestBody List<BsCustomerConfiguration> bsCustomerConfigurationList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        boolean isAdmin = SecurityUtils.getDeptId() == SpecialUser.ADMIN_ID;
+
         StreamUtil.of(bsCustomerConfigurationList).forEach(bsCustomerConfiguration -> {
             bsCustomerConfiguration.setCreateBy(username);
             bsCustomerConfiguration.setCreateTime(nowDate);
             bsCustomerConfiguration.setUpdateBy(username);
             bsCustomerConfiguration.setUpdateTime(nowDate);
+
+            // 管理员:根据ID填充最新的名称;非管理员:自动设置当前租户信息
+            if (isAdmin) {
+                fillTenantNames(bsCustomerConfiguration);
+            } else {
+                BelongUtil.belongSet(bsCustomerConfiguration, belongUtil.getBelong());
+            }
         });
         return toAjax(bsCustomerConfigurationService.insertBsCustomerConfigurationBatch(bsCustomerConfigurationList));
     }
@@ -104,6 +145,14 @@ public class BsCustomerConfigurationController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         bsCustomerConfiguration.setUpdateBy(username);
         bsCustomerConfiguration.setUpdateTime(nowDate);
+
+        // 管理员:根据ID填充最新的名称;非管理员:自动设置当前租户信息
+        if (SecurityUtils.getDeptId() == SpecialUser.ADMIN_ID) {
+            fillTenantNames(bsCustomerConfiguration);
+        } else {
+            BelongUtil.belongSet(bsCustomerConfiguration, belongUtil.getBelong());
+        }
+
         return toAjax(bsCustomerConfigurationService.updateBsCustomerConfiguration(bsCustomerConfiguration));
     }
 
@@ -114,9 +163,18 @@ public class BsCustomerConfigurationController extends BaseController {
     public AjaxResult editBatch(@RequestBody List<BsCustomerConfiguration> bsCustomerConfigurationList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
+        boolean isAdmin = SecurityUtils.getDeptId() == SpecialUser.ADMIN_ID;
+
         StreamUtil.of(bsCustomerConfigurationList).forEach(bsCustomerConfiguration -> {
             bsCustomerConfiguration.setUpdateBy(username);
             bsCustomerConfiguration.setUpdateTime(nowDate);
+
+            // 管理员:根据ID填充最新的名称;非管理员:自动设置当前租户信息
+            if (isAdmin) {
+                fillTenantNames(bsCustomerConfiguration);
+            } else {
+                BelongUtil.belongSet(bsCustomerConfiguration, belongUtil.getBelong());
+            }
         });
         return toAjax(bsCustomerConfigurationService.updateBsCustomerConfigurationBatch(bsCustomerConfigurationList));
     }
@@ -127,5 +185,27 @@ public class BsCustomerConfigurationController extends BaseController {
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsCustomerConfigurationService.deleteBsCustomerConfigurationByIds(ids));
+    }
+
+    /**
+     * 填充租户名称
+     * 管理员提交时,根据customerId或agentId查询最新的名称并填充
+     */
+    private void fillTenantNames(BsCustomerConfiguration configuration) {
+        // 如果提供了终端客户ID,查询并填充最新的客户名称
+        if (configuration.getDeviceCustomerId() != null) {
+            BsEndCustomer customer = endCustomerService.selectBsEndCustomerById(configuration.getDeviceCustomerId());
+            if (customer != null) {
+                configuration.setDeviceCustomerName(customer.getName());
+            }
+        }
+
+        // 如果提供了代理商ID,查询并填充最新的代理商名称
+        if (configuration.getAgentId() != null) {
+            BsAgent agent = agentService.selectBsAgentById(configuration.getAgentId());
+            if (agent != null) {
+                configuration.setAgentName(agent.getName());
+            }
+        }
     }
 }

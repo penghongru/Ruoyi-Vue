@@ -192,6 +192,16 @@
               <el-input v-model="form.name" placeholder="请输入组态名称" />
             </el-form-item>
           </el-col>
+          <el-col :span="12" v-if="isAdmin">
+            <el-form-item label="终端客户" prop="deviceCustomerId">
+              <ChoiceCustomer v-model="form.deviceCustomerId" placeholder="请选择终端客户" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="isAdmin">
+            <el-form-item label="代理商" prop="agentId">
+              <ChoiceAgent v-model="form.agentId" placeholder="请选择代理商" />
+            </el-form-item>
+          </el-col>
           <el-col :span="12">
             <el-form-item label="组态类型" prop="type">
               <el-select v-model="form.type" placeholder="请选择组态类型">
@@ -201,23 +211,10 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="设备客户名称" prop="deviceCustomerName">
-              <!-- <el-input v-model="form.deviceCustomerName" placeholder="请输入设备客户名称" /> -->
-              <ChoiceCustomer v-model="form.deviceCustomerName" placeholder="请输入客户"/>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
             <el-form-item label="跳转组态" prop="jumpConfigurationId">
               <el-select v-model="form.jumpConfigurationId" placeholder="请选择跳转组态">
                 <el-option v-for="item in customer_configurationList" :key="item.id" :label="'#' + item.id + ' / ' + item.name" :value="item.id" />
               </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="代理商名称" prop="agentName">
-              <el-input v-model="form.agentName" placeholder="请输入代理商名称" />
             </el-form-item>
           </el-col>
           <el-col :span="24" v-if="form.type === '1'">
@@ -248,12 +245,14 @@
 <script>
   import { listCustomer_configuration, getCustomer_configuration, delCustomer_configuration, addCustomer_configuration, updateCustomer_configuration } from "@/api/project/customer_configuration";
   import { ChoiceCustomer, CustomerInfo } from "@/components/CustomerManage";
+  import { ChoiceAgent } from "@/components/AgentManage";
 
   export default {
     name: "Customer_configuration",
     components: {
       ChoiceCustomer,
       CustomerInfo,
+      ChoiceAgent,
     },
     props: {
       // 数量限制
@@ -265,6 +264,16 @@
         type: Boolean,
         default: false,
       },
+    },
+    computed: {
+      // 获取用户类型
+      userType() {
+        return this.$store.getters.userType || 'admin';
+      },
+      // 是否为admin用户
+      isAdmin() {
+        return this.userType === 'admin';
+      }
     },
     data() {
       return {
