@@ -201,7 +201,7 @@ public class BsProductionRecordServiceImpl implements IBsProductionRecordService
                 String updatedContent = String.format("产值记录审批 - 产值：%.2f，记录日期：%s",
                     bsProductionRecord.getProductionValue() != null ? bsProductionRecord.getProductionValue().doubleValue() : 0.0,
                     bsProductionRecord.getRecordDay() != null ?
-                        DateUtils.parseDateToStr("yyyy-MM-dd", bsProductionRecord.getRecordDay()) : "");
+                        DateUtils.parseDateToStr("yyyy-MM-dd", bsProductionRecord.getRecordDay()) : DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
 
                 // 同步更新审批单数据
                 bsTenantApprovalOrderService.updateApprovalOrderData(
