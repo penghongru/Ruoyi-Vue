@@ -3,6 +3,7 @@ package com.ruoyi.business.project.service.impl;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.uuid.Seq;
 import com.ruoyi.business.project.mapper.BsCustomerConfigurationMapper;
 import com.ruoyi.business.project.domain.BsCustomerConfiguration;
 import com.ruoyi.business.project.service.IBsCustomerConfigurationService;
@@ -51,6 +52,8 @@ public class BsCustomerConfigurationServiceImpl implements IBsCustomerConfigurat
      */
     @Override
     public int insertBsCustomerConfiguration(BsCustomerConfiguration bsCustomerConfiguration) {
+        // 自动生成组态编号
+        bsCustomerConfiguration.setCode(Seq.getId());
         return bsCustomerConfigurationMapper.insertBsCustomerConfiguration(bsCustomerConfiguration);
     }
 

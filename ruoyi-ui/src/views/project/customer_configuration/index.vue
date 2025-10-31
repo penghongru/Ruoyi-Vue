@@ -182,9 +182,9 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="12" v-if="form.id">
             <el-form-item label="组态编号" prop="code">
-              <el-input v-model="form.code" placeholder="请输入组态编号" />
+              <el-input v-model="form.code" placeholder="系统自动生成" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="12">
