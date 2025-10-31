@@ -101,7 +101,7 @@
       <el-table-column label="组态名称" align="center" prop="name" />
       <el-table-column label="设备客户名称" align="center" prop="deviceCustomerName">
         <template slot-scope="scope">
-          <CustomerInfo :customer-id="scope.row.deviceCustomerName" />
+          <CustomerInfo :customer-id="scope.row.deviceCustomerId" />
         </template>
       </el-table-column>
       <el-table-column label="代理商名称" align="center" prop="agentName" />
