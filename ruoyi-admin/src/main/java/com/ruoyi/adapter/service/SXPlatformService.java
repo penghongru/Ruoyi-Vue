@@ -258,12 +258,11 @@ public class SXPlatformService {
             // 贮存设施统一编号：贮存设施的平台ID
             data.put("zcsstybh", storage.getPlatformId());
             // 产生量：入库记录的重量
-//            data.put("csl", warehouseRecord.getWeight().toString());
+            data.put("csl", warehouseRecord.getWeight().toString());
 //            data.put("csl", "0.116");
-            data.put("csl", "0.01");
             // 产生时间：入库记录的产生时间
-//            data.put("cssj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss",warehouseRecord.getCreateTime()));
-            data.put("cssj", "2025-10-31 12:30:22");
+            data.put("cssj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss",warehouseRecord.getCreateTime()));
+//            data.put("cssj", "2025-10-31 12:30:22");
             // 计量单位：入库记录的计量单位
             data.put("jldw", warehouseRecord.getUnit());
             // 产生部门经办人：从平台配置获取
