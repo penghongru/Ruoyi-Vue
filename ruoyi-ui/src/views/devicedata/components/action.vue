@@ -30,7 +30,7 @@
     </div>
 
     <History ref="history" :title="obj.name" />
-    <More ref="more" :title="obj.name" :device-obj="deviceObj" />
+    <More ref="more" :permi-key="permiKey" :title="obj.name" :device-obj="deviceObj" />
     <GatewayEdit ref="gatewayEdit" />
     <DeviceEdit ref="deviceEdit" />
   </div>
