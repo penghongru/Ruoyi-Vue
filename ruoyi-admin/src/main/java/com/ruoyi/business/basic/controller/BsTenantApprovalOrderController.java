@@ -68,10 +68,24 @@ public class BsTenantApprovalOrderController extends BaseController {
         List<BsTenantApprovalOrder> list = bsTenantApprovalOrderService.selectBsTenantApprovalOrderList(bsTenantApprovalOrder);
 
         // 如果用户没有价格查看权限，过滤价格信息
+        // 注意：必须先获取分页信息，再进行stream转换，否则会丢失PageHelper的分页信息
         if (!hasViewPricePermission()) {
-            list = list.stream()
+            // 先保存分页信息
+            com.github.pagehelper.PageInfo<BsTenantApprovalOrder> pageInfo = new com.github.pagehelper.PageInfo<>(list);
+
+            // 再进行数据转换
+            List<BsTenantApprovalOrder> filteredList = list.stream()
                     .map(this::filterPriceInfo)
                     .collect(Collectors.toList());
+
+            // 手动构建返回结果，使用保存的分页信息
+            TableDataInfo dataTable = new TableDataInfo();
+            dataTable.setCode(com.ruoyi.common.constant.HttpStatus.SUCCESS);
+            dataTable.setMsg("查询成功");
+            dataTable.setRows(filteredList);
+            dataTable.setTotal(pageInfo.getTotal());
+
+            return dataTable;
         }
 
         return getDataTable(list);
