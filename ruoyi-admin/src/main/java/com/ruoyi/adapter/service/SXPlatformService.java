@@ -108,6 +108,9 @@ public class SXPlatformService {
                     .body(jsonBody)
                     .asString();
 
+            // 验证响应结果
+            validatePlatformResponse(response.getBody(), "出库上报");
+
             // 保存响应结果到出库记录的备注中
             outboundRecord.setRemark("出库上报响应：" + response.getBody());
             outboundRecordService.updateOutboundRecord(outboundRecord);
@@ -118,6 +121,39 @@ public class SXPlatformService {
             throw new ServiceException("出库失败: " + e.getMessage());
         }
         return response.getBody();
+    }
+
+    /**
+     * 验证山西省平台响应结果
+     * @param responseBody 响应体
+     * @param operationName 操作名称（用于日志）
+     * @throws ServiceException 如果响应失败
+     */
+    private void validatePlatformResponse(String responseBody, String operationName) {
+        try {
+            if (responseBody == null || responseBody.isEmpty()) {
+                throw new ServiceException(operationName + "失败：响应为空");
+            }
+
+            // 解析响应JSON
+            JSONObject responseJson = JSONObject.parseObject(responseBody);
+
+            // 检查code字段
+            String code = responseJson.getString("code");
+            if (!"1000".equals(code)) {
+                // 获取错误信息
+                String message = responseJson.getString("message");
+                String errorMsg = operationName + "失败：" + (message != null ? message : "未知错误(code=" + code + ")");
+                LOGGER.error("山西省平台{}失败，响应：{}", operationName, responseBody);
+                throw new ServiceException(errorMsg);
+            }
+        } catch (ServiceException e) {
+            // 直接抛出ServiceException
+            throw e;
+        } catch (Exception e) {
+            LOGGER.error("解析山西省平台响应失败", e);
+            throw new ServiceException(operationName + "失败：响应解析异常");
+        }
     }
 
     /**
@@ -222,12 +258,12 @@ public class SXPlatformService {
             // 贮存设施统一编号：贮存设施的平台ID
             data.put("zcsstybh", storage.getPlatformId());
             // 产生量：入库记录的重量
-            data.put("csl", warehouseRecord.getWeight().toString());
+//            data.put("csl", warehouseRecord.getWeight().toString());
 //            data.put("csl", "0.116");
-//            data.put("csl", "0.01");
+            data.put("csl", "0.01");
             // 产生时间：入库记录的产生时间
-            data.put("cssj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", new Date()));
-//            data.put("cssj", "2025-10-28 15:30:00");
+//            data.put("cssj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss",warehouseRecord.getCreateTime()));
+            data.put("cssj", "2025-10-31 12:30:22");
             // 计量单位：入库记录的计量单位
             data.put("jldw", warehouseRecord.getUnit());
             // 产生部门经办人：从平台配置获取
@@ -261,6 +297,9 @@ public class SXPlatformService {
                     .headers(headers)
                     .body(jsonBody)
                     .asString();
+
+            // 验证响应结果
+            validatePlatformResponse(response.getBody(), "称重上报");
 
             // 保存响应结果
             warehouseRecord.setUploadInfo(response.getBody());
