@@ -10,7 +10,7 @@
           <el-button @click="getDeviceList" slot="append" icon="el-icon-search"></el-button>
         </el-input>
       </div>
-      
+
       <div class="project-monitor-box b-t m-t p-10">
         <div v-if="deviceLoading" style="height: 100%;" class="df-c">
           <i class="el-icon-loading" size="60"></i>
@@ -50,7 +50,7 @@
           <el-button @click="getDeviceList" slot="append" icon="el-icon-search"></el-button>
         </el-input>
       </div> -->
-      
+
       <div class="project-monitor-box b-t p-10" style="height: 130px !important;">
         <el-row>
           <el-col :span="8" v-for="(device, idx) in homeMetadata.list" :key="'device-' + idx">
@@ -118,7 +118,7 @@
           <el-button @click="getDeviceList" slot="append" icon="el-icon-search"></el-button>
         </el-input>
       </div>
-      
+
       <div class="project-monitor-box b-t m-t p-10">
         <div v-if="deviceLoading" style="height: 100%;" class="df-c">
           <i class="el-icon-loading" size="60"></i>
@@ -490,7 +490,7 @@ export default {
         this.monitorLoading = false;
       });
     },
-    
+
     // 取消按钮
     cancel() {
       this.open = false;
@@ -536,7 +536,7 @@ export default {
         }
       });
     },
-    
+
     setActive (idx) {
       this.active = idx
     },
@@ -634,7 +634,7 @@ export default {
             this.metadata = JSON.parse(response.data.metadata)
           }
           this.type = response.data.type
-          this.deviceCustomerId = response.data.deviceCustomerName
+          this.deviceCustomerId = response.data.deviceCustomerId
           this.getDeviceList()
         } catch (error) {
           this.metadata = {
