@@ -130,13 +130,14 @@ public class BsPartRequestBillController extends BaseController {
         // 补全代理商和客户名称
         fillAgentAndCustomerName(bsPartRequestBill);
 
-        // 处理配件明细:自动填充创建人、创建时间、计算总价
+        // 处理配件明细:自动填充创建人、创建时间、删除标志、计算总价
         if (bsPartRequestBill.getDetailList() != null && !bsPartRequestBill.getDetailList().isEmpty()) {
             bsPartRequestBill.getDetailList().forEach(detail -> {
                 detail.setCreateBy(username);
                 detail.setCreateTime(nowDate);
                 detail.setUpdateBy(username);
                 detail.setUpdateTime(nowDate);
+                detail.setDelFlag("0"); // 设置删除标志为0(正常)
                 // 自动计算总价: BigDecimal.multiply(BigDecimal)
                 if (detail.getQuantity() != null && detail.getUnitPrice() != null) {
                     detail.setTotalPrice(detail.getUnitPrice().multiply(new BigDecimal(detail.getQuantity())));
@@ -194,13 +195,14 @@ public class BsPartRequestBillController extends BaseController {
         // 补全代理商和客户名称
         fillAgentAndCustomerName(bsPartRequestBill);
 
-        // 处理配件明细:自动填充创建人、创建时间、计算总价
+        // 处理配件明细:自动填充创建人、创建时间、删除标志、计算总价
         if (bsPartRequestBill.getDetailList() != null && !bsPartRequestBill.getDetailList().isEmpty()) {
             bsPartRequestBill.getDetailList().forEach(detail -> {
                 detail.setCreateBy(username);
                 detail.setCreateTime(nowDate);
                 detail.setUpdateBy(username);
                 detail.setUpdateTime(nowDate);
+                detail.setDelFlag("0"); // 设置删除标志为0(正常)
                 // 自动计算总价: BigDecimal.multiply(BigDecimal)
                 if (detail.getQuantity() != null && detail.getUnitPrice() != null) {
                     detail.setTotalPrice(detail.getUnitPrice().multiply(new BigDecimal(detail.getQuantity())));
