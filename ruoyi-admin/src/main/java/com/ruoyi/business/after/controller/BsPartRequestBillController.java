@@ -1,5 +1,6 @@
 package com.ruoyi.business.after.controller;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
@@ -28,6 +29,7 @@ import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.after.domain.BsPartRequestBill;
 import com.ruoyi.business.after.domain.BsPartRequestBillDetail;
 import com.ruoyi.business.after.service.IBsPartRequestBillService;
+import com.ruoyi.business.after.service.IBsPartRequestBillDetailService;
 import com.ruoyi.business.after.service.IBsPartRequestBillStatusService;
 import com.ruoyi.business.after.service.IPartRequestOrderDataService;
 import com.ruoyi.business.basic.domain.BsAgent;
@@ -49,6 +51,9 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsPartRequestBillController extends BaseController {
     @Resource
     private IBsPartRequestBillService bsPartRequestBillService;
+
+    @Resource
+    private IBsPartRequestBillDetailService bsPartRequestBillDetailService;
 
     @Resource
     private IBsPartRequestBillStatusService partRequestBillStatusService;
@@ -96,7 +101,13 @@ public class BsPartRequestBillController extends BaseController {
     @PreAuthorize("@ss.hasPermi('after:part_request_bill:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(bsPartRequestBillService.selectBsPartRequestBillById(id));
+        BsPartRequestBill partRequestBill = bsPartRequestBillService.selectBsPartRequestBillById(id);
+        if (partRequestBill != null) {
+            // 查询配件明细列表
+            List<BsPartRequestBillDetail> detailList = bsPartRequestBillDetailService.selectByPartRequestBillId(id);
+            partRequestBill.setDetailList(detailList);
+        }
+        return success(partRequestBill);
     }
 
     @ApiOperation("新增配件申请")
@@ -119,7 +130,26 @@ public class BsPartRequestBillController extends BaseController {
         // 补全代理商和客户名称
         fillAgentAndCustomerName(bsPartRequestBill);
 
-        return toAjax(bsPartRequestBillService.insertBsPartRequestBill(bsPartRequestBill));
+        // 处理配件明细:自动填充创建人、创建时间、计算总价
+        if (bsPartRequestBill.getDetailList() != null && !bsPartRequestBill.getDetailList().isEmpty()) {
+            bsPartRequestBill.getDetailList().forEach(detail -> {
+                detail.setCreateBy(username);
+                detail.setCreateTime(nowDate);
+                detail.setUpdateBy(username);
+                detail.setUpdateTime(nowDate);
+                // 自动计算总价: BigDecimal.multiply(BigDecimal)
+                if (detail.getQuantity() != null && detail.getUnitPrice() != null) {
+                    detail.setTotalPrice(detail.getUnitPrice().multiply(new BigDecimal(detail.getQuantity())));
+                }
+            });
+        }
+
+        int rows = bsPartRequestBillService.insertBsPartRequestBill(bsPartRequestBill);
+        if (rows > 0) {
+            // 返回新增记录的ID
+            return AjaxResult.success(bsPartRequestBill);
+        }
+        return AjaxResult.error("新增配件申请失败");
     }
 
     @ApiOperation("批量新增配件申请")
@@ -163,6 +193,20 @@ public class BsPartRequestBillController extends BaseController {
 
         // 补全代理商和客户名称
         fillAgentAndCustomerName(bsPartRequestBill);
+
+        // 处理配件明细:自动填充创建人、创建时间、计算总价
+        if (bsPartRequestBill.getDetailList() != null && !bsPartRequestBill.getDetailList().isEmpty()) {
+            bsPartRequestBill.getDetailList().forEach(detail -> {
+                detail.setCreateBy(username);
+                detail.setCreateTime(nowDate);
+                detail.setUpdateBy(username);
+                detail.setUpdateTime(nowDate);
+                // 自动计算总价: BigDecimal.multiply(BigDecimal)
+                if (detail.getQuantity() != null && detail.getUnitPrice() != null) {
+                    detail.setTotalPrice(detail.getUnitPrice().multiply(new BigDecimal(detail.getQuantity())));
+                }
+            });
+        }
 
         return toAjax(bsPartRequestBillService.updateBsPartRequestBill(bsPartRequestBill));
     }

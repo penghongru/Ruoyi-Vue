@@ -1,6 +1,7 @@
 package com.ruoyi.business.after.domain;
 
 import java.util.Date;
+import java.util.List;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.utils.IDataBelong;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -192,6 +193,9 @@ public class BsPartRequestBill extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "当前用户是否可审批（不持久化到数据库）")
     private Boolean canApprove;
 
+    @ApiModelProperty(value = "配件明细列表（不持久化到数据库）")
+    private List<BsPartRequestBillDetail> detailList;
+
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
@@ -341,6 +345,14 @@ public class BsPartRequestBill extends BaseEntity implements IDataBelong {
 
     public Boolean getCanApprove() {
         return canApprove;
+    }
+
+    public void setDetailList(List<BsPartRequestBillDetail> detailList) {
+        this.detailList = detailList;
+    }
+
+    public List<BsPartRequestBillDetail> getDetailList() {
+        return detailList;
     }
 
     public void setDelFlag(String delFlag) {

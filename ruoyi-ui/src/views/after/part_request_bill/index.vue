@@ -561,7 +561,7 @@
 
 <script>
   import { listPart_request_bill, getPart_request_bill, delPart_request_bill, addPart_request_bill, updatePart_request_bill } from "@/api/after/part_request_bill";
-  import { getAvailablePartsByDeviceId, addPartRequestBillDetailBatch, listByPartRequestBillId, delByPartRequestBillId } from "@/api/after/partRequestBillDetail";
+  import { getAvailablePartsByDeviceId } from "@/api/after/partRequestBillDetail";
   import { ChoiceDevice } from "@/components/DeviceManage";
   import { ChoiceAgent } from "@/components/AgentManage";
   import { ChoiceCustomer } from "@/components/CustomerManage";
@@ -761,32 +761,29 @@
         const id = row.id || this.ids
         getPart_request_bill(id).then(response => {
           this.form = response.data;
+          // 加载配件明细(优先使用后端返回的detailList)
+          this.partDetails = response.data.detailList || [];
           this.open = true;
           this.title = "修改配件申请";
-          // 加载配件明细
-          this.loadPartDetails(id);
         });
       },
       /** 提交按钮 */
       submitForm() {
         this.$refs["form"].validate(valid => {
           if (valid) {
+            // 将配件明细添加到表单数据中
+            this.form.detailList = this.partDetails;
+
             if (this.form.id != null) {
-              // 修改配件申请
+              // 修改配件申请(后端会自动处理配件明细)
               updatePart_request_bill(this.form).then(response => {
-                // 保存配件明细
-                this.savePartDetails(this.form.id);
                 this.$modal.msgSuccess("修改成功");
                 this.open = false;
                 this.getList();
               });
             } else {
-              // 新增配件申请
+              // 新增配件申请(后端会自动处理配件明细)
               addPart_request_bill(this.form).then(response => {
-                // 保存配件明细
-                if (response.data && response.data.id) {
-                  this.savePartDetails(response.data.id);
-                }
                 this.$modal.msgSuccess("新增成功");
                 this.open = false;
                 this.getList();
@@ -922,39 +919,6 @@
         }).catch(() => {});
       },
 
-      /** 加载配件明细 */
-      loadPartDetails(partRequestBillId) {
-        listByPartRequestBillId(partRequestBillId).then(response => {
-          this.partDetails = response.data || [];
-        });
-      },
-
-      /** 保存配件明细 */
-      savePartDetails(partRequestBillId) {
-        // 先删除原有的配件明细
-        delByPartRequestBillId(partRequestBillId).then(() => {
-          // 如果没有配件明细,直接返回
-          if (this.partDetails.length === 0) {
-            console.log("没有配件明细需要保存");
-            return;
-          }
-
-          // 设置配件申请单ID
-          const details = this.partDetails.map(detail => ({
-            ...detail,
-            partRequestBillId: partRequestBillId
-          }));
-
-          // 批量保存配件明细
-          addPartRequestBillDetailBatch(details).then(response => {
-            console.log("配件明细保存成功");
-          }).catch(error => {
-            console.error("配件明细保存失败", error);
-          });
-        }).catch(error => {
-          console.error("删除原有配件明细失败", error);
-        });
-      }
     }
   };
 </script>

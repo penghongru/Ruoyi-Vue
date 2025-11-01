@@ -6,7 +6,9 @@ import com.ruoyi.common.utils.uuid.Seq;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.after.mapper.BsPartRequestBillMapper;
+import com.ruoyi.business.after.mapper.BsPartRequestBillDetailMapper;
 import com.ruoyi.business.after.domain.BsPartRequestBill;
+import com.ruoyi.business.after.domain.BsPartRequestBillDetail;
 import com.ruoyi.business.after.service.IBsPartRequestBillService;
 import com.ruoyi.business.after.service.IApprovalPermissionService;
 import com.ruoyi.common.utils.StringUtils;
@@ -24,6 +26,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsPartRequestBillServiceImpl implements IBsPartRequestBillService {
     @Resource
     private BsPartRequestBillMapper bsPartRequestBillMapper;
+
+    @Resource
+    private BsPartRequestBillDetailMapper bsPartRequestBillDetailMapper;
 
     @Resource
     private IApprovalPermissionService approvalPermissionService;
@@ -73,10 +78,22 @@ public class BsPartRequestBillServiceImpl implements IBsPartRequestBillService {
      * @param bsPartRequestBill 配件申请
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertBsPartRequestBill(BsPartRequestBill bsPartRequestBill) {
         bsPartRequestBill.setCode(Seq.getId());
-        return bsPartRequestBillMapper.insertBsPartRequestBill(bsPartRequestBill);
+        int rows = bsPartRequestBillMapper.insertBsPartRequestBill(bsPartRequestBill);
+
+        // 保存配件明细
+        if (rows > 0 && bsPartRequestBill.getDetailList() != null && !bsPartRequestBill.getDetailList().isEmpty()) {
+            List<BsPartRequestBillDetail> detailList = bsPartRequestBill.getDetailList();
+            for (BsPartRequestBillDetail detail : detailList) {
+                detail.setPartRequestBillId(bsPartRequestBill.getId());
+            }
+            bsPartRequestBillDetailMapper.insertBsPartRequestBillDetailBatch(detailList);
+        }
+
+        return rows;
     }
 
     @Transactional
@@ -93,9 +110,27 @@ public class BsPartRequestBillServiceImpl implements IBsPartRequestBillService {
      * @param bsPartRequestBill 配件申请
      * @return 结果
      */
+    @Transactional
     @Override
     public int updateBsPartRequestBill(BsPartRequestBill bsPartRequestBill) {
-        return bsPartRequestBillMapper.updateBsPartRequestBill(bsPartRequestBill);
+        int rows = bsPartRequestBillMapper.updateBsPartRequestBill(bsPartRequestBill);
+
+        // 更新配件明细:先删除原有明细,再批量新增
+        if (rows > 0 && bsPartRequestBill.getDetailList() != null) {
+            // 删除原有配件明细
+            bsPartRequestBillDetailMapper.deleteByPartRequestBillId(bsPartRequestBill.getId());
+
+            // 批量新增新的配件明细
+            if (!bsPartRequestBill.getDetailList().isEmpty()) {
+                List<BsPartRequestBillDetail> detailList = bsPartRequestBill.getDetailList();
+                for (BsPartRequestBillDetail detail : detailList) {
+                    detail.setPartRequestBillId(bsPartRequestBill.getId());
+                }
+                bsPartRequestBillDetailMapper.insertBsPartRequestBillDetailBatch(detailList);
+            }
+        }
+
+        return rows;
     }
 
     @Transactional
