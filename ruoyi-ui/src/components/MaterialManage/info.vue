@@ -82,7 +82,11 @@ export default {
           this.getMaterial_config()
         }, Math.random() * 1000)
       } else {
-        this.$set(this, 'materialInfo', window.materialInfoList['material-' + this.materialId])
+        if (this.materialId) {
+          this.$set(this, 'materialInfo', window.materialInfoList['material-' + this.materialId])
+        } else if (this.materialCode) {
+          this.$set(this, 'materialInfo', window.materialInfoList['material-' + this.materialCode])
+        }
       }
     }
   },
