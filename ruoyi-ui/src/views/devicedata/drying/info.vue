@@ -249,12 +249,12 @@ export default {
         getProduct(this.device.productId).then(response => {
           this.product = response.data
           this.getDeviceHistory()
+          this.modelKey = '01'
           for (var idx in this.product.models) {
             if (this.product.models[idx].code === this.device.model) {
               this.modelKey = this.product.models[idx].type
             }
           }
-          // this.modelKey = '12'
         })
       }
     }

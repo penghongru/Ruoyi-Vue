@@ -53,7 +53,7 @@
     <div v-if="selectedProducts.length > 0" class="total-summary">
       <div class="total-info">
         <span class="total-label">已选择 {{ selectedProducts.length }} 种产成品</span>
-        <el-tag type="success" size="large" class="total-amount">
+        <el-tag type="success" size="large" class="total-amount" v-hasPermi="['basic:finished_product:price']">
           总计：¥{{ totalAmount.toFixed(2) }}
         </el-tag>
       </div>

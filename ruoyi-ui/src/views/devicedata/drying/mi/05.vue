@@ -43,15 +43,15 @@
         <el-col :span="3">
           {{ getUnit('A001007') }}
         </el-col>
-        <el-col :span="5">
+        <el-col :span="5" v-if="device.isPressurePoint === 1">
           压力露点
         </el-col>
-        <el-col :span="4">
+        <el-col :span="4" v-if="device.isPressurePoint === 1">
           <div class="t-c b-black-1" style="width: 90%;">
             {{ getValue('A001008') }}
           </div>
         </el-col>
-        <el-col :span="3">
+        <el-col :span="3" v-if="device.isPressurePoint === 1">
           {{ getUnit('A001008') }}
         </el-col>
       </el-row>
@@ -173,7 +173,7 @@
                   自动<br />运行
                 </div>
                 <div v-else style="color: red;">
-                  未知<br />状态
+                  --
                 </div>
               </div>
               <div v-if="device.gatewayStatus === '停止'" class="t-c b-error p-10 c-white l-h-16 f14 df-c" style="height: 52px;">

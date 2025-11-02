@@ -441,8 +441,32 @@ export default {
       this.getCustomer_configuration(id)
     }
     this.getMaterialList()
+
+    console.log('--')
+    window.addEventListener('keydown', this.handleGlobalKey)
+  },
+  beforeDestroy() {
+    window.removeEventListener('keydown', this.handleGlobalKey)
   },
   methods: {
+    handleGlobalKey(e) {
+      if (this.metadata.list[this.active]) {
+        switch (e.key) {
+          case 'ArrowDown':
+            this.metadata.list[this.active].top += 1
+            break;
+          case 'ArrowUp':
+            this.metadata.list[this.active].top -= 1
+            break;
+          case 'ArrowLeft':
+            this.metadata.list[this.active].left -= 1
+            break;
+          case 'ArrowRight':
+            this.metadata.list[this.active].left += 1
+            break;
+        }
+      }
+    },
     getDeviceImg (device) {
       switch (device.flag) {
         case '空压机':

@@ -173,7 +173,7 @@
                   自动<br />运行
                 </div>
                 <div v-else style="color: red;">
-                  未知<br />状态
+                  --
                 </div>
               </div>
               <div v-if="device.gatewayStatus === '停止'" class="t-c b-error p-10 c-white l-h-16 f14 df-c" style="height: 52px;">

@@ -272,79 +272,79 @@
 
     <!-- 添加或修改维保耗材对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="p-r">
         <el-row :gutter="20">
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="故障单编号" prop="faultBillId">
               <el-input v-model="form.faultBillId" placeholder="请输入故障单编号" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="故障单号" prop="faultBillCode">
               <el-input v-model="form.faultBillCode" placeholder="请输入故障单号" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="维修单编号" prop="repairBillId">
               <el-input v-model="form.repairBillId" placeholder="请输入维修单编号" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="维修单号" prop="repairBillCode">
               <el-input v-model="form.repairBillCode" placeholder="请输入维修单号" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="项目编号" prop="projectId">
               <el-input v-model="form.projectId" placeholder="请输入项目编号" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="项目名称" prop="projectName">
               <el-input v-model="form.projectName" placeholder="请输入项目名称" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="设备编号" prop="deviceId">
               <el-input v-model="form.deviceId" placeholder="请输入设备编号" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="设备名称" prop="deviceName">
               <el-input v-model="form.deviceName" placeholder="请输入设备名称" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="代理商编号" prop="agentId">
               <el-input v-model="form.agentId" placeholder="请输入代理商编号" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="代理商名称" prop="agentName">
               <el-input v-model="form.agentName" placeholder="请输入代理商名称" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="客户编号" prop="customerId">
               <el-input v-model="form.customerId" placeholder="请输入客户编号" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="客户名称" prop="customerName">
               <el-input v-model="form.customerName" placeholder="请输入客户名称" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="客户联系人" prop="customerContract">
               <el-input v-model="form.customerContract" placeholder="请输入客户联系人" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="客户联系电话" prop="customerPhone">
               <el-input v-model="form.customerPhone" placeholder="请输入客户联系电话" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="报修时间" prop="repairDate">
               <el-date-picker clearable
                               v-model="form.repairDate"
@@ -354,22 +354,22 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="配件编号" prop="partCode">
               <el-input v-model="form.partCode" placeholder="请输入配件编号" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="配件名称" prop="partName">
               <el-input v-model="form.partName" placeholder="请输入配件名称" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="配件数量" prop="partNum">
               <el-input v-model="form.partNum" placeholder="请输入配件数量" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="配件金额" prop="partAmount">
               <el-input v-model="form.partAmount" placeholder="请输入配件金额" />
             </el-form-item>
