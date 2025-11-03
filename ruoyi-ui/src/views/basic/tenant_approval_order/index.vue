@@ -144,7 +144,7 @@
 
         <div class="toolbar-right">
           <el-tooltip content="刷新" placement="top">
-            <el-button icon="el-icon-refresh" size="small" circle @click="getList"></el-button>
+            <el-button icon="el-icon-refresh" size="small" circle @click="handleRefresh"></el-button>
           </el-tooltip>
           <el-tooltip content="显示/隐藏搜索" placement="top">
             <el-button
@@ -495,6 +495,8 @@ export default {
       approvalForm: {
         opinion: ''
       },
+      // 是否处于"我的待审批"模式
+      isPendingMode: false,
       // 表单校验
       rules: {
         approvalId: [
@@ -578,13 +580,24 @@ export default {
       // 确保审批数据字段也被清空
       this.form.data = '';
     },
+    /** 刷新按钮操作 */
+    handleRefresh() {
+      // 根据当前模式刷新列表
+      if (this.isPendingMode) {
+        this.handlePendingList();
+      } else {
+        this.getList();
+      }
+    },
     /** 搜索按钮操作 */
     handleQuery() {
       this.queryParams.pageNum = 1;
+      this.isPendingMode = false; // 退出"我的待审批"模式
       this.getList();
     },
     /** 重置按钮操作 */
     resetQuery() {
+      this.isPendingMode = false; // 退出"我的待审批"模式
       this.resetForm("queryForm");
       this.handleQuery();
     },
@@ -663,6 +676,7 @@ export default {
         pageNum: 1,
         pageSize: 10
       };
+      this.isPendingMode = true; // 进入"我的待审批"模式
       this.loading = true;
       listPendingTenantApprovalOrder().then(response => {
         this.tenantApprovalOrderList = response.rows;
@@ -847,13 +861,23 @@ export default {
         agreeTenantApprovalOrderWithOpinion(this.currentApprovalRow.id, this.approvalForm.opinion).then(() => {
           this.$modal.msgSuccess('审批通过成功');
           this.approvalVisible = false;
-          this.getList();
+          // 根据当前模式刷新列表
+          if (this.isPendingMode) {
+            this.handlePendingList();
+          } else {
+            this.getList();
+          }
         });
       } else if (this.approvalType === 'reject') {
         rejectTenantApprovalOrderWithOpinion(this.currentApprovalRow.id, this.approvalForm.opinion).then(() => {
           this.$modal.msgSuccess('审批驳回成功');
           this.approvalVisible = false;
-          this.getList();
+          // 根据当前模式刷新列表
+          if (this.isPendingMode) {
+            this.handlePendingList();
+          } else {
+            this.getList();
+          }
         });
       }
     },
