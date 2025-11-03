@@ -24,7 +24,7 @@
                   当日总能耗
                 </div>
                 <div class="line-2">
-                  {{ toFixed(energyConsumptionData.productionCost.today, 3) }}元
+                  {{ formatValue(energyConsumptionData.productionCost.today) }}元
                 </div>
               </div>
 
@@ -35,11 +35,11 @@
                       实时用水
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ toFixed(energyConsumptionData.water.today, 3) }} 吨
+                      {{ formatValue(energyConsumptionData.water.today) }} 吨
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
-                    昨日：{{ toFixed(energyConsumptionData.water.yesterday, 3) }} 吨
+                    昨日：{{ formatValue(energyConsumptionData.water.yesterday) }} 吨
                   </div>
                   <div class="f12">
                     比昨日：{{ energyConsumptionData.water.diff }} ({{ energyConsumptionData.water.percent }})
@@ -51,11 +51,11 @@
                       实时用电
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ toFixed(energyConsumptionData.electricity.today, 3) }} KWH
+                      {{ formatValue(energyConsumptionData.electricity.today) }} KWH
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
-                    昨日：{{ toFixed(energyConsumptionData.electricity.yesterday, 3) }} KWH
+                    昨日：{{ formatValue(energyConsumptionData.electricity.yesterday) }} KWH
                   </div>
                   <div class="f12">
                     比昨日：{{ energyConsumptionData.electricity.diff }} ({{ energyConsumptionData.electricity.percent }})
@@ -69,11 +69,11 @@
                       实时用气
                     </div>
                     <div class="f14 m-t-xs">
-                      {{ toFixed(energyConsumptionData.gas.today, 3) }} m³
+                      {{ formatValue(energyConsumptionData.gas.today) }} m³
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
-                    昨日：{{ toFixed(energyConsumptionData.gas.yesterday, 3) }} m³
+                    昨日：{{ formatValue(energyConsumptionData.gas.yesterday) }} m³
                   </div>
                   <div class="f12">
                     比昨日：{{ energyConsumptionData.gas.diff }} ({{ energyConsumptionData.gas.percent }})
@@ -85,11 +85,11 @@
                       碳排放
                     </div>
                     <div class="f14 m-t-xs">
-                      {{ toFixed(energyConsumptionData.carbon.today, 3) }} KGCO₂
+                      {{ formatValue(energyConsumptionData.carbon.today) }} KGCO₂
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
-                    昨日：{{ toFixed(energyConsumptionData.carbon.yesterday, 3) }} KGCO₂
+                    昨日：{{ formatValue(energyConsumptionData.carbon.yesterday) }} KGCO₂
                   </div>
                   <div class="f12">
                     比昨日：{{ energyConsumptionData.carbon.diff }} ({{ energyConsumptionData.carbon.percent }})
@@ -253,61 +253,61 @@
                     {{ energyAnalysisSeasonData.current.production }}
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.current.dewPoint, 3) }}
+                    {{ formatValue(energyAnalysisSeasonData.current.dewPoint) }}
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.current.electricity, 3) }}
+                    {{ formatValue(energyAnalysisSeasonData.current.electricity) }}
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.current.gas, 3) }}
+                    {{ formatValue(energyAnalysisSeasonData.current.gas) }}
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.current.water, 3) }}
+                    {{ formatValue(energyAnalysisSeasonData.current.water) }}
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.current.unitCost, 3) }}
+                    {{ formatValue(energyAnalysisSeasonData.current.unitCost) }}
                   </td>
                 </tr>
                 <tr style="border-bottom: 1px solid #48382778;" v-if="energyAnalysisSeasonData.m2m">
                   <td style="height: 42px;">环比<br />(百分比)</td>
                   <td>
-                    {{ energyAnalysisSeasonData.m2m.production }}
+                    {{ formatValue(energyAnalysisSeasonData.m2m.production) }}
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.m2m.dewPoint, 2) }}%
+                    {{ formatValue(energyAnalysisSeasonData.m2m.dewPoint) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.m2m.electricity, 2) }}%
+                    {{ formatValue(energyAnalysisSeasonData.m2m.electricity) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.m2m.gas, 2) }}%
+                    {{ formatValue(energyAnalysisSeasonData.m2m.gas) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.m2m.water, 2) }}%
+                    {{ formatValue(energyAnalysisSeasonData.m2m.water) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.m2m.unitCost, 2) }}%
+                    {{ formatValue(energyAnalysisSeasonData.m2m.unitCost) }}%
                   </td>
                 </tr>
                 <tr v-if="energyAnalysisSeasonData.y2y">
                   <td style="height: 42px;">同比<br />(百分比)</td>
                   <td>
-                    {{ energyAnalysisSeasonData.y2y.production }}
+                    {{ formatValue(energyAnalysisSeasonData.y2y.production) }}
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.y2y.dewPoint, 2) }}%
+                    {{ formatValue(energyAnalysisSeasonData.y2y.dewPoint) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.y2y.electricity, 2) }}%
+                    {{ formatValue(energyAnalysisSeasonData.y2y.electricity) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.y2y.gas, 2) }}%
+                    {{ formatValue(energyAnalysisSeasonData.y2y.gas) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.y2y.water, 2) }}%
+                    {{ formatValue(energyAnalysisSeasonData.y2y.water) }}%
                   </td>
                   <td>
-                    {{ toFixed(energyAnalysisSeasonData.y2y.unitCost, 2) }}%
+                    {{ formatValue(energyAnalysisSeasonData.y2y.unitCost) }}%
                   </td>
                 </tr>
               </table>
@@ -326,7 +326,7 @@
                       生活用电
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ toFixed(energyElectricityCostCategoryData.lifeUse, 2) }} KWH
+                      {{ formatValue(energyElectricityCostCategoryData.lifeUse) }} KWH
                     </div>
                   </div>
                 </el-col>
@@ -336,7 +336,7 @@
                       办公用电
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ toFixed(energyElectricityCostCategoryData.officeUse, 2) }} KWH
+                      {{ formatValue(energyElectricityCostCategoryData.officeUse) }} KWH
                     </div>
                   </div>
                 </el-col>
@@ -346,7 +346,7 @@
                       生产用电
                     </div>
                     <div class="f16 m-t-xs label">
-                      {{ toFixed(energyElectricityCostCategoryData.productionUse, 2) }} KWH
+                      {{ formatValue(energyElectricityCostCategoryData.productionUse) }} KWH
                     </div>
                   </div>
                 </el-col>
@@ -484,6 +484,19 @@ export default {
       }
 
       return num.toString();
+    },
+    // 格式化数值 - 直接使用后端返回的数据,不做小数点格式化
+    formatValue(value) {
+      if (value === null || value === undefined) {
+        return '0';
+      }
+      if (value.toString().indexOf('e+') !== -1) {
+        return this.formatLargeNumber(value);
+      }
+      if (value > 10000) {
+        return this.formatLargeNumber(value);
+      }
+      return value;
     },
     toFixed(value, number) {
       if (value === null || value === undefined) {
