@@ -76,7 +76,7 @@ public class SXPlatformService {
             // 构建出库接口入参
             Map<String, Object> data = new HashMap<>();
             // 数据唯一键：使用出库记录ID
-            data.put("sjwyj", outboundRecord.getId().toString());
+            data.put("sjwyj", UUID.randomUUID().toString());
             // 物联网设备统一编号：从平台配置获取
             data.put("wlwsbtybh", wlwsbtybh);
             // 企业ID：从平台配置获取
