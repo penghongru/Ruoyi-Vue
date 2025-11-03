@@ -246,7 +246,7 @@ public class SXPlatformService {
             // 构建业务数据
             Map<String, Object> data = new HashMap<>();
             // 数据唯一键：使用入库记录ID
-            data.put("sjwyj", warehouseRecord.getId().toString());
+            data.put("sjwyj", UUID.randomUUID().toString());
             // 物联网设备统一编号：从平台配置获取
             data.put("wlwsbtybh", wlwsbtybh);
             // 企业ID：从平台配置获取
@@ -262,7 +262,7 @@ public class SXPlatformService {
 //            data.put("csl", "0.116");
             // 产生时间：入库记录的产生时间
             data.put("cssj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss",warehouseRecord.getCreateTime()));
-//            data.put("cssj", "2025-10-31 12:30:22");
+//            data.put("cssj", "2025-11-03 14:20:22");
             // 计量单位：入库记录的计量单位
             data.put("jldw", warehouseRecord.getUnit());
             // 产生部门经办人：从平台配置获取
@@ -282,6 +282,7 @@ public class SXPlatformService {
             // 车辆类型，规格和载重量：可选，传空字符串
             data.put("cllxgghzzl", "");
 
+            LOGGER.info("称重上报数据：{}", JSONUtil.toJsonStr(data));
             // 使用和IOT接口一样的调用逻辑
             String jsonBody = JSONUtil.toJsonStr(generateParam(data));
 
