@@ -39,6 +39,10 @@ import VueMeta from 'vue-meta'
 import DictData from '@/components/DictData'
 
 Element.Dialog.props.closeOnClickModal.default = false;
+
+// 创建事件总线
+Vue.prototype.$bus = new Vue()
+
 // 全局方法挂载
 Vue.prototype.getDicts = getDicts
 Vue.prototype.getConfigKey = getConfigKey

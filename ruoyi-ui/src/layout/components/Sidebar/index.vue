@@ -37,7 +37,7 @@ import Logo from "./Logo";
 import MainMenu from '@/components/MainMenu'
 import SidebarItem from "./SidebarItem";
 import variables from "@/assets/styles/variables.scss";
-import { listTenantApprovalOrder } from "@/api/basic/tenantApprovalOrder";
+import { listPendingTenantApprovalOrder } from "@/api/basic/tenantApprovalOrder";
 
 export default {
     components: { SidebarItem, Logo, MainMenu },
@@ -69,15 +69,21 @@ export default {
         }
     },
     methods: {
-        /** 查询租户审批单列表 */
+        /** 查询我的待审批租户审批单数量 */
         getList() {
-            listTenantApprovalOrder({ status: 'processing' }).then(response => {
+            listPendingTenantApprovalOrder().then(response => {
                 this.processingTotal = response.total;
             });
         },
     },
     created() {
         this.getList();
+        // 监听审批单更新事件
+        this.$bus.$on('updateTenantApprovalBadge', this.getList);
+    },
+    beforeDestroy() {
+        // 移除事件监听
+        this.$bus.$off('updateTenantApprovalBadge', this.getList);
     },
 };
 </script>

@@ -867,6 +867,8 @@ export default {
           } else {
             this.getList();
           }
+          // 触发导航栏徽章更新事件
+          this.$bus.$emit('updateTenantApprovalBadge');
         });
       } else if (this.approvalType === 'reject') {
         rejectTenantApprovalOrderWithOpinion(this.currentApprovalRow.id, this.approvalForm.opinion).then(() => {
@@ -878,6 +880,8 @@ export default {
           } else {
             this.getList();
           }
+          // 触发导航栏徽章更新事件
+          this.$bus.$emit('updateTenantApprovalBadge');
         });
       }
     },
