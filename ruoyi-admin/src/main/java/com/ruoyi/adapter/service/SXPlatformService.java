@@ -85,9 +85,9 @@ public class SXPlatformService {
             data.put("zcsstybh", storage.getPlatformId());
             // 数字识别码：从入库记录的uploadInfo中解析
             data.put("szsbm", szsbm);
-            // 出库时间：使用出库记录的创建时间
-            data.put("cksj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss",
-                    outboundRecord.getCreateTime()));
+            // 出库时间：使用出库记录的创建时间，往前挪1分钟
+            Date outboundTime = DateUtils.addMinutes(outboundRecord.getCreateTime(), -1);
+            data.put("cksj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", outboundTime));
             // 去向：根据处置方式映射
             data.put("qx", mapDealMethodToQx(outboundRecord.getDealMethod()));
             // 扩展字段：可选，传空字符串
@@ -260,8 +260,9 @@ public class SXPlatformService {
             // 产生量：入库记录的重量
             data.put("csl", warehouseRecord.getWeight().toString());
 //            data.put("csl", "0.116");
-            // 产生时间：入库记录的产生时间
-            data.put("cssj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss",warehouseRecord.getCreateTime()));
+            // 产生时间：入库记录的产生时间，往前挪1分钟
+            Date createTime = DateUtils.addMinutes(warehouseRecord.getCreateTime(), -1);
+            data.put("cssj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", createTime));
 //            data.put("cssj", "2025-11-03 14:20:22");
             // 计量单位：入库记录的计量单位
             data.put("jldw", warehouseRecord.getUnit());
