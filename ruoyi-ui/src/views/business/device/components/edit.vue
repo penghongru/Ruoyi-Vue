@@ -197,6 +197,18 @@
                   <el-input v-model="form.rateFlow" placeholder="请输入额定流量"/>
                 </el-form-item>
               </el-col>
+              <el-col :span="12">
+                <el-form-item label="用电类型" prop="electricityType">
+                  <el-select v-model="form.electricityType" placeholder="请选择用电类型" clearable>
+                    <el-option
+                      v-for="dict in dict.type.device_electricity_type"
+                      :key="dict.value"
+                      :label="dict.label"
+                      :value="dict.value"
+                    />
+                  </el-select>
+                </el-form-item>
+              </el-col>
             </el-row>
 
             <el-divider content-position="center">统计设置</el-divider>
@@ -413,18 +425,6 @@
                   <ChoiceSales v-model="form.salesId" :obj="form" obj-key="salesName" item-key="nickName" phone-key="salesPhone" phone-item-key="phonenumber"/>
                 </el-form-item>
               </el-col>
-              <el-col :span="12">
-                <el-form-item label="用电类型" prop="electricityType">
-                  <el-select v-model="form.electricityType" placeholder="请选择用电类型" clearable>
-                    <el-option
-                      v-for="dict in dict.type.device_electricity_type"
-                      :key="dict.value"
-                      :label="dict.label"
-                      :value="dict.value"
-                    />
-                  </el-select>
-                </el-form-item>
-              </el-col>
               <!-- <el-col :span="12">
                 <el-form-item label="销售员名称" prop="salesName">
                   <el-input v-model="form.salesName" placeholder="请输入销售员名称"/>
@@ -502,7 +502,7 @@
             </el-row>
           </el-tab-pane>
           <el-tab-pane label="产品属性">
-            
+
             <el-table :data="form.bsDeviceAlarmList" size="mini" height="70vh">
               <el-table-column align="center" label="#" width="50">
                 <template slot-scope="scope">
@@ -553,7 +553,7 @@
               </el-table-column>
               <el-table-column align="center" label="是否累加值" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isAccumulate" active-value="1" inactive-value="0"> 
+                  <el-switch v-model="scope.row.isAccumulate" active-value="1" inactive-value="0">
                     <template slot="active">是</template>
                     <template slot="inactive">否</template>
                   </el-switch>
@@ -561,7 +561,7 @@
               </el-table-column>
               <el-table-column align="center" label="是否显示" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isShow" active-value="1" inactive-value="0"> 
+                  <el-switch v-model="scope.row.isShow" active-value="1" inactive-value="0">
                     <template slot="active">是</template>
                     <template slot="inactive">否</template>
                   </el-switch>
@@ -569,7 +569,7 @@
               </el-table-column>
               <el-table-column align="center" label="是否图表" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isChart" active-value="1" inactive-value="0"> 
+                  <el-switch v-model="scope.row.isChart" active-value="1" inactive-value="0">
                     <template slot="active">是</template>
                     <template slot="inactive">否</template>
                   </el-switch>
@@ -577,7 +577,7 @@
               </el-table-column>
               <el-table-column align="center" label="是否设置值" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isSetter" active-value="1" inactive-value="0"> 
+                  <el-switch v-model="scope.row.isSetter" active-value="1" inactive-value="0">
                     <template slot="active">是</template>
                     <template slot="inactive">否</template>
                   </el-switch>
@@ -585,7 +585,7 @@
               </el-table-column>
               <el-table-column align="center" label="是否组态显示" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isGroup" active-value="1" inactive-value="0"> 
+                  <el-switch v-model="scope.row.isGroup" active-value="1" inactive-value="0">
                     <template slot="active">是</template>
                     <template slot="inactive">否</template>
                   </el-switch>
@@ -593,7 +593,7 @@
               </el-table-column>
               <el-table-column align="center" label="是否报警" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isAlarm" active-value="1" inactive-value="0"> 
+                  <el-switch v-model="scope.row.isAlarm" active-value="1" inactive-value="0">
                     <template slot="active">是</template>
                     <template slot="inactive">否</template>
                   </el-switch>
@@ -630,7 +630,7 @@
 
               <el-table-column align="center" label="操作" width="90">
                 <template slot-scope="scope">
-                  <el-button 
+                  <el-button
                     icon="el-icon-delete"
                     size="mini"
                     type="text"

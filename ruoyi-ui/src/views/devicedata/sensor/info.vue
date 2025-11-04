@@ -62,7 +62,10 @@ export default {
         if (item && item.history && item.history.length > 0 && item.history[0] && item.history[0].value !== undefined) {
           const value = item.history[0].value;
           if (value !== null && value !== '' && !isNaN(value)) {
-            return parseFloat(value).toFixed(3);
+            // 保留3位小数，然后去除尾部的零
+            const fixedValue = parseFloat(value).toFixed(3);
+            // 使用parseFloat去除尾部的零，然后转回字符串
+            return parseFloat(fixedValue).toString();
           }
         }
       } catch (error) {
