@@ -99,10 +99,11 @@
             </div>
             <el-button
               v-if="canViewDetail"
-              type="primary"
+              type="text"
               size="mini"
               icon="el-icon-view"
               @click="handleViewDetail"
+              style="color: #409EFF;"
             >
               查看详情
             </el-button>
@@ -302,6 +303,7 @@
                   <el-table-column label="产成品编号" prop="finishedProductCode" />
                   <el-table-column label="产成品名称" prop="finishedProductName" show-overflow-tooltip />
                   <el-table-column label="规格" prop="spec" show-overflow-tooltip />
+                  <el-table-column label="不良原因" prop="defectReason" show-overflow-tooltip />
                   <el-table-column label="不良数量" prop="quantity" width="140" align="center" />
                   <el-table-column label="总数量" prop="totalValue" width="140" align="center" />
                 </el-table>
