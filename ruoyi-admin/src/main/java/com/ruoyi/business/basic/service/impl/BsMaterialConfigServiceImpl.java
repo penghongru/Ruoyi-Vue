@@ -8,6 +8,7 @@ import com.ruoyi.common.utils.uuid.IdUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.utils.Belong;
 import com.ruoyi.utils.BelongUtil;
@@ -97,6 +98,14 @@ public class BsMaterialConfigServiceImpl implements IBsMaterialConfigService {
         // 如果用户没有填写编码，则自动生成
         if (StringUtils.isEmpty(bsMaterialConfig.getCode())) {
             bsMaterialConfig.setCode(Seq.getId());
+        } else {
+            // 如果用户填写了编码，检查编码是否已存在
+            BsMaterialConfig query = new BsMaterialConfig();
+            query.setCode(bsMaterialConfig.getCode());
+            List<BsMaterialConfig> existingList = bsMaterialConfigMapper.selectBsMaterialConfigList(query);
+            if (existingList != null && !existingList.isEmpty()) {
+                throw new ServiceException("物料配置编号【" + bsMaterialConfig.getCode() + "】已存在，请使用其他编号");
+            }
         }
 
         return bsMaterialConfigMapper.insertBsMaterialConfig(bsMaterialConfig);
