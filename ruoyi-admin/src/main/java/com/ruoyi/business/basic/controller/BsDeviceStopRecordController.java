@@ -76,11 +76,11 @@ public class BsDeviceStopRecordController extends BaseController {
     @Log(title = "设备停机记录", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody BsDeviceStopRecord bsDeviceStopRecord) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
-        bsDeviceStopRecord.setCreateBy(username);
+        bsDeviceStopRecord.setCreateBy(nickname);
         bsDeviceStopRecord.setCreateTime(nowDate);
-        bsDeviceStopRecord.setUpdateBy(username);
+        bsDeviceStopRecord.setUpdateBy(nickname);
         bsDeviceStopRecord.setUpdateTime(nowDate);
         BelongUtil.belongSet(bsDeviceStopRecord,belongUtil.getBelong());
         return toAjax(bsDeviceStopRecordService.insertBsDeviceStopRecord(bsDeviceStopRecord));

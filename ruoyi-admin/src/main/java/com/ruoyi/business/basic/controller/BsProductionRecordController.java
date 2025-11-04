@@ -102,11 +102,11 @@ public class BsProductionRecordController extends BaseController {
     @Log(title = "产值记录", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody BsProductionRecord bsProductionRecord) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
-        bsProductionRecord.setCreateBy(username);
+        bsProductionRecord.setCreateBy(nickname);
         bsProductionRecord.setCreateTime(nowDate);
-        bsProductionRecord.setUpdateBy(username);
+        bsProductionRecord.setUpdateBy(nickname);
         bsProductionRecord.setUpdateTime(nowDate);
         BelongUtil.belongSet(bsProductionRecord, belongUtil.getBelong());
         return toAjax(bsProductionRecordService.insertBsProductionRecord(bsProductionRecord));

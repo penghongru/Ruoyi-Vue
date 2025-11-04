@@ -76,11 +76,11 @@ public class BsElectricityCostController extends BaseController {
     @Log(title = "电耗", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody BsElectricityCost bsElectricityCost) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
-        bsElectricityCost.setCreateBy(username);
+        bsElectricityCost.setCreateBy(nickname);
         bsElectricityCost.setCreateTime(nowDate);
-        bsElectricityCost.setUpdateBy(username);
+        bsElectricityCost.setUpdateBy(nickname);
         bsElectricityCost.setUpdateTime(nowDate);
         BelongUtil.belongSet(bsElectricityCost,belongUtil.getBelong());
         return toAjax(bsElectricityCostService.insertBsElectricityCost(bsElectricityCost));
@@ -91,13 +91,13 @@ public class BsElectricityCostController extends BaseController {
     @Log(title = "电耗", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
     public AjaxResult addBatch(@RequestBody List<BsElectricityCost> bsElectricityCostList) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
         Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsElectricityCostList).forEach(bsElectricityCost -> {
-            bsElectricityCost.setCreateBy(username);
+            bsElectricityCost.setCreateBy(nickname);
             bsElectricityCost.setCreateTime(nowDate);
-            bsElectricityCost.setUpdateBy(username);
+            bsElectricityCost.setUpdateBy(nickname);
             bsElectricityCost.setUpdateTime(nowDate);
             BelongUtil.belongSet(bsElectricityCost,belong);
         });
@@ -109,9 +109,9 @@ public class BsElectricityCostController extends BaseController {
     @Log(title = "电耗", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody BsElectricityCost bsElectricityCost) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
-        bsElectricityCost.setUpdateBy(username);
+        bsElectricityCost.setUpdateBy(nickname);
         bsElectricityCost.setUpdateTime(nowDate);
         BelongUtil.belongSet(bsElectricityCost,belongUtil.getBelong());
         return toAjax(bsElectricityCostService.updateBsElectricityCost(bsElectricityCost));

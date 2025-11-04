@@ -76,11 +76,11 @@ public class BsWaterCostController extends BaseController {
     @Log(title = "水耗", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody BsWaterCost bsWaterCost) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
-        bsWaterCost.setCreateBy(username);
+        bsWaterCost.setCreateBy(nickname);
         bsWaterCost.setCreateTime(nowDate);
-        bsWaterCost.setUpdateBy(username);
+        bsWaterCost.setUpdateBy(nickname);
         bsWaterCost.setUpdateTime(nowDate);
         BelongUtil.belongSet(bsWaterCost,belongUtil.getBelong());
         return toAjax(bsWaterCostService.insertBsWaterCost(bsWaterCost));
@@ -91,13 +91,13 @@ public class BsWaterCostController extends BaseController {
     @Log(title = "水耗", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
     public AjaxResult addBatch(@RequestBody List<BsWaterCost> bsWaterCostList) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
         Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsWaterCostList).forEach(bsWaterCost -> {
-            bsWaterCost.setCreateBy(username);
+            bsWaterCost.setCreateBy(nickname);
             bsWaterCost.setCreateTime(nowDate);
-            bsWaterCost.setUpdateBy(username);
+            bsWaterCost.setUpdateBy(nickname);
             bsWaterCost.setUpdateTime(nowDate);
             BelongUtil.belongSet(bsWaterCost,belong);
         });
@@ -109,9 +109,9 @@ public class BsWaterCostController extends BaseController {
     @Log(title = "水耗", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody BsWaterCost bsWaterCost) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
-        bsWaterCost.setUpdateBy(username);
+        bsWaterCost.setUpdateBy(nickname);
         bsWaterCost.setUpdateTime(nowDate);
         BelongUtil.belongSet(bsWaterCost,belongUtil.getBelong());
         return toAjax(bsWaterCostService.updateBsWaterCost(bsWaterCost));
@@ -122,11 +122,11 @@ public class BsWaterCostController extends BaseController {
     @Log(title = "水耗", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
     public AjaxResult editBatch(@RequestBody List<BsWaterCost> bsWaterCostList) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
         Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsWaterCostList).forEach(bsWaterCost -> {
-            bsWaterCost.setUpdateBy(username);
+            bsWaterCost.setUpdateBy(nickname);
             bsWaterCost.setUpdateTime(nowDate);
             BelongUtil.belongSet(bsWaterCost,belong);
         });

@@ -90,11 +90,11 @@ public class BsFqcRecordController extends BaseController {
     @Log(title = "FQC不良记录", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody BsFqcRecord bsFqcRecord) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
-        bsFqcRecord.setCreateBy(username);
+        bsFqcRecord.setCreateBy(nickname);
         bsFqcRecord.setCreateTime(nowDate);
-        bsFqcRecord.setUpdateBy(username);
+        bsFqcRecord.setUpdateBy(nickname);
         bsFqcRecord.setUpdateTime(nowDate);
         BelongUtil.belongSet(bsFqcRecord, belongUtil.getBelong());
         return toAjax(bsFqcRecordService.insertBsFqcRecord(bsFqcRecord));
@@ -105,14 +105,14 @@ public class BsFqcRecordController extends BaseController {
     @Log(title = "FQC不良记录", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
     public AjaxResult addBatch(@RequestBody List<BsFqcRecord> bsFqcRecordList) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
         Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsFqcRecordList).forEach(bsFqcRecord -> {
             BelongUtil.belongSet(bsFqcRecord, belong);
-            bsFqcRecord.setCreateBy(username);
+            bsFqcRecord.setCreateBy(nickname);
             bsFqcRecord.setCreateTime(nowDate);
-            bsFqcRecord.setUpdateBy(username);
+            bsFqcRecord.setUpdateBy(nickname);
             bsFqcRecord.setUpdateTime(nowDate);
         });
         return toAjax(bsFqcRecordService.insertBsFqcRecordBatch(bsFqcRecordList));
@@ -123,9 +123,9 @@ public class BsFqcRecordController extends BaseController {
     @Log(title = "FQC不良记录", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody BsFqcRecord bsFqcRecord) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
-        bsFqcRecord.setUpdateBy(username);
+        bsFqcRecord.setUpdateBy(nickname);
         bsFqcRecord.setUpdateTime(nowDate);
         BelongUtil.belongSet(bsFqcRecord, belongUtil.getBelong());
         return toAjax(bsFqcRecordService.updateBsFqcRecord(bsFqcRecord));
@@ -168,10 +168,10 @@ public class BsFqcRecordController extends BaseController {
     @Log(title = "FQC不良记录子表", businessType = BusinessType.INSERT)
     @PostMapping("/items")
     public AjaxResult addItem(@RequestBody BsFqcRecordItem item) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
-        item.setCreateBy(username);
-        item.setUpdateBy(username);
+        item.setCreateBy(nickname);
+        item.setUpdateBy(nickname);
         item.setCreateTime(nowDate);
         item.setUpdateTime(nowDate);
         return toAjax(bsFqcRecordItemService.insertBsFqcRecordItem(item));
@@ -182,9 +182,9 @@ public class BsFqcRecordController extends BaseController {
     @Log(title = "FQC不良记录子表", businessType = BusinessType.UPDATE)
     @PutMapping("/items")
     public AjaxResult editItem(@RequestBody BsFqcRecordItem item) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
-        item.setUpdateBy(username);
+        item.setUpdateBy(nickname);
         item.setUpdateTime(nowDate);
         return toAjax(bsFqcRecordItemService.updateBsFqcRecordItem(item));
     }

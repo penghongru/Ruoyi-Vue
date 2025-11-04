@@ -197,6 +197,7 @@
           <el-tag v-else type="info">未知</el-tag>
         </template>
       </el-table-column>
+      <el-table-column label="做单人" align="center" prop="createBy" width="120" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="120">
         <template slot-scope="scope">
           <el-button

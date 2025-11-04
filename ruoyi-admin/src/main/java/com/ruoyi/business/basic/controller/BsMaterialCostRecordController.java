@@ -77,11 +77,11 @@ public class BsMaterialCostRecordController extends BaseController {
     @Log(title = "物料损耗", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody BsMaterialCostRecord bsMaterialCostRecord) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
-        bsMaterialCostRecord.setCreateBy(username);
+        bsMaterialCostRecord.setCreateBy(nickname);
         bsMaterialCostRecord.setCreateTime(nowDate);
-        bsMaterialCostRecord.setUpdateBy(username);
+        bsMaterialCostRecord.setUpdateBy(nickname);
         bsMaterialCostRecord.setUpdateTime(nowDate);
         BelongUtil.belongSet(bsMaterialCostRecord, belongUtil.getBelong());
         return toAjax(bsMaterialCostRecordService.insertBsMaterialCostRecord(bsMaterialCostRecord));
@@ -92,13 +92,13 @@ public class BsMaterialCostRecordController extends BaseController {
     @Log(title = "物料损耗", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
     public AjaxResult addBatch(@RequestBody List<BsMaterialCostRecord> bsMaterialCostRecordList) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
         Belong belong = belongUtil.getBelong();
         StreamUtil.of(bsMaterialCostRecordList).forEach(bsMaterialCostRecord -> {
-            bsMaterialCostRecord.setCreateBy(username);
+            bsMaterialCostRecord.setCreateBy(nickname);
             bsMaterialCostRecord.setCreateTime(nowDate);
-            bsMaterialCostRecord.setUpdateBy(username);
+            bsMaterialCostRecord.setUpdateBy(nickname);
             bsMaterialCostRecord.setUpdateTime(nowDate);
             BelongUtil.belongSet(bsMaterialCostRecord, belong);
         });
@@ -110,9 +110,9 @@ public class BsMaterialCostRecordController extends BaseController {
     @Log(title = "物料损耗", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody BsMaterialCostRecord bsMaterialCostRecord) {
-        String username = getUsername();
+        String nickname = getNickname();
         Date nowDate = DateUtils.getNowDate();
-        bsMaterialCostRecord.setUpdateBy(username);
+        bsMaterialCostRecord.setUpdateBy(nickname);
         bsMaterialCostRecord.setUpdateTime(nowDate);
         BelongUtil.belongSet(bsMaterialCostRecord, belongUtil.getBelong());
         return toAjax(bsMaterialCostRecordService.updateBsMaterialCostRecord(bsMaterialCostRecord));
