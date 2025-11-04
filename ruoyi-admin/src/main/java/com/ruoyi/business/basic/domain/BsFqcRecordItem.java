@@ -45,6 +45,11 @@ public class BsFqcRecordItem extends BaseEntity {
     @ApiModelProperty(value = "规格")
     private String spec;
 
+    /** 不良原因 */
+    @Excel(name = "不良原因")
+    @ApiModelProperty(value = "不良原因")
+    private String defectReason;
+
     /** 不良数量 */
     @Excel(name = "不良数量")
     @ApiModelProperty(value = "不良数量")
@@ -107,6 +112,14 @@ public class BsFqcRecordItem extends BaseEntity {
         return spec;
     }
 
+    public void setDefectReason(String defectReason) {
+        this.defectReason = defectReason;
+    }
+
+    public String getDefectReason() {
+        return defectReason;
+    }
+
     public void setQuantity(BigDecimal quantity) {
         this.quantity = quantity;
     }
@@ -140,6 +153,7 @@ public class BsFqcRecordItem extends BaseEntity {
             .append("finishedProductCode", getFinishedProductCode())
             .append("finishedProductName", getFinishedProductName())
             .append("spec", getSpec())
+            .append("defectReason", getDefectReason())
             .append("quantity", getQuantity())
             .append("totalValue", getTotalValue())
             .append("delFlag", getDelFlag())

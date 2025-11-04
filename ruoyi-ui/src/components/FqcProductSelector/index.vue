@@ -1,6 +1,7 @@
 <template>
   <div class="fqc-product-selector">
     <el-button type="primary" icon="el-icon-plus" @click="openSelector">选择产成品</el-button>
+    <el-button type="default" icon="el-icon-setting" @click="openPresetConfig" style="margin-left: 10px;">不良原因配置</el-button>
 
     <!-- 已选择的产成品列表 -->
     <el-table
@@ -13,6 +14,24 @@
       <el-table-column label="产成品编号" prop="finishedProductCode" />
       <el-table-column label="产成品名称" prop="finishedProductName" show-overflow-tooltip />
       <el-table-column label="规格" prop="spec" show-overflow-tooltip />
+      <el-table-column label="不良原因" width="180" align="center">
+        <template slot-scope="scope">
+          <el-select
+            v-model="scope.row.defectReason"
+            placeholder="请选择不良原因"
+            size="mini"
+            style="width: 160px"
+            clearable
+          >
+            <el-option
+              v-for="item in presetItems"
+              :key="item"
+              :label="item"
+              :value="item"
+            />
+          </el-select>
+        </template>
+      </el-table-column>
       <el-table-column label="不良数量" width="140" align="center">
         <template slot-scope="scope">
           <el-input-number
@@ -120,11 +139,50 @@
         <el-button @click="selectorVisible = false">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 不良原因配置对话框 -->
+    <el-dialog
+      title="不良原因配置"
+      :visible.sync="presetConfigVisible"
+      width="600px"
+      append-to-body
+    >
+      <el-form label-width="100px">
+        <el-form-item label="预设项列表">
+          <div v-for="(item, index) in editPresetItems" :key="index" style="margin-bottom: 10px;">
+            <el-input
+              v-model="editPresetItems[index]"
+              placeholder="请输入不良原因"
+              style="width: 400px; margin-right: 10px;"
+            />
+            <el-button
+              type="danger"
+              icon="el-icon-delete"
+              size="mini"
+              @click="removePresetItem(index)"
+            />
+          </div>
+          <el-button
+            type="primary"
+            icon="el-icon-plus"
+            size="mini"
+            @click="addPresetItem"
+          >
+            添加预设项
+          </el-button>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="savePresetConfig" :loading="presetSaveLoading">保 存</el-button>
+        <el-button @click="presetConfigVisible = false">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import { listFinishedProduct } from "@/api/basic/finished_product";
+import { getCurrentTenantPresetItems, saveOrUpdateCurrentTenantPreset } from "@/api/basic/defect_reason_preset";
 
 export default {
   name: "FqcProductSelector",
@@ -156,7 +214,15 @@ export default {
         name: null
       },
       // 临时选中的产成品
-      tempSelection: []
+      tempSelection: [],
+      // 不良原因预设项列表
+      presetItems: [],
+      // 不良原因配置对话框
+      presetConfigVisible: false,
+      // 编辑中的预设项列表
+      editPresetItems: [],
+      // 预设项保存加载状态
+      presetSaveLoading: false
     };
   },
   watch: {
@@ -188,11 +254,53 @@ export default {
       deep: true
     }
   },
+  created() {
+    // 加载不良原因预设项
+    this.loadPresetItems();
+  },
   methods: {
+    // 加载不良原因预设项
+    loadPresetItems() {
+      getCurrentTenantPresetItems().then(response => {
+        this.presetItems = response.data || [];
+      });
+    },
     // 打开产成品选择器
     openSelector() {
       this.selectorVisible = true;
       this.getProductList();
+    },
+    // 打开不良原因配置对话框
+    openPresetConfig() {
+      this.editPresetItems = [...this.presetItems];
+      this.presetConfigVisible = true;
+    },
+    // 添加预设项
+    addPresetItem() {
+      this.editPresetItems.push('');
+    },
+    // 删除预设项
+    removePresetItem(index) {
+      this.editPresetItems.splice(index, 1);
+    },
+    // 保存预设项配置
+    savePresetConfig() {
+      // 过滤掉空字符串
+      const items = this.editPresetItems.filter(item => item && item.trim() !== '');
+
+      if (items.length === 0) {
+        this.$modal.msgWarning('请至少添加一个预设项');
+        return;
+      }
+
+      this.presetSaveLoading = true;
+      saveOrUpdateCurrentTenantPreset(items).then(response => {
+        this.$modal.msgSuccess('保存成功');
+        this.presetItems = items;
+        this.presetConfigVisible = false;
+      }).finally(() => {
+        this.presetSaveLoading = false;
+      });
     },
 
     // 获取产成品列表
@@ -262,6 +370,7 @@ export default {
               finishedProductCode: product.code,
               finishedProductName: product.name,
               spec: product.spec || '',
+              defectReason: null,
               quantity: 1,
               totalValue: 1
             });

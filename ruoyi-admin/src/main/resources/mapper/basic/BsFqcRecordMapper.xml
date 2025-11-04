@@ -171,6 +171,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="finishedProductCode"   column="finished_product_code"   />
         <result property="finishedProductName"   column="finished_product_name"   />
         <result property="spec"                  column="spec"                    />
+        <result property="defectReason"          column="defect_reason"           />
         <result property="quantity"              column="quantity"                />
         <result property="totalValue"            column="total_value"             />
         <result property="approvalStatus"        column="approval_status"         />
@@ -188,6 +189,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             i.finished_product_code,
             i.finished_product_name,
             i.spec,
+            i.defect_reason,
             i.quantity,
             i.total_value,
             r.approval_status,

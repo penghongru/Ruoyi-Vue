@@ -51,29 +51,34 @@ public class BsFqcRecordExportVO {
     @ApiModelProperty(value = "规格")
     private String spec;
 
+    /** 不良原因 */
+    @Excel(name = "不良原因", sort = 6)
+    @ApiModelProperty(value = "不良原因")
+    private String defectReason;
+
     /** 不良数量 */
-    @Excel(name = "不良数量", sort = 6)
+    @Excel(name = "不良数量", sort = 7)
     @ApiModelProperty(value = "不良数量")
     private BigDecimal quantity;
 
     /** 总数量 */
-    @Excel(name = "总数量", sort = 7)
+    @Excel(name = "总数量", sort = 8)
     @ApiModelProperty(value = "总数量")
     private BigDecimal totalValue;
 
     /** 审批状态 */
-    @Excel(name = "审批状态", readConverterExp = "pending=待审批,processing=审批中,approved=已通过,rejected=已驳回,cancelled=已撤销", sort = 8)
+    @Excel(name = "审批状态", readConverterExp = "pending=待审批,processing=审批中,approved=已通过,rejected=已驳回,cancelled=已撤销", sort = 9)
     @ApiModelProperty(value = "审批状态")
     private String approvalStatus;
 
     /** 录入人 */
-    @Excel(name = "录入人", sort = 9)
+    @Excel(name = "录入人", sort = 10)
     @ApiModelProperty(value = "录入人")
     private String createBy;
 
     /** 录入时间 */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @Excel(name = "录入时间", width = 20, dateFormat = "yyyy-MM-dd HH:mm:ss", sort = 10)
+    @Excel(name = "录入时间", width = 20, dateFormat = "yyyy-MM-dd HH:mm:ss", sort = 11)
     @ApiModelProperty(value = "录入时间")
     private Date createTime;
 
@@ -133,6 +138,14 @@ public class BsFqcRecordExportVO {
         this.spec = spec;
     }
 
+    public String getDefectReason() {
+        return defectReason;
+    }
+
+    public void setDefectReason(String defectReason) {
+        this.defectReason = defectReason;
+    }
+
     public BigDecimal getQuantity() {
         return quantity;
     }
@@ -183,6 +196,7 @@ public class BsFqcRecordExportVO {
                 ", finishedProductCode='" + finishedProductCode + '\'' +
                 ", finishedProductName='" + finishedProductName + '\'' +
                 ", spec='" + spec + '\'' +
+                ", defectReason='" + defectReason + '\'' +
                 ", quantity=" + quantity +
                 ", totalValue=" + totalValue +
                 ", approvalStatus='" + approvalStatus + '\'' +
