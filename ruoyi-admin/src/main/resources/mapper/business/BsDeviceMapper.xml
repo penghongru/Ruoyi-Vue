@@ -202,6 +202,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="inletTempCoefficient"    column="inlet_temp_coefficient"    />
         <result property="oilTempCoefficient"    column="oil_temp_coefficient"    />
         <result property="isDeviceRelated"    column="is_device_related"    />
+        <result property="isExhaustPressure"    column="is_exhaust_pressure"    />
+        <result property="isTerminalPressure"    column="is_terminal_pressure"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -290,7 +292,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
 
     <select id="selectBsDeviceById" parameterType="Long" resultMap="BsDeviceBsDeviceAlarmResult">
-        select a.id, a.code, a.name, a.display_name, a.nameplate, a.root_company_name, a.model, a.hardware_id, a.hardware_name, a.gateway_id, a.gateway_name, a.product_id, a.product_name, a.sub_gateway_code, a.customer_id, a.customer_name, a.industry, a.agent_id, a.agent_name, a.project_id, a.project_name, a.charger_name, a.charger_phone, a.description, a.cmd_code, a.replace_date, a.replace_company, a.replacer_name, a.replacer_phone, a.device_img, a.rate_flow, a.area_data, a.coordinate, a.detail_address, a.sales_id, a.sales_name, a.sales_phone, a.sales_order_code, a.sales_type, a.read_date, a.active_date, a.sales_date, a.authorize_user, a.electricity_type, a.direct_relate_count, a.status, a.is_test, a.is_alarm, a.is_maintain, a.is_fix, a.is_pressure_point, a.is_pressure_diff, a.is_gas_regenerate, a.is_total_power_cost, a.is_total_flow, a.is_air_power_cost, a.is_dryer_flow, a.related_meter_id, a.related_meter_code, a.related_dryer_id, a.related_dryer_code, a.work_pressure_coefficient, a.inlet_temp_coefficient, a.oil_temp_coefficient, a.is_device_related, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
+        select a.id, a.code, a.name, a.display_name, a.nameplate, a.root_company_name, a.model, a.hardware_id, a.hardware_name, a.gateway_id, a.gateway_name, a.product_id, a.product_name, a.sub_gateway_code, a.customer_id, a.customer_name, a.industry, a.agent_id, a.agent_name, a.project_id, a.project_name, a.charger_name, a.charger_phone, a.description, a.cmd_code, a.replace_date, a.replace_company, a.replacer_name, a.replacer_phone, a.device_img, a.rate_flow, a.area_data, a.coordinate, a.detail_address, a.sales_id, a.sales_name, a.sales_phone, a.sales_order_code, a.sales_type, a.read_date, a.active_date, a.sales_date, a.authorize_user, a.electricity_type, a.direct_relate_count, a.status, a.is_test, a.is_alarm, a.is_maintain, a.is_fix, a.is_pressure_point, a.is_pressure_diff, a.is_gas_regenerate, a.is_total_power_cost, a.is_total_flow, a.is_air_power_cost, a.is_dryer_flow, a.related_meter_id, a.related_meter_code, a.related_dryer_id, a.related_dryer_code, a.work_pressure_coefficient, a.inlet_temp_coefficient, a.oil_temp_coefficient, a.is_device_related, a.is_exhaust_pressure, a.is_terminal_pressure, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
  b.id as sub_id, b.product_id as sub_product_id, b.product_property_id as sub_product_property_id, b.device_id as sub_device_id, b.code as sub_code, b.name as sub_name, b.unit as sub_unit, b.max as sub_max, b.min as sub_min, b.icon as sub_icon, b.gro as sub_gro, b.type as sub_type, b.alarm_1 as sub_alarm_1, b.alarm_2 as sub_alarm_2, b.alarm_3 as sub_alarm_3, b.error_flag as sub_error_flag, b.is_alarm as sub_is_alarm, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
         from bs_device a
         left join bs_device_alarm b on b.device_id = a.id
@@ -618,6 +620,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         bs_device.is_total_flow as is_total_flow,
         bs_device.is_air_power_cost as is_air_power_cost,
         bs_device.is_dryer_flow as is_dryer_flow,
+        bs_device.related_meter_id as related_meter_id,
+        bs_device.related_meter_code as related_meter_code,
+        bs_device.related_dryer_id as related_dryer_id,
+        bs_device.related_dryer_code as related_dryer_code,
+        bs_device.work_pressure_coefficient as work_pressure_coefficient,
+        bs_device.inlet_temp_coefficient as inlet_temp_coefficient,
+        bs_device.oil_temp_coefficient as oil_temp_coefficient,
+        bs_device.is_device_related as is_device_related,
+        bs_device.is_exhaust_pressure as is_exhaust_pressure,
+        bs_device.is_terminal_pressure as is_terminal_pressure,
         bs_device.del_flag as del_flag,
         bs_device.create_by as create_by,
         bs_device.create_time as create_time,
