@@ -104,34 +104,25 @@
 
     <el-table v-loading="loading" :data="electricity_tariffList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
-      <!--      <el-table-column type="selection" width="55" align="center" />-->
-<!--      <el-table-column label="编号" align="center" prop="id" width="120"/>-->
-      <el-table-column label="电费配置编号" align="center" prop="code"/>
-      <!--      <el-table-column label="客户编号" align="center" prop="customerId" />-->
-      <!--      <el-table-column label="客户名称" align="center" prop="customerName" />-->
-      <!--      <el-table-column label="代理商编号" align="center" prop="agentId" />-->
-      <!--      <el-table-column label="代理商名称" align="center" prop="agentName" />-->
-      <el-table-column label="电费价格" align="center" prop="value"/>
-<!--      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="120">-->
-<!--        <template slot-scope="scope">-->
-<!--          <el-button-->
-<!--            size="mini"-->
-<!--            type="text"-->
-<!--            icon="el-icon-edit"-->
-<!--            @click="handleUpdate(scope.row)"-->
-<!--            v-hasPermi="['basic:electricity_tariff:edit']"-->
-<!--          >修改-->
-<!--          </el-button>-->
-<!--          <el-button-->
-<!--            size="mini"-->
-<!--            type="text"-->
-<!--            icon="el-icon-delete"-->
-<!--            @click="handleDelete(scope.row)"-->
-<!--            v-hasPermi="['basic:electricity_tariff:remove']"-->
-<!--          >删除-->
-<!--          </el-button>-->
-<!--        </template>-->
-<!--      </el-table-column>-->
+      <el-table-column label="电费配置编号" align="center" prop="code" width="200"/>
+      <el-table-column label="阶梯电费配置" align="left" min-width="600">
+        <template slot-scope="scope">
+          <div v-if="scope.row.tieredConfig">
+            <el-tag
+              v-for="(zone, index) in parseTieredConfig(scope.row.tieredConfig)"
+              :key="index"
+              type="info"
+              size="small"
+              style="margin-right: 8px; margin-bottom: 4px;"
+            >
+              <span v-if="zone.zoneName" style="font-weight: bold;">{{ zone.zoneName }}：</span>
+              {{ zone.startTime }}-{{ zone.endTime }}
+              <span style="color: #E6A23C; font-weight: bold;">{{ zone.price }}元/度</span>
+            </el-tag>
+          </div>
+          <span v-else style="color: #909399;">未配置</span>
+        </template>
+      </el-table-column>
     </el-table>
 
     <el-row :gutter="20" v-if="multipleSelect">
@@ -150,44 +141,98 @@
     <!--    />-->
 
     <!-- 添加或修改电费配置对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="620px" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="1000px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px" class="m-t-lg p-r-lg">
         <el-row :gutter="20">
-          <!-- <el-col :span="12">
-            <el-form-item label="电费配置编号" prop="code">
-              <el-input v-model="form.code" placeholder="请输入电费配置编号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="客户编号" prop="customerId">
-              <el-input v-model="form.customerId" placeholder="请输入客户编号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="客户名称" prop="customerName">
-              <el-input v-model="form.customerName" placeholder="请输入客户名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="代理商编号" prop="agentId">
-              <el-input v-model="form.agentId" placeholder="请输入代理商编号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="代理商名称" prop="agentName">
-              <el-input v-model="form.agentName" placeholder="请输入代理商名称" />
-            </el-form-item>
-          </el-col> -->
           <el-col :span="24">
-            <el-form-item label="电费价格" prop="value">
-              <el-input v-model="form.value" placeholder="请输入电费价格"/>
+            <el-form-item label="阶梯电费配置" required>
+              <el-table :data="tieredZones" border style="width: 100%">
+                <el-table-column label="分区名称" min-width="150">
+                  <template slot-scope="scope">
+                    <el-input
+                      v-model="scope.row.zoneName"
+                      placeholder="如：低谷时段"
+                      size="small"
+                    />
+                  </template>
+                </el-table-column>
+                <el-table-column label="开始时间" min-width="150">
+                  <template slot-scope="scope">
+                    <el-time-select
+                      v-model="scope.row.startTime"
+                      :picker-options="{
+                        start: '00:00',
+                        step: '00:15',
+                        end: '23:45'
+                      }"
+                      placeholder="选择时间"
+                      size="small"
+                      :disabled="scope.$index === 0"
+                      @change="handleStartTimeChange(scope.$index)"
+                      style="width: 100%;"
+                    />
+                  </template>
+                </el-table-column>
+                <el-table-column label="结束时间" min-width="150">
+                  <template slot-scope="scope">
+                    <el-time-select
+                      v-model="scope.row.endTime"
+                      :picker-options="{
+                        start: '00:00',
+                        step: '00:15',
+                        end: '24:00'
+                      }"
+                      placeholder="选择时间"
+                      size="small"
+                      @change="handleEndTimeChange(scope.$index)"
+                      style="width: 100%;"
+                    />
+                  </template>
+                </el-table-column>
+                <el-table-column label="电费价格（元/度）" min-width="180">
+                  <template slot-scope="scope">
+                    <el-input
+                      v-model="scope.row.price"
+                      placeholder="请输入价格"
+                      size="small"
+                      type="number"
+                      step="0.01"
+                    >
+                      <template slot="append">元/度</template>
+                    </el-input>
+                  </template>
+                </el-table-column>
+                <el-table-column label="操作" width="100" align="center" fixed="right">
+                  <template slot-scope="scope">
+                    <el-button
+                      size="mini"
+                      type="text"
+                      icon="el-icon-delete"
+                      @click="handleDeleteZone(scope.$index)"
+                      :disabled="tieredZones.length <= 1"
+                    >删除</el-button>
+                  </template>
+                </el-table-column>
+              </el-table>
+              <el-button
+                type="primary"
+                size="small"
+                icon="el-icon-plus"
+                style="margin-top: 10px;"
+                @click="handleAddZone"
+              >
+                添加时段
+              </el-button>
+              <div style="margin-top: 10px; color: #E6A23C; font-size: 12px;">
+                <i class="el-icon-warning"></i>
+                提示：时段必须完整覆盖00:00-24:00，不能有缺失。分区遵循前闭后开原则。
+              </div>
+              <div v-if="tieredValidationError" style="margin-top: 5px; color: #F56C6C; font-size: 12px;">
+                <i class="el-icon-error"></i>
+                {{ tieredValidationError }}
+              </div>
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="删除标志" prop="delFlag">
-              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-            </el-form-item>
-          </el-col> -->
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -255,13 +300,29 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {},
+      // 阶梯电费时段配置
+      tieredZones: [],
+      // 阶梯电费验证错误信息
+      tieredValidationError: ''
     };
   },
   created() {
     this.getList();
   },
   methods: {
+    /** 解析阶梯电费配置 */
+    parseTieredConfig(tieredConfigStr) {
+      if (!tieredConfigStr) {
+        return [];
+      }
+      try {
+        return JSON.parse(tieredConfigStr);
+      } catch (e) {
+        console.error('解析阶梯电费配置失败:', e);
+        return [];
+      }
+    },
     /** 查询电费配置列表 */
     getList() {
       this.loading = true;
@@ -286,12 +347,15 @@ export default {
         agentId: null,
         agentName: null,
         value: null,
+        tieredConfig: null,
         delFlag: null,
         createBy: null,
         createTime: null,
         updateBy: null,
         updateTime: null
       };
+      this.tieredZones = [];
+      this.tieredValidationError = '';
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -326,8 +390,50 @@ export default {
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
+
+      // 检查是否已有配置数据
+      if (this.electricity_tariffList && this.electricity_tariffList.length > 0) {
+        // 如果已有配置，则加载现有配置进行修改
+        const existingConfig = this.electricity_tariffList[0];
+        this.form = { ...existingConfig };
+        this.title = "修改电费配置";
+
+        // 解析阶梯电费配置
+        if (this.form.tieredConfig) {
+          try {
+            this.tieredZones = JSON.parse(this.form.tieredConfig);
+          } catch (e) {
+            console.error('解析阶梯电费配置失败:', e);
+            // 如果解析失败，初始化一个默认时段
+            this.tieredZones = [{
+              zoneName: '',
+              startTime: '00:00',
+              endTime: '24:00',
+              price: null
+            }];
+          }
+        } else {
+          // 如果没有配置，初始化一个默认时段
+          this.tieredZones = [{
+            zoneName: '',
+            startTime: '00:00',
+            endTime: '24:00',
+            price: null
+          }];
+        }
+      } else {
+        // 如果没有配置，则新增
+        this.title = "添加电费配置";
+        // 初始化一个默认时段
+        this.tieredZones = [{
+          zoneName: '',
+          startTime: '00:00',
+          endTime: '24:00',
+          price: null
+        }];
+      }
+
       this.open = true;
-      this.title = "添加电费配置";
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -335,6 +441,31 @@ export default {
       const id = row.id || this.ids
       getElectricity_tariff(id).then(response => {
         this.form = response.data;
+
+        // 解析阶梯电费配置
+        if (this.form.tieredConfig) {
+          try {
+            this.tieredZones = JSON.parse(this.form.tieredConfig);
+          } catch (e) {
+            console.error('解析阶梯电费配置失败:', e);
+            // 如果解析失败，初始化一个默认时段
+            this.tieredZones = [{
+              zoneName: '',
+              startTime: '00:00',
+              endTime: '24:00',
+              price: null
+            }];
+          }
+        } else {
+          // 如果没有配置，初始化一个默认时段
+          this.tieredZones = [{
+            zoneName: '',
+            startTime: '00:00',
+            endTime: '24:00',
+            price: null
+          }];
+        }
+
         this.open = true;
         this.title = "修改电费配置";
       });
@@ -343,6 +474,16 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          // 验证阶梯电费配置
+          const validation = this.validateTieredZones();
+          if (!validation.valid) {
+            this.tieredValidationError = validation.message;
+            return;
+          }
+
+          // 将阶梯配置转换为JSON字符串
+          this.form.tieredConfig = JSON.stringify(this.tieredZones);
+
           if (this.form.id != null) {
             updateElectricity_tariff(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -375,6 +516,103 @@ export default {
       this.download('basic/electricity_tariff/export', {
         ...this.queryParams
       }, `electricity_tariff_${new Date().getTime()}.xlsx`)
+    },
+
+    /** 添加时段 */
+    handleAddZone() {
+      const lastZone = this.tieredZones[this.tieredZones.length - 1];
+      const newZone = {
+        zoneName: '',
+        startTime: lastZone ? lastZone.endTime : '00:00',
+        endTime: '24:00',
+        price: null
+      };
+      this.tieredZones.push(newZone);
+      this.tieredValidationError = '';
+    },
+
+    /** 删除时段 */
+    handleDeleteZone(index) {
+      if (this.tieredZones.length <= 1) {
+        this.$message.warning('至少保留一个时段');
+        return;
+      }
+      this.tieredZones.splice(index, 1);
+      this.tieredValidationError = '';
+    },
+
+    /** 开始时间变化处理 */
+    handleStartTimeChange(index) {
+      // 第一个时段的开始时间固定为00:00
+      if (index === 0) {
+        this.tieredZones[0].startTime = '00:00';
+      }
+      this.tieredValidationError = '';
+    },
+
+    /** 结束时间变化处理 */
+    handleEndTimeChange(index) {
+      // 自动更新下一个时段的开始时间
+      if (index < this.tieredZones.length - 1) {
+        this.tieredZones[index + 1].startTime = this.tieredZones[index].endTime;
+      }
+      this.tieredValidationError = '';
+    },
+
+    /** 验证阶梯时段配置 */
+    validateTieredZones() {
+      if (!this.tieredZones || this.tieredZones.length === 0) {
+        return { valid: false, message: '请至少配置一个时段' };
+      }
+
+      // 验证每个时段的数据完整性
+      for (let i = 0; i < this.tieredZones.length; i++) {
+        const zone = this.tieredZones[i];
+
+        if (!zone.startTime) {
+          return { valid: false, message: `第${i + 1}个时段的开始时间不能为空` };
+        }
+        if (!zone.endTime) {
+          return { valid: false, message: `第${i + 1}个时段的结束时间不能为空` };
+        }
+        if (!zone.price || zone.price <= 0) {
+          return { valid: false, message: `第${i + 1}个时段的电费价格必须大于0` };
+        }
+
+        // 验证时间格式
+        const startParts = zone.startTime.split(':');
+        const endParts = zone.endTime.split(':');
+        if (startParts.length !== 2 || endParts.length !== 2) {
+          return { valid: false, message: `第${i + 1}个时段的时间格式不正确` };
+        }
+
+        // 验证开始时间小于结束时间
+        const startMinutes = parseInt(startParts[0]) * 60 + parseInt(startParts[1]);
+        const endMinutes = parseInt(endParts[0]) * 60 + parseInt(endParts[1]);
+        if (startMinutes >= endMinutes) {
+          return { valid: false, message: `第${i + 1}个时段的开始时间必须小于结束时间` };
+        }
+      }
+
+      // 验证时段连续性
+      for (let i = 0; i < this.tieredZones.length - 1; i++) {
+        if (this.tieredZones[i].endTime !== this.tieredZones[i + 1].startTime) {
+          return { valid: false, message: `第${i + 1}个时段和第${i + 2}个时段之间存在时间缺失` };
+        }
+      }
+
+      // 验证第一个时段从00:00开始
+      if (this.tieredZones[0].startTime !== '00:00') {
+        return { valid: false, message: '第一个时段必须从00:00开始' };
+      }
+
+      // 验证最后一个时段到24:00结束
+      const lastZone = this.tieredZones[this.tieredZones.length - 1];
+      if (lastZone.endTime !== '24:00') {
+        return { valid: false, message: '最后一个时段必须到24:00结束' };
+      }
+
+      return { valid: true, message: '' };
     }
   }
 };

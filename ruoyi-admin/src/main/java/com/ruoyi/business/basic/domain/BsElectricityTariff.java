@@ -47,6 +47,9 @@ public class BsElectricityTariff extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "电费价格")
     private BigDecimal value;
 
+    @ApiModelProperty(value = "阶梯电费配置(JSON数组格式,如:[{\"zoneName\":\"低谷时段\",\"startTime\":\"00:00\",\"endTime\":\"06:00\",\"price\":0.8}])")
+    private String tieredConfig;
+
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
@@ -99,6 +102,13 @@ public class BsElectricityTariff extends BaseEntity implements IDataBelong {
     public BigDecimal getValue() {
         return value;
     }
+    public void setTieredConfig(String tieredConfig) {
+        this.tieredConfig = tieredConfig;
+    }
+
+    public String getTieredConfig() {
+        return tieredConfig;
+    }
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -117,6 +127,7 @@ public class BsElectricityTariff extends BaseEntity implements IDataBelong {
             .append("agentId", getAgentId())
             .append("agentName", getAgentName())
             .append("value", getValue())
+            .append("tieredConfig", getTieredConfig())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())

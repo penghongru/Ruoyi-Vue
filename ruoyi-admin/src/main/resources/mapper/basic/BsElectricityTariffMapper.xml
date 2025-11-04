@@ -12,6 +12,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="agentId"    column="agent_id"    />
         <result property="agentName"    column="agent_name"    />
         <result property="value"    column="value"    />
+        <result property="tieredConfig"    column="tiered_config"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -20,7 +21,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsElectricityTariffVo">
-        select id, code, customer_id, customer_name, agent_id, agent_name, value, del_flag, create_by, create_time, update_by, update_time from bs_electricity_tariff
+        select id, code, customer_id, customer_name, agent_id, agent_name, value, tiered_config, del_flag, create_by, create_time, update_by, update_time from bs_electricity_tariff
     </sql>
 
     <select id="selectBsElectricityTariffList" parameterType="BsElectricityTariff" resultMap="BsElectricityTariffResult">
@@ -59,6 +60,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null">agent_id,</if>
             <if test="agentName != null">agent_name,</if>
             <if test="value != null">value,</if>
+            <if test="tieredConfig != null">tiered_config,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -72,6 +74,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null">#{agentId},</if>
             <if test="agentName != null">#{agentName},</if>
             <if test="value != null">#{value},</if>
+            <if test="tieredConfig != null">#{tieredConfig},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -89,6 +92,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="agentId != null">agent_id = #{agentId},</if>
             <if test="agentName != null">agent_name = #{agentName},</if>
             <if test="value != null">value = #{value},</if>
+            <if test="tieredConfig != null">tiered_config = #{tieredConfig},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
