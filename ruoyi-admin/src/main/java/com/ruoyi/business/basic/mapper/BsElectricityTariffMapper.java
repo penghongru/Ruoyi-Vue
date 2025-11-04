@@ -60,4 +60,6 @@ public interface BsElectricityTariffMapper {
     int deleteBsElectricityTariffByIds(Long[] ids);
 
     Double getElectricityTariff(@Param("agentId") Long agentId,@Param("customerId") Long customerId);
+
+    BsElectricityTariff selectBsElectricityTariffBelong(@Param("agentId") Long agentId,@Param("customerId") Long customerId);
 }

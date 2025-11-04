@@ -50,6 +50,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         order by create_time desc, id
         limit 1
     </select>
+    <select id="selectBsElectricityTariffBelong" parameterType="Long" resultMap="BsElectricityTariffResult">
+        <include refid="selectBsElectricityTariffVo"/>
+        <where>
+            <if test="agentId != null "> and agent_id = #{agentId}</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+        </where>
+
+    </select>
 
     <insert id="insertBsElectricityTariff" parameterType="BsElectricityTariff" useGeneratedKeys="true" keyProperty="id">
         insert into bs_electricity_tariff

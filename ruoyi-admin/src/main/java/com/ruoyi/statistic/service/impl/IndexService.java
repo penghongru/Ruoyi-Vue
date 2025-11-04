@@ -34,8 +34,6 @@ public class IndexService extends IndexBasicService {
     @Resource
     private IBsCarbonEmissionService carbonEmissionService;
     @Resource
-    private IBsElectricityTariffService electricityTariffService;
-    @Resource
     private IBsWaterFeeService waterFeeService;
 
 
@@ -114,10 +112,7 @@ public class IndexService extends IndexBasicService {
         Double waterCoe = Optional.ofNullable(carbonEmissionConfig)
                 .map(BsCarbonEmission::getWaterCoefficient)
                 .orElse(0.0);
-        // 查询水电费价格
-        Double electricityTariff = Optional.ofNullable(
-                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
-                .orElse(0.0);
+        // 查询水费价格
         Double waterFee = Optional.ofNullable(
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
@@ -330,7 +325,7 @@ public class IndexService extends IndexBasicService {
                                 dataMap.put("value", roundDouble(getElectricityCostByHour(time) * electricityTariff, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", roundDouble(getElectricityCostByDay(time) * electricityTariff, DECIMAL_PLACES));
+                                dataMap.put("value", roundDouble(getElectricityBillByDay(time), DECIMAL_PLACES));
                             } else {
                                 dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
@@ -350,7 +345,7 @@ public class IndexService extends IndexBasicService {
                                 dataMap.put("value", roundDouble(getWaterCostByHour(time) * waterFee + getElectricityCostByHour(time) * electricityTariff, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", roundDouble(getWaterCostByDay(time) * waterFee + getElectricityCostByDay(time) * electricityTariff, DECIMAL_PLACES));
+                                dataMap.put("value", roundDouble(getWaterCostByDay(time) * waterFee + getElectricityBillByDay(time), DECIMAL_PLACES));
                             } else {
                                 dataMap.put("time", time);
                                 dataMap.put("value", 0.0);

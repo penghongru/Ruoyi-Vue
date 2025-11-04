@@ -1,7 +1,10 @@
 package com.ruoyi.statistic.service.impl;
 
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.business.basic.domain.BsCustomerInfoConfig;
 import com.ruoyi.business.basic.domain.BsDeviceStopRecord;
+import com.ruoyi.business.basic.domain.BsElectricityTariff;
 import com.ruoyi.business.basic.service.*;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.service.IBsDeviceAlertService;
@@ -14,6 +17,7 @@ import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -59,6 +63,8 @@ public class IndexBasicService {
     private IBsDeviceAlertService deviceAlertService;
     @Resource
     private IBsFqcRecordService fqcRecordService;
+    @Resource
+    private IBsElectricityTariffService electricityTariffService;
 
 
     public double getOutAirCompressTodayByDeviceIds(List<Long> deviceIds) {
@@ -526,6 +532,84 @@ public class IndexBasicService {
         return Optional.ofNullable(deviceDataService.getPropertyAvg("再生气耗", deviceIds, start, end,10000000, 0))
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
+    }
+
+    /**
+     * 获取指定日期的电费
+     * @param day
+     * @return
+     */
+    public Double getElectricityBillByDay(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:electricityBill", getDeptId(), day);
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumElectricityBillByDay))
+                .map(v-> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+
+    private Double sumElectricityBillByDay(String day) {
+        BsElectricityTariff electricityTariffBelong = electricityTariffService.getElectricityTariffBelong(getAgentId(), getCustomerId());
+        String tieredConfig = electricityTariffBelong.getTieredConfig();
+        if (StringUtils.isEmpty(tieredConfig)) {
+            return 0.0;
+        }
+        JSONArray tieredArray = JSONArray.parseArray(tieredConfig);
+        double totalCost = 0.0;
+        for (Object item : tieredArray) {
+            JSONObject tiered = JSONObject.from(item);
+            String start = day + " " +tiered.getString("startTime") + ":00";
+            String end = day + " " +tiered.getString("endTime") + ":00";
+            double price = tiered.getDouble("price");
+            BsDevice query = new BsDevice();
+            query.setIsTotalPowerCost("1");
+            List<Long> deviceIds = getDeviceIds(query);
+            Long customerId = getCustomerId();
+            Long agentId = getAgentId();
+            Double handleCost = Optional.ofNullable(electricityCostService.sumElectricityCost(agentId, customerId, start, end))
+                    .orElse(0.0);
+            Double purchaseCost = Optional.ofNullable(
+                            deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, start, end))
+                    .orElse(0.0);
+            totalCost = totalCost + (handleCost + purchaseCost) * price;
+        }
+        return roundDouble(totalCost, DECIMAL_PLACES);
+    }
+
+    public Double getElectricityBillByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:electricityBill", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumElectricityBillByHour))
+                .map(v-> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    private Double sumElectricityBillByHour(String hour) {
+        BsElectricityTariff electricityTariffBelong = electricityTariffService.getElectricityTariffBelong(getAgentId(), getCustomerId());
+        String tieredConfig = electricityTariffBelong.getTieredConfig();
+        if (StringUtils.isEmpty(tieredConfig)) {
+            return 0.0;
+        }
+        JSONArray tieredArray = JSONArray.parseArray(tieredConfig);
+        double totalCost = 0.0;
+        for (Object item : tieredArray) {
+            JSONObject tiered = JSONObject.from(item);
+            String startTime = tiered.getString("startTime");
+            String endTime = tiered.getString("endTime");
+            String start = hour + ":00:00";
+            String end = hour + ":59:59";
+            double price = tiered.getDouble("price");
+            BsDevice query = new BsDevice();
+            query.setIsTotalPowerCost("1");
+            List<Long> deviceIds = getDeviceIds(query);
+            Long customerId = getCustomerId();
+            Long agentId = getAgentId();
+            Double handleCost = Optional.ofNullable(electricityCostService.sumElectricityCost(agentId, customerId, start, end))
+                    .orElse(0.0);
+            Double purchaseCost = Optional.ofNullable(
+                            deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, start, end))
+                    .orElse(0.0);
+            totalCost = totalCost + (handleCost + purchaseCost) * price;
+        }
+        return roundDouble(totalCost, DECIMAL_PLACES);
     }
 
     public Double getElectricityCostByMonth(String month) {

@@ -126,4 +126,9 @@ public class BsElectricityTariffServiceImpl implements IBsElectricityTariffServi
     public Double getElectricityTariff(Long agentId, Long customerId) {
         return Optional.ofNullable(bsElectricityTariffMapper.getElectricityTariff(agentId, customerId)).orElse(1.0);
     }
+
+    @Override
+    public BsElectricityTariff getElectricityTariffBelong(Long agentId, Long customerId) {
+        return bsElectricityTariffMapper.selectBsElectricityTariffBelong(agentId, customerId);
+    }
 }
