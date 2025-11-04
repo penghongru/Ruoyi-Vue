@@ -823,6 +823,10 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByMonth)
                 .sum();
+        Double currentElectricityBill = current.parallelStream()
+                .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getElectricityBillByMonth)
+                .sum();
         Double currentWaterCost = current.parallelStream()
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getWaterCostByMonth)
@@ -831,7 +835,7 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getGasCostByMonth)
                 .sum();
-        Double currentUnitCost = roundDouble(currentProduction == 0.0 ? 0.0 : (electricityTariff * currentElectricityCost + waterFee * currentWaterCost) / currentProduction, DECIMAL_PLACES);
+        Double currentUnitCost = roundDouble(currentProduction == 0.0 ? 0.0 : (currentElectricityBill + waterFee * currentWaterCost) / currentProduction, DECIMAL_PLACES);
         // 获取环比数据
         List<String> m2m = getLastYear();
         Double m2mProduction = m2m.parallelStream()
@@ -847,6 +851,10 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByMonth)
                 .sum();
+        Double m2mElectricityBill = m2m.parallelStream()
+                .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getElectricityBillByMonth)
+                .sum();
         Double m2mWaterCost = m2m.parallelStream()
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getWaterCostByMonth)
@@ -855,7 +863,7 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getGasCostByMonth)
                 .sum();
-        Double m2mUnitCost = roundDouble(m2mProduction == 0.0 ? 0.0 : (electricityTariff * m2mElectricityCost + waterFee * m2mWaterCost) / m2mProduction, DECIMAL_PLACES);
+        Double m2mUnitCost = roundDouble(m2mProduction == 0.0 ? 0.0 : (m2mElectricityBill + waterFee * m2mWaterCost) / m2mProduction, DECIMAL_PLACES);
         // 计算环比增减百分比
         Double m2mProductionRate = roundDouble(m2mProduction == 0.0 ? 0.0 : (currentProduction - m2mProduction) / m2mProduction * 100, DECIMAL_PLACES);
         Double m2mDewPointRate = roundDouble(m2mDewPoint == 0.0 ? 0.0 : (currentDewPoint - m2mDewPoint) / m2mDewPoint * 100, DECIMAL_PLACES);
@@ -884,9 +892,6 @@ public class IndexService extends IndexBasicService {
     }
 
     private Map<String, Object> getSeasonEnergyAnalysis() {
-        Double electricityTariff = Optional.ofNullable(
-                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
-                .orElse(0.0);
         Double waterFee = Optional.ofNullable(
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
@@ -907,6 +912,10 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByMonth)
                 .sum();
+        Double currentElectricityBill = current.parallelStream()
+                .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getElectricityBillByMonth)
+                .sum();
         Double currentWaterCost = current.parallelStream()
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getWaterCostByMonth)
@@ -915,7 +924,7 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getGasCostByMonth)
                 .sum();
-        Double currentUnitCost = roundDouble(currentProduction == 0.0 ? 0.0 : (electricityTariff * currentElectricityCost + waterFee * currentWaterCost) / currentProduction, DECIMAL_PLACES);
+        Double currentUnitCost = roundDouble(currentProduction == 0.0 ? 0.0 : (currentElectricityBill + waterFee * currentWaterCost) / currentProduction, DECIMAL_PLACES);
         // 获取环比数据
         List<String> m2m = getLastSeason();
         Double m2mProduction = m2m.parallelStream()
@@ -931,6 +940,10 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByMonth)
                 .sum();
+        Double m2mElectricityBill = m2m.parallelStream()
+                .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getElectricityBillByMonth)
+                .sum();
         Double m2mWaterCost = m2m.parallelStream()
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getWaterCostByMonth)
@@ -939,7 +952,7 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getGasCostByMonth)
                 .sum();
-        Double m2mUnitCost = roundDouble(m2mProduction == 0.0 ? 0.0 : (electricityTariff * m2mElectricityCost + waterFee * m2mWaterCost) / m2mProduction, DECIMAL_PLACES);
+        Double m2mUnitCost = roundDouble(m2mProduction == 0.0 ? 0.0 : (m2mElectricityBill + waterFee * m2mWaterCost) / m2mProduction, DECIMAL_PLACES);
         // 计算环比增减百分比
         Double m2mProductionRate = roundDouble(m2mProduction == 0.0 ? 0.0 : (currentProduction - m2mProduction) / m2mProduction * 100, DECIMAL_PLACES);
         Double m2mDewPointRate = roundDouble(m2mDewPoint == 0.0 ? 0.0 : (currentDewPoint - m2mDewPoint) / m2mDewPoint * 100, DECIMAL_PLACES);
@@ -962,6 +975,10 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByMonth)
                 .sum();
+        Double y2yElectricityBill = y2y.parallelStream()
+                .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getElectricityBillByMonth)
+                .sum();
         Double y2yWaterCost = y2y.parallelStream()
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getWaterCostByMonth)
@@ -970,7 +987,7 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getGasCostByMonth)
                 .sum();
-        Double y2yUnitCost = roundDouble(y2yProduction == 0.0 ? 0.0 : (electricityTariff * y2yElectricityCost + waterFee * y2yWaterCost) / y2yProduction, DECIMAL_PLACES);
+        Double y2yUnitCost = roundDouble(y2yProduction == 0.0 ? 0.0 : (y2yElectricityBill + waterFee * y2yWaterCost) / y2yProduction, DECIMAL_PLACES);
         // 计算同比增减百分比
         Double y2yProductionRate = roundDouble(y2yProduction == 0.0 ? 0.0 : (currentProduction - y2yProduction) / y2yProduction * 100, DECIMAL_PLACES);
         Double y2yDewPointRate = roundDouble(y2yDewPoint == 0.0 ? 0.0 : (currentDewPoint - y2yDewPoint) / y2yDewPoint * 100, DECIMAL_PLACES);
@@ -1007,10 +1024,7 @@ public class IndexService extends IndexBasicService {
     }
 
     private Map<String, Object> getMonthEnergyAnalysis() {
-        // 查询水电费价格
-        Double electricityTariff = Optional.ofNullable(
-                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
-                .orElse(0.0);
+        // 查询水费价格
         Double waterFee = Optional.ofNullable(
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
@@ -1022,17 +1036,19 @@ public class IndexService extends IndexBasicService {
         Double currentProduction = getProductionValueByMonth(currentMonth);
         Double currentDewPoint = getDewPointByMonth(currentMonth);
         Double currentElectricityCost = getElectricityCostByMonth(currentMonth);
+        Double currentElectricityBill = getElectricityBillByMonth(currentMonth);
         Double currentWaterCost = getWaterCostByMonth(currentMonth);
         Double currentGasCost = getGasCostByMonth(currentMonth);
-        Double currentUnitCost = roundDouble(currentProduction == 0.0 ? 0.0 : (electricityTariff * currentElectricityCost + waterFee * currentWaterCost) / currentProduction, DECIMAL_PLACES);
+        Double currentUnitCost = roundDouble(currentProduction == 0.0 ? 0.0 : (currentElectricityBill + waterFee * currentWaterCost) / currentProduction, DECIMAL_PLACES);
         // 获取环比数据
         String m2m = formatter.format(LocalDate.now().minusMonths(1));
         Double m2mProduction = getProductionValueByMonth(m2m);
         Double m2mDewPoint = getDewPointByMonth(m2m);
         Double m2mElectricityCost = getElectricityCostByMonth(m2m);
+        Double m2mElectricityBill = getElectricityBillByMonth(m2m);
         Double m2mWaterCost = getWaterCostByMonth(m2m);
         Double m2mGasCost = getGasCostByMonth(m2m);
-        Double m2mUnitCost = roundDouble(m2mProduction == 0.0 ? 0.0 : (electricityTariff * m2mElectricityCost + waterFee * m2mWaterCost) / m2mProduction, DECIMAL_PLACES);
+        Double m2mUnitCost = roundDouble(m2mProduction == 0.0 ? 0.0 : (m2mElectricityBill + waterFee * m2mWaterCost) / m2mProduction, DECIMAL_PLACES);
         // 计算环比增减百分比
         Double m2mProductionRate = roundDouble(m2mProduction == 0.0 ? 0.0 : (currentProduction - m2mProduction) / m2mProduction * 100, DECIMAL_PLACES);
         Double m2mDewPointRate = roundDouble(m2mDewPoint == 0.0 ? 0.0 : (currentDewPoint - m2mDewPoint) / m2mDewPoint * 100, DECIMAL_PLACES);
@@ -1045,9 +1061,10 @@ public class IndexService extends IndexBasicService {
         Double y2yProduction = getProductionValueByMonth(y2y);
         Double y2yDewPoint = getDewPointByMonth(y2y);
         Double y2yElectricityCost = getElectricityCostByMonth(y2y);
+        Double y2yElectricityBill = getElectricityBillByMonth(y2y);
         Double y2yWaterCost = getWaterCostByMonth(y2y);
         Double y2yGasCost = getGasCostByMonth(y2y);
-        Double y2yUnitCost = roundDouble(y2yProduction == 0.0 ? 0.0 : (electricityTariff * y2yElectricityCost + waterFee * y2yWaterCost) / y2yProduction, DECIMAL_PLACES);
+        Double y2yUnitCost = roundDouble(y2yProduction == 0.0 ? 0.0 : (y2yElectricityBill + waterFee * y2yWaterCost) / y2yProduction, DECIMAL_PLACES);
         // 计算同比增减百分比
         Double y2yProductionRate = roundDouble(y2yProduction == 0.0 ? 0.0 : (currentProduction - y2yProduction) / y2yProduction * 100, DECIMAL_PLACES);
         Double y2yDewPointRate = roundDouble(y2yDewPoint == 0.0 ? 0.0 : (currentDewPoint - y2yDewPoint) / y2yDewPoint * 100, DECIMAL_PLACES);
@@ -1084,10 +1101,7 @@ public class IndexService extends IndexBasicService {
     }
 
     private Map<String, Object> totalWeekEnergyAnalysis() {
-        // 查询水电费价格
-        Double electricityTariff = Optional.ofNullable(
-                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
-                .orElse(0.0);
+        // 查询水费价格
         Double waterFee = Optional.ofNullable(
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
@@ -1108,6 +1122,10 @@ public class IndexService extends IndexBasicService {
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByDay)
                 .sum();
+        Double currentElectricityBill = currentWeek.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getElectricityBillByDay)
+                .sum();
         Double currentWaterCost = currentWeek.parallelStream()
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getWaterCostByDay)
@@ -1116,7 +1134,7 @@ public class IndexService extends IndexBasicService {
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getGasCostByDay)
                 .sum();
-        Double currentUnitCost = roundDouble(currentProduction == 0.0 ? 0.0 : (electricityTariff * currentElectricityCost + waterFee * currentWaterCost) / currentProduction, DECIMAL_PLACES);
+        Double currentUnitCost = roundDouble(currentProduction == 0.0 ? 0.0 : (currentElectricityBill + waterFee * currentWaterCost) / currentProduction, DECIMAL_PLACES);
         // 获取环比数据
         List<String> lastWeek = getLastWeek();
         Double lastProduction = lastWeek.parallelStream()
@@ -1132,6 +1150,10 @@ public class IndexService extends IndexBasicService {
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByDay)
                 .sum();
+        Double lastElectricityBill = lastWeek.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getElectricityBillByDay)
+                .sum();
         Double lastWaterCost = lastWeek.parallelStream()
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getWaterCostByDay)
@@ -1140,7 +1162,7 @@ public class IndexService extends IndexBasicService {
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getGasCostByDay)
                 .sum();
-        Double lastUnitCost = roundDouble(lastProduction == 0.0 ? 0.0 : (electricityTariff * lastElectricityCost + waterFee * lastWaterCost) / lastProduction, DECIMAL_PLACES);
+        Double lastUnitCost = roundDouble(lastProduction == 0.0 ? 0.0 : (lastElectricityBill + waterFee * lastWaterCost) / lastProduction, DECIMAL_PLACES);
         // 计算环比增减百分比
         Double productionRate = lastProduction == 0.0 ? 0.0 : roundDouble((currentProduction - lastProduction) / lastProduction, DECIMAL_PLACES);
         Double dewPointRate = lastDewPoint == 0.0 ? 0.0 : roundDouble((currentDewPoint - lastDewPoint) / lastDewPoint, DECIMAL_PLACES);
@@ -1169,10 +1191,7 @@ public class IndexService extends IndexBasicService {
     }
 
     private Map<String, Object> totalDayEnergyAnalysis() {
-        // 查询水电费价格
-        Double electricityTariff = Optional.ofNullable(
-                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
-                .orElse(0.0);
+        // 查询水费价格
         Double waterFee = Optional.ofNullable(
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
@@ -1181,17 +1200,19 @@ public class IndexService extends IndexBasicService {
         Double todayProduction = getProductionValueByDay(today);
         Double todayDewPoint = getDewPointByDay(today);
         Double todayElectricityCost = getElectricityCostByDay(today);
+        Double todayElectricityBill = getElectricityBillByDay(today);
         Double todayWaterCost = getWaterCostByDay(today);
         Double todayGasCost = getGasCostByDay(today);
-        Double todayUnitCost = roundDouble(todayProduction == 0.0 ? 0.0 : (electricityTariff * todayElectricityCost + waterFee * todayWaterCost) / todayProduction, DECIMAL_PLACES);
+        Double todayUnitCost = roundDouble(todayProduction == 0.0 ? 0.0 : (todayElectricityBill + waterFee * todayWaterCost) / todayProduction, DECIMAL_PLACES);
         // 获取环比数据
         String yesterday = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), DECIMAL_PLACES));
         Double yesterdayProduction = getProductionValueByDay(yesterday);
         Double yesterdayDewPoint = getDewPointByDay(yesterday);
         Double yesterdayElectricityCost = getElectricityCostByDay(yesterday);
+        Double yesterdayElectricityBill = getElectricityBillByDay(yesterday);
         Double yesterdayWaterCost = getWaterCostByDay(yesterday);
         Double yesterdayGasCost = getGasCostByDay(yesterday);
-        Double yesterdayUnitCost = roundDouble(yesterdayProduction == 0.0 ? 0.0 : (electricityTariff * yesterdayElectricityCost + waterFee * yesterdayWaterCost) / yesterdayProduction, DECIMAL_PLACES);
+        Double yesterdayUnitCost = roundDouble(yesterdayProduction == 0.0 ? 0.0 : (yesterdayElectricityBill + waterFee * yesterdayWaterCost) / yesterdayProduction, DECIMAL_PLACES);
         // 计算环比增减百分比
         Double productionRate = yesterdayProduction == 0.0 ? 0.0 : roundDouble((todayProduction - yesterdayProduction) / yesterdayProduction, DECIMAL_PLACES);
         Double dewPointRate = yesterdayDewPoint == 0.0 ? 0.0 : roundDouble((todayDewPoint - yesterdayDewPoint) / yesterdayDewPoint, DECIMAL_PLACES);
@@ -1233,27 +1254,26 @@ public class IndexService extends IndexBasicService {
         Double waterCoe = Optional.ofNullable(carbonEmissionConfig)
                 .map(BsCarbonEmission::getWaterCoefficient)
                 .orElse(0.0);
-        // 查询水电费价格
-        Double electricityTariff = Optional.ofNullable(
-                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
-                .orElse(0.0);
+        // 查询水费价格
         Double waterFee = Optional.ofNullable(
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
         // 获取今日数据
         String today = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
         Double todayElectricityCost = getElectricityCostByDay(today);
+        Double todayElectricityBill = getElectricityBillByDay(today);
         Double todayWaterCost = getWaterCostByDay(today);
         Double todayGasCost = getGasCostByDay(today);
         Double todyCarbon = roundDouble(electricityCoe * todayElectricityCost + waterCoe * todayWaterCost, DECIMAL_PLACES);
-        Double todayProductionCost = roundDouble(electricityTariff * todayElectricityCost + waterFee * todayWaterCost, DECIMAL_PLACES);
+        Double todayProductionCost = roundDouble(todayElectricityBill + waterFee * todayWaterCost, DECIMAL_PLACES);
         // 获取昨日数据
         String yesterday = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1));
         Double yesterdayElectricityCost = getElectricityCostByDay(yesterday);
+        Double yesterdayElectricityBill = getElectricityBillByDay(yesterday);
         Double yesterdayWaterCost = getWaterCostByDay(yesterday);
         Double yesterdayGasCost = getGasCostByDay(yesterday);
         Double yesterdayCarbon = roundDouble(electricityCoe * yesterdayElectricityCost + waterCoe * yesterdayWaterCost, DECIMAL_PLACES);
-        Double yesterdayProductionCost = roundDouble(electricityTariff * yesterdayElectricityCost + waterFee * yesterdayWaterCost, DECIMAL_PLACES);
+        Double yesterdayProductionCost = roundDouble(yesterdayElectricityBill + waterFee * yesterdayWaterCost, DECIMAL_PLACES);
         // 计算差值
         Double electricityDiff = roundDouble(todayElectricityCost - yesterdayElectricityCost, DECIMAL_PLACES);
         Double waterDiff = roundDouble(todayWaterCost - yesterdayWaterCost, DECIMAL_PLACES);

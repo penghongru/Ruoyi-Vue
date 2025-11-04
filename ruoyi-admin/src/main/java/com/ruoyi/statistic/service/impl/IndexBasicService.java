@@ -534,6 +534,22 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
+    public Double getElectricityBillByMonth(String month) {
+        String cacheKey = String.format("index_cache:%s:%s:electricityBill", getDeptId(), month);
+        return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumElectricityBillByMonth))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    private Double sumElectricityBillByMonth(String month) {
+        List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
+        Authentication authentication = SecurityUtils.getAuthentication();
+        return daysOfMonth.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getElectricityBillByHour)
+                .sum();
+    }
+
     /**
      * 获取指定日期的电费
      * @param day
