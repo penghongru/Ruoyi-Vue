@@ -211,7 +211,7 @@ public class ApprovalStatusSyncServiceImpl implements IApprovalStatusSyncService
             record.setApprovalStatus(approvalStatus);
             record.setApprovalOrderId(approvalOrderId);
             bsDeviceStopRecordService.updateBsDeviceStopRecord(record);
-            indexBasicService.clearDeviceStopRateDayCache(DateUtils.parseDateToStr("yyyy-MM-dd", record.getStartTime()));
+            indexBasicService.clearDeviceStopDayCache(DateUtils.parseDateToStr("yyyy-MM-dd", record.getStartTime()));
             log.info("设备停机记录审批状态已更新，记录ID: {}, 状态: {}", recordId, approvalStatus);
         } else {
             log.warn("设备停机记录不存在，记录ID: {}", recordId);

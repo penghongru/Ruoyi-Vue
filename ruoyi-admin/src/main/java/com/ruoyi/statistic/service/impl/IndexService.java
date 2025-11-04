@@ -475,10 +475,10 @@ public class IndexService extends IndexBasicService {
                             Map<String, Object> dataMap = new HashMap<>();
                             if ("hour".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getDeviceStopRateByHour(time));
+                                dataMap.put("value", getDeviceStopByHour(time));
                             } else if ("day".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getDeviceStopRateByDay(time));
+                                dataMap.put("value", getDeviceStopByDay(time));
                             } else {
                                 dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
@@ -576,28 +576,28 @@ public class IndexService extends IndexBasicService {
             }
         }
         // 获取设备利用率
-        List<Double> deviceRunRates = new ArrayList<>();
+        List<Double> deviceStop = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
-                deviceRunRates.add(1.0 - getDeviceStopRateByDay(day));
+                deviceStop.add(getDeviceStopByDay(day));
             } else {
-                deviceRunRates.add(0.0);
+                deviceStop.add(0.0);
             }
         }
         // 获取环比数据
-        Double todayDeviceRunRate = 1.0 - getDeviceStopRateByDay(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
-        Double yesterdayDeviceRunRate = 1.0 - getDeviceStopRateByDay(DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1)));
+        Double todayDeviceRun = getDeviceStopByDay(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
+        Double yesterdayDeviceRun = getDeviceStopByDay(DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1)));
         // 获取同行标杆数据
         BsCustomerInfoConfig customerInfoConfig = getCustomerInfoConfig();
         return ImmutableMap.<String, Object>builder()
-                .put("todayDeviceRunRate", todayDeviceRunRate)
-                .put("m2mDeviceRunRate", todayDeviceRunRate - yesterdayDeviceRunRate)
+                .put("todayDeviceRunRate", todayDeviceRun)
+                .put("m2mDeviceRunRate", todayDeviceRun - yesterdayDeviceRun)
                 .put("deviceRunRateStand", Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEquipmentUtilizationStand).orElse(BigDecimal.ZERO))
                 .put("xAxis", days.stream().map(day -> day.substring(5)).collect(Collectors.toList()))
                 .put("productions", productions)
                 .put("dewPoints", dewPoints)
-                .put("deviceRunRates", deviceRunRates)
+                .put("deviceRunRates", deviceStop)
                 .build();
     }
 

@@ -1,6 +1,8 @@
 package com.ruoyi.business.basic.service.impl;
 
+import com.ruoyi.business.basic.domain.BsAgent;
 import com.ruoyi.business.basic.domain.BsDeviceStopRecord;
+import com.ruoyi.business.basic.domain.BsEndCustomer;
 import com.ruoyi.business.basic.mapper.BsDeviceStopRecordMapper;
 import com.ruoyi.business.basic.service.IBsDeviceStopRecordService;
 import com.ruoyi.business.basic.service.IBsTenantApprovalOrderService;
@@ -224,7 +226,10 @@ public class BsDeviceStopRecordServiceImpl implements IBsDeviceStopRecordService
 
     @Override
     public List<Map<String, String>> selectBsDeviceStopRecordByTimeRange(List<Long> deviceIds, String timeStart, String timeEnd) {
-        List<BsDeviceStopRecord> records = bsDeviceStopRecordMapper.selectBsDeviceStopRecordByTimeRange(deviceIds, timeStart, timeEnd);
+        Belong belong = belongUtil.getBelong();
+        Long agentId = Optional.ofNullable(belong).map(Belong::getAgent).map(BsAgent::getId).orElse(null);
+        Long customerId = Optional.ofNullable(belong).map(Belong::getEndCustomer).map(BsEndCustomer::getId).orElse(null);
+        List<BsDeviceStopRecord> records = bsDeviceStopRecordMapper.selectBsDeviceStopRecordByTimeRange(agentId,customerId, timeStart, timeEnd);
         Map<String, Long> stopTimeMap = new HashMap<>();
         for (BsDeviceStopRecord record : records) {
             String recordDay = DateUtils.parseDateToStr("yyyy-MM-dd", record.getRecordTime());
@@ -246,8 +251,11 @@ public class BsDeviceStopRecordServiceImpl implements IBsDeviceStopRecordService
     }
 
     @Override
-    public List<BsDeviceStopRecord> selectBsDeviceStopRecordByRange(List<Long> deviceIds, String start, String end) {
-        return bsDeviceStopRecordMapper.selectBsDeviceStopRecordByTimeRange(deviceIds, start, end);
+    public List<BsDeviceStopRecord> selectBsDeviceStopRecordByRange(String start, String end) {
+        Belong belong = belongUtil.getBelong();
+        Long agentId = Optional.ofNullable(belong).map(Belong::getAgent).map(BsAgent::getId).orElse(null);
+        Long customerId = Optional.ofNullable(belong).map(Belong::getEndCustomer).map(BsEndCustomer::getId).orElse(null);
+        return bsDeviceStopRecordMapper.selectBsDeviceStopRecordByTimeRange(agentId,customerId, start, end);
     }
 
     /**

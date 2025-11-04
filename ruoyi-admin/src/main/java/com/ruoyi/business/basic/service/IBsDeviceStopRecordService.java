@@ -80,5 +80,5 @@ public interface IBsDeviceStopRecordService {
 
     List<Map<String, String>> selectBsDeviceStopRecordByTimeRange(List<Long> deviceIds, String timeStart, String timeEnd);
 
-    List<BsDeviceStopRecord> selectBsDeviceStopRecordByRange(List<Long> deviceIds, String start, String end);
+    List<BsDeviceStopRecord> selectBsDeviceStopRecordByRange(String start, String end);
 }

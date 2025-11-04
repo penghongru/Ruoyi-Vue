@@ -67,12 +67,8 @@
     <select id="selectBsDeviceStopRecordByTimeRange" resultMap="BsDeviceStopRecordResult">
         <include refid="selectBsDeviceStopRecordVo"/>
         where approval_status in('审批通过','approved')
-        <if test="deviceIds != null  and deviceIds.size > 0">
-            and device_id in
-            <foreach collection="deviceIds" item="deviceId" open="(" separator="," close=")">
-                #{deviceId}
-            </foreach>
-        </if>
+        <if test="customerId != null "> and customer_id = #{customerId}</if>
+        <if test="agentId != null "> and agent_id = #{agentId}</if>
         <if test="timeStart != null and timeEnd != null">
             and record_time between #{timeStart} and #{timeEnd}
         </if>

@@ -61,5 +61,5 @@ public interface BsDeviceStopRecordMapper {
 
     Long getDeviceStopTime(@Param("deviceIds") List<Long> deviceIds,@Param("timeStart") String timeStart,@Param("timeEnd") String timeEnd);
 
-    List<BsDeviceStopRecord> selectBsDeviceStopRecordByTimeRange(@Param("deviceIds") List<Long> deviceIds,@Param("timeStart") String timeStart,@Param("timeEnd") String timeEnd);
+    List<BsDeviceStopRecord> selectBsDeviceStopRecordByTimeRange(@Param("agentId") Long agentId,@Param("customerId") Long customerId,@Param("timeStart") String timeStart,@Param("timeEnd") String timeEnd);
 }

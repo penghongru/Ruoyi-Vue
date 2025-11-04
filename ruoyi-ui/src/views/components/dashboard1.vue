@@ -654,7 +654,7 @@ export default {
                         var value = item.value;
                         // 为非计划停机率添加%单位
                         if (item.seriesName === '非计划停机率') {
-                            value = (value === null || value === undefined || isNaN(value)) ? '0.0%' : value.toFixed(1) + '%';
+                            value = (value === null || value === undefined || isNaN(value)) ? '0.0' : value.toFixed(1) + '';
                         }
                         result += item.marker + ' ' + item.seriesName + ': ' + value + '<br/>';
                     });

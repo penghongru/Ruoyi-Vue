@@ -214,8 +214,8 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
-    public void clearDeviceStopRateDayCache(String day) {
-        String cacheKey = String.format("index_cache:%s:%s:deviceStopRate", getDeptId(), day);
+    public void clearDeviceStopDayCache(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:deviceStop", getDeptId(), day);
         redisCache.deleteObject(cacheKey);
     }
 
@@ -225,65 +225,54 @@ public class IndexBasicService {
      * @param day
      * @return
      */
-    public Double getDeviceStopRateByDay(String day) {
-        String cacheKey = String.format("index_cache:%s:%s:deviceStopRate", getDeptId(), day);
-        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumDeviceStopRateByDay)).orElse(0.0);
+    public Double getDeviceStopByDay(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:deviceStop", getDeptId(), day);
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumDeviceStopByDay)).orElse(0.0);
     }
 
-    public Double getDeviceStopRateByMonth(String month) {
-        String cacheKey = String.format("index_cache:%s:%s:deviceStopRate", getDeptId(), month);
-        return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumDeviceStopRateByMonth)).orElse(0.0);
+    public Double getDeviceStopByMonth(String month) {
+        String cacheKey = String.format("index_cache:%s:%s:deviceStop", getDeptId(), month);
+        return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumDeviceStopByMonth)).orElse(0.0);
     }
 
-    public Double getDeviceStopRateByHour(String hour) {
-        String cacheKey = String.format("index_cache:%s:%s:deviceStopRate", getDeptId(), hour);
-        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumDeviceStopRateByHour)).orElse(0.0);
+    public Double getDeviceStopByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:deviceStop", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumDeviceStopByHour)).orElse(0.0);
     }
 
-    private Double sumDeviceStopRateByMonth(String month) {
+    private Double sumDeviceStopByMonth(String month) {
         List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
         Authentication authentication = SecurityUtils.getAuthentication();
         return daysOfMonth.parallelStream()
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
-                .mapToDouble(this::sumDeviceStopRateByDay)
+                .mapToDouble(this::sumDeviceStopByDay)
                 .average()
                 .orElse(0.0);
     }
 
-    private Double sumDeviceStopRateByDay(String day) {
+    private Double sumDeviceStopByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
-        List<BsDeviceStopRecord> records = Optional.ofNullable(deviceStopRecordService.selectBsDeviceStopRecordByRange(deviceIds, start, end)).orElse(Collections.emptyList());
-        double totalStopRate = 0.0;
-        for (Long deviceId : deviceIds) {
-            long todayStopTime = records.stream()
-                    .filter(record -> record.getDeviceId().equals(deviceId))
-                    .mapToLong(record -> Optional.ofNullable(record.getEndTime()).map(Date::getTime).orElse(0L)
-                            -
-                            Optional.ofNullable(record.getStartTime()).map(Date::getTime).orElse(0L))
-                    .sum();
-            totalStopRate += todayStopTime / (24 * 60 * 60 * 1000.0);
-        }
-        return roundDouble(totalStopRate / deviceIds.size(), 4);
+        List<BsDeviceStopRecord> records = Optional.ofNullable(deviceStopRecordService.selectBsDeviceStopRecordByRange(start, end)).orElse(Collections.emptyList());
+        double totalStopTime = records.stream()
+                .mapToLong(record -> (Optional.ofNullable(record.getEndTime()).map(Date::getTime).orElse(0L)
+                        -
+                        Optional.ofNullable(record.getStartTime()).map(Date::getTime).orElse(0L)) * (1 + Optional.ofNullable(record.getLinkCount()).orElse(0L)))
+                .sum();
+        return roundDouble(totalStopTime / 60 / 1000 , DECIMAL_PLACES);
     }
 
-    private Double sumDeviceStopRateByHour(String hour) {
+    private Double sumDeviceStopByHour(String hour) {
         String start = hour + ":00:00";
         String end = hour + ":59:59";
-        List<Long> deviceIds = getDeviceIds();
-        List<BsDeviceStopRecord> records = Optional.ofNullable(deviceStopRecordService.selectBsDeviceStopRecordByRange(deviceIds, start, end)).orElse(Collections.emptyList());
-        double totalStopRate = 0.0;
-        for (Long deviceId : deviceIds) {
-            long todayStopTime = records.stream()
-                    .filter(record -> record.getDeviceId().equals(deviceId))
-                    .mapToLong(record -> Optional.ofNullable(record.getEndTime()).map(Date::getTime).orElse(0L)
-                            -
-                            Optional.ofNullable(record.getStartTime()).map(Date::getTime).orElse(0L))
-                    .sum();
-            totalStopRate += todayStopTime / (60 * 60 * 1000.0);
-        }
-        return roundDouble(totalStopRate / deviceIds.size(), 4);
+        List<BsDeviceStopRecord> records = Optional.ofNullable(deviceStopRecordService.selectBsDeviceStopRecordByRange(start, end)).orElse(Collections.emptyList());
+        double totalStopTime = records.stream()
+                .mapToLong(record -> (Optional.ofNullable(record.getEndTime()).map(Date::getTime).orElse(0L)
+                        -
+                        Optional.ofNullable(record.getStartTime()).map(Date::getTime).orElse(0L)) * (1 + Optional.ofNullable(record.getLinkCount()).orElse(0L)))
+                .sum();
+        return roundDouble(totalStopTime , DECIMAL_PLACES);
     }
 
     public void clearMaterialCostDayCache(String day) {
