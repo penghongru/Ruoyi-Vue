@@ -52,12 +52,12 @@
       <el-form-item label="记录时间">
         <el-date-picker
           v-model="dateRangeRecordDay"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
+          style="width: 360px"
+          value-format="yyyy-MM-dd HH:mm:ss"
+          type="datetimerange"
           range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
@@ -138,9 +138,9 @@
       <!--              <el-table-column label="代理商编号" align="center" prop="agentId" />-->
       <!--              <el-table-column label="代理商名称" align="center" prop="agentName" />-->
       <el-table-column label="电耗" align="center" prop="value"/>
-      <el-table-column label="记录时间" align="center" prop="recordDay">
+      <el-table-column label="记录时间" align="center" prop="recordDay" width="180">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.recordDay, '{y}-{m}-{d}') }}</span>
+          <span>{{ parseTime(scope.row.recordDay, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="审批状态" align="center" prop="approvalStatus" width="100">
@@ -233,8 +233,8 @@
             <el-form-item label="记录时间" prop="recordDay">
               <el-date-picker clearable
                               v-model="form.recordDay"
-                              type="date"
-                              value-format="yyyy-MM-dd"
+                              type="datetime"
+                              value-format="yyyy-MM-dd HH:mm:ss"
                               placeholder="请选择记录时间">
               </el-date-picker>
             </el-form-item>
