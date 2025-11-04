@@ -322,7 +322,7 @@ public class IndexService extends IndexBasicService {
                             Map<String, Object> dataMap = new HashMap<>();
                             if ("hour".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", roundDouble(getElectricityCostByHour(time) * electricityTariff, DECIMAL_PLACES));
+                                dataMap.put("value", roundDouble(getElectricityBillByHour(time), DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
                                 dataMap.put("time", time);
                                 dataMap.put("value", roundDouble(getElectricityBillByDay(time), DECIMAL_PLACES));
@@ -342,7 +342,7 @@ public class IndexService extends IndexBasicService {
                             Map<String, Object> dataMap = new HashMap<>();
                             if ("hour".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", roundDouble(getWaterCostByHour(time) * waterFee + getElectricityCostByHour(time) * electricityTariff, DECIMAL_PLACES));
+                                dataMap.put("value", roundDouble(getWaterCostByHour(time) * waterFee + getElectricityBillByHour(time), DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
                                 dataMap.put("time", time);
                                 dataMap.put("value", roundDouble(getWaterCostByDay(time) * waterFee + getElectricityBillByDay(time), DECIMAL_PLACES));
@@ -362,10 +362,10 @@ public class IndexService extends IndexBasicService {
                             Map<String, Object> dataMap = new HashMap<>();
                             if ("hour".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", roundDouble(getWaterCostByHour(time) * waterFee * waterCoe + getElectricityCostByHour(time) * electricityTariff * electricityCoe, DECIMAL_PLACES));
+                                dataMap.put("value", roundDouble(getWaterCostByHour(time) * waterFee * waterCoe + getElectricityBillByHour(time) * electricityCoe, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", roundDouble(getWaterCostByDay(time) * waterFee * waterCoe + getElectricityCostByDay(time) * electricityTariff * electricityCoe, DECIMAL_PLACES));
+                                dataMap.put("value", roundDouble(getWaterCostByDay(time) * waterFee * waterCoe + getElectricityBillByDay(time) * electricityCoe, DECIMAL_PLACES));
                             } else {
                                 dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
@@ -387,7 +387,7 @@ public class IndexService extends IndexBasicService {
                                 if (production == 0.0) {
                                     value = 0.0;
                                 } else {
-                                    value = roundDouble((getWaterCostByHour(time) * waterFee + getElectricityCostByHour(time) * electricityTariff) / production, DECIMAL_PLACES);
+                                    value = roundDouble((getWaterCostByHour(time) * waterFee + getElectricityBillByHour(time)) / production, DECIMAL_PLACES);
                                 }
                                 dataMap.put("value", value);
                             } else if ("day".equals(group)) {
@@ -397,7 +397,7 @@ public class IndexService extends IndexBasicService {
                                 if (production == 0.0) {
                                     value = 0.0;
                                 } else {
-                                    value = roundDouble((getWaterCostByDay(time) * waterFee + getElectricityCostByDay(time) * electricityTariff) / production, DECIMAL_PLACES);
+                                    value = roundDouble((getWaterCostByDay(time) * waterFee + getElectricityBillByDay(time)) / production, DECIMAL_PLACES);
                                 }
                                 dataMap.put("value", value);
                             } else {
@@ -663,10 +663,7 @@ public class IndexService extends IndexBasicService {
     }
 
     public Map<String, Object> energyUseRateAnalysis() {
-        // 获取水电价格信息
-        Double electricityTariff = Optional.ofNullable(
-                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
-                .orElse(0.0);
+        // 获取水价格信息
         Double waterFee = Optional.ofNullable(
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
@@ -712,6 +709,15 @@ public class IndexService extends IndexBasicService {
                 electricitys.add(0.0);
             }
         }
+        List<Double> electricityBills = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            if (!isAfterToday(day)) {
+                electricityBills.add(getElectricityBillByDay(day));
+            } else {
+                electricitys.add(0.0);
+            }
+        }
         // 获取用气序列
         List<Double> gasses = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
@@ -727,7 +733,7 @@ public class IndexService extends IndexBasicService {
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
-                Double energyCost = electricitys.get(i) * electricityTariff + waters.get(i) * waterFee;
+                Double energyCost = electricityBills.get(i) + waters.get(i) * waterFee;
                 Double production = productions.get(i);
                 lossRates.add(roundDouble(energyCost == 0.0 ? 0.0 : production / energyCost, DECIMAL_PLACES));
             } else {
@@ -797,9 +803,6 @@ public class IndexService extends IndexBasicService {
     }
 
     private Map<String, Object> getYearEnergyAnalysis() {
-        Double electricityTariff = Optional.ofNullable(
-                        electricityTariffService.getElectricityTariff(getAgentId(), getCustomerId()))
-                .orElse(0.0);
         Double waterFee = Optional.ofNullable(
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);

@@ -588,28 +588,128 @@ public class IndexBasicService {
         if (StringUtils.isEmpty(tieredConfig)) {
             return 0.0;
         }
+
         JSONArray tieredArray = JSONArray.parseArray(tieredConfig);
         double totalCost = 0.0;
+
+        // hour 格式: "yyyy-MM-dd HH", 例如 "2025-11-04 08"
+        // 提取日期部分和小时部分
+        String datePrefix = hour.substring(0, 11); // "2025-11-04 "
+        String hourPart = hour.substring(11); // "08"
+
+        // 当前小时的时间范围: HH:00 到 HH:59
+        String hourStartTime = hourPart + ":00"; // "08:00"
+        String hourEndTime = hourPart + ":59"; // "08:59"
+
         for (Object item : tieredArray) {
             JSONObject tiered = JSONObject.from(item);
-            String startTime = tiered.getString("startTime");
-            String endTime = tiered.getString("endTime");
-            String start = hour + ":00:00";
-            String end = hour + ":59:59";
+            String zoneStartTime = tiered.getString("startTime"); // 例如 "06:00"
+            String zoneEndTime = tiered.getString("endTime");     // 例如 "21:00"
             double price = tiered.getDouble("price");
+
+            // 计算时间范围的交集
+            TimeRange intersection = calculateTimeIntersection(hourStartTime, hourEndTime, zoneStartTime, zoneEndTime);
+
+            // 如果没有交集，跳过当前时区
+            if (intersection == null) {
+                continue;
+            }
+
+            // 构建完整的查询时间范围
+            String start = datePrefix + intersection.start + ":00"; // "2025-11-04 08:00:00"
+            String end = datePrefix + intersection.end + ":59";     // "2025-11-04 08:59:59"
+
+            // 查询设备和电耗数据
             BsDevice query = new BsDevice();
             query.setIsTotalPowerCost("1");
             List<Long> deviceIds = getDeviceIds(query);
             Long customerId = getCustomerId();
             Long agentId = getAgentId();
+
             Double handleCost = Optional.ofNullable(electricityCostService.sumElectricityCost(agentId, customerId, start, end))
                     .orElse(0.0);
             Double purchaseCost = Optional.ofNullable(
                             deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, start, end))
                     .orElse(0.0);
+
+            // 累加当前时区的电费
             totalCost = totalCost + (handleCost + purchaseCost) * price;
         }
+
         return roundDouble(totalCost, DECIMAL_PLACES);
+    }
+
+    /**
+     * 时间范围类，用于表示 HH:mm 格式的时间范围
+     */
+    private static class TimeRange {
+        String start; // HH:mm 格式
+        String end;   // HH:mm 格式
+
+        TimeRange(String start, String end) {
+            this.start = start;
+            this.end = end;
+        }
+    }
+
+    /**
+     * 计算两个时间范围的交集
+     * @param hourStart 小时开始时间，格式 "HH:mm"，例如 "08:00"
+     * @param hourEnd 小时结束时间，格式 "HH:mm"，例如 "08:59"
+     * @param zoneStart 时区开始时间，格式 "HH:mm"，例如 "06:00"
+     * @param zoneEnd 时区结束时间，格式 "HH:mm"，例如 "21:00" 或 "24:00"
+     * @return 交集时间范围，如果没有交集返回 null
+     */
+    private TimeRange calculateTimeIntersection(String hourStart, String hourEnd, String zoneStart, String zoneEnd) {
+        // 将时间转换为分钟数进行比较
+        int hourStartMin = timeToMinutes(hourStart);
+        int hourEndMin = timeToMinutes(hourEnd);
+        int zoneStartMin = timeToMinutes(zoneStart);
+        int zoneEndMin = timeToMinutes(zoneEnd);
+
+        // 处理 24:00 的特殊情况
+        if (zoneEndMin == 1440) { // 24:00 = 24*60 = 1440
+            zoneEndMin = 1439; // 转换为 23:59
+        }
+
+        // 判断是否有交集（前闭后开原则）
+        // 无交集的情况：hourEnd < zoneStart 或 hourStart >= zoneEnd
+        if (hourEndMin < zoneStartMin || hourStartMin >= zoneEndMin) {
+            return null; // 没有交集
+        }
+
+        // 计算交集的开始和结束时间
+        int intersectionStart = Math.max(hourStartMin, zoneStartMin);
+        int intersectionEnd = Math.min(hourEndMin, zoneEndMin);
+
+        // 将分钟数转换回 HH:mm 格式
+        String startTime = minutesToTime(intersectionStart);
+        String endTime = minutesToTime(intersectionEnd);
+
+        return new TimeRange(startTime, endTime);
+    }
+
+    /**
+     * 将 HH:mm 格式的时间转换为分钟数
+     * @param time 时间字符串，格式 "HH:mm"
+     * @return 从 00:00 开始的分钟数
+     */
+    private int timeToMinutes(String time) {
+        String[] parts = time.split(":");
+        int hours = Integer.parseInt(parts[0]);
+        int minutes = Integer.parseInt(parts[1]);
+        return hours * 60 + minutes;
+    }
+
+    /**
+     * 将分钟数转换为 HH:mm 格式的时间
+     * @param minutes 从 00:00 开始的分钟数
+     * @return 时间字符串，格式 "HH:mm"
+     */
+    private String minutesToTime(int minutes) {
+        int hours = minutes / 60;
+        int mins = minutes % 60;
+        return String.format("%02d:%02d", hours, mins);
     }
 
     public Double getElectricityCostByMonth(String month) {
