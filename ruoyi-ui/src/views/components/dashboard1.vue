@@ -357,9 +357,13 @@
       </el-row>
       <el-row :gutter="10">
         <el-col :span="7">
-          <div class="dashboard-div" :style="{ height: bottomHeight + 'px' }">
+          <div class="dashboard-div pos-r" :style="{ height: bottomHeight + 'px' }">
             <div class="dashboard-div-title">
               材料损耗率
+            </div>
+            <div class="pos-a f14" style="top: 30px; right: 10px;">
+              {{ energyMaterialCostAnalysisObj.todayMaterialLossRate }}%
+              <span style="background-color: #259e53; padding: 1px 3px; color: #fff;">{{ energyMaterialCostAnalysisObj.materialLossRate }}%</span>
             </div>
             <div class="p-10 m-t-lg">
               <LineChart :chart-data="energyMaterialCostAnalysisData" :height="(bottomHeight - 80) + 'px'" />
@@ -367,9 +371,13 @@
           </div>
         </el-col>
         <el-col :span="10">
-          <div class="dashboard-div" :style="{ height: bottomHeight + 'px' }">
+          <div class="dashboard-div pos-r" :style="{ height: bottomHeight + 'px' }">
             <div class="dashboard-div-title">
-              单位生产能耗 (总用能/总产值)
+              单位生产能/压力露点
+            </div>
+            <div class="pos-a f14" style="top: 30px; right: 10px;">
+              {{ energyUseRateAnalysisObj.todayProduction }}%
+              <span style="background-color: #fa5151; padding: 1px 3px; color: #fff;">{{ energyUseRateAnalysisObj.m2mProduction }}%</span>
             </div>
             <div class="p-10 m-t-lg">
               <LineChart :chart-data="energyUseRateAnalysisData" :height="(bottomHeight - 80) + 'px'" />
@@ -377,9 +385,13 @@
           </div>
         </el-col>
         <el-col :span="7">
-          <div class="dashboard-div" :style="{ height: bottomHeight + 'px' }">
+          <div class="dashboard-div pos-r" :style="{ height: bottomHeight + 'px' }">
             <div class="dashboard-div-title">
-              非计划停机时间
+              故障停机时间/压力露点
+            </div>
+            <div class="pos-a f14" style="top: 30px; right: 10px;">
+              {{ deviceRunningAnalysisObj.todayDeviceRunRate }}%
+              <span style="background-color: #fa5151; padding: 1px 3px; color: #fff;">{{ deviceRunningAnalysisObj.m2mDeviceRunRate }}%</span>
             </div>
             <div class="p-10 m-t-lg">
               <LineChart :chart-data="deviceRunningAnalysisData" :height="(bottomHeight - 80) + 'px'" />
@@ -421,17 +433,29 @@ export default {
         carbon: {},
         productionCost: {}
       },
+      energyMaterialCostAnalysisObj: {
+        todayMaterialLossRate: 0,
+        materialLossRate: 0
+      },
       energyAnalysisSeasonData: {
         current: {},
         m2m: {},
         y2y: {},
         electricityAnalysis: {}
       },
+      energyUseRateAnalysisObj: {
+        todayProduction: 0,
+        m2mProduction: 0
+      },
       energyElectricityCostCategoryData: {},
       energyCostTrendData: {
         line1: {},
         line2: {},
         line3: {},
+      },
+      deviceRunningAnalysisObj: {
+        todayDeviceRunRate: 0,
+        m2mDeviceRunRate: 0
       },
       energyMaterialCostAnalysisData: {},
       energyUseRateAnalysisData: {},
@@ -575,10 +599,12 @@ export default {
     },
     energyCostTrend () {
       energyMaterialCostAnalysisV2().then(res => {
+        this.energyMaterialCostAnalysisObj.todayMaterialLossRate = res.data.todayMaterialLossRate;
+        this.energyMaterialCostAnalysisObj.materialLossRate = res.data.MaterialLossRate;
         this.energyMaterialCostAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['总用能/产值', '压力露点', '损耗率'],
+                data: ['总用能/产值', '材料损耗率', '良品率', '压力露点'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 60, right: 20, top: 40, bottom: 30 },
@@ -594,18 +620,21 @@ export default {
                 axisLabel: { color: '#b8d9ff' }
             },
             series: [
-                { name: '总用能/产值', type: 'bar', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
+                // { name: '总用能/产值', type: 'bar', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
                 { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#66A3FF' } },
-                { name: '损耗率', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' } }
+                { name: '良品率', type: 'bar', data: res.data.goodRates, barWidth: 14, itemStyle: { color: '#66A3FF' } },
+                { name: '材料损耗率', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' } }
             ]
         };
       })
 
       energyUseRateAnalysisV2().then(res => {
+        this.energyUseRateAnalysisObj.todayProduction = res.data.todayProduction;
+        this.energyUseRateAnalysisObj.m2mProduction = res.data.m2mProduction;
         this.energyUseRateAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['用水', '用电', '用气', '压力露点', '能源利用率', '单位生产能耗'],
+                data: ['用水', '用电', '用气', '能源利用率', '单位生产能耗', '压力露点'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 60, right: 20, top: 80, bottom: 30 },
@@ -621,11 +650,11 @@ export default {
                 axisLabel: { color: '#b8d9ff' }
             },
             series: [
-                { name: '用水', type: 'bar', data: res.data.waters, barWidth: 12, itemStyle: { color: '#C0D0E0' } },
-                { name: '用电', type: 'bar', data: res.data.electricitys, barWidth: 12, itemStyle: { color: '#87B2D8' } },
-                { name: '用气', type: 'bar', data: res.data.gasses, barWidth: 12, itemStyle: { color: '#4678B4' } },
+                // { name: '用水', type: 'bar', data: res.data.waters, barWidth: 12, itemStyle: { color: '#C0D0E0' } },
+                // { name: '用电', type: 'bar', data: res.data.electricitys, barWidth: 12, itemStyle: { color: '#87B2D8' } },
+                // { name: '用气', type: 'bar', data: res.data.gasses, barWidth: 12, itemStyle: { color: '#4678B4' } },
                 { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 12, itemStyle: { color: '#1E3C78' } },
-                { name: '能源利用率', type: 'bar', data: res.data.lossRates, barWidth: 12, itemStyle: { color: '#0F203E' } },
+                // { name: '能源利用率', type: 'bar', data: res.data.lossRates, barWidth: 12, itemStyle: { color: '#0F203E' } },
                 {
                     name: '单位生产能耗', type: 'line', data: res.data.productions, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
                     markPoint: {
@@ -645,6 +674,9 @@ export default {
       })
 
       deviceRunningAnalysisV2().then(res => {
+        console.log(res.data);
+        this.deviceRunningAnalysisObj.todayDeviceRunRate = res.data.todayDeviceRunRate;
+        this.deviceRunningAnalysisObj.m2mDeviceRunRate = res.data.m2mDeviceRunRate;
         this.deviceRunningAnalysisData = {
             tooltip: {
                 trigger: 'axis',
@@ -653,7 +685,7 @@ export default {
                     params.forEach(function(item) {
                         var value = item.value;
                         // 为非计划停机率添加%单位
-                        if (item.seriesName === '非计划停机率') {
+                        if (item.seriesName === '故障停机时间') {
                             value = (value === null || value === undefined || isNaN(value)) ? '0.0' : value.toFixed(1) + '';
                         }
                         result += item.marker + ' ' + item.seriesName + ': ' + value + '<br/>';
@@ -662,7 +694,7 @@ export default {
                 }
             },
             legend: {
-                data: ['压力露点', '产值', '非计划停机率'],
+                data: ['压力露点', '产值', '故障停机时间'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 60, right: 20, top: 40, bottom: 30 },
@@ -679,9 +711,9 @@ export default {
             },
             series: [
                 { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#3366CC' } },
-                { name: '产值', type: 'bar', data: res.data.productions, barWidth: 14, itemStyle: { color: '#66A3FF' } },
+                // { name: '产值', type: 'bar', data: res.data.productions, barWidth: 14, itemStyle: { color: '#66A3FF' } },
                 {
-                    name: '非计划停机率', type: 'line', data: res.data.deviceRunRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
+                    name: '故障停机时间', type: 'line', data: res.data.deviceRunRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
                     markLine: {
                         data: [{ yAxis: 20, name: '同行标准' }],
                         lineStyle: { color: '#FF6666', type: 'dashed' },
