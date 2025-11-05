@@ -146,7 +146,7 @@ export default {
         }
       }
       if (this.obj.line === 'dot') {
-      
+
         if (this.obj.dot === 'down') {
           style.transform = 'rotate(90deg)'
           style.transformOrigin = 'left center'
@@ -160,7 +160,7 @@ export default {
         } else if (this.obj.dot === 'left') {
           style.transform = 'rotate(180deg)'
           style.transformOrigin = 'left center'
-          
+
           if (this.obj.size === 'thick') {
             style.marginTop = '3px'
             style.marginLeft = '0px'
@@ -277,8 +277,12 @@ export default {
             this.deviceObj = newData
           }
 
-          // 更新最后更新时间
-          this.lastUpdateTime = new Date().toISOString()
+          // 更新最后更新时间 - 使用接口返回的 collectTime
+          if (response.collectTime) {
+            this.lastUpdateTime = response.collectTime
+          } else {
+            this.lastUpdateTime = new Date().toISOString()
+          }
 
           // 强制更新组件以确保UI刷新
           this.$forceUpdate()
@@ -287,16 +291,16 @@ export default {
           this.deviceObj = [];
         }
 
-        // 每3秒执行一次，但需要检查设备状态
+        // 每5秒执行一次，但需要检查设备状态
         this.realtimeTimer = setTimeout(() => {
           this.getDeviceRealtime(id)
-        }, 60 * 1000)
+        }, 5 * 1000)
       }).catch((error) => {
         console.error('Error fetching device realtime data:', error);
         // 出错时也要继续定时任务，但需要检查设备状态
         this.realtimeTimer = setTimeout(() => {
           this.getDeviceRealtime(id)
-        }, 60 * 1000)
+        }, 5 * 1000)
       })
     },
     // 清除定时器
@@ -429,7 +433,7 @@ export default {
       style.top = this.obj.top + 'px'
       style.left = this.obj.left + 'px'
       if (this.obj.type === 'line') {
-        
+
         if (this.obj.size === 'thin') {
           if (this.obj.line === 'horizontal') {
             style.width = (this.obj.width / 2) + 'px'
