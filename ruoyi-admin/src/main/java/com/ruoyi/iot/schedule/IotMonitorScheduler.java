@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import javax.annotation.Resource;
 import java.util.ArrayList;
@@ -21,8 +22,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
 /**
@@ -35,11 +35,24 @@ public class IotMonitorScheduler {
     
     // 读取计数Map，用于控制采集频率
     private static final Map<String, Long> READ_COUNT_MAP = new ConcurrentHashMap<>();
-    
+
+    // 网关并发采集线程池
+    private ExecutorService gatewayCollectorExecutor;
+
     @Value("${iot.port}")
     private int port;
     @Value("${iot.purchase.enable:true}")
     private boolean purchaseEnable;
+
+    // 网关并发采集线程池配置
+    @Value("${iot.gateway.collector.core-pool-size:5}")
+    private int gatewayCollectorCorePoolSize;
+    @Value("${iot.gateway.collector.max-pool-size:10}")
+    private int gatewayCollectorMaxPoolSize;
+    @Value("${iot.gateway.collector.queue-capacity:100}")
+    private int gatewayCollectorQueueCapacity;
+    @Value("${iot.gateway.collector.timeout-seconds:300}")
+    private int gatewayCollectorTimeoutSeconds;
     
     @Resource
     private GatewayCacheManager gatewayCacheManager;
@@ -53,7 +66,35 @@ public class IotMonitorScheduler {
     // 使用专门的数据清理服务，而不是业务数据服务
     @Resource
     private IDataCleanupService dataCleanupService;
-    
+
+    /**
+     * 初始化线程池
+     */
+    @PostConstruct
+    public void init() {
+        // 创建网关并发采集线程池
+        gatewayCollectorExecutor = new ThreadPoolExecutor(
+                gatewayCollectorCorePoolSize,
+                gatewayCollectorMaxPoolSize,
+                60L,
+                TimeUnit.SECONDS,
+                new LinkedBlockingQueue<>(gatewayCollectorQueueCapacity),
+                new ThreadFactory() {
+                    private int count = 0;
+                    @Override
+                    public Thread newThread(Runnable r) {
+                        Thread thread = new Thread(r);
+                        thread.setName("gateway-collector-" + (++count));
+                        return thread;
+                    }
+                },
+                new ThreadPoolExecutor.CallerRunsPolicy()
+        );
+
+        LOGGER.info("网关并发采集线程池已初始化: corePoolSize={}, maxPoolSize={}, queueCapacity={}",
+                gatewayCollectorCorePoolSize, gatewayCollectorMaxPoolSize, gatewayCollectorQueueCapacity);
+    }
+
     /**
      * 清理过期数据
      *
@@ -97,12 +138,51 @@ public class IotMonitorScheduler {
             return;
         }
 
-        // 采集数据
+        // 并发采集数据
+        // 说明：不同网关之间可以并发采集（因为不同网关有不同的信道）
+        // 同一网关下的设备仍然是串行采集（受信道锁限制）
         List<BsDeviceData> dataList = new ArrayList<>();
-        for (BsGateway gateway : gatewaysToCollect) {
-            List<BsDeviceData> gatewayData = deviceDataCollector.collectDataFromGateway(gateway);
+
+        if (gatewaysToCollect.size() == 1) {
+            // 只有一个网关，直接串行采集，避免线程池开销
+            List<BsDeviceData> gatewayData = deviceDataCollector.collectDataFromGateway(gatewaysToCollect.get(0));
             if (gatewayData != null && !gatewayData.isEmpty()) {
                 dataList.addAll(gatewayData);
+            }
+        } else {
+            // 多个网关，使用线程池并发采集
+            List<Future<List<BsDeviceData>>> futures = new ArrayList<>();
+
+            for (BsGateway gateway : gatewaysToCollect) {
+                Future<List<BsDeviceData>> future = gatewayCollectorExecutor.submit(() -> {
+                    try {
+                        return deviceDataCollector.collectDataFromGateway(gateway);
+                    } catch (Exception e) {
+                        LOGGER.error("网关[{} ({})]采集异常: {}",
+                                gateway.getName(), gateway.getCode(), e.getMessage(), e);
+                        return null;
+                    }
+                });
+                futures.add(future);
+            }
+
+            // 收集所有网关的采集结果
+            for (int i = 0; i < futures.size(); i++) {
+                try {
+                    List<BsDeviceData> gatewayData = futures.get(i).get(
+                            gatewayCollectorTimeoutSeconds, TimeUnit.SECONDS);
+                    if (gatewayData != null && !gatewayData.isEmpty()) {
+                        dataList.addAll(gatewayData);
+                    }
+                } catch (TimeoutException e) {
+                    BsGateway gateway = gatewaysToCollect.get(i);
+                    LOGGER.error("网关[{} ({})]采集超时，超时时间: {}秒",
+                            gateway.getName(), gateway.getCode(), gatewayCollectorTimeoutSeconds);
+                } catch (Exception e) {
+                    BsGateway gateway = gatewaysToCollect.get(i);
+                    LOGGER.error("网关[{} ({})]采集结果获取异常: {}",
+                            gateway.getName(), gateway.getCode(), e.getMessage(), e);
+                }
             }
         }
 
@@ -156,6 +236,23 @@ public class IotMonitorScheduler {
      */
     @PreDestroy
     public void destroy() {
+        // 关闭网关采集线程池
+        if (gatewayCollectorExecutor != null) {
+            gatewayCollectorExecutor.shutdown();
+            try {
+                if (!gatewayCollectorExecutor.awaitTermination(30, TimeUnit.SECONDS)) {
+                    gatewayCollectorExecutor.shutdownNow();
+                    LOGGER.warn("网关采集线程池强制关闭");
+                } else {
+                    LOGGER.info("网关采集线程池已正常关闭");
+                }
+            } catch (InterruptedException e) {
+                gatewayCollectorExecutor.shutdownNow();
+                Thread.currentThread().interrupt();
+                LOGGER.error("网关采集线程池关闭时被中断");
+            }
+        }
+
         // 刷新数据缓冲区
         deviceDataBuffer.flush();
 

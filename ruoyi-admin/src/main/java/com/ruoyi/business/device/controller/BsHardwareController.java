@@ -19,6 +19,7 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.iot.collector.DeviceDataCollector;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.business.device.domain.BsHardware;
@@ -38,6 +39,9 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class BsHardwareController extends BaseController {
     @Resource
     private IBsHardwareService bsHardwareService;
+
+    @Resource
+    private DeviceDataCollector deviceDataCollector;
 
     @ApiOperation("检查设备编码是否存在")
     @GetMapping("/code/check/{code}")
@@ -110,7 +114,14 @@ public class BsHardwareController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         bsHardware.setUpdateBy(username);
         bsHardware.setUpdateTime(nowDate);
-        return toAjax(bsHardwareService.updateBsHardware(bsHardware));
+        int result = bsHardwareService.updateBsHardware(bsHardware);
+
+        // 修改成功后刷新缓存
+        if (result > 0) {
+            deviceDataCollector.refreshHardwareCache(bsHardware.getId());
+        }
+
+        return toAjax(result);
     }
 
     @ApiOperation("批量修改硬件管理")
@@ -124,7 +135,34 @@ public class BsHardwareController extends BaseController {
             bsHardware.setUpdateBy(username);
             bsHardware.setUpdateTime(nowDate);
         });
-        return toAjax(bsHardwareService.updateBsHardwareBatch(bsHardwareList));
+        int result = bsHardwareService.updateBsHardwareBatch(bsHardwareList);
+
+        // 批量修改成功后刷新所有缓存
+        if (result > 0) {
+            deviceDataCollector.refreshHardwareCache(null);
+        }
+
+        return toAjax(result);
+    }
+
+    @ApiOperation("刷新硬件缓存")
+    @PreAuthorize("@ss.hasPermi('business:hardware:edit')")
+    @PostMapping("/refreshCache")
+    public AjaxResult refreshCache(Long id) {
+        deviceDataCollector.refreshHardwareCache(id);
+        if (id == null) {
+            return AjaxResult.success("已刷新所有硬件缓存");
+        } else {
+            return AjaxResult.success("已刷新硬件缓存: " + id);
+        }
+    }
+
+    @ApiOperation("获取硬件缓存统计信息")
+    @PreAuthorize("@ss.hasPermi('business:hardware:list')")
+    @GetMapping("/cacheStats")
+    public AjaxResult getCacheStats() {
+        String stats = deviceDataCollector.getHardwareCacheStats();
+        return AjaxResult.success(stats);
     }
 
     @ApiOperation("删除硬件管理")

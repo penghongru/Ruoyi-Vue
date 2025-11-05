@@ -1,5 +1,8 @@
 package com.ruoyi.iot.collector;
 
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.domain.BsHardware;
@@ -14,8 +17,10 @@ import com.ruoyi.iot.util.HardwareCollectionLogger;
 import com.ruoyi.iot.util.CollectionContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -23,6 +28,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
@@ -32,16 +39,25 @@ import java.util.stream.Collectors;
 @Component
 public class DeviceDataCollector {
     private static final Logger LOGGER = LoggerFactory.getLogger("iot-collector");
-    
+
+    // 硬件信息缓存
+    private LoadingCache<Long, BsHardware> hardwareCache;
+
+    // 硬件缓存配置
+    @Value("${iot.hardware.cache.max-size:1000}")
+    private int hardwareCacheMaxSize;
+    @Value("${iot.hardware.cache.expire-minutes:60}")
+    private int hardwareCacheExpireMinutes;
+
     @Resource
     private IBsDeviceService deviceService;
-    
+
     @Resource
     private IBsHardwareService hardwareService;
-    
+
     @Resource
     private CommandExecutor commandExecutor;
-    
+
     @Resource
     private ResponseParser responseParser;
 
@@ -50,6 +66,53 @@ public class DeviceDataCollector {
 
     @Resource
     private HardwareCollectionLogger hardwareCollectionLogger;
+
+    /**
+     * 初始化硬件信息缓存
+     */
+    @PostConstruct
+    public void init() {
+        hardwareCache = CacheBuilder.newBuilder()
+                .maximumSize(hardwareCacheMaxSize)
+                .expireAfterWrite(hardwareCacheExpireMinutes, TimeUnit.MINUTES)
+                .recordStats()  // 记录缓存统计信息
+                .build(new CacheLoader<Long, BsHardware>() {
+                    @Override
+                    public BsHardware load(Long hardwareId) throws Exception {
+                        LOGGER.debug("从数据库加载硬件信息: hardwareId={}", hardwareId);
+                        BsHardware hardware = hardwareService.selectBsHardwareById(hardwareId);
+                        if (hardware == null) {
+                            throw new Exception("硬件不存在: hardwareId=" + hardwareId);
+                        }
+                        return hardware;
+                    }
+                });
+
+        LOGGER.info("硬件信息缓存已初始化: maxSize={}, expireMinutes={}",
+                hardwareCacheMaxSize, hardwareCacheExpireMinutes);
+    }
+
+    /**
+     * 刷新硬件缓存
+     *
+     * @param hardwareId 硬件ID，如果为null则刷新所有缓存
+     */
+    public void refreshHardwareCache(Long hardwareId) {
+        if (hardwareId == null) {
+            hardwareCache.invalidateAll();
+            LOGGER.info("已刷新所有硬件缓存");
+        } else {
+            hardwareCache.invalidate(hardwareId);
+            LOGGER.info("已刷新硬件缓存: hardwareId={}", hardwareId);
+        }
+    }
+
+    /**
+     * 获取硬件缓存统计信息
+     */
+    public String getHardwareCacheStats() {
+        return hardwareCache.stats().toString();
+    }
     
     /**
      * 采集网关下所有设备的数据
@@ -88,10 +151,8 @@ public class DeviceDataCollector {
                             i + 1, deviceList.size(), device.getName(),
                             device.getCode(), device.getCmdCode());
 
-                    List<BsDeviceData> data = collectDataFromDevice(
-                            gateway,
-                            deviceService.selectBsDeviceById(device.getId())
-                    );
+                    // 优化：直接使用已查询的设备对象，避免重复查询数据库
+                    List<BsDeviceData> data = collectDataFromDevice(gateway, device);
 
                     if (data != null && !data.isEmpty()) {
                         result.addAll(data);
@@ -239,8 +300,17 @@ public class DeviceDataCollector {
         CollectionContext context = hardwareCollectionLogger.startCollection();
 
         try {
-            // 获取设备对应的硬件
-            BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
+            // 从缓存获取设备对应的硬件
+            BsHardware hardware = null;
+            try {
+                hardware = hardwareCache.get(device.getHardwareId());
+            } catch (ExecutionException e) {
+                LOGGER.error("从缓存获取硬件信息失败: hardwareId={}, error={}",
+                        device.getHardwareId(), e.getMessage());
+                hardwareCollectionLogger.logException("设备验证", "设备未关联硬件", null);
+                return Collections.emptyList();
+            }
+
             if (hardware == null) {
                 hardwareCollectionLogger.logException("设备验证", "设备未关联硬件", null);
                 return Collections.emptyList();
