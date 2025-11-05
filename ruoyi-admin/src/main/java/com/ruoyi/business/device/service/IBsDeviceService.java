@@ -116,6 +116,13 @@ public interface IBsDeviceService {
 
     Map<String, Long> getDeviceStatus(List<Long> deviceIds, Long customerId, Long agentId);
 
+    /**
+     * 获取设备状态统计（按产品类型分组）
+     * @param deviceIds 设备ID列表
+     * @return 设备状态统计数据
+     */
+    Map<String, Object> getDeviceStatusByProductType(List<Long> deviceIds);
+
     Map<String, Integer> getDeviceTypeDistributed(Long agentId);
 
     Map<String, Integer> getDeviceIndustryDistributed(Long agentId);

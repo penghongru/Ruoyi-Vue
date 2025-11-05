@@ -1330,11 +1330,33 @@ public class IndexService extends IndexBasicService {
         double dewPoint = getDewPointTodayByDeviceIds(deviceIds);
         double realtimeFlow = getRealtimeFlowTodayByDeviceIds(deviceIds);
         double outAirCompress = getOutAirCompressTodayByDeviceIds(deviceIds);
-        return ImmutableMap.of(
-                "dewPoint", dewPoint,
-                "realtimeFlow", realtimeFlow,
-                "outAirCompress", outAirCompress
-        );
+
+        // 获取设备状态统计（按产品类型分组）
+        Map<String, Object> deviceStatusStats = deviceService.getDeviceStatusByProductType(deviceIds);
+
+        // 构建干燥机统计数据
+        Map<String, Object> dryerStats = new HashMap<>();
+        dryerStats.put("running", deviceStatusStats.getOrDefault("dryer_running", 0L));
+        dryerStats.put("shutdown", deviceStatusStats.getOrDefault("dryer_shutdown", 0L));
+        dryerStats.put("offline", deviceStatusStats.getOrDefault("dryer_offline", 0L));
+        dryerStats.put("maintain", deviceStatusStats.getOrDefault("dryer_maintain", 0L));
+        dryerStats.put("fault", deviceStatusStats.getOrDefault("dryer_fault", 0L));
+
+        // 构建空压机统计数据
+        Map<String, Object> compressorStats = new HashMap<>();
+        compressorStats.put("running", deviceStatusStats.getOrDefault("compressor_running", 0L));
+        compressorStats.put("shutdown", deviceStatusStats.getOrDefault("compressor_shutdown", 0L));
+        compressorStats.put("offline", deviceStatusStats.getOrDefault("compressor_offline", 0L));
+        compressorStats.put("maintain", deviceStatusStats.getOrDefault("compressor_maintain", 0L));
+        compressorStats.put("fault", deviceStatusStats.getOrDefault("compressor_fault", 0L));
+
+        return ImmutableMap.<String, Object>builder()
+                .put("dewPoint", dewPoint)
+                .put("realtimeFlow", realtimeFlow)
+                .put("outAirCompress", outAirCompress)
+                .put("dryer", dryerStats)
+                .put("compressor", compressorStats)
+                .build();
     }
 
 }

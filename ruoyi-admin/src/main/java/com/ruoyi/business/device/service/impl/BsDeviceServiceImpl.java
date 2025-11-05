@@ -448,6 +448,11 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     }
 
     @Override
+    public Map<String, Object> getDeviceStatusByProductType(List<Long> deviceIds) {
+        return bsDeviceMapper.getDeviceStatusByProductType(deviceIds);
+    }
+
+    @Override
     public Map<String, Integer> getDeviceTypeDistributed(Long agentId) {
         List<Map<String, Object>> result = bsDeviceMapper.getDeviceTypeDistributed(agentId);
         Map<String, Integer> distributionMap = new HashMap<>();
