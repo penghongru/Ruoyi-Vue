@@ -814,11 +814,11 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getProductionValueByMonth)
                 .sum();
-        Double currentDewPoint = current.parallelStream()
+        Double currentDewPoint = roundDouble(current.parallelStream()
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getDewPointByMonth)
                 .average()
-                .orElse(0.0);
+                .orElse(0.0),DECIMAL_PLACES);
         Double currentElectricityCost = current.parallelStream()
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByMonth)
@@ -903,11 +903,11 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getProductionValueByMonth)
                 .sum();
-        Double currentDewPoint = current.parallelStream()
+        Double currentDewPoint = roundDouble(current.parallelStream()
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getDewPointByMonth)
                 .average()
-                .orElse(0.0);
+                .orElse(0.0),DECIMAL_PLACES);
         Double currentElectricityCost = current.parallelStream()
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByMonth)
@@ -1118,10 +1118,10 @@ public class IndexService extends IndexBasicService {
                 .mapToDouble(this::getDewPointByDay)
                 .average()
                 .orElse(0.0);
-        Double currentElectricityCost = currentWeek.parallelStream()
+        Double currentElectricityCost = roundDouble(currentWeek.parallelStream()
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByDay)
-                .sum();
+                .sum(),DECIMAL_PLACES);
         Double currentElectricityBill = currentWeek.parallelStream()
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityBillByDay)
