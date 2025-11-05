@@ -1,6 +1,5 @@
 package com.ruoyi.iot.collector;
 
-import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.domain.BsHardware;
@@ -15,10 +14,8 @@ import com.ruoyi.iot.util.HardwareCollectionLogger;
 import com.ruoyi.iot.util.CollectionContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,13 +23,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Future;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 
 /**
@@ -60,43 +50,10 @@ public class DeviceDataCollector {
 
     @Resource
     private HardwareCollectionLogger hardwareCollectionLogger;
-
-    // 采集线程池配置
-    @Value("${iot.collector.corePoolSize:10}")
-    private int collectorCorePoolSize;
-    
-    @Value("${iot.collector.maxPoolSize:20}")
-    private int collectorMaxPoolSize;
-    
-    @Value("${iot.collector.queueCapacity:3000}")
-    private int collectorQueueCapacity;
-    
-    @Value("${iot.collector.timeout:30}")
-    private int collectorTimeoutSeconds;
-    
-    // 采集线程池
-    private ThreadPoolExecutor collectorThreadPool;
-    
-    /**
-     * 初始化线程池
-     */
-    @PostConstruct
-    public void init() {
-        collectorThreadPool = new ThreadPoolExecutor(
-                collectorCorePoolSize,
-                collectorMaxPoolSize,
-                60, TimeUnit.SECONDS,
-                new LinkedBlockingQueue<>(collectorQueueCapacity),
-                new ThreadFactoryBuilder().setNameFormat("device-collector-%d").build(),
-                new ThreadPoolExecutor.CallerRunsPolicy());
-        
-        LOGGER.info("设备数据采集线程池已初始化，核心线程数={}, 最大线程数={}, 队列容量={}",
-                   collectorCorePoolSize, collectorMaxPoolSize, collectorQueueCapacity);
-    }
     
     /**
      * 采集网关下所有设备的数据
-     * 
+     *
      * @param gateway 网关
      * @return 采集到的设备数据列表
      */
@@ -106,41 +63,167 @@ public class DeviceDataCollector {
             BsDevice query = new BsDevice();
             query.setGatewayId(gateway.getId());
             List<BsDevice> deviceList = deviceService.selectBsDeviceList(query);
-            
+
             if (deviceList.isEmpty()) {
                 LOGGER.debug("网关[{}]下没有设备", gateway.getName());
                 return Collections.emptyList();
             }
-            
-            // 并发采集设备数据
-            List<Future<List<BsDeviceData>>> futures = new ArrayList<>();
-            for (BsDevice device : deviceList) {
-                futures.add(collectorThreadPool.submit(() -> collectDataFromDevice(gateway, deviceService.selectBsDeviceById(device.getId()))));
-            }
-            
-            // 合并结果
+
+            // 串行采集设备数据
+            // 说明：同一网关下的设备采集本来就是串行的（受信道锁限制），
+            // 使用线程池并发提交只会增加复杂度和顺序不确定性，没有性能提升。
+            // 因此改为直接串行调用，保证设备按顺序采集，日志清晰，易于排查问题。
             List<BsDeviceData> result = new ArrayList<>();
-            for (Future<List<BsDeviceData>> future : futures) {
+            int successCount = 0;
+            int failCount = 0;
+
+            LOGGER.info(">>> 开始采集网关[{} ({})]下的{}台设备数据",
+                    gateway.getName(), gateway.getCode(), deviceList.size());
+            long startTime = System.currentTimeMillis();
+
+            for (int i = 0; i < deviceList.size(); i++) {
+                BsDevice device = deviceList.get(i);
                 try {
-                    List<BsDeviceData> data = future.get(collectorTimeoutSeconds, TimeUnit.SECONDS);
+                    LOGGER.info(">>> 开始采集设备[{}/{}]: {} (设备编号: {}, 485编号: {})",
+                            i + 1, deviceList.size(), device.getName(),
+                            device.getCode(), device.getCmdCode());
+
+                    List<BsDeviceData> data = collectDataFromDevice(
+                            gateway,
+                            deviceService.selectBsDeviceById(device.getId())
+                    );
+
                     if (data != null && !data.isEmpty()) {
                         result.addAll(data);
+                        successCount++;
+                        LOGGER.info(">>> 设备[{} ({})]采集成功，获取{}条数据",
+                                device.getName(), device.getCode(), data.size());
+                    } else {
+                        LOGGER.warn(">>> 设备[{} ({})]采集结果为空",
+                                device.getName(), device.getCode());
                     }
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    LOGGER.error("采集设备数据被中断", e);
-                } catch (ExecutionException e) {
-                    LOGGER.error("采集设备数据执行异常", e);
-                } catch (TimeoutException e) {
-                    LOGGER.error("采集设备数据超时", e);
-                    future.cancel(true);
+
+                    LOGGER.info(">>> 设备[{}/{}]采集完成，准备采集下一个设备", i + 1, deviceList.size());
+                } catch (Exception e) {
+                    failCount++;
+                    LOGGER.error(">>> 采集设备[{} ({})]数据异常: {}",
+                            device.getName(), device.getCode(), e.getMessage(), e);
+                    // 继续采集下一个设备，不中断整个流程
                 }
             }
-            
+
+            LOGGER.info(">>> for 循环已结束，共处理{}台设备", deviceList.size());
+
+            long endTime = System.currentTimeMillis();
+            long totalTime = endTime - startTime;
+
+            LOGGER.info(">>> 网关[{} ({})]采集完成: 总设备数={}, 成功={}, 失败={}, 总数据量={}, 耗时={}ms",
+                    gateway.getName(), gateway.getCode(), deviceList.size(),
+                    successCount, failCount, result.size(), totalTime);
+
             return result;
         } catch (Exception e) {
             LOGGER.error("采集网关[{}]数据异常: {}", gateway.getName(), e.getMessage(), e);
             return Collections.emptyList();
+        }
+    }
+
+    /**
+     * 计算网关采集的动态超时时间
+     *
+     * @param deviceList 设备列表
+     * @return 超时时间（秒）
+     */
+    private long calculateGatewayCollectionTimeout(List<BsDevice> deviceList) {
+        // 单个指令的超时时间（秒）
+        final int SINGLE_COMMAND_TIMEOUT = 3;
+        // 安全系数（考虑网络延迟、锁等待等因素）
+        final double SAFETY_FACTOR = 1.5;
+        // 默认每设备指令数（当无法获取硬件信息时使用）
+        final int DEFAULT_COMMANDS_PER_DEVICE = 2;
+        // 最小超时时间（秒）
+        final long MIN_TIMEOUT = 30;
+        // 最大超时时间（秒）
+        final long MAX_TIMEOUT = 300;
+
+        try {
+            // 统计所有设备的指令总数
+            int totalCommands = 0;
+
+            for (BsDevice device : deviceList) {
+                if (device == null || device.getHardwareId() == null) {
+                    totalCommands += DEFAULT_COMMANDS_PER_DEVICE;
+                    continue;
+                }
+
+                try {
+                    // 获取硬件信息
+                    BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
+                    if (hardware != null && StringUtils.isNotEmpty(hardware.getReadCommand())) {
+                        // 解析读取命令数量
+                        int commandCount = parseCommandCount(hardware.getReadCommand());
+                        totalCommands += commandCount;
+
+                        LOGGER.debug("设备[{}]硬件[{}]配置了{}条读取指令",
+                                device.getName(), hardware.getName(), commandCount);
+                    } else {
+                        totalCommands += DEFAULT_COMMANDS_PER_DEVICE;
+                    }
+                } catch (Exception e) {
+                    LOGGER.warn("获取设备[{}]硬件信息失败，使用默认指令数", device.getName(), e);
+                    totalCommands += DEFAULT_COMMANDS_PER_DEVICE;
+                }
+            }
+
+            // 计算超时时间
+            // 公式：总指令数 × 单指令超时时间 × 安全系数
+            long calculatedTimeout = (long) (totalCommands * SINGLE_COMMAND_TIMEOUT * SAFETY_FACTOR);
+
+            // 限制在最小和最大值之间
+            long finalTimeout = Math.max(MIN_TIMEOUT, Math.min(MAX_TIMEOUT, calculatedTimeout));
+
+            LOGGER.debug("网关采集超时计算: 设备数={}, 总指令数={}, 计算超时={}秒, 最终超时={}秒",
+                    deviceList.size(), totalCommands, calculatedTimeout, finalTimeout);
+
+            return finalTimeout;
+
+        } catch (Exception e) {
+            LOGGER.error("计算动态超时时间失败，使用默认最小超时时间", e);
+            return MIN_TIMEOUT;
+        }
+    }
+
+    /**
+     * 解析读取命令数量
+     *
+     * @param readCommand 读取命令JSON字符串，格式如：["cmd1", "cmd2"]
+     * @return 命令数量
+     */
+    private int parseCommandCount(String readCommand) {
+        final int DEFAULT_COMMANDS_PER_DEVICE = 2;
+
+        if (StringUtils.isEmpty(readCommand)) {
+            return DEFAULT_COMMANDS_PER_DEVICE;
+        }
+
+        try {
+            // 移除方括号和引号，按逗号分割
+            String cleaned = readCommand.replace("[", "").replace("]", "").replace("\"", "");
+            String[] commands = cleaned.split(",");
+
+            // 过滤空字符串
+            int count = 0;
+            for (String cmd : commands) {
+                if (StringUtils.isNotEmpty(cmd.trim())) {
+                    count++;
+                }
+            }
+
+            return count > 0 ? count : DEFAULT_COMMANDS_PER_DEVICE;
+
+        } catch (Exception e) {
+            LOGGER.warn("解析读取命令失败: {}", readCommand, e);
+            return DEFAULT_COMMANDS_PER_DEVICE;
         }
     }
     
@@ -287,21 +370,4 @@ public class DeviceDataCollector {
         // 这里只是一个空实现
         return commands;
     }
-    
-    /**
-     * 关闭资源
-     */
-    public void shutdown() {
-        if (collectorThreadPool != null && !collectorThreadPool.isShutdown()) {
-            collectorThreadPool.shutdown();
-            try {
-                if (!collectorThreadPool.awaitTermination(5, TimeUnit.SECONDS)) {
-                    collectorThreadPool.shutdownNow();
-                }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                collectorThreadPool.shutdownNow();
-            }
-        }
-    }
-} 
+}

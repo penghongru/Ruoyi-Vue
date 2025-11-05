@@ -34,11 +34,29 @@ import java.util.concurrent.locks.ReentrantLock;
 @Component
 public class NettyServerHandler extends BaseHandler<Object> {
     private static final Logger LOGGER = LoggerFactory.getLogger(NettyServerHandler.class);
-    // 信道指令锁超时时间（毫秒）
+
+    // 信道锁获取超时时间（毫秒）
+    // 当队列为空时使用，如果3秒还获取不到锁，说明网关可能有问题
     private static final long CHANNEL_LOCK_TIMEOUT = 3000;
-    
+
+    // 单个指令响应超时时间（毫秒）
+    // 这是指令实际发送后，等待设备响应的超时时间
+    // 不包含排队等待时间（排队等待由批量采集超时兜底）
+    private static final long COMMAND_RESPONSE_TIMEOUT = 3000;
+
+    // 指令等待超时时间（毫秒）
+    // 这是 future.get() 的兜底超时时间，防止设备完全不响应导致线程永远等待
+    // 设置为 10 秒，给设备足够的响应时间
+    private static final long COMMAND_WAIT_TIMEOUT = 10000;
+
     // 每个信道的互斥锁，确保同一时间只有一个线程在操作同一个信道
     private static final Map<Channel, Lock> CHANNEL_LOCKS = new ConcurrentHashMap<>();
+
+    // 每个信道的命令队列
+    private static final Map<Channel, LinkedBlockingQueue<CommandTask>> COMMAND_QUEUES = new ConcurrentHashMap<>();
+
+    // 每个信道当前正在执行的任务
+    private static final Map<Channel, CommandTask> CURRENT_TASKS = new ConcurrentHashMap<>();
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) {
@@ -136,9 +154,31 @@ public class NettyServerHandler extends BaseHandler<Object> {
                             validationPassed = true;
                         }
 
-                        // 校验通过,返回数据
+                        // 校验通过,检查响应时间并返回数据
                         if (validationPassed) {
-                            future.complete(hexData);
+                            // 检查响应时间（从指令实际发送到收到响应的时间）
+                            CommandTask currentTask = CURRENT_TASKS.get(ctx.channel());
+
+                            if (currentTask != null && currentTask.getSendTime() != null) {
+                                long responseTime = System.currentTimeMillis() - currentTask.getSendTime();
+
+                                if (responseTime > COMMAND_RESPONSE_TIMEOUT) {
+                                    LOGGER.error("网关: {} 指令响应超时! 响应时间: {}ms, 超时限制: {}ms, 指令: {}",
+                                            gatewayCode, responseTime, COMMAND_RESPONSE_TIMEOUT, sentCommand);
+                                    future.completeExceptionally(new ServiceException("终端响应超时"));
+                                } else {
+                                    LOGGER.debug("网关: {} 指令响应正常, 响应时间: {}ms, 指令: {}",
+                                            gatewayCode, responseTime, sentCommand);
+                                    future.complete(hexData);
+                                }
+                            } else {
+                                // 没有记录发送时间，直接返回数据
+                                LOGGER.debug("网关: {} 未记录发送时间，直接返回数据", gatewayCode);
+                                future.complete(hexData);
+                            }
+
+                            // 清理当前任务
+                            CURRENT_TASKS.remove(ctx.channel());
                             ctx.channel().attr(RESPONSE_FUTURE).set(null);
                             ctx.channel().attr(SENT_COMMAND).set(null);
 
@@ -159,7 +199,7 @@ public class NettyServerHandler extends BaseHandler<Object> {
         // 获取锁以确保线程安全
         Lock lock = getOrCreateLock(channel);
         boolean lockAcquired = false;
-        
+
         try {
             // 尝试获取锁，避免长时间阻塞
             lockAcquired = lock.tryLock(CHANNEL_LOCK_TIMEOUT, TimeUnit.MILLISECONDS);
@@ -167,15 +207,15 @@ public class NettyServerHandler extends BaseHandler<Object> {
                 LOGGER.warn("获取信道锁超时，无法处理队列中的下一个命令");
                 return;
             }
-            
+
             // 获取命令队列
             LinkedBlockingQueue<CommandTask> queue = getOrCreateCommandQueue(channel);
-            
+
             // 如果队列为空，直接返回
             if (queue.isEmpty()) {
                 return;
             }
-            
+
             // 获取但不移除队列头部元素
             CommandTask nextTask = queue.peek();
             if (nextTask != null && channel.attr(RESPONSE_FUTURE).get() == null) {
@@ -193,6 +233,12 @@ public class NettyServerHandler extends BaseHandler<Object> {
                         // 保存发送的指令,用于后续响应校验
                         channel.attr(SENT_COMMAND).set(sendCommand);
 
+                        // 记录实际发送时间
+                        nextTask.setSendTime(System.currentTimeMillis());
+
+                        // 保存当前任务
+                        CURRENT_TASKS.put(channel, nextTask);
+
                         // 转换为字节数组并发送
                         byte[] commandBytes = hexStringToByteArray(sendCommand);
                         channel.writeAndFlush(Unpooled.wrappedBuffer(commandBytes));
@@ -201,6 +247,8 @@ public class NettyServerHandler extends BaseHandler<Object> {
                     LOGGER.error("处理队列中的下一条指令失败", e);
                     nextTask.getFuture().completeExceptionally(
                             new ServiceException("处理队列中的指令失败: " + e.getMessage()));
+                    // 清理当前任务
+                    CURRENT_TASKS.remove(channel);
                     // 出错后继续处理下一条
                     processNextCommandInQueue(channel);
                 }
@@ -287,28 +335,39 @@ public class NettyServerHandler extends BaseHandler<Object> {
 //            }
             return "";
         }
-        
+
         // 获取该信道的互斥锁
         Lock lock = getOrCreateLock(channel);
         boolean lockAcquired = false;
-        
+
         try {
-            // 尝试获取锁，避免长时间阻塞
-            lockAcquired = lock.tryLock(CHANNEL_LOCK_TIMEOUT, TimeUnit.MILLISECONDS);
-            if (!lockAcquired) {
-                throw new ServiceException("获取信道锁超时，请稍后重试");
-            }
-            
             // 获取命令队列
             LinkedBlockingQueue<CommandTask> commandQueue = getOrCreateCommandQueue(channel);
-            
+
+            // 检查队列是否为空，决定锁获取策略
+            boolean queueEmpty = commandQueue.isEmpty();
+
+            if (queueEmpty) {
+                // 队列为空，使用短超时（3秒）
+                // 如果3秒还获取不到锁，说明网关可能有问题
+                lockAcquired = lock.tryLock(CHANNEL_LOCK_TIMEOUT, TimeUnit.MILLISECONDS);
+                if (!lockAcquired) {
+                    throw new ServiceException("获取信道锁超时，请稍后重试");
+                }
+            } else {
+                // 队列不为空，使用阻塞等待
+                // 由批量采集超时兜底，避免因排队等待而超时
+                lock.lock();
+                lockAcquired = true;
+            }
+
             // 创建命令任务
             CompletableFuture<String> future = new CompletableFuture<>();
             CommandTask task = new CommandTask(command, future);
-            
+
             // 获取当前活跃的Future
             CompletableFuture<String> activeFuture = channel.attr(RESPONSE_FUTURE).get();
-            
+
             if (activeFuture == null) {
                 // 没有活跃请求，直接处理
                 channel.attr(RESPONSE_FUTURE).set(future);
@@ -320,6 +379,12 @@ public class NettyServerHandler extends BaseHandler<Object> {
                 // 保存发送的指令,用于后续响应校验
                 channel.attr(SENT_COMMAND).set(sendCommand);
 
+                // 记录实际发送时间
+                task.setSendTime(System.currentTimeMillis());
+
+                // 保存当前任务
+                CURRENT_TASKS.put(channel, task);
+
                 // 转换为字节数组并发送
                 byte[] commandBytes = hexStringToByteArray(sendCommand);
                 LOGGER.debug("发送字节: {}", Arrays.toString(commandBytes));
@@ -328,42 +393,57 @@ public class NettyServerHandler extends BaseHandler<Object> {
             } else {
                 // 已有活跃请求，加入队列等待
                 commandQueue.offer(task);
-                LOGGER.info("网关: {} 当前有活跃请求，指令已加入队列，等待处理，队列长度: {}", 
+                LOGGER.info("网关: {} 当前有活跃请求，指令已加入队列，等待处理，队列长度: {}",
                         gateway.getName(), commandQueue.size());
             }
-            
-            // 等待响应或超时（优化：从3秒降低到1.5秒，提升响应速度）
-            try {
-                return future.get(1500, TimeUnit.MILLISECONDS);
-            } catch (TimeoutException e) {
-                // 从队列中移除任务
-                commandQueue.remove(task);
 
-                // 如果是当前活跃的任务超时，需要清除并处理下一个任务
+            // 等待响应，设置兜底超时（10秒）
+            // 说明：
+            // 1. 如果设备在3秒内响应，channelRead0 会检查响应时间，正常返回
+            // 2. 如果设备在3-10秒内响应，channelRead0 会抛出"响应超时"异常
+            // 3. 如果设备在10秒内完全不响应，future.get() 会抛出 TimeoutException
+            // 4. 整体超时由批量采集超时兜底
+            try {
+                return future.get(COMMAND_WAIT_TIMEOUT, TimeUnit.MILLISECONDS);
+            } catch (TimeoutException e) {
+                // 等待超时，设备完全没有响应
+                LOGGER.error("网关: {} 指令等待超时! 等待时间: {}ms, 指令: {}",
+                        gateway.getName(), COMMAND_WAIT_TIMEOUT, command);
+
+                // 清理资源
                 if (channel.attr(RESPONSE_FUTURE).get() == future) {
                     channel.attr(RESPONSE_FUTURE).set(null);
                     channel.attr(SENT_COMMAND).set(null);
+                    CURRENT_TASKS.remove(channel);
                     processNextCommandInQueue(channel);
                 }
 
-                throw new ServiceException("终端响应超时");
+                throw new ServiceException("设备无响应，等待超时");
             } catch (ExecutionException e) {
                 // 检查是否是当前活跃的任务
                 if (channel.attr(RESPONSE_FUTURE).get() == future) {
                     channel.attr(RESPONSE_FUTURE).set(null);
                     channel.attr(SENT_COMMAND).set(null);
+                    CURRENT_TASKS.remove(channel);
                     processNextCommandInQueue(channel);
                 }
 
-                throw new ServiceException("指令发送执行异常");
+                // 提取原始异常
+                Throwable cause = e.getCause();
+                if (cause instanceof ServiceException) {
+                    throw (ServiceException) cause;
+                } else {
+                    throw new ServiceException("指令发送执行异常: " + cause.getMessage());
+                }
             } catch (InterruptedException e) {
                 // 检查是否是当前活跃的任务
                 if (channel.attr(RESPONSE_FUTURE).get() == future) {
                     channel.attr(RESPONSE_FUTURE).set(null);
                     channel.attr(SENT_COMMAND).set(null);
+                    CURRENT_TASKS.remove(channel);
                     processNextCommandInQueue(channel);
                 }
-                
+
                 Thread.currentThread().interrupt();
                 throw new ServiceException("指令发送线程异常中断");
             }
@@ -383,18 +463,27 @@ public class NettyServerHandler extends BaseHandler<Object> {
     public static class CommandTask {
         private final String command;
         private final CompletableFuture<String> future;
-        
+        private volatile Long sendTime;  // 实际发送时间（毫秒）
+
         public CommandTask(String command, CompletableFuture<String> future) {
             this.command = command;
             this.future = future;
         }
-        
+
         public String getCommand() {
             return command;
         }
-        
+
         public CompletableFuture<String> getFuture() {
             return future;
+        }
+
+        public Long getSendTime() {
+            return sendTime;
+        }
+
+        public void setSendTime(Long sendTime) {
+            this.sendTime = sendTime;
         }
     }
     
@@ -402,10 +491,12 @@ public class NettyServerHandler extends BaseHandler<Object> {
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
         Channel channel = ctx.channel();
         LOGGER.info("客户端与服务端连接断开: {}", channel.remoteAddress());
-        
+
         // 移除通道锁和相关资源
         CHANNEL_LOCKS.remove(channel);
-        
+        COMMAND_QUEUES.remove(channel);
+        CURRENT_TASKS.remove(channel);
+
         // 调用父类方法
         super.channelInactive(ctx);
     }

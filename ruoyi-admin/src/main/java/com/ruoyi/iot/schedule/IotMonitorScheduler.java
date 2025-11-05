@@ -158,10 +158,7 @@ public class IotMonitorScheduler {
     public void destroy() {
         // 刷新数据缓冲区
         deviceDataBuffer.flush();
-        
-        // 关闭设备数据采集器
-        deviceDataCollector.shutdown();
-        
+
         LOGGER.info("IOT监控调度器已关闭");
     }
-} 
+}
