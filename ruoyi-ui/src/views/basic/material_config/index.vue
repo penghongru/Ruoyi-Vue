@@ -185,7 +185,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="物料配置编号" prop="code">
-              <el-input v-model="form.code" placeholder="请输入物料配置编号"/>
+              <el-input v-model="form.code" placeholder="不填时后端自动生成"/>
             </el-form-item>
           </el-col>
 <!--          <el-col :span="12">-->
@@ -321,7 +321,17 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {},
+      rules: {
+        name: [
+          { required: true, message: "物料名称不能为空", trigger: "blur" }
+        ],
+        spec: [
+          { required: true, message: "物料规格不能为空", trigger: "blur" }
+        ],
+        price: [
+          { required: true, message: "物料价格不能为空", trigger: "blur" }
+        ]
+      },
       // 物料配置导入参数
       upload: {
         // 是否显示弹出层（物料配置导入）
