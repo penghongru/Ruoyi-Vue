@@ -47,3 +47,4 @@ nbdist/
 !*/build/*.xml
 .vscode/settings.json
 ruoyi-ui/.env.development
+unpackage/
