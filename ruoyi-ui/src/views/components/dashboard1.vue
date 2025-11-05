@@ -240,17 +240,32 @@
               <table class="w100 t-c f12" style="border-collapse: collapse; border-spacing: 0;">
                 <tr class="item">
                   <th style="height: 45px;"></th>
-                  <th>产值</th>
-                  <th>压力<br />露点</th>
-                  <th>电</th>
-                  <th>气</th>
-                  <th>水</th>
+                  <th>
+                    产值
+                    <div style="font-size: 80%;">(万元)</div>
+                  </th>
+                  <th>
+                    压力露点
+                    <div style="font-size: 80%;">(°C)</div>
+                  </th>
+                  <th>
+                    电耗
+                    <div style="font-size: 80%;">(kw·h)</div>
+                  </th>
+                  <th>
+                    气耗
+                    <div style="font-size: 80%;">(m³)</div>
+                  </th>
+                  <th>
+                    水耗
+                    <div style="font-size: 80%;">(T)</div>
+                  </th>
                   <th>单位产<br />值能耗</th>
                 </tr>
                 <tr style="border-bottom: 1px solid #48382778;" v-if="energyAnalysisSeasonData.current">
                   <td style="height: 42px;">数值<br />(万元)</td>
                   <td>
-                    {{ energyAnalysisSeasonData.current.production }}
+                    {{ formatValue(energyAnalysisSeasonData.current.production) }}
                   </td>
                   <td>
                     {{ formatValue(energyAnalysisSeasonData.current.dewPoint) }}
