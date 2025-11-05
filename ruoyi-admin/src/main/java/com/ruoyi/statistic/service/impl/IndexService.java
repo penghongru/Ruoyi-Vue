@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableSet;
 import com.ruoyi.business.basic.domain.BsCarbonEmission;
 import com.ruoyi.business.basic.domain.BsCustomerInfoConfig;
 import com.ruoyi.business.basic.service.IBsCarbonEmissionService;
-import com.ruoyi.business.basic.service.IBsElectricityTariffService;
 import com.ruoyi.business.basic.service.IBsWaterFeeService;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.exception.ServiceException;
@@ -581,14 +580,20 @@ public class IndexService extends IndexBasicService {
             }
         }
         // 获取环比数据
-        Double todayDeviceRun = getDeviceStopByDay(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
-        Double yesterdayDeviceRun = getDeviceStopByDay(DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1)));
+        Double todayDeviceStop = getDeviceStopByDay(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
+        Double yesterdayDeviceStop = getDeviceStopByDay(DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1)));
         // 获取同行标杆数据
         BsCustomerInfoConfig customerInfoConfig = getCustomerInfoConfig();
         return ImmutableMap.<String, Object>builder()
-                .put("todayDeviceRunRate", todayDeviceRun)
-                .put("m2mDeviceRunRate", todayDeviceRun - yesterdayDeviceRun)
-                .put("deviceRunRateStand", Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEquipmentUtilizationStand).orElse(BigDecimal.ZERO))
+                .put("todayDeviceRunRate", todayDeviceStop)
+                .put("m2mDeviceRunRate", todayDeviceStop - yesterdayDeviceStop)
+                .put("deviceRunRateStand", Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEquipmentUtilizationStand)
+                        .map(v -> {
+                            double standRate = v.doubleValue();
+                            double stopRate = 100.0 - standRate;
+                            return roundDouble(stopRate * 24.0 * 60.0 * 60.0 / 100.0, DECIMAL_PLACES);
+                        })
+                        .orElse(0.0))
                 .put("xAxis", days.stream().map(day -> day.substring(5)).collect(Collectors.toList()))
                 .put("productions", productions)
                 .put("dewPoints", dewPoints)
@@ -818,7 +823,7 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getDewPointByMonth)
                 .average()
-                .orElse(0.0),DECIMAL_PLACES);
+                .orElse(0.0), DECIMAL_PLACES);
         Double currentElectricityCost = current.parallelStream()
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByMonth)
@@ -907,7 +912,7 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getDewPointByMonth)
                 .average()
-                .orElse(0.0),DECIMAL_PLACES);
+                .orElse(0.0), DECIMAL_PLACES);
         Double currentElectricityCost = current.parallelStream()
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByMonth)
@@ -1121,7 +1126,7 @@ public class IndexService extends IndexBasicService {
         Double currentElectricityCost = roundDouble(currentWeek.parallelStream()
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByDay)
-                .sum(),DECIMAL_PLACES);
+                .sum(), DECIMAL_PLACES);
         Double currentElectricityBill = currentWeek.parallelStream()
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityBillByDay)
