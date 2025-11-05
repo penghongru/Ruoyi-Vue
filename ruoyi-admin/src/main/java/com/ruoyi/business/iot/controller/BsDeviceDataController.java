@@ -10,7 +10,9 @@ import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
+import com.ruoyi.business.iot.domain.DeviceRealtimeCache;
 import com.ruoyi.business.iot.domain.PropertyHistoryResponse;
+import com.ruoyi.business.iot.service.AsyncRefreshRealTimeDataService;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.business.iot.service.RealTimeDataCollectionService;
 import com.ruoyi.business.iot.util.TDengineBizJdbcUtil;
@@ -84,6 +86,8 @@ public class BsDeviceDataController extends BaseController {
     private RedisCache redisCache;
     @Resource
     private RedisDistributedLock distributedLock;
+    @Resource
+    private AsyncRefreshRealTimeDataService asyncRefreshRealTimeDataService;
 
 
     @ApiOperation("手动录入设备数据")
@@ -329,9 +333,10 @@ public class BsDeviceDataController extends BaseController {
         }
     }
 
-    @ApiOperation("查询设备实时数据")
-    @GetMapping("/realtime/{deviceId}")
-    public AjaxResult getRealTimeData(@PathVariable("deviceId") Long deviceId) {
+    @ApiOperation("查询设备实时数据（旧版，已废弃）")
+    @Deprecated
+    @GetMapping("/realtime/old/{deviceId}")
+    public AjaxResult getRealTimeDataOld(@PathVariable("deviceId") Long deviceId) {
         if (deviceId == null) {
             return AjaxResult.error("设备ID不能为空");
         }
@@ -340,6 +345,67 @@ public class BsDeviceDataController extends BaseController {
 
         List<PropertyHistory> propertyHistories = concurrentSum(cacheKey, deviceId, id -> sumRealTimeData(Long.parseLong(id)));
         return AjaxResult.success(propertyHistories);
+    }
+
+    @ApiOperation("查询设备实时数据（异步刷新策略）")
+    @GetMapping("/realtime/{deviceId}")
+    public AjaxResult getRealTimeData(@PathVariable("deviceId") Long deviceId) {
+        List<PropertyHistory> data = asyncRefreshRealTimeDataService.getRealTimeData(deviceId);
+
+        // 获取缓存信息，附加到返回结果中
+        DeviceRealtimeCache cacheInfo = asyncRefreshRealTimeDataService.getCacheInfo(deviceId);
+
+        AjaxResult result = AjaxResult.success(data);
+        if (cacheInfo != null) {
+            result.put("collectTime", cacheInfo.getCollectDate());
+            result.put("dataAge", cacheInfo.getAgeInSeconds());
+        }
+
+        return result;
+    }
+
+    @ApiOperation("清除设备缓存")
+    @DeleteMapping("/cache/{deviceId}")
+    @PreAuthorize("@ss.hasPermi('business:device:cache:clear')")
+    public AjaxResult clearCache(@PathVariable("deviceId") Long deviceId) {
+        asyncRefreshRealTimeDataService.evictCache(deviceId);
+        return AjaxResult.success("缓存已清除");
+    }
+
+    @ApiOperation("清除所有设备缓存")
+    @DeleteMapping("/cache/all")
+    @PreAuthorize("@ss.hasPermi('business:device:cache:clear')")
+    public AjaxResult clearAllCache() {
+        asyncRefreshRealTimeDataService.evictAllCache();
+        return AjaxResult.success("所有缓存已清除");
+    }
+
+    @ApiOperation("获取缓存统计信息")
+    @GetMapping("/cache/stats")
+    @PreAuthorize("@ss.hasPermi('business:device:cache:stats')")
+    public AjaxResult getCacheStats() {
+        AsyncRefreshRealTimeDataService.CacheStatistics stats =
+            asyncRefreshRealTimeDataService.getCacheStatistics();
+        return AjaxResult.success(stats);
+    }
+
+    @ApiOperation("获取设备缓存详情")
+    @GetMapping("/cache/info/{deviceId}")
+    @PreAuthorize("@ss.hasPermi('business:device:cache:query')")
+    public AjaxResult getCacheInfo(@PathVariable("deviceId") Long deviceId) {
+        DeviceRealtimeCache cacheInfo = asyncRefreshRealTimeDataService.getCacheInfo(deviceId);
+
+        if (cacheInfo == null) {
+            return AjaxResult.error("该设备无缓存数据");
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("deviceId", cacheInfo.getDeviceId());
+        result.put("collectTime", cacheInfo.getCollectDate());
+        result.put("dataAge", cacheInfo.getAgeInSeconds());
+        result.put("dataCount", cacheInfo.getData() != null ? cacheInfo.getData().size() : 0);
+
+        return AjaxResult.success(result);
     }
 
     @ApiOperation("获取参数的历史数据（支持日/周模式）")
