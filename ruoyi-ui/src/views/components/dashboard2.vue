@@ -423,7 +423,10 @@ export default {
       energyUseRateAnalysisData: {},
       deviceRunningAnalysisData: {},
       energyCostTbaleData: {},
-      customerInfo: {}
+      customerInfo: {},
+      // 单位能耗相关数据
+      energyGasElectricityUseDataData: [],  // 气电使用数据表格
+      energyUnitCostTrendData: {}  // 单位能耗趋势图表数据
     };
   },
   methods: {

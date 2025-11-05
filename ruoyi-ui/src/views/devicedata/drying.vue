@@ -262,8 +262,12 @@ export default {
             this.deviceObj = newData
           }
 
-          // 更新最后更新时间
-          this.lastUpdateTime = new Date().toISOString()
+          // 更新最后更新时间 - 使用接口返回的 collectTime
+          if (response.collectTime) {
+            this.lastUpdateTime = response.collectTime
+          } else {
+            this.lastUpdateTime = new Date().toISOString()
+          }
 
           // 关闭加载状态
           this.loading = false
@@ -277,12 +281,12 @@ export default {
           this.loading = false
         }
 
-        // 每10秒执行一次，但需要检查设备状态
+        // 每5秒执行一次，但需要检查设备状态
         this.realtimeTimer = setTimeout(() => {
           if (this.deviceList[this.active] && this.deviceList[this.active].gatewayStatus !== '离线') {
             this.getDeviceRealtime(this.deviceList[this.active].id)
           }
-        }, 10 * 1000)
+        }, 5 * 1000)
       }).catch((error) => {
         console.error('Error fetching device realtime data:', error);
         // 出错时也要关闭加载状态
@@ -292,7 +296,7 @@ export default {
           if (this.deviceList[this.active] && this.deviceList[this.active].gatewayStatus !== '离线') {
             this.getDeviceRealtime(this.deviceList[this.active].id)
           }
-        }, 10 * 1000)
+        }, 5 * 1000)
       })
     },
     // 清除定时器

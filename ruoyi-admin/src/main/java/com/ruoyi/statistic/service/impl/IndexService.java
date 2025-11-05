@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableSet;
 import com.ruoyi.business.basic.domain.BsCarbonEmission;
 import com.ruoyi.business.basic.domain.BsCustomerInfoConfig;
 import com.ruoyi.business.basic.service.IBsCarbonEmissionService;
-import com.ruoyi.business.basic.service.IBsElectricityTariffService;
 import com.ruoyi.business.basic.service.IBsWaterFeeService;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.exception.ServiceException;
@@ -581,14 +580,20 @@ public class IndexService extends IndexBasicService {
             }
         }
         // 获取环比数据
-        Double todayDeviceRun = getDeviceStopByDay(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
-        Double yesterdayDeviceRun = getDeviceStopByDay(DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1)));
+        Double todayDeviceStop = getDeviceStopByDay(DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
+        Double yesterdayDeviceStop = getDeviceStopByDay(DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getDateBefore(new Date(), 1)));
         // 获取同行标杆数据
         BsCustomerInfoConfig customerInfoConfig = getCustomerInfoConfig();
         return ImmutableMap.<String, Object>builder()
-                .put("todayDeviceRunRate", todayDeviceRun)
-                .put("m2mDeviceRunRate", todayDeviceRun - yesterdayDeviceRun)
-                .put("deviceRunRateStand", Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEquipmentUtilizationStand).orElse(BigDecimal.ZERO))
+                .put("todayDeviceRunRate", todayDeviceStop)
+                .put("m2mDeviceRunRate", todayDeviceStop - yesterdayDeviceStop)
+                .put("deviceRunRateStand", Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEquipmentUtilizationStand)
+                        .map(v -> {
+                            double standRate = v.doubleValue();
+                            double stopRate = 100.0 - standRate;
+                            return roundDouble(stopRate * 24.0 * 60.0 * 60.0 / 100.0, DECIMAL_PLACES);
+                        })
+                        .orElse(0.0))
                 .put("xAxis", days.stream().map(day -> day.substring(5)).collect(Collectors.toList()))
                 .put("productions", productions)
                 .put("dewPoints", dewPoints)
@@ -814,11 +819,11 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getProductionValueByMonth)
                 .sum();
-        Double currentDewPoint = current.parallelStream()
+        Double currentDewPoint = roundDouble(current.parallelStream()
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getDewPointByMonth)
                 .average()
-                .orElse(0.0);
+                .orElse(0.0), DECIMAL_PLACES);
         Double currentElectricityCost = current.parallelStream()
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByMonth)
@@ -903,11 +908,11 @@ public class IndexService extends IndexBasicService {
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getProductionValueByMonth)
                 .sum();
-        Double currentDewPoint = current.parallelStream()
+        Double currentDewPoint = roundDouble(current.parallelStream()
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getDewPointByMonth)
                 .average()
-                .orElse(0.0);
+                .orElse(0.0), DECIMAL_PLACES);
         Double currentElectricityCost = current.parallelStream()
                 .peek(month -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByMonth)
@@ -1118,10 +1123,10 @@ public class IndexService extends IndexBasicService {
                 .mapToDouble(this::getDewPointByDay)
                 .average()
                 .orElse(0.0);
-        Double currentElectricityCost = currentWeek.parallelStream()
+        Double currentElectricityCost = roundDouble(currentWeek.parallelStream()
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityCostByDay)
-                .sum();
+                .sum(), DECIMAL_PLACES);
         Double currentElectricityBill = currentWeek.parallelStream()
                 .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
                 .mapToDouble(this::getElectricityBillByDay)
@@ -1330,11 +1335,33 @@ public class IndexService extends IndexBasicService {
         double dewPoint = getDewPointTodayByDeviceIds(deviceIds);
         double realtimeFlow = getRealtimeFlowTodayByDeviceIds(deviceIds);
         double outAirCompress = getOutAirCompressTodayByDeviceIds(deviceIds);
-        return ImmutableMap.of(
-                "dewPoint", dewPoint,
-                "realtimeFlow", realtimeFlow,
-                "outAirCompress", outAirCompress
-        );
+
+        // 获取设备状态统计（按产品类型分组）
+        Map<String, Object> deviceStatusStats = deviceService.getDeviceStatusByProductType(deviceIds);
+
+        // 构建干燥机统计数据
+        Map<String, Object> dryerStats = new HashMap<>();
+        dryerStats.put("running", deviceStatusStats.getOrDefault("dryer_running", 0L));
+        dryerStats.put("shutdown", deviceStatusStats.getOrDefault("dryer_shutdown", 0L));
+        dryerStats.put("offline", deviceStatusStats.getOrDefault("dryer_offline", 0L));
+        dryerStats.put("maintain", deviceStatusStats.getOrDefault("dryer_maintain", 0L));
+        dryerStats.put("fault", deviceStatusStats.getOrDefault("dryer_fault", 0L));
+
+        // 构建空压机统计数据
+        Map<String, Object> compressorStats = new HashMap<>();
+        compressorStats.put("running", deviceStatusStats.getOrDefault("compressor_running", 0L));
+        compressorStats.put("shutdown", deviceStatusStats.getOrDefault("compressor_shutdown", 0L));
+        compressorStats.put("offline", deviceStatusStats.getOrDefault("compressor_offline", 0L));
+        compressorStats.put("maintain", deviceStatusStats.getOrDefault("compressor_maintain", 0L));
+        compressorStats.put("fault", deviceStatusStats.getOrDefault("compressor_fault", 0L));
+
+        return ImmutableMap.<String, Object>builder()
+                .put("dewPoint", dewPoint)
+                .put("realtimeFlow", realtimeFlow)
+                .put("outAirCompress", outAirCompress)
+                .put("dryer", dryerStats)
+                .put("compressor", compressorStats)
+                .build();
     }
 
 }

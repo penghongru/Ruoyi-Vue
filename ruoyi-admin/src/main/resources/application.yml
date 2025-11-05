@@ -26,7 +26,7 @@ iot:
     capacity: 10000
     # 队列刷新时间（秒）
     flushInterval: 5
-  # 设备数据采集器
+  # 设备数据采集器（已废弃，保留配置以防兼容性问题）
   collector:
     # 核心线程数量
     corePoolSize: 20
@@ -36,6 +36,24 @@ iot:
     queueCapacity: 5000
     # 超时时间（秒）
     timeout: 30
+  # 网关并发采集线程池配置
+  gateway:
+    collector:
+      # 核心线程数量（建议设置为网关数量）
+      core-pool-size: 5
+      # 最大线程数量（建议设置为网关数量的2倍）
+      max-pool-size: 10
+      # 任务队列长度
+      queue-capacity: 100
+      # 单个网关采集超时时间（秒）
+      timeout-seconds: 300
+  # 硬件信息缓存配置
+  hardware:
+    cache:
+      # 缓存最大数量
+      max-size: 1000
+      # 缓存过期时间（分钟）
+      expire-minutes: 60
 
 # 设备数据模拟配置
 device:
