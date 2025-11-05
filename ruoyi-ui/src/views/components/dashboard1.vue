@@ -478,6 +478,14 @@ export default {
           this.customerInfo = res.rows.length > 0 ? res.rows[0] : {}
           this.customerInfo.logo = process.env.VUE_APP_BASE_API + this.customerInfo.logo
         }
+
+        this.runNowTime();
+        this.energyConsumption();
+        this.energyAnalysisSeason();
+        this.energyCostTrend();
+        this.getMonitorDeviceList();
+        this.realtimeStatistics();
+        this.energyElectricityCostCategory();
       })
     },
     formatLargeNumber(num) {
@@ -909,13 +917,6 @@ export default {
   },
   created() {
     this.listCustomer_info_config();
-    this.runNowTime();
-    this.energyConsumption();
-    this.energyAnalysisSeason();
-    this.energyCostTrend();
-    this.getMonitorDeviceList();
-    this.realtimeStatistics();
-    this.energyElectricityCostCategory();
   }
 };
 </script>

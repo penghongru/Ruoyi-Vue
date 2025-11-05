@@ -10,7 +10,7 @@
       <el-form class="search-box" :model="queryParams" ref="queryForm" :inline="true">
         <el-form-item label="物料配置编号" prop="code">
           <el-input
-            v-model="queryParams.code"
+            v-model="queryParams.id"
             placeholder="请输入物料配置编号"
             clearable
             @keyup.enter.native="handleQuery"
