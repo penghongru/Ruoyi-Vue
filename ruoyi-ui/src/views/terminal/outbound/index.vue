@@ -253,7 +253,11 @@ export default {
       this.doWarehouseRecord(this.str)
     },
     doWarehouseRecord (str) {
-      var arr = JSON.parse(str)
+      var arr = ''
+      try {
+        arr = JSON.parse(str)
+      } catch (e) {
+      }
       var postData = {}
       if (typeof arr === 'object') {
         postData.uploadInfo = arr.ewmwb
