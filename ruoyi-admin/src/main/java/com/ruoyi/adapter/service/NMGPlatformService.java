@@ -62,9 +62,8 @@ public class NMGPlatformService {
                     .put("entId", entId)
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
-            body.put("apiName", "/listProduceFacilities");
             Unirest.setTimeouts(0, 0);
-            response = Unirest.post(urlMap.get("url"))
+            response = Unirest.post(urlMap.get("listProduceFacilities"))
                     .header("Content-Type", "application/json")
                     .body(JSONObject.toJSONString(body))
                     .asString();
@@ -89,9 +88,8 @@ public class NMGPlatformService {
                     .put("entId", entId)
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
-            body.put("apiName", "/listStorageInfo");
             Unirest.setTimeouts(0, 0);
-            response = Unirest.post(urlMap.get("url"))
+            response = Unirest.post(urlMap.get("listStorageInfo"))
                     .header("Content-Type", "application/json")
                     .body(JSONObject.toJSONString(body))
                     .asString();
@@ -116,9 +114,8 @@ public class NMGPlatformService {
                     .put("entId", entId)
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
-            body.put("apiName", "/listWasteInfo");
             Unirest.setTimeouts(0, 0);
-            response = Unirest.post(urlMap.get("url"))
+            response = Unirest.post(urlMap.get("listWasteInfo"))
                     .header("Content-Type", "application/json")
                     .body(JSONObject.toJSONString(body))
                     .asString();
@@ -153,9 +150,8 @@ public class NMGPlatformService {
                     .put("packageCode", packageCode)
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
-            body.put("apiName", "/package/label");
             Unirest.setTimeouts(0, 0);
-            response = Unirest.post(urlMap.get("url"))
+            response = Unirest.post(urlMap.get("packageLabel"))
                     .header("Content-Type", "application/json")
                     .body(JSONObject.toJSONString(body))
                     .asString();
@@ -189,9 +185,8 @@ public class NMGPlatformService {
                     .put("packageCode", packageCode)
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
-            body.put("apiName", "/cancelweight");
             Unirest.setTimeouts(0, 0);
-            response = Unirest.post(urlMap.get("url"))
+            response = Unirest.post(urlMap.get("cancelweight"))
                     .header("Content-Type", "application/json")
                     .body(JSONObject.toJSONString(body))
                     .asString();
@@ -234,9 +229,8 @@ public class NMGPlatformService {
                     .put("remark", "称重入库")
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
-            body.put("apiName", "/weight");
             Unirest.setTimeouts(0, 0);
-            response = Unirest.post(urlMap.get("url"))
+            response = Unirest.post(urlMap.get("weight"))
                     .header("Content-Type", "application/json")
                     .body(JSONObject.toJSONString(body))
                     .asString();
@@ -276,9 +270,8 @@ public class NMGPlatformService {
                     .put("packageCodes", JSONObject.toJSONString(ImmutableList.of(packageCode)))
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
-            body.put("apiName", "/outInventory");
             Unirest.setTimeouts(0, 0);
-            response = Unirest.post(urlMap.get("url"))
+            response = Unirest.post(urlMap.get("outInventory"))
                     .header("Content-Type", "application/json")
                     .body(JSONObject.toJSONString(body))
                     .asString();
