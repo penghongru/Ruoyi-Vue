@@ -102,21 +102,21 @@
 
           <el-table v-loading="loading" :data="WarehouseRecordList" @selection-change="handleSelectionChange" @row-click="onRowClick" :height="cardHeight">
             <el-table-column label="序号" align="center" width="80" prop="id" />
-            <el-table-column label="废物类别" align="center">
+            <el-table-column label="废物名称" align="center">
               <template slot-scope="scope">
                 <span v-for="(item, idx) in wasteList" v-if="item.id === scope.row.wasteId">
                   {{ item.name }}
                 </span>
               </template>
             </el-table-column>
-            <el-table-column label="废物代码" align="center">
+            <el-table-column label="废物类别" align="center">
               <template slot-scope="scope">
                 <span v-for="(item, idx) in wasteList" v-if="item.id === scope.row.wasteId">
                   {{ item.bigNo }}
                 </span>
               </template>
             </el-table-column>
-            <el-table-column label="废物名称" align="center" class-name="small-padding fixed-width">
+            <el-table-column label="产废类型" align="center" class-name="small-padding fixed-width">
               <template slot-scope="scope">
                 <span v-for="(item, idx) in wasteList" v-if="item.id === scope.row.wasteId">
                   {{ item.type }}
@@ -200,13 +200,13 @@
                 <td style="width: 260px;"></td>
               </tr>
               <tr>
-                <th>废物类别</th>
+                <th>废物名称</th>
                 <td>
                   <span v-for="(item, idx) in wasteList" v-if="item.id === form.wasteId">
                     {{ item.name }}
                   </span>
                 </td>
-                <th>废物代码</th>
+                <th>废物类别</th>
                 <td>
                   <span v-for="(item, idx) in wasteList" v-if="item.id === form.wasteId">
                     {{ item.bigNo }}
@@ -214,7 +214,7 @@
                 </td>
               </tr>
               <tr>
-                <th>废物名称</th>
+                <th>产废类型</th>
                 <td>
                   <span v-for="(item, idx) in wasteList" v-if="item.id === form.wasteId">
                     {{ item.type }}
