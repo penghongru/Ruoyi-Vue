@@ -1,7 +1,6 @@
 package com.ruoyi.adapter.encrypt;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import sun.misc.BASE64Decoder;
 
 import javax.crypto.*;
 import javax.crypto.spec.IvParameterSpec;
@@ -214,14 +213,11 @@ public class TestEncrypt {
             // 秘钥位数处理转换.
             sm4Key = sm4KeyPadding(sm4Key);
             // base64格式秘钥转换：sm4Key to byte[].
-            BASE64Decoder decoder = new BASE64Decoder();
-            //sm4KeyBytes = Base64.getDecoder().decode(sm4Key.getBytes(StandardCharsets.UTF_8));
-            keyBts = decoder.decodeBuffer(sm4Key);
-            //keyBts = Base64.getDecoder().decode(sm4Key);
+            keyBts = Base64.getDecoder().decode(sm4Key);
             // base64格式密文转换：cipherText to byte[].
-            cipherBts = decoder.decodeBuffer(cipherText);
+            cipherBts = Base64.getDecoder().decode(cipherText);
             plainBytes = decryptCbcPadding(cipherBts, keyBts);
-        } catch (NoSuchAlgorithmException | NoSuchProviderException | NoSuchPaddingException | BadPaddingException | IllegalBlockSizeException | IOException e) {
+        } catch (NoSuchAlgorithmException | NoSuchProviderException | NoSuchPaddingException | BadPaddingException | IllegalBlockSizeException e) {
             e.printStackTrace();
         }
         // 将解密结果转换为字符串：srcData to String.
@@ -260,10 +256,7 @@ public class TestEncrypt {
                 targetSm4Key = "";
                 return targetSm4Key;
             }
-            BASE64Decoder decoder = new BASE64Decoder();
-            //sm4KeyBytes = Base64.getDecoder().decode(sm4Key.getBytes(StandardCharsets.UTF_8));
-            sm4KeyBytes = decoder.decodeBuffer(sm4Key);
-            //System.out.println(new String(decoder.decodeBuffer(sm4Key), "UTF-8"));
+            sm4KeyBytes = Base64.getDecoder().decode(sm4Key);
             // 若Key超长，则除去多余的内容.
             if (sm4KeyBytes.length > SM4_KEY_LENGTH) {
                 targetSm4KeyBts = new byte[SM4_KEY_LENGTH];

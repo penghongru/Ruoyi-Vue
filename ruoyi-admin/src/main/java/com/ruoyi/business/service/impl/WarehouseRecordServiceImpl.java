@@ -78,14 +78,16 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
         // 先保存本地数据（在事务中）
         int row = insertWarehouseRecordToDb(warehouseRecord);
 
-        // 省平台上报移出事务（异步处理）
+        // 省平台上报（如果失败会删除本地数据并抛出异常给前端）
         if (row == 1 && "0".equals(warehouseRecord.getType())) {
             try {
                 platformActionService.uploadWeightInfo(warehouseRecord.getId());
             } catch (Exception e) {
-                // 记录上报失败，但不影响本地数据
-                log.error("省平台上报失败，记录ID: {}, 错误: {}", warehouseRecord.getId(), e.getMessage());
-                // 可以加入重试队列或设置失败状态
+                // 上报失败，删除刚才保存的数据，避免用户使用上报失败的数据打印标签
+                log.error("省平台上报失败，删除入库记录ID: {}, 错误: {}", warehouseRecord.getId(), e.getMessage());
+                warehouseRecordMapper.deleteWarehouseRecordById(warehouseRecord.getId());
+                // 重新抛出异常给前端
+                throw e;
             }
         }
         return row;
@@ -108,14 +110,16 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
         // 先保存本地数据（在事务中）
         int row = insertWarehouseRecordToDb(warehouseRecord);
 
-        // 省平台上报移出事务（异步处理）
+        // 省平台上报（如果失败会删除本地数据并抛出异常给前端）
         if (row == 1 && "0".equals(warehouseRecord.getType())) {
             try {
                 platformActionService.uploadWeightInfo(warehouseRecord.getId());
             } catch (Exception e) {
-                // 记录上报失败，但不影响本地数据
-                log.error("省平台上报失败，记录ID: {}, 错误: {}", warehouseRecord.getId(), e.getMessage());
-                // 可以加入重试队列或设置失败状态
+                // 上报失败，删除刚才保存的数据，避免用户使用上报失败的数据打印标签
+                log.error("省平台上报失败，删除入库记录ID: {}, 错误: {}", warehouseRecord.getId(), e.getMessage());
+                warehouseRecordMapper.deleteWarehouseRecordById(warehouseRecord.getId());
+                // 重新抛出异常给前端
+                throw e;
             }
         }
         return warehouseRecord;
