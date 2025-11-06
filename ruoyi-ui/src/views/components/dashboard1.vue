@@ -263,7 +263,7 @@
                   <th>单位产<br />值能耗</th>
                 </tr>
                 <tr style="border-bottom: 1px solid #48382778;" v-if="energyAnalysisSeasonData.current">
-                  <td style="height: 42px;">数值<br />(万元)</td>
+                  <td style="height: 42px;">数值</td>
                   <td>
                     {{ formatValue(energyAnalysisSeasonData.current.production) }}
                   </td>
@@ -405,7 +405,7 @@
               故障停机时间/压力露点
             </div>
             <div class="pos-a f14" style="top: 30px; right: 10px;">
-              {{ deviceRunningAnalysisObj.todayDeviceRunRate }}%
+              {{ deviceRunningAnalysisObj.todayDeviceRunRate }}分钟
               <span style="background-color: #fa5151; padding: 1px 3px; color: #fff;">{{ deviceRunningAnalysisObj.m2mDeviceRunRate }}%</span>
             </div>
             <div class="p-10 m-t-lg">

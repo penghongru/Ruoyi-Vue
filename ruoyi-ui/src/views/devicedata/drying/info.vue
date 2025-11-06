@@ -78,11 +78,25 @@
         </div>
       </el-col>
     </el-row>
+
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="520px">
+      <div class="m-t">
+        请输入远程操控密码
+      </div>
+      <div class="m-t-xs">
+        <el-input v-model="password" placeholder="请输入远程操控密码" />
+      </div>
+      <div class="dialog-footer m-t">
+        <el-button @click="open = false">取 消</el-button>
+        <el-button type="primary" @click="submitForm" :loading="post">确 定</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 <script>
 import { getProduct } from "@/api/business/product";
 import { getDeviceHistory } from '@/api/business/device'
+import { listConfig } from '@/api/system/config'
 import LineChart from '../../dashboard/LineChart.vue'
 import Mi01 from './mi/01.vue'
 import Mi02 from './mi/02.vue'
@@ -130,6 +144,11 @@ export default {
       chartData: {},
       list: [],
       lineY: 0,
+      title: '',
+      open: false,
+      post: false,
+      password: '',
+      configPwd: ''
     }
   },
   watch: {
@@ -161,15 +180,24 @@ export default {
         this.refChartData()
       })
     },
+    submitForm () {
+      if (!this.password) {
+        this.$message.error('请输入密码')
+        return
+      }
+      if (this.password !== this.configPwd) {
+        this.$message.error('密码错误')
+        return
+      }
+      this.post = true
+    },
     confirmOpenClose() {
       if (this.device.gatewayStatus === '离线') {
-        this.$confirm('确定要关闭设备开关吗').then(_ => {
-          
-        }).catch(_ => {});
+        this.title = '确定要关闭设备开关吗'
+        this.open = true
       } else {
-        this.$confirm('确定要启动设备开关吗').then(_ => {
-          
-        }).catch(_ => {});
+        this.title = '确定要启动设备开关吗'
+        this.open = true
       }
     },
     refChartData () {
@@ -257,10 +285,18 @@ export default {
           }
         })
       }
+    },
+    listConfig () {
+      listConfig({ configKey: 'remote_control_password' }).then(response => {
+        if (response.rows && response.rows[0]) {
+          this.configPwd = response.rows[0].configValue
+        }
+      })
     }
   },
   created() {
     this.getProduct()
+    this.listConfig()
   }
 }
 </script>
