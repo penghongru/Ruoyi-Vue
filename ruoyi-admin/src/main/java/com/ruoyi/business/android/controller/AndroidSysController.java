@@ -4,6 +4,7 @@ import com.ruoyi.business.android.domain.dto.AndroidResponse;
 import com.ruoyi.business.android.domain.dto.GetDeviceResponse;
 import com.ruoyi.business.android.domain.dto.PostDeviceHexsRequest;
 import com.ruoyi.business.android.service.IAndroidDeviceService;
+import com.ruoyi.common.annotation.Anonymous;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,7 @@ import java.util.List;
 @Api(tags = "Android系统接口")
 @RestController
 @RequestMapping("/sys")
+@Anonymous
 public class AndroidSysController {
 
     @Autowired

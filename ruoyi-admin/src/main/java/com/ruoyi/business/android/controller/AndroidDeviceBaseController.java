@@ -5,6 +5,7 @@ import com.ruoyi.business.android.domain.dto.DeviceLocation;
 import com.ruoyi.business.android.domain.dto.DeviceSignRequest;
 import com.ruoyi.business.android.domain.dto.DeviceSignResponse;
 import com.ruoyi.business.android.service.IAndroidDeviceService;
+import com.ruoyi.common.annotation.Anonymous;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,7 @@ import java.util.List;
 @Api(tags = "Android设备基础接口")
 @RestController
 @RequestMapping("/DeviceBase")
+@Anonymous
 public class AndroidDeviceBaseController {
 
     @Autowired
