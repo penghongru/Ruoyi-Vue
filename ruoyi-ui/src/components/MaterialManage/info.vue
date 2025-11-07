@@ -39,7 +39,10 @@ export default {
   watch: {
     'materialId': function () {
       this.getMaterial_config()
-    }
+    },
+    'materialCode': function () {
+      this.getMaterial_config()
+    },
   },
   methods: {
     getMaterial_config () {

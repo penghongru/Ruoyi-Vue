@@ -159,7 +159,7 @@
       </el-col>
       <el-col :span="11">
         <el-row :gutter="0">
-          <el-col :span="11" v-if="device.isPressureDiff === 1">
+          <el-col :span="11" v-if="device.isPressureDiff === '1'">
             <div class="p-r-xs">
               {{ getName('A001085') }}
               {{ getUnit('A001085') }}
@@ -168,7 +168,7 @@
               </div>
             </div>
           </el-col>
-          <el-col :span="11" v-if="device.isGasRegenerate === 1">
+          <el-col :span="11" v-if="device.isGasRegenerate === '1'">
             <div class="p-l-xs">
               再生气耗
               <div class="m-t-xs t-c small-br b-black-1">
@@ -176,7 +176,7 @@
               </div>
             </div>
           </el-col>
-          <el-col :span="2" v-if="device.isGasRegenerate === 1">
+          <el-col :span="2" v-if="device.isGasRegenerate === '1'">
             <div style="margin-top: 27px; margin-left: 3px;">
               {{ getUnit('A001086') }}
             </div>

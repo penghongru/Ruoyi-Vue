@@ -75,18 +75,18 @@
       </el-row>
 
       <el-row class="m-t">
-        <el-col :span="5" v-if="device.isPressurePoint === 1">
+        <el-col :span="5" v-if="device.isPressurePoint === '1'">
           压力露点
         </el-col>
-        <el-col :span="4" v-if="device.isPressurePoint === 1">
+        <el-col :span="4" v-if="device.isPressurePoint === '1'">
           <div class="t-c b-black-1" style="width: 90%;">
             {{ getValue('A001008') }}
           </div>
         </el-col>
-        <el-col :span="3" v-if="device.isPressurePoint === 1">
+        <el-col :span="3" v-if="device.isPressurePoint === '1'">
           {{ getUnit('A001008') }}
         </el-col>
-        <el-col :span="5" :offset="device.isPressurePoint === 1 ? 0 : 12">
+        <el-col :span="5" :offset="device.isPressurePoint === '1' ? 0 : 12">
           累计流量
         </el-col>
         <el-col :span="4">
@@ -134,7 +134,7 @@
       </el-col>
       <el-col :span="11">
         <el-row :gutter="0">
-          <el-col :span="11" v-if="device.isPressureDiff === 1">
+          <el-col :span="11" v-if="device.isPressureDiff === '1'">
             <div class="p-r-xs">
               {{ getName('A001085') }}
               {{ getUnit('A001085') }}
@@ -143,7 +143,7 @@
               </div>
             </div>
           </el-col>
-          <el-col :span="11" v-if="device.isGasRegenerate === 1">
+          <el-col :span="11" v-if="device.isGasRegenerate === '1'">
             <div class="p-l-xs">
               再生气耗
               <div class="m-t-xs t-c small-br b-black-1">
@@ -151,7 +151,7 @@
               </div>
             </div>
           </el-col>
-          <el-col :span="2" v-if="device.isGasRegenerate === 1">
+          <el-col :span="2" v-if="device.isGasRegenerate === '1'">
             <div style="margin-top: 27px; margin-left: 3px;">
               {{ getHistoryUnit(3) }}
             </div>

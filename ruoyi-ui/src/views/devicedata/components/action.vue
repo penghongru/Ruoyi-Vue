@@ -32,7 +32,7 @@
     <History ref="history" :title="obj.name" />
     <More ref="more" :permi-key="permiKey" :title="obj.name" :device-obj="deviceObj" />
     <GatewayEdit ref="gatewayEdit" />
-    <DeviceEdit ref="deviceEdit" />
+    <DeviceEdit ref="deviceEdit" :has-permi-key="'view:' + permiKey + ':device:setting'" />
   </div>
 </template>
 <script>

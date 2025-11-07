@@ -123,32 +123,47 @@
                   <table class="w100 t-c f12" style="border-collapse: collapse; border-spacing: 0;">
                     <tr class="item">
                       <th style="height: 45px;"></th>
-                      <th>产值</th>
-                      <th>压力露点</th>
-                      <th>电耗</th>
-                      <th>气耗</th>
-                      <th>水耗</th>
+                      <th>
+                        产值
+                        <div style="font-size: 80%;">(万元)</div>
+                      </th>
+                      <th>
+                        压力露点
+                        <div style="font-size: 80%;">(°C)</div>
+                      </th>
+                      <th>
+                        电耗
+                        <div style="font-size: 80%;">(kw·h)</div>
+                      </th>
+                      <th>
+                        气耗
+                        <div style="font-size: 80%;">(m³)</div>
+                      </th>
+                      <th>
+                        水耗
+                        <div style="font-size: 80%;">(T)</div>
+                      </th>
                       <th>单位产<br />值能耗</th>
                     </tr>
                     <tr style="border-bottom: 1px solid #48382778;" v-if="energyAnalysisSeasonData.current">
-                      <td style="height: 42px;">数值<br />(万元)</td>
+                      <td style="height: 42px;">数值</td>
                       <td>
-                        {{ formatValue(energyAnalysisSeasonData.current.production) }}万元
+                        {{ formatValue(energyAnalysisSeasonData.current.production) }}
                       </td>
                       <td>
-                        {{ formatValue(energyAnalysisSeasonData.current.dewPoint) }}°C
+                        {{ formatValue(energyAnalysisSeasonData.current.dewPoint) }}
                       </td>
                       <td>
-                        {{ formatValue(energyAnalysisSeasonData.current.electricity) }}kw·h
+                        {{ formatValue(energyAnalysisSeasonData.current.electricity) }}
                       </td>
                       <td>
-                        {{ formatValue(energyAnalysisSeasonData.current.gas) }}m³
+                        {{ formatValue(energyAnalysisSeasonData.current.gas) }}
                       </td>
                       <td>
-                        {{ formatValue(energyAnalysisSeasonData.current.water) }}T
+                        {{ formatValue(energyAnalysisSeasonData.current.water) }}
                       </td>
                       <td>
-                        {{ formatValue(energyAnalysisSeasonData.current.unitCost) }}元/万元
+                        {{ formatValue(energyAnalysisSeasonData.current.unitCost) }}
                       </td>
                     </tr>
                     <tr style="border-bottom: 1px solid #48382778;" v-if="energyAnalysisSeasonData.m2m">
@@ -207,26 +222,35 @@
                   <table class="w100 t-c f12" style="border-collapse: collapse; border-spacing: 0;">
                     <tr class="item">
                       <th style="height: 45px;">时间</th>
-                      <th>空压用电</th>
-                      <th>总用气</th>
+                      <th>
+                        空压用电
+                        <div style="font-size: 80%;">(kw·h)</div>
+                      </th>
+                      <th>
+                        总用气
+                        <div style="font-size: 80%;">(m³)</div>
+                      </th>
                       <!-- <th>再生气耗</th> -->
-                      <th>单位能耗</th>
+                      <th>
+                        单位能耗
+                        <div style="font-size: 80%;">(kw·h/m³)</div>
+                      </th>
                     </tr>
                     <tr style="border-bottom: 1px solid #48382778;" v-for="(item, idx) in energyGasElectricityUseDataData" :key="'table-' + idx">
                        <td style="height: 32px;">
                         {{ item.time }}
                       </td>
                       <td>
-                        {{ formatValue(item.electricityCost) }}kw·h
+                        {{ formatValue(item.electricityCost) }}
                       </td>
                       <td>
-                        {{ formatValue(item.gasUse) }}m³
+                        {{ formatValue(item.gasUse) }}
                       </td>
                       <!-- <td>
                         {{ formatValue(item.airReact) }}
                       </td> -->
                       <td>
-                        {{ formatValue(item.unitCost) }}kw·h/m³
+                        {{ formatValue(item.unitCost) }}
                       </td>
                     </tr>
                   </table>
@@ -329,7 +353,7 @@
               故障停机时间/压力露点
             </div>
             <div class="pos-a f14" style="top: 30px; right: 10px;">
-              {{ deviceRunningAnalysisObj.todayDeviceRunRate }}%
+              {{ deviceRunningAnalysisObj.todayDeviceRunRate }}分钟
               <span style="background-color: #fa5151; padding: 1px 3px; color: #fff;">{{ deviceRunningAnalysisObj.m2mDeviceRunRate }}%</span>
             </div>
             <div class="p-10 m-t-lg">
@@ -369,6 +393,8 @@ export default {
         carbon: {},
         productionCost: {}
       },
+      energyGasElectricityUseDataData: [],
+      energyUnitCostTrendData: {},
       energyMaterialCostAnalysisObj: {
         todayMaterialLossRate: 0,
         materialLossRate: 0
@@ -410,6 +436,14 @@ export default {
           this.customerInfo = res.rows.length > 0 ? res.rows[0] : {}
           this.customerInfo.logo = process.env.VUE_APP_BASE_API + this.customerInfo.logo
         }
+        this.runNowTime();
+        this.energyConsumption();
+        this.energyAnalysisSeason();
+        this.energyCostTrend();
+        // this.energyCostTbale();
+        this.energyUnitCostTrend()
+        this.energyElectricityCostCategory();
+        this.energyGasElectricityUseData()
       })
     },
     formatLargeNumber(num) {
@@ -587,6 +621,12 @@ export default {
       energyMaterialCostAnalysisV2().then(res => {
         this.energyMaterialCostAnalysisObj.todayMaterialLossRate = res.data.todayMaterialLossRate;
         this.energyMaterialCostAnalysisObj.materialLossRate = res.data.MaterialLossRate;
+
+        if (!this.customerInfo.energyUseStand) {
+          this.customerInfo.energyUseStand = 0
+        }
+        var energyUseStand = [this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand]
+
         this.energyMaterialCostAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
@@ -609,11 +649,40 @@ export default {
                 // { name: '总用能/产值', type: 'bar', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
                 { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#66A3FF' } },
                 { name: '良品率', type: 'bar', data: res.data.goodRates, barWidth: 14, itemStyle: { color: '#66A3FF' } },
-                { name: '材料损耗率', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' } }
+                { name: '材料损耗率', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' } },
+
+                {
+                  name: '能源利用率标准',
+                  type: 'line',
+                  data: energyUseStand,
+                  // 标准线配置
+                  markLine: {
+                    symbol: 'none', // 去除线两端的箭头
+                    data: [
+                      {
+                        name: '能源利用率标准',
+                        yAxis: 100, // 基于 y 轴的固定值
+                        lineStyle: {
+                          color: '#3fd67f', // 线颜色
+                          type: 'dashed' // 线样式：虚线
+                        },
+                        label: {
+                          show: true, // 显示标签
+                          formatter: '标准值: 100' // 标签文本
+                        }
+                      },
+                    ]
+                  }
+                }
             ]
         };
       })
 
+      if (!this.customerInfo.metrialCostStand) {
+        this.customerInfo.metrialCostStand = 0
+      }
+      var metrialCostStand = [this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand]
+      
       energyUseRateAnalysisV2().then(res => {
         this.energyUseRateAnalysisObj.todayProduction = res.data.todayProduction;
         this.energyUseRateAnalysisObj.m2mProduction = res.data.m2mProduction;
@@ -649,16 +718,45 @@ export default {
                             { type: 'min', name: '最低值', label: { color: '#fff', fontSize: 12 }, itemStyle: { color: '#0F203E' } }
                         ]
                     },
-                    markLine: {
-                        data: [{ yAxis: 60, name: '同行标准' }],
-                        lineStyle: { color: '#3fd67f', type: 'dashed' },
-                        label: { show: true, position: 'end', formatter: '同行标准', color: '#E0F3FF' }
-                    }
+                    // markLine: {
+                    //     data: [{ yAxis: 160, name: '同行标准' }],
+                    //     lineStyle: { color: '#3fd67f', type: 'dashed' },
+                    //     label: { show: true, position: 'end', formatter: '同行标准', color: '#E0F3FF' }
+                    // }
+                },
+
+                {
+                  name: '材料损耗率标准',
+                  type: 'line',
+                  data: metrialCostStand,
+                  // 标准线配置
+                  markLine: {
+                    symbol: 'none', // 去除线两端的箭头
+                    data: [
+                      {
+                        name: '材料损耗率标准',
+                        yAxis: 100, // 基于 y 轴的固定值
+                        lineStyle: {
+                          color: '#3fd67f', // 线颜色
+                          type: 'dashed' // 线样式：虚线
+                        },
+                        label: {
+                          show: true, // 显示标签
+                          formatter: '标准值: 100' // 标签文本
+                        }
+                      },
+                    ]
+                  }
                 }
             ]
         }
       })
 
+      if (!this.customerInfo.equipmentUtilizationStand) {
+        this.customerInfo.equipmentUtilizationStand = 0
+      }
+      var equipmentUtilizationStand = [this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand]
+      
       deviceRunningAnalysisV2().then(res => {
         console.log(res.data);
         this.deviceRunningAnalysisObj.todayDeviceRunRate = res.data.todayDeviceRunRate;
@@ -700,11 +798,35 @@ export default {
                 // { name: '产值', type: 'bar', data: res.data.productions, barWidth: 14, itemStyle: { color: '#66A3FF' } },
                 {
                     name: '故障停机时间', type: 'line', data: res.data.deviceRunRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
-                    markLine: {
-                        data: [{ yAxis: 20, name: '同行标准' }],
-                        lineStyle: { color: '#FF6666', type: 'dashed' },
-                        label: { show: true, position: 'end', formatter: '同行标准', color: '#A8D0F5' }
-                    }
+                    // markLine: {
+                    //     data: [{ yAxis: 120, name: '同行标准' }],
+                    //     lineStyle: { color: '#FF6666', type: 'dashed' },
+                    //     label: { show: true, position: 'end', formatter: '同行标准', color: '#A8D0F5' }
+                    // }
+                },
+
+                {
+                  name: '设备利用率标准',
+                  type: 'line',
+                  data: equipmentUtilizationStand,
+                  // 标准线配置
+                  markLine: {
+                    symbol: 'none', // 去除线两端的箭头
+                    data: [
+                      {
+                        name: '设备利用率标准',
+                        yAxis: 100, // 基于 y 轴的固定值
+                        lineStyle: {
+                          color: '#3fd67f', // 线颜色
+                          type: 'dashed' // 线样式：虚线
+                        },
+                        label: {
+                          show: true, // 显示标签
+                          formatter: '标准值: 100' // 标签文本
+                        }
+                      },
+                    ]
+                  }
                 }
             ]
         };
@@ -929,14 +1051,6 @@ export default {
   },
   created() {
     this.listCustomer_info_config();
-    this.runNowTime();
-    this.energyConsumption();
-    this.energyAnalysisSeason();
-    this.energyCostTrend();
-    // this.energyCostTbale();
-    this.energyUnitCostTrend()
-    this.energyElectricityCostCategory();
-    this.energyGasElectricityUseData()
   }
 };
 </script>

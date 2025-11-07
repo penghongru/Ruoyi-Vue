@@ -1,6 +1,5 @@
 <template>
   <div>
-    <!-- {{  product }} -->
     <el-row :gutter="10">
       <el-col :span="6" v-for="(item, idx) in deviceObj" :key="'s-' + idx" v-if="isShow(item.code)">
         <div class="box-card-xs m-b p-0 pos-r">
@@ -77,7 +76,7 @@ export default {
       // properties
       for (var idx in this.product.properties) {
         if (this.product.properties[idx].code === code) {
-          return this.product.properties[idx].isShow
+          return this.product.properties[idx].isShow === '1'
         }
       }
       return false

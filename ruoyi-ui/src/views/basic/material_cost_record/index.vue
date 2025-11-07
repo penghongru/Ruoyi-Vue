@@ -228,7 +228,7 @@
           </el-col>
           <el-col :span="12" v-if="form.reason === '生成不良'">
             <el-form-item label="生产设备" prop="productionDeviceId">
-              <ChoiceDevice v-model="form.productionDeviceId" :obj="form" name-key="productionDeviceName" placeholder="请选择生产设备" />
+              <ChoiceProductionDevice v-model="form.productionDeviceId" :obj="form" name-key="productionDeviceName" placeholder="请选择生产设备" />
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="form.reason === '其他'">
@@ -254,7 +254,7 @@
 
 <script>
   import { listMaterial_cost_record, getMaterial_cost_record, delMaterial_cost_record, addMaterial_cost_record, updateMaterial_cost_record } from "@/api/basic/material_cost_record";
-  import { ChoiceDevice } from "@/components/DeviceManage";
+  import { ChoiceProductionDevice } from "@/components/ProductionDeviceManage";
   import { ChoiceMaterialConfig, MaterialConfigInfo } from '@/components/MaterialManage'
   import { parseTime } from "@/utils/ruoyi";
   import BatchAddMaterialCostRecord from './batchAdd.vue';
@@ -263,7 +263,7 @@
   export default {
     name: "Material_cost_record",
     components: {
-      ChoiceDevice,
+      ChoiceProductionDevice,
       ChoiceMaterialConfig,
       MaterialConfigInfo,
       BatchAddMaterialCostRecord,

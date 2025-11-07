@@ -240,17 +240,32 @@
               <table class="w100 t-c f12" style="border-collapse: collapse; border-spacing: 0;">
                 <tr class="item">
                   <th style="height: 45px;"></th>
-                  <th>产值</th>
-                  <th>压力<br />露点</th>
-                  <th>电</th>
-                  <th>气</th>
-                  <th>水</th>
+                  <th>
+                    产值
+                    <div style="font-size: 80%;">(万元)</div>
+                  </th>
+                  <th>
+                    压力露点
+                    <div style="font-size: 80%;">(°C)</div>
+                  </th>
+                  <th>
+                    电耗
+                    <div style="font-size: 80%;">(kw·h)</div>
+                  </th>
+                  <th>
+                    气耗
+                    <div style="font-size: 80%;">(m³)</div>
+                  </th>
+                  <th>
+                    水耗
+                    <div style="font-size: 80%;">(T)</div>
+                  </th>
                   <th>单位产<br />值能耗</th>
                 </tr>
                 <tr style="border-bottom: 1px solid #48382778;" v-if="energyAnalysisSeasonData.current">
-                  <td style="height: 42px;">数值<br />(万元)</td>
+                  <td style="height: 42px;">数值</td>
                   <td>
-                    {{ energyAnalysisSeasonData.current.production }}
+                    {{ formatValue(energyAnalysisSeasonData.current.production) }}
                   </td>
                   <td>
                     {{ formatValue(energyAnalysisSeasonData.current.dewPoint) }}
@@ -390,7 +405,7 @@
               故障停机时间/压力露点
             </div>
             <div class="pos-a f14" style="top: 30px; right: 10px;">
-              {{ deviceRunningAnalysisObj.todayDeviceRunRate }}%
+              {{ deviceRunningAnalysisObj.todayDeviceRunRate }}分钟
               <span style="background-color: #fa5151; padding: 1px 3px; color: #fff;">{{ deviceRunningAnalysisObj.m2mDeviceRunRate }}%</span>
             </div>
             <div class="p-10 m-t-lg">
@@ -478,6 +493,14 @@ export default {
           this.customerInfo = res.rows.length > 0 ? res.rows[0] : {}
           this.customerInfo.logo = process.env.VUE_APP_BASE_API + this.customerInfo.logo
         }
+
+        this.runNowTime();
+        this.energyConsumption();
+        this.energyAnalysisSeason();
+        this.energyCostTrend();
+        this.getMonitorDeviceList();
+        this.realtimeStatistics();
+        this.energyElectricityCostCategory();
       })
     },
     formatLargeNumber(num) {
@@ -909,13 +932,6 @@ export default {
   },
   created() {
     this.listCustomer_info_config();
-    this.runNowTime();
-    this.energyConsumption();
-    this.energyAnalysisSeason();
-    this.energyCostTrend();
-    this.getMonitorDeviceList();
-    this.realtimeStatistics();
-    this.energyElectricityCostCategory();
   }
 };
 </script>
