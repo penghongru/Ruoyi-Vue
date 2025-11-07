@@ -159,9 +159,9 @@ public class BsDeviceOperationLogServiceImpl implements IBsDeviceOperationLogSer
                 if (loginUser != null) {
                     SysUser user = loginUser.getUser();
                     operationLog.setOperatorId(user.getUserId());
-                    operationLog.setOperatorName(user.getUserName());
-                    operationLog.setCreateBy(user.getUserName());
-                    operationLog.setUpdateBy(user.getUserName());
+                    operationLog.setOperatorName(user.getNickName());
+                    operationLog.setCreateBy(user.getNickName());
+                    operationLog.setUpdateBy(user.getNickName());
                 }
             } catch (Exception e) {
                 // 如果获取用户信息失败，记录为系统操作

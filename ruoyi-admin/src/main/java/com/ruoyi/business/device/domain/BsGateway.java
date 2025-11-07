@@ -76,6 +76,10 @@ public class BsGateway extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "网关图片")
     private String gatewayImg;
 
+    @Excel(name = "背景图片")
+    @ApiModelProperty(value = "Android设备背景图URL")
+    private String backgroundImg;
+
     @Excel(name = "省")
     @ApiModelProperty(value = "省")
     private String province;
@@ -262,6 +266,13 @@ public class BsGateway extends BaseEntity implements IDataBelong {
 
     public String getGatewayImg() {
         return gatewayImg;
+    }
+    public void setBackgroundImg(String backgroundImg) {
+        this.backgroundImg = backgroundImg;
+    }
+
+    public String getBackgroundImg() {
+        return backgroundImg;
     }
     public void setProvince(String province) {
         this.province = province;

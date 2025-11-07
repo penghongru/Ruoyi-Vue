@@ -59,6 +59,13 @@
                 </el-form-item>
               </el-col>
             </el-row>
+            <el-row :gutter="20">
+              <el-col :span="24">
+                <el-form-item label="Android背景图" prop="backgroundImg">
+                  <image-upload v-model="form.backgroundImg"/>
+                </el-form-item>
+              </el-col>
+            </el-row>
             <el-divider content-position="center">地址信息</el-divider>
             <el-row :gutter="20">
               <el-col :span="12">
@@ -324,6 +331,7 @@ export default {
         readInterval: null,
         description: null,
         gatewayImg: null,
+        backgroundImg: null,
         areaData: null,
         coordinate: null,
         street: null,

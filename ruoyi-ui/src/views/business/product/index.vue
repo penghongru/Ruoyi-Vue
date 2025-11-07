@@ -291,7 +291,7 @@
               </el-table-column>
               <el-table-column align="center" label="是否累加值" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isAccumulate" active-value="1" inactive-value="0"> 
+                  <el-switch v-model="scope.row.isAccumulate" active-value="1" inactive-value="0">
                     <template slot="active">是</template>
                     <template slot="inactive">否</template>
                   </el-switch>
@@ -299,7 +299,7 @@
               </el-table-column>
               <el-table-column align="center" label="是否显示" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isShow" active-value="1" inactive-value="0"> 
+                  <el-switch v-model="scope.row.isShow" active-value="1" inactive-value="0">
                     <template slot="active">是</template>
                     <template slot="inactive">否</template>
                   </el-switch>
@@ -307,7 +307,7 @@
               </el-table-column>
               <el-table-column align="center" label="是否图表" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isChart" active-value="1" inactive-value="0"> 
+                  <el-switch v-model="scope.row.isChart" active-value="1" inactive-value="0">
                     <template slot="active">是</template>
                     <template slot="inactive">否</template>
                   </el-switch>
@@ -315,7 +315,7 @@
               </el-table-column>
               <el-table-column align="center" label="是否设置值" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isSetter" active-value="1" inactive-value="0"> 
+                  <el-switch v-model="scope.row.isSetter" active-value="1" inactive-value="0">
                     <template slot="active">是</template>
                     <template slot="inactive">否</template>
                   </el-switch>
@@ -323,7 +323,7 @@
               </el-table-column>
               <el-table-column align="center" label="是否组态显示" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isGroup" active-value="1" inactive-value="0"> 
+                  <el-switch v-model="scope.row.isGroup" active-value="1" inactive-value="0">
                     <template slot="active">是</template>
                     <template slot="inactive">否</template>
                   </el-switch>
@@ -331,7 +331,7 @@
               </el-table-column>
               <el-table-column align="center" label="是否报警" width="100">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isAlarm" active-value="1" inactive-value="0"> 
+                  <el-switch v-model="scope.row.isAlarm" active-value="1" inactive-value="0">
                     <template slot="active">是</template>
                     <template slot="inactive">否</template>
                   </el-switch>
@@ -339,7 +339,7 @@
               </el-table-column>
               <el-table-column align="center" label="是否允许客户报警" width="130">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.allowCustomerAlarm" active-value="1" inactive-value="0"> 
+                  <el-switch v-model="scope.row.allowCustomerAlarm" active-value="1" inactive-value="0">
                     <template slot="active">是</template>
                     <template slot="inactive">否</template>
                   </el-switch>
@@ -373,10 +373,29 @@
                   </el-input>
                 </template>
               </el-table-column>
+              <el-table-column align="center" label="默认值" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.defaultValue" placeholder="请输入默认值" size="mini">
+                  </el-input>
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="值选项" width="150">
+                <template slot-scope="scope">
+                  <el-button size="mini" @click="editValueOption(scope.row, scope.$index)">
+                    编辑选项 ({{ getOptionCount(scope.row.valueOption) }})
+                  </el-button>
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="字段标志" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.fieldFlag" placeholder="请输入字段标志" size="mini">
+                  </el-input>
+                </template>
+              </el-table-column>
 
               <el-table-column align="center" label="操作" width="90">
                 <template slot-scope="scope">
-                  <el-button 
+                  <el-button
                     icon="el-icon-delete"
                     size="mini"
                     type="text"
@@ -394,7 +413,7 @@
             <div class="w100 d-fr">
               <div class="box-dashed porduct-properties p-10 m-t pos-r" v-for="(propertie, idx) in form.properties" :key="'propertie-' + idx">
                 <el-row :gutter="10" class="w100 d-fr">
-                  <el-button 
+                  <el-button
                     class="pos-a"
                     style="right: -16px; top: -10px; z-index: 9;"
                     icon="el-icon-delete"
@@ -461,7 +480,7 @@
                     <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
                       <div class="el-input-group__prepend">是否累加值</div>
                       <div class="el-input__inner">
-                        <el-switch v-model="form.properties[idx].isAccumulate" active-value="1" inactive-value="0"> 
+                        <el-switch v-model="form.properties[idx].isAccumulate" active-value="1" inactive-value="0">
                           <template slot="active">是</template>
                           <template slot="inactive">否</template>
                         </el-switch>
@@ -473,7 +492,7 @@
                       <div class="el-input-group__prepend" style="width: 100px;">是否显示</div>
                       <div class="el-input__inner">
                         <el-switch v-model="form.properties[idx].isShow" active-value="1" inactive-value="0">
-                        </el-switch> 
+                        </el-switch>
                       </div>
                     </div>
                   </el-col>
@@ -481,7 +500,7 @@
                     <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
                       <div class="el-input-group__prepend">是否图表</div>
                       <div class="el-input__inner">
-                        <el-switch v-model="form.properties[idx].isChart" active-value="1" inactive-value="0"> 
+                        <el-switch v-model="form.properties[idx].isChart" active-value="1" inactive-value="0">
                           <template slot="active">是</template>
                           <template slot="inactive">否</template>
                         </el-switch>
@@ -495,7 +514,7 @@
                         <el-switch v-model="form.properties[idx].isSetter" active-value="1" inactive-value="0">
                           <template slot="active">是</template>
                           <template slot="inactive">否</template>
-                        </el-switch> 
+                        </el-switch>
                       </div>
                     </div>
                   </el-col>
@@ -503,7 +522,7 @@
                     <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
                       <div class="el-input-group__prepend">是否组态显示</div>
                       <div class="el-input__inner">
-                        <el-switch v-model="form.properties[idx].isGroup" active-value="1" inactive-value="0"> 
+                        <el-switch v-model="form.properties[idx].isGroup" active-value="1" inactive-value="0">
                           <template slot="active">是</template>
                           <template slot="inactive">否</template>
                         </el-switch>
@@ -517,7 +536,7 @@
                         <el-switch v-model="form.properties[idx].isAlarm" active-value="1" inactive-value="0">
                           <template slot="active">是</template>
                           <template slot="inactive">否</template>
-                        </el-switch> 
+                        </el-switch>
                       </div>
                     </div>
                   </el-col>
@@ -587,7 +606,7 @@
               </el-table-column>
               <el-table-column align="center" label="操作" width="90">
                 <template slot-scope="scope">
-                  <el-button 
+                  <el-button
                     icon="el-icon-delete"
                     size="mini"
                     type="text"
@@ -626,7 +645,7 @@
               </el-table-column>
               <el-table-column align="center" label="操作" width="90">
                 <template slot-scope="scope">
-                  <el-button 
+                  <el-button
                     icon="el-icon-delete"
                     size="mini"
                     type="text"
@@ -677,7 +696,7 @@
               </el-table-column>
               <el-table-column align="center" label="操作" width="90">
                 <template slot-scope="scope">
-                  <el-button 
+                  <el-button
                     icon="el-icon-delete"
                     size="mini"
                     type="text"
@@ -693,6 +712,38 @@
       <div class="dialog-footer m-t">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel" class="m-r">取 消</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 值选项编辑对话框 -->
+    <el-dialog title="编辑值选项" :visible.sync="valueOptionDialog.visible" width="600px" append-to-body>
+      <el-button type="primary" size="mini" @click="addValueOption" class="m-b">添加选项</el-button>
+      <el-table :data="valueOptionDialog.options" size="mini" border>
+        <el-table-column label="键(Key)" width="200">
+          <template slot-scope="scope">
+            <el-input v-model="scope.row.key" placeholder="请输入键" size="mini"></el-input>
+          </template>
+        </el-table-column>
+        <el-table-column label="值(Label)" width="250">
+          <template slot-scope="scope">
+            <el-input v-model="scope.row.label" placeholder="请输入值" size="mini"></el-input>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="80" align="center">
+          <template slot-scope="scope">
+            <el-button
+              icon="el-icon-delete"
+              size="mini"
+              type="text"
+              @click="removeValueOption(scope.$index)">
+              删除
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="confirmValueOption">确 定</el-button>
+        <el-button @click="valueOptionDialog.visible = false">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -753,7 +804,14 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {},
+      // 值选项编辑对话框
+      valueOptionDialog: {
+        visible: false,
+        options: [],
+        currentRow: null,
+        currentIndex: -1
+      }
     };
   },
   created() {
@@ -782,7 +840,10 @@ export default {
       this.form.properties.push({
         code: null,
         name: null,
-        isShow: '1'
+        isShow: '1',
+        defaultValue: null,
+        valueOption: null,
+        fieldFlag: null
       })
     },
     addFits () {
@@ -914,6 +975,74 @@ export default {
       this.download('business/product/export', {
         ...this.queryParams
       }, `product_${new Date().getTime()}.xlsx`)
+    },
+
+    /** 获取选项数量 */
+    getOptionCount(valueOption) {
+      if (!valueOption) return 0;
+      try {
+        const options = JSON.parse(valueOption);
+        return Object.keys(options).length;
+      } catch (e) {
+        return 0;
+      }
+    },
+
+    /** 编辑值选项 */
+    editValueOption(row, index) {
+      this.valueOptionDialog.currentRow = row;
+      this.valueOptionDialog.currentIndex = index;
+
+      // 解析现有的值选项
+      if (row.valueOption) {
+        try {
+          const options = JSON.parse(row.valueOption);
+          this.valueOptionDialog.options = Object.keys(options).map(key => ({
+            key: key,
+            label: options[key]
+          }));
+        } catch (e) {
+          this.valueOptionDialog.options = [];
+        }
+      } else {
+        this.valueOptionDialog.options = [];
+      }
+
+      this.valueOptionDialog.visible = true;
+    },
+
+    /** 添加值选项 */
+    addValueOption() {
+      this.valueOptionDialog.options.push({
+        key: '',
+        label: ''
+      });
+    },
+
+    /** 删除值选项 */
+    removeValueOption(index) {
+      this.valueOptionDialog.options.splice(index, 1);
+    },
+
+    /** 确认值选项 */
+    confirmValueOption() {
+      // 将选项数组转换为JSON对象
+      const optionsObj = {};
+      this.valueOptionDialog.options.forEach(item => {
+        if (item.key && item.label) {
+          optionsObj[item.key] = item.label;
+        }
+      });
+
+      // 更新当前行的valueOption - 使用$set确保响应式更新
+      if (this.valueOptionDialog.currentRow) {
+        const jsonValue = Object.keys(optionsObj).length > 0
+          ? JSON.stringify(optionsObj)
+          : null;
+        this.$set(this.valueOptionDialog.currentRow, 'valueOption', jsonValue);
+      }
+
+      this.valueOptionDialog.visible = false;
     }
   }
 };

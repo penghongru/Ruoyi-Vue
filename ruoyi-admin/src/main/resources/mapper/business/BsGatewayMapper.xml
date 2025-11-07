@@ -18,6 +18,7 @@
         <result property="readInterval"    column="read_interval"    />
         <result property="description"    column="description"    />
         <result property="gatewayImg"    column="gateway_img"    />
+        <result property="backgroundImg"    column="background_img"    />
         <result property="province"    column="province"    />
         <result property="city"    column="city"    />
         <result property="area"    column="area"    />
@@ -47,7 +48,7 @@
     </resultMap>
 
     <sql id="selectBsGatewayVo">
-        select id, code, name, customer_id, customer_name, agent_id, agent_name, project_id, project_name, is_test, read_interval, description, gateway_img, province, city, area, area_data, coordinate, street, community, end_community, detail_address, ccid, sign_strength, gateway_status, card_number, combo, used_traffic, card_open_date, card_expire_date, card_status, sign_date, heartbeat_date, read_date, del_flag, create_by, create_time, update_by, update_time from bs_gateway
+        select id, code, name, customer_id, customer_name, agent_id, agent_name, project_id, project_name, is_test, read_interval, description, gateway_img, background_img, province, city, area, area_data, coordinate, street, community, end_community, detail_address, ccid, sign_strength, gateway_status, card_number, combo, used_traffic, card_open_date, card_expire_date, card_status, sign_date, heartbeat_date, read_date, del_flag, create_by, create_time, update_by, update_time from bs_gateway
     </sql>
 
     <select id="selectBsGatewayList" parameterType="BsGateway" resultMap="BsGatewayResult">
@@ -140,6 +141,7 @@
             <if test="readInterval != null">read_interval,</if>
             <if test="description != null">description,</if>
             <if test="gatewayImg != null">gateway_img,</if>
+            <if test="backgroundImg != null">background_img,</if>
             <if test="province != null">province,</if>
             <if test="city != null">city,</if>
             <if test="area != null">area,</if>
@@ -180,6 +182,7 @@
             <if test="readInterval != null">#{readInterval},</if>
             <if test="description != null">#{description},</if>
             <if test="gatewayImg != null">#{gatewayImg},</if>
+            <if test="backgroundImg != null">#{backgroundImg},</if>
             <if test="province != null">#{province},</if>
             <if test="city != null">#{city},</if>
             <if test="area != null">#{area},</if>
@@ -224,6 +227,7 @@
             <if test="readInterval != null">read_interval = #{readInterval},</if>
             <if test="description != null">description = #{description},</if>
             <if test="gatewayImg != null">gateway_img = #{gatewayImg},</if>
+            <if test="backgroundImg != null">background_img = #{backgroundImg},</if>
             <if test="province != null">province = #{province},</if>
             <if test="city != null">city = #{city},</if>
             <if test="area != null">area = #{area},</if>
@@ -264,4 +268,31 @@
             #{id}
         </foreach>
     </delete>
+
+    <!-- Android接口专用更新方法 -->
+    <update id="updateGatewayCoordinate">
+        update bs_gateway
+        set coordinate = #{coordinate},
+            update_time = now()
+        where code = #{code}
+    </update>
+
+    <update id="updateGatewaySignInfo" parameterType="BsGateway">
+        update bs_gateway
+        set sign_date = #{signDate},
+            sign_strength = #{signStrength},
+            coordinate = #{coordinate},
+            ccid = #{ccid},
+            update_time = now()
+        where code = #{code}
+    </update>
+
+    <update id="updateGatewayHeartbeatInfo" parameterType="BsGateway">
+        update bs_gateway
+        set heartbeat_date = #{heartbeatDate},
+            sign_strength = #{signStrength},
+            coordinate = #{coordinate},
+            update_time = now()
+        where code = #{code}
+    </update>
 </mapper>

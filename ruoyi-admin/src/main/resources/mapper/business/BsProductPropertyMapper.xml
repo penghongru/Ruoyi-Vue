@@ -15,6 +15,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="icon"    column="icon"    />
         <result property="gro"    column="gro"    />
         <result property="type"    column="type"    />
+        <result property="defaultValue"    column="default_value"    />
+        <result property="valueOption"    column="value_option"    />
+        <result property="fieldFlag"    column="field_flag"    />
         <result property="isAccumulate"    column="is_accumulate"    />
         <result property="isShow"    column="is_show"    />
         <result property="isChart"    column="is_chart"    />
@@ -34,7 +37,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsProductPropertyVo">
-        select id, product_id, code, name, unit, max, min, icon, gro, type, is_accumulate, is_show, is_chart, is_setter, is_group, is_alarm, alarm_1, alarm_2, alarm_3, error_flag, allow_customer_alarm, del_flag, create_by, create_time, update_by, update_time from bs_product_property
+        select id, product_id, code, name, unit, max, min, icon, gro, type, default_value, value_option, field_flag, is_accumulate, is_show, is_chart, is_setter, is_group, is_alarm, alarm_1, alarm_2, alarm_3, error_flag, allow_customer_alarm, del_flag, create_by, create_time, update_by, update_time from bs_product_property
     </sql>
 
     <select id="selectBsProductPropertyList" parameterType="BsProductProperty" resultMap="BsProductPropertyResult">
@@ -85,6 +88,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="icon != null and icon != ''">icon,</if>
             <if test="gro != null and gro != ''">gro,</if>
             <if test="type != null and type != ''">type,</if>
+            <if test="defaultValue != null">default_value,</if>
+            <if test="valueOption != null">value_option,</if>
+            <if test="fieldFlag != null">field_flag,</if>
             <if test="isAccumulate != null">is_accumulate,</if>
             <if test="isShow != null">is_show,</if>
             <if test="isChart != null">is_chart,</if>
@@ -112,6 +118,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="icon != null and icon != ''">#{icon},</if>
             <if test="gro != null and gro != ''">#{gro},</if>
             <if test="type != null and type != ''">#{type},</if>
+            <if test="defaultValue != null">#{defaultValue},</if>
+            <if test="valueOption != null">#{valueOption},</if>
+            <if test="fieldFlag != null">#{fieldFlag},</if>
             <if test="isAccumulate != null">#{isAccumulate},</if>
             <if test="isShow != null">#{isShow},</if>
             <if test="isChart != null">#{isChart},</if>
@@ -143,6 +152,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="icon != null and icon != ''">icon = #{icon},</if>
             <if test="gro != null and gro != ''">gro = #{gro},</if>
             <if test="type != null and type != ''">type = #{type},</if>
+            <if test="defaultValue != null">default_value = #{defaultValue},</if>
+            <if test="valueOption != null">value_option = #{valueOption},</if>
+            <if test="fieldFlag != null">field_flag = #{fieldFlag},</if>
             <if test="isAccumulate != null">is_accumulate = #{isAccumulate},</if>
             <if test="isShow != null">is_show = #{isShow},</if>
             <if test="isChart != null">is_chart = #{isChart},</if>
