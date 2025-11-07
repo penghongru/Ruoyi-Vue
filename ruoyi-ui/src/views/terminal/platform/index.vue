@@ -27,7 +27,7 @@
                   v-hasPermi="['basic:config:add']"
               >新增</el-button>
             </el-col>
-            <el-col :span="1.5" v-if="configObj.flag === '江西' || configObj.flag === '广东' || configObj.flag === '浙江' || configObj.flag === '上海' || configObj.flag === '湖北' || configObj.flag === '山西'">
+            <el-col :span="1.5" v-if="configObj.flag === '江西' || configObj.flag === '广东' || configObj.flag === '浙江' || configObj.flag === '上海' || configObj.flag === '湖北' || configObj.flag === '山西' || configObj.flag === '内蒙古'">
               <el-button
                   type="primary"
                   plain
@@ -279,6 +279,15 @@
                           <el-input v-model="form.content.zcbmjbr" placeholder="请输入贮存部门经办人" style="width: 300px;" />
                         </el-form-item>
                       </template>
+
+                      <template v-if="form.flag === '内蒙古'">
+                        <el-form-item label="Token" prop="token">
+                          <el-input v-model="form.content.token" placeholder="请输入Token" style="width: 300px;" />
+                        </el-form-item>
+                        <el-form-item label="Ent Id" prop="entId">
+                          <el-input v-model="form.content.entId" placeholder="请输入Ent Id" style="width: 300px;" />
+                        </el-form-item>
+                      </template>
                     </div>
 
                   </el-form-item>
@@ -386,7 +395,7 @@ export default {
       rules: {
       },
       configObj: {},
-      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海', '湖北', '山东', '山西'],
+      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海', '湖北', '山东', '山西', '内蒙古'],
       uploadTypeObj: {
         isOpen: false,
         isPost: false,

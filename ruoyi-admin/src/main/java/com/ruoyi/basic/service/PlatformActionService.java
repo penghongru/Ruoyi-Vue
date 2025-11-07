@@ -40,6 +40,8 @@ public class PlatformActionService {
     private SDPlatformService sdPlatformService;
     @Resource
     private SXPlatformService sxPlatformService;
+    @Resource
+    private NMGPlatformService nmgPlatformService;
 
     public String uploadWeightInfo(long recordId) {
         HwPlatformConfig currentConfig = getCurrentPlatformConfig();
@@ -59,6 +61,8 @@ public class PlatformActionService {
                 return uploadJXWeightInfo(warehouseRecord);
             case "湖南":
                 return uploadHNWeightInfo(warehouseRecord);
+            case "内蒙古":
+                return uploadNMGWeightInfo(warehouseRecord);
             case "安徽":
                 return uploadAHWeightInfo(warehouseRecord);
             case "上海":
@@ -95,7 +99,6 @@ public class PlatformActionService {
         return "success";
     }
 
-
     private String uploadSHWeightInfo(WarehouseRecord warehouseRecord) {
         shPlatformService.init();
         shPlatformService.reportWeight(warehouseRecord);
@@ -113,6 +116,13 @@ public class PlatformActionService {
     private String uploadHNWeightInfo(WarehouseRecord warehouseRecord) {
         hnPlatformService.init();
         hnPlatformService.reportWeight(warehouseRecord);
+        warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        return "success";
+    }
+
+    private String uploadNMGWeightInfo(WarehouseRecord warehouseRecord) {
+        nmgPlatformService.init();
+        nmgPlatformService.reportWeight(warehouseRecord);
         warehouseRecordService.updateWarehouseRecord(warehouseRecord);
         return "success";
     }
@@ -157,6 +167,8 @@ public class PlatformActionService {
                 return cancelJXWeightInfo(warehouseRecord);
             case "湖南":
                 return cancelHNWeightInfo(warehouseRecord);
+            case "内蒙古":
+                return cancelNMGWeightInfo(warehouseRecord);
             case "安徽":
                 return cancelAHWeightInfo(warehouseRecord);
             case "上海":
@@ -197,6 +209,12 @@ public class PlatformActionService {
     private String cancelHNWeightInfo(WarehouseRecord warehouseRecord) {
         hnPlatformService.init();
         hnPlatformService.cancelWeight(warehouseRecord);
+        return "success";
+    }
+
+    private String cancelNMGWeightInfo(WarehouseRecord warehouseRecord) {
+        nmgPlatformService.init();
+        nmgPlatformService.cancelWeight(warehouseRecord);
         return "success";
     }
 
@@ -251,6 +269,8 @@ public class PlatformActionService {
                 return jxPrintLabel(warehouseRecord);
             case "湖南":
                 return hnPrintLabel(warehouseRecord);
+            case "内蒙古":
+                return nmgPrintLabel(warehouseRecord);
             case "安徽":
                 return ahPrintLabel(warehouseRecord);
             case "上海":
@@ -287,6 +307,11 @@ public class PlatformActionService {
         return hnPlatformService.printLabel(warehouseRecord);
     }
 
+    private Object nmgPrintLabel(WarehouseRecord warehouseRecord) {
+        nmgPlatformService.init();
+        return nmgPlatformService.printLabel(warehouseRecord);
+    }
+
     private Object jxPrintLabel(WarehouseRecord warehouseRecord) {
         jxPlatformService.init();
         return jxPlatformService.printLabel(warehouseRecord);
@@ -317,6 +342,8 @@ public class PlatformActionService {
                 return hbOutBound(outboundId);
             case "上海":
                 return shOutBound(outboundId);
+            case "内蒙古":
+                return nmgOutBound(outboundId);
             case "山西":
                 return sxOutBound(outboundId);
             default:
@@ -343,6 +370,13 @@ public class PlatformActionService {
         WarehouseRecordWrapper warehouseRecord = warehouseRecordService.selectWarehouseRecordById(outboundRecord.getRecordId());
         shPlatformService.init();
         return shPlatformService.wasteOutbound(warehouseRecord, outboundRecord);
+    }
+
+    private Object nmgOutBound(Long outboundId) {
+        OutboundRecord outboundRecord = outboundRecordService.selectOutboundRecordById(outboundId);
+        WarehouseRecordWrapper warehouseRecord = warehouseRecordService.selectWarehouseRecordById(outboundRecord.getRecordId());
+        nmgPlatformService.init();
+        return nmgPlatformService.wasteOutbound(warehouseRecord, outboundRecord);
     }
 
     private Object gdOutBound(Long outboundId) {

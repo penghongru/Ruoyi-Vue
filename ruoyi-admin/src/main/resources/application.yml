@@ -209,6 +209,21 @@ wx:
   # 退款回调地址
   v3BackNotifyUrl: http://xxxxx/wechatpay/back_notify
 adapter:
+  nmg:
+    urlMap: {
+      listWasteInfo: http://106.74.0.138/iot/listWasteInfo,
+      listStorageInfo: http://106.74.0.138/iot/listStorageInfo,
+      listProduceFacilities: http://106.74.0.138/iot/listProduceFacilities,
+      product: http://106.74.0.138/iot/product,
+      inStorage: http://106.74.0.138/iot/inStorage,
+      weight: http://106.74.0.138/iot/weight,
+      cancelweight: http://106.74.0.138/iot/cancelweight,
+      operatePackage: http://106.74.0.138/iot/operate/package,
+      packageLabel: http://106.74.0.138/iot/package/label,
+      outInventory: http://106.74.0.138/iot/outInventory,
+      cancelOutInventory: http://106.74.0.138/iot/cancelOutInventory,
+      adjustedInventory: http://106.74.0.138/iot/adjustedInventory
+    }
   sx:
     urlMap: {
       wasteList: https://test-iotapi.cswm.org.cn/iot-server/iot/listWasteInfo,

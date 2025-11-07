@@ -49,6 +49,8 @@ public class InitialService {
     private HBPlatformService hbPlatformService;
     @Resource
     private SXPlatformService sxPlatformService;
+    @Resource
+    private NMGPlatformService nmgPlatformService;
 
     @Transactional
     public int initialWaste() {
@@ -65,6 +67,8 @@ public class InitialService {
                 return initialJXWaste();
             case "湖南":
                 return initialHNWaste();
+            case "内蒙古":
+                return initialNMGWaste();
             case "安徽":
                 return initialAHWaste();
             case "上海":
@@ -284,6 +288,50 @@ public class InitialService {
         }
         return wasteService.insertWasteBatch(wastes);
     }
+    @Transactional
+    public int initialNMGWaste() {
+        nmgPlatformService.init();
+        String response = nmgPlatformService.wasteList();
+        JSONArray data = Optional.of(response)
+                .map(JSONObject::parseObject)
+                .map(obj -> obj.getJSONObject("msg"))
+                .map(obj -> obj.getJSONArray("data"))
+                .orElse(null);
+        LOGGER.info("解析危废：{}",JSONObject.toJSONString(data));
+        if (data == null) {
+            return 0;
+        }
+        List<Waste> wastes = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            Waste item = new Waste();
+            item.setPlatformId(from.getString("id"));
+            item.setName(from.getString("wasteName"));
+            item.setType(from.getString("wasteType"));
+            item.setDangerous(from.getString("harmfulComponents"));
+            item.setDangerFeature(from.getString("features"));
+            item.setBigNo(from.getString("productType"));
+            item.setLittleNo(from.getString("wasteCode"));
+            item.setPattern(from.getString("pattern"));
+            item.setUnit(from.getString("unit"));
+            item.setMainComponents(from.getString("mainComponents"));
+            item.setEmergencyMeasure(from.getString("emergencyMeasure"));
+            item.setContainerType(from.getString("containerType"));
+            item.setContainerMaterial(from.getString("containerMaterial"));
+            item.setContainerSize(from.getString("containerSize"));
+            item.setFlag("内蒙古");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+            if (Optional.of(item)
+                    .map(wasteService::selectWasteList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                wastes.add(item);
+            }
+        }
+        return wasteService.insertWasteBatch(wastes);
+    }
 
     @Transactional
     public int initialJXWaste() {
@@ -411,6 +459,8 @@ public class InitialService {
                 return initialJXWasteSource();
             case "湖南":
                 return initialHNWasteSource();
+            case "内蒙古":
+                return initialNMGWasteSource();
             case "安徽":
                 return initialAHWasteSource();
             case "上海":
@@ -582,6 +632,40 @@ public class InitialService {
         return wasteSourceService.insertWasteSourceBatch(sources);
     }
 
+    private int initialNMGWasteSource() {
+        nmgPlatformService.init();
+        String response = nmgPlatformService.facilityList();
+        JSONArray data = Optional.of(response)
+                .map(JSONObject::parseObject)
+                .map(obj -> obj.getJSONObject("msg"))
+                .map(obj -> obj.getJSONArray("data"))
+                .orElse(null);
+        if (data == null) {
+            return 0;
+        }
+        List<WasteSource> sources = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            WasteSource item = new WasteSource();
+            item.setPlatformId(from.getString("id"));
+            item.setFacilityCode(from.getString("facilityCode"));
+            item.setFacilityName(from.getString("facilityName"));
+            item.setCapacity(from.getString("capacity"));
+            item.setCapacityUnit(from.getString("capacityUnit"));
+            item.setFlag("上海");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+            if (Optional.of(item)
+                    .map(wasteSourceService::selectWasteSourceList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                sources.add(item);
+            }
+        }
+        return wasteSourceService.insertWasteSourceBatch(sources);
+    }
+
     private int initialJXWasteSource() {
         jxPlatformService.init();
         String response = jxPlatformService.facilityList();
@@ -659,6 +743,8 @@ public class InitialService {
                 return initialJXWasteStorage();
             case "湖南":
                 return initialHNWasteStorage();
+            case "内蒙古":
+                return initialNMGWasteStorage();
             case "安徽":
                 return initialAHWasteStorage();
             case "上海":
@@ -762,7 +848,7 @@ public class InitialService {
             item.setCapacityUnit(from.getString("capacityUnit"));
             item.setSize(from.getString("size"));
             item.setSizeUnit(from.getString("sizeUnit"));
-            item.setFlag("安徽");
+            item.setFlag("上海");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             if (Optional.of(item)
@@ -835,6 +921,45 @@ public class InitialService {
             item.setSize(from.getString("size"));
             item.setSizeUnit(from.getString("sizeUnit"));
             item.setFlag("湖南");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+            if (Optional.of(item)
+                    .map(storageService::selectStorageList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                storages.add(item);
+            }
+        }
+        return storageService.insertStorageBatch(storages);
+    }
+
+    private int initialNMGWasteStorage() {
+        shPlatformService.init();
+        String response = shPlatformService.storageList();
+        JSONArray data = Optional.of(response)
+                .map(JSONObject::parseObject)
+                .map(obj -> obj.getJSONObject("msg"))
+                .map(obj -> obj.getJSONArray("data"))
+                .orElse(null);
+        if (data == null) {
+            return 0;
+        }
+        List<Storage> storages = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            Storage item = new Storage();
+            item.setPlatformId(from.getString("id"));
+            item.setStorageName(from.getString("storageName"));
+            item.setStorageType(from.getString("storageType"));
+            item.setPersonLiable(from.getString("personLiable"));
+            item.setTelephone(from.getString("telephone"));
+            item.setFacilityCode(from.getString("facilityCode"));
+            item.setCapacity(from.getString("capacity"));
+            item.setCapacityUnit(from.getString("capacityUnit"));
+            item.setSize(from.getString("size"));
+            item.setSizeUnit(from.getString("sizeUnit"));
+            item.setFlag("内蒙古");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             if (Optional.of(item)

@@ -89,7 +89,7 @@ public class SXPlatformService {
             Date outboundTime = DateUtils.addMinutes(outboundRecord.getCreateTime(), -1);
             data.put("cksj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", outboundTime));
             // 去向：根据处置方式映射
-            data.put("qx", mapDealMethodToQx(outboundRecord.getDealMethod()));
+            data.put("qx", "wwlycz");
             // 扩展字段：可选，传空字符串
             data.put("kzzd", "");
 
