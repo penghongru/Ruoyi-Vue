@@ -95,7 +95,7 @@
 </template>
 <script>
 import { getProduct } from "@/api/business/product";
-import { getDeviceHistory } from '@/api/business/device'
+import { getDeviceHistory, startDevice, stopDevice } from '@/api/business/device'
 import { listConfig } from '@/api/system/config'
 import LineChart from '../../dashboard/LineChart.vue'
 import Mi01 from './mi/01.vue'
@@ -190,6 +190,22 @@ export default {
         return
       }
       this.post = true
+
+      if (this.device.gatewayStatus === '离线') {
+        startDevice(this.device.id).then(response => {
+          this.$message.success('启动成功')
+          this.getDeviceHistory()
+          this.post = false
+          this.open = false
+        })
+      } else {
+        stopDevice(this.device.id).then(response => {
+          this.$message.success('关闭成功')
+          this.getDeviceHistory()
+          this.post = false
+          this.open = false
+        })
+      }
     },
     confirmOpenClose() {
       if (this.device.gatewayStatus === '离线') {

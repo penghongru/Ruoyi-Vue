@@ -74,10 +74,10 @@
                   <el-form-item label="故障类型" prop="type">
                     <el-select v-model="form.type" clearable placeholder="请选择故障类型">
                       <el-option
-                        v-for="dict in dict.type.fault_type"
-                        :key="dict.value"
-                        :label="dict.label"
-                        :value="dict.value"
+                        v-for="dict in faultTypeList"
+                        :key="dict.name"
+                        :label="dict.name"
+                        :value="dict.name"
                       />
                     </el-select>
                   </el-form-item>
@@ -388,6 +388,8 @@
 
 <script>
 import { listRepaire_bill, getRepaire_bill, delRepaire_bill, addRepaire_bill, updateRepaire_bill } from "@/api/after/repaire_bill";
+import { getDeviceRealtime } from "@/api/business/device";
+import { getProduct } from "@/api/business/product";
 import { ChoiceDevice } from "@/components/DeviceManage";
 import { ChoiceAgent } from "@/components/AgentManage";
 import { ChoiceCustomer } from "@/components/CustomerManage";
@@ -414,6 +416,7 @@ export default {
   data() {
     return {
       selection: [],
+      faultTypeList: [],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -510,7 +513,31 @@ export default {
       return this.userType === 'admin';
     }
   },
+  watch: {
+    'form.deviceId': function () {
+      this.refFaultTypeList()
+    }
+  },
   methods: {
+    refFaultTypeList () {
+      if (this.form.deviceId) {
+        console.log(this.form.deviceId)
+        getDeviceRealtime(this.form.deviceId).then(res => {
+          if (res.code === 200) {
+            if (res.data[0] && res.data[0].config && res.data[0].config.productId) {
+              getProduct(res.data[0].config.productId).then(res => {
+                if (res.code === 200) {
+                  this.faultTypeList = res.data.alarms || []
+                }
+              })
+            }
+            // this.faultTypeList = res.data.faultTypeList || []
+          }
+        })
+      } else {
+        this.faultTypeList = []
+      }
+    },
     /** 查询维修单列表 */
     getList() {
       this.loading = true;
