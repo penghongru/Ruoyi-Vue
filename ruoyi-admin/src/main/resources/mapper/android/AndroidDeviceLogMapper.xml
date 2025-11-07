@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.android.mapper.AndroidDeviceLogMapper">
+    
+    <resultMap type="com.ruoyi.business.android.domain.AndroidDeviceLog" id="AndroidDeviceLogResult">
+        <result property="id"    column="id"    />
+        <result property="deviceImei"    column="device_imei"    />
+        <result property="logType"    column="log_type"    />
+        <result property="logContent"    column="log_content"    />
+        <result property="logTime"    column="log_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectAndroidDeviceLogVo">
+        select id, device_imei, log_type, log_content, log_time, create_by, create_time from android_device_log
+    </sql>
+
+    <select id="selectAndroidDeviceLogList" parameterType="com.ruoyi.business.android.domain.AndroidDeviceLog" resultMap="AndroidDeviceLogResult">
+        <include refid="selectAndroidDeviceLogVo"/>
+        <where>  
+            <if test="deviceImei != null  and deviceImei != ''"> and device_imei = #{deviceImei}</if>
+            <if test="logType != null  and logType != ''"> and log_type = #{logType}</if>
+            <if test="logContent != null  and logContent != ''"> and log_content like concat('%', #{logContent}, '%')</if>
+            <if test="logTime != null "> and log_time = #{logTime}</if>
+        </where>
+        order by log_time desc, id desc
+    </select>
+    
+    <select id="selectAndroidDeviceLogById" parameterType="Long" resultMap="AndroidDeviceLogResult">
+        <include refid="selectAndroidDeviceLogVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertAndroidDeviceLog" parameterType="com.ruoyi.business.android.domain.AndroidDeviceLog" useGeneratedKeys="true" keyProperty="id">
+        insert into android_device_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deviceImei != null and deviceImei != ''">device_imei,</if>
+            <if test="logType != null and logType != ''">log_type,</if>
+            <if test="logContent != null">log_content,</if>
+            <if test="logTime != null">log_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="deviceImei != null and deviceImei != ''">#{deviceImei},</if>
+            <if test="logType != null and logType != ''">#{logType},</if>
+            <if test="logContent != null">#{logContent},</if>
+            <if test="logTime != null">#{logTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <insert id="batchInsertAndroidDeviceLog" parameterType="java.util.List">
+        insert into android_device_log (device_imei, log_type, log_content, log_time, create_time)
+        values
+        <foreach collection="logs" item="log" separator=",">
+            (#{log.deviceImei}, #{log.logType}, #{log.logContent}, #{log.logTime}, now())
+        </foreach>
+    </insert>
+
+    <update id="updateAndroidDeviceLog" parameterType="com.ruoyi.business.android.domain.AndroidDeviceLog">
+        update android_device_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="deviceImei != null and deviceImei != ''">device_imei = #{deviceImei},</if>
+            <if test="logType != null and logType != ''">log_type = #{logType},</if>
+            <if test="logContent != null">log_content = #{logContent},</if>
+            <if test="logTime != null">log_time = #{logTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteAndroidDeviceLogById" parameterType="Long">
+        delete from android_device_log where id = #{id}
+    </delete>
+
+    <delete id="deleteAndroidDeviceLogByIds" parameterType="String">
+        delete from android_device_log where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
+

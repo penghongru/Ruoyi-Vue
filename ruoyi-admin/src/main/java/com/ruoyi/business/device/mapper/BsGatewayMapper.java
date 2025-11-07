@@ -89,4 +89,29 @@ public interface BsGatewayMapper {
     BsGateway selectBsGatewayByCode(@Param("code") String code);
 
     BsGateway selectBsGatewayByDeviceId(@Param("deviceId") Long deviceId);
+
+    /**
+     * 更新网关坐标
+     *
+     * @param code 网关编码
+     * @param coordinate 坐标(经度,纬度)
+     * @return 结果
+     */
+    int updateGatewayCoordinate(@Param("code") String code, @Param("coordinate") String coordinate);
+
+    /**
+     * 更新网关签到信息
+     *
+     * @param gateway 网关信息
+     * @return 结果
+     */
+    int updateGatewaySignInfo(BsGateway gateway);
+
+    /**
+     * 更新网关心跳信息
+     *
+     * @param gateway 网关信息
+     * @return 结果
+     */
+    int updateGatewayHeartbeatInfo(BsGateway gateway);
 }

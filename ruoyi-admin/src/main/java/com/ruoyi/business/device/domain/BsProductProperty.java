@@ -56,6 +56,17 @@ public class BsProductProperty extends BaseEntity {
     @ApiModelProperty(value = "属性类型")
     private String type;
 
+    @Excel(name = "字段默认值")
+    @ApiModelProperty(value = "字段默认值/初始值 - 在数据解析前使用")
+    private String defaultValue;
+
+    @ApiModelProperty(value = "值选项配置(JSON格式) - 用于将数值转换为可读文本")
+    private String valueOption;
+
+    @Excel(name = "字段标志")
+    @ApiModelProperty(value = "字段标志 - 继电器控制标志(0=单继电器,1=双继电器)")
+    private Integer fieldFlag;
+
     @Excel(name = "是否累计")
     @ApiModelProperty(value = "是否累计")
     private String isAccumulate;
@@ -172,6 +183,27 @@ public class BsProductProperty extends BaseEntity {
 
     public String getType() {
         return type;
+    }
+    public void setDefaultValue(String defaultValue) {
+        this.defaultValue = defaultValue;
+    }
+
+    public String getDefaultValue() {
+        return defaultValue;
+    }
+    public void setValueOption(String valueOption) {
+        this.valueOption = valueOption;
+    }
+
+    public String getValueOption() {
+        return valueOption;
+    }
+    public void setFieldFlag(Integer fieldFlag) {
+        this.fieldFlag = fieldFlag;
+    }
+
+    public Integer getFieldFlag() {
+        return fieldFlag;
     }
     public void setIsAccumulate(String isAccumulate) {
         this.isAccumulate = isAccumulate;
