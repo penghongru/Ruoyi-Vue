@@ -18,6 +18,12 @@ public class PlatformActionController {
     @Resource
     private SysUserMapper sysUserMapper;
 
+    @ApiOperation("扫码入库")
+    @PostMapping("/weight/storage/{recordId}")
+    public AjaxResult wasteStorage(@PathVariable("recordId") long recordId) {
+        return AjaxResult.success(platformActionService.wasteStorage(recordId));
+    }
+
     @ApiOperation("获取所有用户名")
     @GetMapping("/user/all")
     public AjaxResult getAllUserName() {

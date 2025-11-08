@@ -392,4 +392,27 @@ public class PlatformActionService {
     }
 
 
+    public String wasteStorage(long recordId) {
+        HwPlatformConfig currentConfig = getCurrentPlatformConfig();
+        if (currentConfig == null) {
+            throw new ServiceException("未配置当前省平台");
+        }
+        WarehouseRecord warehouseRecord = warehouseRecordService.selectWarehouseRecordById(recordId);
+        if (warehouseRecord == null) {
+            throw new ServiceException("当前入库记录不存在");
+        }
+        switch (currentConfig.getFlag()) {
+            case "山西":
+                return storageSXWeight(warehouseRecord);
+            default:
+                throw new ServiceException("平台标识不正确");
+        }
+    }
+
+    private String storageSXWeight(WarehouseRecord warehouseRecord) {
+        sxPlatformService.init();
+        sxPlatformService.wasteStorage(warehouseRecord);
+        warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        return "success";
+    }
 }

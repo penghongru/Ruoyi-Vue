@@ -319,13 +319,22 @@ public class SXPlatformService {
             if (storage == null) {
                 throw new ServiceException("贮存设施不存在");
             }
-            Waste waste = wasteService.selectWasteById(warehouseRecord.getWasteId());
-            if (waste == null) {
-                throw new ServiceException("废物不存在");
+
+            // 从称重上报返回的数据中提取数字识别码
+            String uploadInfo = warehouseRecord.getUploadInfo();
+            if (uploadInfo == null || uploadInfo.isEmpty()) {
+                throw new ServiceException("入库记录缺少称重上报信息，请先进行称重上报");
             }
-            WasteSource wasteSource = wasteSourceService.selectWasteSourceById(warehouseRecord.getWasteSourceId());
-            if (wasteSource == null) {
-                throw new ServiceException("产废源不存在");
+
+            JSONObject uploadInfoJson = JSONObject.parseObject(uploadInfo);
+            JSONObject uploadData = uploadInfoJson.getJSONObject("data");
+            if (uploadData == null) {
+                throw new ServiceException("称重上报数据格式错误");
+            }
+
+            String szsbm = uploadData.getString("szsbm");
+            if (szsbm == null || szsbm.isEmpty()) {
+                throw new ServiceException("称重上报数据中缺少数字识别码");
             }
 
             // 构建业务数据
@@ -341,8 +350,8 @@ public class SXPlatformService {
             // 入库时间：入库记录的创建时间，往前挪1分钟
             Date storageTime = DateUtils.addMinutes(warehouseRecord.getCreateTime(), -1);
             data.put("rksj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", storageTime));
-            // 数字识别码：入库记录ID
-            data.put("szsbm", warehouseRecord.getId().toString());
+            // 数字识别码：从称重上报返回数据中获取
+            data.put("szsbm", szsbm);
             // 贮存部门经办人：从平台配置获取
             data.put("zcbmjbr", zcbmjbr);
             // 运送部门经办人：从平台配置获取
@@ -369,9 +378,25 @@ public class SXPlatformService {
             // 验证响应结果
             validatePlatformResponse(response.getBody(), "扫码入库");
 
-            // 保存响应结果
-            warehouseRecord.setUploadInfo(response.getBody());
-            warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+            // 解析扫码入库返回数据
+            JSONObject storageResponse = JSONObject.parseObject(response.getBody());
+            JSONObject storageData = storageResponse.getJSONObject("data");
+
+            // 将扫码入库返回的数据合并到原有的uploadInfo中
+            if (storageData != null) {
+                String rktzbm = storageData.getString("rktzbm");
+                if (rktzbm != null) {
+                    // 将入库台账编码添加到原有数据中
+                    uploadData.put("rktzbm", rktzbm);
+                    uploadInfoJson.put("data", uploadData);
+
+                    // 保存合并后的响应结果
+                    warehouseRecord.setUploadInfo(uploadInfoJson.toJSONString());
+                    warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+
+                    LOGGER.info("山西平台扫码入库成功，合并后的数据：{}", uploadInfoJson.toJSONString());
+                }
+            }
 
             LOGGER.info("山西平台扫码入库成功，响应：{}", response.getBody());
         } catch (Exception e) {
