@@ -173,3 +173,19 @@ export function batchCancelDeviceAuthorization(userId, deviceIds) {
     }
   })
 }
+
+// GET ​/dev-api​/business​/device​/run​/start​/{deviceId} 设备启动
+export function startDevice(deviceId) {
+  return request({
+    url: '/business/device/run/start/' + deviceId,
+    method: 'get'
+  })
+}
+
+// GET ​/dev-api​/business​/device​/run​/stop​/{deviceId} 设备停止
+export function stopDevice(deviceId) {
+  return request({
+    url: '/business/device/run/stop/' + deviceId,
+    method: 'get'
+  })
+}

@@ -1,7 +1,13 @@
 <template>
   <div>
-    <div @click="open = true" class="dashboard-button pointer" v-hasPermi="['home:data:drilling']">
-      数据钻取
+    <div class="dashboard-button pointer df-c">
+      <div @click="handleClick">
+        <el-badge :value="badgeTotal">
+          报警提醒
+        </el-badge>
+      </div>
+      
+      <div @click="open = true" v-hasPermi="['home:data:drilling']" class="m-l-lg">数据钻取</div>
     </div>
 
     <el-dialog title="多数据源钻取分析" :visible.sync="open" width="80vw" append-to-body @close="handleDialogClose">
@@ -68,6 +74,7 @@
 </template>
 
 <script>
+import { listFault_bill } from "@/api/business/fault_bill";
 import { indexDataAnalysis, energyConsumption, energyAnalysisSeason, energyCostTrend } from '@/api/dashboard'
 import LineChart from '../dashboard/LineChart.vue'
 
@@ -98,6 +105,7 @@ export default {
     return {
       open: false,
       isShow: false,
+      badgeTotal: null,
       lables: [],
       dayType: '过去七天',
       daterange: [],
@@ -222,6 +230,16 @@ export default {
     };
   },
   methods: {
+    listFault_bill () {
+      listFault_bill().then(res => {
+        if (res.code === 200) {
+          this.badgeTotal = res.total > 0 ? res.total : null
+        }
+      })
+    },
+    handleClick () {
+      this.$router.push({ path: '/after_sale/fault_bill' })
+    },
     exportTable () {
       this.$refs.lineChart.exportTable()
     },
@@ -570,6 +588,7 @@ export default {
     this.refDayType();
     // 初始化空的图表
     this.refLineChart();
+    this.listFault_bill()
     // this.energyConsumption();
     // this.energyAnalysisSeason();
     // this.energyCostTrend();

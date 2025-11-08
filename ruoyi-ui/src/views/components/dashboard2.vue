@@ -322,7 +322,7 @@
         <el-col :span="7">
           <div class="dashboard-div pos-r" :style="{ height: bottomHeight + 'px' }">
             <div class="dashboard-div-title">
-              材料损耗率
+              材料损耗率/良品率/压力露点
             </div>
             <div class="pos-a f14" style="top: 30px; right: 10px;">
               {{ energyMaterialCostAnalysisObj.todayMaterialLossRate }}%
@@ -336,7 +336,7 @@
         <el-col :span="10">
           <div class="dashboard-div pos-r" :style="{ height: bottomHeight + 'px' }">
             <div class="dashboard-div-title">
-              单位生产能/压力露点
+              单位生产能耗/压力露点
             </div>
             <div class="pos-a f14" style="top: 30px; right: 10px;">
               {{ energyUseRateAnalysisObj.todayProduction }}%
@@ -648,7 +648,7 @@ export default {
             series: [
                 // { name: '总用能/产值', type: 'bar', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
                 { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#66A3FF' } },
-                { name: '良品率', type: 'bar', data: res.data.goodRates, barWidth: 14, itemStyle: { color: '#66A3FF' } },
+                { name: '良品率', type: 'bar', data: res.data.fqcRates, barWidth: 14, itemStyle: { color: '#66A3FF' } },
                 { name: '材料损耗率', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' } },
 
                 {

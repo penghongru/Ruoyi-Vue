@@ -374,7 +374,7 @@
         <el-col :span="7">
           <div class="dashboard-div pos-r" :style="{ height: bottomHeight + 'px' }">
             <div class="dashboard-div-title">
-              材料损耗率
+              材料损耗率/良品率/压力露点
             </div>
             <div class="pos-a f14" style="top: 30px; right: 10px;">
               {{ energyMaterialCostAnalysisObj.todayMaterialLossRate }}%
@@ -388,7 +388,7 @@
         <el-col :span="10">
           <div class="dashboard-div pos-r" :style="{ height: bottomHeight + 'px' }">
             <div class="dashboard-div-title">
-              单位生产能/压力露点
+              单位生产能耗/压力露点
             </div>
             <div class="pos-a f14" style="top: 30px; right: 10px;">
               {{ energyUseRateAnalysisObj.todayProduction }}%
@@ -621,9 +621,16 @@ export default {
       })
     },
     energyCostTrend () {
+
       energyMaterialCostAnalysisV2().then(res => {
         this.energyMaterialCostAnalysisObj.todayMaterialLossRate = res.data.todayMaterialLossRate;
         this.energyMaterialCostAnalysisObj.materialLossRate = res.data.MaterialLossRate;
+
+        if (!this.customerInfo.energyUseStand) {
+          this.customerInfo.energyUseStand = 0
+        }
+        var energyUseStand = [this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand]
+
         this.energyMaterialCostAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
@@ -645,12 +652,41 @@ export default {
             series: [
                 // { name: '总用能/产值', type: 'bar', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
                 { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#66A3FF' } },
-                { name: '良品率', type: 'bar', data: res.data.goodRates, barWidth: 14, itemStyle: { color: '#66A3FF' } },
-                { name: '材料损耗率', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' } }
+                { name: '良品率', type: 'bar', data: res.data.fqcRates, barWidth: 14, itemStyle: { color: '#66A3FF' } },
+                { name: '材料损耗率', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' } },
+
+                {
+                  name: '能源利用率标准',
+                  type: 'line',
+                  data: energyUseStand,
+                  // 标准线配置
+                  markLine: {
+                    symbol: 'none', // 去除线两端的箭头
+                    data: [
+                      {
+                        name: '能源利用率标准',
+                        yAxis: 100, // 基于 y 轴的固定值
+                        lineStyle: {
+                          color: '#3fd67f', // 线颜色
+                          type: 'dashed' // 线样式：虚线
+                        },
+                        label: {
+                          show: true, // 显示标签
+                          formatter: '标准值: 100' // 标签文本
+                        }
+                      },
+                    ]
+                  }
+                }
             ]
         };
       })
 
+      if (!this.customerInfo.metrialCostStand) {
+        this.customerInfo.metrialCostStand = 0
+      }
+      var metrialCostStand = [this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand]
+      
       energyUseRateAnalysisV2().then(res => {
         this.energyUseRateAnalysisObj.todayProduction = res.data.todayProduction;
         this.energyUseRateAnalysisObj.m2mProduction = res.data.m2mProduction;
@@ -686,16 +722,45 @@ export default {
                             { type: 'min', name: '最低值', label: { color: '#fff', fontSize: 12 }, itemStyle: { color: '#0F203E' } }
                         ]
                     },
-                    markLine: {
-                        data: [{ yAxis: 60, name: '同行标准' }],
-                        lineStyle: { color: '#3fd67f', type: 'dashed' },
-                        label: { show: true, position: 'end', formatter: '同行标准', color: '#E0F3FF' }
-                    }
+                    // markLine: {
+                    //     data: [{ yAxis: 160, name: '同行标准' }],
+                    //     lineStyle: { color: '#3fd67f', type: 'dashed' },
+                    //     label: { show: true, position: 'end', formatter: '同行标准', color: '#E0F3FF' }
+                    // }
+                },
+
+                {
+                  name: '材料损耗率标准',
+                  type: 'line',
+                  data: metrialCostStand,
+                  // 标准线配置
+                  markLine: {
+                    symbol: 'none', // 去除线两端的箭头
+                    data: [
+                      {
+                        name: '材料损耗率标准',
+                        yAxis: 100, // 基于 y 轴的固定值
+                        lineStyle: {
+                          color: '#3fd67f', // 线颜色
+                          type: 'dashed' // 线样式：虚线
+                        },
+                        label: {
+                          show: true, // 显示标签
+                          formatter: '标准值: 100' // 标签文本
+                        }
+                      },
+                    ]
+                  }
                 }
             ]
         }
       })
 
+      if (!this.customerInfo.equipmentUtilizationStand) {
+        this.customerInfo.equipmentUtilizationStand = 0
+      }
+      var equipmentUtilizationStand = [this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand]
+      
       deviceRunningAnalysisV2().then(res => {
         console.log(res.data);
         this.deviceRunningAnalysisObj.todayDeviceRunRate = res.data.todayDeviceRunRate;
@@ -737,11 +802,35 @@ export default {
                 // { name: '产值', type: 'bar', data: res.data.productions, barWidth: 14, itemStyle: { color: '#66A3FF' } },
                 {
                     name: '故障停机时间', type: 'line', data: res.data.deviceRunRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
-                    markLine: {
-                        data: [{ yAxis: 20, name: '同行标准' }],
-                        lineStyle: { color: '#FF6666', type: 'dashed' },
-                        label: { show: true, position: 'end', formatter: '同行标准', color: '#A8D0F5' }
-                    }
+                    // markLine: {
+                    //     data: [{ yAxis: 120, name: '同行标准' }],
+                    //     lineStyle: { color: '#FF6666', type: 'dashed' },
+                    //     label: { show: true, position: 'end', formatter: '同行标准', color: '#A8D0F5' }
+                    // }
+                },
+
+                {
+                  name: '设备利用率标准',
+                  type: 'line',
+                  data: equipmentUtilizationStand,
+                  // 标准线配置
+                  markLine: {
+                    symbol: 'none', // 去除线两端的箭头
+                    data: [
+                      {
+                        name: '设备利用率标准',
+                        yAxis: 100, // 基于 y 轴的固定值
+                        lineStyle: {
+                          color: '#3fd67f', // 线颜色
+                          type: 'dashed' // 线样式：虚线
+                        },
+                        label: {
+                          show: true, // 显示标签
+                          formatter: '标准值: 100' // 标签文本
+                        }
+                      },
+                    ]
+                  }
                 }
             ]
         };
