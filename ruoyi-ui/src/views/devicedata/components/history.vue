@@ -35,7 +35,9 @@
       </div>
       <el-row class="m-t" v-else :gutter="10" style="height: 76vh; overflow: auto;">
         <el-col :span="12" v-for="(item, idx) in list" :key="idx" v-if="item.config.isChart === '1' && item.history && item.history.length > 0">
+        <!-- <el-col :span="12" v-for="(item, idx) in list" :key="idx" v-if="item.history && item.history.length > 0"> -->
           <div class="m-b b-all p-10 def-br">
+            <!-- {{ item.config }} -->
             <Property :item="item" :date="date" />
           </div>
         </el-col>

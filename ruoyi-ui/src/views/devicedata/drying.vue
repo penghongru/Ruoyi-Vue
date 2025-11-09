@@ -250,6 +250,7 @@ export default {
         if (id !== this.deviceList[this.active].id) {
           return
         }
+        console.log('getDeviceRealtime', id)
         try {
           let newData = response.data || [];
 
@@ -286,7 +287,7 @@ export default {
           if (this.deviceList[this.active] && this.deviceList[this.active].gatewayStatus !== '离线') {
             this.getDeviceRealtime(this.deviceList[this.active].id)
           }
-        }, 5 * 1000)
+        }, 10 * 1000)
       }).catch((error) => {
         console.error('Error fetching device realtime data:', error);
         // 出错时也要关闭加载状态
@@ -296,7 +297,7 @@ export default {
           if (this.deviceList[this.active] && this.deviceList[this.active].gatewayStatus !== '离线') {
             this.getDeviceRealtime(this.deviceList[this.active].id)
           }
-        }, 5 * 1000)
+        }, 10 * 1000)
       })
     },
     // 清除定时器

@@ -516,7 +516,7 @@
 
         </el-tabs>
       </el-form>
-      <div class="dialog-footer m-t p-r" v-if="isEdit">
+      <div class="dialog-footer m-t p-r">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
@@ -530,19 +530,19 @@
             {{ scope.$index + 1 }}
           </template>
         </el-table-column>
-        <el-table-column align="center" label="属性编号" width="220">
+        <!-- <el-table-column align="center" label="属性编号" width="220">
           <template slot-scope="scope">
             <el-input v-model="scope.row.code" placeholder="请输入属性编号" size="mini">
             </el-input>
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column align="center" label="属性名称" width="180">
           <template slot-scope="scope">
             <el-input v-model="scope.row.name" placeholder="请输入属性名称" size="mini">
             </el-input>
           </template>
         </el-table-column>
-        <el-table-column align="center" label="属性单位" width="150">
+        <!-- <el-table-column align="center" label="属性单位" width="150">
           <template slot-scope="scope">
             <el-input v-model="scope.row.unit" placeholder="请输入属性单位" size="mini">
             </el-input>
@@ -559,7 +559,7 @@
             <el-input v-model="scope.row.max" placeholder="请输入值上限" size="mini">
             </el-input>
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <!-- <el-table-column align="center" label="属性图标" width="120">
           <template slot-scope="scope">
             <el-input v-model="scope.row.icon" placeholder="请输入属性图标" size="mini">
@@ -572,7 +572,7 @@
             </el-input>
           </template>
         </el-table-column> -->
-        <el-table-column align="center" label="是否累加值" width="100">
+        <!-- <el-table-column align="center" label="是否累加值" width="100">
           <template slot-scope="scope">
             <el-switch v-model="scope.row.isAccumulate" active-value="1" inactive-value="0">
               <template slot="active">是</template>
@@ -611,16 +611,16 @@
               <template slot="inactive">否</template>
             </el-switch>
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="是否报警" width="100">
+        </el-table-column> -->
+        <!-- <el-table-column align="center" label="是否报警" width="100">
           <template slot-scope="scope">
             <el-switch v-model="scope.row.isAlarm" active-value="1" inactive-value="0">
               <template slot="active">是</template>
               <template slot="inactive">否</template>
             </el-switch>
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="报警标识" width="100">
+        </el-table-column> -->
+        <!-- <el-table-column align="center" label="报警标识" width="100">
           <template slot-scope="scope">
             <el-select v-model="scope.row.errorFlag" size="mini">
               <el-option value="">无</el-option>
@@ -629,7 +629,7 @@
               <el-option value="3级">3级</el-option>
             </el-select>
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column align="center" label="1级报警值" width="160">
           <template slot-scope="scope">
             <el-input v-model="scope.row.alarm1" placeholder="请输入1级报警值" size="mini">
@@ -649,7 +649,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column align="center" label="操作" width="90">
+        <!-- <el-table-column align="center" label="操作" width="90">
           <template slot-scope="scope">
             <el-button
               icon="el-icon-delete"
@@ -659,7 +659,7 @@
               删除
             </el-button>
           </template>
-        </el-table-column>
+        </el-table-column> -->
       </el-table>
       <div class="dialog-footer m-t p-r" v-if="!isEdit">
         <el-button type="primary" @click="submitForm2">确 定</el-button>
