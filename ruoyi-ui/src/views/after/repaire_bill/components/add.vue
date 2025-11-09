@@ -388,7 +388,7 @@
 
 <script>
 import { listRepaire_bill, getRepaire_bill, delRepaire_bill, addRepaire_bill, updateRepaire_bill } from "@/api/after/repaire_bill";
-import { getDeviceRealtime } from "@/api/business/device";
+import { getDeviceProduct } from "@/api/business/device";
 import { getProduct } from "@/api/business/product";
 import { ChoiceDevice } from "@/components/DeviceManage";
 import { ChoiceAgent } from "@/components/AgentManage";
@@ -522,16 +522,15 @@ export default {
     refFaultTypeList () {
       if (this.form.deviceId) {
         console.log(this.form.deviceId)
-        getDeviceRealtime(this.form.deviceId).then(res => {
+        getDeviceProduct(this.form.deviceId).then(res => {
           if (res.code === 200) {
-            if (res.data[0] && res.data[0].config && res.data[0].config.productId) {
-              getProduct(res.data[0].config.productId).then(res => {
+            if (res.data && res.data.id) {
+              getProduct(res.data.id).then(res => {
                 if (res.code === 200) {
                   this.faultTypeList = res.data.alarms || []
                 }
               })
             }
-            // this.faultTypeList = res.data.faultTypeList || []
           }
         })
       } else {

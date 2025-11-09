@@ -630,21 +630,24 @@
             </el-select>
           </template>
         </el-table-column> -->
-        <el-table-column align="center" label="1级报警值" width="160">
+        <el-table-column align="center" label="1级报警值">
           <template slot-scope="scope">
             <el-input v-model="scope.row.alarm1" placeholder="请输入1级报警值" size="mini">
+              <el-button @click="handleSetting(scope.row, 'alarm1')" slot="append" icon="el-icon-setting"></el-button>
             </el-input>
           </template>
         </el-table-column>
-        <el-table-column align="center" label="2级报警值" width="160">
+        <el-table-column align="center" label="2级报警值">
           <template slot-scope="scope">
             <el-input v-model="scope.row.alarm2" placeholder="请输入2级报警值" size="mini">
+              <el-button @click="handleSetting(scope.row, 'alarm2')" slot="append" icon="el-icon-setting"></el-button>
             </el-input>
           </template>
         </el-table-column>
-        <el-table-column align="center" label="3级报警值" width="160">
+        <el-table-column align="center" label="3级报警值">
           <template slot-scope="scope">
             <el-input v-model="scope.row.alarm3" placeholder="请输入3级报警值" size="mini">
+              <el-button @click="handleSetting(scope.row, 'alarm3')" slot="append" icon="el-icon-setting"></el-button>
             </el-input>
           </template>
         </el-table-column>
@@ -664,6 +667,41 @@
       <div class="dialog-footer m-t p-r" v-if="!isEdit">
         <el-button type="primary" @click="submitForm2">确 定</el-button>
         <el-button @click="bsOpen = false" class="m-r">取 消</el-button>
+      </div>
+    </el-dialog>
+
+    <el-dialog
+      title="报警设置"
+      :visible.sync="alarmSettingDialog.open"
+      width="30%"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+      :show-close="false"
+    >
+      <el-form ref="alarmSettingDialogForm" label-width="120px">
+        <el-form-item label="运算规则" prop="alarmRule">
+          <el-radio-group v-model="alarmSettingDialog.data.alarmRule">
+            <el-radio-button label=">">
+              <div class="df-c">></div>
+            </el-radio-button>
+            <el-radio-button label="<">
+              <div class="df-c"><</div>
+            </el-radio-button>
+            <el-radio-button label="=">
+              <div class="df-c">=</div>
+            </el-radio-button>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="运算值" prop="alarmValue">
+          <el-input v-model="alarmSettingDialog.data.alarmValue" placeholder="请输入运算值"></el-input>
+        </el-form-item>
+        <el-form-item label="报警内容" prop="errorFlag">
+          <el-input v-model="alarmSettingDialog.data.errorFlag" placeholder="请输入报警内容"></el-input>
+        </el-form-item>
+      </el-form>
+      <div class="dialog-footer m-t p-r">
+        <el-button type="primary" @click="submitAlarmSettingDialogForm">确 定</el-button>
+        <el-button @click="alarmSettingDialog.open = false" class="m-r">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -716,12 +754,32 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {},
+      alarmSettingDialog: {
+        open: false,
+        key: '',
+        row: {},
+        data: {}
+      }
     };
   },
   created() {
   },
   methods: {
+    submitAlarmSettingDialogForm () {
+      this.alarmSettingDialog.row[this.alarmSettingDialog.key] = this.alarmSettingDialog.data.alarmRule + this.alarmSettingDialog.data.alarmValue + '|' + this.alarmSettingDialog.data.errorFlag
+      this.alarmSettingDialog.open = false;
+    },
+    handleSetting(row, key) {
+      this.alarmSettingDialog.open = true;
+      this.alarmSettingDialog.row = row;
+      this.alarmSettingDialog.key = key;
+      this.alarmSettingDialog.data = {
+        alarmRule: '',
+        alarmValue: '',
+        errorFlag: ''
+      }
+    },
     hasPermi(perm) {
       return checkPermi(perm);
     },
