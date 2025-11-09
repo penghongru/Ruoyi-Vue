@@ -7,12 +7,14 @@ import com.ruoyi.business.basic.service.IBsAgentService;
 import com.ruoyi.business.basic.service.IBsEndCustomerService;
 import com.ruoyi.business.device.domain.*;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
+import com.ruoyi.business.device.domain.wrapper.ProductWrapper;
 import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductFitService;
 import com.ruoyi.business.device.service.IBsProductPropertyService;
+import com.ruoyi.business.device.service.IBsProductService;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.exception.ServiceException;
@@ -79,6 +81,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     private IBsEndCustomerService endCustomerService;
     @Resource
     private IBsAgentService agentService;
+    @Resource
+    private IBsProductService productService;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -204,6 +208,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         if (checkCodeExist(bsDevice.getCode())) {
             throw new ServiceException("设备编码已存在");
         }
+        // 根据硬件ID自动填充产品ID
+        fillProductIdFromHardware(bsDevice);
         // 同步终端客户和代理商名称
         syncCustomerAndAgentNames(bsDevice);
         // 校验排气压力和末端压力开关的租户唯一性
@@ -232,6 +238,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Transactional
     @Override
     public int updateBsDevice(BsDevice bsDevice) {
+        // 根据硬件ID自动填充产品ID
+        fillProductIdFromHardware(bsDevice);
         // 同步终端客户和代理商名称
         syncCustomerAndAgentNames(bsDevice);
         // 校验排气压力和末端压力开关的租户唯一性（编辑时排除自己）
@@ -738,6 +746,50 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
             return new ArrayList<>();
         }
         return bsDeviceMapper.selectBsDeviceByIds(deviceIds);
+    }
+
+    /**
+     * 根据设备ID获取对应的产品信息
+     *
+     * @param deviceId 设备ID
+     * @return 产品信息(包含产品属性、型号、配件、告警等完整信息)
+     */
+    @Override
+    public ProductWrapper getProductByDeviceId(Long deviceId) {
+        // 1. 查询设备信息
+        BsDevice device = selectBsDeviceById(deviceId);
+        if (device == null) {
+            throw new ServiceException("设备不存在");
+        }
+
+        // 2. 获取设备的产品ID
+        Long productId = device.getProductId();
+        if (productId == null) {
+            throw new ServiceException("设备未关联产品");
+        }
+
+        // 3. 查询产品信息(包含产品属性、型号、配件、告警等完整信息)
+        return productService.selectBsProductById(productId);
+    }
+
+    /**
+     * 根据硬件ID自动填充产品ID
+     * 如果设备有硬件ID,则从硬件信息中获取产品ID并填充到设备中
+     *
+     * @param bsDevice 设备对象
+     */
+    private void fillProductIdFromHardware(BsDevice bsDevice) {
+        if (bsDevice == null || bsDevice.getHardwareId() == null) {
+            return;
+        }
+
+        // 查询硬件信息
+        BsHardware hardware = hardwareService.selectBsHardwareById(bsDevice.getHardwareId());
+        if (hardware != null && hardware.getProductId() != null) {
+            // 自动填充产品ID和产品名称
+            bsDevice.setProductId(hardware.getProductId());
+            bsDevice.setProductName(hardware.getProductName());
+        }
     }
 
 }

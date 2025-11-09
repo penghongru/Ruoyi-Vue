@@ -7,6 +7,7 @@ import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsProductAlarm;
 import com.ruoyi.business.device.domain.BsProductFit;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
+import com.ruoyi.business.device.domain.wrapper.ProductWrapper;
 import com.ruoyi.common.core.domain.entity.SysUser;
 
 /**
@@ -157,4 +158,12 @@ public interface IBsDeviceService {
      * @return 设备列表
      */
     List<BsDevice> selectBsDeviceByIds(List<Long> deviceIds);
+
+    /**
+     * 根据设备ID获取对应的产品信息
+     *
+     * @param deviceId 设备ID
+     * @return 产品信息(包含产品属性、型号、配件、告警等完整信息)
+     */
+    ProductWrapper getProductByDeviceId(Long deviceId);
 }

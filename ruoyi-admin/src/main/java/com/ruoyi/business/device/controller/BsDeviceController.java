@@ -4,6 +4,7 @@ import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsDeviceOperationLog;
 import com.ruoyi.business.device.domain.BsProduct;
 import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
+import com.ruoyi.business.device.domain.wrapper.ProductWrapper;
 import com.ruoyi.business.device.service.IBsDeviceOperationLogService;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsProductService;
@@ -306,6 +307,14 @@ public class BsDeviceController extends BaseController {
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         return success(bsDeviceService.selectBsDeviceById(id));
+    }
+
+    @ApiOperation("根据设备ID获取对应的产品信息")
+    @PreAuthorize("@ss.hasPermi('business:device:query')")
+    @GetMapping(value = "/product/{deviceId}")
+    public AjaxResult getProductByDeviceId(@PathVariable("deviceId") Long deviceId) {
+        ProductWrapper product = bsDeviceService.getProductByDeviceId(deviceId);
+        return success(product);
     }
 
     @ApiOperation("新增设备管理")
