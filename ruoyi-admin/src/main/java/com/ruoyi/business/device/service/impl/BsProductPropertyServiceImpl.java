@@ -171,14 +171,26 @@ public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
     @Override
     public Map<String, BsProductProperty> batchSelectByProductIdAndCodes(Long productId, List<String> codes) {
         Map<String, BsProductProperty> result = new HashMap<>();
-        
+
         for (String code : codes) {
             BsProductProperty property = selectBsProductPropertyByCode(productId, code);
             if (property != null) {
                 result.put(code, property);
             }
         }
-        
+
         return result;
+    }
+
+    /**
+     * 清除指定产品的所有属性缓存
+     *
+     * @param productId 产品ID
+     */
+    public void evictProductPropertyCacheByProductId(Long productId) {
+        // 清除本地 PROPERTY_Cache 中该产品的所有缓存
+        PROPERTY_Cache.entrySet().removeIf(entry -> entry.getKey().startsWith(productId + "_"));
+        // 清除 RealTimeDataCacheService 中的产品属性缓存
+        realTimeDataCacheService.evictProductProperty(null);
     }
 }

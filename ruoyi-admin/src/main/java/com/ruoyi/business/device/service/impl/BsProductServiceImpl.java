@@ -9,6 +9,7 @@ import java.util.stream.Stream;
 import com.ruoyi.business.device.domain.*;
 import com.ruoyi.business.device.domain.wrapper.ProductWrapper;
 import com.ruoyi.business.device.mapper.*;
+import com.ruoyi.business.device.service.IBsProductPropertyService;
 import com.ruoyi.business.iot.service.RealTimeDataCacheService;
 import com.ruoyi.common.utils.InsertFunction;
 import org.springframework.stereotype.Service;
@@ -39,6 +40,8 @@ public class BsProductServiceImpl implements IBsProductService {
     private BsProductAlarmMapper bsProductAlarmMapper;
     @Resource
     private RealTimeDataCacheService realTimeDataCacheService;
+    @Resource
+    private IBsProductPropertyService productPropertyService;
 
     public ProductWrapper wrapper(BsProduct product) {
         ProductWrapper wrapper = new ProductWrapper(product);
@@ -63,7 +66,10 @@ public class BsProductServiceImpl implements IBsProductService {
         int result = insertFunction.apply(wrapper);
         StreamUtil.of(wrapper.getProperties())
                 .peek(obj -> obj.setProductId(wrapper.getId()))
-                .forEach(bsProductPropertyMapper::insertBsProductProperty);
+                .forEach(property -> {
+                    // 使用 ProductPropertyService 的方法插入，确保所有缓存都被正确更新
+                    productPropertyService.insertBsProductProperty(property);
+                });
         StreamUtil.of(wrapper.getModels())
                 .peek(obj -> obj.setProductId(wrapper.getId()))
                 .forEach(bsProductModelMapper::insertBsProductModel);
@@ -78,7 +84,14 @@ public class BsProductServiceImpl implements IBsProductService {
 
     @Transactional
     public void deleteRel(Long productId) {
+        // 删除产品属性
         bsProductPropertyMapper.deletePropertyByProductId(productId);
+
+        // 清除该产品的所有属性缓存（包括本地 PROPERTY_Cache 和 RealTimeDataCacheService）
+        if (productPropertyService instanceof BsProductPropertyServiceImpl) {
+            ((BsProductPropertyServiceImpl) productPropertyService).evictProductPropertyCacheByProductId(productId);
+        }
+
         bsProductModelMapper.deleteModelByProductId(productId);
         bsProductFitMapper.deleteFitByProductId(productId);
         bsProductAlarmMapper.deleteAlarmByProductId(productId);
