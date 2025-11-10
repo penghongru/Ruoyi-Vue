@@ -4,11 +4,14 @@ import com.ruoyi.business.device.domain.BsHardware;
 import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.mapper.BsHardwareMapper;
 import com.ruoyi.business.device.service.IBsHardwareService;
+import com.ruoyi.business.iot.service.RealTimeDataCacheService;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.iot.collector.DeviceDataCollector;
+import com.ruoyi.iot.service.impl.DeviceDataCollectorServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +29,12 @@ import java.util.*;
 public class BsHardwareServiceImpl implements IBsHardwareService {
     @Resource
     private BsHardwareMapper bsHardwareMapper;
+    @Resource
+    private DeviceDataCollector deviceDataCollector;
+    @Resource
+    private DeviceDataCollectorServiceImpl deviceDataCollectorService;
+    @Resource
+    private RealTimeDataCacheService realTimeDataCacheService;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -70,6 +79,14 @@ public class BsHardwareServiceImpl implements IBsHardwareService {
         }
         int rows = bsHardwareMapper.insertBsHardware(bsHardware);
         insertBsHardwareProperty(bsHardware);
+
+        // 新增成功后刷新硬件缓存
+        if (rows > 0) {
+            deviceDataCollector.refreshHardwareCache(bsHardware.getId());
+            deviceDataCollectorService.clearCache();
+            realTimeDataCacheService.evictHardware(bsHardware.getId());
+        }
+
         return rows;
     }
 
@@ -92,7 +109,16 @@ public class BsHardwareServiceImpl implements IBsHardwareService {
     public int updateBsHardware(BsHardware bsHardware) {
         bsHardwareMapper.deleteBsHardwarePropertyByHardwareId(bsHardware.getId());
         insertBsHardwareProperty(bsHardware);
-        return bsHardwareMapper.updateBsHardware(bsHardware);
+        int rows = bsHardwareMapper.updateBsHardware(bsHardware);
+
+        // 修改成功后刷新硬件缓存
+        if (rows > 0) {
+            deviceDataCollector.refreshHardwareCache(bsHardware.getId());
+            deviceDataCollectorService.clearCache();
+            realTimeDataCacheService.evictHardware(bsHardware.getId());
+        }
+
+        return rows;
     }
 
     @Transactional
@@ -113,7 +139,18 @@ public class BsHardwareServiceImpl implements IBsHardwareService {
     @Override
     public int deleteBsHardwareByIds(Long[] ids) {
         bsHardwareMapper.deleteBsHardwarePropertyByHardwareIds(ids);
-        return bsHardwareMapper.deleteBsHardwareByIds(ids);
+        int rows = bsHardwareMapper.deleteBsHardwareByIds(ids);
+
+        // 删除成功后刷新硬件缓存
+        if (rows > 0) {
+            deviceDataCollectorService.clearCache();
+            for (Long id : ids) {
+                deviceDataCollector.refreshHardwareCache(id);
+                realTimeDataCacheService.evictHardware(id);
+            }
+        }
+
+        return rows;
     }
 
     /**
@@ -126,7 +163,16 @@ public class BsHardwareServiceImpl implements IBsHardwareService {
     @Override
     public int deleteBsHardwareById(Long id) {
         bsHardwareMapper.deleteBsHardwarePropertyByHardwareId(id);
-        return bsHardwareMapper.deleteBsHardwareById(id);
+        int rows = bsHardwareMapper.deleteBsHardwareById(id);
+
+        // 删除成功后刷新硬件缓存
+        if (rows > 0) {
+            deviceDataCollector.refreshHardwareCache(id);
+            deviceDataCollectorService.clearCache();
+            realTimeDataCacheService.evictHardware(id);
+        }
+
+        return rows;
     }
 
     @Override

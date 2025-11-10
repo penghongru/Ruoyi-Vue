@@ -87,45 +87,49 @@
     <el-table v-loading="loading" :data="fault_billList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="#" prop="id" width="65"/>
-      <!-- <el-table-column align="center" label="设备编号" prop="deviceId"/>
-      <el-table-column align="center" label="设备名称" prop="deviceName"/>
-      <el-table-column align="center" label="代理商编号" prop="agentId"/>
-      <el-table-column align="center" label="代理商名称" prop="agentName"/>
-      <el-table-column align="center" label="客户编号" prop="customerId"/>
-      <el-table-column align="center" label="客户名称" prop="customerName"/> -->
-      <el-table-column align="center" label="项目编号" prop="projectId"/>
-      <el-table-column align="center" label="项目名称" prop="projectName"/>
-      <el-table-column align="center" label="故障描述" prop="description"/>
-      <el-table-column align="center" label="故障状态" prop="status">
+      <el-table-column align="center" label="序号" type="index" width="60">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.beta_fault_status" :value="scope.row.status"/>
+          <span>{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="故障开始时间" prop="startTime" width="180">
+      <el-table-column align="center" label="设备编号" prop="deviceCode" width="120" show-overflow-tooltip/>
+      <el-table-column align="center" label="代理商" prop="agentName" min-width="120" show-overflow-tooltip/>
+      <el-table-column align="center" label="客户" prop="customerName" min-width="120" show-overflow-tooltip/>
+      <el-table-column align="center" label="项目名称" prop="projectName" min-width="150" show-overflow-tooltip/>
+      <el-table-column align="center" label="故障描述" prop="description" min-width="200" show-overflow-tooltip/>
+      <el-table-column align="center" label="故障类型" prop="type" width="120">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.startTime, '{y}-{m}-{d}') }}</span>
+          <el-tag v-if="scope.row.type === '机械故障'" type="danger" size="small">{{ scope.row.type }}</el-tag>
+          <el-tag v-else-if="scope.row.type === '电气故障'" type="warning" size="small">{{ scope.row.type }}</el-tag>
+          <el-tag v-else-if="scope.row.type === '温度异常'" type="danger" size="small">{{ scope.row.type }}</el-tag>
+          <el-tag v-else-if="scope.row.type === '压力异常'" type="warning" size="small">{{ scope.row.type }}</el-tag>
+          <el-tag v-else type="info" size="small">{{ scope.row.type || '-' }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="故障结束时间" prop="endTime" width="180">
+      <el-table-column align="center" label="开始时间" prop="startTime" width="160">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d}') }}</span>
+          <span>{{ parseTime(scope.row.startTime, '{y}-{m}-{d} {h}:{i}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="故障持续时间" prop="duration"/>
-      <el-table-column align="center" label="故障类型" prop="type"/>
-      <!-- <el-table-column align="center" label="故障图片" prop="faultImg" width="100">
+      <el-table-column align="center" label="结束时间" prop="endTime" width="160">
         <template slot-scope="scope">
-          <image-preview :height="50" :src="scope.row.faultImg" :width="50"/>
+          <span>{{ scope.row.endTime ? parseTime(scope.row.endTime, '{y}-{m}-{d} {h}:{i}') : '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="维修单编号" prop="fixId"/>
-      <el-table-column align="center" label="维修单号" prop="fixCode"/>
-      <el-table-column align="center" label="维修类型" prop="fixType">
+      <el-table-column align="center" label="故障时长(h)" prop="duration" width="110">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.beta_fix_type" :value="scope.row.fixType"/>
+          <span v-if="scope.row.duration">{{ (scope.row.duration / 3600).toFixed(2) }}</span>
+          <span v-else>-</span>
         </template>
-      </el-table-column> -->
+      </el-table-column>
+      <el-table-column align="center" label="处理状态" prop="status" width="100">
+        <template slot-scope="scope">
+          <el-tag v-if="scope.row.status === '进行中'" type="warning" size="small">进行中</el-tag>
+          <el-tag v-else-if="scope.row.status === '已解决'" type="success" size="small">已解决</el-tag>
+          <el-tag v-else-if="scope.row.status === '待处理'" type="info" size="small">待处理</el-tag>
+          <el-tag v-else type="info" size="small">{{ scope.row.status || '-' }}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
         <template slot-scope="scope">
           <div v-if="scope.row.status === '进行中'">
@@ -183,7 +187,7 @@
 
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="140px">
-        
+
         <el-card shadow="never">
           <div slot="header" class="clearfix">
             <span>故障信息</span>

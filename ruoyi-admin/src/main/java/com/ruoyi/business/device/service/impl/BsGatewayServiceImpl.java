@@ -11,6 +11,7 @@ import com.ruoyi.business.device.mapper.BsGatewayMapper;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
+import com.ruoyi.business.iot.service.RealTimeDataCacheService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
@@ -55,6 +56,8 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     private IBsAgentService agentService;
     @Resource
     private IBsEndCustomerService endCustomerService;
+    @Resource
+    private RealTimeDataCacheService realTimeDataCacheService;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -144,6 +147,13 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
 
         Belong belong = belongUtil.getBelong();
         int affect = bsGatewayMapper.updateBsGateway(bsGateway);
+
+        // 修改成功后更新缓存
+        if (affect > 0) {
+            gatewayCacheManager.getGatewayCache().put(bsGateway.getCode(), bsGateway);
+            // 清除实时数据缓存中的网关缓存
+            realTimeDataCacheService.evictGateway(bsGateway.getId());
+        }
 
         Map<Long, BsDevice> oldDeviceMap = Optional.ofNullable(bsGateway)
                 .map(BsGateway::getId)
@@ -305,6 +315,8 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         syncDeviceBelongWithGateway(gateway);
 
         gatewayCacheManager.getGatewayCache().put(gateway.getCode(), gateway);
+        // 清除实时数据缓存中的网关缓存
+        realTimeDataCacheService.evictGateway(gateway.getId());
         return affect;
     }
 

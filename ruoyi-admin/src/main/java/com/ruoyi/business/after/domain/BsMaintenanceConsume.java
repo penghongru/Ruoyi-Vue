@@ -2,6 +2,7 @@ package com.ruoyi.business.after.domain;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.utils.IDataBelong;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -85,24 +86,11 @@ public class BsMaintenanceConsume extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "报修时间")
     private Date repairDate;
 
-    @Excel(name = "配件编号")
-    @ApiModelProperty(value = "配件编号")
-    private String partCode;
-
-    @Excel(name = "配件名称")
-    @ApiModelProperty(value = "配件名称")
-    private String partName;
-
-    @Excel(name = "配件数量")
-    @ApiModelProperty(value = "配件数量")
-    private String partNum;
-
-    @Excel(name = "配件金额")
-    @ApiModelProperty(value = "配件金额")
-    private BigDecimal partAmount;
-
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
+
+    @ApiModelProperty(value = "配件明细列表（不持久化到数据库）")
+    private List<BsMaintenanceConsumePart> partList;
 
     public void setId(Long id) {
         this.id = id;
@@ -216,40 +204,21 @@ public class BsMaintenanceConsume extends BaseEntity implements IDataBelong {
     public Date getRepairDate() {
         return repairDate;
     }
-    public void setPartCode(String partCode) {
-        this.partCode = partCode;
-    }
 
-    public String getPartCode() {
-        return partCode;
-    }
-    public void setPartName(String partName) {
-        this.partName = partName;
-    }
-
-    public String getPartName() {
-        return partName;
-    }
-    public void setPartNum(String partNum) {
-        this.partNum = partNum;
-    }
-
-    public String getPartNum() {
-        return partNum;
-    }
-    public void setPartAmount(BigDecimal partAmount) {
-        this.partAmount = partAmount;
-    }
-
-    public BigDecimal getPartAmount() {
-        return partAmount;
-    }
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
 
     public String getDelFlag() {
         return delFlag;
+    }
+
+    public void setPartList(List<BsMaintenanceConsumePart> partList) {
+        this.partList = partList;
+    }
+
+    public List<BsMaintenanceConsumePart> getPartList() {
+        return partList;
     }
 
     @Override
@@ -271,11 +240,8 @@ public class BsMaintenanceConsume extends BaseEntity implements IDataBelong {
             .append("customerContract", getCustomerContract())
             .append("customerPhone", getCustomerPhone())
             .append("repairDate", getRepairDate())
-            .append("partCode", getPartCode())
-            .append("partName", getPartName())
-            .append("partNum", getPartNum())
-            .append("partAmount", getPartAmount())
             .append("delFlag", getDelFlag())
+            .append("partList", getPartList())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())
             .append("updateBy", getUpdateBy())

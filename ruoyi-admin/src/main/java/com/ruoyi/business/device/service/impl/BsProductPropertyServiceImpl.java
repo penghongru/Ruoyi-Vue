@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.HashMap;
 
+import com.ruoyi.business.iot.service.RealTimeDataCacheService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.device.mapper.BsProductPropertyMapper;
@@ -27,6 +28,8 @@ public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
 
     @Resource
     private BsProductPropertyMapper bsProductPropertyMapper;
+    @Resource
+    private RealTimeDataCacheService realTimeDataCacheService;
 
 
     /**
@@ -60,7 +63,14 @@ public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
     @Override
     public int insertBsProductProperty(BsProductProperty bsProductProperty) {
         PROPERTY_Cache.put(getCacheKey(bsProductProperty.getProductId(), bsProductProperty.getCode()), bsProductProperty);
-        return bsProductPropertyMapper.insertBsProductProperty(bsProductProperty);
+        int rows = bsProductPropertyMapper.insertBsProductProperty(bsProductProperty);
+
+        // 新增成功后清除产品属性缓存
+        if (rows > 0) {
+            realTimeDataCacheService.evictProductProperty(bsProductProperty.getId());
+        }
+
+        return rows;
     }
 
     @Transactional
@@ -80,7 +90,14 @@ public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
     @Override
     public int updateBsProductProperty(BsProductProperty bsProductProperty) {
         PROPERTY_Cache.put(getCacheKey(bsProductProperty.getProductId(), bsProductProperty.getCode()), bsProductProperty);
-        return bsProductPropertyMapper.updateBsProductProperty(bsProductProperty);
+        int rows = bsProductPropertyMapper.updateBsProductProperty(bsProductProperty);
+
+        // 修改成功后清除产品属性缓存
+        if (rows > 0) {
+            realTimeDataCacheService.evictProductProperty(bsProductProperty.getId());
+        }
+
+        return rows;
     }
 
     @Transactional
@@ -103,7 +120,16 @@ public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
             BsProductProperty bsProductProperty = selectBsProductPropertyById(id);
             PROPERTY_Cache.remove(getCacheKey(id, bsProductProperty.getCode()));
         }
-        return bsProductPropertyMapper.deleteBsProductPropertyByIds(ids);
+        int rows = bsProductPropertyMapper.deleteBsProductPropertyByIds(ids);
+
+        // 删除成功后清除产品属性缓存
+        if (rows > 0) {
+            for (Long id : ids) {
+                realTimeDataCacheService.evictProductProperty(id);
+            }
+        }
+
+        return rows;
     }
 
     /**
@@ -116,7 +142,14 @@ public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
     public int deleteBsProductPropertyById(Long id) {
         BsProductProperty bsProductProperty = selectBsProductPropertyById(id);
         PROPERTY_Cache.remove(getCacheKey(id, bsProductProperty.getCode()));
-        return bsProductPropertyMapper.deleteBsProductPropertyById(id);
+        int rows = bsProductPropertyMapper.deleteBsProductPropertyById(id);
+
+        // 删除成功后清除产品属性缓存
+        if (rows > 0) {
+            realTimeDataCacheService.evictProductProperty(id);
+        }
+
+        return rows;
     }
 
     @Override
@@ -138,14 +171,26 @@ public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
     @Override
     public Map<String, BsProductProperty> batchSelectByProductIdAndCodes(Long productId, List<String> codes) {
         Map<String, BsProductProperty> result = new HashMap<>();
-        
+
         for (String code : codes) {
             BsProductProperty property = selectBsProductPropertyByCode(productId, code);
             if (property != null) {
                 result.put(code, property);
             }
         }
-        
+
         return result;
+    }
+
+    /**
+     * 清除指定产品的所有属性缓存
+     *
+     * @param productId 产品ID
+     */
+    public void evictProductPropertyCacheByProductId(Long productId) {
+        // 清除本地 PROPERTY_Cache 中该产品的所有缓存
+        PROPERTY_Cache.entrySet().removeIf(entry -> entry.getKey().startsWith(productId + "_"));
+        // 清除 RealTimeDataCacheService 中的产品属性缓存
+        realTimeDataCacheService.evictProductProperty(null);
     }
 }

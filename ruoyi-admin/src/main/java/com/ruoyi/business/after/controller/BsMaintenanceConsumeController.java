@@ -13,6 +13,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.domain.BsHardware;
+import com.ruoyi.business.device.domain.BsProductFit;
+import com.ruoyi.business.device.service.IBsDeviceService;
+import com.ruoyi.business.device.service.IBsHardwareService;
+import com.ruoyi.business.device.service.IBsProductFitService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -44,6 +50,15 @@ public class BsMaintenanceConsumeController extends BaseController {
 
     @Resource
     private BelongUtil belongUtil;
+
+    @Resource
+    private IBsDeviceService deviceService;
+
+    @Resource
+    private IBsHardwareService hardwareService;
+
+    @Resource
+    private IBsProductFitService productFitService;
 
     @ApiOperation("查询维保耗材列表")
     @PreAuthorize("@ss.hasPermi('after:maintenance_consume:list')")
@@ -77,6 +92,30 @@ public class BsMaintenanceConsumeController extends BaseController {
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         return success(bsMaintenanceConsumeService.selectBsMaintenanceConsumeById(id));
+    }
+
+    @ApiOperation("根据设备ID获取可选产品配件列表")
+    @PreAuthorize("@ss.hasPermi('after:maintenance_consume:query')")
+    @GetMapping("/available-parts/{deviceId}")
+    public AjaxResult getAvailablePartsByDeviceId(@PathVariable("deviceId") Long deviceId) {
+        // 1. 查询设备信息
+        BsDevice device = deviceService.selectBsDeviceById(deviceId);
+        if (device == null) {
+            return error("设备不存在");
+        }
+
+        // 2. 查询硬件信息
+        BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
+        if (hardware == null) {
+            return error("设备硬件信息不存在");
+        }
+
+        // 3. 查询产品配件列表
+        BsProductFit query = new BsProductFit();
+        query.setProductId(hardware.getProductId());
+        List<BsProductFit> productFitList = productFitService.selectBsProductFitList(query);
+
+        return success(productFitList);
     }
 
     @ApiOperation("新增维保耗材")

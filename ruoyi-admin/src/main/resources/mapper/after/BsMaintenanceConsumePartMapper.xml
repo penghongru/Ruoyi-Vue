@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.after.mapper.BsMaintenanceConsumePartMapper">
+    
+    <resultMap type="BsMaintenanceConsumePart" id="BsMaintenanceConsumePartResult">
+        <result property="id"    column="id"    />
+        <result property="maintenanceConsumeId"    column="maintenance_consume_id"    />
+        <result property="partCode"    column="part_code"    />
+        <result property="partName"    column="part_name"    />
+        <result property="partNum"    column="part_num"    />
+        <result property="unitPrice"    column="unit_price"    />
+        <result property="totalPrice"    column="total_price"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsMaintenanceConsumePartVo">
+        select id, maintenance_consume_id, part_code, part_name, part_num, unit_price, total_price, remark, del_flag, create_by, create_time, update_by, update_time 
+        from bs_maintenance_consume_part
+    </sql>
+
+    <select id="selectBsMaintenanceConsumePartList" parameterType="BsMaintenanceConsumePart" resultMap="BsMaintenanceConsumePartResult">
+        <include refid="selectBsMaintenanceConsumePartVo"/>
+        <where>  
+            del_flag = '0'
+            <if test="maintenanceConsumeId != null "> and maintenance_consume_id = #{maintenanceConsumeId}</if>
+            <if test="partCode != null  and partCode != ''"> and part_code = #{partCode}</if>
+            <if test="partName != null  and partName != ''"> and part_name like concat('%', #{partName}, '%')</if>
+            <if test="partNum != null "> and part_num = #{partNum}</if>
+            <if test="unitPrice != null "> and unit_price = #{unitPrice}</if>
+            <if test="totalPrice != null "> and total_price = #{totalPrice}</if>
+        </where>
+        order by create_time desc, id
+    </select>
+    
+    <select id="selectBsMaintenanceConsumePartById" parameterType="Long" resultMap="BsMaintenanceConsumePartResult">
+        <include refid="selectBsMaintenanceConsumePartVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectByMaintenanceConsumeId" parameterType="Long" resultMap="BsMaintenanceConsumePartResult">
+        <include refid="selectBsMaintenanceConsumePartVo"/>
+        where maintenance_consume_id = #{maintenanceConsumeId} and del_flag = '0'
+        order by create_time, id
+    </select>
+        
+    <insert id="insertBsMaintenanceConsumePart" parameterType="BsMaintenanceConsumePart" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_maintenance_consume_part
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="maintenanceConsumeId != null">maintenance_consume_id,</if>
+            <if test="partCode != null and partCode != ''">part_code,</if>
+            <if test="partName != null and partName != ''">part_name,</if>
+            <if test="partNum != null">part_num,</if>
+            <if test="unitPrice != null">unit_price,</if>
+            <if test="totalPrice != null">total_price,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="maintenanceConsumeId != null">#{maintenanceConsumeId},</if>
+            <if test="partCode != null and partCode != ''">#{partCode},</if>
+            <if test="partName != null and partName != ''">#{partName},</if>
+            <if test="partNum != null">#{partNum},</if>
+            <if test="unitPrice != null">#{unitPrice},</if>
+            <if test="totalPrice != null">#{totalPrice},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsMaintenanceConsumePart" parameterType="BsMaintenanceConsumePart">
+        update bs_maintenance_consume_part
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="maintenanceConsumeId != null">maintenance_consume_id = #{maintenanceConsumeId},</if>
+            <if test="partCode != null and partCode != ''">part_code = #{partCode},</if>
+            <if test="partName != null and partName != ''">part_name = #{partName},</if>
+            <if test="partNum != null">part_num = #{partNum},</if>
+            <if test="unitPrice != null">unit_price = #{unitPrice},</if>
+            <if test="totalPrice != null">total_price = #{totalPrice},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsMaintenanceConsumePartById" parameterType="Long">
+        update bs_maintenance_consume_part set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteBsMaintenanceConsumePartByIds" parameterType="String">
+        update bs_maintenance_consume_part set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteByMaintenanceConsumeId" parameterType="Long">
+        update bs_maintenance_consume_part set del_flag = '2' where maintenance_consume_id = #{maintenanceConsumeId}
+    </delete>
+</mapper>
+
