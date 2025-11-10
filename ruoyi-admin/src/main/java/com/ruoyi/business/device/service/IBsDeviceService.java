@@ -124,6 +124,14 @@ public interface IBsDeviceService {
      */
     Map<String, Object> getDeviceStatusByProductType(List<Long> deviceIds);
 
+    /**
+     * 获取单个设备的当前状态
+     * 状态优先级：停机 > 维护 > 网关状态（运行/离线/故障）
+     * @param deviceId 设备ID
+     * @return 设备状态：运行/停机/离线/维护/故障
+     */
+    String getDeviceCurrentStatus(Long deviceId);
+
     Map<String, Integer> getDeviceTypeDistributed(Long agentId);
 
     Map<String, Integer> getDeviceIndustryDistributed(Long agentId);

@@ -498,6 +498,42 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     }
 
     @Override
+    public String getDeviceCurrentStatus(Long deviceId) {
+        if (deviceId == null) {
+            return "未知";
+        }
+
+        // 1. 查询设备信息
+        BsDevice device = selectBsDeviceById(deviceId);
+        if (device == null) {
+            return "未知";
+        }
+
+        // 2. 优先判断设备自身状态
+        // 停机状态（维修中）
+        if ("1".equals(device.getIsFix())) {
+            return "停机";
+        }
+
+        // 维护状态（保养中）
+        if ("1".equals(device.getIsMaintain())) {
+            return "维护";
+        }
+
+        // 3. 根据网关状态判断
+        if (device.getGatewayId() != null) {
+            BsGateway gateway = gatewayService.selectBsGatewayById(device.getGatewayId());
+            if (gateway != null && StringUtils.isNotEmpty(gateway.getGatewayStatus())) {
+                // 网关状态：运行/离线/故障
+                return gateway.getGatewayStatus();
+            }
+        }
+
+        // 4. 默认返回离线
+        return "离线";
+    }
+
+    @Override
     public Map<String, Integer> getDeviceTypeDistributed(Long agentId) {
         List<Map<String, Object>> result = bsDeviceMapper.getDeviceTypeDistributed(agentId);
         Map<String, Integer> distributionMap = new HashMap<>();

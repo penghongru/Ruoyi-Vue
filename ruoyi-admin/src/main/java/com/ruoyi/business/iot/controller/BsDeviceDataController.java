@@ -355,11 +355,15 @@ public class BsDeviceDataController extends BaseController {
         // 获取缓存信息，附加到返回结果中
         DeviceRealtimeCache cacheInfo = asyncRefreshRealTimeDataService.getCacheInfo(deviceId);
 
+        // 获取设备当前状态
+        String deviceStatus = deviceService.getDeviceCurrentStatus(deviceId);
+
         AjaxResult result = AjaxResult.success(data);
         if (cacheInfo != null) {
             result.put("collectTime", cacheInfo.getCollectDate());
             result.put("dataAge", cacheInfo.getAgeInSeconds());
         }
+        result.put("deviceStatus", deviceStatus);
 
         return result;
     }
