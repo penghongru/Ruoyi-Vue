@@ -478,26 +478,28 @@ export default {
     getDeviceImg (device) {
       switch (device.flag) {
         case '空压机':
-          return require('@/assets/dashboard/device/空压机.png')
+          return require('@/assets/dashboard/device2/7.png')
         case '干燥机':
-          return require('@/assets/dashboard/device/干燥机.png')
-          // if (device.name.indexOf('干燥机') > 0) {
-          // } else if (device.name.indexOf('一体机') > 0) {
-          //   return require('@/assets/dashboard/device/一体机.png')
-          // } else {
-          //   return require('@/assets/dashboard/device/干燥机.png')
-          // }
+          if (device.name.indexOf('干燥机') > 0) {
+          return require('@/assets/dashboard/device2/12.png')
+          } else if (device.name.indexOf('一体机') > 0) {
+          return require('@/assets/dashboard/device2/10.png')
+          } else {
+          return require('@/assets/dashboard/device2/1.png')
+          }
         case '传感器':
           if (device.name.indexOf('流量计') > 0) {
-            return require('@/assets/dashboard/device/传感器1.png')
-          // } else if (device.name.indexOf('水表') > 0) {
-          //   return require('@/assets/images/sensor-3.png')
-          // } else if (device.name.indexOf('露点') > 0) {
-          //   return require('@/assets/images/sensor-4.png')
-          // } else if (device.name.indexOf('压力') > 0) {
-          //   return require('@/assets/images/sensor-5.png')
+            return require('@/assets/dashboard/device2/6.png')
+          } else if (device.name.indexOf('水表') > 0) {
+            return require('@/assets/dashboard/device2/2.png')
+          } else if (device.name.indexOf('电表') > 0) {
+            return require('@/assets/dashboard/device2/8.png')
+          } else if (device.name.indexOf('露点') > 0) {
+            return require('@/assets/dashboard/device2/9.png')
+          } else if (device.name.indexOf('压力') > 0) {
+            return require('@/assets/dashboard/device2/3.png')
           } else {
-            return require('@/assets/dashboard/device/传感器1.png')
+            return require('@/assets/dashboard/device2/5.png')
           }
       }
     },
