@@ -414,6 +414,8 @@ public class AlertService {
      */
     private BsFaultBill createFaultBill(BsDevice device, BsProductProperty property, String description, Date startTime) {
         BsFaultBill faultBill = new BsFaultBill();
+
+        // 设备基本信息
         faultBill.setDeviceId(device.getId());
         faultBill.setDeviceName(device.getName());
         faultBill.setDescription(String.format("[%s]%s", property.getName(), description));
@@ -421,8 +423,26 @@ public class AlertService {
         faultBill.setStartTime(startTime);
         faultBill.setType("告警故障");
 
-        // 设置设备相关信息（如果有的话）
-        // 这里可以根据实际业务需求设置代理商、客户、项目等信息
+        // 从设备中获取代理商信息
+        if (device.getAgentId() != null) {
+            faultBill.setAgentId(device.getAgentId());
+            faultBill.setAgentName(device.getAgentName());
+        }
+
+        // 从设备中获取客户信息
+        if (device.getCustomerId() != null) {
+            faultBill.setCustomerId(device.getCustomerId());
+            faultBill.setCustomerName(device.getCustomerName());
+        }
+
+        // 从设备中获取项目信息
+        if (device.getProjectId() != null) {
+            faultBill.setProjectId(device.getProjectId());
+            faultBill.setProjectName(device.getProjectName());
+        }
+
+        LOGGER.debug("创建故障单 - 设备ID: {}, 代理商: {}, 客户: {}, 项目: {}",
+                    device.getId(), device.getAgentName(), device.getCustomerName(), device.getProjectName());
 
         return faultBill;
     }
