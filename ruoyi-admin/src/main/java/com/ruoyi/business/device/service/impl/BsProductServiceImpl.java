@@ -9,6 +9,7 @@ import java.util.stream.Stream;
 import com.ruoyi.business.device.domain.*;
 import com.ruoyi.business.device.domain.wrapper.ProductWrapper;
 import com.ruoyi.business.device.mapper.*;
+import com.ruoyi.business.iot.service.RealTimeDataCacheService;
 import com.ruoyi.common.utils.InsertFunction;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
@@ -36,6 +37,8 @@ public class BsProductServiceImpl implements IBsProductService {
     private BsProductFitMapper bsProductFitMapper;
     @Resource
     private BsProductAlarmMapper bsProductAlarmMapper;
+    @Resource
+    private RealTimeDataCacheService realTimeDataCacheService;
 
     public ProductWrapper wrapper(BsProduct product) {
         ProductWrapper wrapper = new ProductWrapper(product);
@@ -112,7 +115,14 @@ public class BsProductServiceImpl implements IBsProductService {
     @Transactional
     @Override
     public int insertBsProduct(ProductWrapper bsProduct) {
-        return addRel(bsProduct, bsProductMapper::insertBsProduct);
+        int rows = addRel(bsProduct, bsProductMapper::insertBsProduct);
+
+        // 新增成功后清除产品缓存
+        if (rows > 0) {
+            realTimeDataCacheService.evictProduct(bsProduct.getId());
+        }
+
+        return rows;
     }
 
     @Transactional
@@ -133,7 +143,14 @@ public class BsProductServiceImpl implements IBsProductService {
     @Override
     public int updateBsProduct(ProductWrapper bsProduct) {
         deleteRel(bsProduct.getId());
-        return addRel(bsProduct, bsProductMapper::updateBsProduct);
+        int rows = addRel(bsProduct, bsProductMapper::updateBsProduct);
+
+        // 修改成功后清除产品缓存
+        if (rows > 0) {
+            realTimeDataCacheService.evictProduct(bsProduct.getId());
+        }
+
+        return rows;
     }
 
     @Transactional
@@ -154,7 +171,16 @@ public class BsProductServiceImpl implements IBsProductService {
     @Override
     public int deleteBsProductByIds(Long[] ids) {
         Stream.of(ids).forEach(this::deleteRel);
-        return bsProductMapper.deleteBsProductByIds(ids);
+        int rows = bsProductMapper.deleteBsProductByIds(ids);
+
+        // 删除成功后清除产品缓存
+        if (rows > 0) {
+            for (Long id : ids) {
+                realTimeDataCacheService.evictProduct(id);
+            }
+        }
+
+        return rows;
     }
 
     /**
@@ -167,6 +193,13 @@ public class BsProductServiceImpl implements IBsProductService {
     @Override
     public int deleteBsProductById(Long id) {
         deleteRel(id);
-        return bsProductMapper.deleteBsProductById(id);
+        int rows = bsProductMapper.deleteBsProductById(id);
+
+        // 删除成功后清除产品缓存
+        if (rows > 0) {
+            realTimeDataCacheService.evictProduct(id);
+        }
+
+        return rows;
     }
 }

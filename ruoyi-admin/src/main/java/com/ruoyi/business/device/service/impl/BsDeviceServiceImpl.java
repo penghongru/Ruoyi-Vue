@@ -15,6 +15,8 @@ import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductFitService;
 import com.ruoyi.business.device.service.IBsProductPropertyService;
 import com.ruoyi.business.device.service.IBsProductService;
+import com.ruoyi.business.iot.service.AsyncRefreshRealTimeDataService;
+import com.ruoyi.business.iot.service.RealTimeDataCacheService;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.exception.ServiceException;
@@ -83,6 +85,10 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     private IBsAgentService agentService;
     @Resource
     private IBsProductService productService;
+    @Resource
+    private RealTimeDataCacheService realTimeDataCacheService;
+    @Resource
+    private AsyncRefreshRealTimeDataService asyncRefreshRealTimeDataService;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -218,6 +224,12 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         setDeviceRelatedStatus(bsDevice);
         int rows = bsDeviceMapper.insertBsDevice(bsDevice);
         insertBsDeviceAlarm(bsDevice);
+
+        // 新增成功后清除设备缓存
+        if (rows > 0) {
+            realTimeDataCacheService.evictDevice(bsDevice.getId());
+        }
+
         return rows;
     }
 
@@ -248,7 +260,14 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         setDeviceRelatedStatus(bsDevice);
         bsDeviceMapper.deleteBsDeviceAlarmByDeviceId(bsDevice.getId());
         insertBsDeviceAlarm(bsDevice);
-        return bsDeviceMapper.updateBsDevice(bsDevice);
+        int rows = bsDeviceMapper.updateBsDevice(bsDevice);
+
+        // 修改成功后清除设备缓存
+        if (rows > 0) {
+            realTimeDataCacheService.evictDevice(bsDevice.getId());
+        }
+
+        return rows;
     }
 
     @Transactional
@@ -269,7 +288,17 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Override
     public int deleteBsDeviceByIds(Long[] ids) {
         bsDeviceMapper.deleteBsDeviceAlarmByDeviceIds(ids);
-        return bsDeviceMapper.deleteBsDeviceByIds(ids);
+        int rows = bsDeviceMapper.deleteBsDeviceByIds(ids);
+
+        // 删除成功后清除设备缓存
+        if (rows > 0) {
+            for (Long id : ids) {
+                realTimeDataCacheService.evictDevice(id);
+                asyncRefreshRealTimeDataService.evictCache(id);
+            }
+        }
+
+        return rows;
     }
 
     /**
@@ -282,7 +311,15 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Override
     public int deleteBsDeviceById(Long id) {
         bsDeviceMapper.deleteBsDeviceAlarmByDeviceId(id);
-        return bsDeviceMapper.deleteBsDeviceById(id);
+        int rows = bsDeviceMapper.deleteBsDeviceById(id);
+
+        // 删除成功后清除设备缓存
+        if (rows > 0) {
+            realTimeDataCacheService.evictDevice(id);
+            asyncRefreshRealTimeDataService.evictCache(id);
+        }
+
+        return rows;
     }
 
     /**

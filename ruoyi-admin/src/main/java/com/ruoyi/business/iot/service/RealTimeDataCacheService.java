@@ -230,6 +230,18 @@ public class RealTimeDataCacheService {
     }
 
     /**
+     * 清除指定产品属性的缓存
+     *
+     * @param productPropertyId 产品属性ID
+     */
+    public void evictProductProperty(Long productPropertyId) {
+        // 产品属性缓存的key是 "productId_code1,code2,..." 格式
+        // 由于无法精确匹配，这里清除所有产品属性缓存
+        productPropertyCache.invalidateAll();
+        log.debug("清除产品属性缓存: {}", productPropertyId);
+    }
+
+    /**
      * 清除所有缓存
      */
     public void evictAll() {
