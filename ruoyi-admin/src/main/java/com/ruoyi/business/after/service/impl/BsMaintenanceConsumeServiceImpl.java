@@ -5,7 +5,9 @@ import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.after.mapper.BsMaintenanceConsumeMapper;
 import com.ruoyi.business.after.domain.BsMaintenanceConsume;
+import com.ruoyi.business.after.domain.BsMaintenanceConsumePart;
 import com.ruoyi.business.after.service.IBsMaintenanceConsumeService;
+import com.ruoyi.business.after.service.IBsMaintenanceConsumePartService;
 
 import javax.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +23,9 @@ public class BsMaintenanceConsumeServiceImpl implements IBsMaintenanceConsumeSer
     @Resource
     private BsMaintenanceConsumeMapper bsMaintenanceConsumeMapper;
 
+    @Resource
+    private IBsMaintenanceConsumePartService bsMaintenanceConsumePartService;
+
     /**
      * 查询维保耗材
      *
@@ -29,7 +34,13 @@ public class BsMaintenanceConsumeServiceImpl implements IBsMaintenanceConsumeSer
      */
     @Override
     public BsMaintenanceConsume selectBsMaintenanceConsumeById(Long id) {
-        return bsMaintenanceConsumeMapper.selectBsMaintenanceConsumeById(id);
+        BsMaintenanceConsume maintenanceConsume = bsMaintenanceConsumeMapper.selectBsMaintenanceConsumeById(id);
+        if (maintenanceConsume != null) {
+            // 查询配件明细列表
+            List<BsMaintenanceConsumePart> partList = bsMaintenanceConsumePartService.selectByMaintenanceConsumeId(id);
+            maintenanceConsume.setPartList(partList);
+        }
+        return maintenanceConsume;
     }
 
     /**
@@ -49,9 +60,22 @@ public class BsMaintenanceConsumeServiceImpl implements IBsMaintenanceConsumeSer
      * @param bsMaintenanceConsume 维保耗材
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertBsMaintenanceConsume(BsMaintenanceConsume bsMaintenanceConsume) {
-        return bsMaintenanceConsumeMapper.insertBsMaintenanceConsume(bsMaintenanceConsume);
+        // 1. 插入主表
+        int result = bsMaintenanceConsumeMapper.insertBsMaintenanceConsume(bsMaintenanceConsume);
+
+        // 2. 插入配件明细
+        if (result > 0 && bsMaintenanceConsume.getPartList() != null && !bsMaintenanceConsume.getPartList().isEmpty()) {
+            List<BsMaintenanceConsumePart> partList = bsMaintenanceConsume.getPartList();
+            for (BsMaintenanceConsumePart part : partList) {
+                part.setMaintenanceConsumeId(bsMaintenanceConsume.getId());
+            }
+            bsMaintenanceConsumePartService.insertBsMaintenanceConsumePartBatch(partList);
+        }
+
+        return result;
     }
 
     @Transactional
@@ -68,9 +92,25 @@ public class BsMaintenanceConsumeServiceImpl implements IBsMaintenanceConsumeSer
      * @param bsMaintenanceConsume 维保耗材
      * @return 结果
      */
+    @Transactional
     @Override
     public int updateBsMaintenanceConsume(BsMaintenanceConsume bsMaintenanceConsume) {
-        return bsMaintenanceConsumeMapper.updateBsMaintenanceConsume(bsMaintenanceConsume);
+        // 1. 更新主表
+        int result = bsMaintenanceConsumeMapper.updateBsMaintenanceConsume(bsMaintenanceConsume);
+
+        // 2. 删除旧的配件明细
+        bsMaintenanceConsumePartService.deleteByMaintenanceConsumeId(bsMaintenanceConsume.getId());
+
+        // 3. 插入新的配件明细
+        if (bsMaintenanceConsume.getPartList() != null && !bsMaintenanceConsume.getPartList().isEmpty()) {
+            List<BsMaintenanceConsumePart> partList = bsMaintenanceConsume.getPartList();
+            for (BsMaintenanceConsumePart part : partList) {
+                part.setMaintenanceConsumeId(bsMaintenanceConsume.getId());
+            }
+            bsMaintenanceConsumePartService.insertBsMaintenanceConsumePartBatch(partList);
+        }
+
+        return result;
     }
 
     @Transactional
@@ -87,8 +127,15 @@ public class BsMaintenanceConsumeServiceImpl implements IBsMaintenanceConsumeSer
      * @param ids 需要删除的维保耗材主键
      * @return 结果
      */
+    @Transactional
     @Override
     public int deleteBsMaintenanceConsumeByIds(Long[] ids) {
+        // 1. 删除配件明细
+        for (Long id : ids) {
+            bsMaintenanceConsumePartService.deleteByMaintenanceConsumeId(id);
+        }
+
+        // 2. 删除主表
         return bsMaintenanceConsumeMapper.deleteBsMaintenanceConsumeByIds(ids);
     }
 
@@ -98,8 +145,13 @@ public class BsMaintenanceConsumeServiceImpl implements IBsMaintenanceConsumeSer
      * @param id 维保耗材主键
      * @return 结果
      */
+    @Transactional
     @Override
     public int deleteBsMaintenanceConsumeById(Long id) {
+        // 1. 删除配件明细
+        bsMaintenanceConsumePartService.deleteByMaintenanceConsumeId(id);
+
+        // 2. 删除主表
         return bsMaintenanceConsumeMapper.deleteBsMaintenanceConsumeById(id);
     }
 }

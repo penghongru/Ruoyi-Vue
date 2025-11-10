@@ -9,6 +9,14 @@ export function listMaintenance_consume(query) {
   })
 }
 
+// 根据设备ID获取可选产品配件列表
+export function getAvailablePartsByDeviceId(deviceId) {
+  return request({
+    url: '/after/maintenance_consume/available-parts/' + deviceId,
+    method: 'get'
+  })
+}
+
 // 查询维保耗材详细
 export function getMaintenance_consume(id) {
   return request({
