@@ -17,7 +17,7 @@
         <Dashboard5 v-if="activeName === '4'" />
       </el-tab-pane>
       <el-tab-pane label="图表6">
-        <img src="@/assets/dashboard/mf.jpg" class="w100" style="" />
+        <img src="@/assets/dashboard/mf2.jpg" class="w100" style="" />
       </el-tab-pane>
     </el-tabs>
     <div v-else>
@@ -26,7 +26,7 @@
       <Dashboard3 v-else-if="rolesKey === 't3'" />
       <Dashboard4 v-else-if="rolesKey === 't4'" />
       <Dashboard5 v-else-if="rolesKey === 't5'" />
-      <img src="@/assets/dashboard/mf.jpg" class="w100" v-else />
+      <img src="@/assets/dashboard/mf2.jpg" class="w100" v-else />
     </div>
   </div>
 </template>

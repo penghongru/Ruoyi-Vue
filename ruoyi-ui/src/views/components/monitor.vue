@@ -56,6 +56,7 @@
             res.rows[idx].metadata = JSON.parse(res.rows[idx].metadata)
           }
           this.list = res.rows
+          this.list = [res.rows[0]]
         });
       }
     },

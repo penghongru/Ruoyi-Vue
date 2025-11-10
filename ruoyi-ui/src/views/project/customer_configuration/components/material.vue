@@ -8,7 +8,19 @@
   >
     <template v-if="hideBox">
       <div v-if="obj.type === 'line'" :style="getPageLineStyle()">
-        <div :style="getPageInLineStyle()" v-html="getPageInLineText()"></div>
+        <div v-if="obj.line === 'horizontal' || obj.line === 'vertical' || obj.line === 'dot'" :style="getPageInLineStyle()" v-html="getPageInLineText()"></div>
+        <div v-else class="pos-r">
+          <div v-if="obj.v_up" :style="getPageLineStyleByKey('v_up')"></div>
+          <div v-if="obj.v_left" :style="getPageLineStyleByKey('v_left')"></div>
+          <div v-if="obj.v_down" :style="getPageLineStyleByKey('v_down')"></div>
+          <div v-if="obj.v_right" :style="getPageLineStyleByKey('v_right')"></div>
+
+
+          <div v-if="obj.v_up" :style="getPageInLineStyleByKey('v_up')"></div>
+          <div v-if="obj.v_left" :style="getPageInLineStyleByKey('v_left')"></div>
+          <div v-if="obj.v_down" :style="getPageInLineStyleByKey('v_down')"></div>
+          <div v-if="obj.v_right" :style="getPageInLineStyleByKey('v_right')"></div>
+        </div>
       </div>
       <div v-else>
         <img :src="getImg()" class="w100" draggable="false" />
