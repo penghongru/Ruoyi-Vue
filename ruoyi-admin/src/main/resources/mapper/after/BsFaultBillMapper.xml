@@ -7,7 +7,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <resultMap type="BsFaultBill" id="BsFaultBillResult">
         <result property="id"    column="id"    />
         <result property="deviceId"    column="device_id"    />
+        <result property="deviceCode"    column="device_code"    />
         <result property="deviceName"    column="device_name"    />
+        <result property="propertyId"    column="property_id"    />
+        <result property="propertyName"    column="property_name"    />
+        <result property="alertLevel"    column="alert_level"    />
         <result property="agentId"    column="agent_id"    />
         <result property="agentName"    column="agent_name"    />
         <result property="customerId"    column="customer_id"    />
@@ -32,7 +36,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsFaultBillVo">
-        select id, device_id, device_name, agent_id, agent_name, customer_id, customer_name, project_id, project_name, description, status, start_time, end_time, duration, type, fault_img, fix_id, fix_code, fix_type, del_flag, create_by, create_time, update_by, update_time from bs_fault_bill
+        select id, device_id, device_code, device_name, property_id, property_name, alert_level, agent_id, agent_name, customer_id, customer_name, project_id, project_name, description, status, start_time, end_time, duration, type, fault_img, fix_id, fix_code, fix_type, del_flag, create_by, create_time, update_by, update_time from bs_fault_bill
     </sql>
 
     <select id="selectBsFaultBillList" parameterType="BsFaultBill" resultMap="BsFaultBillResult">
@@ -63,7 +67,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         insert into bs_fault_bill
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="deviceId != null">device_id,</if>
+            <if test="deviceCode != null and deviceCode != ''">device_code,</if>
             <if test="deviceName != null and deviceName != ''">device_name,</if>
+            <if test="propertyId != null">property_id,</if>
+            <if test="propertyName != null and propertyName != ''">property_name,</if>
+            <if test="alertLevel != null and alertLevel != ''">alert_level,</if>
             <if test="agentId != null">agent_id,</if>
             <if test="agentName != null and agentName != ''">agent_name,</if>
             <if test="customerId != null">customer_id,</if>
@@ -88,7 +96,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="deviceId != null">#{deviceId},</if>
+            <if test="deviceCode != null and deviceCode != ''">#{deviceCode},</if>
             <if test="deviceName != null and deviceName != ''">#{deviceName},</if>
+            <if test="propertyId != null">#{propertyId},</if>
+            <if test="propertyName != null and propertyName != ''">#{propertyName},</if>
+            <if test="alertLevel != null and alertLevel != ''">#{alertLevel},</if>
             <if test="agentId != null">#{agentId},</if>
             <if test="agentName != null and agentName != ''">#{agentName},</if>
             <if test="customerId != null">#{customerId},</if>
@@ -117,7 +129,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         update bs_fault_bill
         <trim prefix="SET" suffixOverrides=",">
             <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="deviceCode != null and deviceCode != ''">device_code = #{deviceCode},</if>
             <if test="deviceName != null and deviceName != ''">device_name = #{deviceName},</if>
+            <if test="propertyId != null">property_id = #{propertyId},</if>
+            <if test="propertyName != null and propertyName != ''">property_name = #{propertyName},</if>
+            <if test="alertLevel != null and alertLevel != ''">alert_level = #{alertLevel},</if>
             <if test="agentId != null">agent_id = #{agentId},</if>
             <if test="agentName != null and agentName != ''">agent_name = #{agentName},</if>
             <if test="customerId != null">customer_id = #{customerId},</if>

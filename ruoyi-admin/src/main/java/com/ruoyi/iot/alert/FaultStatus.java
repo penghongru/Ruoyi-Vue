@@ -103,13 +103,24 @@ public class FaultStatus {
     
     /**
      * 生成缓存键
-     * 
+     *
      * @return 缓存键
      */
     public String getCacheKey() {
         return deviceId + "_" + propertyId;
     }
-    
+
+    /**
+     * 生成缓存键（静态方法）
+     *
+     * @param deviceId 设备ID
+     * @param propertyId 属性ID
+     * @return 缓存键
+     */
+    public static String getCacheKey(Long deviceId, Long propertyId) {
+        return deviceId + "_" + propertyId;
+    }
+
     // Getter and Setter methods
     public Long getDeviceId() {
         return deviceId;

@@ -23,13 +23,29 @@ public class BsFaultBill extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "编号")
     private Long id;
 
+    @Excel(name = "设备ID")
+    @ApiModelProperty(value = "设备ID")
+    private Long deviceId;
+
     @Excel(name = "设备编号")
     @ApiModelProperty(value = "设备编号")
-    private Long deviceId;
+    private String deviceCode;
 
     @Excel(name = "设备名称")
     @ApiModelProperty(value = "设备名称")
     private String deviceName;
+
+    @Excel(name = "产品属性ID")
+    @ApiModelProperty(value = "产品属性ID")
+    private Long propertyId;
+
+    @Excel(name = "产品属性名称")
+    @ApiModelProperty(value = "产品属性名称")
+    private String propertyName;
+
+    @Excel(name = "告警级别")
+    @ApiModelProperty(value = "告警级别(1/2/3)")
+    private String alertLevel;
 
     @Excel(name = "代理商编号")
     @ApiModelProperty(value = "代理商编号")
@@ -114,12 +130,40 @@ public class BsFaultBill extends BaseEntity implements IDataBelong {
     public Long getDeviceId() {
         return deviceId;
     }
+    public void setDeviceCode(String deviceCode) {
+        this.deviceCode = deviceCode;
+    }
+
+    public String getDeviceCode() {
+        return deviceCode;
+    }
     public void setDeviceName(String deviceName) {
         this.deviceName = deviceName;
     }
 
     public String getDeviceName() {
         return deviceName;
+    }
+    public void setPropertyId(Long propertyId) {
+        this.propertyId = propertyId;
+    }
+
+    public Long getPropertyId() {
+        return propertyId;
+    }
+    public void setPropertyName(String propertyName) {
+        this.propertyName = propertyName;
+    }
+
+    public String getPropertyName() {
+        return propertyName;
+    }
+    public void setAlertLevel(String alertLevel) {
+        this.alertLevel = alertLevel;
+    }
+
+    public String getAlertLevel() {
+        return alertLevel;
     }
     public void setAgentId(Long agentId) {
         this.agentId = agentId;
@@ -246,7 +290,11 @@ public class BsFaultBill extends BaseEntity implements IDataBelong {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
             .append("deviceId", getDeviceId())
+            .append("deviceCode", getDeviceCode())
             .append("deviceName", getDeviceName())
+            .append("propertyId", getPropertyId())
+            .append("propertyName", getPropertyName())
+            .append("alertLevel", getAlertLevel())
             .append("agentId", getAgentId())
             .append("agentName", getAgentName())
             .append("customerId", getCustomerId())

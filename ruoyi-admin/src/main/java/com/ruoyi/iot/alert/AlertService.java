@@ -25,6 +25,7 @@ import java.util.Optional;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * 告警服务
@@ -40,8 +41,14 @@ public class AlertService {
     @Resource
     private IBsFaultBillService faultBillService;
 
-    // 告警任务队列
-    private final BlockingQueue<AlertTask> alertQueue = new LinkedBlockingQueue<>(1000);
+    // 告警任务队列（增加容量到10000）
+    private final BlockingQueue<AlertTask> alertQueue = new LinkedBlockingQueue<>(10000);
+
+    // 告警丢失计数器
+    private final AtomicLong alertLossCount = new AtomicLong(0);
+
+    // 上次记录告警丢失日志的时间
+    private volatile long lastAlertLossLogTime = 0;
 
     // 故障状态缓存，用于跟踪设备属性的故障状态
     private final Cache<String, FaultStatus> faultStatusCache = CacheBuilder.newBuilder()
@@ -58,6 +65,10 @@ public class AlertService {
      */
     @PostConstruct
     public void init() {
+        // 1. 恢复故障状态缓存
+        recoverFaultStatusCache();
+
+        // 2. 启动告警处理线程
         Thread alertProcessor = new Thread(() -> {
             while (!Thread.currentThread().isInterrupted()) {
                 try {
@@ -65,10 +76,10 @@ public class AlertService {
                     List<AlertTask> batchAlerts = new ArrayList<>(100);
                     AlertTask task = alertQueue.take();
                     batchAlerts.add(task);
-                    
+
                     // 尝试一次性获取更多告警任务组成批量
                     alertQueue.drainTo(batchAlerts, 99);
-                    
+
                     // 处理批量告警
                     for (AlertTask alertTask : batchAlerts) {
                         processAlert(alertTask);
@@ -84,10 +95,75 @@ public class AlertService {
         alertProcessor.setName("alert-processor");
         alertProcessor.setDaemon(true);
         alertProcessor.start();
-        
+
         LOGGER.info("告警处理线程已启动");
     }
-    
+
+    /**
+     * 恢复故障状态缓存
+     * 服务启动时从数据库加载进行中的故障单，重建故障状态缓存
+     */
+    private void recoverFaultStatusCache() {
+        try {
+            LOGGER.info("开始恢复故障状态缓存...");
+
+            // 查询所有进行中的故障单
+            BsFaultBill queryParam = new BsFaultBill();
+            queryParam.setStatus(FAULT_STATUS_ACTIVE);
+            List<BsFaultBill> activeFaultBills = faultBillService.selectBsFaultBillList(queryParam);
+
+            if (activeFaultBills == null || activeFaultBills.isEmpty()) {
+                LOGGER.info("没有进行中的故障单，无需恢复缓存");
+                return;
+            }
+
+            // 重建故障状态缓存
+            int recoveredCount = 0;
+            for (BsFaultBill faultBill : activeFaultBills) {
+                try {
+                    // 从故障单中提取设备ID和属性ID
+                    if (faultBill.getDeviceId() == null || faultBill.getPropertyId() == null) {
+                        LOGGER.warn("故障单[{}]缺少设备ID或属性ID，无法恢复缓存 (deviceId={}, propertyId={})",
+                            faultBill.getId(), faultBill.getDeviceId(), faultBill.getPropertyId());
+                        continue;
+                    }
+
+                    // 构建缓存键（格式：deviceId:propertyId）
+                    String cacheKey = FaultStatus.getCacheKey(faultBill.getDeviceId(), faultBill.getPropertyId());
+
+                    // 创建故障状态对象
+                    FaultStatus faultStatus = new FaultStatus(
+                        faultBill.getDeviceId(),
+                        faultBill.getDeviceName(),
+                        faultBill.getPropertyId(),
+                        null, // propertyCode - 故障单中没有这个字段
+                        faultBill.getPropertyName()
+                    );
+
+                    // 设置故障状态
+                    faultStatus.setFaultBillId(faultBill.getId());
+                    faultStatus.setStartTime(faultBill.getStartTime());
+                    faultStatus.setInFault(true);
+
+                    // 放入缓存
+                    faultStatusCache.put(cacheKey, faultStatus);
+                    recoveredCount++;
+
+                    LOGGER.debug("恢复故障状态缓存: 设备ID={}, 属性ID={}, 故障单ID={}, 开始时间={}",
+                        faultBill.getDeviceId(), faultBill.getPropertyId(), faultBill.getId(), faultBill.getStartTime());
+
+                } catch (Exception e) {
+                    LOGGER.error("恢复故障单[{}]的缓存失败", faultBill.getId(), e);
+                }
+            }
+
+            LOGGER.info("故障状态缓存恢复完成，共恢复{}个进行中的故障单", recoveredCount);
+
+        } catch (Exception e) {
+            LOGGER.error("恢复故障状态缓存失败", e);
+        }
+    }
+
     /**
      * 添加告警任务
      *
@@ -140,9 +216,27 @@ public class AlertService {
 
         boolean offered = alertQueue.offer(task);
         if (!offered) {
-            LOGGER.warn("告警队列已满，告警任务可能丢失: 设备={}, 属性={}, 值={}",
-                      device.getName(), property.getName(), value);
+            // 告警队列已满，记录丢失统计
+            long lossCount = alertLossCount.incrementAndGet();
+
+            // 每分钟最多记录一次告警丢失日志，避免日志刷屏
+            long currentTime = System.currentTimeMillis();
+            if (currentTime - lastAlertLossLogTime > 60000) {
+                LOGGER.error("告警队列已满(容量: {})，告警任务丢失！设备: {}, 属性: {}, 值: {}, 累计丢失: {}",
+                    alertQueue.size(), device.getName(), property.getName(), value, lossCount);
+                lastAlertLossLogTime = currentTime;
+            }
         }
+    }
+
+    /**
+     * 获取告警队列状态信息
+     *
+     * @return 队列状态信息
+     */
+    public String getAlertQueueStatus() {
+        return String.format("队列大小: %d, 队列容量: 10000, 累计丢失: %d",
+            alertQueue.size(), alertLossCount.get());
     }
     
     /**
@@ -234,7 +328,7 @@ public class AlertService {
                 faultStatus.startFault(alertLevel, alertDesc, value);
 
                 // 创建故障管理单
-                BsFaultBill faultBill = createFaultBill(device, property, alertDesc, faultStatus.getStartTime());
+                BsFaultBill faultBill = createFaultBill(device, property, alertDesc, faultStatus.getStartTime(), alertLevel);
                 int result = faultBillService.insertBsFaultBill(faultBill);
 
                 if (result > 0) {
@@ -281,11 +375,12 @@ public class AlertService {
                 if (faultBill != null) {
                     faultBill.setStatus(FAULT_STATUS_RESOLVED);
                     faultBill.setEndTime(new Date());
-                    faultBill.setDuration(currentFaultStatus.getFaultDuration());
+                    // 将毫秒转换为秒存储到数据库
+                    faultBill.setDuration(currentFaultStatus.getFaultDuration() / 1000);
 
                     int result = faultBillService.updateBsFaultBill(faultBill);
                     if (result > 0) {
-                        LOGGER.info("故障管理单结束成功，ID: {}, 持续时间: {}ms",
+                        LOGGER.info("故障管理单结束成功，ID: {}, 持续时间: {}秒",
                                    faultBill.getId(), faultBill.getDuration());
                     } else {
                         LOGGER.error("故障管理单结束失败，ID: {}", faultBill.getId());
@@ -410,18 +505,25 @@ public class AlertService {
      * @param property 属性
      * @param description 故障描述
      * @param startTime 开始时间
+     * @param alertLevel 告警级别
      * @return 故障管理单
      */
-    private BsFaultBill createFaultBill(BsDevice device, BsProductProperty property, String description, Date startTime) {
+    private BsFaultBill createFaultBill(BsDevice device, BsProductProperty property, String description, Date startTime, String alertLevel) {
         BsFaultBill faultBill = new BsFaultBill();
 
         // 设备基本信息
         faultBill.setDeviceId(device.getId());
+        faultBill.setDeviceCode(device.getCode());
         faultBill.setDeviceName(device.getName());
         faultBill.setDescription(String.format("[%s]%s", property.getName(), description));
         faultBill.setStatus(FAULT_STATUS_ACTIVE);
         faultBill.setStartTime(startTime);
         faultBill.setType("告警故障");
+
+        // 属性信息
+        faultBill.setPropertyId(property.getId());
+        faultBill.setPropertyName(property.getName());
+        faultBill.setAlertLevel(alertLevel);
 
         // 从设备中获取代理商信息
         if (device.getAgentId() != null) {
