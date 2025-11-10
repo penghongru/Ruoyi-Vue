@@ -189,3 +189,10 @@ export function stopDevice(deviceId) {
     method: 'get'
   })
 }
+
+export function getDeviceProduct(deviceId) {
+  return request({
+    url: '/business/device/product/' + deviceId,
+    method: 'get'
+  })
+}

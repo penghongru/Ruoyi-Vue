@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="120px">
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="120px">
       <el-form-item label="产成品编号" prop="code">
         <el-input
           v-model="queryParams.code"
@@ -96,7 +96,7 @@
       <el-table-column label="规格" align="center" prop="spec" show-overflow-tooltip />
       <el-table-column label="市场价" align="center" prop="marketPrice">
         <template slot-scope="scope">
-          <span>¥{{ parseFloat(scope.row.marketPrice).toFixed(2) }}</span>
+          <span v-hasPermi="['basic:finished_product:price']">¥{{ parseFloat(scope.row.marketPrice).toFixed(2) }}</span>
         </template>
       </el-table-column>
 
