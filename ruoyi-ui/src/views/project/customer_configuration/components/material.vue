@@ -16,7 +16,19 @@
     </template>
     <template v-else>
       <div v-if="obj.type === 'line'" :style="getPageLineStyle()">
-        <div :style="getPageInLineStyle()" v-html="getPageInLineText()"></div>
+        <div v-if="obj.line === 'horizontal' || obj.line === 'vertical' || obj.line === 'dot'" :style="getPageInLineStyle()" v-html="getPageInLineText()"></div>
+        <div v-else class="pos-r">
+          <div v-if="obj.v_up" :style="getPageLineStyleByKey('v_up')"></div>
+          <div v-if="obj.v_left" :style="getPageLineStyleByKey('v_left')"></div>
+          <div v-if="obj.v_down" :style="getPageLineStyleByKey('v_down')"></div>
+          <div v-if="obj.v_right" :style="getPageLineStyleByKey('v_right')"></div>
+
+
+          <div v-if="obj.v_up" :style="getPageInLineStyleByKey('v_up')"></div>
+          <div v-if="obj.v_left" :style="getPageInLineStyleByKey('v_left')"></div>
+          <div v-if="obj.v_down" :style="getPageInLineStyleByKey('v_down')"></div>
+          <div v-if="obj.v_right" :style="getPageInLineStyleByKey('v_right')"></div>
+        </div>
       </div>
       <img :src="obj.img" class="w100" draggable="false" v-else />
     </template>
@@ -75,6 +87,119 @@ export default {
     };
   },
   methods: {
+    getPageLineStyleByKey (key) {
+      let style = {}
+      style.position = 'absolute'
+      style.width = '100%'
+      style.height = '100%'
+      if (this.obj.color === 'red') {
+        style.background = '#ab737c'
+      } else if (this.obj.color === 'green') {
+        style.background = '#b5edd5'
+      } else if (this.obj.color === 'blue') {
+        style.background = '#bbdef7'
+      }
+      
+      var width = this.obj.width
+      var height = this.obj.height
+      var borderWidth = 3
+      if (this.obj.size !== 'thick') {
+        width = width * 0.7
+        height = height * 0.7
+        borderWidth = 2
+      }
+      switch (key) {
+        case 'v_up':
+          style.top = '-' + this.obj.v_up + 'px'
+          style.left = 0
+          style.width = width + 'px'
+          style.height = (parseFloat(this.obj.v_up) + borderWidth * 4) + 'px'
+          break
+        case 'v_left':
+          style.top = 0
+          style.left = '-' + this.obj.v_left + 'px'
+          style.width = (parseFloat(this.obj.v_left) + borderWidth * 4) + 'px'
+          style.height = height + 'px'
+          break
+        case 'v_down':
+          style.top = 0
+          style.left = 0
+          style.width = width + 'px'
+          style.height = (parseFloat(this.obj.v_down) + borderWidth * 4) + 'px'
+          break
+        case 'v_right':
+          style.top = 0
+          style.left = 0
+          style.width = (parseFloat(this.obj.v_right) + borderWidth * 4) + 'px'
+          style.height = height + 'px'
+          break
+      }
+      style.borderRadius = '5px'
+      return style
+    },
+    getPageInLineStyleByKey (key) {
+      let style = {}
+      style.position = 'absolute'
+      style.width = '100%'
+      style.height = '100%'
+      
+      var width = this.obj.width
+      var height = this.obj.height
+      var borderWidth = 3
+      if (this.obj.size !== 'thick') {
+        width = width * 0.7
+        height = height * 0.7
+        borderWidth = 2
+      }
+      switch (key) {
+        case 'v_up':
+          style.top = '-' + (this.obj.v_up - width / 2) + 'px'
+          style.left = ((height - borderWidth) / 2) + 'px'
+          style.width = width + 'px'
+          style.height = (parseFloat(this.obj.v_up) + borderWidth / 2) + 'px'
+
+          style.borderWidth = '0px 0px 0px ' + borderWidth + 'px'
+          break
+        case 'v_left':
+          style.top = '-' + ((width - borderWidth) / 2) + 'px'
+          style.left = '-' + (this.obj.v_left - width / 2) + 'px'
+          style.width = (parseFloat(this.obj.v_left) + borderWidth / 2) + 'px'
+          style.height = height + 'px'
+
+          style.borderWidth = '0px 0px ' + borderWidth + 'px'
+          break
+        case 'v_down':
+          style.top = (width / 2 - borderWidth / 2) + 'px'
+          style.left = ((height - borderWidth) / 2) + 'px'
+          style.width = width + 'px'
+          style.height = (parseFloat(this.obj.v_down) + borderWidth / 2) + 'px'
+
+          style.borderWidth = '0px 0px 0px ' + borderWidth + 'px'
+          break
+        case 'v_right':
+          style.top = '-' + ((width - borderWidth) / 2) + 'px'
+          style.left = (height / 2 - borderWidth / 2) + 'px'
+          style.width = (parseFloat(this.obj.v_right)+ borderWidth / 2) + 'px'
+          style.height = height + 'px'
+
+          style.borderWidth = '0px 0px ' + borderWidth + 'px'
+          break
+      }
+
+      if (this.obj.borderStyle === 'solid') {
+        style.borderStyle = 'solid'
+      } else {
+        style.borderStyle = 'dashed'
+      }
+      if (this.obj.color === 'red') {
+        style.borderColor = 'rgb(255 65 65)'
+      } else if (this.obj.color === 'green') {
+        style.borderColor = 'rgb(115 183 154)'
+      } else if (this.obj.color === 'blue') {
+        style.borderColor = 'rgb(115 154 183)'
+      }
+      return style
+    },
     getPageLineStyle () {
       let style = {}
       style.position = 'relative'
@@ -99,13 +224,15 @@ export default {
         } else if (this.obj.color === 'blue') {
           style.borderColor = 'rgb(115 154 183)'
         }
+      } else if (this.obj.line === 'horizontal' || this.obj.line === 'vertical'){
+        style.borderRadius = '5px'
+        if (this.obj.size === 'thick') {
+          style.padding = '3px 0'
+        } else {
+          style.padding = '0'
+        }
       } else {
         style.borderRadius = '5px'
-      }
-      if (this.obj.size === 'thick') {
-        style.padding = '3px 0'
-      } else {
-        style.padding = '0'
       }
       return style
     },

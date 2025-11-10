@@ -366,7 +366,9 @@ export default {
           borderStyle: 'dashed',
           size: 'thick',
           width: 12,
-          height: 12
+          height: 12,
+          v_up: 50,
+          v_left: 50
         },
         {
           url: require('@/assets/line/sy.jpg'),
@@ -376,7 +378,9 @@ export default {
           borderStyle: 'dashed',
           size: 'thick',
           width: 12,
-          height: 12
+          height: 12,
+          v_up: 50,
+          v_right: 50
         },
         {
           url: require('@/assets/line/xz.jpg'),
@@ -386,7 +390,9 @@ export default {
           borderStyle: 'dashed',
           size: 'thick',
           width: 12,
-          height: 12
+          height: 12,
+          v_down: 50,
+          v_left: 50
         },
         {
           url: require('@/assets/line/xy.jpg'),
@@ -396,7 +402,9 @@ export default {
           borderStyle: 'dashed',
           size: 'thick',
           width: 12,
-          height: 12
+          height: 12,
+          v_down: 50,
+          v_right: 50
         },
         {
           url: require('@/assets/line/dot.png'),

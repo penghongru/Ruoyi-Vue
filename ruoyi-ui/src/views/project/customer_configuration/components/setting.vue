@@ -56,6 +56,25 @@
         </el-input>
       </div>
     </div>
+    <div>
+      <label>
+          尺寸
+      </label>
+      <div class="m-t-xs df-l">
+        <el-input class="w-100 m-r" v-model="obj.v_up" size="mini" v-if="obj.v_up">
+          <template slot="append">上</template>
+        </el-input>
+        <el-input class="w-100 m-r" v-model="obj.v_down" size="mini" v-if="obj.v_down">
+          <template slot="append">下</template>
+        </el-input>
+        <el-input class="w-100 m-r" v-model="obj.v_left" size="mini" v-if="obj.v_left">
+          <template slot="append">左</template>
+        </el-input>
+        <el-input class="w-100 m-r" v-model="obj.v_right" size="mini" v-if="obj.v_right">
+          <template slot="append">右</template>
+        </el-input>
+      </div>
+    </div>
     <div class="m-t-lg" v-if="obj.type === 'line'">
       <label>
           颜色
