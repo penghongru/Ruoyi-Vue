@@ -56,7 +56,7 @@
         </el-input>
       </div>
     </div>
-    <div>
+    <div v-else-if="obj.type === 'line'">
       <label>
           尺寸
       </label>
