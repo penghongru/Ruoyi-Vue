@@ -231,7 +231,7 @@ export default {
   },
   methods: {
     listFault_bill () {
-      listFault_bill().then(res => {
+      listFault_bill({ status: '进行中' }).then(res => {
         if (res.code === 200) {
           this.badgeTotal = res.total > 0 ? res.total : null
         }

@@ -67,7 +67,7 @@
       <div class="title p-10 b-b">
         监控点基本信息
       </div>
-
+      
       <div class="p-10 l-h-22">
         <el-row :gutter="10">
           <el-col :span="4" class="t-c">
