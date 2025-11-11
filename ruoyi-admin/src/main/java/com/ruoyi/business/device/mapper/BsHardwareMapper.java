@@ -88,4 +88,16 @@ public interface BsHardwareMapper {
     BsHardware selectBsHardwareByCode(@Param("code") String code);
 
     BsHardwareProperty selectPropertyById(@Param("propertyId") Long propertyId);
+
+    /**
+     * 根据设备ID和产品属性ID查询硬件属性
+     * 通过关联查询: bs_device -> bs_hardware -> bs_hardware_property <- bs_product_property
+     *
+     * @param deviceId 设备ID
+     * @param productPropertyId 产品属性ID
+     * @return 硬件属性
+     */
+    BsHardwareProperty selectPropertyByDeviceIdAndProductPropertyId(
+            @Param("deviceId") Long deviceId,
+            @Param("productPropertyId") Long productPropertyId);
 }

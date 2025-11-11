@@ -78,4 +78,13 @@ public interface IBsHardwareService {
     int deleteBsHardwareById(Long id);
 
     BsHardwareProperty selectPropertyById(Long propertyId);
+
+    /**
+     * 根据设备ID和产品属性ID查询硬件属性
+     *
+     * @param deviceId 设备ID
+     * @param productPropertyId 产品属性ID
+     * @return 硬件属性
+     */
+    BsHardwareProperty selectPropertyByDeviceIdAndProductPropertyId(Long deviceId, Long productPropertyId);
 }

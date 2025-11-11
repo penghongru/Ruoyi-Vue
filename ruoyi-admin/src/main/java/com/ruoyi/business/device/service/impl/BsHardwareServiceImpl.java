@@ -181,6 +181,18 @@ public class BsHardwareServiceImpl implements IBsHardwareService {
     }
 
     /**
+     * 根据设备ID和产品属性ID查询硬件属性
+     *
+     * @param deviceId 设备ID
+     * @param productPropertyId 产品属性ID
+     * @return 硬件属性
+     */
+    @Override
+    public BsHardwareProperty selectPropertyByDeviceIdAndProductPropertyId(Long deviceId, Long productPropertyId) {
+        return bsHardwareMapper.selectPropertyByDeviceIdAndProductPropertyId(deviceId, productPropertyId);
+    }
+
+    /**
      * 新增硬件属性信息
      *
      * @param bsHardware 硬件管理对象

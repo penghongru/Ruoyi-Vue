@@ -459,28 +459,35 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
 
     @Override
     public String sendPropertySetCommand(Long deviceId, Long propertyId, String value) {
+        // 1. 查询设备信息
         BsDevice device = Optional.ofNullable(selectBsDeviceById(deviceId))
                 .orElseThrow(() -> new ServiceException("设备不存在"));
-        
+
+        // 2. 获取设备站号
         String cmdCode = Optional.ofNullable(device.getCmdCode())
                 .orElseThrow(() -> new ServiceException("设备站号为空"));
-        
+
         String commandStand = String.format("%02x", Integer.parseInt(cmdCode));
-        
-        String commandAddress = Optional.ofNullable(propertyId)
-                .map(hardwareService::selectPropertyById)
-                .map(BsHardwareProperty::getSettleAddress)
+
+        // 3. 通过设备ID和产品属性ID直接查询硬件属性，获取设置地址
+        String commandAddress = Optional.ofNullable(hardwareService.selectPropertyByDeviceIdAndProductPropertyId(deviceId, propertyId))
+                .map(BsHardwareProperty::getReadLocation)
+                .map(v -> String.format("%04x", v))
                 .filter(StringUtils::isNotEmpty)
-                .orElseThrow(() -> new ServiceException("属性设置地址为空"));
-        
+                .orElseThrow(() -> new ServiceException("硬件属性设置地址为空"));
+
+        // 4. 格式化设置值
         String trimmedValue = Optional.ofNullable(value)
                 .map(String::trim)
                 .filter(StringUtils::isNotEmpty)
                 .orElseThrow(() -> new ServiceException("设置值不能为空"));
-        
+
         String commandValue = String.format("%04x", Integer.parseInt(trimmedValue));
+
+        // 5. 构建设置命令
         String setCommand = String.format(CommandConstant.PROPERTY_SET_TEMPLATE, commandStand, commandAddress, commandValue);
-        
+
+        // 6. 发送命令到网关
         return Optional.ofNullable(device.getGatewayId())
                 .map(gatewayService::selectBsGatewayById)
                 .map(gateway -> NettyServerHandler.sendCommandAndWait(gateway, setCommand))

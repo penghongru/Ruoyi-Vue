@@ -117,6 +117,20 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select * from bs_hardware_property where id = #{propertyId}
     </select>
 
+    <!-- 根据设备ID和产品属性ID查询硬件属性 -->
+    <select id="selectPropertyByDeviceIdAndProductPropertyId" resultMap="BsHardwarePropertyOrigin">
+        SELECT hp.*
+        FROM bs_device d
+        INNER JOIN bs_hardware_property hp ON hp.hardware_id = d.hardware_id
+        INNER JOIN bs_product_property pp ON pp.code = hp.code
+        WHERE d.id = #{deviceId}
+          AND pp.id = #{productPropertyId}
+          AND d.del_flag = '0'
+          AND hp.del_flag = '0'
+          AND pp.del_flag = '0'
+        LIMIT 1
+    </select>
+
     <insert id="insertBsHardware" parameterType="BsHardware" useGeneratedKeys="true" keyProperty="id">
         insert into bs_hardware
         <trim prefix="(" suffix=")" suffixOverrides=",">
