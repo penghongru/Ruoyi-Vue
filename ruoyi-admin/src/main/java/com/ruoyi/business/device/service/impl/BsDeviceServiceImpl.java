@@ -472,17 +472,17 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         // 3. 通过设备ID和产品属性ID直接查询硬件属性，获取设置地址
         String commandAddress = Optional.ofNullable(hardwareService.selectPropertyByDeviceIdAndProductPropertyId(deviceId, propertyId))
                 .map(BsHardwareProperty::getReadLocation)
-                .map(v -> String.format("%04x", v))
+                .map(String::valueOf)
                 .filter(StringUtils::isNotEmpty)
+                .map(v -> String.format("%04x", Integer.parseInt(v)))
                 .orElseThrow(() -> new ServiceException("硬件属性设置地址为空"));
 
         // 4. 格式化设置值
-        String trimmedValue = Optional.ofNullable(value)
+        String commandValue = Optional.ofNullable(value)
                 .map(String::trim)
                 .filter(StringUtils::isNotEmpty)
+                .map(v -> String.format("%04x", Integer.parseInt(v)))
                 .orElseThrow(() -> new ServiceException("设置值不能为空"));
-
-        String commandValue = String.format("%04x", Integer.parseInt(trimmedValue));
 
         // 5. 构建设置命令
         String setCommand = String.format(CommandConstant.PROPERTY_SET_TEMPLATE, commandStand, commandAddress, commandValue);

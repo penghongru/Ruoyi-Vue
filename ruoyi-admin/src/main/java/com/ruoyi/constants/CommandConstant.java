@@ -36,7 +36,7 @@ public interface CommandConstant {
     String SET_485_OFF = "010501000000";
 
     /**
-     * 参数设置指令模版
+     * 参数设置指令模版  站号+功能码+地址+值
      */
     String PROPERTY_SET_TEMPLATE = "%s06%s%s";
 
