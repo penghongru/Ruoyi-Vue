@@ -1,7 +1,7 @@
 <template>
   <div class="pos-r">
     <Preview :title="title" :background-img="backgroundImg" :metadata="metadata" :active="0" :is-show="true" 
-     style-str="width: 100vw; height: 100vh; left: 0; top: 0; z-index: 9999;" />
+     style-str="width: calc(100%); height: calc(100vh - 100px); left: 0; top: 0; z-index: 9999;" />
   </div>
 </template>
 <script>

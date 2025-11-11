@@ -97,7 +97,7 @@
   </div>
 </template>
 <script>
-import { getDeviceHistory } from '@/api/business/device'
+import { getDeviceHistory, setDeviceProperty } from '@/api/business/device'
 import { getProduct } from "@/api/business/product";
 import LineChart from '../../dashboard/LineChart.vue'
 import Property from './property.vue'
@@ -175,6 +175,15 @@ export default {
     },
     handleConfirm (data) {
       console.log(data)
+      setDeviceProperty(this.id, data.id, data.value).then(response => {
+        console.log(response)
+        if (response.code === 200) {
+          this.$message({
+            message: '设置成功',
+            type: 'success'
+          })
+        }
+      })
     },
     setNowDay () {
       this.date = new Date().toISOString().substring(0, 10)

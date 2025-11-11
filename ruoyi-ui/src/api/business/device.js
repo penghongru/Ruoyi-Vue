@@ -196,3 +196,11 @@ export function getDeviceProduct(deviceId) {
     method: 'get'
   })
 }
+
+// ​/dev-api​/business​/device​/property​/set​/{deviceId}​/{propertyId}​/{value} 设置参数值
+export function setDeviceProperty(deviceId, propertyId, value) {
+  return request({
+    url: '/business/device/property/set/' + deviceId + '/' + propertyId + '/' + value,
+    method: 'post'
+  })
+}

@@ -3,50 +3,51 @@
     <div class="f16">
       设备状态
     </div>
+    
     <div class="df-c w100 m-t">
       <div class="f14 w100">干燥机</div>
       <div class="m-l w100 t-c p-10 br-5" style="background-color: rgb(100 220 19);">
         <div class="f14">运行</div>
-        <div class="f16">0</div>
+        <div class="f16">{{ materialDeviceStatusData.dryer.running }}</div>
       </div>
       <div class="m-l w100 t-c p-10 br-5" style="background-color: rgb(193 31 3);">
         <div class="f14">停机</div>
-        <div class="f16">0</div>
+        <div class="f16">{{ materialDeviceStatusData.dryer.shutdown }}</div>
       </div>
       <div class="m-l w100 t-c p-10 br-5" style="background-color: rgb(114 115 116);">
         <div class="f14">离线</div>
-        <div class="f16">0</div>
+        <div class="f16">{{ materialDeviceStatusData.dryer.offline }}</div>
       </div>
       <div class="m-l w100 t-c p-10 br-5" style="background-color: rgb(0 80 161);">
         <div class="f14">保养</div>
-        <div class="f16">0</div>
+        <div class="f16">{{ materialDeviceStatusData.dryer.maintain }}</div>
       </div>
       <div class="m-l w100 t-c p-10 br-5" style="background-color: rgb(239 119 5);">
         <div class="f14">故障</div>
-        <div class="f16">0</div>
+        <div class="f16">{{ materialDeviceStatusData.dryer.fault }}</div>
       </div>
     </div>
     <div class="df-c w100 m-t">
       <div class="f14 w100">空压机</div>
       <div class="m-l w100 t-c p-10 br-5" style="background-color: rgb(100 220 19);">
         <div class="f14">运行</div>
-        <div class="f16">0</div>
+        <div class="f16">{{ materialDeviceStatusData.compressor.running }}</div>
       </div>
       <div class="m-l w100 t-c p-10 br-5" style="background-color: rgb(193 31 3);">
         <div class="f14">停机</div>
-        <div class="f16">0</div>
+        <div class="f16">{{ materialDeviceStatusData.compressor.shutdown }}</div>
       </div>
       <div class="m-l w100 t-c p-10 br-5" style="background-color: rgb(114 115 116);">
         <div class="f14">离线</div>
-        <div class="f16">0</div>
+        <div class="f16">{{ materialDeviceStatusData.compressor.offline }}</div>
       </div>
       <div class="m-l w100 t-c p-10 br-5" style="background-color: rgb(0 80 161);">
         <div class="f14">保养</div>
-        <div class="f16">0</div>
+        <div class="f16">{{ materialDeviceStatusData.compressor.maintain }}</div>
       </div>
       <div class="m-l w100 t-c p-10 br-5" style="background-color: rgb(239 119 5);">
         <div class="f14">故障</div>
-        <div class="f16">0</div>
+        <div class="f16">{{ materialDeviceStatusData.compressor.fault }}</div>
       </div>
     </div>
 
