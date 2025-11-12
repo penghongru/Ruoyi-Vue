@@ -524,8 +524,112 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     }
 
     @Override
-    public Map<String, Object> getDeviceStatusByProductType(List<Long> deviceIds) {
-        return bsDeviceMapper.getDeviceStatusByProductType(deviceIds);
+    public Map<String, Object> getDeviceStatusByProductType(List<Long> deviceIds, Long customerId, Long agentId) {
+        // 查询当前用户归属下的所有设备
+        BsDevice deviceQuery = new BsDevice();
+        deviceQuery.setCustomerId(customerId);
+        deviceQuery.setAgentId(agentId);
+        List<BsDevice> devices = selectBsDeviceList(deviceQuery);
+
+        // 初始化统计计数器
+        Map<String, Long> stats = new HashMap<>();
+        stats.put("dryer_running", 0L);
+        stats.put("dryer_shutdown", 0L);
+        stats.put("dryer_offline", 0L);
+        stats.put("dryer_maintain", 0L);
+        stats.put("dryer_fault", 0L);
+        stats.put("compressor_running", 0L);
+        stats.put("compressor_shutdown", 0L);
+        stats.put("compressor_offline", 0L);
+        stats.put("compressor_maintain", 0L);
+        stats.put("compressor_fault", 0L);
+
+        // 遍历设备进行统计
+        for (BsDevice device : devices) {
+            // 获取产品类型
+            String productType = getProductType(device);
+            if (productType == null) {
+                continue;
+            }
+
+            // 获取设备状态
+            String deviceStatus = getDeviceStatus(device);
+
+            // 根据产品类型和设备状态进行统计
+            String key = productType + "_" + deviceStatus;
+            stats.put(key, stats.getOrDefault(key, 0L) + 1);
+        }
+
+        return new HashMap<>(stats);
+    }
+
+    /**
+     * 获取产品类型（空压机/干燥机）
+     */
+    private String getProductType(BsDevice device) {
+        if (device.getHardwareId() == null) {
+            return null;
+        }
+
+        // 从缓存获取硬件信息
+        BsHardware hardware = realTimeDataCacheService.getHardware(device.getHardwareId());
+        if (hardware == null || hardware.getProductId() == null) {
+            return null;
+        }
+
+        // 从缓存获取产品信息
+        BsProduct product = realTimeDataCacheService.getProduct(hardware.getProductId());
+        if (product == null || product.getFlag() == null) {
+            return null;
+        }
+
+        // 返回产品类型的英文标识
+        if ("空压机".equals(product.getFlag())) {
+            return "compressor";
+        } else if ("干燥机".equals(product.getFlag())) {
+            return "dryer";
+        }
+
+        return null;
+    }
+
+    /**
+     * 获取设备状态（运行/停机/离线/维护/故障）
+     * 优先级：停机 > 维护 > 网关状态
+     */
+    private String getDeviceStatus(BsDevice device) {
+        // 1. 检查是否停机
+        if ("1".equals(device.getIsFix())) {
+            return "shutdown";
+        }
+
+        // 2. 检查是否维护
+        if ("1".equals(device.getIsMaintain())) {
+            return "maintain";
+        }
+
+        // 3. 从缓存获取网关状态
+        if (device.getGatewayId() == null) {
+            return "offline";
+        }
+
+        BsGateway gateway = realTimeDataCacheService.getGateway(device.getGatewayId());
+        if (gateway == null || gateway.getGatewayStatus() == null) {
+            return "offline";
+        }
+
+        // 4. 根据网关状态返回设备状态
+        String gatewayStatus = gateway.getGatewayStatus();
+        switch (gatewayStatus) {
+            case "运行":
+                return "running";
+            case "离线":
+                return "offline";
+            case "故障":
+                return "fault";
+            default:
+                return "offline";
+        }
     }
 
     @Override

@@ -708,6 +708,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         JOIN bs_product p ON h.product_id = p.id
         <where>
             d.del_flag = '0'
+            <if test="customerId != null">
+                AND d.customer_id = #{customerId}
+            </if>
+            <if test="agentId != null">
+                AND d.agent_id = #{agentId}
+            </if>
             <if test="deviceIds != null and deviceIds.size() > 0">
                 AND d.id IN
                 <foreach collection="deviceIds" item="deviceId" separator="," open="(" close=")">

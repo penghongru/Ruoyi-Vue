@@ -104,9 +104,14 @@ public interface BsDeviceMapper {
     /**
      * 获取设备状态统计（按产品类型分组）
      * @param deviceIds 设备ID列表
+     * @param customerId 终端客户ID
+     * @param agentId 渠道伙伴ID
      * @return 设备状态统计数据
      */
-    Map<String, Object> getDeviceStatusByProductType(@Param("deviceIds") List<Long> deviceIds);
+    Map<String, Object> getDeviceStatusByProductType(
+            @Param("deviceIds") List<Long> deviceIds,
+            @Param("customerId") Long customerId,
+            @Param("agentId") Long agentId);
 
     List<Map<String, Object>> getDeviceTypeDistributed(@Param("agentId")Long agentId);
 

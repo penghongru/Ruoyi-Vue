@@ -1336,8 +1336,13 @@ public class IndexService extends IndexBasicService {
         double realtimeFlow = getRealtimeFlowTodayByDeviceIds(deviceIds);
         double outAirCompress = getOutAirCompressTodayByDeviceIds(deviceIds);
 
-        // 获取设备状态统计（按产品类型分组）
-        Map<String, Object> deviceStatusStats = deviceService.getDeviceStatusByProductType(deviceIds);
+        // 获取当前用户的归属信息
+        Long customerId = getCustomerId();
+        Long agentId = getAgentId();
+
+        // 获取设备状态统计（按产品类型分组，基于用户归属，不受传入的deviceIds限制）
+        // 注意：deviceIds 参数在此方法中已不再使用，保留是为了兼容前端调用
+        Map<String, Object> deviceStatusStats = deviceService.getDeviceStatusByProductType(null, customerId, agentId);
 
         // 构建干燥机统计数据
         Map<String, Object> dryerStats = new HashMap<>();
