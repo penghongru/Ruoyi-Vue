@@ -13,12 +13,7 @@
                         <img src="@/assets/images/plus.png" class="w100 m-t-xs" />
                       </div>
                       <div class="b-black-2 h-200 def-br p-5">
-                        <div style="width: 75%; border-radius: 4px; height: 100%; background-color: #aee4ff; overflow: hidden;" class="pos-r">
-                          <div style="display: grid;">
-                            <img src="@/assets/images/drying-run.png" style="height: 100%;" class="x-axis" />
-                            <img src="@/assets/images/drying-run.png" style="height: 100%;" class="x-axis m-t" />
-                          </div>
-                        </div>
+                        <DryingRun ref="dryingRun1" :is-bg="dryingRunObj.isBg1" />
                       </div>
                       <div class="b-black-2 p-l p-r p-b-xs" style="width: 65%; border-radius: 0 0 4px 4px;">
                         <img src="@/assets/images/plus.png" class="w100 m-t-xs" />
@@ -35,13 +30,7 @@
                         <img src="@/assets/images/plus.png" class="w100 m-t-xs" />
                       </div>
                       <div class="b-black-2 h-200 def-br p-5">
-                        <div style="width: 75%; border-radius: 4px; height: 100%; background-color: #aee4ff; overflow: hidden;" class="pos-r">
-                          <div class="pos-a" :style="`width: 100%; height: 100%; background-image: url(${dryingBg});`"></div>
-                          <div style="display: grid;">
-                            <img src="@/assets/images/drying-run.png" style="height: 100%;" class="x-axis" />
-                            <img src="@/assets/images/drying-run.png" style="height: 100%;" class="x-axis m-t" />
-                          </div>
-                        </div>
+                        <DryingRun ref="dryingRun2" :is-bg="dryingRunObj.isBg2" />
                       </div>
                       <div class="b-black-2 p-l p-r p-b-xs" style="width: 65%; border-radius: 0 0 4px 4px;">
                         <img src="@/assets/images/plus.png" class="w100 m-t-xs" />
@@ -55,18 +44,18 @@
                 </el-row>
               </el-col>
               <el-col :span="16" class="f12">
-                <Mi01 v-if="modelKey === '01'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
-                <Mi02 v-if="modelKey === '02'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
-                <Mi03 v-if="modelKey === '03'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
-                <Mi04 v-if="modelKey === '04'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
-                <Mi05 v-if="modelKey === '05'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
-                <Mi06 v-if="modelKey === '06'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
-                <Mi07 v-if="modelKey === '07'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
-                <Mi08 v-if="modelKey === '08'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
-                <Mi09 v-if="modelKey === '09'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
-                <Mi10 v-if="modelKey === '10'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
-                <Mi11 v-if="modelKey === '11'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
-                <Mi12 v-if="modelKey === '12'" :device="device" :device-obj="deviceObj" @confirmOpenClose="confirmOpenClose" />
+                <Mi01 v-if="modelKey === '01'" :device="device" :device-obj="deviceObj" :obj="obj" @confirmOpenClose="confirmOpenClose" />
+                <Mi02 v-if="modelKey === '02'" :device="device" :device-obj="deviceObj" :obj="obj" @confirmOpenClose="confirmOpenClose" />
+                <Mi03 v-if="modelKey === '03'" :device="device" :device-obj="deviceObj" :obj="obj" @confirmOpenClose="confirmOpenClose" />
+                <Mi04 v-if="modelKey === '04'" :device="device" :device-obj="deviceObj" :obj="obj" @confirmOpenClose="confirmOpenClose" />
+                <Mi05 v-if="modelKey === '05'" :device="device" :device-obj="deviceObj" :obj="obj" @confirmOpenClose="confirmOpenClose" />
+                <Mi06 v-if="modelKey === '06'" :device="device" :device-obj="deviceObj" :obj="obj" @confirmOpenClose="confirmOpenClose" />
+                <Mi07 v-if="modelKey === '07'" :device="device" :device-obj="deviceObj" :obj="obj" @confirmOpenClose="confirmOpenClose" />
+                <Mi08 v-if="modelKey === '08'" :device="device" :device-obj="deviceObj" :obj="obj" @confirmOpenClose="confirmOpenClose" />
+                <Mi09 v-if="modelKey === '09'" :device="device" :device-obj="deviceObj" :obj="obj" @confirmOpenClose="confirmOpenClose" />
+                <Mi10 v-if="modelKey === '10'" :device="device" :device-obj="deviceObj" :obj="obj" @confirmOpenClose="confirmOpenClose" />
+                <Mi11 v-if="modelKey === '11'" :device="device" :device-obj="deviceObj" :obj="obj" @confirmOpenClose="confirmOpenClose" />
+                <Mi12 v-if="modelKey === '12'" :device="device" :device-obj="deviceObj" :obj="obj" @confirmOpenClose="confirmOpenClose" />
               </el-col>
             </el-row>
           </div>
@@ -98,6 +87,7 @@ import { getProduct } from "@/api/business/product";
 import { getDeviceHistory, startDevice, stopDevice } from '@/api/business/device'
 import { listConfig } from '@/api/system/config'
 import LineChart from '../../dashboard/LineChart.vue'
+import DryingRun from './drying-run.vue'
 import Mi01 from './mi/01.vue'
 import Mi02 from './mi/02.vue'
 import Mi03 from './mi/03.vue'
@@ -116,6 +106,7 @@ export default {
   name: "DryingInfo",
   components: {
     LineChart,
+    DryingRun,
     Mi01,
     Mi02,
     Mi03,
@@ -139,6 +130,9 @@ export default {
   },
   data() {
     return {
+      obj: {
+        A001011: null
+      },
       modelKey: '',
       dryingBg: dryingBg,
       chartData: {},
@@ -148,7 +142,11 @@ export default {
       open: false,
       post: false,
       password: '',
-      configPwd: ''
+      configPwd: '',
+      dryingRunObj: {
+        isBg1: false,
+        isBg2: true
+      }
     }
   },
   watch: {
@@ -168,11 +166,24 @@ export default {
       },
       deep: true, // 深度监听数组变化
       immediate: true // 立即执行一次
+    },
+    'obj.A001011': function () {
+      console.log(this.obj.A001011)
+      if (this.obj.A001011 > 300) {
+        this.runLine1Up()
+      } else if (this.obj.A001011 < 50) {
+        this.runLine2Up()
+      }
     }
   },
   methods: {
     runLine1Up() {
-
+      this.$refs.dryingRun1.moveDown()
+      this.$refs.dryingRun2.moveUp()
+    },
+    runLine2Up() {
+      this.$refs.dryingRun1.moveUp()
+      this.$refs.dryingRun2.moveDown()
     },
     getDeviceHistory() {
       getDeviceHistory(this.device.id).then(response => {
