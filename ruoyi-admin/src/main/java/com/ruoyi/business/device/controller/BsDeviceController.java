@@ -149,7 +149,14 @@ public class BsDeviceController extends BaseController {
     @ApiOperation("读取485开关")
     @GetMapping("/485/status/{deviceId}")
     public AjaxResult read485Status(@PathVariable("deviceId") Long deviceId) {
-        return AjaxResult.success(bsDeviceService.sendDeviceCommand(deviceId, CommandConstant.READ_485_STATUS));
+        String result = bsDeviceService.sendDeviceCommand(deviceId, CommandConstant.READ_485_STATUS);
+        if ("00".equals(result.substring(6, 8))) {
+            return AjaxResult.success("关闭");
+        } else if ("01".equals(result.substring(6, 8))) {
+            return AjaxResult.success("打开");
+        } else {
+            return AjaxResult.error("读取失败");
+        }
     }
 
     @ApiOperation("设备停止")
@@ -185,7 +192,14 @@ public class BsDeviceController extends BaseController {
     @ApiOperation("读取设备启停状态")
     @GetMapping("/run/status/{deviceId}")
     public AjaxResult readRunStatus(@PathVariable("deviceId") Long deviceId) {
-        return AjaxResult.success(bsDeviceService.sendDeviceCommand(deviceId, CommandConstant.READ_DEVICE_RUN_STATUS));
+        String result = bsDeviceService.sendDeviceCommand(deviceId, CommandConstant.READ_DEVICE_RUN_STATUS);
+        if ("00".equals(result.substring(6, 8))) {
+            return AjaxResult.success("停止");
+        } else if ("FF".equals(result.substring(6, 8))) {
+            return AjaxResult.success("运行");
+        } else {
+            return AjaxResult.error("读取失败");
+        }
     }
 
     @ApiOperation("取消设备授权")

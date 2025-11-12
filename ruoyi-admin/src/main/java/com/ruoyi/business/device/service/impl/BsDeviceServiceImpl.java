@@ -1,5 +1,6 @@
 package com.ruoyi.business.device.service.impl;
 
+import com.alibaba.fastjson2.JSONArray;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.basic.domain.BsAgent;
 import com.ruoyi.business.basic.domain.BsEndCustomer;
@@ -23,6 +24,7 @@ import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.iot.util.ModbusRtuUtils;
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.utils.BelongUtil;
 import com.ruoyi.utils.Belong;
@@ -470,13 +472,29 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         String commandStand = String.format("%02x", Integer.parseInt(cmdCode));
 
         // 3. 通过设备ID和产品属性ID直接查询硬件属性，获取设置地址
-        String commandAddress = Optional.ofNullable(hardwareService.selectPropertyByDeviceIdAndProductPropertyId(deviceId, propertyId))
+        BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
+        String readCommand = hardware.getReadCommand();
+        if (StringUtils.isEmpty(readCommand)) {
+            throw new ServiceException("设备读取命令不能为空");
+        }
+        List<String> commands;
+        try {
+            commands = JSONArray.parseArray(readCommand).stream().map(String::valueOf).toList();
+        } catch (Exception e) {
+            throw new ServiceException("设备读取命令格式错误:" + readCommand);
+        }
+        BsHardwareProperty hardwareProperty = hardwareService.selectPropertyByDeviceIdAndProductPropertyId(deviceId, propertyId);
+        if (hardwareProperty == null) {
+            throw new ServiceException("设备属性不存在");
+        }
+        Long serialNumber = hardwareProperty.getSerialNumber();
+        String commandReadStart = commands.get(serialNumber.intValue()).substring(4, 8);
+        int readStart = Integer.parseInt(commandReadStart, 16);
+        Long readLocation = Optional.ofNullable(hardwareService.selectPropertyByDeviceIdAndProductPropertyId(deviceId, propertyId))
                 .map(BsHardwareProperty::getReadLocation)
-                .map(String::valueOf)
-                .filter(StringUtils::isNotEmpty)
-                .map(v -> String.format("%04x", Integer.parseInt(v)))
-                .orElseThrow(() -> new ServiceException("硬件属性设置地址为空"));
-
+                .orElseThrow(() -> new ServiceException("硬件属性参数读取地址不能为空"));
+        long settleAddress = (readLocation - 6) / 4 + readStart;
+        String commandAddress = String.format("%04x", settleAddress);
         // 4. 格式化设置值
         String commandValue = Optional.ofNullable(value)
                 .map(String::trim)
