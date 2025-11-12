@@ -96,6 +96,10 @@ public class BsSequenceApplyController extends BaseController {
         bsSequenceApply.setCreateTime(nowDate);
         bsSequenceApply.setUpdateBy(username);
         bsSequenceApply.setUpdateTime(nowDate);
+        // 对于非admin用户，自动填充终端客户/渠道伙伴信息
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsSequenceApply, belongUtil.getBelong());
+        }
         return toAjax(bsSequenceApplyService.insertBsSequenceApply(bsSequenceApply));
     }
 
@@ -111,6 +115,10 @@ public class BsSequenceApplyController extends BaseController {
             bsSequenceApply.setCreateTime(nowDate);
             bsSequenceApply.setUpdateBy(username);
             bsSequenceApply.setUpdateTime(nowDate);
+            // 对于非admin用户，自动填充终端客户/渠道伙伴信息
+            if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+                BelongUtil.belongSet(bsSequenceApply, belongUtil.getBelong());
+            }
         });
         return toAjax(bsSequenceApplyService.insertBsSequenceApplyBatch(bsSequenceApplyList));
     }
@@ -124,6 +132,10 @@ public class BsSequenceApplyController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         bsSequenceApply.setUpdateBy(username);
         bsSequenceApply.setUpdateTime(nowDate);
+        // 对于非admin用户，自动填充终端客户/渠道伙伴信息
+        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+            BelongUtil.belongSet(bsSequenceApply, belongUtil.getBelong());
+        }
         return toAjax(bsSequenceApplyService.updateBsSequenceApply(bsSequenceApply));
     }
 
@@ -137,6 +149,10 @@ public class BsSequenceApplyController extends BaseController {
         StreamUtil.of(bsSequenceApplyList).forEach(bsSequenceApply -> {
             bsSequenceApply.setUpdateBy(username);
             bsSequenceApply.setUpdateTime(nowDate);
+            // 对于非admin用户，自动填充终端客户/渠道伙伴信息
+            if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
+                BelongUtil.belongSet(bsSequenceApply, belongUtil.getBelong());
+            }
         });
         return toAjax(bsSequenceApplyService.updateBsSequenceApplyBatch(bsSequenceApplyList));
     }

@@ -215,28 +215,25 @@
               </el-form-item>
             </el-col>
           </el-row> -->
-          <el-row :gutter="20">
+          <!-- 管理员才显示代理商和客户选择框 -->
+          <el-row :gutter="20" v-if="isAdmin">
+            <el-col :span="24">
+              <el-form-item label="代理商" prop="agentId">
+                <ChoiceAgent v-model="form.agentId" :obj="form" placeholder="请输入代理商编号" :disabled="form.id !== null" />
+              </el-form-item>
+            </el-col>
             <el-col :span="24">
               <el-form-item label="客户编号" prop="customerId">
                 <ChoiceCustomer v-model="form.customerId" :obj="form" placeholder="请输入客户编号" :disabled="form.id !== null" />
               </el-form-item>
             </el-col>
-            <!-- <el-col :span="24">
-              <el-form-item label="客户名称" prop="customerName">
-                <el-input v-model="form.customerName" placeholder="请输入客户名称"/>
-              </el-form-item>
-            </el-col> -->
+          </el-row>
+          <el-row :gutter="20">
             <el-col :span="24">
               <el-form-item label="设备编号" prop="deviceId">
                 <ChoiceDevice v-model="form.deviceId" :obj="form" placeholder="请输入设备编号" :disabled="form.id !== null" />
-                <!-- <el-input v-model="form.deviceId" placeholder="请输入设备编号"/> -->
               </el-form-item>
             </el-col>
-            <!-- <el-col :span="24">
-              <el-form-item label="设备名称" prop="deviceName">
-                <el-input v-model="form.deviceName" placeholder="请输入设备名称"/>
-              </el-form-item>
-            </el-col> -->
             <el-col :span="24">
               <el-form-item label="识别号" prop="identifyCode">
                 <el-input v-model="form.identifyCode" placeholder="请输入识别号" :disabled="form.id !== null" />
@@ -307,13 +304,15 @@ import {
 } from "@/api/business/sequence_apply";
 import { ChoiceCustomer } from "@/components/CustomerManage";
 import { ChoiceDevice } from "@/components/DeviceManage";
+import { ChoiceAgent } from "@/components/AgentManage";
 
 
 export default {
   name: "Sequence_apply",
   components: {
     ChoiceCustomer,
-    ChoiceDevice
+    ChoiceDevice,
+    ChoiceAgent
   },
   props: {
     // 数量限制
@@ -370,6 +369,16 @@ export default {
       rules: {}
     };
   },
+  computed: {
+    // 获取用户类型
+    userType() {
+      return this.$store.getters.userType || 'admin';
+    },
+    // 是否为admin用户
+    isAdmin() {
+      return this.userType === 'admin';
+    }
+  },
   created() {
     this.getList();
   },
@@ -398,6 +407,8 @@ export default {
       this.form = {
         id: null,
         code: null,
+        agentId: null,
+        agentName: null,
         customerId: null,
         customerName: null,
         deviceId: null,
