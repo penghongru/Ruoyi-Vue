@@ -505,11 +505,17 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         // 5. 构建设置命令
         String setCommand = String.format(CommandConstant.PROPERTY_SET_TEMPLATE, commandStand, commandAddress, commandValue);
 
-        // 6. 发送命令到网关
-        return Optional.ofNullable(device.getGatewayId())
-                .map(gatewayService::selectBsGatewayById)
-                .map(gateway -> NettyServerHandler.sendCommandAndWait(gateway, setCommand))
-                .orElseThrow(() -> new ServiceException("网关不存在或离线"));
+        // 6. 从缓存获取网关信息并发送命令
+        BsGateway gateway = Optional.ofNullable(device.getGatewayId())
+                .map(realTimeDataCacheService::getGateway)
+                .orElseThrow(() -> new ServiceException("网关不存在"));
+
+        // 检查网关状态
+        if (!"运行".equals(gateway.getGatewayStatus())) {
+            throw new ServiceException("网关离线，无法发送命令");
+        }
+
+        return NettyServerHandler.sendCommandAndWait(gateway, setCommand);
     }
 
     @Override

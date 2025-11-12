@@ -468,29 +468,29 @@ public class RealTimeDataCollectionService {
      * @param gateway 网关对象
      */
     private void handleGatewayTimeout(BsGateway gateway) {
-        try {
-            if (gateway == null) {
-                log.warn("网关对象为空，无法更新状态");
-                return;
-            }
-
-            // 检查当前网关状态是否已经是故障
-            if (GatewayStatus.ERROR.equals(gateway.getGatewayStatus())) {
-                log.debug("网关[{}]状态已经是故障，无需重复更新", gateway.getName());
-                return;
-            }
-
-            log.warn("检测到硬件设备响应超时或无数据，将网关[{}]状态设置为故障", gateway.getName());
-
-            // 更新网关状态为故障
-            gateway.setGatewayStatus(GatewayStatus.ERROR);
-            gatewayService.updateBsGatewayOrigin(gateway);
-
-            log.info("网关[{}]状态已更新为故障", gateway.getName());
-
-        } catch (Exception e) {
-            log.error("更新网关[{}]状态为故障时发生异常: {}",
-                gateway != null ? gateway.getName() : "unknown", e.getMessage(), e);
-        }
+//        try {
+//            if (gateway == null) {
+//                log.warn("网关对象为空，无法更新状态");
+//                return;
+//            }
+//
+//            // 检查当前网关状态是否已经是故障
+//            if (GatewayStatus.ERROR.equals(gateway.getGatewayStatus())) {
+//                log.debug("网关[{}]状态已经是故障，无需重复更新", gateway.getName());
+//                return;
+//            }
+//
+//            log.warn("检测到硬件设备响应超时或无数据，将网关[{}]状态设置为故障", gateway.getName());
+//
+//            // 更新网关状态为故障
+//            gateway.setGatewayStatus(GatewayStatus.ERROR);
+//            gatewayService.updateBsGatewayOrigin(gateway);
+//
+//            log.info("网关[{}]状态已更新为故障", gateway.getName());
+//
+//        } catch (Exception e) {
+//            log.error("更新网关[{}]状态为故障时发生异常: {}",
+//                gateway != null ? gateway.getName() : "unknown", e.getMessage(), e);
+//        }
     }
 }
