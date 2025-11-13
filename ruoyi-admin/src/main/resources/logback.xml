@@ -118,6 +118,12 @@
 	<logger name="com.ruoyi.iot.gateway" level="warn" />
 	<logger name="com.ruoyi.iot.handler" level="warn" />
 
+	<!-- 网关心跳处理器日志级别 - 设置为INFO以便查看心跳包处理日志 -->
+	<logger name="com.ruoyi.iot.handler.HeartbeatHandler" level="info" />
+
+	<!-- 网关心跳检测定时任务日志级别 - 设置为INFO以便查看心跳检测日志 -->
+	<logger name="com.ruoyi.iot.schedule.GatewayHeartbeatCheckTask" level="info" />
+
 	<!-- Spring日志级别控制  -->
 	<logger name="org.springframework" level="warn" />
 

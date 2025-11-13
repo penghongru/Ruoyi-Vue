@@ -330,7 +330,10 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         Optional.ofNullable(bsGateway.getId())
                 .map(deviceService::countGateWayDevice)
                 .ifPresent(bsGateway::setDeviceCount);
-        bsGateway.setGatewayStatus(BaseHandler.isGatewayOnline(bsGateway.getId()) ? GatewayStatus.RUNNING : GatewayStatus.OFFLINE);
+
+        // 使用数据库中的网关状态，不再根据TCP连接状态动态判断
+        // 网关状态由心跳包检测定时任务维护
+        // bsGateway.setGatewayStatus(BaseHandler.isGatewayOnline(bsGateway.getId()) ? GatewayStatus.RUNNING : GatewayStatus.OFFLINE);
 
         // 签到时间、心跳时间、读取时间已从数据库查询中获取,无需从缓存读取
 
