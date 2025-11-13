@@ -75,17 +75,14 @@ public class GatewayHeartbeatCheckTask {
                                 gateway.getCode(),
                                 gateway.getHeartbeatDate(),
                                 gateway.getGatewayStatus());
-                            
-                            // 更新网关状态为"离线"
-                            gateway.setGatewayStatus(GatewayStatus.OFFLINE);
-                            int updateResult = gatewayService.updateBsGatewayOrigin(gateway);
+
+                            // 性能优化：只更新gateway_status字段，避免全表更新和不必要的业务逻辑
+                            int updateResult = gatewayService.updateGatewayStatusOnly(
+                                gateway.getCode(), GatewayStatus.OFFLINE);
 
                             if (updateResult > 0) {
                                 LOGGER.info("[网关心跳检测] 网关[{}]已设置为离线（心跳超时）", gateway.getCode());
                                 offlineCount++;
-
-                                // 同步更新缓存中的网关状态
-                                updateGatewayCache(gateway);
                             } else {
                                 LOGGER.warn("[网关心跳检测] 网关[{}]状态更新失败，数据库更新结果: {}",
                                     gateway.getCode(), updateResult);
@@ -171,30 +168,5 @@ public class GatewayHeartbeatCheckTask {
         return timeDiff >= HEARTBEAT_TIMEOUT_MILLIS;
     }
 
-    /**
-     * 更新缓存中的网关状态
-     *
-     * @param gateway 网关对象
-     */
-    private void updateGatewayCache(BsGateway gateway) {
-        try {
-            Map<String, BsGateway> gatewayCache = gatewayCacheManager.getGatewayCache();
-            BsGateway cachedGateway = gatewayCache.get(gateway.getCode());
-
-            if (cachedGateway != null) {
-                // 更新缓存中的网关状态
-                cachedGateway.setGatewayStatus(gateway.getGatewayStatus());
-                cachedGateway.setHeartbeatDate(gateway.getHeartbeatDate());
-
-                LOGGER.info("[网关心跳检测] 已同步更新缓存中的网关[{}]状态为: {}",
-                    gateway.getCode(), gateway.getGatewayStatus());
-            } else {
-                LOGGER.warn("[网关心跳检测] 缓存中未找到网关[{}]，无法更新缓存", gateway.getCode());
-            }
-        } catch (Exception e) {
-            LOGGER.error("[网关心跳检测] 更新缓存中的网关[{}]状态时发生异常: {}",
-                gateway.getCode(), e.getMessage(), e);
-        }
-    }
 }
 

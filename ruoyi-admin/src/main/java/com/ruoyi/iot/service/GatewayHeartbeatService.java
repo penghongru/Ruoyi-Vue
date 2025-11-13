@@ -56,33 +56,39 @@ public class GatewayHeartbeatService {
             LOGGER.warn("[网关心跳] 网关对象为空,无法更新心跳时间");
             return;
         }
-        
+
         try {
-            // 更新心跳时间
             Date now = new Date();
-            gateway.setHeartbeatDate(now);
-            
+
             // 如果网关当前是离线状态,收到数据后应该恢复为运行状态
             if (GatewayStatus.OFFLINE.equals(gateway.getGatewayStatus())) {
                 LOGGER.info("[网关心跳] 网关[{}]从离线状态恢复为运行状态,心跳来源: {}",
                     gateway.getCode(), source);
-                gateway.setGatewayStatus(GatewayStatus.RUNNING);
-            }
-            
-            // 更新数据库
-            int updateResult = gatewayService.updateBsGatewayOrigin(gateway);
-            
-            if (updateResult > 0) {
-                LOGGER.debug("[网关心跳] 网关[{}]心跳时间已更新,来源: {}, 时间: {}",
-                    gateway.getCode(), source, now);
-                
-                // 同步更新缓存
-                updateGatewayCache(gateway);
+
+                // 性能优化：同时更新心跳时间和状态，只更新这两个字段
+                int updateResult = gatewayService.updateGatewayHeartbeatAndStatusOnly(
+                    gateway.getCode(), now, GatewayStatus.RUNNING);
+
+                if (updateResult > 0) {
+                    LOGGER.debug("[网关心跳] 网关[{}]心跳时间和状态已更新,来源: {}, 时间: {}",
+                        gateway.getCode(), source, now);
+                } else {
+                    LOGGER.warn("[网关心跳] 网关[{}]心跳时间和状态更新失败,数据库更新结果: {}",
+                        gateway.getCode(), updateResult);
+                }
             } else {
-                LOGGER.warn("[网关心跳] 网关[{}]心跳时间更新失败,数据库更新结果: {}",
-                    gateway.getCode(), updateResult);
+                // 网关已经是运行状态，只更新心跳时间
+                int updateResult = gatewayService.updateGatewayHeartbeatOnly(gateway.getCode(), now);
+
+                if (updateResult > 0) {
+                    LOGGER.debug("[网关心跳] 网关[{}]心跳时间已更新,来源: {}, 时间: {}",
+                        gateway.getCode(), source, now);
+                } else {
+                    LOGGER.warn("[网关心跳] 网关[{}]心跳时间更新失败,数据库更新结果: {}",
+                        gateway.getCode(), updateResult);
+                }
             }
-            
+
         } catch (Exception e) {
             LOGGER.error("[网关心跳] 更新网关[{}]心跳时间时发生异常,来源: {}, 错误: {}",
                 gateway.getCode(), source, e.getMessage(), e);
@@ -91,11 +97,11 @@ public class GatewayHeartbeatService {
     
     /**
      * 更新网关心跳时间(仅更新心跳时间,不改变网关状态)
-     * 
+     *
      * 适用场景:
      * 1. 收到数据采集响应时(网关已经是运行状态)
      * 2. 不希望改变网关当前状态,只更新心跳时间
-     * 
+     *
      * @param gateway 网关对象
      * @param source 心跳来源
      */
@@ -104,55 +110,26 @@ public class GatewayHeartbeatService {
             LOGGER.warn("[网关心跳] 网关对象为空,无法更新心跳时间");
             return;
         }
-        
+
         try {
-            // 只更新心跳时间,不改变网关状态
             Date now = new Date();
-            gateway.setHeartbeatDate(now);
-            
-            // 更新数据库
-            int updateResult = gatewayService.updateBsGatewayOrigin(gateway);
-            
+
+            // 性能优化：只更新heartbeat_date字段，避免全表更新和不必要的业务逻辑
+            int updateResult = gatewayService.updateGatewayHeartbeatOnly(gateway.getCode(), now);
+
             if (updateResult > 0) {
                 LOGGER.debug("[网关心跳] 网关[{}]心跳时间已更新,来源: {}, 时间: {}",
                     gateway.getCode(), source, now);
-                
-                // 同步更新缓存
-                updateGatewayCache(gateway);
             } else {
                 LOGGER.warn("[网关心跳] 网关[{}]心跳时间更新失败,数据库更新结果: {}",
                     gateway.getCode(), updateResult);
             }
-            
+
         } catch (Exception e) {
             LOGGER.error("[网关心跳] 更新网关[{}]心跳时间时发生异常,来源: {}, 错误: {}",
                 gateway.getCode(), source, e.getMessage(), e);
         }
     }
     
-    /**
-     * 更新缓存中的网关状态和心跳时间
-     * 
-     * @param gateway 网关对象
-     */
-    private void updateGatewayCache(BsGateway gateway) {
-        try {
-            BsGateway cachedGateway = gatewayCacheManager.getGatewayCache().get(gateway.getCode());
-            
-            if (cachedGateway != null) {
-                // 更新缓存中的网关状态和心跳时间
-                cachedGateway.setGatewayStatus(gateway.getGatewayStatus());
-                cachedGateway.setHeartbeatDate(gateway.getHeartbeatDate());
-                
-                LOGGER.debug("[网关心跳] 已同步更新缓存中的网关[{}]心跳时间",
-                    gateway.getCode());
-            } else {
-                LOGGER.warn("[网关心跳] 缓存中未找到网关[{}],无法更新缓存", gateway.getCode());
-            }
-        } catch (Exception e) {
-            LOGGER.error("[网关心跳] 更新缓存中的网关[{}]心跳时间时发生异常: {}",
-                gateway.getCode(), e.getMessage(), e);
-        }
-    }
 }
 

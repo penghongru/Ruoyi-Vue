@@ -48,9 +48,8 @@ public class CommandExecutor {
     public String sendCommandWithRetry(BsGateway gateway, String command) {
         String cacheKey = gateway.getCode() + "_" + command;
 
-        // 更新网关读取时间到数据库
-        gateway.setReadDate(new Date());
-        gatewayService.updateBsGatewayOrigin(gateway);
+        // 性能优化：只更新read_date字段，避免全表更新和不必要的业务逻辑（如归属同步检查）
+        gatewayService.updateGatewayReadDateOnly(gateway.getCode(), new Date());
 
         // 先查缓存
         String cachedResponse = commandResultCache.getIfPresent(cacheKey);

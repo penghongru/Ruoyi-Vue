@@ -295,4 +295,41 @@
             update_time = now()
         where code = #{code}
     </update>
+
+    <!-- ==================== 性能优化：专用字段更新方法 ==================== -->
+    <!-- 说明：这些方法只更新特定字段，避免全表更新带来的性能开销 -->
+    <!-- 优势：1. SQL简洁高效 2. 避免不必要的业务逻辑 3. 减少MyBatis动态SQL判断 -->
+
+    <!-- 更新网关读取时间（数据采集时使用） -->
+    <update id="updateGatewayReadDate">
+        update bs_gateway
+        set read_date = #{readDate},
+            update_time = now()
+        where code = #{code}
+    </update>
+
+    <!-- 更新网关心跳时间（收到心跳包或数据响应时使用） -->
+    <update id="updateGatewayHeartbeat">
+        update bs_gateway
+        set heartbeat_date = #{heartbeatDate},
+            update_time = now()
+        where code = #{code}
+    </update>
+
+    <!-- 更新网关状态（心跳超时检测时使用） -->
+    <update id="updateGatewayStatus">
+        update bs_gateway
+        set gateway_status = #{status},
+            update_time = now()
+        where code = #{code}
+    </update>
+
+    <!-- 更新网关心跳时间和状态（收到心跳包时同时更新） -->
+    <update id="updateGatewayHeartbeatAndStatus">
+        update bs_gateway
+        set heartbeat_date = #{heartbeatDate},
+            gateway_status = #{status},
+            update_time = now()
+        where code = #{code}
+    </update>
 </mapper>

@@ -347,8 +347,8 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         Optional.ofNullable(gatewayCacheManager.getGatewayByCode(gatewayCode))
                 .filter(gateway -> !GatewayStatus.RUNNING.equals(gateway.getGatewayStatus()))
                 .ifPresent(gateway -> {
-                    gateway.setGatewayStatus(GatewayStatus.RUNNING);
-                    updateBsGatewayOrigin(gateway);
+                    // 性能优化：只更新gateway_status字段
+                    updateGatewayStatusOnly(gatewayCode, GatewayStatus.RUNNING);
                 });
     }
 
@@ -486,5 +486,118 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         }
 
         return false;
+    }
+
+    // ==================== 性能优化：专用字段更新方法 ====================
+
+    /**
+     * 更新网关读取时间（性能优化方法）
+     * 只更新read_date字段，避免全表更新和不必要的业务逻辑
+     * 统一处理缓存更新，确保数据一致性
+     *
+     * @param gatewayCode 网关编码
+     * @param readDate 读取时间
+     * @return 结果
+     */
+    @Override
+    public int updateGatewayReadDateOnly(String gatewayCode, Date readDate) {
+        int result = bsGatewayMapper.updateGatewayReadDate(gatewayCode, readDate);
+
+        if (result > 0) {
+            // 更新缓存中的读取时间
+            updateGatewayCacheField(gatewayCode, gateway -> gateway.setReadDate(readDate));
+        }
+
+        return result;
+    }
+
+    /**
+     * 更新网关心跳时间（性能优化方法）
+     * 只更新heartbeat_date字段，避免全表更新和不必要的业务逻辑
+     * 统一处理缓存更新，确保数据一致性
+     *
+     * @param gatewayCode 网关编码
+     * @param heartbeatDate 心跳时间
+     * @return 结果
+     */
+    @Override
+    public int updateGatewayHeartbeatOnly(String gatewayCode, Date heartbeatDate) {
+        int result = bsGatewayMapper.updateGatewayHeartbeat(gatewayCode, heartbeatDate);
+
+        if (result > 0) {
+            // 更新缓存中的心跳时间
+            updateGatewayCacheField(gatewayCode, gateway -> gateway.setHeartbeatDate(heartbeatDate));
+        }
+
+        return result;
+    }
+
+    /**
+     * 更新网关状态（性能优化方法）
+     * 只更新gateway_status字段，避免全表更新和不必要的业务逻辑
+     * 统一处理缓存更新，确保数据一致性
+     *
+     * @param gatewayCode 网关编码
+     * @param status 网关状态
+     * @return 结果
+     */
+    @Override
+    public int updateGatewayStatusOnly(String gatewayCode, String status) {
+        int result = bsGatewayMapper.updateGatewayStatus(gatewayCode, status);
+
+        if (result > 0) {
+            // 更新缓存中的网关状态
+            updateGatewayCacheField(gatewayCode, gateway -> gateway.setGatewayStatus(status));
+        }
+
+        return result;
+    }
+
+    /**
+     * 更新网关心跳时间和状态（性能优化方法）
+     * 只更新heartbeat_date和gateway_status字段，避免全表更新和不必要的业务逻辑
+     * 统一处理缓存更新，确保数据一致性
+     *
+     * @param gatewayCode 网关编码
+     * @param heartbeatDate 心跳时间
+     * @param status 网关状态
+     * @return 结果
+     */
+    @Override
+    public int updateGatewayHeartbeatAndStatusOnly(String gatewayCode, Date heartbeatDate, String status) {
+        int result = bsGatewayMapper.updateGatewayHeartbeatAndStatus(gatewayCode, heartbeatDate, status);
+
+        if (result > 0) {
+            // 更新缓存中的心跳时间和状态
+            updateGatewayCacheField(gatewayCode, gateway -> {
+                gateway.setHeartbeatDate(heartbeatDate);
+                gateway.setGatewayStatus(status);
+            });
+        }
+
+        return result;
+    }
+
+    /**
+     * 统一的缓存字段更新方法（避免代码重复）
+     *
+     * @param gatewayCode 网关编码
+     * @param updater 字段更新函数
+     */
+    private void updateGatewayCacheField(String gatewayCode, java.util.function.Consumer<BsGateway> updater) {
+        try {
+            BsGateway cachedGateway = gatewayCacheManager.getGatewayCache().get(gatewayCode);
+
+            if (cachedGateway != null) {
+                // 执行字段更新
+                updater.accept(cachedGateway);
+
+                log.debug("[网关缓存更新] 网关[{}]缓存已更新", gatewayCode);
+            } else {
+                log.warn("[网关缓存更新] 缓存中未找到网关[{}]，无法更新缓存", gatewayCode);
+            }
+        } catch (Exception e) {
+            log.error("[网关缓存更新] 更新缓存中的网关[{}]时发生异常: {}", gatewayCode, e.getMessage(), e);
+        }
     }
 }
