@@ -5,6 +5,7 @@ import com.google.common.cache.CacheBuilder;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.iot.handler.NettyServerHandler;
+import com.ruoyi.iot.service.GatewayHeartbeatService;
 import com.ruoyi.iot.util.HardwareCollectionLogger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +28,9 @@ public class CommandExecutor {
 
     @Resource
     private HardwareCollectionLogger hardwareCollectionLogger;
+
+    @Resource
+    private GatewayHeartbeatService gatewayHeartbeatService;
 
     // 命令结果缓存，避免短时间内重复发送相同命令
     private final Cache<String, String> commandResultCache = CacheBuilder.newBuilder()
@@ -52,6 +56,7 @@ public class CommandExecutor {
         String cachedResponse = commandResultCache.getIfPresent(cacheKey);
         if (cachedResponse != null) {
             LOGGER.debug("命令缓存命中: {}", cacheKey);
+            // 缓存命中时没有实际与网关通信,不更新心跳时间
             return cachedResponse;
         }
 
@@ -64,6 +69,12 @@ public class CommandExecutor {
             if (response != null && !response.isEmpty()) {
                 // 缓存结果
                 commandResultCache.put(cacheKey, response);
+
+                // 收到网关数据响应,更新心跳时间
+                // 说明: 网关在心跳包间隔周期内如果向服务器返回了数据,就不会发送心跳包
+                // 因此需要将数据返回也视为"心跳",更新网关的心跳时间
+                gatewayHeartbeatService.updateHeartbeatOnly(gateway, "data_collection");
+
                 return response;
             } else {
                 LOGGER.warn("网关: {} 命令执行返回为空: {}", gateway.getCode(), command);

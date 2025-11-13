@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
+import com.ruoyi.iot.service.GatewayHeartbeatService;
 import com.ruoyi.iot.util.GatewayStatus;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
@@ -30,6 +31,8 @@ public class HeartbeatHandler extends BaseHandler<Object> {
     private IBsGatewayService gatewayService;
     @Resource
     private GatewayCacheManager gatewayCacheManager;
+    @Resource
+    private GatewayHeartbeatService gatewayHeartbeatService;
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) {
@@ -118,22 +121,16 @@ public class HeartbeatHandler extends BaseHandler<Object> {
                 if (gateway != null) {
                     LOGGER.info("[网关心跳] 网关[{}]更新前状态: {}", gatewayCode, gateway.getGatewayStatus());
 
+                    // 更新心跳包特有的信息
                     gateway.setSignStrength(heartBeatMap.get("信号强度").toString());
                     gateway.setCoordinate(heartBeatMap.get("坐标").toString());
                     gateway.setGatewayStatus(GatewayStatus.RUNNING);
-                    gateway.setHeartbeatDate(new Date());
 
-                    int updateResult = gatewayService.updateBsGatewayOrigin(gateway);
+                    // 使用统一的心跳服务更新心跳时间
+                    gatewayHeartbeatService.updateHeartbeat(gateway, "heartbeat");
 
-                    if (updateResult > 0) {
-                        LOGGER.info("[网关心跳] 网关[{}]心跳包处理成功，状态已更新为运行，信号强度: {}",
-                            gatewayCode, heartBeatMap.get("信号强度"));
-
-                        // 同步更新缓存中的网关状态
-                        updateGatewayCache(gateway);
-                    } else {
-                        LOGGER.warn("[网关心跳] 网关[{}]状态更新失败，数据库更新结果: {}", gatewayCode, updateResult);
-                    }
+                    LOGGER.info("[网关心跳] 网关[{}]心跳包处理成功，状态已更新为运行，信号强度: {}",
+                        gatewayCode, heartBeatMap.get("信号强度"));
                 } else {
                     LOGGER.warn("[网关心跳] 网关[{}]不存在，无法更新心跳数据", gatewayCode);
                 }
