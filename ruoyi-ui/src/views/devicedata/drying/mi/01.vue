@@ -233,6 +233,9 @@ export default {
     },
     deviceObj: {
       type: Array
+    },
+    obj: {
+      type: Object
     }
   },
   data() {
@@ -287,6 +290,9 @@ export default {
           if (this.deviceObj[i].history && this.deviceObj[i].history.length > 0) {
             var ret = parseFloat(parseFloat(this.deviceObj[i].history[0].value).toFixed(2))
             if (ret) {
+              if (key === 'A001011') {
+                this.obj[key] = ret
+              }
               return ret
             }
           }
