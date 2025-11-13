@@ -219,6 +219,8 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
         device.setCustomerName(gateway.getCustomerName());
         device.setAgentId(gateway.getAgentId());
         device.setAgentName(gateway.getAgentName());
+        device.setProjectId(gateway.getProjectId());
+        device.setProjectName(gateway.getProjectName());
 
         Optional.of(device)
                 .map(BsDevice::getHardwareId)
@@ -426,6 +428,8 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
                 gateway.getCustomerName(),
                 gateway.getAgentId(),
                 gateway.getAgentName(),
+                gateway.getProjectId(),
+                gateway.getProjectName(),
                 updateBy,
                 updateTime
             );
@@ -468,6 +472,16 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
 
         // 比较代理商名称
         if (!Objects.equals(originalGateway.getAgentName(), newGateway.getAgentName())) {
+            return true;
+        }
+
+        // 比较项目ID
+        if (!Objects.equals(originalGateway.getProjectId(), newGateway.getProjectId())) {
+            return true;
+        }
+
+        // 比较项目名称
+        if (!Objects.equals(originalGateway.getProjectName(), newGateway.getProjectName())) {
             return true;
         }
 

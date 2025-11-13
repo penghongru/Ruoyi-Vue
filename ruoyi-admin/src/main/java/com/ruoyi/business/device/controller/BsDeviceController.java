@@ -289,11 +289,9 @@ public class BsDeviceController extends BaseController {
         }
         startPage();
         List<DeviceMonitor> list = bsDeviceService.selectMonitorDeviceListWithAuth(deviceMonitor);
-        return getDataTable(Optional.ofNullable(list)
-                .orElse(Collections.emptyList())
-                .stream()
-                .peek(device -> device.setGatewayStatus(BaseHandler.isGatewayOnline(device.getGatewayId()) ? "运行" : "离线"))
-                .collect(Collectors.toList()));
+        // 直接使用数据库中的网关状态，该状态由心跳检测定时任务维护
+        // 不再根据TCP连接状态动态判断，确保与心跳检测逻辑保持一致
+        return getDataTable(list);
     }
 
     @ApiOperation("查询设备产品列表")

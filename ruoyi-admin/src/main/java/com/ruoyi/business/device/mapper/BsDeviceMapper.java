@@ -131,6 +131,8 @@ public interface BsDeviceMapper {
      * @param customerName 客户名称
      * @param agentId 代理商ID
      * @param agentName 代理商名称
+     * @param projectId 项目ID
+     * @param projectName 项目名称
      * @param updateBy 更新人
      * @param updateTime 更新时间
      * @return 更新结果
@@ -140,6 +142,8 @@ public interface BsDeviceMapper {
                                      @Param("customerName") String customerName,
                                      @Param("agentId") Long agentId,
                                      @Param("agentName") String agentName,
+                                     @Param("projectId") Long projectId,
+                                     @Param("projectName") String projectName,
                                      @Param("updateBy") String updateBy,
                                      @Param("updateTime") java.util.Date updateTime);
 

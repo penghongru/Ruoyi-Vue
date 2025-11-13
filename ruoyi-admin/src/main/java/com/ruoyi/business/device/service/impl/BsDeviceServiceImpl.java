@@ -731,9 +731,11 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
 
     @Override
     public int updateDeviceBelongByGatewayId(String gatewayId, Long customerId, String customerName,
-                                           Long agentId, String agentName, String updateBy, Date updateTime) {
+                                           Long agentId, String agentName, Long projectId, String projectName,
+                                           String updateBy, Date updateTime) {
         return bsDeviceMapper.updateDeviceBelongByGatewayId(gatewayId, customerId, customerName,
-                                                           agentId, agentName, updateBy, updateTime);
+                                                           agentId, agentName, projectId, projectName,
+                                                           updateBy, updateTime);
     }
 
     @Override

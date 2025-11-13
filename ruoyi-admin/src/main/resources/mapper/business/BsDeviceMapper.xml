@@ -844,6 +844,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             customer_name = #{customerName},
             agent_id = #{agentId},
             agent_name = #{agentName},
+            project_id = #{projectId},
+            project_name = #{projectName},
             update_by = #{updateBy},
             update_time = #{updateTime}
         WHERE gateway_id = #{gatewayId}
