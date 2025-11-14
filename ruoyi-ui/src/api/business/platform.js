@@ -7,3 +7,10 @@ export function uploadPlatformWeight(recordId) {
     method: 'post'
   })
 }
+
+export function uploadPlatformWarehousing(recordId) {
+  return request({
+    url: '/platform/action/weight/storage/' + recordId,
+    method: 'post'
+  })
+}
