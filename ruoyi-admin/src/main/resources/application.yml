@@ -230,6 +230,8 @@ adapter:
       storageList: https://test-iotapi.cswm.org.cn/iot-server/iot/listStorageInfo,
       productionList: https://test-iotapi.cswm.org.cn/iot-server/iot/listProductionInfo,
       reportWeight: https://test-iotapi.cswm.org.cn/iot-server/iot/prodInStorage,
+      production: https://test-iotapi.cswm.org.cn/iot-server/iot/production,
+      storage: https://test-iotapi.cswm.org.cn/iot-server/iot/storage,
       outStorage: https://test-iotapi.cswm.org.cn/iot-server/iot/outStorage,
     }
   sd:

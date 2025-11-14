@@ -245,43 +245,37 @@ public class SXPlatformService {
 
             // 构建业务数据
             Map<String, Object> data = new HashMap<>();
-            // 数据唯一键：使用入库记录ID
+            // 数据唯一键：使用UUID生成
             data.put("sjwyj", UUID.randomUUID().toString());
             // 物联网设备统一编号：从平台配置获取
             data.put("wlwsbtybh", wlwsbtybh);
             // 企业ID：从平台配置获取
             data.put("qyid", qyid);
-            // 生产设施统一编号：产废源的平台ID
-            data.put("scsstybh", wasteSource.getPlatformId());
+            // 生产设施统一编号：产废源的平台ID，如果为空则传"NO_PRODUCE"
+            String scsstybh = wasteSource.getPlatformId();
+            data.put("scsstybh", (scsstybh != null && !scsstybh.isEmpty()) ? scsstybh : "NO_PRODUCE");
             // 产废信息统一编号：废物的平台ID
             data.put("cfxxtybh", waste.getPlatformId());
-            // 贮存设施统一编号：贮存设施的平台ID
-            data.put("zcsstybh", storage.getPlatformId());
             // 产生量：入库记录的重量
             data.put("csl", warehouseRecord.getWeight().toString());
-//            data.put("csl", "0.116");
+//            data.put("csl", "0.01");
+            // 产生部门经办人：从平台配置获取
+            data.put("csbmjbr", csbmjbr);
             // 产生时间：入库记录的产生时间，往前挪1分钟
             Date createTime = DateUtils.addMinutes(warehouseRecord.getCreateTime(), -1);
             data.put("cssj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", createTime));
-//            data.put("cssj", "2025-11-03 14:20:22");
-            // 计量单位：入库记录的计量单位
+            // 计量单位：入库记录的计量单位（传中文，如：吨、千克、克）
             data.put("jldw", warehouseRecord.getUnit());
-            // 产生部门经办人：从平台配置获取
-            data.put("csbmjbr", csbmjbr);
-            // 贮存部门经办人：从平台配置获取
-            data.put("zcbmjbr", zcbmjbr);
-            // 运送部门经办人：从平台配置获取
-            data.put("ysbmjbr", ysbmjbr);
+            // 容器类型：从废物信息获取（0-桶；1-槽罐；2-箱；3-编织袋；4-散装；5-其他）
+            data.put("rqlx", "5");
+            // 容器材质：从废物信息获取（1-金属；2-塑料；3-塑料复合；9-其他）
+            data.put("rqcz", "9");
+            // 容器容量：从废物信息获取（1-0-25L；2-25-50L；3-50-200L；4-200-1000L；9-其他）
+            data.put("rqrl",  "9");
             // 备注：入库记录的备注
             data.put("bz", warehouseRecord.getRemark() != null ? warehouseRecord.getRemark() : "");
             // 扩展字段：可选，传空字符串
             data.put("kzzd", "");
-            // 虚拟标签类型：固定值"1"
-            data.put("xnbqlx", "1");
-            // 密度和流量：可选，传空字符串
-            data.put("mdhll", "");
-            // 车辆类型，规格和载重量：可选，传空字符串
-            data.put("cllxgghzzl", "");
 
             LOGGER.info("称重上报数据：{}", JSONUtil.toJsonStr(data));
             // 使用和IOT接口一样的调用逻辑
@@ -294,7 +288,7 @@ public class SXPlatformService {
 
             // 发送请求
             Unirest.setTimeouts(0, 0);
-            response = Unirest.post(urlMap.get("reportWeight"))
+            response = Unirest.post(urlMap.get("production"))
                     .headers(headers)
                     .body(jsonBody)
                     .asString();
@@ -310,6 +304,104 @@ public class SXPlatformService {
         } catch (Exception e) {
             LOGGER.error("上报省平台产废信息失败", e);
             throw new ServiceException("上报省平台产废信息失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 扫码入库
+     * @param warehouseRecord 入库记录
+     */
+    public void wasteStorage(WarehouseRecord warehouseRecord) {
+        HttpResponse<String> response = null;
+        try {
+            // 获取关联数据
+            Storage storage = storageService.selectStorageById(warehouseRecord.getStorageId());
+            if (storage == null) {
+                throw new ServiceException("贮存设施不存在");
+            }
+
+            // 从称重上报返回的数据中提取数字识别码
+            String uploadInfo = warehouseRecord.getUploadInfo();
+            if (uploadInfo == null || uploadInfo.isEmpty()) {
+                throw new ServiceException("入库记录缺少称重上报信息，请先进行称重上报");
+            }
+
+            JSONObject uploadInfoJson = JSONObject.parseObject(uploadInfo);
+            JSONObject uploadData = uploadInfoJson.getJSONObject("data");
+            if (uploadData == null) {
+                throw new ServiceException("称重上报数据格式错误");
+            }
+
+            String szsbm = uploadData.getString("szsbm");
+            if (szsbm == null || szsbm.isEmpty()) {
+                throw new ServiceException("称重上报数据中缺少数字识别码");
+            }
+
+            // 构建业务数据
+            Map<String, Object> data = new HashMap<>();
+            // 数据唯一键：使用UUID生成
+            data.put("sjwyj", UUID.randomUUID().toString());
+            // 物联网设备统一编号：从平台配置获取
+            data.put("wlwsbtybh", wlwsbtybh);
+            // 企业ID：从平台配置获取
+            data.put("qyid", qyid);
+            // 贮存设施统一编号：贮存设施的平台ID
+            data.put("zcsstybh", storage.getPlatformId());
+            // 入库时间：入库记录的创建时间，往前挪1分钟
+            Date storageTime = DateUtils.addMinutes(warehouseRecord.getCreateTime(), -1);
+            data.put("rksj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", storageTime));
+            // 数字识别码：从称重上报返回数据中获取
+            data.put("szsbm", szsbm);
+            // 贮存部门经办人：从平台配置获取
+            data.put("zcbmjbr", zcbmjbr);
+            // 运送部门经办人：从平台配置获取
+            data.put("ysbmjbr", ysbmjbr);
+            // 扩展字段：可选，传空字符串
+            data.put("kzzd", "");
+
+            LOGGER.info("扫码入库数据：{}", JSONUtil.toJsonStr(data));
+            // 使用和IOT接口一样的调用逻辑
+            String jsonBody = JSONUtil.toJsonStr(generateParam(data));
+
+            // 设置请求头
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Content-Type", "application/json");
+            headers.put("token", token);
+
+            // 发送请求
+            Unirest.setTimeouts(0, 0);
+            response = Unirest.post(urlMap.get("storage"))
+                    .headers(headers)
+                    .body(jsonBody)
+                    .asString();
+
+            // 验证响应结果
+            validatePlatformResponse(response.getBody(), "扫码入库");
+
+            // 解析扫码入库返回数据
+            JSONObject storageResponse = JSONObject.parseObject(response.getBody());
+            JSONObject storageData = storageResponse.getJSONObject("data");
+
+            // 将扫码入库返回的数据合并到原有的uploadInfo中
+            if (storageData != null) {
+                String rktzbm = storageData.getString("rktzbm");
+                if (rktzbm != null) {
+                    // 将入库台账编码添加到原有数据中
+                    uploadData.put("rktzbm", rktzbm);
+                    uploadInfoJson.put("data", uploadData);
+
+                    // 保存合并后的响应结果
+                    warehouseRecord.setUploadInfo(uploadInfoJson.toJSONString());
+                    warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+
+                    LOGGER.info("山西平台扫码入库成功，合并后的数据：{}", uploadInfoJson.toJSONString());
+                }
+            }
+
+            LOGGER.info("山西平台扫码入库成功，响应：{}", response.getBody());
+        } catch (Exception e) {
+            LOGGER.error("上报省平台扫码入库失败", e);
+            throw new ServiceException("上报省平台扫码入库失败：" + e.getMessage());
         }
     }
 
