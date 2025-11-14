@@ -63,7 +63,7 @@
               </el-col> -->
               <el-col :span="12">
                 <el-form-item label="客户编号" prop="customerId">
-                  <ChoiceCustomer v-model="form.customerId" placeholder="请输入客户编号"/>
+                  <ChoiceCustomer v-model="form.customerId" :obj="form" placeholder="请选择客户"/>
                 </el-form-item>
               </el-col>
               <!-- <el-col :span="12">
@@ -85,7 +85,7 @@
               </el-col>
               <el-col :span="12">
                 <el-form-item label="代理商编号" prop="agentId">
-                  <ChoiceAgent v-model="form.agentId" placeholder="请输入代理商编号"/>
+                  <ChoiceAgent v-model="form.agentId" :obj="form" obj-key="agentName" placeholder="请选择代理商"/>
                 </el-form-item>
               </el-col>
               <!-- <el-col :span="12">

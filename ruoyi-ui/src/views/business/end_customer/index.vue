@@ -305,8 +305,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="代理商名称" prop="agentName">
-              <ChoiceAgentName v-model="form.agentName" placeholder="请输入代理商名称"/>
+            <el-form-item label="代理商名称" prop="agentId">
+              <ChoiceAgent v-model="form.agentId" :obj="form" obj-key="agentName" placeholder="请选择代理商"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -512,7 +512,7 @@ import {
   updateEnd_customer,
   syncSales
 } from "@/api/business/end_customer";
-import {ChoiceAgentName} from "@/components/AgentManage";
+import {ChoiceAgent} from "@/components/AgentManage";
 import {ChoiceSales} from "@/components/SalesManage";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import EmployeeForm from "@/views/system/user/employee-form.vue";
@@ -524,7 +524,7 @@ import {addDept, getDept} from "@/api/system/dept";
 export default {
   name: "End_customer",
   components: {
-    ChoiceAgentName,
+    ChoiceAgent,
     ChoiceSales,
     UserSingleSelect,
     EmployeeForm,
