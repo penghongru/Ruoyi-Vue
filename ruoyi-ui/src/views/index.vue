@@ -114,10 +114,10 @@
       <router-link to="/terminal/user">
         用户管理
       </router-link>
-      <div class="line"></div>
+      <!-- <div class="line"></div>
       <router-link to="/system/menu">
         菜单管理
-      </router-link>
+      </router-link> -->
 
     </div>
 
