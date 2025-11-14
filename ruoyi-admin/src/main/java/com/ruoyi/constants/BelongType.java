@@ -6,4 +6,9 @@ public interface BelongType {
 
     String AGENT = "agent";
 
+    /**
+     * 系统用户（无租户归属）
+     */
+    String SYSTEM = "system";
+
 }

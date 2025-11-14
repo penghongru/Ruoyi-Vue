@@ -1093,27 +1093,34 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             bs_device.del_flag = '0'
             <!-- 权限控制：(归属范围 AND 授权判断) OR 销售人员判断 -->
             <if test="deviceMonitor.params.currentUserId != null">
-                AND (
-                    <!-- 条件1：归属范围 AND 授权判断 -->
-                    (
-                        <!-- 归属范围：customerId 或 agentId -->
+                <!-- 系统账号（无租户信息）：只执行销售人员判断 -->
+                <if test="deviceMonitor.customerId == null and deviceMonitor.agentId == null">
+                    AND bs_device.sales_id = #{deviceMonitor.params.currentUserId}
+                </if>
+                <!-- 租户账号（有租户信息）：执行完整权限控制 -->
+                <if test="deviceMonitor.customerId != null or deviceMonitor.agentId != null">
+                    AND (
+                        <!-- 条件1：归属范围 AND 授权判断 -->
                         (
-                            <if test="deviceMonitor.customerId != null">
-                                bs_device.customer_id = #{deviceMonitor.customerId}
-                            </if>
-                            <if test="deviceMonitor.customerId != null and deviceMonitor.agentId != null">
-                                OR
-                            </if>
-                            <if test="deviceMonitor.agentId != null">
-                                bs_device.agent_id = #{deviceMonitor.agentId}
-                            </if>
+                            <!-- 归属范围：customerId 或 agentId -->
+                            (
+                                <if test="deviceMonitor.customerId != null">
+                                    bs_device.customer_id = #{deviceMonitor.customerId}
+                                </if>
+                                <if test="deviceMonitor.customerId != null and deviceMonitor.agentId != null">
+                                    OR
+                                </if>
+                                <if test="deviceMonitor.agentId != null">
+                                    bs_device.agent_id = #{deviceMonitor.agentId}
+                                </if>
+                            )
+                            <!-- 授权判断：用户在授权列表中 -->
+                            AND FIND_IN_SET(#{deviceMonitor.params.currentUserId}, bs_device.authorize_user) > 0
                         )
-                        <!-- 授权判断：用户在授权列表中 -->
-                        AND FIND_IN_SET(#{deviceMonitor.params.currentUserId}, bs_device.authorize_user) > 0
+                        <!-- 条件2：销售人员判断 -->
+                        OR bs_device.sales_id = #{deviceMonitor.params.currentUserId}
                     )
-                    <!-- 条件2：销售人员判断 -->
-                    OR bs_device.sales_id = #{deviceMonitor.params.currentUserId}
-                )
+                </if>
             </if>
             <!-- 其他查询条件 -->
             <if test="deviceMonitor.name != null and deviceMonitor.name != ''">

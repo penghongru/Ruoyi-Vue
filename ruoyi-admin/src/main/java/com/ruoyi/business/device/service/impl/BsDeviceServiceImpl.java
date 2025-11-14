@@ -777,9 +777,6 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     public List<SysUser> getEmployeeList() {
         // 获取当前用户的归属信息
         Belong belong = belongUtil.getBelong();
-        if (belong == null) {
-            return Collections.emptyList();
-        }
 
         SysUser userQuery = new SysUser();
         if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
@@ -787,6 +784,7 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         } else if (BelongType.AGENT.equals(belong.getBelongType())) {
             userQuery.setDeptId(belong.getAgent().getDeptId());
         }
+        // 系统用户：不设置 deptId，查询所有用户
 
         return sysUserService.selectUserList(userQuery);
     }

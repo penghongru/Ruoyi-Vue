@@ -52,13 +52,25 @@ public class BelongUtil {
 
     }
 
+    /**
+     * 获取当前用户的归属信息
+     *
+     * @return Belong 对象，永远不会返回 null
+     *         - 终端客户用户：belongType = END_CUSTOMER
+     *         - 代理商用户：belongType = AGENT
+     *         - 系统用户（无租户归属）：belongType = SYSTEM
+     */
     public Belong getBelong() {
         Belong result = new Belong();
         SysUser user = SecurityUtils.getLoginUser().getUser();
         SysDept dept = user.getDept();
+
+        // 检查缓存
         if (cacheMap.containsKey(dept.getDeptId())) {
             return cacheMap.get(dept.getDeptId());
         }
+
+        // 查询终端客户
         BsEndCustomer endCustomerQuery = new BsEndCustomer();
         endCustomerQuery.setDeptId(dept.getDeptId());
         List<BsEndCustomer> endCustomerList = endCustomerService.selectBsEndCustomerList(endCustomerQuery);
@@ -68,6 +80,8 @@ public class BelongUtil {
             cacheMap.put(dept.getDeptId(), result);
             return result;
         }
+
+        // 查询代理商
         BsAgent agentQuery = new BsAgent();
         agentQuery.setDeptId(dept.getDeptId());
         List<BsAgent> agentList = agentService.selectBsAgentList(agentQuery);
@@ -77,34 +91,38 @@ public class BelongUtil {
             cacheMap.put(dept.getDeptId(), result);
             return result;
         }
-        return null;
+
+        // 系统用户（无租户归属）
+        result.setBelongType(BelongType.SYSTEM);
+        cacheMap.put(dept.getDeptId(), result);
+        return result;
     }
 
     public List<BsDevice> getBelongDeviceList() {
         Belong belong = getBelong();
-        if (belong == null) {
-            return null;
-        }
         BsDevice deviceQuery = new BsDevice();
+
         if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
             deviceQuery.setCustomerId(belong.getEndCustomer().getId());
         } else if (BelongType.AGENT.equals(belong.getBelongType())) {
             deviceQuery.setAgentId(belong.getAgent().getId());
         }
+        // 系统用户：不设置任何过滤条件，查询所有设备
+
         return deviceService.selectBsDeviceList(deviceQuery);
     }
 
     public List<Long> getBelongDeviceIds() {
         Belong belong = getBelong();
-        if (belong == null) {
-            return null;
-        }
         BsDevice deviceQuery = new BsDevice();
+
         if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
             deviceQuery.setCustomerId(belong.getEndCustomer().getId());
         } else if (BelongType.AGENT.equals(belong.getBelongType())) {
             deviceQuery.setAgentId(belong.getAgent().getId());
         }
+        // 系统用户：不设置任何过滤条件，查询所有设备
+
         List<Long> deviceIds = deviceService.getBelongDeviceIds(deviceQuery);
         if (deviceIds == null) {
             deviceIds = new ArrayList<>();
@@ -116,14 +134,28 @@ public class BelongUtil {
     }
 
 
+    /**
+     * 根据归属信息设置数据的租户字段
+     *
+     * @param data 需要设置租户信息的数据对象
+     * @param belong 归属信息
+     */
     public static void belongSet(IDataBelong data, Belong belong) {
+        if (belong == null) {
+            // 兼容旧代码：如果 belong 为 null，不做任何处理
+            return;
+        }
+
         if (BelongType.END_CUSTOMER.equals(belong.getBelongType())) {
+            // 终端客户用户：设置 customerId 和 customerName
             data.setCustomerId(belong.getEndCustomer().getId());
             data.setCustomerName(belong.getEndCustomer().getName());
         } else if (BelongType.AGENT.equals(belong.getBelongType())) {
+            // 代理商用户：设置 agentId 和 agentName
             data.setAgentId(belong.getAgent().getId());
             data.setAgentName(belong.getAgent().getName());
         }
+        // 系统用户（BelongType.SYSTEM）：不设置任何租户信息
     }
 
     public List<Long> getBelongBIDeviceIds() {
