@@ -1024,8 +1024,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             bs_device.gateway_name,
             bs_device.product_id,
             bs_device.product_name,
+            bs_device.sub_gateway_code,
             bs_device.customer_id,
             bs_device.customer_name,
+            bs_device.industry,
             bs_device.agent_id,
             bs_device.agent_name,
             bs_device.project_id,
@@ -1067,11 +1069,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             bs_device.is_air_power_cost,
             bs_device.is_dryer_flow,
             bs_device.related_meter_id,
-            bs_device.related_meter_name,
+            bs_device.related_meter_code,
             bs_device.related_dryer_id,
-            bs_device.related_dryer_name,
-            bs_device.supply_pressure_coefficient,
-            bs_device.exhaust_temp_coefficient,
+            bs_device.related_dryer_code,
+            bs_device.work_pressure_coefficient,
             bs_device.inlet_temp_coefficient,
             bs_device.oil_temp_coefficient,
             bs_device.is_device_related,
@@ -1083,9 +1084,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             bs_device.update_by,
             bs_device.update_time,
             bs_product.flag,
-            bs_product.img,
-            bs_product.model_type,
-            bs_gateway.status AS gateway_status
+            bs_product.product_img AS img,
+            bs_gateway.gateway_status AS gateway_status
         FROM bs_device
         LEFT JOIN bs_product ON bs_device.product_id = bs_product.id
         LEFT JOIN bs_gateway ON bs_device.gateway_id = bs_gateway.id

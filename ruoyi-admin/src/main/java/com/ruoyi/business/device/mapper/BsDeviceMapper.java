@@ -236,6 +236,6 @@ public interface BsDeviceMapper {
      * @param deviceMonitor 查询条件
      * @return 设备监控列表
      */
-    List<DeviceMonitor> selectMonitorDeviceListWithAuth(DeviceMonitor deviceMonitor);
+    List<DeviceMonitor> selectMonitorDeviceListWithAuth(@Param("deviceMonitor") DeviceMonitor deviceMonitor);
 }
 
