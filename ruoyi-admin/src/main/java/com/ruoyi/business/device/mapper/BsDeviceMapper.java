@@ -192,4 +192,50 @@ public interface BsDeviceMapper {
      * @return 设备列表
      */
     List<BsDevice> selectBsDeviceByIds(@Param("deviceIds") List<Long> deviceIds);
+
+    /**
+     * 根据渠道伙伴ID批量更新设备的销售人员信息（仅直属设备，customer_id为空）
+     *
+     * @param agentId 渠道伙伴ID
+     * @param salesId 销售人员ID
+     * @param salesName 销售人员名称
+     * @return 更新的记录数
+     */
+    int updateSalesByAgentId(@Param("agentId") Long agentId,
+                             @Param("salesId") Long salesId,
+                             @Param("salesName") String salesName);
+
+    /**
+     * 根据渠道伙伴ID批量更新设备的销售人员信息（包括终端客户的设备）
+     *
+     * @param agentId 渠道伙伴ID
+     * @param salesId 销售人员ID
+     * @param salesName 销售人员名称
+     * @return 更新的记录数
+     */
+    int updateSalesByAgentIdIncludeCustomer(@Param("agentId") Long agentId,
+                                            @Param("salesId") Long salesId,
+                                            @Param("salesName") String salesName);
+
+    /**
+     * 根据终端客户ID批量更新设备的销售人员信息
+     *
+     * @param customerId 终端客户ID
+     * @param salesId 销售人员ID
+     * @param salesName 销售人员名称
+     * @return 更新的记录数
+     */
+    int updateSalesByCustomerId(@Param("customerId") Long customerId,
+                                @Param("salesId") Long salesId,
+                                @Param("salesName") String salesName);
+
+    /**
+     * 查询设备监控列表（带权限控制）
+     * 权限逻辑：(归属范围 AND 授权判断) OR 销售人员判断
+     *
+     * @param deviceMonitor 查询条件
+     * @return 设备监控列表
+     */
+    List<DeviceMonitor> selectMonitorDeviceListWithAuth(DeviceMonitor deviceMonitor);
 }
+

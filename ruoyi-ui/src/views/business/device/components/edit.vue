@@ -434,7 +434,7 @@
               <el-col :span="12">
                 <el-form-item label="销售员编号" prop="salesId">
                   <!-- <el-input v-model="form.salesId" placeholder="请输入销售员编号"/> -->
-                  <ChoiceSales v-model="form.salesId" :obj="form" obj-key="salesName" item-key="nickName" phone-key="salesPhone" phone-item-key="phonenumber"/>
+                  <ChoiceSales v-model="form.salesId" :obj="form" obj-key="salesName" item-key="nickName" phone-key="salesPhone" phone-item-key="phonenumber" :disabled="!form.id"/>
                 </el-form-item>
               </el-col>
               <!-- <el-col :span="12">

@@ -39,7 +39,7 @@ mysql
 
 
 云服务器9000 端口转发至本地, 在本地window的控制台中执行下面命令
-ssh -N -R *:9000:localhost:9000 -R *:8081:localhost:8080 root@47.107.230.14
+ssh -N -R *:9000:localhost:9000 -R *:8081:localhost:8081 root@47.107.230.14
 root密码：ktxc@123
 ssh -N -R *:9000:localhost:9000 root@47.107.230.14 -p 20022
 

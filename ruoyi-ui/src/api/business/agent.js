@@ -60,3 +60,11 @@ export function delAgent(id) {
     method: 'delete'
   })
 }
+
+// 同步销售人员到下级数据
+export function syncSales(id) {
+  return request({
+    url: '/business/agent/syncSales/' + id,
+    method: 'put'
+  })
+}

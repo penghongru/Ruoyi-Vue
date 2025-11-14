@@ -224,6 +224,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         validatePressureSwitchUniqueness(bsDevice, null);
         // 自动设置设备关联状态
         setDeviceRelatedStatus(bsDevice);
+        // 自动填充销售人员信息
+        autoFillSalesInfo(bsDevice);
         int rows = bsDeviceMapper.insertBsDevice(bsDevice);
         insertBsDeviceAlarm(bsDevice);
 
@@ -377,11 +379,9 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
 
     @Override
     public List<DeviceMonitor> selectMonitorDeviceListWithAuth(DeviceMonitor deviceMonitor) {
-        List<DeviceMonitor> allDevices = selectMonitorDeviceList(deviceMonitor);
-
-        // 如果是超级管理员，返回所有设备
+        // 如果是超级管理员，直接查询所有设备（不需要权限控制）
         if (SecurityUtils.getDeptId() == SpecialUser.ADMIN_ID) {
-            return allDevices;
+            return selectMonitorDeviceList(deviceMonitor);
         }
 
         // 获取当前用户ID
@@ -392,20 +392,11 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
             return Collections.emptyList();
         }
 
-        // 筛选当前用户有权限访问的设备
-        return allDevices.stream()
-                .filter(device -> {
-                    // 检查设备是否授权给当前用户
-                    String authorizeUser = device.getAuthorizeUser();
-                    if (StringUtils.isNotEmpty(authorizeUser)) {
-                        Set<String> authorizedUserIds = Arrays.stream(authorizeUser.split(","))
-                                .map(String::trim)
-                                .collect(Collectors.toSet());
-                        return authorizedUserIds.contains(String.valueOf(currentUserId));
-                    }
-                    return false;
-                })
-                .collect(Collectors.toList());
+        // 将当前用户ID传递给Mapper，在SQL层面进行权限控制
+        // 权限逻辑：(归属范围 AND 授权判断) OR 销售人员判断
+        deviceMonitor.getParams().put("currentUserId", currentUserId);
+
+        return bsDeviceMapper.selectMonitorDeviceListWithAuth(deviceMonitor);
     }
 
     @Override
@@ -999,6 +990,38 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
             // 自动填充产品ID和产品名称
             bsDevice.setProductId(hardware.getProductId());
             bsDevice.setProductName(hardware.getProductName());
+        }
+    }
+
+    /**
+     * 自动填充设备的销售人员信息
+     * 优先级：终端客户 > 渠道伙伴
+     *
+     * @param bsDevice 设备对象
+     */
+    private void autoFillSalesInfo(BsDevice bsDevice) {
+        // 如果已经有销售人员信息，不自动填充
+        if (bsDevice.getSalesId() != null) {
+            return;
+        }
+
+        // 优先从终端客户获取
+        if (bsDevice.getCustomerId() != null) {
+            BsEndCustomer customer = endCustomerService.selectBsEndCustomerById(bsDevice.getCustomerId());
+            if (customer != null && customer.getSalesId() != null) {
+                bsDevice.setSalesId(customer.getSalesId());
+                bsDevice.setSalesName(customer.getSalesName());
+                return;
+            }
+        }
+
+        // 其次从渠道伙伴获取
+        if (bsDevice.getAgentId() != null) {
+            BsAgent agent = agentService.selectBsAgentById(bsDevice.getAgentId());
+            if (agent != null && agent.getSalesId() != null) {
+                bsDevice.setSalesId(agent.getSalesId());
+                bsDevice.setSalesName(agent.getSalesName());
+            }
         }
     }
 

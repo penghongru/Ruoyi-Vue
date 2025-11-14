@@ -12,6 +12,7 @@ import com.ruoyi.business.basic.mapper.BsAgentMapper;
 import com.ruoyi.business.basic.domain.BsEndCustomer;
 import com.ruoyi.business.basic.domain.BsAgent;
 import com.ruoyi.business.basic.service.IBsEndCustomerService;
+import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.SecurityUtils;
@@ -36,6 +37,9 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
 
     @Resource
     private BsAgentMapper bsAgentMapper;
+
+    @Resource
+    private BsDeviceMapper bsDeviceMapper;
 
     @Resource
     private ISysDeptService sysDeptService;
@@ -85,6 +89,9 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
         // 为终端客户分配指定范围内的ID（2000000000-2999999999）
         Long customerId = generateUniqueCustomerId();
         bsEndCustomer.setId(customerId);
+
+        // 自动填充销售人员信息（从所属渠道伙伴获取）
+        autoFillSalesInfo(bsEndCustomer);
 
         // 插入终端客户
         int result = bsEndCustomerMapper.insertBsEndCustomer(bsEndCustomer);
@@ -384,5 +391,49 @@ public class BsEndCustomerServiceImpl implements IBsEndCustomerService {
             BsAgent agent = agents.get(0);
             throw new ServiceException("手机号 " + phone + " 已被代理商【" + agent.getName() + "】使用，不能重复配置");
         }
+    }
+
+    /**
+     * 自动填充终端客户的销售人员信息
+     * 从所属渠道伙伴获取销售人员信息
+     *
+     * @param bsEndCustomer 终端客户
+     */
+    private void autoFillSalesInfo(BsEndCustomer bsEndCustomer) {
+        // 如果已经有销售人员信息，不自动填充
+        if (bsEndCustomer.getSalesId() != null) {
+            return;
+        }
+
+        // 从所属渠道伙伴获取销售人员信息
+        if (bsEndCustomer.getAgentId() != null) {
+            BsAgent agent = bsAgentMapper.selectBsAgentById(bsEndCustomer.getAgentId());
+            if (agent != null && agent.getSalesId() != null) {
+                bsEndCustomer.setSalesId(agent.getSalesId());
+                bsEndCustomer.setSalesName(agent.getSalesName());
+            }
+        }
+    }
+
+    /**
+     * 同步终端客户的销售人员信息到下级设备
+     *
+     * @param customerId 终端客户ID
+     * @return 影响的记录数
+     */
+    @Override
+    @Transactional
+    public int syncSalesToDevices(Long customerId) {
+        // 查询终端客户信息
+        BsEndCustomer customer = selectBsEndCustomerById(customerId);
+        if (customer == null) {
+            throw new ServiceException("终端客户不存在");
+        }
+
+        Long salesId = customer.getSalesId();
+        String salesName = customer.getSalesName();
+
+        // 更新终端客户下所有设备的销售人员
+        return bsDeviceMapper.updateSalesByCustomerId(customerId, salesId, salesName);
     }
 }

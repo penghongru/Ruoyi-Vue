@@ -135,6 +135,14 @@
           <el-button
               size="mini"
               type="text"
+              icon="el-icon-refresh"
+              @click="handleSyncSales(scope.row)"
+              v-hasPermi="['business:agent:edit']"
+          >销售人员同步
+          </el-button>
+          <el-button
+              size="mini"
+              type="text"
               icon="el-icon-delete"
               @click="handleDelete(scope.row)"
               v-hasPermi="['business:agent:remove']"
@@ -305,7 +313,7 @@
 </template>
 
 <script>
-import {addAgent, delAgent, getAgent, listAgent, updateAgent} from "@/api/business/agent";
+import {addAgent, delAgent, getAgent, listAgent, updateAgent, syncSales} from "@/api/business/agent";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import EmployeeForm from "@/views/system/user/employee-form.vue";
 import DeviceAuthDialog from "@/components/DeviceAuthDialog/index.vue";
@@ -399,7 +407,7 @@ export default {
     handleEmployeeUpdate(row){
       // 确保有管理员用户ID，如果没有则从当前代理商信息中获取
       const adminUserId = this.form.userId || this.form.id;
-      
+
       this.$refs.employeeForm.handleUpdate(row.userId, res => {
         listUser({
           deptId: row.deptId
@@ -643,6 +651,18 @@ export default {
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
+      }).catch(() => {
+      });
+    },
+    /** 销售人员同步按钮操作 */
+    handleSyncSales(row) {
+      const agentName = row.name;
+      const salesName = row.salesName || '空';
+      this.$modal.confirm(`确认将渠道伙伴【${agentName}】的销售人员【${salesName}】同步到下级数据（终端客户、设备）吗？`).then(() => {
+        return syncSales(row.id);
+      }).then((response) => {
+        this.getList();
+        this.$modal.msgSuccess(response.msg);
       }).catch(() => {
       });
     },

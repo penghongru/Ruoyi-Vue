@@ -140,4 +140,13 @@ public class BsEndCustomerController extends BaseController {
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsEndCustomerService.deleteBsEndCustomerByIds(ids));
     }
+
+    @ApiOperation("同步销售人员到下级设备")
+    @PreAuthorize("@ss.hasPermi('business:end_customer:edit')")
+    @Log(title = "终端客户-销售人员同步", businessType = BusinessType.UPDATE)
+    @PutMapping("/syncSales/{id}")
+    public AjaxResult syncSales(@PathVariable Long id) {
+        int count = bsEndCustomerService.syncSalesToDevices(id);
+        return AjaxResult.success("同步成功，共更新 " + count + " 条记录");
+    }
 }
