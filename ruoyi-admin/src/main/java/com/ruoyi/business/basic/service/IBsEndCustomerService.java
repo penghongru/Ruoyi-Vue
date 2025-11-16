@@ -75,4 +75,12 @@ public interface IBsEndCustomerService {
     int deleteBsEndCustomerById(Long id);
 
     boolean containsCustomer(Long deptId);
+
+    /**
+     * 同步终端客户的销售人员信息到下级设备
+     *
+     * @param customerId 终端客户ID
+     * @return 影响的记录数
+     */
+    int syncSalesToDevices(Long customerId);
 }

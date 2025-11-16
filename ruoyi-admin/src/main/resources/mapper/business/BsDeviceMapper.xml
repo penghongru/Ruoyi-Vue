@@ -844,6 +844,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             customer_name = #{customerName},
             agent_id = #{agentId},
             agent_name = #{agentName},
+            project_id = #{projectId},
+            project_name = #{projectName},
             update_by = #{updateBy},
             update_time = #{updateTime}
         WHERE gateway_id = #{gatewayId}
@@ -970,6 +972,190 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
           <foreach collection="deviceIds" item="deviceId" open="(" separator="," close=")">
               #{deviceId}
           </foreach>
+    </select>
+
+    <!-- 根据渠道伙伴ID批量更新设备的销售人员信息（仅直属设备，customer_id为空） -->
+    <update id="updateSalesByAgentId">
+        UPDATE bs_device
+        SET sales_id = #{salesId},
+            sales_name = #{salesName},
+            update_by = 'system',
+            update_time = NOW()
+        WHERE agent_id = #{agentId}
+          AND customer_id IS NULL
+          AND del_flag = '0'
+    </update>
+
+    <!-- 根据渠道伙伴ID批量更新设备的销售人员信息（包括终端客户的设备） -->
+    <update id="updateSalesByAgentIdIncludeCustomer">
+        UPDATE bs_device
+        SET sales_id = #{salesId},
+            sales_name = #{salesName},
+            update_by = 'system',
+            update_time = NOW()
+        WHERE agent_id = #{agentId}
+          AND del_flag = '0'
+    </update>
+
+    <!-- 根据终端客户ID批量更新设备的销售人员信息 -->
+    <update id="updateSalesByCustomerId">
+        UPDATE bs_device
+        SET sales_id = #{salesId},
+            sales_name = #{salesName},
+            update_by = 'system',
+            update_time = NOW()
+        WHERE customer_id = #{customerId}
+          AND del_flag = '0'
+    </update>
+
+    <!-- 查询设备监控列表（带权限控制） -->
+    <select id="selectMonitorDeviceListWithAuth" parameterType="DeviceMonitor" resultMap="MonitorDeviceResult">
+        SELECT
+            bs_device.id,
+            bs_device.code,
+            bs_device.name,
+            bs_device.display_name,
+            bs_device.nameplate,
+            bs_device.root_company_name,
+            bs_device.model,
+            bs_device.hardware_id,
+            bs_device.hardware_name,
+            bs_device.gateway_id,
+            bs_device.gateway_name,
+            bs_device.product_id,
+            bs_device.product_name,
+            bs_device.sub_gateway_code,
+            bs_device.customer_id,
+            bs_device.customer_name,
+            bs_device.industry,
+            bs_device.agent_id,
+            bs_device.agent_name,
+            bs_device.project_id,
+            bs_device.project_name,
+            bs_device.charger_name,
+            bs_device.charger_phone,
+            bs_device.description,
+            bs_device.cmd_code,
+            bs_device.replace_date,
+            bs_device.replace_company,
+            bs_device.replacer_name,
+            bs_device.replacer_phone,
+            bs_device.device_img,
+            bs_device.rate_flow,
+            bs_device.area_data,
+            bs_device.coordinate,
+            bs_device.detail_address,
+            bs_device.sales_id,
+            bs_device.sales_name,
+            bs_device.sales_phone,
+            bs_device.sales_order_code,
+            bs_device.sales_type,
+            bs_device.read_date,
+            bs_device.active_date,
+            bs_device.sales_date,
+            bs_device.authorize_user,
+            bs_device.electricity_type,
+            bs_device.direct_relate_count,
+            bs_device.status,
+            bs_device.is_test,
+            bs_device.is_alarm,
+            bs_device.is_maintain,
+            bs_device.is_fix,
+            bs_device.is_pressure_point,
+            bs_device.is_pressure_diff,
+            bs_device.is_gas_regenerate,
+            bs_device.is_total_power_cost,
+            bs_device.is_total_flow,
+            bs_device.is_air_power_cost,
+            bs_device.is_dryer_flow,
+            bs_device.related_meter_id,
+            bs_device.related_meter_code,
+            bs_device.related_dryer_id,
+            bs_device.related_dryer_code,
+            bs_device.work_pressure_coefficient,
+            bs_device.inlet_temp_coefficient,
+            bs_device.oil_temp_coefficient,
+            bs_device.is_device_related,
+            bs_device.is_exhaust_pressure,
+            bs_device.is_terminal_pressure,
+            bs_device.del_flag,
+            bs_device.create_by,
+            bs_device.create_time,
+            bs_device.update_by,
+            bs_device.update_time,
+            bs_product.flag,
+            bs_product.product_img AS img,
+            bs_gateway.gateway_status AS gateway_status
+        FROM bs_device
+        LEFT JOIN bs_product ON bs_device.product_id = bs_product.id
+        LEFT JOIN bs_gateway ON bs_device.gateway_id = bs_gateway.id
+        <where>
+            bs_device.del_flag = '0'
+            <!-- 权限控制：(归属范围 AND 授权判断) OR 销售人员判断 -->
+            <if test="deviceMonitor.params.currentUserId != null">
+                <!-- 系统账号（无租户信息）：只执行销售人员判断 -->
+                <if test="deviceMonitor.customerId == null and deviceMonitor.agentId == null">
+                    AND bs_device.sales_id = #{deviceMonitor.params.currentUserId}
+                </if>
+                <!-- 租户账号（有租户信息）：执行完整权限控制 -->
+                <if test="deviceMonitor.customerId != null or deviceMonitor.agentId != null">
+                    AND (
+                        <!-- 条件1：归属范围 AND 授权判断 -->
+                        (
+                            <!-- 归属范围：customerId 或 agentId -->
+                            (
+                                <if test="deviceMonitor.customerId != null">
+                                    bs_device.customer_id = #{deviceMonitor.customerId}
+                                </if>
+                                <if test="deviceMonitor.customerId != null and deviceMonitor.agentId != null">
+                                    OR
+                                </if>
+                                <if test="deviceMonitor.agentId != null">
+                                    bs_device.agent_id = #{deviceMonitor.agentId}
+                                </if>
+                            )
+                            <!-- 授权判断：用户在授权列表中 -->
+                            AND FIND_IN_SET(#{deviceMonitor.params.currentUserId}, bs_device.authorize_user) > 0
+                        )
+                        <!-- 条件2：销售人员判断 -->
+                        OR bs_device.sales_id = #{deviceMonitor.params.currentUserId}
+                    )
+                </if>
+            </if>
+            <!-- 其他查询条件 -->
+            <if test="deviceMonitor.name != null and deviceMonitor.name != ''">
+                AND (
+                    bs_device.name LIKE CONCAT('%', #{deviceMonitor.name}, '%')
+                    OR bs_device.customer_name LIKE CONCAT('%', #{deviceMonitor.name}, '%')
+                    OR bs_device.code LIKE CONCAT('%', #{deviceMonitor.name}, '%')
+                )
+            </if>
+            <if test="deviceMonitor.customerId != null">
+                AND bs_device.customer_id = #{deviceMonitor.customerId}
+            </if>
+            <if test="deviceMonitor.agentId != null">
+                AND bs_device.agent_id = #{deviceMonitor.agentId}
+            </if>
+            <if test="deviceMonitor.flag != null and deviceMonitor.flag != ''">
+                AND bs_product.flag = #{deviceMonitor.flag}
+            </if>
+            <if test="deviceMonitor.statusList != null and deviceMonitor.statusList.size() > 0">
+                AND bs_gateway.status IN
+                <foreach collection="deviceMonitor.statusList" item="status" open="(" separator="," close=")">
+                    #{status}
+                </foreach>
+            </if>
+            <if test="deviceMonitor.productIdList != null and deviceMonitor.productIdList.size() > 0">
+                AND bs_device.product_id IN
+                <foreach collection="deviceMonitor.productIdList" item="productId" open="(" separator="," close=")">
+                    #{productId}
+                </foreach>
+            </if>
+            <if test="deviceMonitor.productIdList != null and deviceMonitor.productIdList.size() > 100">
+                <bind name="productIdList" value="deviceMonitor.productIdList.subList(0, 100)" />
+            </if>
+        </where>
+        ORDER BY bs_device.code DESC, bs_device.id
     </select>
 
 </mapper>

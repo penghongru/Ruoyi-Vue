@@ -90,4 +90,51 @@ public interface IBsGatewayService {
     void refreshGatewayStatus(String gatewayCode);
 
     int insertBsGatewayOrigin(BsGateway gateway);
+
+    // ==================== 性能优化：专用字段更新方法 ====================
+
+    /**
+     * 更新网关读取时间（性能优化方法）
+     * 适用场景：数据采集时更新读取时间
+     * 优势：只更新read_date字段，避免全表更新和不必要的业务逻辑
+     *
+     * @param gatewayCode 网关编码
+     * @param readDate 读取时间
+     * @return 结果
+     */
+    int updateGatewayReadDateOnly(String gatewayCode, java.util.Date readDate);
+
+    /**
+     * 更新网关心跳时间（性能优化方法）
+     * 适用场景：收到心跳包或数据响应时更新心跳时间
+     * 优势：只更新heartbeat_date字段，避免全表更新和不必要的业务逻辑
+     *
+     * @param gatewayCode 网关编码
+     * @param heartbeatDate 心跳时间
+     * @return 结果
+     */
+    int updateGatewayHeartbeatOnly(String gatewayCode, java.util.Date heartbeatDate);
+
+    /**
+     * 更新网关状态（性能优化方法）
+     * 适用场景：心跳超时检测、状态变更
+     * 优势：只更新gateway_status字段，避免全表更新和不必要的业务逻辑
+     *
+     * @param gatewayCode 网关编码
+     * @param status 网关状态
+     * @return 结果
+     */
+    int updateGatewayStatusOnly(String gatewayCode, String status);
+
+    /**
+     * 更新网关心跳时间和状态（性能优化方法）
+     * 适用场景：收到心跳包时同时更新心跳时间和状态
+     * 优势：只更新heartbeat_date和gateway_status字段，避免全表更新和不必要的业务逻辑
+     *
+     * @param gatewayCode 网关编码
+     * @param heartbeatDate 心跳时间
+     * @param status 网关状态
+     * @return 结果
+     */
+    int updateGatewayHeartbeatAndStatusOnly(String gatewayCode, java.util.Date heartbeatDate, String status);
 }

@@ -140,4 +140,13 @@ public class BsAgentController extends BaseController {
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsAgentService.deleteBsAgentByIds(ids));
     }
+
+    @ApiOperation("同步销售人员到下级数据")
+    @PreAuthorize("@ss.hasPermi('business:agent:edit')")
+    @Log(title = "代理商-销售人员同步", businessType = BusinessType.UPDATE)
+    @PutMapping("/syncSales/{id}")
+    public AjaxResult syncSales(@PathVariable Long id) {
+        int count = bsAgentService.syncSalesToChildren(id);
+        return AjaxResult.success("同步成功，共更新 " + count + " 条记录");
+    }
 }

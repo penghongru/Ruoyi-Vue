@@ -239,6 +239,14 @@
           <el-button
             size="mini"
             type="text"
+            icon="el-icon-refresh"
+            @click="handleSyncSales(scope.row)"
+            v-hasPermi="['business:end_customer:edit']"
+          >销售人员同步
+          </el-button>
+          <el-button
+            size="mini"
+            type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['business:end_customer:remove']"
@@ -297,13 +305,13 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="代理商名称" prop="agentName">
-              <ChoiceAgentName v-model="form.agentName" placeholder="请输入代理商名称"/>
+            <el-form-item label="代理商名称" prop="agentId">
+              <ChoiceAgent v-model="form.agentId" :obj="form" obj-key="agentName" placeholder="请选择代理商"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="销售人员" prop="salesId">
-              <ChoiceSales v-model="form.salesId" :obj="form" obj-key="salesName" item-key="nickName"/>
+              <ChoiceSales v-model="form.salesId" :obj="form" obj-key="salesName" item-key="nickName" :disabled="!form.id"/>
             </el-form-item>
           </el-col>
           <!-- <el-col :span="12">
@@ -501,9 +509,10 @@ import {
   delEnd_customer,
   getEnd_customer,
   listEnd_customer,
-  updateEnd_customer
+  updateEnd_customer,
+  syncSales
 } from "@/api/business/end_customer";
-import {ChoiceAgentName} from "@/components/AgentManage";
+import {ChoiceAgent} from "@/components/AgentManage";
 import {ChoiceSales} from "@/components/SalesManage";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import EmployeeForm from "@/views/system/user/employee-form.vue";
@@ -515,7 +524,7 @@ import {addDept, getDept} from "@/api/system/dept";
 export default {
   name: "End_customer",
   components: {
-    ChoiceAgentName,
+    ChoiceAgent,
     ChoiceSales,
     UserSingleSelect,
     EmployeeForm,
@@ -616,7 +625,7 @@ export default {
     handleEmployeeUpdate(row) {
       // 确保有管理员用户ID，如果没有则从当前终端客户信息中获取
       const adminUserId = this.form.userId || this.form.id;
-      
+
       this.$refs.employeeForm.handleUpdate(row.userId, res => {
         // 使用当前表单的部门ID刷新员工列表
         getEmployeeListByDept(this.form.deptId).then(res => {
@@ -853,6 +862,18 @@ export default {
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
+      }).catch(() => {
+      });
+    },
+    /** 销售人员同步按钮操作 */
+    handleSyncSales(row) {
+      const customerName = row.name;
+      const salesName = row.salesName || '空';
+      this.$modal.confirm(`确认将终端客户【${customerName}】的销售人员【${salesName}】同步到下级设备吗？`).then(() => {
+        return syncSales(row.id);
+      }).then((response) => {
+        this.getList();
+        this.$modal.msgSuccess(response.msg);
       }).catch(() => {
       });
     },

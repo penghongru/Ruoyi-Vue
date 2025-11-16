@@ -113,8 +113,40 @@ public class RegisterHandler extends BaseHandler<Object> {
         }
         Optional.ofNullable(gateway).ifPresent(data -> {
             data.setSignDate(new Date());
-            gatewayService.updateBsGatewayOrigin(data);
+            int updateResult = gatewayService.updateBsGatewayOrigin(data);
+
+            // 同步更新缓存中的网关状态
+            if (updateResult > 0) {
+                updateGatewayCache(data);
+            }
         });
         LOGGER.info("网关: {} 注册包数据：{}", getGatewayCode(channel), JSONObject.toJSONString(registerMap));
+    }
+
+    /**
+     * 更新缓存中的网关状态
+     *
+     * @param gateway 网关对象
+     */
+    private void updateGatewayCache(BsGateway gateway) {
+        try {
+            BsGateway cachedGateway = gatewayCacheManager.getGatewayCache().get(gateway.getCode());
+
+            if (cachedGateway != null) {
+                // 更新缓存中的网关状态和注册时间
+                cachedGateway.setGatewayStatus(gateway.getGatewayStatus());
+                cachedGateway.setSignDate(gateway.getSignDate());
+                cachedGateway.setCcid(gateway.getCcid());
+                cachedGateway.setCoordinate(gateway.getCoordinate());
+
+                LOGGER.debug("[网关注册] 已同步更新缓存中的网关[{}]状态为: {}",
+                    gateway.getCode(), gateway.getGatewayStatus());
+            } else {
+                LOGGER.warn("[网关注册] 缓存中未找到网关[{}]，无法更新缓存", gateway.getCode());
+            }
+        } catch (Exception e) {
+            LOGGER.error("[网关注册] 更新缓存中的网关[{}]状态时发生异常: {}",
+                gateway.getCode(), e.getMessage(), e);
+        }
     }
 }

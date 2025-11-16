@@ -75,4 +75,13 @@ public interface IBsAgentService {
     int deleteBsAgentById(Long id);
 
     boolean containsAgent(Long deptId);
+
+    /**
+     * 同步渠道伙伴的销售人员信息到下级数据
+     * 包括：直属设备、终端客户、终端客户的设备
+     *
+     * @param agentId 渠道伙伴ID
+     * @return 影响的记录数
+     */
+    int syncSalesToChildren(Long agentId);
 }

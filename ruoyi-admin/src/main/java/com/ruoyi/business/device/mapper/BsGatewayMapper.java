@@ -114,4 +114,49 @@ public interface BsGatewayMapper {
      * @return 结果
      */
     int updateGatewayHeartbeatInfo(BsGateway gateway);
+
+    // ==================== 性能优化：专用字段更新方法 ====================
+
+    /**
+     * 更新网关读取时间（性能优化：只更新read_date字段）
+     * 适用场景：数据采集时更新读取时间
+     *
+     * @param code 网关编码
+     * @param readDate 读取时间
+     * @return 结果
+     */
+    int updateGatewayReadDate(@Param("code") String code, @Param("readDate") java.util.Date readDate);
+
+    /**
+     * 更新网关心跳时间（性能优化：只更新heartbeat_date字段）
+     * 适用场景：收到心跳包或数据响应时更新心跳时间
+     *
+     * @param code 网关编码
+     * @param heartbeatDate 心跳时间
+     * @return 结果
+     */
+    int updateGatewayHeartbeat(@Param("code") String code, @Param("heartbeatDate") java.util.Date heartbeatDate);
+
+    /**
+     * 更新网关状态（性能优化：只更新gateway_status字段）
+     * 适用场景：心跳超时检测、状态变更
+     *
+     * @param code 网关编码
+     * @param status 网关状态
+     * @return 结果
+     */
+    int updateGatewayStatus(@Param("code") String code, @Param("status") String status);
+
+    /**
+     * 更新网关心跳时间和状态（性能优化：只更新heartbeat_date和gateway_status字段）
+     * 适用场景：收到心跳包时同时更新心跳时间和状态
+     *
+     * @param code 网关编码
+     * @param heartbeatDate 心跳时间
+     * @param status 网关状态
+     * @return 结果
+     */
+    int updateGatewayHeartbeatAndStatus(@Param("code") String code,
+                                        @Param("heartbeatDate") java.util.Date heartbeatDate,
+                                        @Param("status") String status);
 }

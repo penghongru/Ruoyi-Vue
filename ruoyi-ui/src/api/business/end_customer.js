@@ -60,3 +60,11 @@ export function delEnd_customer(id) {
     method: 'delete'
   })
 }
+
+// 同步销售人员到下级设备
+export function syncSales(id) {
+  return request({
+    url: '/business/end_customer/syncSales/' + id,
+    method: 'put'
+  })
+}

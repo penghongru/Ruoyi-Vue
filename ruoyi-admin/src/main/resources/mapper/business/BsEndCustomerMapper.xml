@@ -251,4 +251,15 @@
     <select id="countByDeptId" resultType="java.lang.Integer">
         select count(*) from bs_end_customer where id = #{deptId}
     </select>
+
+    <!-- 根据渠道伙伴ID批量更新终端客户的销售人员信息 -->
+    <update id="updateSalesByAgentId">
+        UPDATE bs_end_customer
+        SET sales_id = #{salesId},
+            sales_name = #{salesName},
+            update_by = 'system',
+            update_time = NOW()
+        WHERE agent_id = #{agentId}
+          AND del_flag = '0'
+    </update>
 </mapper>

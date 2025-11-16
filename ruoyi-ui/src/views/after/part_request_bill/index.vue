@@ -299,7 +299,7 @@
             <el-row :gutter="20" v-if="isAdmin">
               <el-col :span="12">
                 <el-form-item label="代理商" prop="agentId">
-                  <ChoiceAgent v-model="form.agentId" placeholder="请输入代理商编号"/>
+                  <ChoiceAgent v-model="form.agentId" :obj="form" obj-key="agentName" placeholder="请选择代理商"/>
                 </el-form-item>
               </el-col>
               <el-col :span="12">

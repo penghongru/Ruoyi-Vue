@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
+import com.ruoyi.iot.service.GatewayHeartbeatService;
 import com.ruoyi.iot.util.GatewayStatus;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
@@ -30,29 +31,41 @@ public class HeartbeatHandler extends BaseHandler<Object> {
     private IBsGatewayService gatewayService;
     @Resource
     private GatewayCacheManager gatewayCacheManager;
+    @Resource
+    private GatewayHeartbeatService gatewayHeartbeatService;
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) {
+        LOGGER.info("[网关心跳] channelRead0 被调用，消息类型: {}", msg.getClass().getName());
+
         // 只处理String类型的心跳消息，其他类型透传
         if (msg instanceof String) {
             String strMsg = (String) msg;
+            LOGGER.info("[网关心跳] 收到String消息: {}", strMsg.substring(0, Math.min(50, strMsg.length())) + "...");
+
             if (strMsg.startsWith("4000041000")) {
+                LOGGER.info("[网关心跳] 收到心跳包，网关: {}", getGatewayCode(ctx.channel()));
+
                 // 处理心跳消息
                 parseHeartBeatMsg(ctx.channel(), strMsg);
+
                 // 心跳消息在这里处理完毕，不再向下传递
                 return;
+            } else {
+                LOGGER.info("[网关心跳] 不是心跳包，传递给下一个handler");
             }
         } else if (msg instanceof ByteBuf) {
+            LOGGER.info("[网关心跳] 收到ByteBuf消息，传递给下一个handler");
             // 对于ByteBuf类型的消息，需要增加引用计数再传递
             ByteBuf byteBuf = (ByteBuf) msg;
             try {
                 // 增加引用计数，然后传递给下一个处理器
                 // 注意：fireChannelRead不会自动释放消息，但SimpleChannelInboundHandler会在处理完后释放
-                LOGGER.debug("传递ByteBuf消息，当前引用计数: {}", byteBuf.refCnt());
+                LOGGER.info("[网关心跳] 传递ByteBuf消息，当前引用计数: {}", byteBuf.refCnt());
                 ctx.fireChannelRead(byteBuf.retain());
                 return;
             } catch (Exception e) {
-                LOGGER.error("处理ByteBuf消息时发生错误", e);
+                LOGGER.error("[网关心跳] 处理ByteBuf消息时发生错误", e);
             }
         }
 
@@ -60,36 +73,101 @@ public class HeartbeatHandler extends BaseHandler<Object> {
         // SimpleChannelInboundHandler默认会在此方法返回后自动释放消息
         // 但由于我们调用了fireChannelRead传递消息，需要禁止自动释放
         ctx.fireChannelRead(msg);
+        LOGGER.info("[网关心跳] channelRead0 执行完成");
     }
 
     private void parseHeartBeatMsg(Channel channel, String msg) {
-        String[] split = msg.split("\\|");
-        Map<String, Object> heartBeatMap = new HashMap<>();
-        for (int i = 0; i < split.length; i++) {
-            String item = split[i];
-            switch (i) {
-                case 1:
-                    heartBeatMap.put("坐标", item);
-                    break;
-                case 2:
-                    int signStrength = Integer.parseInt(hexToDecimal(stringToHexFast(item)));
-                    if (signStrength >= 0 && signStrength <= 32) {
-                        heartBeatMap.put("信号强度", signStrength);
-                    }
-                    break;
-                case 0:
-                default:
-                    break;
+        String gatewayCode = getGatewayCode(channel);
+
+        LOGGER.info("[网关心跳] 开始解析心跳包，网关: {}, 原始数据: {}", gatewayCode, msg);
+
+        try {
+            String[] split = msg.split("\\|");
+            LOGGER.info("[网关心跳] 心跳包分段数量: {}", split.length);
+
+            Map<String, Object> heartBeatMap = new HashMap<>();
+            for (int i = 0; i < split.length; i++) {
+                String item = split[i];
+                LOGGER.info("[网关心跳] 分段[{}]: {}", i, item);
+
+                switch (i) {
+                    case 1:
+                        heartBeatMap.put("坐标", item);
+                        break;
+                    case 2:
+                        try {
+                            int signStrength = Integer.parseInt(hexToDecimal(stringToHexFast(item)));
+                            LOGGER.info("[网关心跳] 解析到信号强度: {}", signStrength);
+                            if (signStrength >= 0 && signStrength <= 32) {
+                                heartBeatMap.put("信号强度", signStrength);
+                            } else {
+                                LOGGER.warn("[网关心跳] 网关[{}]信号强度超出范围: {}", gatewayCode, signStrength);
+                            }
+                        } catch (Exception e) {
+                            LOGGER.error("[网关心跳] 网关[{}]解析信号强度失败: {}", gatewayCode, e.getMessage());
+                        }
+                        break;
+                    case 0:
+                    default:
+                        break;
+                }
             }
+
+            LOGGER.info("[网关心跳] 心跳包解析结果: {}", JSONObject.toJSONString(heartBeatMap));
+
+            if (heartBeatMap.containsKey("信号强度")) {
+                BsGateway gateway = gatewayService.selectBsGatewayByCode(gatewayCode);
+
+                if (gateway != null) {
+                    LOGGER.info("[网关心跳] 网关[{}]更新前状态: {}", gatewayCode, gateway.getGatewayStatus());
+
+                    // 更新心跳包特有的信息
+                    gateway.setSignStrength(heartBeatMap.get("信号强度").toString());
+                    gateway.setCoordinate(heartBeatMap.get("坐标").toString());
+                    gateway.setGatewayStatus(GatewayStatus.RUNNING);
+
+                    // 使用统一的心跳服务更新心跳时间
+                    gatewayHeartbeatService.updateHeartbeat(gateway, "heartbeat");
+
+                    LOGGER.info("[网关心跳] 网关[{}]心跳包处理成功，状态已更新为运行，信号强度: {}",
+                        gatewayCode, heartBeatMap.get("信号强度"));
+                } else {
+                    LOGGER.warn("[网关心跳] 网关[{}]不存在，无法更新心跳数据", gatewayCode);
+                }
+            } else {
+                LOGGER.warn("[网关心跳] 网关[{}]心跳包不包含信号强度，数据: {}",
+                    gatewayCode, JSONObject.toJSONString(heartBeatMap));
+            }
+
+        } catch (Exception e) {
+            LOGGER.error("[网关心跳] 网关[{}]解析心跳包失败: {}", gatewayCode, e.getMessage(), e);
         }
-        if (heartBeatMap.containsKey("信号强度")) {
-            BsGateway gateway = gatewayService.selectBsGatewayByCode(getGatewayCode(channel));
-            gateway.setSignStrength(heartBeatMap.get("信号强度").toString());
-            gateway.setCoordinate(heartBeatMap.get("坐标").toString());
-            gateway.setGatewayStatus(GatewayStatus.RUNNING);
-            gateway.setHeartbeatDate(new Date());
-            gatewayService.updateBsGatewayOrigin(gateway);
+    }
+
+    /**
+     * 更新缓存中的网关状态
+     *
+     * @param gateway 网关对象
+     */
+    private void updateGatewayCache(BsGateway gateway) {
+        try {
+            BsGateway cachedGateway = gatewayCacheManager.getGatewayCache().get(gateway.getCode());
+
+            if (cachedGateway != null) {
+                // 更新缓存中的网关状态和心跳时间
+                cachedGateway.setGatewayStatus(gateway.getGatewayStatus());
+                cachedGateway.setHeartbeatDate(gateway.getHeartbeatDate());
+                cachedGateway.setSignStrength(gateway.getSignStrength());
+                cachedGateway.setCoordinate(gateway.getCoordinate());
+
+                LOGGER.debug("[网关心跳] 已同步更新缓存中的网关[{}]状态为: {}",
+                    gateway.getCode(), gateway.getGatewayStatus());
+            } else {
+                LOGGER.warn("[网关心跳] 缓存中未找到网关[{}]，无法更新缓存", gateway.getCode());
+            }
+        } catch (Exception e) {
+            LOGGER.error("[网关心跳] 更新缓存中的网关[{}]状态时发生异常: {}",
+                gateway.getCode(), e.getMessage(), e);
         }
-        LOGGER.debug("网关: {} 心跳包数据：{}", getGatewayCode(channel), JSONObject.toJSONString(heartBeatMap));
     }
 }

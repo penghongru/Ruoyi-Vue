@@ -35,7 +35,7 @@
         :data="dataList"
         height="calc(100vh - 300px)"
       >
-        
+
         <el-table-column label="代理商编码" align="center" prop="code"/>
         <el-table-column label="代理商名称" align="center" prop="name"/>
         <el-table-column label="用户名称" align="center" prop="userName"/>
@@ -63,7 +63,7 @@
               size="mini"
               type="text"
               icon="el-icon-product-solid"
-              @click="setValue(scope.row.id)"
+              @click="setValue(scope.row)"
               >选择代理商</el-button
             >
           </template>
@@ -97,6 +97,14 @@ export default {
     disabled: {
       type: Boolean,
       default: false
+    },
+    obj: {
+      type: Object,
+      required: false
+    },
+    objKey: {
+      type: String,
+      default: ''
     }
   },
 	data() {
@@ -114,7 +122,9 @@ export default {
 	},
 	watch: {
     'model': function () {
-      this.setValue(this.model)
+      if (this.model) {
+        this.setValue({id: this.model, init: true})
+      }
     },
     'value': function () {
       this.model = this.value
@@ -126,8 +136,12 @@ export default {
       this.getList()
     },
     setValue (value) {
-      this.$emit('input', value)
+      this.model = value.id
+      this.$emit('input', value.id)
       this.open = false
+      if (this.obj && this.objKey && !value.init) {
+        this.obj[this.objKey] = value.name
+      }
     },
     /** 搜索按钮操作 */
     handleQuery() {

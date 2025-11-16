@@ -152,12 +152,15 @@ public interface IBsDeviceService {
      * @param customerName 客户名称
      * @param agentId 代理商ID
      * @param agentName 代理商名称
+     * @param projectId 项目ID
+     * @param projectName 项目名称
      * @param updateBy 更新人
      * @param updateTime 更新时间
      * @return 更新结果
      */
     int updateDeviceBelongByGatewayId(String gatewayId, Long customerId, String customerName,
-                                     Long agentId, String agentName, String updateBy, java.util.Date updateTime);
+                                     Long agentId, String agentName, Long projectId, String projectName,
+                                     String updateBy, java.util.Date updateTime);
 
     List<BsProductAlarm> getFaultList(Long deviceId);
 

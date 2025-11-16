@@ -5,6 +5,7 @@ import com.ruoyi.business.basic.domain.BsEndCustomer;
 import com.ruoyi.business.basic.mapper.BsAgentMapper;
 import com.ruoyi.business.basic.mapper.BsEndCustomerMapper;
 import com.ruoyi.business.basic.service.IBsAgentService;
+import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
@@ -35,6 +36,8 @@ public class BsAgentServiceImpl implements IBsAgentService {
     private BsAgentMapper bsAgentMapper;
     @Resource
     private BsEndCustomerMapper endCustomerMapper;
+    @Resource
+    private BsDeviceMapper bsDeviceMapper;
     @Resource
     private ISysDeptService sysDeptService;
     @Resource
@@ -342,5 +345,42 @@ public class BsAgentServiceImpl implements IBsAgentService {
             BsEndCustomer customer = customers.get(0);
             throw new ServiceException("手机号 " + phone + " 已被终端客户【" + customer.getName() + "】使用，不能重复配置");
         }
+    }
+
+    /**
+     * 同步渠道伙伴的销售人员信息到下级数据
+     * 包括：直属设备、终端客户、终端客户的设备
+     *
+     * @param agentId 渠道伙伴ID
+     * @return 影响的记录数
+     */
+    @Override
+    @Transactional
+    public int syncSalesToChildren(Long agentId) {
+        // 查询渠道伙伴信息
+        BsAgent agent = selectBsAgentById(agentId);
+        if (agent == null) {
+            throw new ServiceException("渠道伙伴不存在");
+        }
+
+        Long salesId = agent.getSalesId();
+        String salesName = agent.getSalesName();
+
+        int totalCount = 0;
+
+        // 1. 更新直属设备的销售人员（customer_id为空的设备）
+        int directDeviceCount = bsDeviceMapper.updateSalesByAgentId(agentId, salesId, salesName);
+        totalCount += directDeviceCount;
+
+        // 2. 更新终端客户的销售人员
+        int customerCount = endCustomerMapper.updateSalesByAgentId(agentId, salesId, salesName);
+        totalCount += customerCount;
+
+        // 3. 更新终端客户下的设备的销售人员（包括customer_id不为空的设备）
+        int customerDeviceCount = bsDeviceMapper.updateSalesByAgentIdIncludeCustomer(agentId, salesId, salesName);
+        // 减去直属设备数量，避免重复计数
+        totalCount += (customerDeviceCount - directDeviceCount);
+
+        return totalCount;
     }
 }
