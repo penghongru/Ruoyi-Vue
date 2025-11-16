@@ -26,7 +26,7 @@
         </div>
         <div class="m-l-lg">
           <el-button type="primary" size="mini" @click="handleSearch">查询</el-button>
-          <el-button v-hasPermi="['export:historical:data']" size="mini" @click="handleExport">导出</el-button>
+          <el-button v-hasPermi="['export:' + permiKey + 'historical:data']" size="mini" @click="handleExport">导出</el-button>
         </div>
       </div>
 
@@ -38,7 +38,7 @@
         <!-- <el-col :span="12" v-for="(item, idx) in list" :key="idx" v-if="item.history && item.history.length > 0"> -->
           <div class="m-b b-all p-10 def-br">
             <!-- {{ item.config }} -->
-            <Property :item="item" :date="date" />
+            <Property :ref="'property-' + item.code" :item="item" :date="date" />
           </div>
         </el-col>
       </el-row>
@@ -60,6 +60,9 @@ export default {
     title: {
       type: String,
       default: ''
+    },
+    permiKey: {
+      type: String
     }
   },
   data() {
@@ -95,7 +98,7 @@ export default {
       })
     },
     handleExport () {
-
+      
     }
   },
   created() {

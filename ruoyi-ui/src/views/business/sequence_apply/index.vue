@@ -49,14 +49,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <!-- <el-form-item label="序列号" prop="sequenceCode">
-        <el-input
-          v-model="queryParams.sequenceCode"
-          clearable
-          placeholder="请输入序列号"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-select v-model="queryParams.status" clearable placeholder="请选择状态">
           <el-option
@@ -66,6 +58,14 @@
             :value="dict.value"
           />
         </el-select>
+      </el-form-item>
+      <!-- <el-form-item label="序列号" prop="sequenceCode">
+        <el-input
+          v-model="queryParams.sequenceCode"
+          clearable
+          placeholder="请输入序列号"
+          @keyup.enter.native="handleQuery"
+        />
       </el-form-item>
       <el-form-item label="回复时间">
         <el-date-picker
@@ -165,7 +165,7 @@
         <template slot-scope="scope">
           <div v-if="scope.row.status === '0'">
             <el-button
-              v-hasPermi="['business:sequence_apply:edit']"
+              v-hasPermi="['business:sequence_apply:reply']"
               size="mini"
               type="text"
               @click="handleUpdate(scope.row)"

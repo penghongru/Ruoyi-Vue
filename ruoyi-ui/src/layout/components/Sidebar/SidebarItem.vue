@@ -7,6 +7,9 @@
           <div class="badge-container" v-if="onlyOneChild.meta.title === '租户审批单' && processingTotal > 0">
             {{ processingTotal }}
           </div>
+          <div class="badge-container" v-if="onlyOneChild.meta.title === '序列号申请' && sequenceApplyTotal > 0">
+            {{ sequenceApplyTotal }}
+          </div>
           <!-- <item :icon="onlyOneChild.meta.icon||(item.meta&&item.meta.icon)" :title="onlyOneChild.meta.title" /> -->
         </el-menu-item>
       </app-link>
@@ -55,6 +58,10 @@ export default {
   props: {
     // route object
     processingTotal: {
+      type: Number,
+      default: 0
+    },
+    sequenceApplyTotal: {
       type: Number,
       default: 0
     },

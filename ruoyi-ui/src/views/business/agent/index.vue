@@ -185,13 +185,6 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="销售人员" prop="salesId">
-              <div @click="selectSales(form)">
-                <el-input v-model="form.salesName" placeholder="请选择销售人员" readonly/>
-              </div>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="联系电话" prop="phone">
               <el-input v-model="form.phone" placeholder="请输入联系电话"/>
             </el-form-item>
@@ -200,6 +193,14 @@
             <el-form-item label="联系地址" prop="address">
               <el-input v-model="form.address" placeholder="请输入联系地址"/>
             </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="销售人员" prop="salesId">
+            <ChoiceSales v-model="form.salesId" :obj="form" obj-key="salesName" item-key="nickName"/>
+              <!-- <div @click="selectSales(form)">
+                <el-input v-model="form.salesName" placeholder="请选择销售人员" readonly/>
+              </div>-->
+            </el-form-item> 
           </el-col>
           <el-col :span="6">
             <el-form-item label="运行省市区" prop="areaType">
@@ -310,12 +311,13 @@ import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import EmployeeForm from "@/views/system/user/employee-form.vue";
 import DeviceAuthDialog from "@/components/DeviceAuthDialog/index.vue";
 import {changeUserStatus, delUser, listUser} from "@/api/system/user";
+import {ChoiceSales} from "@/components/SalesManage";
 import {getEmployeeListByDept} from "@/api/business/device";
 import {getDept, addDept} from "@/api/system/dept";
 
 export default {
   name: "Agent",
-  components: {EmployeeForm, UserSingleSelect, DeviceAuthDialog},
+  components: {EmployeeForm, ChoiceSales, UserSingleSelect, DeviceAuthDialog},
   props: {
     // 数量限制
     singleSelect: {
@@ -365,10 +367,16 @@ export default {
         name: [
           { required: true, message: "名称不能为空", trigger: "blur" }
         ],
+        chargerName: [
+          { required: true, message: "负责人不能为空", trigger: "blur" }
+        ],
         phone: [
           { required: true, message: "联系电话不能为空", trigger: "blur" },
           { pattern: /^1[3-9]\d{9}$/, message: "请输入正确的手机号码", trigger: "blur" }
-        ]
+        ],
+        address: [
+          { required: true, message: "联系地址不能为空", trigger: "blur" }
+        ],
       },
       employeeDialog: {
         userList: [],

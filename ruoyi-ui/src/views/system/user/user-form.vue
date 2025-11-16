@@ -119,6 +119,7 @@
                 <el-option label="贝腾大屏" value="3"></el-option>
                 <el-option label="渠道商大屏" value="4"></el-option>
                 <el-option label="组态大屏" value="5"></el-option>
+                <el-option label="最新BI大屏" value="6"></el-option>
                 <el-option label="简易大屏" value="0"></el-option>
               </el-select>
             </el-form-item>

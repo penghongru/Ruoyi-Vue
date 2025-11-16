@@ -208,6 +208,7 @@ export default {
           this.getDeviceHistory()
           this.post = false
           this.open = false
+          this.password = ''
         })
       } else {
         stopDevice(this.device.id).then(response => {
@@ -215,6 +216,7 @@ export default {
           this.getDeviceHistory()
           this.post = false
           this.open = false
+          this.password = ''
         })
       }
     },

@@ -3,7 +3,7 @@
         <!-- <logo v-if="showLogo" :collapse="isCollapse" /> -->
 
         <div style="display: flex;">
-          <main-menu id="main-menu" class="main-menu" :processing-total="processingTotal" />
+          <main-menu id="main-menu" class="main-menu" :processing-total="processingTotal" :sequence-apply-total="sequenceApplyTotal" />
 
           <div class="sidebar-box">
             <el-scrollbar :class="settings.sideTheme" wrap-class="scrollbar-wrapper">22
@@ -23,6 +23,7 @@
                       :item="route"
                       :base-path="route.path"
                       :processing-total="processingTotal"
+                      :sequence-apply-total="sequenceApplyTotal"
                   />
               </el-menu>
             </el-scrollbar>
@@ -38,12 +39,14 @@ import MainMenu from '@/components/MainMenu'
 import SidebarItem from "./SidebarItem";
 import variables from "@/assets/styles/variables.scss";
 import { listPendingTenantApprovalOrder } from "@/api/basic/tenantApprovalOrder";
+import { listSequence_apply } from "@/api/business/sequence_apply";
 
 export default {
     components: { SidebarItem, Logo, MainMenu },
     data () {
         return {
-            processingTotal: 0
+            processingTotal: 0,
+            sequenceApplyTotal: 0
         }
     },
     computed: {
@@ -73,6 +76,9 @@ export default {
         getList() {
             listPendingTenantApprovalOrder().then(response => {
                 this.processingTotal = response.total;
+            });
+            listSequence_apply({ status: '0' }).then(response => {
+                this.sequenceApplyTotal = response.total;
             });
         },
     },

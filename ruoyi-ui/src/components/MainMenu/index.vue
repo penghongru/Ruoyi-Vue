@@ -11,6 +11,7 @@
         <div class="pos-r">
           <el-menu-item :style="{'--theme': theme}" :index="item.path" :key="index" v-if="index < visibleNumber" v-html="toBr(item.meta.title)"></el-menu-item>
           <div class="badge-container badge-dot" style="position: absolute; top: 0; right: 0;" v-if="item.meta.title === '基础数据' && processingTotal > 0"></div>
+          <div class="badge-container badge-dot" style="position: absolute; top: 0; right: 0;" v-if="item.meta.title === '售后服务' && sequenceApplyTotal > 0"></div>
         </div>
       </template>
 
@@ -34,6 +35,10 @@ import { constantRoutes } from "@/router"
 export default {
   props: {
     processingTotal: {
+      type: Number,
+      default: 0
+    },
+    sequenceApplyTotal: {
       type: Number,
       default: 0
     }
