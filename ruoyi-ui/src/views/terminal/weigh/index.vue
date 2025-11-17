@@ -354,7 +354,7 @@ export default {
           this.postData.weight = response.data.weight
           this.postData.unit = response.data.unit
         }
-        this.postData.weight = 0.01
+        // this.postData.weight = 0.01
       })
     },
     submitForm () {
