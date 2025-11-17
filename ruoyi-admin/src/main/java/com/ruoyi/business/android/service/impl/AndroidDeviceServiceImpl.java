@@ -16,6 +16,7 @@ import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductPropertyService;
 import com.ruoyi.business.iot.util.TDengineCollectorJdbcUtil;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.framework.config.ServerConfig;
 import com.ruoyi.iot.parser.DataTypeConverter;
 import com.ruoyi.iot.service.GatewayHeartbeatService;
 import com.ruoyi.iot.util.GatewayStatus;
@@ -67,6 +68,9 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
     @Resource
     private GatewayHeartbeatService gatewayHeartbeatService;
 
+    @Autowired
+    private ServerConfig serverConfig;
+
     /**
      * 确保网关编码包含BT前缀
      * Android端可能发送纯IMEI（如801723777952837）或带BT前缀的编码（如BT801723777952837）
@@ -84,6 +88,30 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
         }
         // 否则添加BT前缀
         return "BT" + code;
+    }
+
+    /**
+     * 将相对路径转换为完整的URL
+     * 例如: /profile/upload/2025/11/18/xxx.png -> http://47.107.230.14:8081/profile/upload/2025/11/18/xxx.png
+     *
+     * @param relativePath 相对路径
+     * @return 完整URL，如果输入为空则返回空字符串
+     */
+    private String convertToFullUrl(String relativePath) {
+        if (relativePath == null || relativePath.trim().isEmpty()) {
+            return "";
+        }
+
+        // 如果已经是完整URL（以http://或https://开头），直接返回
+        if (relativePath.startsWith("http://") || relativePath.startsWith("https://")) {
+            return relativePath;
+        }
+
+        // 获取服务器域名（如 http://47.107.230.14:8081）
+        String serverUrl = serverConfig.getUrl();
+
+        // 拼接完整URL
+        return serverUrl + relativePath;
     }
 
     /**
@@ -134,8 +162,15 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
 
             // 构建响应
             DeviceSignResponse response = new DeviceSignResponse();
-            response.setDevicePhotoLogo(gateway.getGatewayImg() != null ? gateway.getGatewayImg() : "");
-            response.setDevicePhotoBg(gateway.getBackgroundImg() != null ? gateway.getBackgroundImg() : "");
+            // 将相对路径转换为完整URL
+            String logoUrl = convertToFullUrl(gateway.getGatewayImg());
+            String bgUrl = convertToFullUrl(gateway.getBackgroundImg());
+
+            response.setDevicePhotoLogo(logoUrl);
+            response.setDevicePhotoBg(bgUrl);
+
+            log.info("设备签到响应: logoUrl={}, bgUrl={}", logoUrl, bgUrl);
+
             // 设置未使用的字段为默认值
             response.setDeviceReadInterval(0);
             response.setDeviceReadIntervalNormal(0);
@@ -181,8 +216,15 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
 
             // 构建响应
             DeviceSignResponse response = new DeviceSignResponse();
-            response.setDevicePhotoLogo(gateway.getGatewayImg() != null ? gateway.getGatewayImg() : "");
-            response.setDevicePhotoBg(gateway.getBackgroundImg() != null ? gateway.getBackgroundImg() : "");
+            // 将相对路径转换为完整URL
+            String logoUrl = convertToFullUrl(gateway.getGatewayImg());
+            String bgUrl = convertToFullUrl(gateway.getBackgroundImg());
+
+            response.setDevicePhotoLogo(logoUrl);
+            response.setDevicePhotoBg(bgUrl);
+
+            log.debug("设备心跳响应: logoUrl={}, bgUrl={}", logoUrl, bgUrl);
+
             // 设置未使用的字段为默认值
             response.setDeviceReadInterval(0);
             response.setDeviceReadIntervalNormal(0);
@@ -345,14 +387,33 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
     @Override
     public AndroidResponse<Void> postDeviceHexs(String deviceNo, List<PostDeviceHexsRequest> hexDataList) {
         try {
+            // ========== 详细日志：打印Android上报的所有数据 ==========
+            log.info("========== Android设备上报数据开始 ==========");
+            log.info("原始deviceNo参数: {}", deviceNo);
+            log.info("上报设备数量: {}", hexDataList != null ? hexDataList.size() : 0);
+
+            if (hexDataList != null && !hexDataList.isEmpty()) {
+                for (int i = 0; i < hexDataList.size(); i++) {
+                    PostDeviceHexsRequest hexRequest = hexDataList.get(i);
+                    log.info("设备[{}] - DeviceNo: {}, DeviceNoCustom: {}",
+                        i + 1, hexRequest.getDeviceNo(), hexRequest.getDeviceNoCustom());
+                    log.info("设备[{}] - DeviceHex(发送): {}", i + 1, hexRequest.getDeviceHex());
+                    log.info("设备[{}] - DeviceHexRx(接收): {}", i + 1, hexRequest.getDeviceHexRx());
+                }
+            }
+            log.info("========== Android设备上报数据详情结束 ==========");
+
             // 1. 确保设备编号包含BT前缀
             String imei = ensureBTPrefix(deviceNo);
+            log.info("处理后的网关编号(IMEI): {}", imei);
 
             // 2. 查询网关
             BsGateway gateway = gatewayMapper.selectBsGatewayByCode(imei);
             if (gateway == null) {
+                log.error("网关不存在: {}", imei);
                 return AndroidResponse.error("网关不存在");
             }
+            log.info("查询到网关: ID={}, Name={}", gateway.getId(), gateway.getName());
 
             // 3. 更新网关读取时间
             Date now = new Date();
@@ -368,14 +429,27 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
             String batchNo = DateUtils.parseDateToStr("yyyyMMddHHmmss", DateUtils.getNowDate());
 
             // 6. 遍历每个设备的hex数据
-            for (PostDeviceHexsRequest hexRequest : hexDataList) {
+            log.info("开始遍历解析 {} 个设备的数据", hexDataList.size());
+            int successCount = 0;
+            int failCount = 0;
+
+            for (int i = 0; i < hexDataList.size(); i++) {
+                PostDeviceHexsRequest hexRequest = hexDataList.get(i);
                 try {
+                    log.info(">>> 处理第 {}/{} 个设备", i + 1, hexDataList.size());
                     parseAndSaveDeviceData(gateway, hexRequest, batchNo);
+                    successCount++;
+                    log.info("✅ 第 {}/{} 个设备处理成功", i + 1, hexDataList.size());
                 } catch (Exception e) {
-                    log.error("解析设备数据失败: deviceNo={}, error={}", hexRequest.getDeviceNo(), e.getMessage(), e);
+                    failCount++;
+                    log.error("❌ 第 {}/{} 个设备处理失败: deviceNo={}, error={}",
+                        i + 1, hexDataList.size(), hexRequest.getDeviceNo(), e.getMessage(), e);
                     // 继续处理下一个设备，不中断整个流程
                 }
             }
+
+            log.info("========== Android设备上报数据处理完成 ==========");
+            log.info("总设备数: {}, 成功: {}, 失败: {}", hexDataList.size(), successCount, failCount);
 
             return AndroidResponse.success(null);
         } catch (Exception e) {
@@ -388,6 +462,11 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
      * 解析并保存单个设备的数据
      */
     private void parseAndSaveDeviceData(BsGateway gateway, PostDeviceHexsRequest hexRequest, String batchNo) {
+        log.info("---------- 开始解析单个设备数据 ----------");
+        log.info("网关信息: gatewayId={}, gatewayCode={}", gateway.getId(), gateway.getCode());
+        log.info("设备编号: {}", hexRequest.getDeviceNo());
+        log.info("批次号: {}", batchNo);
+
         // 1. 查询设备信息
         BsDevice deviceQuery = new BsDevice();
         deviceQuery.setGatewayId(gateway.getId());
@@ -395,25 +474,31 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
         List<BsDevice> devices = deviceMapper.selectBsDeviceList(deviceQuery);
 
         if (devices == null || devices.isEmpty()) {
-            log.warn("设备不存在: deviceNo={}", hexRequest.getDeviceNo());
+            log.warn("❌ 设备不存在: gatewayId={}, deviceNo={}", gateway.getId(), hexRequest.getDeviceNo());
             return;
         }
 
         BsDevice device = devices.get(0);
+        log.info("✅ 查询到设备: deviceId={}, deviceCode={}, deviceName={}, hardwareId={}",
+            device.getId(), device.getCode(), device.getName(), device.getHardwareId());
 
         // 2. 查询硬件信息（包含硬件属性）
         BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
         if (hardware == null || hardware.getBsHardwarePropertyList() == null) {
-            log.warn("硬件信息不存在或无属性配置: deviceNo={}, hardwareId={}",
+            log.warn("❌ 硬件信息不存在或无属性配置: deviceNo={}, hardwareId={}",
                 hexRequest.getDeviceNo(), device.getHardwareId());
             return;
         }
 
+        log.info("✅ 查询到硬件: hardwareId={}, hardwareName={}, 属性数量={}",
+            hardware.getId(), hardware.getName(),
+            hardware.getBsHardwarePropertyList() != null ? hardware.getBsHardwarePropertyList().size() : 0);
+
         // 3. 移除逗号，获取纯hex字符串
         String hexRx = hexRequest.getDeviceHexRx().replace(",", "").replace(" ","");
 
-        log.info("开始解析设备数据: deviceNo={}, deviceCode={}, hexRx={}",
-            hexRequest.getDeviceNo(), device.getCode(), hexRx);
+        log.info("📊 开始解析设备数据: deviceNo={}, deviceCode={}, hexRx长度={}, hexRx={}",
+            hexRequest.getDeviceNo(), device.getCode(), hexRx.length(), hexRx);
 
         // 4. 遍历硬件属性，解析数据
         List<BsHardwareProperty> properties = hardware.getBsHardwarePropertyList();
@@ -459,18 +544,20 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
                 );
 
                 if (success) {
-                    log.debug("数据存储成功: deviceCode={}, propertyCode={}, value={}, originValue={}",
-                        device.getCode(), property.getCode(), convertedValue, hexValue);
+                    log.info("✅ 数据存储成功: deviceCode={}, propertyCode={}, propertyName={}, value={}, originHex={}",
+                        device.getCode(), property.getCode(), property.getName(), convertedValue, hexValue);
                 } else {
-                    log.warn("数据存储失败: deviceCode={}, propertyCode={}",
-                        device.getCode(), property.getCode());
+                    log.warn("❌ 数据存储失败: deviceCode={}, propertyCode={}, propertyName={}",
+                        device.getCode(), property.getCode(), property.getName());
                 }
 
             } catch (Exception e) {
-                log.error("解析属性数据失败: deviceCode={}, propertyCode={}, error={}",
-                    device.getCode(), property.getCode(), e.getMessage(), e);
+                log.error("❌ 解析属性数据失败: deviceCode={}, propertyCode={}, propertyName={}, error={}",
+                    device.getCode(), property.getCode(), property.getName(), e.getMessage(), e);
             }
         }
+
+        log.info("---------- 设备数据解析完成 ----------");
     }
 
     /**
