@@ -7,7 +7,7 @@
           <div class="badge-container" v-if="onlyOneChild.meta.title === '租户审批单' && processingTotal > 0">
             {{ processingTotal }}
           </div>
-          <div class="badge-container" v-if="onlyOneChild.meta.title === '序列号申请' && sequenceApplyTotal > 0">
+          <div class="badge-container" v-if="onlyOneChild.meta.title === '序列号申请' && sequenceApplyTotal > 0" v-hasPermi="['business:sequence_apply:reply']">
             {{ sequenceApplyTotal }}
           </div>
           <!-- <item :icon="onlyOneChild.meta.icon||(item.meta&&item.meta.icon)" :title="onlyOneChild.meta.title" /> -->
