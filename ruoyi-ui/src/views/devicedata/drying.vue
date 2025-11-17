@@ -67,7 +67,7 @@
       <div class="title p-10 b-b">
         监控点基本信息
       </div>
-      
+
       <div class="p-10 l-h-22">
         <el-row :gutter="10">
           <el-col :span="4" class="t-c">
@@ -97,8 +97,21 @@
                 设备当前状态
               </div>
               <div class="p-20">
-                <el-tag :type="gatewayStatusArr[deviceList[active].gatewayStatus]" effect="plain" style="border: 0; font-size: 38px;">
-                  {{ deviceList[active].gatewayStatus }}
+                <el-tag
+                  v-if="deviceRunStatus"
+                  :type="deviceRunStatusType"
+                  effect="plain"
+                  style="border: 0; font-size: 38px;"
+                >
+                  {{ deviceRunStatus }}
+                </el-tag>
+                <el-tag
+                  v-else
+                  type="warning"
+                  effect="plain"
+                  style="border: 0; font-size: 38px;"
+                >
+                  读取中...
                 </el-tag>
               </div>
               <div v-if="lastUpdateTime">
@@ -114,7 +127,13 @@
         <el-tabs class="m-t">
           <el-tab-pane label="实时数据">
             <div v-if="loading" v-loading="loading" element-loading-text="实时数据读取中..." element-loading-spinner="el-icon-loading" element-loading-background="rgba(255, 255, 255, 0.8)" style="min-height: 400px;"></div>
-            <DryingInfo v-else :device="deviceList[active]" :device-obj="deviceObj" />
+            <DryingInfo
+              v-else
+              :device="deviceList[active]"
+              :device-obj="deviceObj"
+              :device-run-status="deviceRunStatus"
+              @refresh-run-status="getDeviceRunStatusMethod(deviceList[active].id)"
+            />
           </el-tab-pane>
           <el-tab-pane label="故障预警">
             <FaultWarning :device="deviceList[active]" :device-obj="deviceObj" />
@@ -132,7 +151,7 @@
 </template>
 <script>
 
-import { listMonitorDevice, getDeviceRealtime } from '@/api/business/device'
+import { listMonitorDevice, getDeviceRealtime, getDeviceRunStatus } from '@/api/business/device'
 import DeviceAction from './components/action.vue'
 import DryingInfo from './drying/info.vue'
 import FaultWarning from './drying/fault-warning.vue'
@@ -156,6 +175,7 @@ export default {
       total: null,
       lastUpdateTime: null, // 最后更新时间
       realtimeTimer: null, // 实时数据定时器
+      deviceRunStatus: null, // 设备启停状态: '运行' 或 '停止'
       gatewayStatusArr: {
         '离线': 'info',
         '运行': 'success',
@@ -168,6 +188,18 @@ export default {
         pageSize: 5000,
         pageNum: 1,
         productlds: ""
+      }
+    }
+  },
+  computed: {
+    // 根据设备启停状态返回对应的tag类型
+    deviceRunStatusType() {
+      if (this.deviceRunStatus === '运行') {
+        return 'success'
+      } else if (this.deviceRunStatus === '停止') {
+        return 'info'
+      } else {
+        return 'warning'  // 未知状态
       }
     }
   },
@@ -185,6 +217,8 @@ export default {
         this.lastUpdateTime = null
         // 立即清空设备数据,避免显示上一个设备的数据
         this.deviceObj = []
+        // 重置设备启停状态
+        this.deviceRunStatus = null
         // 设置加载状态
         this.loading = true
         // 使用$nextTick确保DOM更新完成后再执行，避免快速切换时的重复请求
@@ -192,6 +226,8 @@ export default {
           // 再次确认当前active值和设备存在，防止异步过程中值发生变化
           if (this.active === newVal && this.deviceList[newVal] && !this.isRun) {
             this.getDeviceRealtime(this.deviceList[newVal].id)
+            // 获取设备启停状态
+            this.getDeviceRunStatusMethod(this.deviceList[newVal].id)
           }
         })
       }
@@ -201,6 +237,23 @@ export default {
     }
   },
   methods: {
+    // 获取设备启停状态
+    getDeviceRunStatusMethod(deviceId) {
+      if (!deviceId) return
+
+      getDeviceRunStatus(deviceId).then(response => {
+        if (response.code === 200) {
+          this.deviceRunStatus = response.msg  // '运行' 或 '停止'
+        } else {
+          this.deviceRunStatus = null
+          console.error('读取设备启停状态失败:', response.msg)
+        }
+      }).catch(error => {
+        this.deviceRunStatus = null
+        console.error('读取设备启停状态异常:', error)
+      })
+    },
+
     getMonitorDeviceList () {
       // 先清除定时器，避免旧的定时器继续运行
       this.clearTimers()

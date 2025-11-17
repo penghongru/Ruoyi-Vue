@@ -126,6 +126,11 @@ export default {
     },
     deviceObj: {
       type: Array
+    },
+    // 设备启停状态
+    deviceRunStatus: {
+      type: String,
+      default: null
     }
   },
   data() {
@@ -200,34 +205,61 @@ export default {
         this.$message.error('密码错误')
         return
       }
+
       this.post = true
 
-      if (this.device.gatewayStatus === '离线') {
+      // 根据真实的设备启停状态决定操作
+      if (this.deviceRunStatus === '停止') {
+        // 当前是停止状态 → 执行启动
         startDevice(this.device.id).then(response => {
           this.$message.success('启动成功')
           this.getDeviceHistory()
           this.post = false
           this.open = false
           this.password = ''
+
+          // 刷新设备启停状态
+          this.$emit('refresh-run-status')
+        }).catch(() => {
+          this.post = false
         })
-      } else {
+      } else if (this.deviceRunStatus === '运行') {
+        // 当前是运行状态 → 执行停止
         stopDevice(this.device.id).then(response => {
-          this.$message.success('关闭成功')
+          this.$message.success('停止成功')
           this.getDeviceHistory()
           this.post = false
           this.open = false
           this.password = ''
+
+          // 刷新设备启停状态
+          this.$emit('refresh-run-status')
+        }).catch(() => {
+          this.post = false
         })
+      } else {
+        this.$message.error('设备状态未知,无法操作')
+        this.post = false
       }
     },
     confirmOpenClose() {
-      if (this.device.gatewayStatus === '离线') {
-        this.title = '确定要关闭设备开关吗'
-        this.open = true
-      } else {
-        this.title = '确定要启动设备开关吗'
-        this.open = true
+      // 使用真实的设备启停状态
+      if (!this.deviceRunStatus) {
+        this.$message.warning('设备状态未知,请稍后再试')
+        return
       }
+
+      // 根据真实状态设置弹窗标题
+      if (this.deviceRunStatus === '运行') {
+        this.title = '确定要停止设备吗?'
+      } else if (this.deviceRunStatus === '停止') {
+        this.title = '确定要启动设备吗?'
+      } else {
+        this.$message.warning('设备状态异常,无法操作')
+        return
+      }
+
+      this.open = true
     },
     refChartData () {
 

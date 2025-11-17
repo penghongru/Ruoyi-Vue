@@ -190,6 +190,14 @@ export function stopDevice(deviceId) {
   })
 }
 
+// GET /dev-api/business/device/run/status/{deviceId} 读取设备启停状态
+export function getDeviceRunStatus(deviceId) {
+  return request({
+    url: '/business/device/run/status/' + deviceId,
+    method: 'get'
+  })
+}
+
 export function getDeviceProduct(deviceId) {
   return request({
     url: '/business/device/product/' + deviceId,
