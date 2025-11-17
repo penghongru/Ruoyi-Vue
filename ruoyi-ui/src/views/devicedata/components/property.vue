@@ -26,6 +26,10 @@ export default {
     date: {
       type: String,
       default: ''
+    },
+    dateType: {
+      type: String,
+      default: 'day'
     }
   },
   data() {
@@ -37,6 +41,16 @@ export default {
     }
   },
   watch: {
+    date(newVal, oldVal) {
+      if (newVal && newVal !== oldVal) {
+        this.getDeviceHistoryByPropertyId()
+      }
+    },
+    dateType(newVal, oldVal) {
+      if (newVal && newVal !== oldVal) {
+        this.getDeviceHistoryByPropertyId()
+      }
+    }
   },
   methods: {
     doLine (data) {
@@ -89,6 +103,7 @@ export default {
       // console.log(this.item.history)
       this.loading = true
       this.query.startTime = this.date
+      this.query.dateType = this.dateType
       getDeviceHistoryByPropertyId(this.item.history[0].deviceId, this.item.history[0].propertyId, this.query).then(response => {
         this.loading = false
         // console.log(response.data)

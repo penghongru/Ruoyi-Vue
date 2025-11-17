@@ -38,7 +38,7 @@
         <!-- <el-col :span="12" v-for="(item, idx) in list" :key="idx" v-if="item.history && item.history.length > 0"> -->
           <div class="m-b b-all p-10 def-br">
             <!-- {{ item.config }} -->
-            <Property :ref="'property-' + item.code" :item="item" :date="date" />
+            <Property :ref="'property-' + item.code" :item="item" :date="date" :date-type="type" />
           </div>
         </el-col>
       </el-row>
@@ -92,7 +92,10 @@ export default {
     handleSearch () {
       this.loading = true
       this.list = []
-      getDeviceHistory(this.id, { dateType: this.type }).then(response => {
+      getDeviceHistory(this.id, {
+        date: this.date,
+        dateType: this.type
+      }).then(response => {
         this.loading = false
         this.list = response.data
       })
