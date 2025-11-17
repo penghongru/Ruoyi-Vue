@@ -124,7 +124,7 @@
           </el-col>
         </el-row>
 
-        <el-tabs class="m-t">
+        <el-tabs class="m-t" v-if="deviceList[active]">
           <el-tab-pane label="实时数据">
             <div v-if="loading" v-loading="loading" element-loading-text="实时数据读取中..." element-loading-spinner="el-icon-loading" element-loading-background="rgba(255, 255, 255, 0.8)" style="min-height: 400px;"></div>
             <DryingInfo
@@ -269,6 +269,10 @@ export default {
           // 如果当前没有选中设备或选中的设备索引超出范围，才设置为0
           if (this.active === null || this.active >= this.deviceList.length) {
             this.active = 0
+            if (this.deviceList[this.active]) {
+              this.getDeviceRealtime(this.deviceList[this.active].id)
+              this.getDeviceRunStatusMethod(this.deviceList[this.active].id)
+            }
           }
           // 如果当前选中的设备仍然存在，保持不变，避免重复触发watch
         } else {

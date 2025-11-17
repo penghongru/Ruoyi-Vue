@@ -100,13 +100,54 @@
       设备管理
     </div>
     <div class="m-t">
-      <el-table>
-        <el-table-column prop="name" label="设备名称" width="100" />
-        <el-table-column prop="status" label="设备型号" />
-        <el-table-column prop="status" label="时间" />
-        <el-table-column prop="type" label="提醒类型" />
-        <el-table-column prop="ip" label="处理状态" width="90" />
-      </el-table>
+      <table class="w100 t-c f12" style="border-collapse: collapse; border-spacing: 0;">
+        <tr class="item">
+          <th style="height: 45px;"></th>
+          <th>
+            设备名称
+          </th>
+          <th>
+            设备型号
+          </th>
+          <th>
+            时间
+          </th>
+          <th>
+            提醒类型
+          </th>
+          <th>
+            处理状态
+          </th>
+        </tr>
+        <tr>
+          <td>
+          </td>
+          <td>
+          </td>
+          <td>
+          </td>
+          <td>
+          </td>
+          <td>
+          </td>
+          <td>
+          </td>
+        </tr>
+        <tr>
+          <td>
+          </td>
+          <td>
+          </td>
+          <td>
+          </td>
+          <td>
+          </td>
+          <td>
+          </td>
+          <td>
+          </td>
+        </tr>
+      </table>
     </div>
   </div>
 </template>

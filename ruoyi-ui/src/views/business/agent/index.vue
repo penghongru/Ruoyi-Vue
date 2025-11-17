@@ -176,7 +176,7 @@
               <el-input v-model="form.name" placeholder="请输入代理商名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6" v-if="form.id !== null">
+          <!-- <el-col :span="6" v-if="form.id !== null">
             <el-form-item label="系统用户" prop="userName">
               <el-tag v-if="form.userName !== null && form.userName !== undefined && form.userName !== ''">{{form.userName}}</el-tag>
               <el-button
@@ -184,12 +184,10 @@
                 type="info"
                 v-if="form.userName === null || form.userName === undefined || form.userName === ''">创建系统用户</el-button>
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="6">
             <el-form-item label="负责人" prop="chargerName">
-              <div @click="selectCharger(form)">
-                <el-input v-model="form.chargerName" placeholder="请选择负责人" readonly/>
-              </div>
+              <el-input v-model="form.chargerName" placeholder="请选择负责人" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
