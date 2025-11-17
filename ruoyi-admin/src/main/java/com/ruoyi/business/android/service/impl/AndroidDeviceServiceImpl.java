@@ -17,6 +17,8 @@ import com.ruoyi.business.device.service.IBsProductPropertyService;
 import com.ruoyi.business.iot.util.TDengineCollectorJdbcUtil;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.iot.parser.DataTypeConverter;
+import com.ruoyi.iot.service.GatewayHeartbeatService;
+import com.ruoyi.iot.util.GatewayStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,17 +64,46 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
     @Resource
     private DataTypeConverter dataTypeConverter;
 
+    @Resource
+    private GatewayHeartbeatService gatewayHeartbeatService;
+
+    /**
+     * 确保网关编码包含BT前缀
+     * Android端可能发送纯IMEI（如801723777952837）或带BT前缀的编码（如BT801723777952837）
+     *
+     * @param code 原始编码
+     * @return 带BT前缀的编码
+     */
+    private String ensureBTPrefix(String code) {
+        if (code == null || code.trim().isEmpty()) {
+            return code;
+        }
+        // 如果已经包含BT前缀，直接返回
+        if (code.startsWith("BT")) {
+            return code;
+        }
+        // 否则添加BT前缀
+        return "BT" + code;
+    }
+
     /**
      * 设备签到
      */
     @Override
     public AndroidResponse<DeviceSignResponse> deviceSign(DeviceSignRequest request) {
         try {
-            String imei = request.getDeviceImei();
-            
+            log.info("设备签到请求: deviceImei={}, deviceSignal={}, deviceLocation={}, deviceCcid={}",
+                request.getDeviceImei(), request.getDeviceSignal(),
+                request.getDeviceLocationPoint(), request.getDeviceCcid());
+
+            // 确保IMEI包含BT前缀
+            String imei = ensureBTPrefix(request.getDeviceImei());
+            log.info("处理后的网关编号: {}", imei);
+
             // 查询网关
             BsGateway gateway = gatewayMapper.selectBsGatewayByCode(imei);
-            
+            log.info("查询网关结果: {}", gateway != null ? "找到网关ID=" + gateway.getId() : "未找到网关");
+
             // 如果网关不存在，创建新网关
             if (gateway == null) {
                 gateway = new BsGateway();
@@ -84,7 +115,7 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
                 gateway.setCcid(request.getDeviceCcid());
                 gateway.setDelFlag("0");
                 gatewayMapper.insertBsGateway(gateway);
-                
+
                 log.info("创建新Android设备网关: {}", imei);
             } else {
                 // 更新签到信息
@@ -93,10 +124,14 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
                 gateway.setCoordinate(request.getDeviceLocationPoint());
                 gateway.setCcid(request.getDeviceCcid());
                 gatewayMapper.updateGatewaySignInfo(gateway);
-                
+
                 log.info("更新Android设备签到信息: {}", imei);
             }
-            
+
+            // 更新网关状态为"运行"（设备签到表示设备在线）
+            gatewayMapper.updateGatewayStatus(imei, GatewayStatus.RUNNING);
+            log.info("Android设备[{}]签到成功，网关状态已更新为运行", imei);
+
             // 构建响应
             DeviceSignResponse response = new DeviceSignResponse();
             response.setDevicePhotoLogo(gateway.getGatewayImg() != null ? gateway.getGatewayImg() : "");
@@ -108,7 +143,7 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
             response.setDeviceReadIntervalRealtimeTime(0);
             response.setDeviceReadIntervalRealtimeTimeUnit("");
             response.setDeviceReadIntervalRealtimeTimeUnitName("");
-            
+
             return AndroidResponse.success(response);
         } catch (Exception e) {
             log.error("设备签到失败: {}", request.getDeviceImei(), e);
@@ -122,23 +157,28 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
     @Override
     public AndroidResponse<DeviceSignResponse> deviceHeartBeat(DeviceSignRequest request) {
         try {
-            String imei = request.getDeviceImei();
-            
+            // 确保IMEI包含BT前缀
+            String imei = ensureBTPrefix(request.getDeviceImei());
+
             // 查询网关
             BsGateway gateway = gatewayMapper.selectBsGatewayByCode(imei);
-            
+
             if (gateway == null) {
                 return AndroidResponse.error("设备不存在");
             }
-            
-            // 更新心跳信息
+
+            // 更新心跳信息（信号强度和坐标）
             gateway.setHeartbeatDate(new Date());
             gateway.setSignStrength(request.getDeviceSignal());
             gateway.setCoordinate(request.getDeviceLocationPoint());
             gatewayMapper.updateGatewayHeartbeatInfo(gateway);
-            
+
+            // 使用统一的心跳服务更新心跳时间和状态
+            // 该服务会自动处理离线恢复逻辑
+            gatewayHeartbeatService.updateHeartbeat(gateway, "android_heartbeat");
+
             log.debug("更新Android设备心跳信息: {}", imei);
-            
+
             // 构建响应
             DeviceSignResponse response = new DeviceSignResponse();
             response.setDevicePhotoLogo(gateway.getGatewayImg() != null ? gateway.getGatewayImg() : "");
@@ -150,7 +190,7 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
             response.setDeviceReadIntervalRealtimeTime(0);
             response.setDeviceReadIntervalRealtimeTimeUnit("");
             response.setDeviceReadIntervalRealtimeTimeUnitName("");
-            
+
             return AndroidResponse.success(response);
         } catch (Exception e) {
             log.error("设备心跳失败: {}", request.getDeviceImei(), e);
@@ -167,18 +207,21 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
             if (locations == null || locations.isEmpty()) {
                 return AndroidResponse.error("定位数据为空");
             }
-            
+
             // 获取最新的定位记录（最后一条）
             DeviceLocation latestLocation = locations.get(locations.size() - 1);
-            
+
+            // 确保IMEI包含BT前缀
+            String imei = ensureBTPrefix(latestLocation.getDeviceImei());
+
             // 更新网关坐标
             gatewayMapper.updateGatewayCoordinate(
-                latestLocation.getDeviceImei(),
+                imei,
                 latestLocation.getLocationPoint()
             );
             
-            log.info("更新设备定位: IMEI={}, 坐标={}", 
-                latestLocation.getDeviceImei(), latestLocation.getLocationPoint());
+            log.info("更新设备定位: IMEI={}, 坐标={}",
+                imei, latestLocation.getLocationPoint());
             
             return AndroidResponse.success(null);
         } catch (Exception e) {
@@ -239,8 +282,8 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
     @Override
     public AndroidResponse<GetDeviceResponse> getDevice(String deviceNo) {
         try {
-            // 1. 解析deviceNo，提取IMEI（去掉"BT"前缀）
-            String imei = deviceNo.startsWith("BT") ? deviceNo.substring(2) : deviceNo;
+            // 1. 确保设备编号包含BT前缀
+            String imei = ensureBTPrefix(deviceNo);
             
             // 2. 查询网关
             BsGateway gateway = gatewayMapper.selectBsGatewayByCode(imei);
@@ -302,8 +345,8 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
     @Override
     public AndroidResponse<Void> postDeviceHexs(String deviceNo, List<PostDeviceHexsRequest> hexDataList) {
         try {
-            // 1. 解析deviceNo，提取IMEI
-            String imei = deviceNo;
+            // 1. 确保设备编号包含BT前缀
+            String imei = ensureBTPrefix(deviceNo);
 
             // 2. 查询网关
             BsGateway gateway = gatewayMapper.selectBsGatewayByCode(imei);
@@ -311,10 +354,20 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
                 return AndroidResponse.error("网关不存在");
             }
 
-            // 3. 生成批次号
+            // 3. 更新网关读取时间
+            Date now = new Date();
+            gatewayMapper.updateGatewayReadDate(imei, now);
+
+            // 4. 如果网关是离线状态，恢复为运行状态
+            if (GatewayStatus.OFFLINE.equals(gateway.getGatewayStatus())) {
+                gatewayMapper.updateGatewayStatus(imei, GatewayStatus.RUNNING);
+                log.info("Android设备[{}]上传数据，网关从离线恢复为运行状态", imei);
+            }
+
+            // 5. 生成批次号
             String batchNo = DateUtils.parseDateToStr("yyyyMMddHHmmss", DateUtils.getNowDate());
 
-            // 4. 遍历每个设备的hex数据
+            // 6. 遍历每个设备的hex数据
             for (PostDeviceHexsRequest hexRequest : hexDataList) {
                 try {
                     parseAndSaveDeviceData(gateway, hexRequest, batchNo);
@@ -550,13 +603,17 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
     @Override
     public AndroidResponse<DeviceRegResponse> deviceReg(DeviceRegRequest request) {
         try {
-            String deviceNumber = "BT" + request.getDeviceNumber();
+            log.info("设备注册请求: 原始deviceNumber={}, deviceType={}, version={}",
+                request.getDeviceNumber(), request.getDeviceType(), request.getDeviceVersion());
+
+            // 确保设备编号包含BT前缀
+            String deviceNumber = ensureBTPrefix(request.getDeviceNumber());
 
             if (deviceNumber == null || deviceNumber.trim().isEmpty()) {
                 return AndroidResponse.error("设备编号不能为空");
             }
 
-            log.info("Android设备注册: deviceNumber={}, deviceType={}, version={}",
+            log.info("Android设备注册: 处理后deviceNumber={}, deviceType={}, version={}",
                     deviceNumber, request.getDeviceType(), request.getDeviceVersion());
 
             // 查询网关（使用IMEI作为网关编号）
