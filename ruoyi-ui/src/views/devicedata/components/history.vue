@@ -26,7 +26,7 @@
         </div>
         <div class="m-l-lg">
           <el-button type="primary" size="mini" @click="handleSearch">查询</el-button>
-          <el-button v-hasPermi="['export:' + permiKey + 'historical:data']" size="mini" @click="handleExport">导出</el-button>
+          <el-button type="success" size="mini" icon="el-icon-download" @click="handleExport">导出</el-button>
         </div>
       </div>
 
@@ -98,7 +98,12 @@ export default {
       })
     },
     handleExport () {
-      
+      // 导出设备历史数据
+      this.download('/business/device_data/chart/history/export', {
+        deviceId: this.id,
+        date: this.date,
+        dateType: this.type
+      }, `设备历史数据_${this.id}_${this.date}.xlsx`)
     }
   },
   created() {

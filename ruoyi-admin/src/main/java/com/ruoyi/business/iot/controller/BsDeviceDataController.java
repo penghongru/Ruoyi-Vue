@@ -1,9 +1,7 @@
 package com.ruoyi.business.iot.controller;
 
-import com.ruoyi.business.device.domain.BsDevice;
-import com.ruoyi.business.device.domain.BsGateway;
-import com.ruoyi.business.device.domain.BsHardware;
-import com.ruoyi.business.device.domain.BsHardwareProperty;
+import com.ruoyi.business.device.domain.*;
+import com.ruoyi.business.device.domain.wrapper.ProductWrapper;
 import com.ruoyi.business.device.domain.wrapper.PropertyHistory;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
@@ -40,6 +38,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.util.concurrent.TimeoutException;
 import javax.servlet.http.HttpServletResponse;
 import java.util.*;
@@ -445,6 +445,226 @@ public class BsDeviceDataController extends BaseController {
     @GetMapping("/total/history/{deviceId}")
     public AjaxResult getDeviceTotalHistory(@PathVariable("deviceId") Long deviceId) {
         return AjaxResult.success(bsDeviceDataService.getTotalPropertyHistory(deviceId));
+    }
+
+    @ApiOperation("导出设备图表历史数据（横向格式）")
+    @Log(title = "设备历史数据", businessType = BusinessType.EXPORT)
+    @PostMapping("/chart/history/export")
+    public void exportDeviceChartHistory(
+            HttpServletResponse response,
+            @RequestParam("deviceId") Long deviceId,
+            @RequestParam(value = "date", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date date,
+            @RequestParam(value = "dateType", defaultValue = "day") String dateType) {
+
+        try {
+            // 1. 查询设备信息
+            BsDevice device = deviceService.selectBsDeviceById(deviceId);
+            if (device == null) {
+                throw new ServiceException("设备不存在");
+            }
+
+            // 2. 查询硬件配置
+            BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
+            if (hardware == null || hardware.getBsHardwarePropertyList() == null) {
+                throw new ServiceException("设备硬件配置不存在");
+            }
+
+            // 3. 查询产品配置
+            ProductWrapper product = productService.selectBsProductById(hardware.getProductId());
+            if (product == null || product.getProperties() == null) {
+                throw new ServiceException("产品配置不存在");
+            }
+
+            // 4. 确定查询日期
+            Date queryDate = date != null ? date : new Date();
+
+            // 5. 收集需要导出的参数及其历史数据
+            List<PropertyDataForExport> propertyDataList = new ArrayList<>();
+
+            for (BsHardwareProperty property : hardware.getBsHardwarePropertyList()) {
+                // 获取产品属性配置
+                BsProductProperty config = product.getProperties().stream()
+                        .filter(p -> p.getCode().equals(property.getCode()))
+                        .findFirst()
+                        .orElse(null);
+
+                // 只处理配置了isChart='1'的参数
+                if (config == null || !"1".equals(config.getIsChart())) {
+                    continue;
+                }
+
+                // 查询该参数的历史数据
+                PropertyHistoryResponse historyResponse;
+                if ("week".equals(dateType)) {
+                    historyResponse = bsDeviceDataService.getPropertyHistoryByWeek(
+                            deviceId, property.getId(), queryDate);
+                } else {
+                    historyResponse = bsDeviceDataService.getPropertyHistoryByDate(
+                            deviceId, property.getId(), queryDate);
+                }
+
+                PropertyDataForExport propertyData = new PropertyDataForExport();
+                propertyData.setPropertyName(property.getName());
+                propertyData.setPropertyUnit(property.getUnit());
+                propertyData.setHistoryData(historyResponse.getData());
+
+                propertyDataList.add(propertyData);
+            }
+
+            if (propertyDataList.isEmpty()) {
+                throw new ServiceException("没有可导出的图表数据");
+            }
+
+            // 6. 构建横向数据结构
+            exportChartDataToExcel(response, device, propertyDataList, queryDate, dateType);
+
+        } catch (Exception e) {
+            log.error("导出设备图表历史数据失败: deviceId={}, date={}, dateType={}",
+                    deviceId, date, dateType, e);
+            throw new ServiceException("导出失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 导出图表数据到Excel(横向格式)
+     */
+    private void exportChartDataToExcel(HttpServletResponse response, BsDevice device,
+                                       List<PropertyDataForExport> propertyDataList,
+                                       Date queryDate, String dateType) throws IOException {
+
+        // 使用Apache POI手动构建Excel
+        org.apache.poi.ss.usermodel.Workbook workbook = new org.apache.poi.xssf.usermodel.XSSFWorkbook();
+        org.apache.poi.ss.usermodel.Sheet sheet = workbook.createSheet("设备历史数据");
+
+        // 创建表头样式
+        org.apache.poi.ss.usermodel.CellStyle headerStyle = workbook.createCellStyle();
+        headerStyle.setFillForegroundColor(org.apache.poi.ss.usermodel.IndexedColors.GREY_25_PERCENT.getIndex());
+        headerStyle.setFillPattern(org.apache.poi.ss.usermodel.FillPatternType.SOLID_FOREGROUND);
+        headerStyle.setBorderBottom(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+        headerStyle.setBorderTop(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+        headerStyle.setBorderLeft(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+        headerStyle.setBorderRight(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+        org.apache.poi.ss.usermodel.Font headerFont = workbook.createFont();
+        headerFont.setBold(true);
+        headerStyle.setFont(headerFont);
+
+        // 创建数据样式
+        org.apache.poi.ss.usermodel.CellStyle dataStyle = workbook.createCellStyle();
+        dataStyle.setBorderBottom(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+        dataStyle.setBorderTop(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+        dataStyle.setBorderLeft(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+        dataStyle.setBorderRight(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+
+        // 1. 创建表头行
+        org.apache.poi.ss.usermodel.Row headerRow = sheet.createRow(0);
+        org.apache.poi.ss.usermodel.Cell timeHeaderCell = headerRow.createCell(0);
+        timeHeaderCell.setCellValue("时间");
+        timeHeaderCell.setCellStyle(headerStyle);
+
+        for (int i = 0; i < propertyDataList.size(); i++) {
+            PropertyDataForExport propertyData = propertyDataList.get(i);
+            org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(i + 1);
+            String headerText = propertyData.getPropertyName();
+            if (propertyData.getPropertyUnit() != null && !propertyData.getPropertyUnit().isEmpty()) {
+                headerText += "(" + propertyData.getPropertyUnit() + ")";
+            }
+            cell.setCellValue(headerText);
+            cell.setCellStyle(headerStyle);
+        }
+
+        // 2. 收集所有唯一的时间点
+        Set<String> allTimePoints = new LinkedHashSet<>();
+        for (PropertyDataForExport propertyData : propertyDataList) {
+            if (propertyData.getHistoryData() != null) {
+                for (PropertyHistoryResponse.PropertyHistoryData data : propertyData.getHistoryData()) {
+                    allTimePoints.add(data.getTime());
+                }
+            }
+        }
+
+        // 3. 填充数据行
+        int rowIndex = 1;
+        for (String timePoint : allTimePoints) {
+            org.apache.poi.ss.usermodel.Row dataRow = sheet.createRow(rowIndex++);
+
+            // 时间列
+            org.apache.poi.ss.usermodel.Cell timeCell = dataRow.createCell(0);
+            timeCell.setCellValue(timePoint);
+            timeCell.setCellStyle(dataStyle);
+
+            // 各参数值列
+            for (int i = 0; i < propertyDataList.size(); i++) {
+                PropertyDataForExport propertyData = propertyDataList.get(i);
+                org.apache.poi.ss.usermodel.Cell cell = dataRow.createCell(i + 1);
+                cell.setCellStyle(dataStyle);
+
+                // 查找该时间点的数据
+                if (propertyData.getHistoryData() != null) {
+                    PropertyHistoryResponse.PropertyHistoryData matchedData = propertyData.getHistoryData().stream()
+                            .filter(d -> timePoint.equals(d.getTime()))
+                            .findFirst()
+                            .orElse(null);
+
+                    if (matchedData != null && matchedData.getValue() != null) {
+                        cell.setCellValue(matchedData.getValue().doubleValue());
+                    } else {
+                        cell.setCellValue("");
+                    }
+                } else {
+                    cell.setCellValue("");
+                }
+            }
+        }
+
+        // 4. 自动调整列宽
+        for (int i = 0; i <= propertyDataList.size(); i++) {
+            sheet.autoSizeColumn(i);
+        }
+
+        // 5. 设置响应头
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+        String fileName = String.format("设备历史数据_%s_%s.xlsx", device.getCode(), sdf.format(queryDate));
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setCharacterEncoding("utf-8");
+        response.setHeader("Content-disposition", "attachment;filename*=utf-8''" +
+                java.net.URLEncoder.encode(fileName, "UTF-8"));
+
+        // 6. 写入响应流
+        workbook.write(response.getOutputStream());
+        workbook.close();
+    }
+
+    /**
+     * 参数数据导出辅助类
+     */
+    private static class PropertyDataForExport {
+        private String propertyName;
+        private String propertyUnit;
+        private List<PropertyHistoryResponse.PropertyHistoryData> historyData;
+
+        public String getPropertyName() {
+            return propertyName;
+        }
+
+        public void setPropertyName(String propertyName) {
+            this.propertyName = propertyName;
+        }
+
+        public String getPropertyUnit() {
+            return propertyUnit;
+        }
+
+        public void setPropertyUnit(String propertyUnit) {
+            this.propertyUnit = propertyUnit;
+        }
+
+        public List<PropertyHistoryResponse.PropertyHistoryData> getHistoryData() {
+            return historyData;
+        }
+
+        public void setHistoryData(List<PropertyHistoryResponse.PropertyHistoryData> historyData) {
+            this.historyData = historyData;
+        }
     }
 
     @ApiOperation("查询设备上报数据列表")
