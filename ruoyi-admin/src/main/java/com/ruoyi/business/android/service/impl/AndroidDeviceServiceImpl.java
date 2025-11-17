@@ -303,7 +303,7 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
     public AndroidResponse<Void> postDeviceHexs(String deviceNo, List<PostDeviceHexsRequest> hexDataList) {
         try {
             // 1. 解析deviceNo，提取IMEI
-            String imei = deviceNo.startsWith("BT") ? deviceNo.substring(2) : deviceNo;
+            String imei = deviceNo;
 
             // 2. 查询网关
             BsGateway gateway = gatewayMapper.selectBsGatewayByCode(imei);
@@ -542,5 +542,53 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
         }
 
         return item;
+    }
+
+    /**
+     * 设备注册
+     */
+    @Override
+    public AndroidResponse<DeviceRegResponse> deviceReg(DeviceRegRequest request) {
+        try {
+            String deviceNumber = "BT" + request.getDeviceNumber();
+
+            if (deviceNumber == null || deviceNumber.trim().isEmpty()) {
+                return AndroidResponse.error("设备编号不能为空");
+            }
+
+            log.info("Android设备注册: deviceNumber={}, deviceType={}, version={}",
+                    deviceNumber, request.getDeviceType(), request.getDeviceVersion());
+
+            // 查询网关（使用IMEI作为网关编号）
+            BsGateway gateway = gatewayMapper.selectBsGatewayByCode(deviceNumber);
+
+            // 如果网关不存在，创建新网关
+            if (gateway == null) {
+                gateway = new BsGateway();
+                gateway.setCode(deviceNumber);
+                gateway.setName("Android设备-" + deviceNumber);
+                gateway.setDelFlag("0");
+                gateway.setCreateTime(new Date());
+                gatewayMapper.insertBsGateway(gateway);
+
+                log.info("创建新Android设备网关: deviceNumber={}, gatewayId={}", deviceNumber, gateway.getId());
+            } else {
+                // 更新设备信息
+                gateway.setUpdateTime(new Date());
+                gatewayMapper.updateBsGateway(gateway);
+
+                log.info("更新Android设备信息: deviceNumber={}, gatewayId={}", deviceNumber, gateway.getId());
+            }
+
+            // 构建响应
+            DeviceRegResponse response = new DeviceRegResponse();
+            response.setDeviceId(Long.parseLong(gateway.getId()));
+
+            return AndroidResponse.success("注册成功", response);
+
+        } catch (Exception e) {
+            log.error("设备注册失败: {}", request, e);
+            return AndroidResponse.error("注册失败: " + e.getMessage());
+        }
     }
 }

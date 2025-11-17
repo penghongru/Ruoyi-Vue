@@ -70,5 +70,13 @@ public interface IAndroidDeviceService
      * @return 响应结果
      */
     AndroidResponse<Void> postDeviceHexs(String deviceNo, List<PostDeviceHexsRequest> hexDataList);
+
+    /**
+     * 设备注册
+     *
+     * @param request 注册请求
+     * @return 注册响应
+     */
+    AndroidResponse<DeviceRegResponse> deviceReg(DeviceRegRequest request);
 }
 

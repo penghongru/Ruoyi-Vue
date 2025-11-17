@@ -116,6 +116,12 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter
                 .antMatchers(HttpMethod.GET, "/", "/*.html", "/**/*.html", "/**/*.css", "/**/*.js", "/profile/**").permitAll()
                 .antMatchers("/swagger-ui.html", "/swagger-resources/**", "/webjars/**", "/*/api-docs", "/druid/**").permitAll()
                 .antMatchers("/test/user/**").permitAll()
+                // Android设备接口，允许匿名访问
+                .antMatchers("/sys/**").permitAll()
+                .antMatchers("/DeviceAliyun/**").permitAll()
+                .antMatchers("/DeviceBase/**").permitAll()
+                .antMatchers("/DeviceIot/**").permitAll()
+                .antMatchers("/Member/**").permitAll()
                 // 除上面外的所有请求全部需要鉴权认证
                 .anyRequest().authenticated()
                 .and()
