@@ -75,7 +75,7 @@ public class NettyServerHandler extends BaseHandler<Object> {
                             buf.getBytes(buf.readerIndex(), rawBytes);
                             // SimpleChannelInboundHandler会自动释放ByteBuf
                         } else if (msg instanceof String) {
-                            // 处理String类型消息（心跳、注册）
+                            // 处理String类型消息（心跳、注册、BT网关Modbus响应）
                             String strMsg = (String) msg;
                             LOGGER.debug("接收到String消息，长度: {}", strMsg.length());
                             // 由于心跳和注册消息不需要CRC校验，直接返回
@@ -83,12 +83,115 @@ public class NettyServerHandler extends BaseHandler<Object> {
                                 LOGGER.debug("检测到心跳或注册消息，无需CRC校验");
                                 future.complete(strMsg);
                                 ctx.channel().attr(RESPONSE_FUTURE).set(null);
-                                
+
                                 // 信道完成了一个响应，检查是否有下一个待处理的指令
                                 processNextCommandInQueue(ctx.channel());
                                 return;
                             }
-                            // 否则将字符串转为字节数组
+
+                            // 检查是否是十六进制字符串(BT网关的Modbus响应)
+                            // 判断条件: 只包含0-9和A-F字符,且长度为偶数
+                            if (isHexString(strMsg)) {
+                                LOGGER.debug("检测到十六进制字符串响应(BT网关),直接使用");
+                                // 直接使用十六进制字符串,不需要转换
+                                String hexData = strMsg.toUpperCase();
+                                String gatewayCode = Optional.of(ctx).map(ChannelHandlerContext::channel)
+                                        .map(channel -> channel.attr(GATEWAY_CODE).get())
+                                        .orElse("");
+
+                                LOGGER.info("接收到网关 {} 返回数据:{}", gatewayCode, hexData);
+
+                                // 获取发送的指令
+                                String sentCommand = ctx.channel().attr(SENT_COMMAND).get();
+
+                                // 校验响应数据
+                                boolean validationPassed = false;
+                                if (sentCommand != null && !sentCommand.isEmpty()) {
+                                    // 提取实际的Modbus指令用于校验
+                                    // 如果指令包含子网关编码(格式: {子网关编码}|{Modbus指令}),提取Modbus部分
+                                    String actualModbusCommand = sentCommand;
+                                    if (sentCommand.contains("|")) {
+                                        String[] parts = sentCommand.split("\\|", 2);
+                                        if (parts.length == 2) {
+                                            actualModbusCommand = parts[1];
+                                            LOGGER.debug("提取实际Modbus指令用于校验: 原始={}, 提取={}", sentCommand, actualModbusCommand);
+                                        }
+                                    }
+
+                                    ModbusResponseValidator.ValidationResult validationResult =
+                                        ModbusResponseValidator.validate(actualModbusCommand, hexData);
+
+                                    if (validationResult.isValid()) {
+                                        LOGGER.debug("响应数据校验通过: 网关={}", gatewayCode);
+                                        validationPassed = true;
+                                    } else {
+                                        LOGGER.error("响应数据校验失败: 网关={}, 原因={}, 发送指令={}, 实际Modbus指令={}, 响应数据={}",
+                                            gatewayCode, validationResult.getMessage(), sentCommand, actualModbusCommand, hexData);
+
+                                        // 校验失败,不解析数据,返回空字符串
+                                        future.complete("");
+                                        ctx.channel().attr(RESPONSE_FUTURE).set(null);
+                                        ctx.channel().attr(SENT_COMMAND).set(null);
+
+                                        // 处理下一个命令
+                                        processNextCommandInQueue(ctx.channel());
+                                        return;
+                                    }
+                                } else {
+                                    // 没有记录发送的指令,只进行CRC校验
+                                    LOGGER.warn("未找到发送的指令记录,仅进行CRC校验: 网关={}", gatewayCode);
+                                    // 将十六进制字符串转为字节数组进行CRC校验
+                                    byte[] hexBytes = hexStringToByteArray(hexData);
+                                    if (!ModbusRtuUtils.validateCrcEither(hexBytes)) {
+                                        LOGGER.error("CRC校验失败: 网关={}, 响应数据={}", gatewayCode, hexData);
+
+                                        // CRC校验失败,返回空字符串
+                                        future.complete("");
+                                        ctx.channel().attr(RESPONSE_FUTURE).set(null);
+                                        ctx.channel().attr(SENT_COMMAND).set(null);
+
+                                        // 处理下一个命令
+                                        processNextCommandInQueue(ctx.channel());
+                                        return;
+                                    }
+                                    validationPassed = true;
+                                }
+
+                                // 校验通过,检查响应时间并返回数据
+                                if (validationPassed) {
+                                    // 检查响应时间（从指令实际发送到收到响应的时间）
+                                    CommandTask currentTask = CURRENT_TASKS.get(ctx.channel());
+
+                                    if (currentTask != null && currentTask.getSendTime() != null) {
+                                        long responseTime = System.currentTimeMillis() - currentTask.getSendTime();
+
+                                        if (responseTime > COMMAND_RESPONSE_TIMEOUT) {
+                                            LOGGER.error("网关: {} 指令响应超时! 响应时间: {}ms, 超时限制: {}ms, 指令: {}",
+                                                    gatewayCode, responseTime, COMMAND_RESPONSE_TIMEOUT, sentCommand);
+                                            future.completeExceptionally(new ServiceException("终端响应超时"));
+                                        } else {
+                                            LOGGER.debug("网关: {} 指令响应正常, 响应时间: {}ms, 指令: {}",
+                                                    gatewayCode, responseTime, sentCommand);
+                                            future.complete(hexData);
+                                        }
+                                    } else {
+                                        // 没有记录发送时间，直接返回数据
+                                        LOGGER.debug("网关: {} 未记录发送时间，直接返回数据", gatewayCode);
+                                        future.complete(hexData);
+                                    }
+
+                                    // 清理当前任务
+                                    CURRENT_TASKS.remove(ctx.channel());
+                                    ctx.channel().attr(RESPONSE_FUTURE).set(null);
+                                    ctx.channel().attr(SENT_COMMAND).set(null);
+
+                                    // 信道完成了一个响应，检查是否有下一个待处理的指令
+                                    processNextCommandInQueue(ctx.channel());
+                                }
+                                return;
+                            }
+
+                            // 否则将字符串转为字节数组(普通字符串消息)
                             ByteBuf buffer = Unpooled.wrappedBuffer(strMsg.getBytes());
                             try {
                                 rawBytes = new byte[buffer.readableBytes()];
@@ -117,15 +220,26 @@ public class NettyServerHandler extends BaseHandler<Object> {
                         // 校验响应数据
                         boolean validationPassed = false;
                         if (sentCommand != null && !sentCommand.isEmpty()) {
+                            // 提取实际的Modbus指令用于校验
+                            // 如果指令包含子网关编码(格式: {子网关编码}|{Modbus指令}),提取Modbus部分
+                            String actualModbusCommand = sentCommand;
+                            if (sentCommand.contains("|")) {
+                                String[] parts = sentCommand.split("\\|", 2);
+                                if (parts.length == 2) {
+                                    actualModbusCommand = parts[1];
+                                    LOGGER.debug("提取实际Modbus指令用于校验: 原始={}, 提取={}", sentCommand, actualModbusCommand);
+                                }
+                            }
+
                             ModbusResponseValidator.ValidationResult validationResult =
-                                ModbusResponseValidator.validate(sentCommand, hexData);
+                                ModbusResponseValidator.validate(actualModbusCommand, hexData);
 
                             if (validationResult.isValid()) {
                                 LOGGER.debug("响应数据校验通过: 网关={}", gatewayCode);
                                 validationPassed = true;
                             } else {
-                                LOGGER.error("响应数据校验失败: 网关={}, 原因={}, 发送指令={}, 响应数据={}",
-                                    gatewayCode, validationResult.getMessage(), sentCommand, hexData);
+                                LOGGER.error("响应数据校验失败: 网关={}, 原因={}, 发送指令={}, 实际Modbus指令={}, 响应数据={}",
+                                    gatewayCode, validationResult.getMessage(), sentCommand, actualModbusCommand, hexData);
 
                                 // 校验失败,不解析数据,返回空字符串
                                 future.complete("");
@@ -307,6 +421,17 @@ public class NettyServerHandler extends BaseHandler<Object> {
      */
     private boolean isHeartbeatOrRegister(String msg) {
         return msg.startsWith("4000041000") || msg.startsWith("8000041000");
+    }
+
+    /**
+     * 判断字符串是否为十六进制字符串
+     * 条件: 只包含0-9和A-F字符(不区分大小写),且长度为偶数
+     */
+    private boolean isHexString(String str) {
+        if (str == null || str.isEmpty() || str.length() % 2 != 0) {
+            return false;
+        }
+        return str.matches("^[0-9A-Fa-f]+$");
     }
 
     /**
