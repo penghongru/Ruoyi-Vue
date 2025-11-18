@@ -533,11 +533,26 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
                     hexValue
                 );
 
-                // 存储到TDengine
-                // 使用设备编码_属性编码作为子表标识
-                String subTableKey = device.getCode() + "_" + property.getCode();
+                // 存储到TDengine (传递完整的TAGS信息)
                 boolean success = tdengineCollectorJdbcUtil.insertDeviceData(
-                    subTableKey,
+                    // Gateway信息
+                    Long.parseLong(gateway.getId()),
+                    gateway.getCode(),
+                    gateway.getName(),
+                    // Device信息
+                    device.getId(),
+                    device.getCode(),
+                    device.getName(),
+                    // Hardware信息
+                    hardware.getId(),
+                    hardware.getCode(),
+                    hardware.getName(),
+                    // Property信息
+                    property.getId(),
+                    property.getCode(),
+                    property.getName(),
+                    property.getUnit(),
+                    // 数据值
                     convertedValue,
                     hexValue,
                     batchNo

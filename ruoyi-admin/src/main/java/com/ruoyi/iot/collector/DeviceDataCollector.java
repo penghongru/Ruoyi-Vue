@@ -122,6 +122,13 @@ public class DeviceDataCollector {
      */
     public List<BsDeviceData> collectDataFromGateway(BsGateway gateway) {
         try {
+            // ✅ 跳过BT开头的大网关（Android App会自动采集并上报子网关数据）
+            if (gateway.getCode() != null && gateway.getCode().startsWith("BT")) {
+                LOGGER.info(">>> 跳过BT大网关[{} ({})]的数据采集，该网关由Android App自动采集上报",
+                        gateway.getName(), gateway.getCode());
+                return Collections.emptyList();
+            }
+
             // 查询网关下的所有设备
             BsDevice query = new BsDevice();
             query.setGatewayId(gateway.getId());
