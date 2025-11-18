@@ -23,7 +23,7 @@
               <div style="width: 200%; height: 200%; transform: scale(0.5); position: absolute; left: -50%; bottom: -50%;">
                 <div :style="'position: relative; width: 100%; height: 100%; background-image: url(\'' + backgroundImg + '\'); background-repeat: no-repeat; background-size: 100%;'">
                   <Material :obj="item" :idx="idx" v-for="(item, idx) in metadata.list" :key="idx" @setActive="setActive" :class="active === idx ? 'b-all' : 'material-item'" />
-                  <div v-if="metadata.show_box === 'true'" class="pos-a" style="top: 100px; right: 10px; height: calc(100% - 150px); padding: 10px; background-color: rgb(0 35 115 / 70%); width: 30%; min-width: 420px;">
+                  <div v-if="metadata.show_box === 'true'" class="pos-a" style="top: 100px; right: 10px; height: calc(100% - 150px); padding: 10px; background-color: rgb(0 35 115 / 70%); width: 480px;">
                     <ShowBox />
                   </div>
                   <div class="t-c" style="position: absolute; top: 10px; left: 0px; width: 100%; font-size: 46px; color: #fff; font-weight: 500;">
@@ -50,7 +50,7 @@
     <div v-else :style="styleStr">
       <div :style="'position: relative; width: 100%; height: 100%; background-image: url(\'' + backgroundImg + '\'); background-repeat: no-repeat; background-size: cover; background-position: top center;'">
         <Material :obj="item" :show="show" :idx="idx" v-for="(item, idx) in metadata.list" :key="idx" class="material-item" :is-show="isShow" :hide-box="hideBox" />
-        <div v-if="metadata.show_box === 'true'" class="pos-a" style="top: 100px; right: 10px; height: calc(100% - 150px); padding: 10px; background-color: rgb(0 35 115 / 70%); width: 30%; min-width: 420px;">
+        <div v-if="metadata.show_box === 'true'" class="pos-a" style="top: 100px; right: 10px; height: calc(100% - 150px); padding: 10px; background-color: rgb(0 35 115 / 70%); width: 480px;">
           <ShowBox :list="metadata.list" @upRefTime="upRefTime" />
         </div>
         <div v-if="type === '1'" class="t-c" style="position: absolute; top: 10px; left: 10px; font-size: 14px; color: #fff;">
