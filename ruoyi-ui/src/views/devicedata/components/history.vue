@@ -26,7 +26,7 @@
         </div>
         <div class="m-l-lg">
           <el-button type="primary" size="mini" @click="handleSearch">查询</el-button>
-          <el-button v-hasPermi="['export:' + permiKey + 'historical:data']" type="success" size="mini" icon="el-icon-download" @click="handleExport">导出</el-button>
+          <el-button v-hasPermi="['export:' + permiKey + ':historical:data']" type="success" size="mini" icon="el-icon-download" @click="handleExport">导出</el-button>
         </div>
       </div>
 
