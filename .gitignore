@@ -48,3 +48,5 @@ nbdist/
 .vscode/settings.json
 ruoyi-ui/.env.development
 unpackage/
+/iot_biteman_android/.gradle/
+/iot_biteman_android/app/release/
