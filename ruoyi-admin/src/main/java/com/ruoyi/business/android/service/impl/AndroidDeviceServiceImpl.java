@@ -565,8 +565,20 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
      */
     private GetDeviceResponse.DeviceType buildDeviceType(BsHardware hardware) {
         GetDeviceResponse.DeviceType deviceType = new GetDeviceResponse.DeviceType();
-        deviceType.setDeviceTypeNo(hardware.getCode());
+
+        // 设置基本信息
+        deviceType.setId(hardware.getId());
+        deviceType.setProductId(hardware.getProductId());
+        deviceType.setProductName(hardware.getProductName());
         deviceType.setDeviceTypeName(hardware.getName());
+        deviceType.setDeviceTypeNo(hardware.getCode());
+
+        // ✅ 转换read_command: 从JSON数组格式转换为逗号分隔的字符串格式
+        // 数据库格式: ["010300000056"] 或 ["010300000056","010300000010"]
+        // App期望格式: "010300000056" 或 "010300000056,010300000010"
+        String readCommand = convertReadCommandForApp(hardware.getReadCommand());
+        deviceType.setDeviceTypeHexRead(readCommand);
+        deviceType.setDeviceTypeHexModbus("");  // BsHardware中没有modbusCommand字段,暂时设置为空字符串
 
         // 查询该硬件的所有属性配置（硬件属性）
         List<DeviceTypeField> detailFields = new ArrayList<>();
@@ -607,38 +619,66 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
         DeviceTypeField field = new DeviceTypeField();
 
         // 从硬件属性获取的字段
+        field.setId(hardwareProperty.getId());
+        field.setDeviceTypeId(hardwareProperty.getHardwareId());
         field.setDeviceTypeFieldCode(hardwareProperty.getCode());
         field.setDeviceTypeFieldStart(hardwareProperty.getReadLocation() != null ? hardwareProperty.getReadLocation().intValue() : 0);
         field.setDeviceTypeFieldLength(hardwareProperty.getReadLength() != null ? hardwareProperty.getReadLength().intValue() : 0);
-        field.setDeviceTypeFieldRate(hardwareProperty.getExpandFactor() != null ? hardwareProperty.getExpandFactor().doubleValue() : 1.0);
-        field.setDeviceTypeFieldDecimalDigits(0);  // 暂时设置为0，BsHardwareProperty中没有decimalDigits字段
+        field.setDeviceTypeFieldRate(hardwareProperty.getExpandFactor() != null ? hardwareProperty.getExpandFactor() : 1.0);
+        field.setDeviceTypeFieldRateAdd(hardwareProperty.getOffsetValue() != null ? hardwareProperty.getOffsetValue() : 0.0);
+        field.setDeviceTypeFieldValueType(hardwareProperty.getType() != null ? hardwareProperty.getType() : "");
+        field.setDeviceTypeFieldValueSeqno(hardwareProperty.getSerialNumber() != null ? hardwareProperty.getSerialNumber().intValue() : 0);
+        field.setDeviceTypeAtSeqno(hardwareProperty.getSerialNumber() != null ? hardwareProperty.getSerialNumber().intValue() : 0);
+        field.setDeviceTypeAtReadIndex(0);  // 暂时设置为0
+        field.setDeviceTypeFieldDecimalDigits(0);  // 暂时设置为0
 
         // 从产品属性获取的字段（如果存在）
         if (productProperty != null) {
+            field.setDeviceTypeFieldId(productProperty.getId());
             field.setDeviceTypeFieldName(productProperty.getName() != null ? productProperty.getName() : "");
             field.setDeviceTypeFieldUnit(productProperty.getUnit() != null ? productProperty.getUnit() : "");
             field.setDeviceTypeFieldType(productProperty.getType() != null ? productProperty.getType() : "");
             field.setDeviceTypeFieldValue(productProperty.getDefaultValue() != null ? productProperty.getDefaultValue() : "");
             field.setDeviceTypeFieldValueOption(productProperty.getValueOption() != null ? productProperty.getValueOption() : "");
-            field.setDeviceTypeFieldFlag(productProperty.getFieldFlag() != null ? productProperty.getFieldFlag() : 0);
+
+            // 类型转换: Integer -> Boolean
+            field.setDeviceTypeFieldFlag(productProperty.getFieldFlag() != null && productProperty.getFieldFlag() != 0);
+            field.setDeviceTypeFieldValueFlag(false);  // 默认false
+
+            field.setDeviceTypeFieldIsHave("1".equals(productProperty.getIsShow()));
+            field.setDeviceTypeFieldIsSetting("1".equals(productProperty.getIsSetter()));
             field.setDeviceTypeFieldAlarmEnable(productProperty.getIsAlarm() != null ? productProperty.getIsAlarm() : "0");
             field.setDeviceTypeFieldAlarmType("");  // 暂时没有对应字段
             field.setDeviceTypeFieldAlarmValue(productProperty.getAlarm1() != null ? productProperty.getAlarm1() : "");
             field.setDeviceTypeFieldAlarmValueMax(productProperty.getMax() != null ? productProperty.getMax().toString() : "");
             field.setDeviceTypeFieldAlarmValueMin(productProperty.getMin() != null ? productProperty.getMin().toString() : "");
+
+            // 类型转换: Double -> String
+            field.setProductFieldWarnFlag("1".equals(productProperty.getIsAlarm()));
+            field.setProductFieldWarnLevel1(productProperty.getAlarm1() != null ? productProperty.getAlarm1() : "");
+            field.setProductFieldWarnLevel2(productProperty.getAlarm2() != null ? productProperty.getAlarm2() : "");
+            field.setProductFieldWarnLevel3(productProperty.getAlarm3() != null ? productProperty.getAlarm3() : "");
         } else {
             // 产品属性不存在时，使用默认值
+            field.setDeviceTypeFieldId(0L);
             field.setDeviceTypeFieldName(hardwareProperty.getCode());
             field.setDeviceTypeFieldUnit("");
             field.setDeviceTypeFieldType("");
             field.setDeviceTypeFieldValue("");
             field.setDeviceTypeFieldValueOption("");
-            field.setDeviceTypeFieldFlag(0);
+            field.setDeviceTypeFieldFlag(false);
+            field.setDeviceTypeFieldValueFlag(false);
+            field.setDeviceTypeFieldIsHave(false);
+            field.setDeviceTypeFieldIsSetting(false);
             field.setDeviceTypeFieldAlarmEnable("0");
             field.setDeviceTypeFieldAlarmType("");
             field.setDeviceTypeFieldAlarmValue("");
             field.setDeviceTypeFieldAlarmValueMax("");
             field.setDeviceTypeFieldAlarmValueMin("");
+            field.setProductFieldWarnFlag(false);
+            field.setProductFieldWarnLevel1("");
+            field.setProductFieldWarnLevel2("");
+            field.setProductFieldWarnLevel3("");
         }
 
         // 设置其他字段的默认值
@@ -733,6 +773,54 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
         } catch (Exception e) {
             log.error("设备注册失败: {}", request, e);
             return AndroidResponse.error("注册失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 转换read_command格式: 从JSON数组转换为逗号分隔的字符串
+     *
+     * @param readCommand 数据库中的read_command字段,格式为JSON数组: ["010300000056"] 或 ["010300000056","010300000010"]
+     * @return App期望的格式: "010300000056" 或 "010300000056,010300000010"
+     */
+    private String convertReadCommandForApp(String readCommand) {
+        if (readCommand == null || readCommand.trim().isEmpty()) {
+            return "";
+        }
+
+        try {
+            // 去除首尾空格
+            String trimmed = readCommand.trim();
+
+            // 检查是否是JSON数组格式
+            if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+                // 解析JSON数组
+                com.alibaba.fastjson2.JSONArray jsonArray = com.alibaba.fastjson2.JSON.parseArray(trimmed);
+
+                // 过滤空字符串并用逗号连接
+                List<String> commands = new ArrayList<>();
+                for (int i = 0; i < jsonArray.size(); i++) {
+                    String cmd = jsonArray.getString(i);
+                    if (cmd != null && !cmd.trim().isEmpty()) {
+                        // 验证是否是有效的hex字符串
+                        if (cmd.matches("^[0-9A-Fa-f]+$")) {
+                            commands.add(cmd);
+                        } else {
+                            log.warn("跳过非法的hex指令: {}", cmd);
+                        }
+                    }
+                }
+
+                String result = String.join(",", commands);
+                log.debug("转换read_command: {} -> {}", readCommand, result);
+                return result;
+            } else {
+                // 如果不是JSON数组格式,直接返回(可能已经是逗号分隔的格式)
+                log.debug("read_command不是JSON数组格式,直接返回: {}", readCommand);
+                return trimmed;
+            }
+        } catch (Exception e) {
+            log.error("转换read_command失败: {}", readCommand, e);
+            return "";
         }
     }
 }

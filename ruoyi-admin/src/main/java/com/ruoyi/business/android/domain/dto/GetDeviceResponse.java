@@ -48,6 +48,18 @@ public class GetDeviceResponse
     @ApiModel("设备类型配置")
     public static class DeviceType
     {
+        /** ID */
+        @ApiModelProperty(value = "ID", required = true)
+        private Long id;
+
+        /** 产品ID */
+        @ApiModelProperty(value = "产品ID", required = true)
+        private Long productId;
+
+        /** 产品名称 */
+        @ApiModelProperty(value = "产品名称")
+        private String productName;
+
         /** 设备类型编号 */
         @ApiModelProperty(value = "设备类型编号", required = true)
         private String deviceTypeNo;
@@ -60,9 +72,43 @@ public class GetDeviceResponse
         @ApiModelProperty(value = "设备读取指令(十六进制)", required = true)
         private String deviceTypeHexRead;
 
+        /** Modbus指令 */
+        @ApiModelProperty(value = "Modbus指令")
+        private String deviceTypeHexModbus;
+
         /** 字段配置列表 */
         @ApiModelProperty(value = "字段配置列表", required = true)
         private List<DeviceTypeField> detail_Fields;
+
+        public Long getId()
+        {
+            return id;
+        }
+
+        public void setId(Long id)
+        {
+            this.id = id;
+        }
+
+        public Long getProductId()
+        {
+            return productId;
+        }
+
+        public void setProductId(Long productId)
+        {
+            this.productId = productId;
+        }
+
+        public String getProductName()
+        {
+            return productName;
+        }
+
+        public void setProductName(String productName)
+        {
+            this.productName = productName;
+        }
 
         public String getDeviceTypeNo()
         {
@@ -92,6 +138,16 @@ public class GetDeviceResponse
         public void setDeviceTypeHexRead(String deviceTypeHexRead)
         {
             this.deviceTypeHexRead = deviceTypeHexRead;
+        }
+
+        public String getDeviceTypeHexModbus()
+        {
+            return deviceTypeHexModbus;
+        }
+
+        public void setDeviceTypeHexModbus(String deviceTypeHexModbus)
+        {
+            this.deviceTypeHexModbus = deviceTypeHexModbus;
         }
 
         public List<DeviceTypeField> getDetail_Fields()
