@@ -46,9 +46,11 @@
     },
     methods: {
       handleClick (item) {
-        this.$router.push({
-          path: '/project_monitor/customer_configuration/info/' + item.jumpConfigurationId
-        })
+        if (item.jumpConfigurationId) {
+          this.$router.push({
+            path: '/project_monitor/customer_configuration/info/' + item.jumpConfigurationId
+          })
+        }
       },
       init() {
         listCustomer_configuration({ type: 2 }).then((res) => {

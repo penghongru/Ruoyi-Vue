@@ -148,12 +148,8 @@
       <el-table-column align="center" label="序列号" prop="sequenceCode"/>
       <el-table-column align="center" label="状态" prop="status">
         <template slot-scope="scope">
-          <div v-if="scope.row.status === '0'">
-            待回复
-          </div>
-          <div v-else>
-            已通过
-          </div>
+          <el-tag v-if="scope.row.status === '0'" type="warning">待回复</el-tag>
+          <el-tag v-else type="success">已通过</el-tag>
         </template>
       </el-table-column>
       <el-table-column align="center" label="回复时间" prop="replyDate" width="180">
