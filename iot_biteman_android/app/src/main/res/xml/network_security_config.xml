@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- 允许特定域名/IP的HTTP明文流量 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- 公网服务器 -->
+        <domain includeSubdomains="true">47.107.230.14</domain>
+        <!-- 局域网服务器 -->
+        <domain includeSubdomains="true">192.168.101.64</domain>
+    </domain-config>
+</network-security-config>
+
