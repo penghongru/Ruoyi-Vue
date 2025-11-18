@@ -122,14 +122,14 @@
                       :row-class-name="rowBsGatewayDeviceIndex" @selection-change="handleBsGatewayDeviceSelectionChange">
               <el-table-column align="center" type="selection" width="50"/>
               <el-table-column align="center" label="序号" prop="index" width="50"/>
-              <el-table-column label="485编号" prop="cmdCode" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.cmdCode" placeholder="请输入485编号"/>
-                </template>
-              </el-table-column>
               <el-table-column label="设备编号" prop="code" width="150">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.code" placeholder="请输入设备编号"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="子网关编码" prop="subGatewayCode" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.subGatewayCode" placeholder="请输入子网关编码"/>
                 </template>
               </el-table-column>
               <el-table-column label="设备名称" prop="name" min-width="150">
@@ -137,34 +137,28 @@
                   <el-input v-model="scope.row.name" placeholder="请输入设备名称"/>
                 </template>
               </el-table-column>
-              <el-table-column label="硬件编号" prop="hardwareId" width="260">
+              <el-table-column label="485编号" prop="cmdCode" width="150">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.cmdCode" placeholder="请输入485编号"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="设备硬件" prop="hardwareId" width="260">
                 <template slot-scope="scope">
                   <ChoiceHardware v-model="scope.row.hardwareId"/>
                 </template>
               </el-table-column>
-              <!-- <el-table-column label="硬件名称" prop="hardwareName" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.hardwareName" placeholder="请输入硬件名称"/>
-                </template>
-              </el-table-column> -->
               <el-table-column label="设备型号" prop="model" width="150">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.model" placeholder="请输入设备型号"/>
                 </template>
               </el-table-column>
-              <!-- <el-table-column label="型号名称" prop="modelName" width="150">
+              <el-table-column label="测试" prop="isTest" width="80" align="center">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.modelName" placeholder="请输入型号名称"/>
-                </template>
-              </el-table-column> -->
-              <!-- <el-table-column label="子网关编号" prop="subnetCoed" min-width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.subnetCoed" placeholder="请输入子网关编号"/>
-                </template>
-              </el-table-column> -->
-              <el-table-column label="是否测试" prop="isTest" width="150">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.isTest" placeholder="请输入是否测试"/>
+                  <el-switch
+                    v-model="scope.row.isTest"
+                    active-value="1"
+                    inactive-value="0"
+                  />
                 </template>
               </el-table-column>
             </el-table>
@@ -226,8 +220,38 @@
             </el-row>
           </el-tab-pane>
           <el-tab-pane label="指令测试">
+            <!-- BT网关提示信息 -->
+            <el-alert
+              v-if="isBtGateway"
+              title="大网关指令测试说明"
+              type="info"
+              description="大网关(BT开头)需要选择子网关编码后才能发送指令, 系统会自动组合为: {子网关编码}|{指令}"
+              :closable="false"
+              show-icon
+              class="m-b">
+            </el-alert>
+
+            <!-- 子网关编码选择器(仅BT网关显示) -->
+            <el-form-item v-if="isBtGateway" label="子网关编码" prop="selectedSubGatewayCode">
+              <el-select
+                v-model="selectedSubGatewayCode"
+                placeholder="请选择子网关编码"
+                filterable
+                clearable>
+                <el-option
+                  v-for="code in subGatewayCodesFromDevices"
+                  :key="code"
+                  :label="code"
+                  :value="code">
+                </el-option>
+              </el-select>
+              <span v-if="subGatewayCodesFromDevices.length === 0" style="color: #909399; font-size: 12px; margin-left: 10px;">
+                该网关下暂无设备配置子网关编码
+              </span>
+            </el-form-item>
+
             <el-form-item label="发送内容" prop="testCommand">
-              <el-input v-model="testCommand" placeholder="请输入物联网卡号"/>
+              <el-input v-model="testCommand" placeholder="请输入指令内容"/>
             </el-form-item>
             <el-form-item label="">
               <el-button type="primary" @click="sendCommand">发送指令</el-button>
@@ -285,6 +309,7 @@ export default {
 
       testCommand: '',
       returnCommand: '',
+      selectedSubGatewayCode: '', // 选中的子网关编码
 
       areaModel: [],
       areaOptions: pcaTextArr,
@@ -296,12 +321,50 @@ export default {
       rules: {}
     };
   },
+  computed: {
+    // 判断是否为BT网关
+    isBtGateway() {
+      return this.form.code && this.form.code.startsWith('BT');
+    },
+    // 从设备列表中提取子网关编码(去重,去空)
+    subGatewayCodesFromDevices() {
+      if (!this.deviceList || this.deviceList.length === 0) {
+        return [];
+      }
+      // 提取子网关编码,过滤空值,去重,排序
+      const codes = this.deviceList
+        .map(device => device.subGatewayCode)
+        .filter(code => code && code.trim() !== '')
+        .filter((code, index, self) => self.indexOf(code) === index) // 去重
+        .sort();
+      return codes;
+    }
+  },
   created() {
     this.getList();
   },
   methods: {
     sendCommand () {
-      sendCommand(this.form.code, this.testCommand).then(response => {
+      // 校验指令内容
+      if (!this.testCommand) {
+        this.$modal.msgWarning("请输入指令内容");
+        return;
+      }
+
+      // 如果是BT网关,校验子网关编码
+      if (this.isBtGateway && !this.selectedSubGatewayCode) {
+        this.$modal.msgWarning("请选择子网关编码");
+        return;
+      }
+
+      // 组合指令: BT网关需要添加子网关编码前缀
+      let finalCommand = this.testCommand;
+      if (this.isBtGateway && this.selectedSubGatewayCode) {
+        finalCommand = `${this.selectedSubGatewayCode}|${this.testCommand}`;
+      }
+
+      // 发送指令
+      sendCommand(this.form.code, finalCommand).then(response => {
         this.$modal.msgSuccess("发送成功");
         this.returnCommand = response.msg;
       })
@@ -355,6 +418,10 @@ export default {
       };
       this.deviceList = [];
       this.areaModel = [];
+      // 重置指令测试相关数据
+      this.testCommand = '';
+      this.returnCommand = '';
+      this.selectedSubGatewayCode = '';
       this.resetForm("form");
     },
     /** 新增按钮操作 */

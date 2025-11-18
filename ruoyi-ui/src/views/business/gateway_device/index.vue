@@ -133,17 +133,24 @@
     <el-table v-loading="loading" :data="gateway_deviceList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="编号" prop="id"/>
-      <el-table-column align="center" label="网关编号" prop="gatewayId"/>
-      <el-table-column align="center" label="子网关编号" prop="subnetCoed"/>
-      <el-table-column align="center" label="设备编号" prop="code"/>
-      <el-table-column align="center" label="设备名称" prop="name"/>
-      <el-table-column align="center" label="硬件编号" prop="hardwareId"/>
-      <el-table-column align="center" label="硬件名称" prop="hardwareName"/>
-      <el-table-column align="center" label="型号编号" prop="modelId"/>
-      <el-table-column align="center" label="型号名称" prop="modelName"/>
-      <el-table-column align="center" label="是否测试" prop="isTest"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" label="序号" type="index" width="55"/>
+      <el-table-column align="center" label="设备编号" prop="code" min-width="120"/>
+      <el-table-column align="center" label="子网关编码" prop="subnetCoed" min-width="120"/>
+      <el-table-column align="center" label="设备名称" prop="name" min-width="150"/>
+      <el-table-column align="center" label="485编号" prop="cmdCode" min-width="100"/>
+      <el-table-column align="center" label="设备硬件" prop="hardwareName" min-width="120"/>
+      <el-table-column align="center" label="设备型号" prop="modelName" min-width="120"/>
+      <el-table-column align="center" label="测试" width="80">
+        <template slot-scope="scope">
+          <el-switch
+            v-model="scope.row.isTest"
+            active-value="1"
+            inactive-value="0"
+            @change="handleTestChange(scope.row)"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="150">
         <template slot-scope="scope">
           <el-button
             v-hasPermi="['business:gateway_device:edit']"
@@ -420,6 +427,18 @@ export default {
         this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {
+      });
+    },
+    /** 测试开关变更 */
+    handleTestChange(row) {
+      const text = row.isTest === "1" ? "启用" : "停用";
+      this.$modal.confirm('确认要"' + text + '"测试模式吗？').then(() => {
+        return updateGateway_device(row);
+      }).then(() => {
+        this.$modal.msgSuccess(text + "成功");
+        this.getList();
+      }).catch(() => {
+        row.isTest = row.isTest === "0" ? "1" : "0";
       });
     },
     /** 导出按钮操作 */

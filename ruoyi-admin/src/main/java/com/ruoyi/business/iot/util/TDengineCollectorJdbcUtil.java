@@ -82,6 +82,7 @@ public class TDengineCollectorJdbcUtil {
                     stmt = conn.createStatement();
                 }
             } catch (Exception e) {
+                log.error("创建Statement失败", e);
                 if (conn != null) {
                     try {
                         conn.close();
@@ -96,6 +97,13 @@ public class TDengineCollectorJdbcUtil {
                         log.debug("关闭Connection失败", err);
                     }
                 }
+                return false; // ✅ 创建Statement失败时直接返回false
+            }
+
+            // ✅ 检查stmt是否创建成功
+            if (stmt == null) {
+                log.error("Statement创建失败，stmt为null");
+                return false;
             }
 
             // 4. 直接执行SQL（不使用预处理器）
@@ -261,25 +269,72 @@ public class TDengineCollectorJdbcUtil {
     }
 
     /**
-     * 直接插入设备数据
-     * 修复：使用清理后的设备编码作为表名
+     * 直接插入设备数据(带完整TAGS)
      *
-     * @param deviceCode  设备编码
-     * @param dataValue   数据值
+     * @param gatewayId 网关ID
+     * @param gatewayCode 网关编码
+     * @param gatewayName 网关名称
+     * @param deviceId 设备ID
+     * @param deviceCode 设备编码
+     * @param deviceName 设备名称
+     * @param hardwareId 硬件ID
+     * @param hardwareCode 硬件编码
+     * @param hardwareName 硬件名称
+     * @param propertyId 属性ID
+     * @param propertyCode 属性编码
+     * @param propertyName 属性名称
+     * @param propertyUnit 属性单位
+     * @param dataValue 数据值
      * @param originValue 原始值
-     * @param batchNo     批次号
+     * @param batchNo 批次号
      * @return 是否执行成功
      */
-    public boolean insertDeviceData(String deviceCode, String dataValue,
-                                    String originValue, String batchNo) {
-        // 格式化日期为TDengine支持的格式：'2023-04-04 12:00:00.000'
-        String formattedDate = DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss.SSS",DateUtils.getNowDate());
+    public boolean insertDeviceData(
+            Long gatewayId, String gatewayCode, String gatewayName,
+            Long deviceId, String deviceCode, String deviceName,
+            Long hardwareId, String hardwareCode, String hardwareName,
+            Long propertyId, String propertyCode, String propertyName, String propertyUnit,
+            String dataValue, String originValue, String batchNo) {
 
-        // 构建SQL语句，使用清理后的设备编码
-        String cleanDeviceCode = sanitizeTableNameComponent(deviceCode);
+        // 子表名: device_data_t_{设备编码}_{属性编码}
+        String subTableKey = deviceCode + "_" + propertyCode;
+        String cleanSubTableKey = sanitizeTableNameComponent(subTableKey);
+        String subTableName = "device_data_t_" + cleanSubTableKey;
+
+        // ✅ 确保子表存在(带缓存优化)
+        // TAGS顺序: gateway_id, gateway_code, gateway_name, device_id, device_code, device_name,
+        //          hardware_id, hardware_code, hardware_name, property_id, property_code, property_name, property_unit
+        String createTableSql = String.format(
+            "CREATE TABLE IF NOT EXISTS iot_data.%s USING iot_data.device_data TAGS (%d,'%s','%s',%d,'%s','%s',%d,'%s','%s',%d,'%s','%s','%s')",
+            subTableName,
+            gatewayId != null ? gatewayId : 0,
+            escapeString(gatewayCode != null ? gatewayCode : ""),
+            escapeString(gatewayName != null ? gatewayName : ""),
+            deviceId != null ? deviceId : 0,
+            escapeString(deviceCode != null ? deviceCode : ""),
+            escapeString(deviceName != null ? deviceName : ""),
+            hardwareId != null ? hardwareId : 0,
+            escapeString(hardwareCode != null ? hardwareCode : ""),
+            escapeString(hardwareName != null ? hardwareName : ""),
+            propertyId != null ? propertyId : 0,
+            escapeString(propertyCode != null ? propertyCode : ""),
+            escapeString(propertyName != null ? propertyName : ""),
+            escapeString(propertyUnit != null ? propertyUnit : "")
+        );
+
+        if (!ensureSubTableExists(subTableName, createTableSql)) {
+            log.error("子表创建失败,无法插入数据: subTableName={}, deviceCode={}, propertyCode={}",
+                subTableName, deviceCode, propertyCode);
+            return false;
+        }
+
+        // 格式化日期为TDengine支持的格式：'2023-04-04 12:00:00.000'
+        String formattedDate = DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss.SSS", DateUtils.getNowDate());
+
+        // 构建INSERT SQL语句
         String sql = String.format(
-                "INSERT INTO device_data_%s (load_date, data_value, origin_value, batch_no) VALUES ('%s', '%s', '%s', '%s')",
-                cleanDeviceCode,
+                "INSERT INTO iot_data.%s (load_date, data_value, origin_value, batch_no) VALUES ('%s', '%s', '%s', '%s')",
+                subTableName,
                 formattedDate,
                 escapeString(dataValue),
                 escapeString(originValue),
@@ -375,6 +430,7 @@ public class TDengineCollectorJdbcUtil {
                     stmt = conn.createStatement();
                 }
             } catch (Exception e) {
+                log.error("创建Statement失败", e);
                 if (conn != null) {
                     try {
                         conn.close();
@@ -389,10 +445,12 @@ public class TDengineCollectorJdbcUtil {
                         log.debug("关闭Connection失败", err);
                     }
                 }
+                return null; // ✅ 创建Statement失败时直接返回null
             }
 
             log.debug("正在执行TDengine采集查询SQL: {}", sql);
             if (stmt == null) {
+                log.error("Statement创建失败，stmt为null");
                 return null;
             }
             result = stmt.executeQuery(sql);

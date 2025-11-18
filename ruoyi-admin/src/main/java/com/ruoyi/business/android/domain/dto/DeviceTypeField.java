@@ -37,9 +37,9 @@ public class DeviceTypeField
     @ApiModelProperty(value = "字段单位", required = true)
     private String deviceTypeFieldUnit;
 
-    /** 字段标志 (bs_product_property.field_flag) - 继电器控制标志 */
+    /** 字段标志 (bs_product_property.field_flag) - 继电器控制标志 - App期望boolean类型 */
     @ApiModelProperty(value = "字段标志(0=单继电器,1=双继电器)", required = true)
-    private Integer deviceTypeFieldFlag;
+    private Boolean deviceTypeFieldFlag;
 
     /** 是否显示 (bs_product_property.is_show) */
     @ApiModelProperty(value = "是否显示", required = true)
@@ -53,13 +53,17 @@ public class DeviceTypeField
     @ApiModelProperty(value = "系数", required = true)
     private Double deviceTypeFieldRate;
 
+    /** 读取加数 (bs_hardware_property.offset_value) */
+    @ApiModelProperty(value = "读取加数", required = true)
+    private Double deviceTypeFieldRateAdd;
+
     /** 默认值 (bs_product_property.default_value) */
     @ApiModelProperty(value = "默认值", required = true)
     private String deviceTypeFieldValue;
 
-    /** 值标志 (bs_product_property.type) */
+    /** 值标志 (bs_product_property.type) - App期望boolean类型 */
     @ApiModelProperty(value = "值标志(数据类型)", required = true)
-    private String deviceTypeFieldValueFlag;
+    private Boolean deviceTypeFieldValueFlag;
 
     /** 值选项配置 (bs_product_property.value_option) - JSON格式 */
     @ApiModelProperty(value = "值选项配置(JSON格式)", required = true)
@@ -93,17 +97,17 @@ public class DeviceTypeField
     @ApiModelProperty(value = "是否告警", required = true)
     private Boolean productFieldWarnFlag;
 
-    /** 告警级别1 (bs_product_property.alarm_1) */
+    /** 告警级别1 (bs_product_property.alarm_1) - App期望String类型 */
     @ApiModelProperty(value = "告警级别1", required = true)
-    private Double productFieldWarnLevel1;
+    private String productFieldWarnLevel1;
 
-    /** 告警级别2 (bs_product_property.alarm_2) */
+    /** 告警级别2 (bs_product_property.alarm_2) - App期望String类型 */
     @ApiModelProperty(value = "告警级别2", required = true)
-    private Double productFieldWarnLevel2;
+    private String productFieldWarnLevel2;
 
-    /** 告警级别3 (bs_product_property.alarm_3) */
+    /** 告警级别3 (bs_product_property.alarm_3) - App期望String类型 */
     @ApiModelProperty(value = "告警级别3", required = true)
-    private Double productFieldWarnLevel3;
+    private String productFieldWarnLevel3;
 
     /** 小数位数 */
     @ApiModelProperty(value = "小数位数")
@@ -227,12 +231,12 @@ public class DeviceTypeField
         this.deviceTypeFieldUnit = deviceTypeFieldUnit;
     }
 
-    public Integer getDeviceTypeFieldFlag()
+    public Boolean getDeviceTypeFieldFlag()
     {
         return deviceTypeFieldFlag;
     }
 
-    public void setDeviceTypeFieldFlag(Integer deviceTypeFieldFlag)
+    public void setDeviceTypeFieldFlag(Boolean deviceTypeFieldFlag)
     {
         this.deviceTypeFieldFlag = deviceTypeFieldFlag;
     }
@@ -267,6 +271,16 @@ public class DeviceTypeField
         this.deviceTypeFieldRate = deviceTypeFieldRate;
     }
 
+    public Double getDeviceTypeFieldRateAdd()
+    {
+        return deviceTypeFieldRateAdd;
+    }
+
+    public void setDeviceTypeFieldRateAdd(Double deviceTypeFieldRateAdd)
+    {
+        this.deviceTypeFieldRateAdd = deviceTypeFieldRateAdd;
+    }
+
     public String getDeviceTypeFieldValue()
     {
         return deviceTypeFieldValue;
@@ -277,12 +291,12 @@ public class DeviceTypeField
         this.deviceTypeFieldValue = deviceTypeFieldValue;
     }
 
-    public String getDeviceTypeFieldValueFlag()
+    public Boolean getDeviceTypeFieldValueFlag()
     {
         return deviceTypeFieldValueFlag;
     }
 
-    public void setDeviceTypeFieldValueFlag(String deviceTypeFieldValueFlag)
+    public void setDeviceTypeFieldValueFlag(Boolean deviceTypeFieldValueFlag)
     {
         this.deviceTypeFieldValueFlag = deviceTypeFieldValueFlag;
     }
@@ -367,32 +381,32 @@ public class DeviceTypeField
         this.productFieldWarnFlag = productFieldWarnFlag;
     }
 
-    public Double getProductFieldWarnLevel1()
+    public String getProductFieldWarnLevel1()
     {
         return productFieldWarnLevel1;
     }
 
-    public void setProductFieldWarnLevel1(Double productFieldWarnLevel1)
+    public void setProductFieldWarnLevel1(String productFieldWarnLevel1)
     {
         this.productFieldWarnLevel1 = productFieldWarnLevel1;
     }
 
-    public Double getProductFieldWarnLevel2()
+    public String getProductFieldWarnLevel2()
     {
         return productFieldWarnLevel2;
     }
 
-    public void setProductFieldWarnLevel2(Double productFieldWarnLevel2)
+    public void setProductFieldWarnLevel2(String productFieldWarnLevel2)
     {
         this.productFieldWarnLevel2 = productFieldWarnLevel2;
     }
 
-    public Double getProductFieldWarnLevel3()
+    public String getProductFieldWarnLevel3()
     {
         return productFieldWarnLevel3;
     }
 
-    public void setProductFieldWarnLevel3(Double productFieldWarnLevel3)
+    public void setProductFieldWarnLevel3(String productFieldWarnLevel3)
     {
         this.productFieldWarnLevel3 = productFieldWarnLevel3;
     }

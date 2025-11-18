@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#3F51B5</color>
+    <color name="colorPrimaryDark">#303F9F</color>
+    <color name="colorAccent">#FF4081</color>
+    <color name="color_bg_notification">#80000000</color>
+    <color name="color_bg_name">#80000000</color>
+
+    <color name="line1">#DCDFE6</color>
+    <color name="line2">#E4E7ED</color>
+    <color name="line3">#EBEEF5</color>
+    <color name="line4">#F2F6FC</color>
+
+    <color name="text1">#303133</color>
+    <color name="text2">#606266</color>
+    <color name="text3">#909399</color>
+    <color name="textColor333">#333333</color>
+    <color name="textColor666">#666666</color>
+    <color name="textColor999">#999999</color>
+
+    <color name="textPrimary">#285abf</color>
+    <color name="textSuccess">#67C23A</color>
+    <color name="textWarn">#E6A23C</color>
+    <color name="textDanger">#F56C6C</color>
+    <color name="textInfo">#909399</color>
+
+
+    <color name="bgColor">#285abf</color>
+    <color name="red">#FF0000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="orange">#ffffa500</color>
+
+    <color name="textEdit">#DCDCDC</color>
+    <color name="textInput">#eeeeee</color>
+
+    <color name="bgHeader">#5044916C</color>
+    <color name="bgMemu">#5044916C</color>
+    <color name="bgTab">#727272</color>
+    <color name="bgTabSelect">#0a3691</color>
+
+    <color name="bgMain">#5025A020</color>
+    <color name="bgMain_fu">#4BD373</color>
+    <color name="bgMain_Item">#30ffffff</color>
+    <color name="bgMain_Item_dark">#F2F6FC</color>
+    <color name="bgMain_fu1">#feb35c</color>
+    <color name="bgMain_fu2">#fd7370</color>
+    <color name="bgMain_fu3">#F75C5E</color>
+
+    <color name="btnClick">#2E9E64</color>
+    <color name="btntitle">#072450</color>
+
+    <color name="btnStatus1Free">#909399</color>
+    <color name="btnStatus2Run">#409EFF</color>
+    <color name="btnStatus3Err">#F56C6C</color>
+
+</resources>

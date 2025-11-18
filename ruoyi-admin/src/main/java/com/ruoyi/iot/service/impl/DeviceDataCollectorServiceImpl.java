@@ -204,9 +204,26 @@ public class DeviceDataCollectorServiceImpl implements IDeviceDataCollectorServi
         String subTableName = generateSubTableName(bsDeviceData);
         ensureSubTableExists(bsDeviceData, subTableName);
 
-        // 使用TDengineCollectorJdbcUtil直接插入数据
+        // 使用TDengineCollectorJdbcUtil直接插入数据(传递完整TAGS)
         boolean result = tdengineCollectorJdbcUtil.insertDeviceData(
+                // Gateway信息
+                bsDeviceData.getGatewayId(),
+                bsDeviceData.getGatewayCode(),
+                bsDeviceData.getGatewayName(),
+                // Device信息
+                bsDeviceData.getDeviceId(),
                 bsDeviceData.getDeviceCode(),
+                bsDeviceData.getDeviceName(),
+                // Hardware信息
+                bsDeviceData.getHardwareId(),
+                bsDeviceData.getHardwareCode(),
+                bsDeviceData.getHardwareName(),
+                // Property信息
+                bsDeviceData.getPropertyId(),
+                bsDeviceData.getPropertyCode(),
+                bsDeviceData.getPropertyName(),
+                bsDeviceData.getPropertyUnit(),
+                // 数据值
                 bsDeviceData.getValue(),
                 bsDeviceData.getOriginValue(),
                 bsDeviceData.getBatchNo()

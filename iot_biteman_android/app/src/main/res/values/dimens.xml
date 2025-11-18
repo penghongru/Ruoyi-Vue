@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <dimen name="activity_horizontal_margin">16dp</dimen>
+    <dimen name="activity_vertical_margin">16dp</dimen>
+
+    <dimen name="title_base">16sp</dimen>
+
+    <dimen name="text_margin">5dp</dimen>
+    <dimen name="text_width">110dp</dimen>
+    <dimen name="text_size">24sp</dimen>
+    <dimen name="text_small_size">12sp</dimen>
+
+    <dimen name="layout_width_l">300dp</dimen>
+    <dimen name="layout_width_ll">200dp</dimen>
+    <dimen name="layout_width_xl">260dp</dimen>
+
+    <dimen name="weightSize">32sp</dimen>
+    <dimen name="weightHeight">55dp</dimen>
+
+    <dimen name="font_mini">14sp</dimen>
+    <dimen name="font_small">16sp</dimen>
+    <dimen name="font_medium">20sp</dimen>
+    <dimen name="font_medium_s">24sp</dimen>
+    <dimen name="font_medium_l">28sp</dimen>
+    <dimen name="font_medium_xl">32sp</dimen>
+    <dimen name="font_medium_xxl">36sp</dimen>
+    <dimen name="font_medium_xxxl">64sp</dimen>
+    <dimen name="font_medium_xxxxl">84sp</dimen>
+
+</resources>

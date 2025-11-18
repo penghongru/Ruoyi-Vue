@@ -16,12 +16,13 @@ import java.util.Map;
 
 /**
  * 网关心跳检测定时任务
- * 
+ *
  * 功能说明：
- * 1. 每分钟检查一次所有网关的心跳时间
- * 2. 如果网关的最后心跳时间距离当前时间超过 180 秒（3分钟），设置为"离线"
- * 3. 心跳包发送间隔：60秒，允许遗漏3次（即 180秒）
- * 
+ * 1. 每分钟检查一次所有网关的心跳时间和读取时间
+ * 2. 离线判断逻辑：心跳时间和读取时间都超过 180 秒（3分钟）才判定为离线
+ * 3. 原因：App调用设备数据上报接口时会更新读取时间,但不会发送心跳包
+ * 4. 心跳包发送间隔：60秒，允许遗漏3次（即 180秒）
+ *
  * @author hongru
  * @date 2025-01-13
  */
@@ -117,20 +118,45 @@ public class GatewayHeartbeatCheckTask {
     /**
      * 判断网关心跳是否超时
      *
+     * 离线判断逻辑：
+     * 1. 优先检查读取时间(readDate)，如果读取时间在阈值内，说明网关在线（App正在上报数据）
+     * 2. 如果读取时间超时，再检查心跳时间(heartbeatDate)
+     * 3. 只有当读取时间和心跳时间都超时时，才判定为离线
+     *
+     * 原因：App调用设备数据上报接口时会更新读取时间，但不会发送心跳包
+     *
      * @param gateway 网关对象
      * @param currentTime 当前时间（毫秒）
      * @return true-超时，false-未超时
      */
     private boolean isHeartbeatTimeout(BsGateway gateway, long currentTime) {
         Date heartbeatDate = gateway.getHeartbeatDate();
+        Date readDate = gateway.getReadDate();
 
-        // 如果没有心跳时间，检查注册时间
+        // 1. 优先检查读取时间
+        if (readDate != null) {
+            long readTime = readDate.getTime();
+            long readTimeDiff = currentTime - readTime;
+
+            LOGGER.info("[网关心跳检测] 网关[{}]读取时间差: {} 毫秒 ({} 秒)",
+                gateway.getCode(), readTimeDiff, readTimeDiff / 1000);
+
+            // 如果读取时间在阈值内，说明网关在线（App正在上报数据）
+            if (readTimeDiff < HEARTBEAT_TIMEOUT_MILLIS) {
+                LOGGER.info("[网关心跳检测] 网关[{}]读取时间正常，判定为在线", gateway.getCode());
+                return false;
+            }
+        }
+
+        // 2. 读取时间超时或不存在，检查心跳时间
         if (heartbeatDate == null) {
+            // 如果没有心跳时间，检查注册时间
             Date signDate = gateway.getSignDate();
 
             // 如果也没有注册时间，认为超时
             if (signDate == null) {
-                LOGGER.warn("[网关心跳检测] 网关[{}]没有心跳时间和注册时间记录，判定为超时", gateway.getCode());
+                LOGGER.warn("[网关心跳检测] 网关[{}]没有心跳时间、读取时间和注册时间记录，判定为超时",
+                    gateway.getCode());
                 return true;
             }
 
@@ -153,19 +179,24 @@ public class GatewayHeartbeatCheckTask {
             }
         }
 
-        // 计算心跳时间差（毫秒）
+        // 3. 计算心跳时间差（毫秒）
         long heartbeatTime = heartbeatDate.getTime();
-        long timeDiff = currentTime - heartbeatTime;
+        long heartbeatTimeDiff = currentTime - heartbeatTime;
 
         LOGGER.info("[网关心跳检测] 网关[{}]心跳时间差: {} 毫秒 ({} 秒)，超时阈值: {} 毫秒 ({} 秒)",
             gateway.getCode(),
-            timeDiff,
-            timeDiff / 1000,
+            heartbeatTimeDiff,
+            heartbeatTimeDiff / 1000,
             HEARTBEAT_TIMEOUT_MILLIS,
             HEARTBEAT_TIMEOUT_MILLIS / 1000);
 
-        // 如果时间差超过阈值，认为超时
-        return timeDiff >= HEARTBEAT_TIMEOUT_MILLIS;
+        // 4. 如果心跳时间差超过阈值，认为超时
+        if (heartbeatTimeDiff >= HEARTBEAT_TIMEOUT_MILLIS) {
+            LOGGER.warn("[网关心跳检测] 网关[{}]读取时间和心跳时间都超时，判定为离线", gateway.getCode());
+            return true;
+        }
+
+        return false;
     }
 
 }
