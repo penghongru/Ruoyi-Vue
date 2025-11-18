@@ -51,13 +51,31 @@ public class _task {
 
                 _callback.Print("\n");
 
+                // 详细记录接收到的数据
+                Log.i("_task", "========================================");
+                Log.i("_task", "【SocketServer接收】来源IP: " + ip);
+                Log.i("_task", "【SocketServer接收】数据长度: " + data.length() + " 字符");
+                Log.i("_task", "【SocketServer接收】数据内容: " + data);
+                Log.i("_task", "【SocketServer接收】数据前8位: " + (data.length() >= 8 ? data.substring(0, 8) : data));
+                Log.i("_task", "----------------------------------------");
+
                 //383030303034313030307C3836313535313035323739323439367C38393836303434303139313843313031383737337C3436303034363039393130383737337C302E3030303030302C302E3030303030307C010308
                 //383030303034313030307C3836313535313035323738393137397C38393836303430353139313834313731323633347C3436303034323539303730343433347C3131342E3936343731342C33302E3136393338357C010308
                 if (data.startsWith("38303030")) {
 
+                    Log.i("_task", "【注册包识别】识别为注册包");
                     DeviceIotSign iotSign = new DeviceIotSign(data);
+                    Log.i("_task", "【注册包解析】设备编号: " + iotSign.deviceNo);
+
                     DeviceGatways.Item gatewayRow = SubeiDeviceInfo.getInstance().deviceGatways.Sign(iotSign.deviceNo, ip);
                     String gatwayNo = gatewayRow == null ? "*" : gatewayRow.GatwayNo;
+
+                    if (gatewayRow != null) {
+                        Log.i("_task", "【注册成功】子网关编号: " + gatwayNo + ", IP: " + ip);
+                        Log.i("_task", "【注册成功】当前子网关总数: " + SubeiDeviceInfo.getInstance().deviceGatways.Rows.size());
+                    } else {
+                        Log.w("_task", "【注册失败】设备编号 " + iotSign.deviceNo + " 未在DeviceGatways中预配置");
+                    }
 
                     _callback.Print("【" + SubeiDeviceInfo.getInstance().deviceGatways.Rows.size() + "】接收注册数据---" + iotSign.deviceNo);
                     Log.d("通讯数据", "【" + SubeiDeviceInfo.getInstance().deviceGatways.Rows.size() + "】接收注册数据---" + data + "---" + gatwayNo);
@@ -70,9 +88,36 @@ public class _task {
                 //343030303034313030307C3131342E3936343731342C33302E3136393338357C0016
                 else if (data.startsWith("34303030")) {
 
+                    Log.i("_task", "【心跳包识别】识别为心跳包");
                     DeviceIotHeart iotHeart = new DeviceIotHeart(data);
+
+                    // 先尝试根据IP查找子网关
                     DeviceGatways.Item gatewayRow = SubeiDeviceInfo.getInstance().deviceGatways.HeartByIp(ip);
+
+                    // 如果根据IP找不到,可能是因为注册时DeviceGatways还没初始化完成
+                    // 此时尝试查找IP为空的子网关,并更新其IP和状态
+                    if (gatewayRow == null) {
+                        Log.w("_task", "【心跳处理】根据IP未找到子网关,尝试查找未注册的子网关");
+                        for (DeviceGatways.Item item : SubeiDeviceInfo.getInstance().deviceGatways.Rows) {
+                            if (item.GatwayIp == null || item.GatwayIp.isEmpty()) {
+                                // 找到一个IP为空的子网关,更新其IP和状态
+                                item.GatwayIp = ip;
+                                item.GatwayStatus = 1;
+                                item.GatwayDateHeart = SubeiDateUtils.getNow();
+                                gatewayRow = item;
+                                Log.i("_task", "【心跳处理】找到未注册的子网关: " + item.GatwayNo + ", 更新IP: " + ip);
+                                break;
+                            }
+                        }
+                    }
+
                     String gatwayNo = gatewayRow == null ? "*" : gatewayRow.GatwayNo;
+
+                    if (gatewayRow != null) {
+                        Log.i("_task", "【心跳更新】子网关编号: " + gatwayNo + ", IP: " + ip + ", 状态: " + gatewayRow.GatwayStatus);
+                    } else {
+                        Log.w("_task", "【心跳失败】IP " + ip + " 未在DeviceGatways中注册,且没有找到未注册的子网关");
+                    }
 
                     //_callback.Print("【" + device.Rows.size() + "】接收心跳数据---" + data);
                     Log.d("通讯数据", "【" + SubeiDeviceInfo.getInstance().deviceGatways.Rows.size() + "】接收心跳数据---" + data + "---" + gatwayNo);
@@ -83,10 +128,12 @@ public class _task {
                 }
                 //其它数据
                 else {
+                    Log.w("_task", "【其他数据】不是注册包也不是心跳包");
                     //_callback.Print("【" + device.Rows.size() + "】接收其它数据---" + data);
                     Log.d("通讯数据", "【" + SubeiDeviceInfo.getInstance().deviceGatways.Rows.size() + "】接收其它数据---" + data);
                 }
 
+                Log.i("_task", "========================================");
                 return data;
             }
 
@@ -187,6 +234,19 @@ public class _task {
 
                         int atSeqno = j + 1;
                         String hex = deviceRow.detail_hexs.get(j);
+
+                        // ✅ 防御性检查: 跳过空字符串或非法的hex指令
+                        if (hex == null || hex.trim().isEmpty()) {
+                            Log.w(tag, deviceRow.DeviceGatway + "---跳过空指令---" + deviceRow.DeviceName + "---索引:" + j);
+                            continue;
+                        }
+
+                        // ✅ 检查hex是否只包含有效的十六进制字符
+                        if (!hex.matches("^[0-9A-Fa-f]+$")) {
+                            Log.e(tag, deviceRow.DeviceGatway + "---跳过非法指令---" + deviceRow.DeviceName + "---指令:" + hex);
+                            continue;
+                        }
+
                         String tx = hex + SubeiByteUtil.AddCrc_ModBus(hex);
                         String rx = socketServer.sendMessage(deviceGatwayRow.GatwayIp, deviceRow.DeviceName, tx);
                         SubeiDeviceInfo.getInstance().deviceAT.UpdateAt(deviceRow.DeviceGatway, deviceRow.DeviceNo, j + 1, rx);
@@ -363,6 +423,19 @@ public class _task {
 
                     int atSeqno = j + 1;
                     String hex = deviceRow.detail_hexs.get(j);
+
+                    // ✅ 防御性检查: 跳过空字符串或非法的hex指令
+                    if (hex == null || hex.trim().isEmpty()) {
+                        Log.w(tag, deviceRow.DeviceGatway + "---跳过空指令---" + deviceRow.DeviceName + "---索引:" + j);
+                        continue;
+                    }
+
+                    // ✅ 检查hex是否只包含有效的十六进制字符
+                    if (!hex.matches("^[0-9A-Fa-f]+$")) {
+                        Log.e(tag, deviceRow.DeviceGatway + "---跳过非法指令---" + deviceRow.DeviceName + "---指令:" + hex);
+                        continue;
+                    }
+
                     String tx = hex + SubeiByteUtil.AddCrc_ModBus(hex);
                     String rx = socketServer.sendMessage(deviceGatwayRow.GatwayIp, deviceRow.DeviceName, tx);
                     if (rx.startsWith("err")) {
@@ -409,38 +482,111 @@ public class _task {
     public static void InitTapsRows(Context context, List<RootDevice.DeviceItem> items) {
 
         //////////////////////////////////////////////////////////
+        // 清理旧数据: 删除所有设备和子网关数据,准备全量替换
+        Log.i("_task", "========================================");
+        Log.i("_task", "【清理旧数据】开始清理设备和子网关数据");
 
-        if (SubeiDeviceInfo.getInstance().deviceTaps.Rows.size() == 0) {
-            //
-            List<DeviceTaps.Item> deviceTapRows = new ArrayList<>();
-            for (int i = 0; i < items.size(); i++) {
-                RootDevice.DeviceItem item = items.get(i);
-                deviceTapRows.add(new DeviceTaps.Item(10 + i, item.deviceId, item.deviceNo, item.deviceNo, item.deviceName, "", item.deviceTypeNo, item.deviceGatwayNoSub, item.deviceNo485, "", "", 50, 50));
-            }
-            //
-            DeviceTaps.Save(context, deviceTapRows);
-            SubeiDeviceInfo.getInstance().deviceTaps.Rows = DeviceTaps.GetRows();
-            //
-            for (int i = 0; i < SubeiDeviceInfo.getInstance().deviceTaps.Rows.size(); i++) {
-                //
-                DeviceTaps.Item tapRow = SubeiDeviceInfo.getInstance().deviceTaps.Rows.get(i);
-                List<DeviceTapField> tapFields = RootDevice.GetFields(tapRow.DeviceType);
-                for (DeviceTapField tapField : tapFields) {
-                    tapField.TapId = tapRow.ID;
-                }
-                //
-                tapRow.UpdateField(RootDevice.GetHex(tapRow.DeviceType), tapFields);
-                DeviceTapField.Save(IotApplication.mContext, tapFields);
+        // 1. 清空内存中的子网关列表
+        int oldGatewayCount = SubeiDeviceInfo.getInstance().deviceGatways.Rows.size();
+        SubeiDeviceInfo.getInstance().deviceGatways.Rows.clear();
+        Log.i("_task", "【清理旧数据】已清空内存中的子网关列表,原有数量: " + oldGatewayCount);
+
+        // 2. 清空内存中的设备列表
+        int oldDeviceCount = SubeiDeviceInfo.getInstance().deviceTaps.Rows.size();
+        SubeiDeviceInfo.getInstance().deviceTaps.Rows.clear();
+        Log.i("_task", "【清理旧数据】已清空内存中的设备列表,原有数量: " + oldDeviceCount);
+
+        // 3. 删除数据库中的所有设备字段数据
+        DeviceTapField.deleteAll();
+        Log.i("_task", "【清理旧数据】已删除数据库中的所有设备字段数据");
+
+        // 4. 删除数据库中的所有设备数据
+        DeviceTaps.deleteAll();
+        Log.i("_task", "【清理旧数据】已删除数据库中的所有设备数据");
+
+        Log.i("_task", "【清理旧数据】清理完成,准备重新初始化");
+        Log.i("_task", "========================================");
+        //////////////////////////////////////////////////////////
+
+        //////////////////////////////////////////////////////////
+        // 初始化DeviceGatways: 从设备列表中提取所有唯一的子网关编码
+        Log.i("_task", "========================================");
+        Log.i("_task", "【初始化子网关】开始初始化DeviceGatways");
+        Log.i("_task", "【初始化子网关】设备总数: " + items.size());
+
+        for (int i = 0; i < items.size(); i++) {
+            RootDevice.DeviceItem item = items.get(i);
+            if (item.deviceGatwayNoSub != null && !item.deviceGatwayNoSub.trim().isEmpty()) {
+                // 添加子网关到DeviceGatways(如果不存在)
+                SubeiDeviceInfo.getInstance().deviceGatways.Add(item.deviceGatwayNoSub, item.deviceGatwayNoSub);
+                Log.i("_task", "【初始化子网关】添加子网关: " + item.deviceGatwayNoSub + " (设备: " + item.deviceName + ")");
             }
         }
-        //
-        else {
-            UpdateTapsRows(context, items);
+
+        Log.i("_task", "【初始化子网关】完成,子网关总数: " + SubeiDeviceInfo.getInstance().deviceGatways.Rows.size());
+        Log.i("_task", "========================================");
+        //////////////////////////////////////////////////////////
+
+        //////////////////////////////////////////////////////////
+        // 初始化设备列表: 从后端获取的设备列表创建新的设备数据
+        Log.i("_task", "========================================");
+        Log.i("_task", "【初始化设备】开始初始化设备列表");
+        Log.i("_task", "【初始化设备】设备总数: " + items.size());
+
+        // 1. 创建设备列表
+        List<DeviceTaps.Item> deviceTapRows = new ArrayList<>();
+        for (int i = 0; i < items.size(); i++) {
+            RootDevice.DeviceItem item = items.get(i);
+            deviceTapRows.add(new DeviceTaps.Item(10 + i, item.deviceId, item.deviceNo, item.deviceNo, item.deviceName, "", item.deviceTypeNo, item.deviceGatwayNoSub, item.deviceNo485, "", "", 50, 50));
+            Log.i("_task", "【初始化设备】添加设备: " + item.deviceName + " (编号: " + item.deviceNo + ")");
         }
+
+        // 2. 保存设备到数据库
+        DeviceTaps.Save(context, deviceTapRows);
+        Log.i("_task", "【初始化设备】已保存 " + deviceTapRows.size() + " 个设备到数据库");
+
+        // 3. 从数据库重新加载设备列表
+        SubeiDeviceInfo.getInstance().deviceTaps.Rows = DeviceTaps.GetRows();
+        Log.i("_task", "【初始化设备】从数据库加载了 " + SubeiDeviceInfo.getInstance().deviceTaps.Rows.size() + " 个设备");
+
+        // 4. 初始化设备字段
+        for (int i = 0; i < SubeiDeviceInfo.getInstance().deviceTaps.Rows.size(); i++) {
+            DeviceTaps.Item tapRow = SubeiDeviceInfo.getInstance().deviceTaps.Rows.get(i);
+            List<DeviceTapField> tapFields = RootDevice.GetFields(tapRow.DeviceType);
+            for (DeviceTapField tapField : tapFields) {
+                tapField.TapId = tapRow.ID;
+            }
+            tapRow.UpdateField(RootDevice.GetHex(tapRow.DeviceType), tapFields);
+            DeviceTapField.Save(IotApplication.mContext, tapFields);
+            Log.i("_task", "【初始化设备】已初始化设备字段: " + tapRow.DeviceName + " (字段数: " + tapFields.size() + ")");
+        }
+
+        Log.i("_task", "【初始化设备】初始化完成");
+        Log.i("_task", "========================================");
+        //////////////////////////////////////////////////////////
 
     }
 
     public static void UpdateTapsRows(Context context, List<RootDevice.DeviceItem> items) {
+
+        //////////////////////////////////////////////////////////
+        // 更新DeviceGatways: 从设备列表中提取所有唯一的子网关编码
+        Log.i("_task", "========================================");
+        Log.i("_task", "【更新子网关】开始更新DeviceGatways");
+        Log.i("_task", "【更新子网关】设备总数: " + items.size());
+
+        for (int i = 0; i < items.size(); i++) {
+            RootDevice.DeviceItem item = items.get(i);
+            if (item.deviceGatwayNoSub != null && !item.deviceGatwayNoSub.trim().isEmpty()) {
+                // 添加子网关到DeviceGatways(如果不存在)
+                SubeiDeviceInfo.getInstance().deviceGatways.Add(item.deviceGatwayNoSub, item.deviceGatwayNoSub);
+                Log.i("_task", "【更新子网关】添加/更新子网关: " + item.deviceGatwayNoSub + " (设备: " + item.deviceName + ")");
+            }
+        }
+
+        Log.i("_task", "【更新子网关】完成,子网关总数: " + SubeiDeviceInfo.getInstance().deviceGatways.Rows.size());
+        Log.i("_task", "========================================");
+        //////////////////////////////////////////////////////////
 
         List<DeviceTaps.Item> deviceTapRows_Insert = new ArrayList<>();
 

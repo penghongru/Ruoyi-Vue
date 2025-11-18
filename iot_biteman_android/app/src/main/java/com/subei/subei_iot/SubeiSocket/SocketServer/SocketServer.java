@@ -68,6 +68,7 @@ public class SocketServer {
 
                             synchronized (this) {
                                 clients.put(address, socket);
+                                SubeiLogs.i(TAG, "【设备连接】当前连接设备数: " + clients.size());
                             }
 
                             new Thread(new Runnable() {
@@ -94,6 +95,7 @@ public class SocketServer {
                                             if (Ats.containsKey(address)) {
 
                                                 /////////////////////////////////////////////////////
+                                                SubeiLogs.i(TAG, "【设备响应】收到设备响应: " + address + " -> " + text);
                                                 Ats_Rx.put(address, text);
 
                                             } else {
@@ -155,7 +157,16 @@ public class SocketServer {
 
     public String sendMessage(String ip, String AtName, String AtText) {
         Socket socket = GetSocket(ip);
-        if (socket == null) return "err:无连接";
+        if (socket == null) {
+            SubeiLogs.e(TAG, "【发送失败】未找到设备: " + ip + ", 当前连接设备数: " + clients.size());
+            return "err:无连接";
+        }
+
+        // 检查socket连接状态
+        boolean isConnected = socket.isConnected();
+        boolean isClosed = socket.isClosed();
+        SubeiLogs.i(TAG, "【设备状态】IP: " + ip + ", isConnected: " + isConnected + ", isClosed: " + isClosed);
+
         return sendMessage(socket, AtName, AtText);
     }
 
@@ -202,10 +213,11 @@ public class SocketServer {
 
             /////////////////////////////////////////////////
 
-            int timeout = 1000;
+            int timeout = 3000;  // 增加超时时间到3秒
             while (timeout > 0) {
                 if (Ats_Rx.containsKey(ip)) {
                     hexRx = Ats_Rx.get(ip);
+                    SubeiLogs.i(TAG, "【设备响应】收到响应,耗时: " + (3000 - timeout) + "ms");
                     break;
                 }
                 timeout -= 10;

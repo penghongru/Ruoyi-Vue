@@ -11,11 +11,14 @@ import android.widget.RelativeLayout;
 
 import androidx.fragment.app.FragmentTransaction;
 
+import java.net.Socket;
+
 import com.subei.bt.R;
 import com.subei.bt.base.BaseActivity;
 import com.subei.bt.base.BaseFragment;
 import com.subei.bt.api.entity.Input.InputDeviceInfoSetting;
 import com.subei.bt.data.EntityIot._Hex;
+import com.subei.bt.data.EntityIot.DeviceGatways;
 import com.subei.bt.ui.deviceBt.fragment.EnumFragment;
 import com.subei.bt.ui.deviceBt.fragment.FragmentHeader;
 import com.subei.bt.ui.deviceBt.fragment.FragmentHome1;
@@ -32,6 +35,7 @@ import com.subei.tools.common.SubeiConvert;
 import com.subei.tools.commonNet.SubeiNetUtils;
 import com.subei.subei_ui.Activity.ActivityLauncher;
 import com.subei.tools.SubeiTask.UtilSubeiTask;
+import com.subei.tools.SubeiTask.UtilSubeiTimer;
 import com.subei.subei_ui.IotUI.Entity.EntityData;
 import com.subei.bt.data.EntityIot.DeviceTapField;
 import com.subei.bt.data.EntityIot.DeviceTaps;
@@ -69,6 +73,8 @@ public class MainActivity extends BaseActivity {
 
     RelativeLayout btn_test;
 
+    // 上次数据采集时间
+    private java.util.Date lastDataCollectionTime = null;
 
     //endregion
 
@@ -84,7 +90,17 @@ public class MainActivity extends BaseActivity {
                 finish();
             }
 
-            test.ReadDatas();
+            // 定时数据采集 - 每60秒执行一次
+            // 检查距离上次采集是否已经过了60秒
+            long diff = 0;
+            if (lastDataCollectionTime != null) {
+                diff = com.subei.tools.commonDate.UtilsSubeiDate.GetDateDiff_BySec(lastDataCollectionTime, com.subei.tools.commonDate.UtilsSubeiDate.getNow());
+            }
+
+            if (lastDataCollectionTime == null || diff >= 60) {
+                lastDataCollectionTime = com.subei.tools.commonDate.UtilsSubeiDate.getNow();
+                test.ReadDatas();
+            }
 
             if (SubeiDeviceInfo.getInstance().DeviceDateSign != null) {
                 try {
@@ -446,6 +462,68 @@ public class MainActivity extends BaseActivity {
 
         // 注意: SocketServer的初始化和设置已在SubeiIotSocket()中完成
         // 不需要在这里重复调用
+
+        // 定时检查设备连接状态(每5秒)
+        new UtilSubeiTimer("设备连接检查").doTask(5, new UtilSubeiTimer.Task() {
+            @Override
+            public SubeiReturnMessage onTask() {
+                checkConnectedDevices();
+                return null;
+            }
+
+            @Override
+            public void onFinish(SubeiReturnMessage result) {
+                // 继续下一次检查
+                new UtilSubeiTimer("设备连接检查").doTask(5, this);
+            }
+        });
+    }
+
+    /**
+     * 检查当前连接的设备状态
+     */
+    void checkConnectedDevices() {
+        if (test.socketServer != null) {
+            Log.i("MainActivity", "========================================");
+            Log.i("MainActivity", "【设备连接检查】开始检查");
+            Log.i("MainActivity", "【设备连接检查】当前连接的设备数量: " + test.socketServer.clients.size());
+
+            // 输出已连接的设备IP列表
+            for (String ip : test.socketServer.clients.keySet()) {
+                Socket socket = test.socketServer.clients.get(ip);
+                if (socket != null) {
+                    boolean isConnected = socket.isConnected();
+                    boolean isClosed = socket.isClosed();
+                    Log.i("MainActivity", "【设备连接检查】设备IP: " + ip + ", isConnected: " + isConnected + ", isClosed: " + isClosed);
+                } else {
+                    Log.w("MainActivity", "【设备连接检查】设备IP: " + ip + ", Socket为null");
+                }
+            }
+
+            // 输出子网关映射信息
+            Log.i("MainActivity", "----------------------------------------");
+            Log.i("MainActivity", "【子网关映射】子网关数量: " + SubeiDeviceInfo.getInstance().deviceGatways.Rows.size());
+
+            if (SubeiDeviceInfo.getInstance().deviceGatways.Rows.size() > 0) {
+                for (DeviceGatways.Item gateway : SubeiDeviceInfo.getInstance().deviceGatways.Rows) {
+                    String statusText = gateway.GatwayStatus == 1 ? "在线" : (gateway.GatwayStatus == 2 ? "离线" : "未知");
+                    Log.i("MainActivity", String.format("【子网关映射】编码: %s, IP: %s, 状态: %s(%d), 签到时间: %s, 心跳时间: %s",
+                            gateway.GatwayNo,
+                            gateway.GatwayIp,
+                            statusText,
+                            gateway.GatwayStatus,
+                            gateway.GatwayDateSign != null ? gateway.GatwayDateSign.toString() : "null",
+                            gateway.GatwayDateHeart != null ? gateway.GatwayDateHeart.toString() : "null"
+                    ));
+                }
+            } else {
+                Log.w("MainActivity", "【子网关映射】暂无子网关注册");
+            }
+
+            Log.i("MainActivity", "========================================");
+        } else {
+            Log.e("MainActivity", "【设备连接检查】SocketServer未初始化");
+        }
     }
 
     //endregion

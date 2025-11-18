@@ -39,6 +39,7 @@ public class CloudTcpClient {
     // 状态标志
     private boolean isConnected = false;
     private boolean isRegistered = false;
+    private boolean isDeviceListInitialized = false;  // 设备列表是否已初始化
 
     // 回调接口
     private Callback callback;
@@ -83,6 +84,7 @@ public class CloudTcpClient {
 
         isConnected = false;
         isRegistered = false;
+        isDeviceListInitialized = false;  // 重置设备列表初始化标志
     }
 
     /**
@@ -129,6 +131,9 @@ public class CloudTcpClient {
                 // 发送注册包
                 sendRegisterPacket();
 
+                // 获取设备列表并初始化DeviceGatways
+                initDeviceListAndGatways();
+
                 // 启动心跳
                 startHeartbeat();
 
@@ -152,6 +157,7 @@ public class CloudTcpClient {
                 Log.w(TAG, "TCP连接断开");
                 isConnected = false;
                 isRegistered = false;
+                isDeviceListInitialized = false;  // 重置设备列表初始化标志
 
                 stopHeartbeat();
 
@@ -664,5 +670,75 @@ public class CloudTcpClient {
      */
     private SocketServer getSocketServer() {
         return SubeiDeviceIotTcp.getInstance().getSocketServer();
+    }
+
+    /**
+     * 获取设备列表并初始化DeviceGatways
+     */
+    private void initDeviceListAndGatways() {
+        // 防止重复初始化
+        synchronized (this) {
+            if (isDeviceListInitialized) {
+                Log.w(TAG, "【初始化设备】设备列表已初始化,跳过重复初始化");
+                return;
+            }
+            isDeviceListInitialized = true;
+        }
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Log.i(TAG, "========================================");
+                    Log.i(TAG, "【初始化设备】开始获取设备列表");
+
+                    // 从后端获取设备列表
+                    com.subei.bt.data.EntityIot.RootDevice rootDevice = com.subei.bt.data.EntityIot.RootDevice.Get();
+
+                    // 详细日志
+                    Log.i(TAG, "【初始化设备】rootDevice是否为null: " + (rootDevice == null));
+                    if (rootDevice != null) {
+                        Log.i(TAG, "【初始化设备】rootDevice.success: " + rootDevice.success);
+                        Log.i(TAG, "【初始化设备】rootDevice.code: " + rootDevice.code);
+                        Log.i(TAG, "【初始化设备】rootDevice.message: " + rootDevice.message);
+                        Log.i(TAG, "【初始化设备】rootDevice.data是否为null: " + (rootDevice.data == null));
+                        if (rootDevice.data != null) {
+                            Log.i(TAG, "【初始化设备】rootDevice.data.devices是否为null: " + (rootDevice.data.devices == null));
+                            if (rootDevice.data.devices != null) {
+                                Log.i(TAG, "【初始化设备】rootDevice.data.devices.size: " + rootDevice.data.devices.size());
+                            }
+                        }
+                    }
+
+                    if (rootDevice == null || !rootDevice.success) {
+                        Log.e(TAG, "【初始化设备】获取设备列表失败");
+                        Log.i(TAG, "========================================");
+                        return;
+                    }
+
+                    if (rootDevice.data == null || rootDevice.data.devices == null) {
+                        Log.w(TAG, "【初始化设备】设备列表为空");
+                        Log.i(TAG, "========================================");
+                        return;
+                    }
+
+                    Log.i(TAG, "【初始化设备】获取到设备数量: " + rootDevice.data.devices.size());
+
+                    // 初始化DeviceTaps和DeviceGatways
+                    com.subei.bt.data.EntityIot._task.InitTapsRows(mContext, rootDevice.data.devices);
+
+                    Log.i(TAG, "【初始化设备】初始化完成");
+                    Log.i(TAG, "========================================");
+
+                } catch (Exception e) {
+                    Log.e(TAG, "【初始化设备】初始化失败: " + e.getMessage());
+                    e.printStackTrace();
+                    // 初始化失败,重置标志位,允许下次重试
+                    synchronized (CloudTcpClient.this) {
+                        isDeviceListInitialized = false;
+                    }
+                }
+            }
+        }).start();
     }
 }
