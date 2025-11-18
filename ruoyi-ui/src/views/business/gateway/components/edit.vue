@@ -223,19 +223,38 @@
             <!-- BT网关提示信息 -->
             <el-alert
               v-if="isBtGateway"
-              title="大网关不支持指令测试"
-              type="warning"
-              description="大网关(BT开头)需要指定子网关编码才能发送指令, 无法通过该模块进行指令测试"
+              title="大网关指令测试说明"
+              type="info"
+              description="大网关(BT开头)需要选择子网关编码后才能发送指令, 系统会自动组合为: {子网关编码}|{指令}"
               :closable="false"
               show-icon
               class="m-b">
             </el-alert>
 
+            <!-- 子网关编码选择器(仅BT网关显示) -->
+            <el-form-item v-if="isBtGateway" label="子网关编码" prop="selectedSubGatewayCode">
+              <el-select
+                v-model="selectedSubGatewayCode"
+                placeholder="请选择子网关编码"
+                filterable
+                clearable>
+                <el-option
+                  v-for="code in subGatewayCodesFromDevices"
+                  :key="code"
+                  :label="code"
+                  :value="code">
+                </el-option>
+              </el-select>
+              <span v-if="subGatewayCodesFromDevices.length === 0" style="color: #909399; font-size: 12px; margin-left: 10px;">
+                该网关下暂无设备配置子网关编码
+              </span>
+            </el-form-item>
+
             <el-form-item label="发送内容" prop="testCommand">
-              <el-input v-model="testCommand" placeholder="请输入指令内容" :disabled="isBtGateway"/>
+              <el-input v-model="testCommand" placeholder="请输入指令内容"/>
             </el-form-item>
             <el-form-item label="">
-              <el-button type="primary" @click="sendCommand" :disabled="isBtGateway">发送指令</el-button>
+              <el-button type="primary" @click="sendCommand">发送指令</el-button>
             </el-form-item>
             <el-form-item label="回复内容" prop="test">
               <el-input v-model="returnCommand" type="textarea" readonly />
@@ -290,6 +309,7 @@ export default {
 
       testCommand: '',
       returnCommand: '',
+      selectedSubGatewayCode: '', // 选中的子网关编码
 
       areaModel: [],
       areaOptions: pcaTextArr,
@@ -305,6 +325,19 @@ export default {
     // 判断是否为BT网关
     isBtGateway() {
       return this.form.code && this.form.code.startsWith('BT');
+    },
+    // 从设备列表中提取子网关编码(去重,去空)
+    subGatewayCodesFromDevices() {
+      if (!this.deviceList || this.deviceList.length === 0) {
+        return [];
+      }
+      // 提取子网关编码,过滤空值,去重,排序
+      const codes = this.deviceList
+        .map(device => device.subGatewayCode)
+        .filter(code => code && code.trim() !== '')
+        .filter((code, index, self) => self.indexOf(code) === index) // 去重
+        .sort();
+      return codes;
     }
   },
   created() {
@@ -312,7 +345,26 @@ export default {
   },
   methods: {
     sendCommand () {
-      sendCommand(this.form.code, this.testCommand).then(response => {
+      // 校验指令内容
+      if (!this.testCommand) {
+        this.$modal.msgWarning("请输入指令内容");
+        return;
+      }
+
+      // 如果是BT网关,校验子网关编码
+      if (this.isBtGateway && !this.selectedSubGatewayCode) {
+        this.$modal.msgWarning("请选择子网关编码");
+        return;
+      }
+
+      // 组合指令: BT网关需要添加子网关编码前缀
+      let finalCommand = this.testCommand;
+      if (this.isBtGateway && this.selectedSubGatewayCode) {
+        finalCommand = `${this.selectedSubGatewayCode}|${this.testCommand}`;
+      }
+
+      // 发送指令
+      sendCommand(this.form.code, finalCommand).then(response => {
         this.$modal.msgSuccess("发送成功");
         this.returnCommand = response.msg;
       })
@@ -366,6 +418,10 @@ export default {
       };
       this.deviceList = [];
       this.areaModel = [];
+      // 重置指令测试相关数据
+      this.testCommand = '';
+      this.returnCommand = '';
+      this.selectedSubGatewayCode = '';
       this.resetForm("form");
     },
     /** 新增按钮操作 */
