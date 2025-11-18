@@ -226,6 +226,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         setDeviceRelatedStatus(bsDevice);
         // 自动填充销售人员信息
         autoFillSalesInfo(bsDevice);
+        // 校验BT网关设备的子网关编码
+        validateSubGatewayCode(bsDevice);
         int rows = bsDeviceMapper.insertBsDevice(bsDevice);
         insertBsDeviceAlarm(bsDevice);
 
@@ -262,6 +264,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         validatePressureSwitchUniqueness(bsDevice, bsDevice.getId());
         // 自动设置设备关联状态
         setDeviceRelatedStatus(bsDevice);
+        // 校验BT网关设备的子网关编码
+        validateSubGatewayCode(bsDevice);
         bsDeviceMapper.deleteBsDeviceAlarmByDeviceId(bsDevice.getId());
         insertBsDeviceAlarm(bsDevice);
         int rows = bsDeviceMapper.updateBsDevice(bsDevice);
@@ -353,10 +357,15 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Override
     public String sendCommand(String id, String command) {
         long deviceId = Long.parseLong(id);
+        BsDevice device = selectBsDeviceById(deviceId);
         BsGateway gateway = gatewayService.selectBsGatewayByDeviceId(deviceId);
+
+        // 如果是BT网关,添加子网关编码前缀
+        String finalCommand = formatCommandForBtGateway(device, gateway, command);
+
         return Optional.ofNullable(gateway)
                 .filter(g -> GatewayStatus.RUNNING.equals(g.getGatewayStatus()))
-                .map(g -> NettyServerHandler.sendCommandAndWait(g, command))
+                .map(g -> NettyServerHandler.sendCommandAndWait(g, finalCommand))
                 .orElseThrow(() -> new ServiceException("当前网关不在线或不存在"));
     }
 
@@ -436,12 +445,16 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     public String sendDeviceCommand(Long deviceId, String command) {
         BsDevice device = Optional.ofNullable(selectBsDeviceById(deviceId))
                 .orElseThrow(() -> new ServiceException("设备不存在"));
-        
+
         String formatCommand = deviceDataCollector.formatCmdCode(device, command);
-        
+
         return Optional.ofNullable(device.getGatewayId())
                 .map(gatewayService::selectBsGatewayById)
-                .map(gateway -> NettyServerHandler.sendCommandAndWait(gateway, formatCommand))
+                .map(gateway -> {
+                    // 如果是BT网关,添加子网关编码前缀
+                    String finalCommand = formatCommandForBtGateway(device, gateway, formatCommand);
+                    return NettyServerHandler.sendCommandAndWait(gateway, finalCommand);
+                })
                 .orElseThrow(() -> new ServiceException("网关不存在或离线"));
     }
 
@@ -931,6 +944,62 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
                         existingDevice.getName()));
             }
         }
+    }
+
+    /**
+     * 校验BT网关设备的子网关编码
+     * BT网关下的设备必须配置子网关编码
+     *
+     * @param bsDevice 设备对象
+     */
+    private void validateSubGatewayCode(BsDevice bsDevice) {
+        // 如果网关ID为空，无需校验
+        if (bsDevice.getGatewayId() == null) {
+            return;
+        }
+
+        // 查询网关信息
+        BsGateway gateway = gatewayService.selectBsGatewayById(bsDevice.getGatewayId());
+        if (gateway == null) {
+            return;
+        }
+
+        // 判断是否为BT网关（网关编号以"BT"开头）
+        if (gateway.getCode() != null && gateway.getCode().startsWith("BT")) {
+            // BT网关下的设备必须配置子网关编码
+            if (StringUtils.isEmpty(bsDevice.getSubGatewayCode())) {
+                throw new ServiceException("大网关设备必须配置子网关编码");
+            }
+        }
+    }
+
+    /**
+     * 为BT网关格式化指令
+     * 如果是BT网关,在指令前添加子网关编码前缀: {子网关编码}|{指令}
+     *
+     * @param device 设备对象
+     * @param gateway 网关对象
+     * @param command 原始指令
+     * @return 格式化后的指令
+     */
+    private String formatCommandForBtGateway(BsDevice device, BsGateway gateway, String command) {
+        // 如果网关或设备为空,直接返回原始指令
+        if (gateway == null || device == null) {
+            return command;
+        }
+
+        // 判断是否为BT网关（网关编号以"BT"开头）
+        if (gateway.getCode() != null && gateway.getCode().startsWith("BT")) {
+            // BT网关必须有子网关编码
+            if (StringUtils.isEmpty(device.getSubGatewayCode())) {
+                throw new ServiceException("大网关设备必须配置子网关编码");
+            }
+            // 添加子网关编码前缀
+            return device.getSubGatewayCode() + "|" + command;
+        }
+
+        // 普通网关,返回原始指令
+        return command;
     }
 
     /**

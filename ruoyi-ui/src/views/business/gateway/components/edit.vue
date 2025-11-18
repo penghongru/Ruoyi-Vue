@@ -220,11 +220,22 @@
             </el-row>
           </el-tab-pane>
           <el-tab-pane label="指令测试">
+            <!-- BT网关提示信息 -->
+            <el-alert
+              v-if="isBtGateway"
+              title="大网关不支持指令测试"
+              type="warning"
+              description="大网关(BT开头)需要指定子网关编码才能发送指令, 无法通过该模块进行指令测试"
+              :closable="false"
+              show-icon
+              class="m-b">
+            </el-alert>
+
             <el-form-item label="发送内容" prop="testCommand">
-              <el-input v-model="testCommand" placeholder="请输入物联网卡号"/>
+              <el-input v-model="testCommand" placeholder="请输入指令内容" :disabled="isBtGateway"/>
             </el-form-item>
             <el-form-item label="">
-              <el-button type="primary" @click="sendCommand">发送指令</el-button>
+              <el-button type="primary" @click="sendCommand" :disabled="isBtGateway">发送指令</el-button>
             </el-form-item>
             <el-form-item label="回复内容" prop="test">
               <el-input v-model="returnCommand" type="textarea" readonly />
@@ -289,6 +300,12 @@ export default {
       // 表单校验
       rules: {}
     };
+  },
+  computed: {
+    // 判断是否为BT网关
+    isBtGateway() {
+      return this.form.code && this.form.code.startsWith('BT');
+    }
   },
   created() {
     this.getList();
