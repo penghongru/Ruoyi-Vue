@@ -15,7 +15,7 @@ ruoyi:
 # 硬件交互 配置
 iot:
   purchase:
-    enable: false
+    enable: true
   # netty 端口
   port: 9000
   # 设备数据缓冲区
