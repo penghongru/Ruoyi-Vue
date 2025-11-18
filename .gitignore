@@ -48,5 +48,57 @@ nbdist/
 .vscode/settings.json
 ruoyi-ui/.env.development
 unpackage/
-/iot_biteman_android/.gradle/
-/iot_biteman_android/app/release/
+
+######################################################################
+# Android
+
+# Gradle files
+iot_biteman_android/.gradle/
+iot_biteman_android/build/
+iot_biteman_android/app/build/
+iot_biteman_android/*/build/
+
+# Local configuration file (sdk path, etc)
+iot_biteman_android/local.properties
+
+# Android Studio
+iot_biteman_android/.idea/
+iot_biteman_android/*.iml
+iot_biteman_android/.DS_Store
+
+# Built application files
+iot_biteman_android/app/release/
+iot_biteman_android/app/debug/
+iot_biteman_android/*.apk
+iot_biteman_android/*.aab
+iot_biteman_android/*.ap_
+iot_biteman_android/*.dex
+
+# Files for the ART/Dalvik VM
+iot_biteman_android/*.dex
+
+# Java class files
+iot_biteman_android/*.class
+
+# Generated files
+iot_biteman_android/bin/
+iot_biteman_android/gen/
+iot_biteman_android/out/
+
+# Keystore files
+iot_biteman_android/*.jks
+iot_biteman_android/*.keystore
+
+# External native build folder generated in Android Studio 2.2 and later
+iot_biteman_android/.externalNativeBuild
+iot_biteman_android/.cxx/
+
+# Google Services (e.g. APIs or Firebase)
+iot_biteman_android/google-services.json
+
+# Android Profiling
+iot_biteman_android/*.hprof
+
+# Captures folder
+iot_biteman_android/captures/
+
