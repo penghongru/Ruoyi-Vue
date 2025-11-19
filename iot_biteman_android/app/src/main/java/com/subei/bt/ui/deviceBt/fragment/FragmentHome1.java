@@ -1,231 +1,378 @@
 package com.subei.bt.ui.deviceBt.fragment;
 
-import android.content.Context;
-import android.os.Bundle;
-import android.os.Handler;
-import android.view.LayoutInflater;
+import android.os.Build;
+import android.util.Log;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.GridView;
-import android.widget.ImageView;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
-
-import androidx.annotation.Nullable;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
 import com.subei.bt.R;
 import com.subei.bt.base.BaseFragment;
-import com.subei.bt.ui.deviceBt.gridView.GridViewDataFieldHome1Adapter;
-import com.subei.subei_ui.IotUI.DensityUtils;
-import com.subei.subei_ui.IotUI.SubeiUiUtils;
-import com.subei.bt.data.EntityIot.DeviceTapField;
-import com.subei.bt.data.EntityIot.DeviceTaps;
-import com.subei.bt.data.EntityIot._LayoutParam;
-import com.subei.bt.data.Enum.EnumDeviceStatus;
 import com.subei.bt.data.SubeiDeviceInfo;
-import com.subei.tools.common.SubeiConvert;
+import com.subei.bt.utils.TokenManager;
 
-import java.util.ArrayList;
-import java.util.List;
-
+/**
+ * 总览Fragment - 使用WebView加载PC端页面
+ */
 public class FragmentHome1 extends BaseFragment {
-
-    //region 初始化
-    RelativeLayout rl_home1;
-
-    TextView txt_Device1Status1, txt_Device1Status2, txt_Device1Pressure, txt_Device1DewPoint, txt_Device1TotalElec, txt_Device1TotalFlow;
-    //endregion
-
-    //region handler
-
-    Handler mMainHandler = new Handler(); //每隔1s循环执行run方法
-
-    //检查任务-每秒
-    Runnable r = new Runnable() {
-        @Override
-        public void run() {
-
-            AddGroup();
-
-            txt_Device1Status1.setText(SubeiDeviceInfo.getInstance().deviceTaps.GetLayoutDevice1Status());
-            //2运行
-            if (SubeiDeviceInfo.getInstance().deviceTaps.GetLayoutDevice1Status().equals(EnumDeviceStatus.Status2Run.getName())) {
-                txt_Device1Status1.setBackgroundResource(R.drawable.btn_status_2run_big);
-            }
-            //3异常
-            else if (SubeiDeviceInfo.getInstance().deviceTaps.GetLayoutDevice1Status().equals(EnumDeviceStatus.Status3Err.getName())) {
-                txt_Device1Status1.setBackgroundResource(R.drawable.btn_status_3err_big);
-            }
-            //空闲
-            else {
-                txt_Device1Status1.setBackgroundResource(R.drawable.btn_status_1free_big);
-            }
-
-            ////////////////////////////////////////////////////////
-
-            txt_Device1Status2.setText(SubeiDeviceInfo.getInstance().deviceTaps.GetLayoutDevice2Status());
-            //2运行
-            if (SubeiDeviceInfo.getInstance().deviceTaps.GetLayoutDevice2Status().equals(EnumDeviceStatus.Status2Run.getName())) {
-                txt_Device1Status2.setBackgroundResource(R.drawable.btn_status_2run_big);
-            }
-            //3异常
-            else if (SubeiDeviceInfo.getInstance().deviceTaps.GetLayoutDevice2Status().equals(EnumDeviceStatus.Status3Err.getName())) {
-                txt_Device1Status2.setBackgroundResource(R.drawable.btn_status_3err_big);
-            }
-            //空闲
-            else {
-                txt_Device1Status2.setBackgroundResource(R.drawable.btn_status_1free_big);
-            }
-
-            ////////////////////////////////////////////////////////////////////////////////
-
-            txt_Device1Pressure.setText(SubeiConvert.toQty(SubeiDeviceInfo.getInstance().deviceTaps.GetDevice2Pressure(), 2) + " bar");
-            txt_Device1DewPoint.setText(SubeiConvert.toQty(SubeiDeviceInfo.getInstance().deviceTaps.GetDevice2DewPoint(), 2) + " ℃td");
-            txt_Device1TotalElec.setText(SubeiConvert.toQty(SubeiDeviceInfo.getInstance().deviceTaps.GetDeviceTotalElec(), 2) + " Kw.h");
-            txt_Device1TotalFlow.setText(SubeiConvert.toQty(SubeiDeviceInfo.getInstance().deviceTaps.GetDeviceTotalFlow(), 2) + " 万m³");
-
-            ////////////////////////////////////////////////////////////////////////////////
-
-            //每隔1s循环执行run方法
-            mMainHandler.postDelayed(r, 1 * 1000);
-        }
-    };
-
-    //endregion
-
-    //region 常用操作
-
-    @Nullable
-    @Override
-    public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-
-        return inflater.inflate(R.layout.device_room01_fragment_home1, container, false);
-    }
-
+    
+    private static final String TAG = "FragmentHome1";
+    private static final String BASE_URL = "http://47.107.230.14"; // PC端地址
+    
+    private WebView webView;
+    private TokenManager tokenManager;
+    
     @Override
     protected int getRootViewResId() {
         return R.layout.device_room01_fragment_home1;
     }
-
+    
     @Override
-    public void onAttach(Context context) {
-        super.onAttach(context);
+    public void initView(View view) {
+        Log.d(TAG, "========================================");
+        Log.d(TAG, "🚀 FragmentHome1 初始化开始");
+        Log.d(TAG, "========================================");
+
+        // ⭐⭐⭐ 关键: 设置Fragment状态为SUCCESS,显示内容视图
+        setUpState(State.SUCCESS);
+        Log.d(TAG, "✅ Fragment状态已设置为SUCCESS");
+
+        tokenManager = TokenManager.getInstance(getContext());
+        webView = view.findViewById(R.id.webview_overview);
+
+        if (webView == null) {
+            Log.e(TAG, "❌ WebView为null! 布局文件可能有问题!");
+            return;
+        }
+
+        Log.d(TAG, "✅ WebView初始化成功");
+
+        // ⭐ 强制设置WebView可见性和层级
+        webView.setVisibility(View.VISIBLE);
+        webView.setAlpha(1.0f);
+        webView.bringToFront();
+
+        // ⭐ 打印WebView的布局信息
+        webView.post(new Runnable() {
+            @Override
+            public void run() {
+                Log.d(TAG, "📐 WebView宽度: " + webView.getWidth());
+                Log.d(TAG, "📐 WebView高度: " + webView.getHeight());
+                Log.d(TAG, "📐 WebView可见性: " + (webView.getVisibility() == View.VISIBLE ? "可见" : "不可见"));
+                Log.d(TAG, "📐 WebView透明度: " + webView.getAlpha());
+            }
+        });
+
+        setupWebView();
+        loadPage();
+
+        Log.d(TAG, "========================================");
+        Log.d(TAG, "🚀 FragmentHome1 初始化完成");
+        Log.d(TAG, "========================================");
+    }
+    
+    /**
+     * 配置WebView
+     */
+    private void setupWebView() {
+        WebSettings settings = webView.getSettings();
+
+        // 启用JavaScript
+        settings.setJavaScriptEnabled(true);
+
+        // 启用DOM存储
+        settings.setDomStorageEnabled(true);
+
+        // 启用数据库存储
+        settings.setDatabaseEnabled(true);
+
+        // 自适应屏幕
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
+
+        // 支持缩放
+        settings.setSupportZoom(true);
+        settings.setBuiltInZoomControls(true);
+        settings.setDisplayZoomControls(false);
+
+        // ⭐ 允许混合内容(HTTP和HTTPS)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        }
+
+        // ⭐ 允许文件访问
+        settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(true);
+
+        // ⭐ 设置缓存模式
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+        // ⭐ 设置User-Agent
+        String userAgent = settings.getUserAgentString();
+        settings.setUserAgentString(userAgent + " SubeiApp/1.0");
+
+        // 启用Cookie
+        CookieManager cookieManager = CookieManager.getInstance();
+        cookieManager.setAcceptCookie(true);
+        cookieManager.setAcceptThirdPartyCookies(webView, true);
+
+        // ⭐ 启用远程调试(开发阶段)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            WebView.setWebContentsDebuggingEnabled(true);
+        }
+
+        // 添加JavaScript接口,用于PC端调用APP方法
+        webView.addJavascriptInterface(new AppJSBridge(), "AppBridge");
+
+        // ⭐ 设置WebChromeClient(处理JavaScript对话框、进度等)
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                super.onProgressChanged(view, newProgress);
+                Log.d(TAG, "页面加载进度: " + newProgress + "%");
+            }
+
+            @Override
+            public void onReceivedTitle(WebView view, String title) {
+                super.onReceivedTitle(view, title);
+                Log.d(TAG, "页面标题: " + title);
+            }
+        });
+
+        // 设置WebViewClient
+        webView.setWebViewClient(new WebViewClient() {
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                Log.d(TAG, "准备加载URL: " + url);
+
+                // ⭐ 拦截PC端首页,重定向到移动端总览页
+                if (url.contains("/index") || url.endsWith("/")) {
+                    Log.w(TAG, "⚠️ 检测到PC端首页跳转,重定向到移动端总览页");
+
+                    // 从Cookie中提取token并保存
+                    String cookies = CookieManager.getInstance().getCookie(BASE_URL);
+                    if (cookies != null && cookies.contains("Admin-Token")) {
+                        String[] cookieArray = cookies.split(";");
+                        for (String cookie : cookieArray) {
+                            if (cookie.trim().startsWith("Admin-Token=")) {
+                                String token = cookie.trim().substring("Admin-Token=".length());
+                                Log.d(TAG, "从Cookie中提取到token,准备保存");
+                                tokenManager.saveToken(token);
+                                break;
+                            }
+                        }
+                    }
+
+                    // 跳转到移动端总览页
+                    loadOverviewPage();
+                    return true;
+                }
+
+                view.loadUrl(url);
+                return true;
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                super.onPageStarted(view, url, favicon);
+                Log.d(TAG, "⭐ 开始加载页面: " + url);
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                Log.d(TAG, "✅ 页面加载完成: " + url);
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request,
+                                       WebResourceError error) {
+                super.onReceivedError(view, request, error);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    Log.e(TAG, "❌ 页面加载错误: " + error.getDescription() +
+                              ", 错误代码: " + error.getErrorCode());
+                } else {
+                    Log.e(TAG, "❌ 页面加载错误");
+                }
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request,
+                                           WebResourceResponse errorResponse) {
+                super.onReceivedHttpError(view, request, errorResponse);
+                Log.e(TAG, "❌ HTTP错误: " + errorResponse.getStatusCode() +
+                          ", URL: " + request.getUrl());
+
+                // 检测到401错误,token过期
+                if (errorResponse.getStatusCode() == 401) {
+                    Log.w(TAG, "⚠️ Token过期,清除缓存并重新加载登录页");
+                    getActivity().runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            tokenManager.clearToken();
+                            loadLoginPage();
+                        }
+                    });
+                }
+            }
+        });
     }
 
-    @Override
-    public void onViewCreated(View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
+    /**
+     * 加载页面(根据token状态决定加载登录页还是总览页)
+     */
+    private void loadPage() {
+        boolean hasToken = tokenManager.hasToken();
+        Log.d(TAG, "📱 检查token状态: " + (hasToken ? "有token" : "无token"));
 
+        if (hasToken) {
+            Log.d(TAG, "📱 Token存在,加载总览页");
+            loadOverviewPage();
+        } else {
+            Log.d(TAG, "📱 Token不存在,加载PC端登录页");
+            loadLoginPage();
+        }
+    }
 
-        rl_home1 = view.findViewById(R.id.rl_home1);
+    /**
+     * 加载登录页(使用APP专用登录页)
+     */
+    private void loadLoginPage() {
+        String url = BASE_URL + "/app/login";  // ⭐ 使用APP专用登录页
+        Log.d(TAG, "🔐 准备加载APP登录页: " + url);
 
-        //////////////////////////////////////////////////////////////
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                webView.loadUrl(url);
+                Log.d(TAG, "🔐 已调用webView.loadUrl()");
+            }
+        });
+    }
 
-        txt_Device1Status1 = view.findViewById(R.id.txt_Device1Status1);
-        txt_Device1Status2 = view.findViewById(R.id.txt_Device1Status2);
-        txt_Device1Pressure = view.findViewById(R.id.txt_Device1Pressure);
-        txt_Device1DewPoint = view.findViewById(R.id.txt_Device1DewPoint);
-        txt_Device1TotalElec = view.findViewById(R.id.txt_Device1TotalElec);
-        txt_Device1TotalFlow = view.findViewById(R.id.txt_Device1TotalFlow);
+    /**
+     * 加载总览页
+     */
+    private void loadOverviewPage() {
+        // 获取网关编号并添加BT前缀
+        String gatewayCode = SubeiDeviceInfo.getInstance().DeviceImei;
+        Log.d(TAG, "📱 原始网关编号: " + gatewayCode);
 
-        /////////////////////////////////////////////////////////
+        if (gatewayCode == null || gatewayCode.isEmpty()) {
+            Log.e(TAG, "❌ 网关编号为空!");
+            gatewayCode = "BT801723777952837"; // 使用默认值
+        }
 
-        mMainHandler.postDelayed(r, 100);
+        if (!gatewayCode.startsWith("BT")) {
+            gatewayCode = "BT" + gatewayCode;
+        }
 
+        // 构建URL(只携带gatewayCode,不携带token,token通过JSBridge获取更安全)
+        final String url = BASE_URL + "/app/overview?gatewayCode=" + gatewayCode;
+
+        Log.d(TAG, "📊 准备加载总览页: " + url);
+        Log.d(TAG, "📊 网关编号: " + gatewayCode);
+
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                webView.loadUrl(url);
+                Log.d(TAG, "📊 已调用webView.loadUrl()");
+            }
+        });
+    }
+
+    /**
+     * JSBridge - 提供给PC端调用的方法
+     */
+    private class AppJSBridge {
+
+        /**
+         * 保存token
+         * PC端登录成功后调用此方法保存token
+         */
+        @JavascriptInterface
+        public void saveToken(String token) {
+            Log.d(TAG, "收到PC端传来的token,准备保存");
+
+            // 保存token到SharedPreferences
+            tokenManager.saveToken(token);
+
+            // 保存成功后,跳转到总览页面
+            getActivity().runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Log.d(TAG, "Token保存成功,跳转到总览页");
+                    loadOverviewPage();
+                }
+            });
+        }
+
+        /**
+         * 获取token
+         * PC端总览页面初始化时调用此方法获取token
+         */
+        @JavascriptInterface
+        public String getToken() {
+            String token = tokenManager.getToken();
+            Log.d(TAG, "PC端请求获取token: " + (token.isEmpty() ? "无token" : "已返回token"));
+            return token;
+        }
+
+        /**
+         * 清除token
+         * PC端检测到token过期(401)时调用此方法
+         */
+        @JavascriptInterface
+        public void clearToken() {
+            Log.d(TAG, "收到PC端清除token请求");
+
+            // 清除token
+            tokenManager.clearToken();
+
+            // 重新加载登录页
+            getActivity().runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Log.d(TAG, "Token已清除,重新加载登录页");
+                    loadLoginPage();
+                }
+            });
+        }
+
+        /**
+         * 获取网关编号
+         * PC端可以调用此方法获取网关编号
+         */
+        @JavascriptInterface
+        public String getGatewayCode() {
+            String gatewayCode = SubeiDeviceInfo.getInstance().DeviceImei;
+            if (!gatewayCode.startsWith("BT")) {
+                gatewayCode = "BT" + gatewayCode;
+            }
+            Log.d(TAG, "PC端请求获取网关编号: " + gatewayCode);
+            return gatewayCode;
+        }
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-    }
 
-    //endregion
-
-    //region 数据操作
-
-    public void AddGroup() {
-
-        rl_home1.removeAllViews();
-
-        for (DeviceTaps.Item row : SubeiDeviceInfo.getInstance().deviceTaps.Rows) {
-
-            if (row.detail_LayoutParams == null) {
-                row.detail_LayoutParams = new _LayoutParam();
-            }
-
-            if (row.DeviceType != null) {
-                if (row.DeviceType.startsWith("A")) {
-                    View v = GetFieldGroup(row, row.detail_Fields);
-                    if (v != null) rl_home1.addView(v);
-                }
-                if (row.DeviceType.startsWith("K")) {
-                    View v = GetFieldGroup(row, row.detail_Fields);
-                    rl_home1.addView(v);
-                }
-            }
+        // 清理WebView
+        if (webView != null) {
+            webView.loadDataWithBaseURL(null, "", "text/html", "utf-8", null);
+            webView.clearHistory();
+            webView.destroy();
+            webView = null;
         }
     }
-
-    View GetFieldGroup(DeviceTaps.Item deviceTap, List<DeviceTapField> fields) {
-
-        try {
-
-            LayoutInflater inflater = getLayoutInflater();
-            View view = inflater.inflate(R.layout.device_room01_fragment_home1_group_device_field, null);
-
-            ////////////////////////////////////////////////////
-
-            ImageView txtDeviceStatus = view.findViewById(R.id.txtDeviceStatus);
-            //2运行
-            if (deviceTap.DeviceStatus.equals(EnumDeviceStatus.Status2Run.getName())) {
-                txtDeviceStatus.setBackgroundResource(R.drawable.btn_status_2run);
-            }
-            //3异常
-            else if (deviceTap.DeviceStatus.equals(EnumDeviceStatus.Status3Err.getName())) {
-                txtDeviceStatus.setBackgroundResource(R.drawable.btn_status_3err);
-            }
-            //空闲
-            else {
-                txtDeviceStatus.setBackgroundResource(R.drawable.btn_status_1free);
-            }
-
-            ////////////////////////////////////////////////////
-
-            List<DeviceTapField> fields_Show = new ArrayList<>();
-            for (DeviceTapField field : fields) {
-                if (field.IsShowMaster) {
-                    fields_Show.add(field);
-                }
-            }
-
-            ////////////////////////////////////////////////////
-
-            TextView txtDeviceName = view.findViewById(R.id.txtDeviceName);
-            txtDeviceName.setText(deviceTap.DeviceName);
-
-            int columnNumber = deviceTap.detail_LayoutParams.GridViewColumnNumber;
-            int columnWidth = deviceTap.detail_LayoutParams.LoyoutWidth > 0 ? deviceTap.detail_LayoutParams.LoyoutWidth : 200;
-            columnWidth = Math.round(DensityUtils.px2dp(getContext(), columnWidth));
-
-            GridView gvDeviceFields = view.findViewById(R.id.gvDeviceFields);
-            ViewGroup.LayoutParams layoutParams = gvDeviceFields.getLayoutParams();
-            layoutParams.width = columnWidth * columnNumber;
-            gvDeviceFields.setLayoutParams(layoutParams);
-
-            gvDeviceFields.setNumColumns(columnNumber);
-            gvDeviceFields.setVerticalSpacing(10);
-            gvDeviceFields.setHorizontalSpacing(10);
-            gvDeviceFields.setPadding(10, 10, 10, 10);
-            gvDeviceFields.setAdapter(new GridViewDataFieldHome1Adapter(getContext(), R.layout.device_room01_fragment_home1_group_device_field_item, fields_Show));
-
-            RelativeLayout rr = SubeiUiUtils.GetRelativeLayout(getContext(), deviceTap.DeviceLayoutX, deviceTap.DeviceLayoutY);
-            rr.addView(view);
-            return rr;
-        } catch (Exception ex) {
-            return null;
-        }
-    }
-
-    //endregion
-
 }
