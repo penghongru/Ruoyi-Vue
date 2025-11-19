@@ -104,6 +104,43 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
+    /**
+     * 获取当天电压平均值
+     *
+     * @param deviceIds 设备ID列表
+     * @return 电压平均值
+     */
+    public double getVoltageTodayByDeviceIds(List<Long> deviceIds) {
+        String day = DateUtils.getDate();
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("电压", deviceIds, start, end))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    /**
+     * 获取当天末端压力平均值
+     *
+     * @param deviceIds 设备ID列表
+     * @return 末端压力平均值
+     */
+    public double getTerminalPressureTodayByDeviceIds(List<Long> deviceIds) {
+        String day = DateUtils.getDate();
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        // 过滤出开启了"是否末端压力"开关的设备
+        deviceIds = Optional.ofNullable(deviceService.selectBsDeviceByIds(deviceIds))
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> "1".equals(device.getIsTerminalPressure()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
     public void clearFqcDayCache(String day) {
         String cacheKey = String.format("index_cache:%s:%s:fqc", getDeptId(), day);
         redisCache.deleteObject(cacheKey);
@@ -417,6 +454,55 @@ public class IndexBasicService {
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
         return Optional.ofNullable(deviceDataService.getPropertyAvg("压力露点", deviceIds, start, end))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    /**
+     * 清除指定日期的末端压力缓存
+     *
+     * @param day 日期 (yyyy-MM-dd)
+     */
+    public void clearTerminalPressureDayCache(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:terminalPressure", getDeptId(), day);
+        redisCache.deleteObject(cacheKey);
+    }
+
+    /**
+     * 获取指定日期的末端压力平均值（带缓存）
+     *
+     * @param day 日期 (yyyy-MM-dd)
+     * @return 末端压力平均值
+     */
+    public Double getTerminalPressureByDay(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:terminalPressure", getDeptId(), day);
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumTerminalPressureByDay))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    /**
+     * 计算指定日期的末端压力平均值（实际计算逻辑）
+     *
+     * @param day 日期 (yyyy-MM-dd)
+     * @return 末端压力平均值
+     */
+    private Double sumTerminalPressureByDay(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        List<Long> deviceIds = getDeviceIds();
+        // 过滤出开启了"是否末端压力"开关的设备
+        deviceIds = Optional.ofNullable(deviceService.selectBsDeviceByIds(deviceIds))
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> "1".equals(device.getIsTerminalPressure()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        // 如果没有符合条件的设备，添加-1避免SQL错误
+        if (deviceIds.isEmpty()) {
+            deviceIds.add(-1L);
+        }
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
     }

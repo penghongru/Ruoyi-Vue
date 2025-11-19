@@ -1,22 +1,33 @@
 package com.ruoyi.statistic.controller;
 
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.utils.DeptCacheUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.statistic.service.impl.IndexService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.List;
-import java.util.Map;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Api(tags = "首页统计")
 @RequestMapping("/index/v2")
 @RestController
 public class IndexV2Controller {
+    private static final Logger log = LoggerFactory.getLogger(IndexV2Controller.class);
+
     @Resource
     private IndexService indexService;
+    @Resource
+    private DeptCacheUtils deptCacheUtils;
 
     @ApiOperation("获取组态设备运行状态")
     @PostMapping("/material/device/status")
@@ -144,5 +155,67 @@ public class IndexV2Controller {
     @GetMapping("/realtimeStatistics")
     public AjaxResult getRealtimeStatistics() {
         return AjaxResult.success();
+    }
+
+    /**
+     * 获取当天平均值数据
+     */
+    @ApiOperation("获取当天平均值数据")
+    @GetMapping("/panel/today/avg")
+    public AjaxResult getPanelTodayAvg() {
+        Long deptId = SecurityUtils.getDeptId();
+        Map<String, Double> result = deptCacheUtils.getOrSet(deptId, "getPanelTodayAvg", () -> {
+            List<Long> deviceIds = indexService.getDeviceIds();
+            Map<String, Double> data = new HashMap<>();
+            data.put("voltage", indexService.getVoltageTodayByDeviceIds(deviceIds));
+            data.put("instantFlow", indexService.getRealtimeFlowTodayByDeviceIds(deviceIds));
+            data.put("terminalPressure", indexService.getTerminalPressureTodayByDeviceIds(deviceIds));
+            return data;
+        });
+        return AjaxResult.success(result);
+    }
+
+    /**
+     * 按天统计时间范围数据
+     */
+    @ApiOperation("按天统计时间范围数据")
+    @GetMapping("/panel/range/daily")
+    public AjaxResult getPanelRangeDaily(
+            @ApiParam(value = "开始日期", required = true, example = "2025-01-01")
+            @RequestParam String startDate,
+            @ApiParam(value = "结束日期", required = true, example = "2025-01-07")
+            @RequestParam String endDate) {
+
+        try {
+            // 解析日期
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            Date start = sdf.parse(startDate);
+            Date end = sdf.parse(endDate);
+
+            // 生成日期序列
+            List<String> dateList = com.ruoyi.statistic.service.impl.IndexBasicService.parseTimeRange2DaySerial(start, end);
+
+            // 获取安全上下文（用于并行流）
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+            // 并行统计每天的数据
+            List<Map<String, Object>> result = dateList.parallelStream()
+                    .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                    .map(day -> {
+                        Map<String, Object> dayData = new HashMap<>();
+                        dayData.put("date", day);
+                        dayData.put("totalGas", indexService.getGasCostByDay(day));
+                        dayData.put("terminalPressure", indexService.getTerminalPressureByDay(day));
+                        dayData.put("dewPoint", indexService.getDewPointByDay(day));
+                        return dayData;
+                    })
+                    .collect(Collectors.toList());
+
+            return AjaxResult.success(result);
+
+        } catch (Exception e) {
+            log.error("按天统计时间范围数据失败", e);
+            return AjaxResult.error("查询失败：" + e.getMessage());
+        }
     }
 }

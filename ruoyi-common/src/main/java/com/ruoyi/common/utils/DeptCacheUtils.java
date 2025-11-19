@@ -1,7 +1,11 @@
 package com.ruoyi.common.utils;
 
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.TypeReference;
 import com.ruoyi.common.constant.CacheConstants;
 import com.ruoyi.common.core.redis.RedisCache;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -13,11 +17,13 @@ import java.util.function.Supplier;
 /**
  * 部门缓存工具类
  * 提供基于部门的缓存功能，同一部门下的用户共享缓存数据
- * 
+ *
  * @author ruoyi
  */
 @Component
 public class DeptCacheUtils {
+
+    private static final Logger log = LoggerFactory.getLogger(DeptCacheUtils.class);
 
     @Autowired
     private RedisCache redisCache;
@@ -60,17 +66,32 @@ public class DeptCacheUtils {
     public <T> T getOrSet(Long deptId, String methodName, Object params, Supplier<T> supplier) {
         String cacheKey = generateCacheKey(deptId, methodName, params);
 
-        // 尝试从缓存获取数据
-        T cachedData = redisCache.getCacheObject(cacheKey);
-        if (cachedData != null) {
-            return cachedData;
+        try {
+            // 尝试从缓存获取数据（JSON字符串）
+            String cachedJson = redisCache.getCacheObject(cacheKey);
+            if (StringUtils.isNotEmpty(cachedJson)) {
+                // 反序列化JSON字符串为对象
+                T cachedData = JSON.parseObject(cachedJson, new TypeReference<T>() {});
+                log.debug("从缓存获取数据成功: {}", cacheKey);
+                return cachedData;
+            }
+        } catch (Exception e) {
+            log.warn("从缓存反序列化数据失败: {}, 错误: {}", cacheKey, e.getMessage());
+            // 反序列化失败，继续执行supplier
         }
 
-        // 缓存不存在，执行supplier获取数据
+        // 缓存不存在或反序列化失败，执行supplier获取数据
         T data = supplier.get();
         if (data != null) {
-            // 将数据存入缓存，设置3分钟过期时间
-            redisCache.setCacheObject(cacheKey, data, CACHE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+            try {
+                // 将数据序列化为JSON字符串后存入缓存（不包含@type字段）
+                String jsonData = JSON.toJSONString(data);
+                redisCache.setCacheObject(cacheKey, jsonData, CACHE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+                log.debug("数据已缓存: {}", cacheKey);
+            } catch (Exception e) {
+                log.warn("序列化数据到缓存失败: {}, 错误: {}", cacheKey, e.getMessage());
+                // 序列化失败不影响返回数据
+            }
         }
 
         return data;
@@ -102,17 +123,32 @@ public class DeptCacheUtils {
     public <T> T getOrSetDeviceList(Long deptId, String methodName, Object params, Supplier<T> supplier) {
         String cacheKey = generateCacheKey(deptId, methodName, params);
 
-        // 尝试从缓存获取数据
-        T cachedData = redisCache.getCacheObject(cacheKey);
-        if (cachedData != null) {
-            return cachedData;
+        try {
+            // 尝试从缓存获取数据（JSON字符串）
+            String cachedJson = redisCache.getCacheObject(cacheKey);
+            if (StringUtils.isNotEmpty(cachedJson)) {
+                // 反序列化JSON字符串为对象
+                T cachedData = JSON.parseObject(cachedJson, new TypeReference<T>() {});
+                log.debug("从设备列表缓存获取数据成功: {}", cacheKey);
+                return cachedData;
+            }
+        } catch (Exception e) {
+            log.warn("从设备列表缓存反序列化数据失败: {}, 错误: {}", cacheKey, e.getMessage());
+            // 反序列化失败，继续执行supplier
         }
 
-        // 缓存不存在，执行supplier获取数据
+        // 缓存不存在或反序列化失败，执行supplier获取数据
         T data = supplier.get();
         if (data != null) {
-            // 将数据存入缓存，设置10分钟过期时间
-            redisCache.setCacheObject(cacheKey, data, DEVICE_LIST_CACHE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+            try {
+                // 将数据序列化为JSON字符串后存入缓存（不包含@type字段）
+                String jsonData = JSON.toJSONString(data);
+                redisCache.setCacheObject(cacheKey, jsonData, DEVICE_LIST_CACHE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+                log.debug("设备列表数据已缓存: {}", cacheKey);
+            } catch (Exception e) {
+                log.warn("序列化设备列表数据到缓存失败: {}, 错误: {}", cacheKey, e.getMessage());
+                // 序列化失败不影响返回数据
+            }
         }
 
         return data;
@@ -133,17 +169,32 @@ public class DeptCacheUtils {
     public <T> T getOrSetDataType(Long deptId, String dataType, Object timeStart, Object timeEnd, String groupOption, Supplier<T> supplier) {
         String cacheKey = generateDataTypeCacheKey(deptId, dataType, timeStart, timeEnd, groupOption);
 
-        // 尝试从缓存获取数据
-        T cachedData = redisCache.getCacheObject(cacheKey);
-        if (cachedData != null) {
-            return cachedData;
+        try {
+            // 尝试从缓存获取数据（JSON字符串）
+            String cachedJson = redisCache.getCacheObject(cacheKey);
+            if (StringUtils.isNotEmpty(cachedJson)) {
+                // 反序列化JSON字符串为对象
+                T cachedData = JSON.parseObject(cachedJson, new TypeReference<T>() {});
+                log.debug("从数据类型缓存获取数据成功: {}", cacheKey);
+                return cachedData;
+            }
+        } catch (Exception e) {
+            log.warn("从数据类型缓存反序列化数据失败: {}, 错误: {}", cacheKey, e.getMessage());
+            // 反序列化失败，继续执行supplier
         }
 
-        // 缓存不存在，执行supplier获取数据
+        // 缓存不存在或反序列化失败，执行supplier获取数据
         T data = supplier.get();
         if (data != null) {
-            // 将数据存入缓存，设置5分钟过期时间
-            redisCache.setCacheObject(cacheKey, data, DATA_TYPE_CACHE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+            try {
+                // 将数据序列化为JSON字符串后存入缓存（不包含@type字段）
+                String jsonData = JSON.toJSONString(data);
+                redisCache.setCacheObject(cacheKey, jsonData, DATA_TYPE_CACHE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+                log.debug("数据类型数据已缓存: {}", cacheKey);
+            } catch (Exception e) {
+                log.warn("序列化数据类型数据到缓存失败: {}, 错误: {}", cacheKey, e.getMessage());
+                // 序列化失败不影响返回数据
+            }
         }
 
         return data;
@@ -163,17 +214,32 @@ public class DeptCacheUtils {
     public <T> T getOrSetTimeRange(Long deptId, String methodName, Object timeStart, Object timeEnd, Supplier<T> supplier) {
         String cacheKey = generateTimeRangeCacheKey(deptId, methodName, timeStart, timeEnd);
 
-        // 尝试从缓存获取数据
-        T cachedData = redisCache.getCacheObject(cacheKey);
-        if (cachedData != null) {
-            return cachedData;
+        try {
+            // 尝试从缓存获取数据（JSON字符串）
+            String cachedJson = redisCache.getCacheObject(cacheKey);
+            if (StringUtils.isNotEmpty(cachedJson)) {
+                // 反序列化JSON字符串为对象
+                T cachedData = JSON.parseObject(cachedJson, new TypeReference<T>() {});
+                log.debug("从时间范围缓存获取数据成功: {}", cacheKey);
+                return cachedData;
+            }
+        } catch (Exception e) {
+            log.warn("从时间范围缓存反序列化数据失败: {}, 错误: {}", cacheKey, e.getMessage());
+            // 反序列化失败，继续执行supplier
         }
 
-        // 缓存不存在，执行supplier获取数据
+        // 缓存不存在或反序列化失败，执行supplier获取数据
         T data = supplier.get();
         if (data != null) {
-            // 将数据存入缓存，设置8分钟过期时间
-            redisCache.setCacheObject(cacheKey, data, TIME_RANGE_CACHE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+            try {
+                // 将数据序列化为JSON字符串后存入缓存（不包含@type字段）
+                String jsonData = JSON.toJSONString(data);
+                redisCache.setCacheObject(cacheKey, jsonData, TIME_RANGE_CACHE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+                log.debug("时间范围数据已缓存: {}", cacheKey);
+            } catch (Exception e) {
+                log.warn("序列化时间范围数据到缓存失败: {}, 错误: {}", cacheKey, e.getMessage());
+                // 序列化失败不影响返回数据
+            }
         }
 
         return data;
@@ -195,17 +261,32 @@ public class DeptCacheUtils {
     public <T> T getOrSetDataAnalysis(Long deptId, String dataFlag, Object timeStart, Object timeEnd, String groupOption, Supplier<T> supplier) {
         String cacheKey = generateDataAnalysisCacheKey(deptId, dataFlag, timeStart, timeEnd, groupOption);
 
-        // 尝试从缓存获取数据
-        T cachedData = redisCache.getCacheObject(cacheKey);
-        if (cachedData != null) {
-            return cachedData;
+        try {
+            // 尝试从缓存获取数据（JSON字符串）
+            String cachedJson = redisCache.getCacheObject(cacheKey);
+            if (StringUtils.isNotEmpty(cachedJson)) {
+                // 反序列化JSON字符串为对象
+                T cachedData = JSON.parseObject(cachedJson, new TypeReference<T>() {});
+                log.debug("从数据钻取缓存获取数据成功: {}", cacheKey);
+                return cachedData;
+            }
+        } catch (Exception e) {
+            log.warn("从数据钻取缓存反序列化数据失败: {}, 错误: {}", cacheKey, e.getMessage());
+            // 反序列化失败，继续执行supplier
         }
 
-        // 缓存不存在，执行supplier获取数据
+        // 缓存不存在或反序列化失败，执行supplier获取数据
         T data = supplier.get();
         if (data != null) {
-            // 将数据存入缓存，设置1分钟过期时间
-            redisCache.setCacheObject(cacheKey, data, DATA_ANALYSIS_CACHE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+            try {
+                // 将数据序列化为JSON字符串后存入缓存（不包含@type字段）
+                String jsonData = JSON.toJSONString(data);
+                redisCache.setCacheObject(cacheKey, jsonData, DATA_ANALYSIS_CACHE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+                log.debug("数据钻取数据已缓存: {}", cacheKey);
+            } catch (Exception e) {
+                log.warn("序列化数据钻取数据到缓存失败: {}, 错误: {}", cacheKey, e.getMessage());
+                // 序列化失败不影响返回数据
+            }
         }
 
         return data;
