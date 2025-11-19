@@ -29,7 +29,7 @@
       </div>
     </div>
 
-    <History ref="history" :title="obj.name" />
+    <History ref="history" :title="obj.name" :permi-key="permiKey" />
     <More ref="more" :permi-key="permiKey" :title="obj.name" :device-obj="deviceObj" />
     <GatewayEdit ref="gatewayEdit" />
     <DeviceEdit ref="deviceEdit" :has-permi-key="'view:' + permiKey + ':device:setting'" />
