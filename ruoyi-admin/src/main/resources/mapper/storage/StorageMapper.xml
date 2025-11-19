@@ -172,6 +172,9 @@
             <if test="responseName != null and responseName != ''">
                 and ym_storage.response_name like concat('%', #{responseName}, '%')
             </if>
+            <if test="supplierName != null and supplierName != ''">
+                and ym_storage.supplier_name like concat('%', #{supplierName}, '%')
+            </if>
             <if test="productNo != null and productNo != ''">
                 and ym_storage_detail.product_no like concat('%', #{productNo}, '%')
             </if>

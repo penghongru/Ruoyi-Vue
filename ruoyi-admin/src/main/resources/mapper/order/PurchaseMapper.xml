@@ -232,7 +232,7 @@
         ym_purchase_detail.product_no) AS write_off_count
         from ym_purchase
         left join ym_purchase_detail on ym_purchase.id = ym_purchase_detail.purchase_id
-        left join ym_product on ym_product.product_no = ym_purchase_detail.product_no
+        left join ym_product on ym_product.id = ym_purchase_detail.product_id
         where ym_purchase_detail.pre_in_count > 0
         <if test="purchaseOrder != null and purchaseOrder !=''">
             and ym_purchase.purchase_order like concat('%', #{purchaseOrder}, '%')
