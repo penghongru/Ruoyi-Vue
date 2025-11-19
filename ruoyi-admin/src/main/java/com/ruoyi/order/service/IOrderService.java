@@ -83,4 +83,20 @@ public interface IOrderService {
     List<OrderDetail> reactProductImportData(List<OrderProductImport> importList);
 
     int clearPreOut(Long orderId);
+
+    /**
+     * 完成订单
+     *
+     * @param id 订单ID
+     * @return 结果
+     */
+    int completeOrder(Long id);
+
+    /**
+     * 取消完成订单
+     *
+     * @param id 订单ID
+     * @return 结果
+     */
+    int uncompleteOrder(Long id);
 }

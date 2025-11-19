@@ -86,3 +86,19 @@ export function clearPurchasePreIn(purchaseId) {
     method: 'post'
   })
 }
+
+// 完成采购单
+export function completePurchase(id) {
+  return request({
+    url: '/order/purchase/complete/' + id,
+    method: 'put'
+  })
+}
+
+// 取消完成采购单
+export function uncompletePurchase(id) {
+  return request({
+    url: '/order/purchase/uncomplete/' + id,
+    method: 'put'
+  })
+}

@@ -110,4 +110,20 @@ public interface PurchaseMapper {
      * @return 待入库商品列表
      */
     List<com.ruoyi.business.domain.SupplierPendingInboundRes> selectSupplierPendingInbound(com.ruoyi.business.domain.SupplierPendingInboundQuery query);
+
+    /**
+     * 完成采购单
+     *
+     * @param id 采购单ID
+     * @return 结果
+     */
+    int completePurchase(Long id);
+
+    /**
+     * 取消完成采购单
+     *
+     * @param id 采购单ID
+     * @return 结果
+     */
+    int uncompletePurchase(Long id);
 }

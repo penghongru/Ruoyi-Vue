@@ -169,4 +169,20 @@ public class PurchaseController extends BaseController {
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(purchaseService.deletePurchaseByIds(ids));
     }
+
+    @ApiOperation("完成采购单")
+    @PreAuthorize("@ss.hasPermi('order:purchase:complete')")
+    @Log(title = "采购单", businessType = BusinessType.UPDATE)
+    @PutMapping("/complete/{id}")
+    public AjaxResult complete(@PathVariable Long id) {
+        return toAjax(purchaseService.completePurchase(id));
+    }
+
+    @ApiOperation("取消完成采购单")
+    @PreAuthorize("@ss.hasPermi('order:purchase:uncomplete')")
+    @Log(title = "采购单", businessType = BusinessType.UPDATE)
+    @PutMapping("/uncomplete/{id}")
+    public AjaxResult uncomplete(@PathVariable Long id) {
+        return toAjax(purchaseService.uncompletePurchase(id));
+    }
 }

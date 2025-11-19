@@ -45,6 +45,10 @@ public class Purchase extends BaseEntity {
     @ApiModelProperty(value = "状态")
     private String status;
 
+    @Excel(name = "是否完成", readConverterExp = "0=未完成,1=已完成")
+    @ApiModelProperty(value = "是否完成(0:未完成,1:已完成)")
+    private String isCompleted;
+
     @Excel(name = "待入库状态")
     @ApiModelProperty(value = "待入库数量")
     private Long preInCount;
@@ -100,6 +104,14 @@ public class Purchase extends BaseEntity {
         this.status = status;
     }
 
+    public String getIsCompleted() {
+        return isCompleted;
+    }
+
+    public void setIsCompleted(String isCompleted) {
+        this.isCompleted = isCompleted;
+    }
+
     public List<PurchaseDetail> getPurchaseDetailList() {
         return purchaseDetailList;
     }
@@ -117,6 +129,7 @@ public class Purchase extends BaseEntity {
                 .append("supplierId", getSupplierId())
                 .append("supplierName", getSupplierName())
                 .append("status", getStatus())
+                .append("isCompleted", getIsCompleted())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())

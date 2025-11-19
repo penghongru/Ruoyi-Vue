@@ -169,4 +169,20 @@ public class OrderController extends BaseController {
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(orderService.deleteOrderByIds(ids));
     }
+
+    @ApiOperation("完成订单")
+    @PreAuthorize("@ss.hasPermi('order:order:complete')")
+    @Log(title = "订单", businessType = BusinessType.UPDATE)
+    @PutMapping("/complete/{id}")
+    public AjaxResult complete(@PathVariable Long id) {
+        return toAjax(orderService.completeOrder(id));
+    }
+
+    @ApiOperation("取消完成订单")
+    @PreAuthorize("@ss.hasPermi('order:order:uncomplete')")
+    @Log(title = "订单", businessType = BusinessType.UPDATE)
+    @PutMapping("/uncomplete/{id}")
+    public AjaxResult uncomplete(@PathVariable Long id) {
+        return toAjax(orderService.uncompleteOrder(id));
+    }
 }

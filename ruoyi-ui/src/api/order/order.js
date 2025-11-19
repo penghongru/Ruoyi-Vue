@@ -86,3 +86,19 @@ export function clearPreOut(orderId) {
     method: 'post'
   })
 }
+
+// 完成订单
+export function completeOrder(id) {
+  return request({
+    url: '/order/order/complete/' + id,
+    method: 'put'
+  })
+}
+
+// 取消完成订单
+export function uncompleteOrder(id) {
+  return request({
+    url: '/order/order/uncomplete/' + id,
+    method: 'put'
+  })
+}

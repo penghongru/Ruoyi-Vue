@@ -11,6 +11,7 @@
         <result property="supplierId" column="supplier_id"/>
         <result property="supplierName" column="supplier_name"/>
         <result property="status" column="status"/>
+        <result property="isCompleted" column="is_completed"/>
         <result property="preInCount" column="pre_in_count"/>
         <result property="remark" column="remark"/>
         <result property="createBy" column="create_by"/>
@@ -146,6 +147,7 @@
                supplier_id,
                supplier_name,
                status,
+               is_completed,
                (select sum(ym_purchase_detail.pre_in_count) from ym_purchase_detail where ym_purchase_detail.purchase_id = ym_purchase.id) as pre_in_count,
                remark,
                create_by,
@@ -163,6 +165,7 @@
             <if test="supplierId != null ">and supplier_id = #{supplierId}</if>
             <if test="supplierName != null  and supplierName != ''">and supplier_name like concat('%', #{supplierName}, '%')</if>
             <if test="status != null  and status != ''">and status = #{status}</if>
+            <if test="isCompleted != null  and isCompleted != ''">and is_completed = #{isCompleted}</if>
             ${params.supplierDataScope}
         </where>
         order by create_time desc
@@ -234,6 +237,7 @@
         left join ym_purchase_detail on ym_purchase.id = ym_purchase_detail.purchase_id
         left join ym_product on ym_product.id = ym_purchase_detail.product_id
         where ym_purchase_detail.pre_in_count > 0
+        and ym_purchase.is_completed = '0'
         <if test="purchaseOrder != null and purchaseOrder !=''">
             and ym_purchase.purchase_order like concat('%', #{purchaseOrder}, '%')
         </if>
@@ -288,6 +292,7 @@
         left join ym_product on ym_product.id = ym_purchase_detail.product_id
         <where>
             ym_purchase_detail.pre_in_count > 0
+            and ym_purchase.is_completed = '0'
             <if test="purchaseOrder != null and purchaseOrder !=''">
                 and ym_purchase.purchase_order like concat('%', #{purchaseOrder}, '%')
             </if>
@@ -336,6 +341,7 @@
             <if test="supplierId != null">supplier_id,</if>
             <if test="supplierName != null and supplierName != ''">supplier_name,</if>
             <if test="status != null">status,</if>
+            <if test="isCompleted != null">is_completed,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -348,6 +354,7 @@
             <if test="supplierId != null">#{supplierId},</if>
             <if test="supplierName != null and supplierName != ''">#{supplierName},</if>
             <if test="status != null">#{status},</if>
+            <if test="isCompleted != null">#{isCompleted},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -364,6 +371,7 @@
             <if test="supplierId != null">supplier_id = #{supplierId},</if>
             <if test="supplierName != null and supplierName != ''">supplier_name = #{supplierName},</if>
             <if test="status != null">status = #{status},</if>
+            <if test="isCompleted != null">is_completed = #{isCompleted},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
@@ -407,6 +415,19 @@
         where ym_purchase_detail.purchase_id = #{purchaseId}
     </update>
 
+    <!-- 完成采购单 -->
+    <update id="completePurchase" parameterType="Long">
+        update ym_purchase
+        set is_completed = '1'
+        where id = #{id}
+    </update>
+
+    <!-- 取消完成采购单 -->
+    <update id="uncompletePurchase" parameterType="Long">
+        update ym_purchase
+        set is_completed = '0'
+        where id = #{id}
+    </update>
 
     <delete id="deletePurchaseById" parameterType="Long">
         delete

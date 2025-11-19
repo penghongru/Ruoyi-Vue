@@ -14,6 +14,7 @@
         <result property="responseName" column="response_name"/>
         <result property="type" column="type"/>
         <result property="status" column="status"/>
+        <result property="isCompleted" column="is_completed"/>
         <result property="preOutCount" column="pre_out_count"/>
         <result property="remark" column="remark"/>
         <result property="createBy" column="create_by"/>
@@ -108,6 +109,7 @@
                response_name,
                type,
                status,
+               is_completed,
                (select sum(ym_order_detail.pre_out_count) from ym_order_detail where ym_order_detail.order_id = ym_order.id) as pre_out_count,
                remark,
                create_by,
@@ -128,6 +130,7 @@
             <if test="responseName != null  and responseName != ''">and response_name like concat('%', #{responseName}, '%')</if>
             <if test="type != null  and type != ''">and type = #{type}</if>
             <if test="status != null  and status != ''">and status = #{status}</if>
+            <if test="isCompleted != null  and isCompleted != ''">and is_completed = #{isCompleted}</if>
         </where>
         order by create_time desc
     </select>
@@ -182,14 +185,16 @@
     </select>
     <select id="orderStatistics" parameterType="orderStatisticsQuery" resultMap="OrderStatisticsRes">
         select
-        product_no,
-        store_sku,
-        sum(count) as count,
-        sum(pre_out_count) as pre_out_count,
+        ym_order_detail.product_no,
+        ym_order_detail.store_sku,
+        sum(ym_order_detail.count) as count,
+        sum(ym_order_detail.pre_out_count) as pre_out_count,
         (select sum(ym_order_write_off.count) from ym_order_write_off where ym_order_write_off.product_no =
         ym_order_detail.product_no and ym_order_write_off.store_sku = ym_order_detail.store_sku) as write_off_count
         from ym_order_detail
-        where pre_out_count &gt; 0
+        left join ym_order on ym_order.id = ym_order_detail.order_id
+        where ym_order_detail.pre_out_count &gt; 0
+        and ym_order.is_completed = '0'
         <if test="productNo != null and productNo != ''">
             and ym_order_detail.product_no like concat('%', #{productNo}, '%')
         </if>
@@ -221,6 +226,7 @@
         from ym_order_detail
         left join ym_order on ym_order.id = ym_order_detail.order_id
         where ym_order_detail.pre_out_count &gt; 0
+        and ym_order.is_completed = '0'
         <if test="sku != null and sku != ''">
             and ym_order_detail.sku like concat('%', #{sku}, '%')
         </if>
@@ -277,6 +283,7 @@
             <if test="responseName != null">response_name,</if>
             <if test="type != null">type,</if>
             <if test="status != null">status,</if>
+            <if test="isCompleted != null">is_completed,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -292,6 +299,7 @@
             <if test="responseName != null">#{responseName},</if>
             <if test="type != null">#{type},</if>
             <if test="status != null">#{status},</if>
+            <if test="isCompleted != null">#{isCompleted},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -311,6 +319,7 @@
             <if test="responseName != null">response_name = #{responseName},</if>
             <if test="type != null">type = #{type},</if>
             <if test="status != null">status = #{status},</if>
+            <if test="isCompleted != null">is_completed = #{isCompleted},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
@@ -349,6 +358,20 @@
         update ym_order_detail
         set pre_out_count = 0
         where ym_order_detail.order_id = #{orderId}
+    </update>
+
+    <!-- 完成订单 -->
+    <update id="completeOrder" parameterType="Long">
+        update ym_order
+        set is_completed = '1'
+        where id = #{id}
+    </update>
+
+    <!-- 取消完成订单 -->
+    <update id="uncompleteOrder" parameterType="Long">
+        update ym_order
+        set is_completed = '0'
+        where id = #{id}
     </update>
 
     <delete id="deleteOrderById" parameterType="Long">

@@ -137,8 +137,13 @@
           <el-tag v-if="scope.row.preInCount !== 0">入库中</el-tag>
         </template>
       </el-table-column>
+      <el-table-column label="完成状态" align="center" prop="isCompleted">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.ym_completed_status" :value="scope.row.isCompleted"/>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="280">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -146,6 +151,7 @@
             icon="el-icon-edit"
             @click="clearPreIn(scope.row)"
             v-hasPermi="['order:purchase:edit']"
+            v-if="scope.row.isCompleted === '0'"
           >清空待入库
           </el-button>
           <el-button
@@ -154,6 +160,7 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['order:purchase:edit']"
+            v-if="scope.row.isCompleted === '0'"
           >修改
           </el-button>
           <el-button
@@ -162,7 +169,26 @@
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['order:purchase:remove']"
+            v-if="scope.row.isCompleted === '0'"
           >删除
+          </el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-check"
+            @click="handleComplete(scope.row)"
+            v-hasPermi="['order:purchase:complete']"
+            v-if="scope.row.isCompleted === '0'"
+          >完成
+          </el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-refresh-left"
+            @click="handleUncomplete(scope.row)"
+            v-hasPermi="['order:purchase:uncomplete']"
+            v-if="scope.row.isCompleted === '1'"
+          >取消完成
           </el-button>
         </template>
       </el-table-column>
@@ -351,7 +377,18 @@
 </template>
 
 <script>
-import {listPurchase, getPurchase, delPurchase, addPurchase, updatePurchase, importPurchase, importProductPurchase, clearPurchasePreIn} from "@/api/order/purchase";
+import {
+  listPurchase,
+  getPurchase,
+  delPurchase,
+  addPurchase,
+  updatePurchase,
+  importPurchase,
+  importProductPurchase,
+  clearPurchasePreIn,
+  completePurchase,
+  uncompletePurchase
+} from "@/api/order/purchase";
 import Supplier from "@/views/doc/supplier/index.vue";
 import Product from "@/views/doc/product/index.vue";
 import ScanCodeDialog from "@/components/ScanCodeDialog/index.vue";
@@ -367,7 +404,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['ym_puchase_status', 'ym_puchase_detail_status'],
+  dicts: ['ym_puchase_status', 'ym_puchase_detail_status', 'ym_completed_status'],
   data() {
     return {
       scanProductDialog: {
@@ -637,6 +674,28 @@ export default {
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
+      }).catch(() => {
+      });
+    },
+    /** 完成采购单按钮操作 */
+    handleComplete(row) {
+      const id = row.id;
+      this.$modal.confirm('是否确认完成采购单"' + row.purchaseOrder + '"？完成后该采购单将不再出现在统计和分析中。').then(function () {
+        return completePurchase(id);
+      }).then(() => {
+        this.getList();
+        this.$modal.msgSuccess("完成成功");
+      }).catch(() => {
+      });
+    },
+    /** 取消完成采购单按钮操作 */
+    handleUncomplete(row) {
+      const id = row.id;
+      this.$modal.confirm('是否确认取消完成采购单"' + row.purchaseOrder + '"？').then(function () {
+        return uncompletePurchase(id);
+      }).then(() => {
+        this.getList();
+        this.$modal.msgSuccess("取消完成成功");
       }).catch(() => {
       });
     },

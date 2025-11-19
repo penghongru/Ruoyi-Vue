@@ -106,4 +106,20 @@ public interface OrderMapper {
      * @return 店铺待出库商品列表
      */
     List<StorePendingOutboundRes> selectStorePendingOutbound(StorePendingOutboundQuery query);
+
+    /**
+     * 完成订单
+     *
+     * @param id 订单ID
+     * @return 结果
+     */
+    int completeOrder(Long id);
+
+    /**
+     * 取消完成订单
+     *
+     * @param id 订单ID
+     * @return 结果
+     */
+    int uncompleteOrder(Long id);
 }

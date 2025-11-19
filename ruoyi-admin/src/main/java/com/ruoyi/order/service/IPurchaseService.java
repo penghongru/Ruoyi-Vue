@@ -80,4 +80,20 @@ public interface IPurchaseService {
     List<PurchaseDetail> reactProductImportData(List<PurchaseProductImport> importList);
 
     int clearPreIn(Long purchaseId);
+
+    /**
+     * 完成采购单
+     *
+     * @param id 采购单ID
+     * @return 结果
+     */
+    int completePurchase(Long id);
+
+    /**
+     * 取消完成采购单
+     *
+     * @param id 采购单ID
+     * @return 结果
+     */
+    int uncompletePurchase(Long id);
 }
