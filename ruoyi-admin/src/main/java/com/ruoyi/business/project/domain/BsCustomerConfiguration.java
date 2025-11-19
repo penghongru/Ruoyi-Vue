@@ -59,6 +59,10 @@ public class BsCustomerConfiguration extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "组态使用场景类型")
     private String type;
 
+    @Excel(name = "网关编码")
+    @ApiModelProperty(value = "网关编码")
+    private String gatewayCode;
+
     @ApiModelProperty(value = "跳转组态id")
     private Long jumpConfigurationId;
 
@@ -142,6 +146,13 @@ public class BsCustomerConfiguration extends BaseEntity implements IDataBelong {
     public String getType() {
         return type;
     }
+    public void setGatewayCode(String gatewayCode) {
+        this.gatewayCode = gatewayCode;
+    }
+
+    public String getGatewayCode() {
+        return gatewayCode;
+    }
     public void setJumpConfigurationId(Long jumpConfigurationId) {
         this.jumpConfigurationId = jumpConfigurationId;
     }
@@ -192,6 +203,7 @@ public class BsCustomerConfiguration extends BaseEntity implements IDataBelong {
             .append("metadata", getMetadata())
             .append("status", getStatus())
             .append("type", getType())
+            .append("gatewayCode", getGatewayCode())
             .append("jumpConfigurationId", getJumpConfigurationId())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())

@@ -16,6 +16,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="metadata"    column="metadata"    />
         <result property="status"    column="status"    />
         <result property="type"    column="type"    />
+        <result property="gatewayCode"    column="gateway_code"    />
         <result property="jumpConfigurationId"    column="jump_configuration_id"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
@@ -25,7 +26,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsCustomerConfigurationVo">
-        select id, code, name, device_customer_id, device_customer_name, agent_id, agent_name, background_img, metadata, status, type, jump_configuration_id, del_flag, create_by, create_time, update_by, update_time from bs_customer_configuration
+        select id, code, name, device_customer_id, device_customer_name, agent_id, agent_name, background_img, metadata, status, type, gateway_code, jump_configuration_id, del_flag, create_by, create_time, update_by, update_time from bs_customer_configuration
     </sql>
 
     <select id="selectBsCustomerConfigurationList" parameterType="BsCustomerConfiguration" resultMap="BsCustomerConfigurationResult">
@@ -41,6 +42,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="metadata != null  and metadata != ''"> and metadata = #{metadata}</if>
             <if test="status != null  and status != ''"> and status = #{status}</if>
             <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="gatewayCode != null  and gatewayCode != ''"> and gateway_code like concat('%', #{gatewayCode}, '%')</if>
         </where>
         order by create_time desc, id
     </select>
@@ -63,6 +65,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="metadata != null">metadata,</if>
             <if test="status != null">status,</if>
             <if test="type != null">type,</if>
+            <if test="gatewayCode != null">gateway_code,</if>
             <if test="jumpConfigurationId != null">jump_configuration_id,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
@@ -81,6 +84,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="metadata != null">#{metadata},</if>
             <if test="status != null">#{status},</if>
             <if test="type != null">#{type},</if>
+            <if test="gatewayCode != null">#{gatewayCode},</if>
             <if test="jumpConfigurationId != null">#{jumpConfigurationId},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
@@ -103,6 +107,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="metadata != null">metadata = #{metadata},</if>
             <if test="status != null">status = #{status},</if>
             <if test="type != null">type = #{type},</if>
+            <if test="gatewayCode != null">gateway_code = #{gatewayCode},</if>
             <if test="jumpConfigurationId != null">jump_configuration_id = #{jumpConfigurationId},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>

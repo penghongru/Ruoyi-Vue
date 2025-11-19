@@ -1,46 +1,40 @@
 <template>
   <div class="app-container">
-    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <!-- <el-form-item label="组态编号" prop="code">
-        <el-input
-            v-model="queryParams.code"
-            placeholder="请输入组态编号"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item> -->
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="80px">
       <el-form-item label="组态名称" prop="name">
         <el-input
             v-model="queryParams.name"
             placeholder="请输入组态名称"
             clearable
+            style="width: 200px"
             @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <!-- <el-form-item label="设备客户名称" prop="deviceCustomerName">
+      <el-form-item label="组态类型" prop="type">
+        <el-select
+          v-model="queryParams.type"
+          placeholder="请选择组态类型"
+          clearable
+          style="width: 200px"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="dict in dict.type.configuration_type"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="网关编码" prop="gatewayCode">
         <el-input
-            v-model="queryParams.deviceCustomerName"
-            placeholder="请输入设备客户名称"
+            v-model="queryParams.gatewayCode"
+            placeholder="请输入网关编码"
             clearable
+            style="width: 200px"
             @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="代理商名称" prop="agentName">
-        <el-input
-            v-model="queryParams.agentName"
-            placeholder="请输入代理商名称"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-input
-            v-model="queryParams.status"
-            placeholder="请输入状态"
-            clearable
-            @keyup.enter.native="handleQuery"
-        />
-      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -96,23 +90,26 @@
 
     <el-table v-loading="loading" :data="customer_configurationList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-      <!-- <el-table-column label="编号" align="center" prop="id" /> -->
-      <el-table-column label="组态编号" align="center" prop="code" />
-      <el-table-column label="组态名称" align="center" prop="name" />
-      <el-table-column label="设备客户名称" align="center" prop="deviceCustomerName">
+      <el-table-column label="组态编号" align="center" prop="code" min-width="150" />
+      <el-table-column label="组态名称" align="center" prop="name" min-width="120" />
+      <el-table-column label="组态类型" align="center" prop="type" width="110">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.configuration_type" :value="scope.row.type"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="网关编码" align="center" prop="gatewayCode" min-width="150" />
+      <el-table-column label="设备客户名称" align="center" prop="deviceCustomerName" min-width="120">
         <template slot-scope="scope">
           <CustomerInfo :customer-id="scope.row.deviceCustomerId" />
         </template>
       </el-table-column>
-      <el-table-column label="代理商名称" align="center" prop="agentName" />
+      <el-table-column label="代理商名称" align="center" prop="agentName" min-width="120" />
       <el-table-column label="背景图" align="center" prop="backgroundImg" width="100">
         <template slot-scope="scope">
           <image-preview :src="scope.row.backgroundImg" :width="50" :height="50"/>
         </template>
       </el-table-column>
-      <!-- <el-table-column label="组态配置数据" align="center" prop="metadata" />
-      <el-table-column label="状态" align="center" prop="status" /> -->
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110" fixed="right">
         <template slot-scope="scope">
           <div>
             <el-button
@@ -200,9 +197,18 @@
           <el-col :span="12">
             <el-form-item label="组态类型" prop="type">
               <el-select v-model="form.type" placeholder="请选择组态类型">
-                <el-option label="实体动态" value="1" />
-                <el-option label="首页大屏" value="2" />
+                <el-option
+                  v-for="dict in dict.type.configuration_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
               </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="网关编码" prop="gatewayCode">
+              <ChoiceGateway v-model="form.gatewayCode" placeholder="请选择网关" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -241,13 +247,16 @@
   import { listCustomer_configuration, getCustomer_configuration, delCustomer_configuration, addCustomer_configuration, updateCustomer_configuration } from "@/api/project/customer_configuration";
   import { ChoiceCustomer, CustomerInfo } from "@/components/CustomerManage";
   import { ChoiceAgent } from "@/components/AgentManage";
+  import ChoiceGateway from "./components/ChoiceGateway";
 
   export default {
     name: "Customer_configuration",
+    dicts: ['configuration_type'],
     components: {
       ChoiceCustomer,
       CustomerInfo,
       ChoiceAgent,
+      ChoiceGateway,
     },
     props: {
       // 数量限制
@@ -295,13 +304,15 @@
         queryParams: {
           pageNum: 1,
           pageSize: 10,
-                        code: null,
-                        name: null,
-                        deviceCustomerName: null,
-                        agentName: null,
-                        backgroundImg: null,
-                        metadata: null,
-                        status: null,
+          code: null,
+          name: null,
+          type: null,
+          gatewayCode: null,
+          deviceCustomerName: null,
+          agentName: null,
+          backgroundImg: null,
+          metadata: null,
+          status: null,
         },
         // 表单参数
         form: {},
@@ -317,6 +328,8 @@
       /** 查询组态管理列表 */
       getList() {
         this.loading = true;
+        // 调试: 打印字典数据
+        console.log('字典数据:', this.dict.type.configuration_type);
         listCustomer_configuration(this.queryParams).then(response => {
           this.customer_configurationList = response.rows;
           this.total = response.total;
@@ -334,6 +347,8 @@
           id: null,
           code: null,
           name: null,
+          type: null,
+          gatewayCode: null,
           deviceCustomerId: null,
           deviceCustomerName: null,
           agentId: null,
