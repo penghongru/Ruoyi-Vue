@@ -5,6 +5,7 @@ Vue.use(Router)
 
 /* Layout */
 import Layout from '@/layout'
+import AppLayout from '@/layout/AppLayout'
 
 /**
  * Note: 路由配置项
@@ -50,6 +51,26 @@ export const constantRoutes = [
     path: '/register',
     component: () => import('@/views/register'),
     hidden: true
+  },
+  // APP专用路由
+  {
+    path: '/app',
+    component: AppLayout,
+    hidden: true,
+    children: [
+      {
+        path: 'login',
+        component: () => import('@/views/app/login'),
+        name: 'AppLogin',
+        meta: { title: 'APP登录' }
+      },
+      {
+        path: 'overview',
+        component: () => import('@/views/app/overview'),
+        name: 'AppOverview',
+        meta: { title: 'APP总览' }
+      }
+    ]
   },
   {
     path: '/404',

@@ -12,6 +12,15 @@ const whiteList = ['/login', '/register']
 
 router.beforeEach((to, from, next) => {
   NProgress.start()
+
+  // ⭐ APP专用路径,不进行权限检查,直接放行
+  if (to.path.startsWith('/app/')) {
+    console.log('🚀 APP路径,跳过权限检查:', to.path)
+    next()
+    NProgress.done()
+    return
+  }
+
   if (getToken()) {
     to.meta.title && store.dispatch('settings/setTitle', to.meta.title)
     /* has token*/
