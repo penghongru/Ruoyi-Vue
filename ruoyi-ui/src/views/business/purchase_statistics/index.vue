@@ -104,6 +104,17 @@
       <el-table-column label="颜色尺码" align="center" prop="colorSize"/>
       <el-table-column label="数量" align="center" prop="count"/>
       <el-table-column label="待入库数量" align="center" prop="preInCount"/>
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+        <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-view"
+            @click="handleViewRelatedPurchases(scope.row)"
+          >查看相关采购单
+          </el-button>
+        </template>
+      </el-table-column>
     </el-table>
 
     <pagination
@@ -122,11 +133,167 @@
     <el-dialog title="选择商品" :visible.sync="productSelect.open" width="80vw" append-to-body>
       <product :single-select="true" @onSingleSelect="onProductResponse"/>
     </el-dialog>
+
+    <!-- 相关采购单列表弹窗 -->
+    <el-dialog title="相关采购单列表" :visible.sync="relatedPurchasesDialog.open" width="80vw" append-to-body>
+      <el-table v-loading="relatedPurchasesDialog.loading" :data="relatedPurchasesDialog.list">
+        <el-table-column label="采购单号" align="center" prop="purchaseOrder" width="180"/>
+        <el-table-column label="采购日期" align="center" prop="purchaseDate" width="100"/>
+        <el-table-column label="供应商" align="center" prop="supplierName" width="150"/>
+        <el-table-column label="状态" align="center" prop="status" width="100">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.ym_puchase_status" :value="scope.row.status"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="完成状态" align="center" prop="isCompleted" width="100">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.ym_completed_status" :value="scope.row.isCompleted"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="150">
+          <template slot-scope="scope">
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-edit"
+              @click="handleEditPurchase(scope.row)"
+            >编辑
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <pagination
+        v-show="relatedPurchasesDialog.total>0"
+        :total="relatedPurchasesDialog.total"
+        :page.sync="relatedPurchasesDialog.pageNum"
+        :limit.sync="relatedPurchasesDialog.pageSize"
+        @pagination="getRelatedPurchases"
+      />
+    </el-dialog>
+
+    <!-- 采购单编辑弹窗 - 复用采购单模块的表单 -->
+    <el-dialog :title="purchaseEditDialog.title" :visible.sync="purchaseEditDialog.open" width="80vw" append-to-body
+               @close="handlePurchaseEditClose">
+      <el-form ref="purchaseEditForm" :model="purchaseEditDialog.form" :rules="purchaseEditDialog.rules"
+               label-width="100px">
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="采购日期" prop="purchaseDate">
+              <el-date-picker clearable
+                              v-model="purchaseEditDialog.form.purchaseDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择采购日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="单号" prop="purchaseOrder">
+              <el-input v-model="purchaseEditDialog.form.purchaseOrder" placeholder="为空时自动生成"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="供应商" prop="supplierName">
+              <div @click="onSupplierSelectClick(purchaseEditDialog.form)">
+                <el-input v-model="purchaseEditDialog.form.supplierName" placeholder="请选择供应商" readonly/>
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="状态" prop="status">
+              <el-select v-model="purchaseEditDialog.form.status" placeholder="请选择状态">
+                <el-option
+                  v-for="dict in dict.type.ym_puchase_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="purchaseEditDialog.form.remark" type="textarea" placeholder="请输入内容"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-divider content-position="center">采购单详情信息</el-divider>
+        <div class="purchase-detail-container">
+          <el-row :gutter="10" class="mb8">
+            <el-col :span="1.5">
+              <el-button type="success" icon="el-icon-circle-plus-outline" size="mini" @click="selectProduct">添加产品
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeletePurchaseDetail">删除
+              </el-button>
+            </el-col>
+          </el-row>
+          <el-table :data="purchaseEditDialog.purchaseDetailList" :row-class-name="getPurchaseDetailRowClass"
+                    @selection-change="handlePurchaseDetailSelectionChange" ref="purchaseDetail" max-height="400">
+            <el-table-column type="selection" width="50" align="center"/>
+            <el-table-column label="序号" align="center" prop="index" width="50"/>
+            <el-table-column label="sku" prop="sku" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.sku" placeholder="请输入sku"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="商品编号" prop="productNo" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.productNo" placeholder="请输入商品编号"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="JAN" prop="jan" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.jan" placeholder="请输入JAN"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="单价" prop="unitPrice" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.unitPrice" placeholder="请输入单价"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="交货日期" prop="deliveryDate" width="230">
+              <template slot-scope="scope">
+                <el-date-picker clearable
+                                v-model="scope.row.deliveryDate"
+                                type="date"
+                                value-format="yyyy-MM-dd"
+                                placeholder="请选择交货日期">
+                </el-date-picker>
+              </template>
+            </el-table-column>
+            <el-table-column label="数量" prop="count" width="250">
+              <template slot-scope="scope">
+                <el-input-number v-model="scope.row.count" placeholder="请输入数量"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="待入库数量" prop="preInCount" width="250">
+              <template slot-scope="scope">
+                <el-input-number v-model="scope.row.preInCount" placeholder="请输入待入库数量"/>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitPurchaseEdit">确 定</el-button>
+        <el-button @click="cancelPurchaseEdit">取 消</el-button>
+      </div>
+    </el-dialog>
+
   </div>
 </template>
 
 <script>
-import {listPurchase, getPurchase, delPurchase, addPurchase, updatePurchase} from "@/api/order/purchase";
+import {
+  listPurchase,
+  listPurchaseByStatisticsCondition,
+  getPurchase,
+  delPurchase,
+  addPurchase,
+  updatePurchase
+} from "@/api/order/purchase";
 import Supplier from "@/views/doc/supplier/index.vue";
 import Product from "@/views/doc/product/index.vue";
 import {purchaseStatistics} from "@/api/business";
@@ -141,7 +308,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['ym_puchase_status', 'ym_puchase_detail_status'],
+  dicts: ['ym_puchase_status', 'ym_puchase_detail_status', 'ym_completed_status'],
   data() {
     return {
       supplierSelect: {
@@ -152,6 +319,37 @@ export default {
         open: false,
         current: {},
       },
+      // 相关采购单列表弹窗
+      relatedPurchasesDialog: {
+        open: false,
+        loading: false,
+        list: [],
+        total: 0,
+        pageNum: 1,
+        pageSize: 10,
+        queryParams: {}
+      },
+      // 采购单编辑弹窗
+      purchaseEditDialog: {
+        open: false,
+        title: "编辑采购单",
+        form: {},
+        purchaseDetailList: [],
+        highlightCondition: {}, // 用于高亮匹配的商品行
+        rules: {
+          purchaseDate: [
+            {required: true, message: "采购日期不能为空", trigger: "blur"}
+          ],
+          supplierName: [
+            {required: true, message: "供应商不能为空", trigger: "blur"}
+          ],
+          status: [
+            {required: true, message: "状态不能为空", trigger: "change"}
+          ]
+        }
+      },
+      // 采购单详情选中数据
+      checkedPurchaseDetail: [],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -225,18 +423,25 @@ export default {
       this.productSelect.open = true;
     },
     onProductResponse(data) {
-      this.productSelect.current.categoryId = data.categoryId;
-      this.productSelect.current.categoryName = data.categoryName;
-      this.productSelect.current.productId = data.id;
-      this.productSelect.current.img = data.img;
-      this.productSelect.current.jan = data.jan;
-      this.productSelect.current.productNo = data.productNo;
-      this.productSelect.current.sku = data.sku;
-      this.productSelect.current.storeSku = data.storeSku;
-      this.productSelect.current.typeId = data.typeId;
-      this.productSelect.current.typeName = data.typeName;
-      this.productSelect.current.unitPrice = data.unitPrice;
-      this.productSelect.current.year = data.year;
+      // 添加产品到采购单编辑表单
+      const newDetail = {
+        categoryId: data.categoryId,
+        categoryName: data.categoryName,
+        productId: data.id,
+        img: data.img,
+        jan: data.jan,
+        productNo: data.productNo,
+        sku: data.sku,
+        storeSku: data.storeSku,
+        typeId: data.typeId,
+        typeName: data.typeName,
+        unitPrice: data.unitPrice,
+        year: data.year,
+        count: 1,
+        preInCount: 1,
+        deliveryDate: null
+      };
+      this.purchaseEditDialog.purchaseDetailList.push(newDetail);
       this.productSelect.open = false;
     },
     /** 查询采购单列表 */
@@ -295,7 +500,215 @@ export default {
       this.download('index/purchase/statistics/export', {
         ...this.queryParams
       }, `purchase_${new Date().getTime()}.xlsx`)
+    },
+    /** 查看相关采购单 */
+    handleViewRelatedPurchases(row) {
+      // 保存查询条件
+      this.relatedPurchasesDialog.queryParams = {
+        sku: row.sku,
+        productNo: row.productNo,
+        jan: row.jan,
+        purchaseOrder: this.queryParams.purchaseOrder,
+        supplierName: this.queryParams.supplierName,
+        status: this.queryParams.status,
+        params: {}
+      };
+      if (null != this.dateRangePurchaseDate && '' != this.dateRangePurchaseDate) {
+        this.relatedPurchasesDialog.queryParams.params["beginPurchaseDate"] = this.dateRangePurchaseDate[0];
+        this.relatedPurchasesDialog.queryParams.params["endPurchaseDate"] = this.dateRangePurchaseDate[1];
+      }
+      if (null != this.dateRangeDeliveryDate && '' != this.dateRangeDeliveryDate) {
+        this.relatedPurchasesDialog.queryParams.params["beginDeliveryDate"] = this.dateRangeDeliveryDate[0];
+        this.relatedPurchasesDialog.queryParams.params["endDeliveryDate"] = this.dateRangeDeliveryDate[1];
+      }
+      // 重置分页
+      this.relatedPurchasesDialog.pageNum = 1;
+      this.relatedPurchasesDialog.pageSize = 10;
+      // 打开弹窗
+      this.relatedPurchasesDialog.open = true;
+      // 加载数据
+      this.getRelatedPurchases();
+    },
+    /** 获取相关采购单列表 */
+    getRelatedPurchases() {
+      this.relatedPurchasesDialog.loading = true;
+      const params = {
+        ...this.relatedPurchasesDialog.queryParams,
+        pageNum: this.relatedPurchasesDialog.pageNum,
+        pageSize: this.relatedPurchasesDialog.pageSize
+      };
+      listPurchaseByStatisticsCondition(params).then(response => {
+        this.relatedPurchasesDialog.list = response.rows;
+        this.relatedPurchasesDialog.total = response.total;
+        this.relatedPurchasesDialog.loading = false;
+      });
+    },
+    /** 编辑采购单 */
+    handleEditPurchase(row) {
+      // 保存当前的查询条件,用于高亮匹配的商品行
+      this.purchaseEditDialog.highlightCondition = {
+        sku: this.relatedPurchasesDialog.queryParams.sku,
+        productNo: this.relatedPurchasesDialog.queryParams.productNo,
+        jan: this.relatedPurchasesDialog.queryParams.jan
+      };
+
+      getPurchase(row.id).then(response => {
+        this.purchaseEditDialog.form = response.data;
+        this.purchaseEditDialog.purchaseDetailList = response.data.purchaseDetailList || [];
+        this.purchaseEditDialog.open = true;
+
+        // 等待DOM更新后,滚动到匹配的行
+        this.$nextTick(() => {
+          this.scrollToMatchedRow();
+        });
+      });
+    },
+    /** 提交采购单编辑 */
+    submitPurchaseEdit() {
+      this.$refs["purchaseEditForm"].validate(valid => {
+        if (valid) {
+          this.purchaseEditDialog.form.purchaseDetailList = this.purchaseEditDialog.purchaseDetailList;
+          updatePurchase(this.purchaseEditDialog.form).then(response => {
+            this.$modal.msgSuccess("修改成功");
+            this.purchaseEditDialog.open = false;
+            // 刷新相关采购单列表
+            this.getRelatedPurchases();
+            // 刷新采购单统计数据
+            this.getList();
+          }).catch(error => {
+            console.error("更新采购单失败:", error);
+            this.$modal.msgError("修改失败,请检查数据是否正确");
+          });
+        } else {
+          this.$modal.msgError("请完善必填信息");
+          return false;
+        }
+      });
+    },
+    /** 取消采购单编辑 */
+    cancelPurchaseEdit() {
+      this.purchaseEditDialog.open = false;
+      this.resetPurchaseEditForm();
+    },
+    /** 关闭采购单编辑弹窗 */
+    handlePurchaseEditClose() {
+      this.resetPurchaseEditForm();
+    },
+    /** 重置采购单编辑表单 */
+    resetPurchaseEditForm() {
+      this.purchaseEditDialog.form = {};
+      this.purchaseEditDialog.purchaseDetailList = [];
+      this.purchaseEditDialog.highlightCondition = {};
+      this.checkedPurchaseDetail = [];
+      this.$nextTick(() => {
+        if (this.$refs.purchaseEditForm) {
+          this.$refs.purchaseEditForm.resetFields();
+        }
+      });
+    },
+    /** 获取采购单详情行的class */
+    getPurchaseDetailRowClass({row, rowIndex}) {
+      // 设置序号
+      row.index = rowIndex + 1;
+
+      // 检查是否匹配查询条件
+      const condition = this.purchaseEditDialog.highlightCondition;
+      if (!condition || Object.keys(condition).length === 0) {
+        return '';
+      }
+
+      // 匹配逻辑:任意一个条件匹配即高亮
+      let isMatch = false;
+      if (condition.sku && row.sku && row.sku.includes(condition.sku)) {
+        isMatch = true;
+      }
+      if (condition.productNo && row.productNo && row.productNo.includes(condition.productNo)) {
+        isMatch = true;
+      }
+      if (condition.jan && row.jan && row.jan.includes(condition.jan)) {
+        isMatch = true;
+      }
+
+      return isMatch ? 'highlight-row' : '';
+    },
+    /** 滚动到匹配的行 */
+    scrollToMatchedRow() {
+      const condition = this.purchaseEditDialog.highlightCondition;
+      if (!condition || Object.keys(condition).length === 0) {
+        return;
+      }
+
+      // 查找第一个匹配的行索引
+      const matchedIndex = this.purchaseEditDialog.purchaseDetailList.findIndex(item => {
+        if (condition.sku && item.sku && item.sku.includes(condition.sku)) {
+          return true;
+        }
+        if (condition.productNo && item.productNo && item.productNo.includes(condition.productNo)) {
+          return true;
+        }
+        if (condition.jan && item.jan && item.jan.includes(condition.jan)) {
+          return true;
+        }
+        return false;
+      });
+
+      if (matchedIndex !== -1) {
+        // 使用setTimeout确保表格已经渲染完成
+        setTimeout(() => {
+          const table = this.$refs.purchaseDetail;
+          if (table && table.$el) {
+            // 找到匹配行的DOM元素
+            const rows = table.$el.querySelectorAll('.el-table__body-wrapper tbody tr');
+            if (rows[matchedIndex]) {
+              // 滚动到该行
+              rows[matchedIndex].scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+              });
+            }
+          }
+        }, 300);
+      }
+    },
+    /** 添加产品 */
+    selectProduct() {
+      this.productSelect.open = true;
+    },
+    /** 删除采购单详情 */
+    handleDeletePurchaseDetail() {
+      if (this.checkedPurchaseDetail.length == 0) {
+        this.$modal.msgError("请先选择要删除的采购单详情数据");
+      } else {
+        const purchaseDetailList = this.purchaseEditDialog.purchaseDetailList;
+        const checkedPurchaseDetail = this.checkedPurchaseDetail;
+        this.purchaseEditDialog.purchaseDetailList = purchaseDetailList.filter(function (item) {
+          return checkedPurchaseDetail.indexOf(item) == -1
+        });
+      }
+    },
+    /** 采购单详情选择 */
+    handlePurchaseDetailSelectionChange(selection) {
+      this.checkedPurchaseDetail = selection;
     }
   }
 };
 </script>
+
+<style scoped>
+/* 采购单详情容器 - 固定高度并内部滚动 */
+.purchase-detail-container {
+  max-height: 450px;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+/* 高亮匹配的采购单详情行 */
+::v-deep .el-table .highlight-row {
+  background-color: #ecf5ff !important;
+  font-weight: bold;
+}
+
+::v-deep .el-table .highlight-row:hover > td {
+  background-color: #d9ecff !important;
+}
+</style>
