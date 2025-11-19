@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.HashMap;
+import java.util.Collections;
+import java.util.stream.Collectors;
 
 import com.ruoyi.business.iot.service.RealTimeDataCacheService;
 import org.springframework.stereotype.Service;
@@ -170,16 +172,23 @@ public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
 
     @Override
     public Map<String, BsProductProperty> batchSelectByProductIdAndCodes(Long productId, List<String> codes) {
-        Map<String, BsProductProperty> result = new HashMap<>();
-
-        for (String code : codes) {
-            BsProductProperty property = selectBsProductPropertyByCode(productId, code);
-            if (property != null) {
-                result.put(code, property);
-            }
+        if (codes == null || codes.isEmpty()) {
+            return Collections.emptyMap();
         }
 
-        return result;
+        // 优化：一次性查询该产品的所有属性，避免N次数据库查询
+        BsProductProperty query = new BsProductProperty();
+        query.setProductId(productId);
+        List<BsProductProperty> allProperties = bsProductPropertyMapper.selectBsProductPropertyList(query);
+
+        // 过滤出需要的属性并转换为Map
+        return allProperties.stream()
+            .filter(p -> codes.contains(p.getCode()))
+            .collect(Collectors.toMap(
+                BsProductProperty::getCode,
+                p -> p,
+                (existing, replacement) -> replacement
+            ));
     }
 
     /**

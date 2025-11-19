@@ -470,20 +470,73 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
     public List<PropertyHistory> getTotalPropertyHistory(Long deviceId) {
         return Optional.ofNullable(deviceId)
                 .map(deviceService::selectBsDeviceById)
-                .map(BsDevice::getHardwareId)
-                .map(hardwareService::selectBsHardwareById)
-                .map(hardware -> StreamUtil.of(hardware.getBsHardwarePropertyList())
+                .map(device -> {
+                    BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
+                    if (hardware == null || hardware.getBsHardwarePropertyList() == null) {
+                        return Collections.<PropertyHistory>emptyList();
+                    }
+
+                    List<BsHardwareProperty> propertyList = hardware.getBsHardwarePropertyList();
+
+                    // 优化1: 批量查询产品属性配置（一次查询）
+                    List<String> propertyCodes = propertyList.stream()
+                        .map(BsHardwareProperty::getCode)
+                        .collect(Collectors.toList());
+                    Map<String, BsProductProperty> configMap =
+                        productPropertyService.batchSelectByProductIdAndCodes(hardware.getProductId(), propertyCodes);
+
+                    // 优化2: 过滤出 isChart='1' 的属性（只查询需要图表展示的属性）
+                    List<BsHardwareProperty> chartProperties = propertyList.stream()
+                        .filter(property -> {
+                            BsProductProperty config = configMap.get(property.getCode());
+                            return config != null && "1".equals(config.getIsChart());
+                        })
+                        .collect(Collectors.toList());
+
+                    log.info("设备{}共有{}个属性，其中{}个需要查询历史数据（isChart='1'）",
+                        deviceId, propertyList.size(), chartProperties.size());
+
+                    // 如果没有需要图表展示的属性，直接返回空列表
+                    if (chartProperties.isEmpty()) {
+                        log.warn("设备{}没有配置需要图表展示的属性", deviceId);
+                        return Collections.<PropertyHistory>emptyList();
+                    }
+
+                    // 优化3: 批量查询TDengine历史数据（一次查询，只查询isChart='1'的属性）
+                    Date endTime = new Date();
+                    Calendar calendar = Calendar.getInstance();
+                    calendar.setTime(endTime);
+                    calendar.add(Calendar.DAY_OF_MONTH, -30);
+                    Date startTime = calendar.getTime();
+
+                    List<Long> chartPropertyIds = chartProperties.stream()
+                        .map(BsHardwareProperty::getId)
+                        .collect(Collectors.toList());
+
+                    Map<Long, List<BsDeviceData>> historyMap =
+                        tdengineJdbcUtil.batchGetPropertyHistoryWithTimeRange(
+                            deviceId, chartPropertyIds, startTime, endTime, "1d");
+
+                    // 组装结果（只返回isChart='1'的属性）
+                    return chartProperties.stream()
                         .map(hardwareProperty -> {
                             PropertyHistory propertyHistory = new PropertyHistory(hardwareProperty);
-                            propertyHistory.setConfig(productPropertyService.selectBsProductPropertyByCode(hardware.getProductId(), hardwareProperty.getCode()));
-                            Date endTime = new Date();
-                            Calendar calendar = Calendar.getInstance();
-                            calendar.setTime(endTime);
-                            calendar.add(Calendar.DAY_OF_MONTH, -30);
-                            Date startTime = calendar.getTime();
-                            propertyHistory.setHistory(tdengineJdbcUtil.getPropertyHistoryWithTimeRange(deviceId, hardwareProperty.getId(), startTime, endTime, "1d"));
+
+                            // 从Map中获取配置（无需再次查询）
+                            propertyHistory.setConfig(configMap.get(hardwareProperty.getCode()));
+
+                            // 从Map中获取历史数据（无需再次查询）
+                            List<BsDeviceData> history = historyMap.getOrDefault(
+                                hardwareProperty.getId(),
+                                Collections.emptyList()
+                            );
+                            propertyHistory.setHistory(history);
+
                             return propertyHistory;
-                        }).collect(Collectors.toList())).orElse(Collections.emptyList());
+                        })
+                        .collect(Collectors.toList());
+                })
+                .orElse(Collections.emptyList());
     }
 
     @Override

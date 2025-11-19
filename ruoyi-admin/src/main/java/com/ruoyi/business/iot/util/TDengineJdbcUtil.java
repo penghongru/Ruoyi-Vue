@@ -506,7 +506,7 @@ public class TDengineJdbcUtil {
 
     /**
      * 执行SQL查询单条设备数据
-     * 
+     *
      * @param sql 完整的SQL查询语句
      * @return 设备数据对象，如果不存在则返回null
      */

@@ -56,8 +56,10 @@ export default {
     doLine (data) {
       let list = [];
       let xAxis = []
-      for (let i = 1; i < data.length; i++) {
+      // 修复：从索引0开始遍历，不跳过第一个数据点
+      for (let i = 0; i < data.length; i++) {
         xAxis.push(data[i].time)
+        // 保留所有数据点（包括0值），让图表自动处理Y轴范围
         list.push(data[i].value);
       }
       this.line = {
@@ -86,7 +88,9 @@ export default {
         yAxis: {
             type: 'value',
             axisLine: { lineStyle: { color: '#1ed6ff' } },
-            axisLabel: { color: '#b8d9ff' }
+            axisLabel: { color: '#b8d9ff' },
+            // 让ECharts自动计算Y轴范围，支持负数显示
+            scale: true
         },
         series: [
           {

@@ -24,6 +24,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.stream.Collectors;
 
 /**
  * TDengine业务数据源JDBC工具类
@@ -584,6 +585,127 @@ public class TDengineBizJdbcUtil {
         }
 
         return dataList;
+    }
+
+    /**
+     * 批量获取设备所有属性的历史数据（按时间范围聚合）
+     * 优化说明：一次性查询设备所有属性的历史数据，避免N次查询
+     *
+     * @param deviceId 设备ID
+     * @param propertyIds 属性ID列表（只查询这些属性的历史数据）
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @param interval 聚合时间间隔，如"1h"（小时）, "1d"（天）, "1n"（月）
+     * @return 属性ID -> 历史数据列表的映射
+     */
+    public Map<Long, List<BsDeviceData>> batchGetPropertyHistoryWithTimeRange(
+            Long deviceId,
+            List<Long> propertyIds,
+            Date startTime,
+            Date endTime,
+            String interval) {
+
+        if (propertyIds == null || propertyIds.isEmpty()) {
+            log.warn("属性ID列表为空，无需查询历史数据");
+            return Collections.emptyMap();
+        }
+
+        // 格式化时间
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String startTimeStr = sdf.format(startTime);
+        String endTimeStr = sdf.format(endTime);
+
+        // 构建WHERE条件 - 只查询指定的属性ID
+        String propertyIdsStr = propertyIds.stream()
+            .map(String::valueOf)
+            .collect(Collectors.joining(","));
+
+        String whereClause = String.format(
+            "device_id = %d AND property_id IN (%s) AND load_date BETWEEN '%s' AND '%s'",
+            deviceId, propertyIdsStr, startTimeStr, endTimeStr
+        );
+
+        // 构建SQL - 关键：按property_id分组聚合
+        String sql = String.format(
+            "SELECT " +
+            "  FIRST(gateway_id) AS gateway_id, " +
+            "  FIRST(gateway_code) AS gateway_code, " +
+            "  FIRST(gateway_name) AS gateway_name, " +
+            "  FIRST(device_id) AS device_id, " +
+            "  FIRST(device_code) AS device_code, " +
+            "  FIRST(device_name) AS device_name, " +
+            "  FIRST(hardware_id) AS hardware_id, " +
+            "  FIRST(hardware_code) AS hardware_code, " +
+            "  FIRST(hardware_name) AS hardware_name, " +
+            "  FIRST(property_id) AS property_id, " +
+            "  FIRST(property_code) AS property_code, " +
+            "  FIRST(property_name) AS property_name, " +
+            "  FIRST(property_unit) AS property_unit, " +
+            "  AVG(CAST(data_value AS DOUBLE)) AS data_value, " +
+            "  FIRST(origin_value) AS origin_value, " +
+            "  FIRST(batch_no) AS batch_no, " +
+            "  _wstart AS load_date " +
+            "FROM iot_data.device_data " +
+            "WHERE %s " +
+            "PARTITION BY property_id " +
+            "INTERVAL(%s) " +
+            "ORDER BY property_id, load_date DESC",
+            whereClause, interval
+        );
+
+        log.info("批量查询设备{}的{}个属性历史数据，时间范围: {} ~ {}",
+            deviceId, propertyIds.size(), startTimeStr, endTimeStr);
+
+        Map<Long, List<BsDeviceData>> resultMap = new HashMap<>();
+        Connection conn = null;
+        Statement stmt = null;
+        ResultSet rs = null;
+
+        try {
+            conn = tdengineDataSource.getConnection();
+            stmt = conn.createStatement();
+            rs = stmt.executeQuery(sql);
+
+            while (rs.next()) {
+                BsDeviceData data = new BsDeviceData();
+                data.setGatewayId(rs.getLong("gateway_id"));
+                data.setGatewayCode(rs.getString("gateway_code"));
+                data.setGatewayName(rs.getString("gateway_name"));
+                data.setDeviceId(rs.getLong("device_id"));
+                data.setDeviceCode(rs.getString("device_code"));
+                data.setDeviceName(rs.getString("device_name"));
+                data.setHardwareId(rs.getLong("hardware_id"));
+                data.setHardwareCode(rs.getString("hardware_code"));
+                data.setHardwareName(rs.getString("hardware_name"));
+
+                Long propertyId = rs.getLong("property_id");
+                data.setPropertyId(propertyId);
+                data.setPropertyCode(rs.getString("property_code"));
+                data.setPropertyName(rs.getString("property_name"));
+                data.setPropertyUnit(rs.getString("property_unit"));
+
+                // 处理聚合后的数值
+                double avgValue = rs.getDouble("data_value");
+                String formattedValue = String.format("%.2f", avgValue);
+                data.setValue(formattedValue);
+
+                data.setOriginValue(rs.getString("origin_value"));
+                data.setBatchNo(rs.getString("batch_no"));
+                data.setLoadDate(rs.getTimestamp("load_date"));
+
+                // 按属性ID分组
+                resultMap.computeIfAbsent(propertyId, k -> new ArrayList<>()).add(data);
+            }
+
+            log.info("批量查询完成，共查询到{}个属性的历史数据", resultMap.size());
+
+        } catch (SQLException e) {
+            log.error("批量查询设备历史数据失败: {}, 错误: {}", sql, e.getMessage(), e);
+        } finally {
+            closeResources(rs, stmt, conn);
+        }
+
+        return resultMap;
     }
 
     /**
