@@ -1,5 +1,7 @@
 package com.ruoyi.order.controller;
 
+import com.ruoyi.business.domain.PurchaseAnalyzeQuery;
+import com.ruoyi.business.domain.PurchaseStatisticsQuery;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.core.controller.BaseController;
@@ -184,5 +186,23 @@ public class PurchaseController extends BaseController {
     @PutMapping("/uncomplete/{id}")
     public AjaxResult uncomplete(@PathVariable Long id) {
         return toAjax(purchaseService.uncompletePurchase(id));
+    }
+
+    @ApiOperation("根据采购单统计条件查询采购单列表")
+    @PreAuthorize("@ss.hasPermi('order:purchase:list')")
+    @PostMapping("/listByStatisticsCondition")
+    public TableDataInfo listByStatisticsCondition(@RequestBody PurchaseStatisticsQuery query) {
+        startPage();
+        List<Purchase> list = purchaseService.selectPurchaseListByStatisticsCondition(query);
+        return getDataTable(list);
+    }
+
+    @ApiOperation("根据采购单分析条件查询采购单列表")
+    @PreAuthorize("@ss.hasPermi('order:purchase:list')")
+    @PostMapping("/listByAnalyzeCondition")
+    public TableDataInfo listByAnalyzeCondition(@RequestBody PurchaseAnalyzeQuery query) {
+        startPage();
+        List<Purchase> list = purchaseService.selectPurchaseListByAnalyzeCondition(query);
+        return getDataTable(list);
     }
 }

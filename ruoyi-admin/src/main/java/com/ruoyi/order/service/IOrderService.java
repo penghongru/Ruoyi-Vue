@@ -1,5 +1,7 @@
 package com.ruoyi.order.service;
 
+import com.ruoyi.business.domain.OrderAnalyzeQuery;
+import com.ruoyi.business.domain.OrderStatisticsQuery;
 import com.ruoyi.order.domain.Order;
 import com.ruoyi.order.domain.OrderDetail;
 import com.ruoyi.order.domain.OrderImport;
@@ -99,4 +101,20 @@ public interface IOrderService {
      * @return 结果
      */
     int uncompleteOrder(Long id);
+
+    /**
+     * 根据订单统计条件查询订单列表
+     *
+     * @param query 查询条件
+     * @return 订单列表
+     */
+    List<Order> selectOrderListByStatisticsCondition(OrderStatisticsQuery query);
+
+    /**
+     * 根据订单分析条件查询订单列表
+     *
+     * @param query 查询条件
+     * @return 订单列表
+     */
+    List<Order> selectOrderListByAnalyzeCondition(OrderAnalyzeQuery query);
 }

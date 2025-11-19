@@ -495,4 +495,82 @@
         GROUP BY pd.product_id, pd.sku, pd.product_no, pd.jan, pd.unit_price
         ORDER BY SUM(pd.pre_in_count) DESC
     </select>
+
+    <!-- 根据采购单统计条件查询采购单列表 -->
+    <select id="selectPurchaseListByStatisticsCondition" parameterType="purchaseStatisticsQuery"
+            resultMap="PurchaseResult">
+        select distinct a.*
+        from ym_purchase a
+        left join ym_purchase_detail b on a.id = b.purchase_id
+        where 1=1
+        <if test="sku != null and sku != ''">
+            and b.sku like concat('%', #{sku}, '%')
+        </if>
+        <if test="productNo != null and productNo != ''">
+            and b.product_no like concat('%', #{productNo}, '%')
+        </if>
+        <if test="jan != null and jan != ''">
+            and b.jan like concat('%', #{jan}, '%')
+        </if>
+        <if test="purchaseOrder != null and purchaseOrder != ''">
+            and a.purchase_order like concat('%', #{purchaseOrder}, '%')
+        </if>
+        <if test="supplierName != null and supplierName != ''">
+            and a.supplier_name like concat('%', #{supplierName}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            and a.status = #{status}
+        </if>
+        <if test="params.beginPurchaseDate != null">
+            and a.purchase_date &gt;= #{params.beginPurchaseDate}
+        </if>
+        <if test="params.endPurchaseDate != null">
+            and a.purchase_date &lt;= #{params.endPurchaseDate}
+        </if>
+        <if test="params.beginDeliveryDate != null">
+            and b.delivery_date &gt;= #{params.beginDeliveryDate}
+        </if>
+        <if test="params.endDeliveryDate != null">
+            and b.delivery_date &lt;= #{params.endDeliveryDate}
+        </if>
+        ${params.supplierDataScope}
+        order by a.purchase_date desc
+    </select>
+
+    <!-- 根据采购单分析条件查询采购单列表 -->
+    <select id="selectPurchaseListByAnalyzeCondition" parameterType="purchaseAnalyzeQuery" resultMap="PurchaseResult">
+        select distinct a.*
+        from ym_purchase a
+        left join ym_purchase_detail b on a.id = b.purchase_id
+        where 1=1
+        <if test="sku != null and sku != ''">
+            and b.sku like concat('%', #{sku}, '%')
+        </if>
+        <if test="storeSku != null and storeSku != ''">
+            and b.store_sku like concat('%', #{storeSku}, '%')
+        </if>
+        <if test="productNo != null and productNo != ''">
+            and b.product_no like concat('%', #{productNo}, '%')
+        </if>
+        <if test="jan != null and jan != ''">
+            and b.jan like concat('%', #{jan}, '%')
+        </if>
+        <if test="supplierName != null and supplierName != ''">
+            and a.supplier_name like concat('%', #{supplierName}, '%')
+        </if>
+        <if test="params.beginPurchaseDate != null">
+            and a.purchase_date &gt;= #{params.beginPurchaseDate}
+        </if>
+        <if test="params.endPurchaseDate != null">
+            and a.purchase_date &lt;= #{params.endPurchaseDate}
+        </if>
+        <if test="params.beginDeliveryDate != null">
+            and b.delivery_date &gt;= #{params.beginDeliveryDate}
+        </if>
+        <if test="params.endDeliveryDate != null">
+            and b.delivery_date &lt;= #{params.endDeliveryDate}
+        </if>
+        ${params.supplierDataScope}
+        order by a.purchase_date desc
+    </select>
 </mapper>

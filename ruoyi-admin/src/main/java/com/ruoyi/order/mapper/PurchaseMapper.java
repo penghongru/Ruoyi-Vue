@@ -126,4 +126,20 @@ public interface PurchaseMapper {
      * @return 结果
      */
     int uncompletePurchase(Long id);
+
+    /**
+     * 根据采购单统计条件查询采购单列表
+     *
+     * @param query 查询条件
+     * @return 采购单列表
+     */
+    List<Purchase> selectPurchaseListByStatisticsCondition(PurchaseStatisticsQuery query);
+
+    /**
+     * 根据采购单分析条件查询采购单列表
+     *
+     * @param query 查询条件
+     * @return 采购单列表
+     */
+    List<Purchase> selectPurchaseListByAnalyzeCondition(PurchaseAnalyzeQuery query);
 }

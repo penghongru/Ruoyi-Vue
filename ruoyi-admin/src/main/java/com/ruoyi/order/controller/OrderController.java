@@ -1,5 +1,7 @@
 package com.ruoyi.order.controller;
 
+import com.ruoyi.business.domain.OrderAnalyzeQuery;
+import com.ruoyi.business.domain.OrderStatisticsQuery;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.core.controller.BaseController;
@@ -184,5 +186,23 @@ public class OrderController extends BaseController {
     @PutMapping("/uncomplete/{id}")
     public AjaxResult uncomplete(@PathVariable Long id) {
         return toAjax(orderService.uncompleteOrder(id));
+    }
+
+    @ApiOperation("根据订单统计条件查询订单列表")
+    @PreAuthorize("@ss.hasPermi('order:order:list')")
+    @PostMapping("/listByStatisticsCondition")
+    public TableDataInfo listByStatisticsCondition(@RequestBody OrderStatisticsQuery query) {
+        startPage();
+        List<Order> list = orderService.selectOrderListByStatisticsCondition(query);
+        return getDataTable(list);
+    }
+
+    @ApiOperation("根据订单分析条件查询订单列表")
+    @PreAuthorize("@ss.hasPermi('order:order:list')")
+    @PostMapping("/listByAnalyzeCondition")
+    public TableDataInfo listByAnalyzeCondition(@RequestBody OrderAnalyzeQuery query) {
+        startPage();
+        List<Order> list = orderService.selectOrderListByAnalyzeCondition(query);
+        return getDataTable(list);
     }
 }

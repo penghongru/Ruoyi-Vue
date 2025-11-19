@@ -1,5 +1,7 @@
 package com.ruoyi.order.service.impl;
 
+import com.ruoyi.business.domain.OrderAnalyzeQuery;
+import com.ruoyi.business.domain.OrderStatisticsQuery;
 import com.ruoyi.business.service.ImportService;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.StreamUtil;
@@ -216,5 +218,27 @@ public class OrderServiceImpl implements IOrderService {
                 orderMapper.batchOrderDetail(list);
             }
         }
+    }
+
+    /**
+     * 根据订单统计条件查询订单列表
+     *
+     * @param query 查询条件
+     * @return 订单列表
+     */
+    @Override
+    public List<Order> selectOrderListByStatisticsCondition(OrderStatisticsQuery query) {
+        return orderMapper.selectOrderListByStatisticsCondition(query);
+    }
+
+    /**
+     * 根据订单分析条件查询订单列表
+     *
+     * @param query 查询条件
+     * @return 订单列表
+     */
+    @Override
+    public List<Order> selectOrderListByAnalyzeCondition(OrderAnalyzeQuery query) {
+        return orderMapper.selectOrderListByAnalyzeCondition(query);
     }
 }

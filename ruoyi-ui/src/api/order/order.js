@@ -102,3 +102,21 @@ export function uncompleteOrder(id) {
     method: 'put'
   })
 }
+
+// 根据订单统计条件查询订单列表
+export function listOrderByStatisticsCondition(data) {
+  return request({
+    url: '/order/order/listByStatisticsCondition',
+    method: 'post',
+    data: data
+  })
+}
+
+// 根据订单分析条件查询订单列表
+export function listOrderByAnalyzeCondition(data) {
+  return request({
+    url: '/order/order/listByAnalyzeCondition',
+    method: 'post',
+    data: data
+  })
+}

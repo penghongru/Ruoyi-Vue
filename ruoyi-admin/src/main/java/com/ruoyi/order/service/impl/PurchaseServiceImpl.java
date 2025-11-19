@@ -1,5 +1,7 @@
 package com.ruoyi.order.service.impl;
 
+import com.ruoyi.business.domain.PurchaseAnalyzeQuery;
+import com.ruoyi.business.domain.PurchaseStatisticsQuery;
 import com.ruoyi.business.service.ImportService;
 import com.ruoyi.common.annotation.SupplierDataScope;
 import com.ruoyi.common.utils.StreamUtil;
@@ -214,5 +216,27 @@ public class PurchaseServiceImpl implements IPurchaseService {
                 purchaseMapper.batchPurchaseDetail(list);
             }
         }
+    }
+
+    /**
+     * 根据采购单统计条件查询采购单列表
+     *
+     * @param query 查询条件
+     * @return 采购单列表
+     */
+    @Override
+    public List<Purchase> selectPurchaseListByStatisticsCondition(PurchaseStatisticsQuery query) {
+        return purchaseMapper.selectPurchaseListByStatisticsCondition(query);
+    }
+
+    /**
+     * 根据采购单分析条件查询采购单列表
+     *
+     * @param query 查询条件
+     * @return 采购单列表
+     */
+    @Override
+    public List<Purchase> selectPurchaseListByAnalyzeCondition(PurchaseAnalyzeQuery query) {
+        return purchaseMapper.selectPurchaseListByAnalyzeCondition(query);
     }
 }

@@ -102,3 +102,21 @@ export function uncompletePurchase(id) {
     method: 'put'
   })
 }
+
+// 根据采购单统计条件查询采购单列表
+export function listPurchaseByStatisticsCondition(data) {
+  return request({
+    url: '/order/purchase/listByStatisticsCondition',
+    method: 'post',
+    data: data
+  })
+}
+
+// 根据采购单分析条件查询采购单列表
+export function listPurchaseByAnalyzeCondition(data) {
+  return request({
+    url: '/order/purchase/listByAnalyzeCondition',
+    method: 'post',
+    data: data
+  })
+}

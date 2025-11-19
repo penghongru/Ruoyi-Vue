@@ -466,4 +466,57 @@
         GROUP BY od.product_id, od.store_sku, od.sku, od.product_no, od.jan, od.unit_price
         ORDER BY MAX(od.delivery_date) ASC, od.product_no ASC
     </select>
+
+    <!-- 根据订单统计条件查询订单列表 -->
+    <select id="selectOrderListByStatisticsCondition" parameterType="orderStatisticsQuery" resultMap="OrderResult">
+        select distinct a.*
+        from ym_order a
+        left join ym_order_detail b on a.id = b.order_id
+        where 1=1
+        <if test="productNo != null and productNo != ''">
+            and b.product_no like concat('%', #{productNo}, '%')
+        </if>
+        <if test="storeSku != null and storeSku != ''">
+            and b.store_sku like concat('%', #{storeSku}, '%')
+        </if>
+        <if test="jan != null and jan != ''">
+            and b.jan like concat('%', #{jan}, '%')
+        </if>
+        <if test="orderNo != null and orderNo != ''">
+            and a.order_no like concat('%', #{orderNo}, '%')
+        </if>
+        <if test="params.beginDeliveryDate != null">
+            and b.delivery_date &gt;= #{params.beginDeliveryDate}
+        </if>
+        <if test="params.endDeliveryDate != null">
+            and b.delivery_date &lt;= #{params.endDeliveryDate}
+        </if>
+        ${params.dataScope}
+        order by a.order_date desc
+    </select>
+
+    <!-- 根据订单分析条件查询订单列表 -->
+    <select id="selectOrderListByAnalyzeCondition" parameterType="orderAnalyzeQuery" resultMap="OrderResult">
+        select distinct a.*
+        from ym_order a
+        left join ym_order_detail b on a.id = b.order_id
+        where 1=1
+        <if test="sku != null and sku != ''">
+            and b.sku like concat('%', #{sku}, '%')
+        </if>
+        <if test="storeSku != null and storeSku != ''">
+            and b.store_sku like concat('%', #{storeSku}, '%')
+        </if>
+        <if test="storeName != null and storeName != ''">
+            and a.store_name like concat('%', #{storeName}, '%')
+        </if>
+        <if test="params.beginDeliveryDate != null">
+            and b.delivery_date &gt;= #{params.beginDeliveryDate}
+        </if>
+        <if test="params.endDeliveryDate != null">
+            and b.delivery_date &lt;= #{params.endDeliveryDate}
+        </if>
+        ${params.dataScope}
+        order by a.order_date desc
+    </select>
 </mapper>
