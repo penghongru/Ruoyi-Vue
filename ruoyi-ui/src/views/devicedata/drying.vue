@@ -107,11 +107,11 @@
                 </el-tag>
                 <el-tag
                   v-else
-                  type="warning"
+                  :type="deviceRunStatusRetryCount === -1 ? 'danger' : 'warning'"
                   effect="plain"
                   style="border: 0; font-size: 38px;"
                 >
-                  读取中...
+                  {{ deviceRunStatusText }}
                 </el-tag>
               </div>
               <div v-if="lastUpdateTime">
@@ -176,6 +176,7 @@ export default {
       lastUpdateTime: null, // 最后更新时间
       realtimeTimer: null, // 实时数据定时器
       deviceRunStatus: null, // 设备启停状态: '运行' 或 '停止'
+      deviceRunStatusRetryCount: 0, // 设备启停状态读取重试次数: 0=首次, 1-3=重试次数, -1=读取失败
       gatewayStatusArr: {
         '离线': 'info',
         '运行': 'success',
@@ -201,6 +202,22 @@ export default {
       } else {
         return 'warning'  // 未知状态
       }
+    },
+    // 根据重试次数返回设备状态文本
+    deviceRunStatusText() {
+      if (this.deviceRunStatusRetryCount === 0) {
+        return '读取中...'
+      } else if (this.deviceRunStatusRetryCount === 1) {
+        return '第二次读取中...'
+      } else if (this.deviceRunStatusRetryCount === 2) {
+        return '第三次读取中...'
+      } else if (this.deviceRunStatusRetryCount === 3) {
+        return '第四次读取中...'
+      } else if (this.deviceRunStatusRetryCount === -1) {
+        return '读取失败'
+      } else {
+        return '读取中...'
+      }
     }
   },
   watch: {
@@ -219,6 +236,7 @@ export default {
         this.deviceObj = []
         // 重置设备启停状态
         this.deviceRunStatus = null
+        this.deviceRunStatusRetryCount = 0  // 重置重试次数
         // 设置加载状态
         this.loading = true
         // 使用$nextTick确保DOM更新完成后再执行，避免快速切换时的重复请求
@@ -237,20 +255,48 @@ export default {
     }
   },
   methods: {
-    // 获取设备启停状态
-    getDeviceRunStatusMethod(deviceId) {
+    // 获取设备启停状态（带重试机制）
+    getDeviceRunStatusMethod(deviceId, retryCount = 0) {
       if (!deviceId) return
+
+      const maxRetries = 3  // 最多重试3次
+      const retryDelay = 2000  // 重试延迟2秒
+
+      // 更新重试次数显示
+      this.deviceRunStatusRetryCount = retryCount
 
       getDeviceRunStatus(deviceId).then(response => {
         if (response.code === 200) {
           this.deviceRunStatus = response.msg  // '运行' 或 '停止'
+          this.deviceRunStatusRetryCount = 0  // 重置重试次数
+          console.log(`设备启停状态读取成功: ${response.msg}`)
         } else {
-          this.deviceRunStatus = null
-          console.error('读取设备启停状态失败:', response.msg)
+          // 读取失败，尝试重试
+          if (retryCount < maxRetries) {
+            console.warn(`读取设备启停状态失败: ${response.msg}, 将在${retryDelay/1000}秒后进行第${retryCount + 1}次重试`)
+            setTimeout(() => {
+              this.getDeviceRunStatusMethod(deviceId, retryCount + 1)
+            }, retryDelay)
+          } else {
+            this.deviceRunStatus = null
+            this.deviceRunStatusRetryCount = -1  // 标记为读取失败
+            console.error(`读取设备启停状态失败，已重试${maxRetries}次: ${response.msg}`)
+            this.$message.warning(`读取设备启停状态失败，已重试${maxRetries}次`)
+          }
         }
       }).catch(error => {
-        this.deviceRunStatus = null
-        console.error('读取设备启停状态异常:', error)
+        // 请求异常，尝试重试
+        if (retryCount < maxRetries) {
+          console.warn(`读取设备启停状态异常，将在${retryDelay/1000}秒后进行第${retryCount + 1}次重试:`, error)
+          setTimeout(() => {
+            this.getDeviceRunStatusMethod(deviceId, retryCount + 1)
+          }, retryDelay)
+        } else {
+          this.deviceRunStatus = null
+          this.deviceRunStatusRetryCount = -1  // 标记为读取失败
+          console.error(`读取设备启停状态异常，已重试${maxRetries}次:`, error)
+          this.$message.error(`读取设备启停状态失败，请稍后重试`)
+        }
       })
     },
 
