@@ -36,8 +36,12 @@
         </div>
         <div class="debug-content" v-show="debugExpanded">
           <div class="debug-item">
-            <span class="debug-label">屏幕尺寸:</span>
+            <span class="debug-label">CSS像素(逻辑):</span>
             <span class="debug-value">{{ debugInfo.screenWidth }} x {{ debugInfo.screenHeight }}</span>
+          </div>
+          <div class="debug-item">
+            <span class="debug-label">物理像素:</span>
+            <span class="debug-value">{{ debugInfo.actualPosition }}</span>
           </div>
           <div class="debug-item">
             <span class="debug-label">画布尺寸:</span>
@@ -55,6 +59,38 @@
             <span class="debug-label">屏幕占用:</span>
             <span class="debug-value">{{ debugInfo.screenUsagePercent }}</span>
           </div>
+
+          <!-- 手动缩放控制 -->
+          <div class="debug-divider"></div>
+          <div class="debug-item">
+            <span class="debug-label">手动缩放:</span>
+            <el-switch v-model="useManualScale" @change="applyManualScale"></el-switch>
+          </div>
+          <div class="debug-item" v-if="useManualScale">
+            <span class="debug-label">缩放比例:</span>
+            <el-input-number
+              v-model="manualScale"
+              :min="0.1"
+              :max="2.0"
+              :step="0.01"
+              :precision="2"
+              size="mini"
+              @change="applyManualScale"
+              style="width: 120px;"
+            ></el-input-number>
+          </div>
+          <div class="debug-item" v-if="useManualScale">
+            <el-slider
+              v-model="manualScale"
+              :min="0.1"
+              :max="2.0"
+              :step="0.01"
+              @change="applyManualScale"
+              style="width: 100%;"
+            ></el-slider>
+          </div>
+
+          <div class="debug-divider"></div>
           <div class="debug-item">
             <span class="debug-label">网关编码:</span>
             <span class="debug-value">{{ gatewayCode }}</span>
@@ -73,6 +109,7 @@
         :active="0"
         :is-show="true"
         :style-str="previewStyle"
+        :content-scale="canvasScale"
         ref-time-color="#333"
         :hide-ref-time="true"
       />
@@ -104,7 +141,10 @@ export default {
       refTime: '', // 刷新时间
       canvasWidth: 1174, // 画布宽度，默认为安卓大屏尺寸
       canvasHeight: 660,  // 画布高度，默认为安卓大屏尺寸
-      showDebug: true, // 是否显示调试面板
+      canvasScale: 1, // 画布缩放比例
+      manualScale: 0.5, // 手动调整的缩放比例（默认0.5）
+      useManualScale: false, // 是否使用手动缩放
+      showDebug: false, // 是否显示调试面板（默认隐藏）
       debugExpanded: true, // 调试面板是否展开
       debugInfo: { // 调试信息
         screenWidth: 0,
@@ -140,43 +180,92 @@ export default {
       this.debugExpanded = !this.debugExpanded
     },
 
+    // 应用手动缩放
+    applyManualScale() {
+      if (this.useManualScale) {
+        const scale = this.manualScale
+
+        // ⭐ 新方案：外层容器使用画布原始尺寸，直接应用transform缩放
+        this.previewStyle = `
+          position: fixed;
+          width: ${this.canvasWidth}px;
+          height: ${this.canvasHeight}px;
+          left: 0px;
+          top: 0px;
+          transform: scale(${scale});
+          transform-origin: 0 0;
+          overflow: visible;
+          z-index: 1;
+        `
+
+        // ⭐ 内层不再需要缩放，设置为1
+        this.canvasScale = 1
+
+        // 更新调试信息
+        const scaledWidth = Math.round(this.canvasWidth * scale)
+        const scaledHeight = Math.round(this.canvasHeight * scale)
+        this.debugInfo.scale = scale.toFixed(4) + ' (手动)'
+        this.debugInfo.scaledWidth = scaledWidth
+        this.debugInfo.scaledHeight = scaledHeight
+
+        console.log('🎯 手动缩放:', scale.toFixed(4))
+        console.log('🎯 画布原始尺寸:', this.canvasWidth, 'x', this.canvasHeight)
+        console.log('🎯 缩放后视觉尺寸:', scaledWidth, 'x', scaledHeight)
+      } else {
+        // 恢复自动计算
+        this.calculateScale()
+      }
+    },
+
     // 计算缩放比例并应用
-    // ⭐ 简化版本：不再手动缩放，让WebView的LoadWithOverviewMode自动处理
+    // ⭐ 固定缩放比例为0.5（对应DPR=2的设备）
     calculateScale() {
       this.$nextTick(() => {
-        // 使用组态配置的画布尺寸
         const designWidth = this.canvasWidth
         const designHeight = this.canvasHeight
 
-        // 获取实际屏幕尺寸（仅用于调试信息显示）
-        const screenWidth = window.innerWidth
-        const screenHeight = window.innerHeight
+        // ⭐⭐⭐ 固定缩放比例为0.5
+        const scale = 0.5
 
-        console.log('📐 屏幕尺寸:', screenWidth, 'x', screenHeight)
+        console.log('📐 ========== 画布缩放信息 ==========')
         console.log('📐 画布尺寸:', designWidth, 'x', designHeight)
-        console.log('📐 缩放模式: WebView自动缩放（LoadWithOverviewMode）')
+        console.log('📐 固定缩放比例:', scale)
+
+        // 计算缩放后的视觉尺寸
+        const scaledWidth = Math.round(designWidth * scale)
+        const scaledHeight = Math.round(designHeight * scale)
+
+        // ⭐⭐⭐ 外层容器使用画布原始尺寸，直接应用transform缩放
+        this.previewStyle = `
+          position: fixed;
+          width: ${designWidth}px;
+          height: ${designHeight}px;
+          left: 0px;
+          top: 0px;
+          transform: scale(${scale});
+          transform-origin: 0 0;
+          overflow: visible;
+          z-index: 1;
+        `
+
+        // 内层不需要缩放
+        this.canvasScale = 1
+
+        console.log('📐 缩放后视觉尺寸:', scaledWidth, 'x', scaledHeight)
+        console.log('✅ 画布缩放完成')
 
         // 更新调试信息
         this.debugInfo = {
-          screenWidth: Math.round(screenWidth),
-          screenHeight: Math.round(screenHeight),
-          scale: 'auto',
-          scaledWidth: designWidth,
-          scaledHeight: designHeight,
-          screenUsagePercent: 'WebView自动',
+          screenWidth: window.innerWidth,
+          screenHeight: window.innerHeight,
+          scale: scale.toFixed(2) + ' (固定)',
+          scaledWidth: scaledWidth,
+          scaledHeight: scaledHeight,
+          screenUsagePercent: '-',
           offsetX: 0,
           offsetY: 0,
-          actualPosition: 'WebView自动适配'
+          actualPosition: '-'
         }
-
-        // ⭐ 不再使用transform缩放，让WebView自动处理
-        // 只设置画布的原始尺寸
-        this.previewStyle = `
-          width: ${designWidth}px;
-          height: ${designHeight}px;
-        `
-
-        console.log('✅ 画布已设置为原始尺寸，由WebView自动缩放')
       })
     },
 
@@ -466,6 +555,12 @@ export default {
   font-family: 'Courier New', monospace;
   text-align: right;
   word-break: break-all;
+}
+
+.debug-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 12px 0;
 }
 
 // 加载中样式

@@ -118,6 +118,11 @@ export default {
     hideRefTime: {
       type: Boolean,
       default: false
+    },
+    // ⭐ 新增：内层内容的缩放比例（用于APP端适配）
+    contentScale: {
+      type: Number,
+      default: 1
     }
   },
   data() {
