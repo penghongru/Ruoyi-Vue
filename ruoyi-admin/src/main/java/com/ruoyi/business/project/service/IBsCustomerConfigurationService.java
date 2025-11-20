@@ -73,4 +73,12 @@ public interface IBsCustomerConfigurationService {
      * @return 结果
      */
     int deleteBsCustomerConfigurationById(Long id);
+
+    /**
+     * 根据网关编码获取最新的安卓大屏组态
+     *
+     * @param gatewayCode 网关编码
+     * @return 组态管理
+     */
+    BsCustomerConfiguration getByGatewayCode(String gatewayCode);
 }

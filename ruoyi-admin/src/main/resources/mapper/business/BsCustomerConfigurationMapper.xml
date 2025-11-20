@@ -128,4 +128,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+    <select id="selectLatestByGatewayCodeAndType" resultMap="BsCustomerConfigurationResult">
+        <include refid="selectBsCustomerConfigurationVo"/>
+        WHERE gateway_code = #{gatewayCode}
+          AND type = #{type}
+          AND del_flag = '0'
+        ORDER BY update_time DESC
+        LIMIT 1
+    </select>
 </mapper>

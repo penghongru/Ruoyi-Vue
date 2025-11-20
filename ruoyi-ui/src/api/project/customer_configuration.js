@@ -60,3 +60,12 @@ export function delCustomer_configuration(id) {
     method: 'delete'
   })
 }
+
+// 根据网关编码获取安卓大屏组态
+export function getByGatewayCode(gatewayCode) {
+  return request({
+    url: '/project/customer_configuration/getByGatewayCode',
+    method: 'get',
+    params: { gatewayCode }
+  })
+}

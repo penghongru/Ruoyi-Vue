@@ -105,4 +105,16 @@ public class BsCustomerConfigurationServiceImpl implements IBsCustomerConfigurat
     public int deleteBsCustomerConfigurationById(Long id) {
         return bsCustomerConfigurationMapper.deleteBsCustomerConfigurationById(id);
     }
+
+    /**
+     * 根据网关编码获取最新的安卓大屏组态
+     *
+     * @param gatewayCode 网关编码
+     * @return 组态管理
+     */
+    @Override
+    public BsCustomerConfiguration getByGatewayCode(String gatewayCode) {
+        // 查询组态类型为"安卓大屏"(type=3)的最新组态
+        return bsCustomerConfigurationMapper.selectLatestByGatewayCodeAndType(gatewayCode, "3");
+    }
 }

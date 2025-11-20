@@ -208,4 +208,14 @@ public class BsCustomerConfigurationController extends BaseController {
             }
         }
     }
+
+    /**
+     * 根据网关编码获取安卓大屏组态
+     */
+    @ApiOperation("根据网关编码获取安卓大屏组态")
+    @GetMapping("/getByGatewayCode")
+    public AjaxResult getByGatewayCode(String gatewayCode) {
+        BsCustomerConfiguration config = bsCustomerConfigurationService.getByGatewayCode(gatewayCode);
+        return AjaxResult.success(config);
+    }
 }

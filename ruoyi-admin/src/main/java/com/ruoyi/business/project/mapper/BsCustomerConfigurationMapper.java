@@ -1,6 +1,7 @@
 package com.ruoyi.business.project.mapper;
 
 import java.util.List;
+import org.apache.ibatis.annotations.Param;
 import com.ruoyi.business.project.domain.BsCustomerConfiguration;
 
 /**
@@ -57,4 +58,13 @@ public interface BsCustomerConfigurationMapper {
      * @return 结果
      */
     int deleteBsCustomerConfigurationByIds(Long[] ids);
+
+    /**
+     * 根据网关编码和组态类型查询最新的组态配置
+     *
+     * @param gatewayCode 网关编码
+     * @param type 组态类型
+     * @return 组态管理
+     */
+    BsCustomerConfiguration selectLatestByGatewayCodeAndType(@Param("gatewayCode") String gatewayCode, @Param("type") String type);
 }
