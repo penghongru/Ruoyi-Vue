@@ -16,9 +16,9 @@
       <el-tab-pane label="图表5">
         <Dashboard5 v-if="activeName === '4'" />
       </el-tab-pane>
-      <!-- <el-tab-pane label="图表6">
+      <el-tab-pane label="图表6">
         <Dashboard6 v-if="activeName === '5'" />
-      </el-tab-pane> -->
+      </el-tab-pane>
       <el-tab-pane label="图表7">
         <img src="@/assets/dashboard/mf2.jpg" class="w100" style="" />
       </el-tab-pane>
@@ -29,7 +29,7 @@
       <Dashboard3 v-else-if="rolesKey === 't3'" />
       <Dashboard4 v-else-if="rolesKey === 't4'" />
       <Dashboard5 v-else-if="rolesKey === 't5'" />
-      <!-- <Dashboard6 v-else-if="rolesKey === 't6'" /> -->
+      <Dashboard6 v-else-if="rolesKey === 't6'" />
       <img src="@/assets/dashboard/mf2.jpg" class="w100" v-else />
     </div>
   </div>
@@ -83,6 +83,8 @@ export default {
       if (!this.isAdmin) {
         this.rolesKey = 't' + this.$store.state.user.dashboardFlag
       }
+      // this.isAdmin = false
+      // this.rolesKey = 't6'
     },
     goTarget(href) {
       window.open(href, "_blank");

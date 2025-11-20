@@ -172,3 +172,18 @@ export const materialDeviceStatus = (deviceIds) => {
     data: deviceIds
   })
 }
+
+export const panelRangeDaily = (query) => {
+  return request({
+    url: '/index/v2/panel/range/daily',
+    method: 'GET',
+    params: query
+  })
+}
+
+export const panelTodayAvg = () => {
+  return request({
+    url: '/index/v2/panel/today/avg',
+    method: 'GET'
+  })
+}

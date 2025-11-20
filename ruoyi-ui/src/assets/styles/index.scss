@@ -1256,7 +1256,7 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
 .dashboard-div2 {
   padding-bottom: 5px;
   border: 1.5px solid #032b52ad;
-  background: linear-gradient(180deg, #032b52ad 0%, rgba(3, 43, 82, 0) 100%);
+  background: linear-gradient(180deg, #1073d3c9 0%, #09519873 50%, rgba(3, 43, 82, 0) 100%);
   min-height: 150px;
   margin-bottom: 10px;
 }
@@ -1276,6 +1276,19 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   font-family: "Source Han Sans-FVS Normal";
   writing-mode: horizontal-tb;
   color: rgb(255, 255, 255);
+  word-spacing: 0px;
+  letter-spacing: 2px;
+  text-orientation: upright;
+  user-select: text;
+}
+
+.dashboard-div-title2 {
+  padding: 9px 0 9px 25px;
+  font-size: 16px;
+  font-family: "Source Han Sans-FVS Normal";
+  writing-mode: horizontal-tb;
+  color: #90e8fd;
+  font-weight: 500;
   word-spacing: 0px;
   letter-spacing: 2px;
   text-orientation: upright;
