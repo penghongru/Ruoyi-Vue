@@ -52,8 +52,8 @@
             <span class="debug-value">{{ debugInfo.scaledWidth }} x {{ debugInfo.scaledHeight }}</span>
           </div>
           <div class="debug-item">
-            <span class="debug-label">偏移量:</span>
-            <span class="debug-value">X: {{ debugInfo.offsetX }}, Y: {{ debugInfo.offsetY }}</span>
+            <span class="debug-label">屏幕占用:</span>
+            <span class="debug-value">{{ debugInfo.screenUsagePercent }}</span>
           </div>
           <div class="debug-item">
             <span class="debug-label">网关编码:</span>
@@ -102,8 +102,8 @@ export default {
       },
       previewStyle: '',
       refTime: '', // 刷新时间
-      canvasWidth: 1366, // 画布宽度,默认18.5英寸
-      canvasHeight: 768,  // 画布高度,默认18.5英寸
+      canvasWidth: 1174, // 画布宽度，默认为安卓大屏尺寸
+      canvasHeight: 660,  // 画布高度，默认为安卓大屏尺寸
       showDebug: true, // 是否显示调试面板
       debugExpanded: true, // 调试面板是否展开
       debugInfo: { // 调试信息
@@ -112,79 +112,71 @@ export default {
         scale: 0,
         scaledWidth: 0,
         scaledHeight: 0,
+        screenUsagePercent: '-',
         offsetX: 0,
-        offsetY: 0
+        offsetY: 0,
+        actualPosition: '-'
       }
     }
   },
   created() {
     this.initPage()
-    this.calculateScale()
   },
   mounted() {
-    // 监听窗口大小变化,重新计算缩放比例
-    window.addEventListener('resize', this.calculateScale)
+    // 计算并应用缩放
+    this.$nextTick(() => {
+      this.calculateScale()
+    })
   },
   beforeDestroy() {
-    window.removeEventListener('resize', this.calculateScale)
+    // 清理工作
   },
   methods: {
+    // 已移除固定viewport设置，使用默认的device-width
+    // viewport会在public/index.html中设置为width=device-width
+
     // 切换调试面板展开/收起
     toggleDebug() {
       this.debugExpanded = !this.debugExpanded
     },
 
-    // 计算缩放比例
+    // 计算缩放比例并应用
+    // ⭐ 简化版本：不再手动缩放，让WebView的LoadWithOverviewMode自动处理
     calculateScale() {
       this.$nextTick(() => {
         // 使用组态配置的画布尺寸
         const designWidth = this.canvasWidth
         const designHeight = this.canvasHeight
 
-        // 获取实际屏幕尺寸
+        // 获取实际屏幕尺寸（仅用于调试信息显示）
         const screenWidth = window.innerWidth
         const screenHeight = window.innerHeight
 
-        // 计算缩放比例(取宽高中较小的比例,确保内容完全显示)
-        const scaleX = screenWidth / designWidth
-        const scaleY = screenHeight / designHeight
-        const scale = Math.min(scaleX, scaleY)
-
-        // 计算缩放后的实际尺寸
-        const scaledWidth = designWidth * scale
-        const scaledHeight = designHeight * scale
-
-        // 计算居中偏移
-        const offsetX = (screenWidth - scaledWidth) / 2
-        const offsetY = (screenHeight - scaledHeight) / 2
+        console.log('📐 屏幕尺寸:', screenWidth, 'x', screenHeight)
+        console.log('📐 画布尺寸:', designWidth, 'x', designHeight)
+        console.log('📐 缩放模式: WebView自动缩放（LoadWithOverviewMode）')
 
         // 更新调试信息
         this.debugInfo = {
           screenWidth: Math.round(screenWidth),
           screenHeight: Math.round(screenHeight),
-          scale: scale.toFixed(4),
-          scaledWidth: Math.round(scaledWidth),
-          scaledHeight: Math.round(scaledHeight),
-          offsetX: Math.round(offsetX),
-          offsetY: Math.round(offsetY)
+          scale: 'auto',
+          scaledWidth: designWidth,
+          scaledHeight: designHeight,
+          screenUsagePercent: 'WebView自动',
+          offsetX: 0,
+          offsetY: 0,
+          actualPosition: 'WebView自动适配'
         }
 
-        // 设置样式
+        // ⭐ 不再使用transform缩放，让WebView自动处理
+        // 只设置画布的原始尺寸
         this.previewStyle = `
-          position: fixed;
           width: ${designWidth}px;
           height: ${designHeight}px;
-          left: ${offsetX}px;
-          top: ${offsetY}px;
-          transform: scale(${scale});
-          transform-origin: 0 0;
-          z-index: 1;
         `
 
-        console.log('📐 屏幕尺寸:', screenWidth, 'x', screenHeight)
-        console.log('📐 画布尺寸:', designWidth, 'x', designHeight)
-        console.log('📐 缩放比例:', scale)
-        console.log('📐 缩放后尺寸:', scaledWidth, 'x', scaledHeight)
+        console.log('✅ 画布已设置为原始尺寸，由WebView自动缩放')
       })
     },
 
@@ -242,13 +234,18 @@ export default {
             try {
               this.metadata = JSON.parse(response.data.metadata)
 
-              // 从metadata中提取画布尺寸
+              // 从metadata中提取画布尺寸（仅用于显示，不影响实际渲染）
               if (this.metadata.canvas_width && this.metadata.canvas_height) {
-                this.canvasWidth = parseInt(this.metadata.canvas_width)
-                this.canvasHeight = parseInt(this.metadata.canvas_height)
-                console.log('📐 从配置中读取画布尺寸:', this.canvasWidth, 'x', this.canvasHeight)
-              } else {
-                console.log('📐 使用默认画布尺寸:', this.canvasWidth, 'x', this.canvasHeight)
+                const configWidth = parseInt(this.metadata.canvas_width)
+                const configHeight = parseInt(this.metadata.canvas_height)
+                console.log('📐 组态配置的画布尺寸:', configWidth, 'x', configHeight)
+
+                // 检查是否为安卓大屏尺寸
+                if (configWidth === 1174 && configHeight === 660) {
+                  console.log('✅ 组态使用安卓大屏尺寸，完美匹配')
+                } else {
+                  console.warn('⚠️ 组态使用其他尺寸，建议使用安卓大屏(1174x660)以获得最佳显示效果')
+                }
               }
             } catch (error) {
               console.error('❌ metadata解析失败:', error)
@@ -261,7 +258,7 @@ export default {
           // 更新刷新时间
           this.updateRefTime()
 
-          // 组态加载成功后,重新计算缩放比例
+          // 计算并应用缩放
           this.$nextTick(() => {
             this.calculateScale()
           })

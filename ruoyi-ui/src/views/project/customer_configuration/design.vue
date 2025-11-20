@@ -92,7 +92,7 @@
     </div>
     <div class="body xh-ya" id="pc-container" :style="'padding: 20px 0; background: #e8edf0;'">
       <!-- :style="'background-image: url(\'' + this.backgroundImg + '\'); background-repeat: no-repeat;'" -->
-      <Preview show="home" :title="title" :background-img="backgroundImg" :metadata="metadata" :active="active" @setActive="setActive" />
+      <Preview show="home" :title="title" :background-img="backgroundImg" :metadata="metadata" :active="active" @setActive="setActive" @canvasSizeChange="handleCanvasSizeChange" />
     </div>
     <div class="right">
       <div class="title b-b">
@@ -218,7 +218,7 @@
       </div> -->
     </div>
     <div class="body xh-ya" id="pc-container" :style="'padding: 20px 0; background: #e8edf0;'">
-      <Preview :title="title" :background-img="backgroundImg" :metadata="metadata" :active="active" @setActive="setActive" />
+      <Preview :title="title" :background-img="backgroundImg" :metadata="metadata" :active="active" @setActive="setActive" @canvasSizeChange="handleCanvasSizeChange" />
       <!-- :style="'background-image: url(\'' + this.backgroundImg + '\'); background-repeat: no-repeat;'" -->
     </div>
     <div class="right">
@@ -653,6 +653,13 @@ export default {
       this.metadata.list.push(item)
       console.log(this.metadata.list)
     },
+    handleCanvasSizeChange(canvasSize) {
+      // 保存画布尺寸到metadata
+      this.$set(this.metadata, 'canvas_width', canvasSize.width)
+      this.$set(this.metadata, 'canvas_height', canvasSize.height)
+      this.$set(this.metadata, 'canvas_name', canvasSize.name)
+      console.log('📐 画布尺寸已更新:', canvasSize.width, 'x', canvasSize.height, '(' + canvasSize.name + ')')
+    },
     submitForm() {
       updateCustomer_configuration({id: this.id, metadata: JSON.stringify(this.metadata)}).then(response => {
         this.$modal.msgSuccess("保存成功");
@@ -666,13 +673,26 @@ export default {
           this.backgroundImg = process.env.VUE_APP_BASE_API + response.data.backgroundImg
           if (response.data.metadata) {
             this.metadata = JSON.parse(response.data.metadata)
+
+            // 如果metadata中没有画布尺寸信息，使用默认值（18.5英寸）
+            if (!this.metadata.canvas_width || !this.metadata.canvas_height) {
+              this.$set(this.metadata, 'canvas_width', 1366)
+              this.$set(this.metadata, 'canvas_height', 768)
+              this.$set(this.metadata, 'canvas_name', '18.5英寸')
+              console.log('⚠️ 组态未保存画布尺寸，使用默认值: 1366x768')
+            } else {
+              console.log('📐 组态已保存画布尺寸:', this.metadata.canvas_width, 'x', this.metadata.canvas_height)
+            }
           }
           this.type = response.data.type
           this.deviceCustomerId = response.data.deviceCustomerId
           this.getDeviceList()
         } catch (error) {
           this.metadata = {
-            list: []
+            list: [],
+            canvas_width: 1366,
+            canvas_height: 768,
+            canvas_name: '18.5英寸'
           };
         }
       });

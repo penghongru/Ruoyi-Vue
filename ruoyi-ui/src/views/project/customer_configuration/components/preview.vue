@@ -129,6 +129,7 @@ export default {
     };
   },
   created() {
+    this.initCanvasSize()
     this.getPcSize()
     this.upRefTime()
   },
@@ -137,13 +138,41 @@ export default {
   },
   watch: {
     metadata: {
-      handler() {
+      handler(newVal) {
         this.upRefTime()
+        // 当metadata变化时，检查是否需要更新画布尺寸选择
+        if (newVal.canvas_width && newVal.canvas_height) {
+          this.initCanvasSize()
+        }
       },
       deep: true
     }
   },
   methods: {
+    initCanvasSize() {
+      // 从metadata中读取画布尺寸，自动选择对应的画布选项
+      if (this.metadata.canvas_width && this.metadata.canvas_height) {
+        const targetWidth = parseInt(this.metadata.canvas_width)
+        const targetHeight = parseInt(this.metadata.canvas_height)
+
+        // 在pcModel中查找匹配的画布尺寸
+        const index = this.pcModel.findIndex(pc =>
+          pc.width === targetWidth && pc.height === targetHeight
+        )
+
+        if (index !== -1) {
+          this.nowPc = index
+          console.log('📐 自动选择画布:', this.pcModel[index].name, targetWidth + 'x' + targetHeight)
+
+          // 重要：调用getPcSize()来实际更新画布显示尺寸
+          this.$nextTick(() => {
+            this.getPcSize()
+          })
+        } else {
+          console.log('⚠️ 未找到匹配的画布尺寸:', targetWidth + 'x' + targetHeight)
+        }
+      }
+    },
     upRefTime () {
       this.refTime = new Date().toLocaleString()
     },
@@ -160,6 +189,14 @@ export default {
           this.pageStyle = 'width: 1366px; height: 768px;'
         }
         var nowPc = this.pcModel[this.nowPc]
+
+        // 通知父组件画布尺寸已改变
+        this.$emit('canvasSizeChange', {
+          width: nowPc.width,
+          height: nowPc.height,
+          name: nowPc.name
+        })
+
         var pcWidth = document.getElementById('pc-container').clientWidth
         if (pcWidth > nowPc.width + 20) {
           this.pageStyle = 'width: ' + nowPc.width + 'px; height: ' + nowPc.height + 'px;'
