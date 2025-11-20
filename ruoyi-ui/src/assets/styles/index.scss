@@ -1283,7 +1283,7 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
 }
 
 .dashboard-div-title2 {
-  padding: 9px 0 9px 25px;
+  padding: 9px 0 9px 75px;
   font-size: 16px;
   font-family: "Source Han Sans-FVS Normal";
   writing-mode: horizontal-tb;
@@ -1293,6 +1293,19 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   letter-spacing: 2px;
   text-orientation: upright;
   user-select: text;
+  position: relative;
+}
+.dashboard-div-title2::after {
+  background-image: url('../../assets/dashboard/title-tag.png');
+  position: absolute;
+  top: 17px;
+  left: 10px;
+  content: ' ';
+  width: 55px;
+  height: 15px;
+  display: block;
+  background-size: contain;
+  background-repeat: no-repeat;
 }
 
 .dashboard-div-big-title {

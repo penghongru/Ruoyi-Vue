@@ -8,7 +8,7 @@
     </div>
     <div class="dashboard-main p-l-lg p-r-lg">
       <el-row :gutter="10">
-        <el-col :span="5">
+        <el-col :span="6">
           <div class="dashboard-div dashboard-div2" style="height: 130px;">
             <div class="dashboard-div-title2">
               <div class="df-sb">
@@ -16,30 +16,36 @@
               </div>
             </div>
             <div class="p-10 df-c m-t-lg">
-              <div class="f30">
-                {{ formatValue(energyConsumptionData.productionCost.today) }}
+              <div class="f30 df-c">
+                <div v-for="(item, idx) in energyConsumptionData.productionCost.today" :key="'i-' + idx" style="border-radius: 4px; border: 1px solid #3f88f0; margin: 0 2px; width: 28px; text-align: center;">
+                  {{ item }}
+                </div>
+                <!-- {{ energyConsumptionData.productionCost.today }} -->
               </div>
-              <div class="f12 m-l-xs">元</div>
+              <div class="f14 m-l-xs p-t-lg">元</div>
             </div>
           </div>
           <div class="dashboard-div dashboard-div2" style="height: 300px;">
-            <div class="m-t-lg w100 df-c">
+            <div class="m-t-lg w100 df-c pos-r">
               <Meter :chart-data="energyConsumptionMeterData.electricity" v-if="energyConsumptionMeterData.electricity.series" />
+              <div class="pos-a f12" style="top: 55px;">实时用电</div>
             </div>
 
             <div class="df-c">
-              <div class="w100 df-c">
+              <div class="w100 df-c pos-r">
                 <Meter :chart-data="energyConsumptionMeterData.water" v-if="energyConsumptionMeterData.water.series" />
+                <div class="pos-a f12" style="top: 55px;">实时用水</div>
               </div>
 
-              <div class="w100 df-c">
+              <div class="w100 df-c pos-r">
                 <Meter :chart-data="energyConsumptionMeterData.carbon" v-if="energyConsumptionMeterData.carbon.series" />
+                <div class="pos-a f12" style="top: 55px;">实时碳排放</div>
               </div>
             </div>
 
           </div>
         </el-col>
-        <el-col :span="14">
+        <el-col :span="12">
           <div class="dashboard-div dashboard-div2" style="height: 200px;">
             <div class="dashboard-div-title2">
               <div class="df-sb">
@@ -47,49 +53,69 @@
               </div>
             </div>
 
-            <div class="w100 df-c m-t-lg f14">
-              <div class="w100 df-c m-t-lg">
-                <div class="w100 t-c">
-                  <div>电压（v）</div>
-                  <div class="m-t f30">
-                    {{ totalData.voltage }}
+            <el-row :gutter="10">
+              <el-col :span="14">
+                <div class="w100 df-c m-t-lg f12">
+                  <div class="w100 df-c m-t-lg">
+                    <div class="w100 t-c">
+                      <div class="df-c" style="height: 33px;">电压（v）</div>
+                      <div class="m-t f30">
+                        {{ totalData.voltage }}
+                      </div>
+                    </div>
+                    <div class="w100 t-c">
+                      <div class="df-c" style="height: 33px;">瞬时流量（Nm³/h）</div>
+                      <div class="m-t f30">
+                        {{ totalData.instantFlow }}
+                      </div>
+                    </div>
+                    <div class="w100 t-c">
+                      <div class="df-c" style="height: 33px;">排气温度</div>
+                      <div class="m-t f30">
+                        {{ totalData.instantFlow }}
+                      </div>
+                    </div>
+                    <div class="w100 t-c">
+                      <div class="df-c" style="height: 33px;">排气压力</div>
+                      <div class="m-t f30">
+                        {{ totalData.instantFlow }}
+                      </div>
+                    </div>
+                    <div class="w100 t-c">
+                      <div class="df-c" style="height: 33px;">末端压力（Mpa）</div>
+                      <div class="m-t f30">
+                        {{ totalData.terminalPressure }}
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div class="w100 t-c">
-                  <div>瞬时流量（Nm³/h）</div>
-                  <div class="m-t f30">
-                    {{ totalData.instantFlow }}
+              </el-col>
+              <el-col :span="10">
+                <div class="pos-r m-t-lg p-r-lg m-l">
+                  <img src="@/assets/dashboard/dash-bg.png" class="w100" style="height: 120px;" />
+                  <div class="df-c f12 pos-a" style="top: 0px; left: 10px; width: 90%; color: rgb(231 53 53); height: 120px; line-height: 25px; overflow: hidden; font-weight: 500;">
+                    <div class="w100 t-c">
+                      <div class="df-c" style="height: 33px; line-height: 16px;">总电耗（kW·h）</div>
+                      <div class="m-t f30">
+                        0
+                      </div>
+                    </div>
+                    <div class="w100 t-c">
+                      <div class="df-c" style="height: 33px; line-height: 16px;">总气量（m³）</div>
+                      <div class="m-t f30">
+                        0
+                      </div>
+                    </div>
+                    <div class="w100 t-c">
+                      <div class="df-c" style="height: 33px; line-height: 16px;">气电比（wk·h/m³）</div>
+                      <div class="m-t f30">
+                        0
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div class="w100 t-c">
-                  <div>末端压力（Mpa）</div>
-                  <div class="m-t f30">
-                    {{ totalData.terminalPressure }}
-                  </div>
-                </div>
-              </div>
-
-              <div class="w100 df-c">
-                <div class="w100 t-c">
-                  <div>总电耗（kW·h）</div>
-                  <div class="m-t f30">
-                    0
-                  </div>
-                </div>
-                <div class="w100 t-c">
-                  <div>总气量（m³）</div>
-                  <div class="m-t f30">
-                    0
-                  </div>
-                </div>
-                <div class="w100 t-c">
-                  <div>气电比（wk·h/m³）</div>
-                  <div class="m-t f30">
-                    0
-                  </div>
-                </div>
-              </div>
-            </div>
+              </el-col>
+            </el-row>
 
 
           </div>
@@ -101,7 +127,7 @@
             <Monitor />
           </div>
         </el-col>
-        <el-col :span="5">
+        <el-col :span="6">
           <div class="dashboard-div dashboard-div2" style="height: 200px;">
             <div class="dashboard-div-title2">
               <div class="df-sb" style="font-size: 14px; color: #fa5151;">
@@ -109,7 +135,7 @@
               </div>
             </div>
             <div class="p-l-lg p-r-lg pos-r">
-              <img src="@/assets/dashboard/bi.png" class="w100" />
+              <img src="@/assets/dashboard/bi.png" class="w100" style="height: 148px;" />
 
               <div class="pos-a f14" style="top: 0px; left: 0px; padding: 0px 10px; color: rgb(231 53 53); height: 140px; line-height: 25px; overflow: hidden; font-weight: 500;">
                 <ul>
@@ -293,9 +319,9 @@ export default {
                   axisLabel: { color: '#b8d9ff' }
               },
               series: [
-                  { name: '总气量', type: 'bar', data: totalGas, barWidth: 12, itemStyle: { color: '#87B2D8' } },
-                  { name: '末端压力', type: 'bar', data: terminalPressure, barWidth: 12, itemStyle: { color: '#4678B4' } },
-                  { name: '压力露点', type: 'bar', data: dewPoint, barWidth: 12, itemStyle: { color: '#1E3C78' } },
+                  { name: '总气量', type: 'line', data: totalGas, barWidth: 12, itemStyle: { color: '#87B2D8' } },
+                  { name: '末端压力', type: 'line', data: terminalPressure, barWidth: 12, itemStyle: { color: '#4678B4' } },
+                  { name: '压力露点', type: 'line', data: dewPoint, barWidth: 12, itemStyle: { color: '#1E3C78' } },
               ]
           }
           
@@ -436,6 +462,12 @@ export default {
       energyConsumptionV2().then(res => {
         this.energyConsumptionData = res.data;
 
+        if (this.energyConsumptionData.productionCost && this.energyConsumptionData.productionCost.today) {
+          this.energyConsumptionData.productionCost.today = this.energyConsumptionData.productionCost.today.toFixed(1)
+        } else {
+          this.energyConsumptionData.productionCost.today = '0.0'
+        }
+
         this.energyConsumptionMeterData.electricity = {
           series: [
             {
@@ -484,8 +516,7 @@ export default {
               },
               data: [
                 {
-                  value: this.energyConsumptionData.electricity.today,
-                  name: '实时用电'
+                  value: this.energyConsumptionData.electricity.today
                 }
               ]
             }
@@ -540,8 +571,7 @@ export default {
               },
               data: [
                 {
-                  value: this.energyConsumptionData.water.today,
-                  name: '实时用水'
+                  value: this.energyConsumptionData.water.today
                 }
               ]
             }
@@ -596,8 +626,7 @@ export default {
               },
               data: [
                 {
-                  value: this.energyConsumptionData.carbon.today,
-                  name: '实时碳排放'
+                  value: this.energyConsumptionData.carbon.today
                 }
               ]
             }
@@ -643,7 +672,7 @@ export default {
                 data: ['总用能/产值', '材料损耗率', '良品率', '压力露点'],
                 textStyle: { color: '#b8d9ff' }
             },
-            grid: { left: 60, right: 20, top: 40, bottom: 30 },
+            grid: { left: 50, right: 20, top: 40, bottom: 30 },
             xAxis: {
                 type: 'category',
                 data: res.data.xAxis,
@@ -656,9 +685,9 @@ export default {
                 axisLabel: { color: '#b8d9ff' }
             },
             series: [
-                // { name: '总用能/产值', type: 'bar', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
-                { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#11e58b' } },
-                { name: '良品率', type: 'bar', data: res.data.fqcRates, barWidth: 14, itemStyle: { color: '#fff04c' } },
+                // { name: '总用能/产值', type: 'line', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
+                { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#11e58b' } },
+                { name: '良品率', type: 'line', data: res.data.fqcRates, barWidth: 14, itemStyle: { color: '#fff04c' } },
                 { name: '材料损耗率', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#c54ae1' }, itemStyle: { color: '#fff' } },
 
                 {
@@ -702,7 +731,7 @@ export default {
                 data: ['用水', '用电', '用气', '能源利用率', '单位生产能耗', '压力露点'],
                 textStyle: { color: '#b8d9ff' }
             },
-            grid: { left: 60, right: 20, top: 80, bottom: 30 },
+            grid: { left: 50, right: 20, top: 80, bottom: 30 },
             xAxis: {
                 type: 'category',
                 data: res.data.xAxis,
@@ -715,11 +744,11 @@ export default {
                 axisLabel: { color: '#b8d9ff' }
             },
             series: [
-                // { name: '用水', type: 'bar', data: res.data.waters, barWidth: 12, itemStyle: { color: '#C0D0E0' } },
-                // { name: '用电', type: 'bar', data: res.data.electricitys, barWidth: 12, itemStyle: { color: '#87B2D8' } },
-                // { name: '用气', type: 'bar', data: res.data.gasses, barWidth: 12, itemStyle: { color: '#4678B4' } },
-                { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 12, itemStyle: { color: '#1E3C78' } },
-                // { name: '能源利用率', type: 'bar', data: res.data.lossRates, barWidth: 12, itemStyle: { color: '#0F203E' } },
+                // { name: '用水', type: 'line', data: res.data.waters, barWidth: 12, itemStyle: { color: '#C0D0E0' } },
+                // { name: '用电', type: 'line', data: res.data.electricitys, barWidth: 12, itemStyle: { color: '#87B2D8' } },
+                // { name: '用气', type: 'line', data: res.data.gasses, barWidth: 12, itemStyle: { color: '#4678B4' } },
+                { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 12, itemStyle: { color: '#1E3C78' } },
+                // { name: '能源利用率', type: 'line', data: res.data.lossRates, barWidth: 12, itemStyle: { color: '#0F203E' } },
                 {
                     name: '单位生产能耗', type: 'line', data: res.data.productions, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#eb4c56' }, itemStyle: { color: '#fff' },
                     markPoint: {
@@ -788,10 +817,10 @@ export default {
                 }
             },
             legend: {
-                data: ['压力露点', '产值', '故障停机时间'],
+                data: ['故障停机时间', '压力露点', '产值'],
                 textStyle: { color: '#b8d9ff' }
             },
-            grid: { left: 60, right: 20, top: 40, bottom: 30 },
+            grid: { left: 50, right: 20, top: 40, bottom: 30 },
             xAxis: {
                 type: 'category',
                 data: res.data.xAxis,
@@ -804,7 +833,7 @@ export default {
                 axisLabel: { color: '#b8d9ff' }
             },
             series: [
-                // { name: '产值', type: 'bar', data: res.data.productions, barWidth: 14, itemStyle: { color: '#66A3FF' } },
+                // { name: '产值', type: 'line', data: res.data.productions, barWidth: 14, itemStyle: { color: '#66A3FF' } },
                 {
                     name: '故障停机时间', type: 'line', data: res.data.deviceRunRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#7b7cfd' }, itemStyle: { color: '#fff' },
                     // markLine: {
@@ -813,7 +842,7 @@ export default {
                     //     label: { show: true, position: 'end', formatter: '同行标准', color: '#A8D0F5' }
                     // }
                 },
-                { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#11e793' } },
+                { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#11e793' } },
 
                 {
                   name: '设备利用率标准',
@@ -895,8 +924,8 @@ export default {
       //           axisLabel: { color: '#b8d9ff' }
       //       },
       //       series: [
-      //           { name: '总用能/产值', type: 'bar', data: serieProduction, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
-      //           { name: '压力露点', type: 'bar', data: serieDewPoint, barWidth: 14, itemStyle: { color: '#66A3FF' } },
+      //           { name: '总用能/产值', type: 'line', data: serieProduction, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
+      //           { name: '压力露点', type: 'line', data: serieDewPoint, barWidth: 14, itemStyle: { color: '#66A3FF' } },
       //           { name: '损耗率', type: 'line', data: serieLossRate, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' } }
       //       ]
       //   }
@@ -919,10 +948,10 @@ export default {
       //           axisLabel: { color: '#b8d9ff' }
       //       },
       //       series: [
-      //           { name: '用水', type: 'bar', data: serieWaterUse, barWidth: 12, itemStyle: { color: '#C0D0E0' } },
-      //           { name: '用电', type: 'bar', data: serieElectricityUse, barWidth: 12, itemStyle: { color: '#87B2D8' } },
-      //           { name: '用气量', type: 'bar', data: serieGasUse, barWidth: 12, itemStyle: { color: '#4678B4' } },
-      //           { name: '产值', type: 'bar', data: serieProduction, barWidth: 12, itemStyle: { color: '#1E3C78' } },
+      //           { name: '用水', type: 'line', data: serieWaterUse, barWidth: 12, itemStyle: { color: '#C0D0E0' } },
+      //           { name: '用电', type: 'line', data: serieElectricityUse, barWidth: 12, itemStyle: { color: '#87B2D8' } },
+      //           { name: '用气量', type: 'line', data: serieGasUse, barWidth: 12, itemStyle: { color: '#4678B4' } },
+      //           { name: '产值', type: 'line', data: serieProduction, barWidth: 12, itemStyle: { color: '#1E3C78' } },
       //           {
       //               name: '单位生产能耗', type: 'line', data: serieEnergyUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
       //               markPoint: {
@@ -972,8 +1001,8 @@ export default {
       //           axisLabel: { color: '#b8d9ff' }
       //       },
       //       series: [
-      //           { name: '压力露点', type: 'bar', data: serieDewPoint, barWidth: 14, itemStyle: { color: '#3366CC' } },
-      //           { name: '产值', type: 'bar', data: serieProduction, barWidth: 14, itemStyle: { color: '#66A3FF' } },
+      //           { name: '压力露点', type: 'line', data: serieDewPoint, barWidth: 14, itemStyle: { color: '#3366CC' } },
+      //           { name: '产值', type: 'line', data: serieProduction, barWidth: 14, itemStyle: { color: '#66A3FF' } },
       //           {
       //               name: '非计划停机率', type: 'line', data: serieDeviceUtilization, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
       //               markLine: {

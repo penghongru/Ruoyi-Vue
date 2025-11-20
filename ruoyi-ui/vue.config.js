@@ -34,13 +34,11 @@ module.exports = {
     open: true,
     proxy: {
       // detail: https://cli.vuejs.org/config/#devserver-proxy
-      [process.env.VUE_APP_BASE_API]: {
-        // target: `http://localhost:8080`,
-        target: `http://bt.ktxc.net`,
+      '/prod-api': {
+        target: 'https://bt.ktxc.net',
         changeOrigin: true,
-        pathRewrite: {
-          ['^' + process.env.VUE_APP_BASE_API]: '/prod-api'
-        }
+        secure: false, // 必须：允许代理 https
+        pathRewrite: { '^/prod-api': '/prod-api' }
       }
     },
     disableHostCheck: true
