@@ -1,18 +1,26 @@
 <template>
   <div class="app-login">
-    <div class="login-container">
-      <div class="login-header">
-        <img src="@/assets/images/logo-z.png" class="logo" />
-        <h2>设备管理系统</h2>
+    <!-- 动态背景 -->
+    <div class="bg-animation">
+      <div class="particle" v-for="i in 15" :key="i"></div>
+    </div>
+
+    <div class="login-box">
+      <!-- Logo区域 -->
+      <div class="logo-section">
+        <img src="@/assets/images/logo-z.png" class="logo-img" />
+        <h1 class="title">贝腾气质量智控系统</h1>
+        <p class="subtitle">Biteman IoT Platform</p>
       </div>
 
+      <!-- 表单区域 -->
       <el-form ref="loginForm" :model="loginForm" :rules="loginRules" class="login-form">
         <el-form-item prop="username">
           <el-input
             v-model="loginForm.username"
             placeholder="请输入账号"
             prefix-icon="el-icon-user"
-            size="large"
+            class="login-input"
           />
         </el-form-item>
 
@@ -22,40 +30,39 @@
             type="password"
             placeholder="请输入密码"
             prefix-icon="el-icon-lock"
-            size="large"
+            class="login-input"
             @keyup.enter.native="handleLogin"
           />
         </el-form-item>
 
         <el-form-item prop="code" v-if="captchaEnabled">
-          <el-row :gutter="10">
-            <el-col :span="14">
-              <el-input
-                v-model="loginForm.code"
-                placeholder="验证码"
-                prefix-icon="el-icon-key"
-                size="large"
-                @keyup.enter.native="handleLogin"
-              />
-            </el-col>
-            <el-col :span="10">
-              <img :src="codeUrl" @click="getCode" class="code-img" />
-            </el-col>
-          </el-row>
+          <div class="code-row">
+            <el-input
+              v-model="loginForm.code"
+              placeholder="验证码"
+              prefix-icon="el-icon-key"
+              class="login-input code-input"
+              @keyup.enter.native="handleLogin"
+            />
+            <div class="code-box" @click="getCode">
+              <img :src="codeUrl" class="code-img" />
+            </div>
+          </div>
         </el-form-item>
 
         <el-form-item>
           <el-button
             :loading="loading"
             type="primary"
-            size="large"
-            class="login-btn"
+            class="login-button"
             @click="handleLogin"
           >
-            {{ loading ? '登录中...' : '登 录' }}
+            {{ loading ? '登录中...' : '立即登录' }}
           </el-button>
         </el-form-item>
       </el-form>
+
+      <div class="footer-info">智能设备 · 智慧管理</div>
     </div>
   </div>
 </template>
@@ -114,11 +121,9 @@ export default {
               if (window.AppBridge && window.AppBridge.saveToken) {
                 console.log('📱 调用APP的saveToken方法')
                 window.AppBridge.saveToken(token)
-                // ⭐ APP端的saveToken方法会自动调用loadOverviewPage(),不需要前端跳转
                 console.log('📱 等待APP端跳转到总览页...')
               } else {
                 console.warn('⚠️ AppBridge不可用,可能不是在APP中打开')
-                // 如果不是在APP中打开,直接跳转
                 this.$router.push('/app/overview')
               }
 
@@ -139,58 +144,215 @@ export default {
 
 <style scoped lang="scss">
 .app-login {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  position: relative;
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 20px;
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+  overflow: hidden;
 }
 
-.login-container {
+// 背景动画
+.bg-animation {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+
+  .particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    animation: float 15s linear infinite;
+
+    @for $i from 1 through 15 {
+      &:nth-child(#{$i}) {
+        left: random(100) * 1%;
+        animation-delay: random(5) * 1s;
+        animation-duration: (10 + random(10)) * 1s;
+      }
+    }
+  }
+
+  @keyframes float {
+    0% {
+      transform: translateY(100vh) scale(0);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-100px) scale(1);
+      opacity: 0;
+    }
+  }
+}
+
+// 登录盒子
+.login-box {
+  position: relative;
   width: 100%;
   max-width: 400px;
-  background: white;
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
   padding: 40px 30px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: slideUp 0.5s ease-out;
+  z-index: 10;
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
-.login-header {
+// Logo区域
+.logo-section {
   text-align: center;
-  margin-bottom: 30px;
+  margin-bottom: 35px;
 
-  .logo {
-    width: 60px;
-    height: 60px;
-    margin-bottom: 10px;
+  .logo-img {
+    width: 70px;
+    height: 70px;
+    margin-bottom: 15px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(255, 140, 0, 0.3);
   }
 
-  h2 {
-    margin: 0;
-    color: #333;
+  .title {
+    margin: 0 0 8px 0;
     font-size: 24px;
+    font-weight: 700;
+    color: #1a1a1a;
+    background: linear-gradient(135deg, #ff8c00 0%, #ff6b00 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: 12px;
+    color: #999;
+    letter-spacing: 1px;
+    text-transform: uppercase;
   }
 }
 
+// 表单
 .login-form {
-  .el-form-item {
+  ::v-deep .el-form-item {
     margin-bottom: 20px;
   }
 
-  .code-img {
-    width: 100%;
-    height: 40px;
-    cursor: pointer;
-    border-radius: 4px;
+  ::v-deep .el-form-item__error {
+    font-size: 12px;
   }
 
-  .login-btn {
+  .login-input {
+    ::v-deep .el-input__inner {
+      height: 48px;
+      line-height: 48px;
+      border-radius: 10px;
+      border: 2px solid #e4e7ed;
+      font-size: 15px;
+      transition: all 0.3s;
+
+      &:focus {
+        border-color: #ff8c00;
+        box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.1);
+      }
+    }
+
+    ::v-deep .el-input__prefix {
+      left: 15px;
+      font-size: 16px;
+      color: #909399;
+    }
+
+    ::v-deep .el-input__inner {
+      padding-left: 45px;
+    }
+  }
+
+  .code-row {
+    display: flex;
+    gap: 10px;
+
+    .code-input {
+      flex: 1;
+    }
+
+    .code-box {
+      width: 110px;
+      height: 48px;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.3s;
+
+      &:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .code-img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+      }
+    }
+  }
+
+  .login-button {
     width: 100%;
-    height: 45px;
+    height: 50px;
     font-size: 16px;
-    border-radius: 6px;
+    font-weight: 600;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ff8c00 0%, #ff6b00 100%);
+    border: none;
+    box-shadow: 0 6px 20px rgba(255, 140, 0, 0.3);
+    transition: all 0.3s;
+    letter-spacing: 2px;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(255, 140, 0, 0.4);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
   }
 }
+
+// 底部信息
+.footer-info {
+  margin-top: 25px;
+  text-align: center;
+  font-size: 13px;
+  color: #999;
+  letter-spacing: 1px;
+}
+</style>
 
 
