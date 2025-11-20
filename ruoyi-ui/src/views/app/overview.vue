@@ -16,10 +16,54 @@
 
     <!-- 组态详情 -->
     <div v-else class="preview-container">
+      <!-- 刷新时间显示(固定在屏幕左上角) -->
+      <div class="refresh-time">
+        刷新时间：{{ refTime }}
+      </div>
+
       <!-- 手动刷新按钮 -->
       <div class="refresh-button" @click="handleRefresh">
         <i :class="refreshing ? 'el-icon-loading' : 'el-icon-refresh'"></i>
         <span>{{ refreshing ? '刷新中...' : '刷新' }}</span>
+      </div>
+
+      <!-- 调试信息面板 -->
+      <div class="debug-panel" v-if="showDebug">
+        <div class="debug-header" @click="toggleDebug">
+          <i class="el-icon-info"></i>
+          <span>调试信息</span>
+          <i :class="debugExpanded ? 'el-icon-arrow-up' : 'el-icon-arrow-down'"></i>
+        </div>
+        <div class="debug-content" v-show="debugExpanded">
+          <div class="debug-item">
+            <span class="debug-label">屏幕尺寸:</span>
+            <span class="debug-value">{{ debugInfo.screenWidth }} x {{ debugInfo.screenHeight }}</span>
+          </div>
+          <div class="debug-item">
+            <span class="debug-label">画布尺寸:</span>
+            <span class="debug-value">{{ canvasWidth }} x {{ canvasHeight }}</span>
+          </div>
+          <div class="debug-item">
+            <span class="debug-label">缩放比例:</span>
+            <span class="debug-value">{{ debugInfo.scale }}</span>
+          </div>
+          <div class="debug-item">
+            <span class="debug-label">缩放后尺寸:</span>
+            <span class="debug-value">{{ debugInfo.scaledWidth }} x {{ debugInfo.scaledHeight }}</span>
+          </div>
+          <div class="debug-item">
+            <span class="debug-label">偏移量:</span>
+            <span class="debug-value">X: {{ debugInfo.offsetX }}, Y: {{ debugInfo.offsetY }}</span>
+          </div>
+          <div class="debug-item">
+            <span class="debug-label">网关编码:</span>
+            <span class="debug-value">{{ gatewayCode }}</span>
+          </div>
+          <div class="debug-item">
+            <span class="debug-label">组态名称:</span>
+            <span class="debug-value">{{ configData ? configData.name : '-' }}</span>
+          </div>
+        </div>
       </div>
 
       <Preview
@@ -30,6 +74,7 @@
         :is-show="true"
         :style-str="previewStyle"
         ref-time-color="#333"
+        :hide-ref-time="true"
       />
     </div>
   </div>
@@ -55,7 +100,21 @@ export default {
       metadata: {
         list: []
       },
-      previewStyle: ''
+      previewStyle: '',
+      refTime: '', // 刷新时间
+      canvasWidth: 1366, // 画布宽度,默认18.5英寸
+      canvasHeight: 768,  // 画布高度,默认18.5英寸
+      showDebug: true, // 是否显示调试面板
+      debugExpanded: true, // 调试面板是否展开
+      debugInfo: { // 调试信息
+        screenWidth: 0,
+        screenHeight: 0,
+        scale: 0,
+        scaledWidth: 0,
+        scaledHeight: 0,
+        offsetX: 0,
+        offsetY: 0
+      }
     }
   },
   created() {
@@ -70,12 +129,17 @@ export default {
     window.removeEventListener('resize', this.calculateScale)
   },
   methods: {
+    // 切换调试面板展开/收起
+    toggleDebug() {
+      this.debugExpanded = !this.debugExpanded
+    },
+
     // 计算缩放比例
     calculateScale() {
       this.$nextTick(() => {
-        // PC端组态通常是1920x1080设计的
-        const designWidth = 1920
-        const designHeight = 1080
+        // 使用组态配置的画布尺寸
+        const designWidth = this.canvasWidth
+        const designHeight = this.canvasHeight
 
         // 获取实际屏幕尺寸
         const screenWidth = window.innerWidth
@@ -94,6 +158,17 @@ export default {
         const offsetX = (screenWidth - scaledWidth) / 2
         const offsetY = (screenHeight - scaledHeight) / 2
 
+        // 更新调试信息
+        this.debugInfo = {
+          screenWidth: Math.round(screenWidth),
+          screenHeight: Math.round(screenHeight),
+          scale: scale.toFixed(4),
+          scaledWidth: Math.round(scaledWidth),
+          scaledHeight: Math.round(scaledHeight),
+          offsetX: Math.round(offsetX),
+          offsetY: Math.round(offsetY)
+        }
+
         // 设置样式
         this.previewStyle = `
           position: fixed;
@@ -107,7 +182,7 @@ export default {
         `
 
         console.log('📐 屏幕尺寸:', screenWidth, 'x', screenHeight)
-        console.log('📐 设计尺寸:', designWidth, 'x', designHeight)
+        console.log('📐 画布尺寸:', designWidth, 'x', designHeight)
         console.log('📐 缩放比例:', scale)
         console.log('📐 缩放后尺寸:', scaledWidth, 'x', scaledHeight)
       })
@@ -166,6 +241,15 @@ export default {
           if (response.data.metadata) {
             try {
               this.metadata = JSON.parse(response.data.metadata)
+
+              // 从metadata中提取画布尺寸
+              if (this.metadata.canvas_width && this.metadata.canvas_height) {
+                this.canvasWidth = parseInt(this.metadata.canvas_width)
+                this.canvasHeight = parseInt(this.metadata.canvas_height)
+                console.log('📐 从配置中读取画布尺寸:', this.canvasWidth, 'x', this.canvasHeight)
+              } else {
+                console.log('📐 使用默认画布尺寸:', this.canvasWidth, 'x', this.canvasHeight)
+              }
             } catch (error) {
               console.error('❌ metadata解析失败:', error)
               this.metadata = { list: [] }
@@ -173,6 +257,9 @@ export default {
           }
 
           console.log('✅ 组态加载成功:', this.configData.name)
+
+          // 更新刷新时间
+          this.updateRefTime()
 
           // 组态加载成功后,重新计算缩放比例
           this.$nextTick(() => {
@@ -217,6 +304,11 @@ export default {
       }
     },
 
+    // 更新刷新时间
+    updateRefTime() {
+      this.refTime = new Date().toLocaleString()
+    },
+
     // 手动刷新
     async handleRefresh() {
       if (this.refreshing) {
@@ -258,6 +350,23 @@ export default {
   background: transparent;
 }
 
+// 刷新时间显示
+.refresh-time {
+  position: fixed;
+  top: 20px;
+  left: 10px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 15px;
+  font-size: 14px;
+  color: #333;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
 // 刷新按钮
 .refresh-button {
   position: fixed;
@@ -291,6 +400,75 @@ export default {
     transform: translateY(0);
     box-shadow: 0 2px 10px rgba(102, 126, 234, 0.4);
   }
+}
+
+// 调试面板
+.debug-panel {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.85);
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  min-width: 280px;
+  max-width: 400px;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+
+.debug-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(102, 126, 234, 0.2);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.3s ease;
+
+  &:hover {
+    background: rgba(102, 126, 234, 0.3);
+  }
+
+  i:last-child {
+    margin-left: auto;
+  }
+}
+
+.debug-content {
+  padding: 12px 16px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.debug-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.debug-label {
+  color: #999;
+  font-weight: 500;
+  min-width: 100px;
+}
+
+.debug-value {
+  color: #67c23a;
+  font-family: 'Courier New', monospace;
+  text-align: right;
+  word-break: break-all;
 }
 
 // 加载中样式

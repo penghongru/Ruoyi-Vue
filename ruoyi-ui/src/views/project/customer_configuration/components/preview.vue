@@ -53,7 +53,7 @@
         <div v-if="metadata.show_box === 'true'" class="pos-a" style="top: 100px; right: 10px; height: calc(100% - 150px); padding: 10px; background-color: rgb(0 35 115 / 70%); width: 480px;">
           <ShowBox :list="metadata.list" @upRefTime="upRefTime" />
         </div>
-        <div v-if="type === '1'" class="t-c" :style="'position: absolute; top: 10px; left: 10px; font-size: 14px; color: ' + refTimeColor + ';'">
+        <div v-if="type === '1' && !hideRefTime" class="t-c" :style="'position: absolute; top: 10px; left: 10px; font-size: 14px; color: ' + refTimeColor + ';'">
           刷新时间：{{ refTime }}
         </div>
         <div class="t-c" style="position: absolute; top: 10px; left: 0px; width: 100%; font-size: 42px; color: #fff; font-weight: 500;">
@@ -114,6 +114,10 @@ export default {
     refTimeColor: {
       type: String,
       default: '#fff'
+    },
+    hideRefTime: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
