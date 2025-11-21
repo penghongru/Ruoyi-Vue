@@ -49,6 +49,9 @@ nbdist/
 ruoyi-ui/.env.development
 unpackage/
 
+# SQL scripts directory
+sql/
+
 ######################################################################
 # Android
 
