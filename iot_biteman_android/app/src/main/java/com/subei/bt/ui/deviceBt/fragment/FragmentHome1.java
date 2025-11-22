@@ -25,7 +25,8 @@ public class FragmentHome1 extends BaseFragment {
     
     private static final String TAG = "FragmentHome1";
     private static final String BASE_URL = "http://47.107.230.14"; // PC端地址
-    
+//    private static final String BASE_URL = "http://192.168.101.64"; // PC端地址
+
     private WebView webView;
     private TokenManager tokenManager;
     
@@ -93,14 +94,20 @@ public class FragmentHome1 extends BaseFragment {
         // 启用数据库存储
         settings.setDatabaseEnabled(true);
 
-        // 自适应屏幕
-        settings.setUseWideViewPort(true);
-        settings.setLoadWithOverviewMode(true);
+        // ⭐ 启用自适应屏幕宽度，让WebView自动缩放内容以适应屏幕
+        settings.setUseWideViewPort(true);  // 启用viewport meta标签支持
+        settings.setLoadWithOverviewMode(true);  // 页面加载时缩放到适应屏幕宽度
 
-        // 支持缩放
-        settings.setSupportZoom(true);
-        settings.setBuiltInZoomControls(true);
+        // ⭐ 设置布局算法为NORMAL，让WebView自动调整内容大小
+        settings.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
+
+        // ⭐ 禁用用户缩放功能（客户要求不允许手动缩放）
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
+
+        // ⭐ 设置初始缩放比例（在WebView对象上设置，不是WebSettings）
+        webView.setInitialScale(0);  // 0表示自动计算
 
         // ⭐ 允许混合内容(HTTP和HTTPS)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -360,6 +367,37 @@ public class FragmentHome1 extends BaseFragment {
             }
             Log.d(TAG, "PC端请求获取网关编号: " + gatewayCode);
             return gatewayCode;
+        }
+
+        /**
+         * 获取WebView的实际尺寸（宽度和高度）
+         * 返回格式: "width,height" (单位: px)
+         */
+        @JavascriptInterface
+        public String getWebViewSize() {
+            final int[] size = new int[2];
+
+            getActivity().runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (webView != null) {
+                        size[0] = webView.getWidth();
+                        size[1] = webView.getHeight();
+                        Log.d(TAG, "📐 WebView实际尺寸: " + size[0] + " x " + size[1]);
+                    }
+                }
+            });
+
+            // 等待UI线程执行完成
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+
+            String result = size[0] + "," + size[1];
+            Log.d(TAG, "📐 返回WebView尺寸: " + result);
+            return result;
         }
     }
 

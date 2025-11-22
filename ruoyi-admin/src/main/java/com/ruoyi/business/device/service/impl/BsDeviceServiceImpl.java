@@ -1092,4 +1092,15 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         }
     }
 
+    /**
+     * 根据网关编码查询设备列表
+     *
+     * @param gatewayCode 网关编码
+     * @return 设备列表
+     */
+    @Override
+    public List<DeviceMonitor> selectDeviceListByGatewayCode(String gatewayCode) {
+        return bsDeviceMapper.selectDeviceListByGatewayCode(gatewayCode);
+    }
+
 }

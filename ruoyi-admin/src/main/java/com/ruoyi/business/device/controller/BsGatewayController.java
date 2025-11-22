@@ -1,6 +1,9 @@
 package com.ruoyi.business.device.controller;
 
+import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
+import com.ruoyi.business.device.domain.wrapper.DeviceMonitor;
+import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -37,6 +40,8 @@ import java.util.List;
 public class BsGatewayController extends BaseController {
     @Resource
     private IBsGatewayService bsGatewayService;
+    @Resource
+    private IBsDeviceService bsDeviceService;
     @Resource
     private BelongUtil belongUtil;
 
@@ -157,5 +162,14 @@ public class BsGatewayController extends BaseController {
     @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(bsGatewayService.deleteBsGatewayByIds(ids));
+    }
+
+    @ApiOperation("根据网关编码获取设备列表")
+    @PreAuthorize("@ss.hasPermi('business:gateway:list')")
+    @GetMapping("/devices/code/{gatewayCode}")
+    public TableDataInfo getDevicesByGatewayCode(@PathVariable("gatewayCode") String gatewayCode) {
+        startPage();
+        List<DeviceMonitor> list = bsDeviceService.selectDeviceListByGatewayCode(gatewayCode);
+        return getDataTable(list);
     }
 }

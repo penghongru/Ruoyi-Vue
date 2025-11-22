@@ -206,7 +206,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="12" v-if="form.type === '3'">
             <el-form-item label="网关编码" prop="gatewayCode">
               <ChoiceGateway v-model="form.gatewayCode" placeholder="请选择网关" />
             </el-form-item>
@@ -318,6 +318,18 @@
         form: {},
         // 表单校验
         rules: {
+          gatewayCode: [
+            {
+              validator: (rule, value, callback) => {
+                if (this.form.type === '3' && !value) {
+                  callback(new Error('安卓大屏组态必须选择网关'));
+                } else {
+                  callback();
+                }
+              },
+              trigger: 'change'
+            }
+          ]
         }
       };
     },
