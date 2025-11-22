@@ -27,17 +27,26 @@
             <div class="m-t-lg w100 df-c pos-r">
               <Meter :chart-data="energyConsumptionMeterData.electricity" v-if="energyConsumptionMeterData.electricity.series" />
               <div class="pos-a f12" style="top: 55px;">实时用电</div>
+              <div class="pos-a f12" style="top: 120px;">
+                昨日：{{ formatValue(energyConsumptionData.electricity.yesterday) }} KWH
+              </div>
             </div>
 
-            <div class="df-c">
+            <div class="df-c m-ts">
               <div class="w100 df-c pos-r">
                 <Meter :chart-data="energyConsumptionMeterData.water" v-if="energyConsumptionMeterData.water.series" />
                 <div class="pos-a f12" style="top: 55px;">实时用水</div>
+                <div class="pos-a f12" style="top: 120px;">
+                  昨日：{{ formatValue(energyConsumptionData.water.yesterday) }} 吨
+                </div>
               </div>
 
               <div class="w100 df-c pos-r">
                 <Meter :chart-data="energyConsumptionMeterData.carbon" v-if="energyConsumptionMeterData.carbon.series" />
                 <div class="pos-a f12" style="top: 55px;">实时碳排放</div>
+                <div class="pos-a f12" style="top: 120px;">
+                  昨日：{{ formatValue(energyConsumptionData.carbon.yesterday) }} kgCO₂
+                </div>
               </div>
             </div>
 
@@ -146,8 +155,9 @@
             </div>
           </div>
           <div class="dashboard-div dashboard-div2" style="height: 250px;">
-            <div class="dashboard-div-title2">
+            <div class="dashboard-div-title2 pos-r" style="font-size: 14px;">
               总气量/末端压力/压力露点
+              <div @click="setMore('panelRangeDailyData')" class="home-more m-t-xs">查看更多></div>
             </div>
             <div>
               <LineChart :chart-data="panelRangeDailyData" height="200px" />
@@ -158,13 +168,14 @@
       <el-row :gutter="10">
         <el-col :span="7">
           <div class="dashboard-div dashboard-div2 pos-r" :style="{ height: bottomHeight + 'px' }">
-            <div class="dashboard-div-title2">
+            <div class="dashboard-div-title2 pos-r">
               材料损耗率/良品率/压力露点
+              <div @click="setMore('energyMaterialCostAnalysisData')" class="home-more m-t-lg">查看更多></div>
             </div>
-            <div class="pos-a f14" style="top: 30px; right: 10px;">
+            <!-- <div class="pos-a f14" style="top: 30px; right: 10px;">
               {{ energyMaterialCostAnalysisObj.todayMaterialLossRate }}%
               <span style="background-color: #259e53; padding: 1px 3px; color: #fff;">{{ energyMaterialCostAnalysisObj.materialLossRate }}%</span>
-            </div>
+            </div> -->
             <div class="p-10 m-t-lg">
               <LineChart :chart-data="energyMaterialCostAnalysisData" :height="(bottomHeight - 80) + 'px'" />
             </div>
@@ -172,13 +183,14 @@
         </el-col>
         <el-col :span="10">
           <div class="dashboard-div dashboard-div2 pos-r" :style="{ height: bottomHeight + 'px' }">
-            <div class="dashboard-div-title2">
+            <div class="dashboard-div-title2 pos-r">
               单位生产能耗/压力露点
+              <div @click="setMore('energyUseRateAnalysisData')" class="home-more m-t-lg">查看更多></div>
             </div>
-            <div class="pos-a f14" style="top: 30px; right: 10px;">
+            <!-- <div class="pos-a f14" style="top: 30px; right: 10px;">
               {{ energyUseRateAnalysisObj.todayProduction }}%
               <span style="background-color: #fa5151; padding: 1px 3px; color: #fff;">{{ energyUseRateAnalysisObj.m2mProduction }}%</span>
-            </div>
+            </div> -->
             <div class="p-10 m-t-lg">
               <LineChart :chart-data="energyUseRateAnalysisData" :height="(bottomHeight - 80) + 'px'" />
             </div>
@@ -186,13 +198,14 @@
         </el-col>
         <el-col :span="7">
           <div class="dashboard-div dashboard-div2 pos-r" :style="{ height: bottomHeight + 'px' }">
-            <div class="dashboard-div-title2">
+            <div class="dashboard-div-title2 pos-r">
               故障停机时间/压力露点
+              <div @click="setMore('deviceRunningAnalysisData')" class="home-more m-t-lg">查看更多></div>
             </div>
-            <div class="pos-a f14" style="top: 30px; right: 10px;">
+            <!-- <div class="pos-a f14" style="top: 30px; right: 10px;">
               {{ deviceRunningAnalysisObj.todayDeviceRunRate }}分钟
               <span style="background-color: #fa5151; padding: 1px 3px; color: #fff;">{{ deviceRunningAnalysisObj.m2mDeviceRunRate }}%</span>
-            </div>
+            </div> -->
             <div class="p-10 m-t-lg">
               <LineChart :chart-data="deviceRunningAnalysisData" :height="(bottomHeight - 80) + 'px'" />
             </div>
@@ -200,6 +213,39 @@
         </el-col>
       </el-row>
     </div>
+
+    <el-dialog :title="moreObj.title" :visible.sync="moreObj.isOpen" width="520px" append-to-body>
+      
+      <div v-if="datePickerObj[moreObj.key]" class="m-t-lg df-l">
+        <div style="width: 100px;">开始时间</div>
+
+        <div>
+          <el-date-picker
+            v-model="datePickerObj[moreObj.key].startDate"
+            type="date"
+            style="width: 320px;">
+          </el-date-picker>
+        </div>
+      </div>
+      <div v-if="datePickerObj[moreObj.key]" class="m-t-lg df-l">
+        <div style="width: 100px;">结束时间</div>
+        
+        <div>
+          <el-date-picker
+            v-model="datePickerObj[moreObj.key].endDate"
+            type="date"
+            style="width: 320px;">
+          </el-date-picker>
+        </div>
+      </div>
+
+      <div class="m-t-lg" style="margin-left: 100px;">
+        <el-button @click="confirmMoreData">
+          确认
+        </el-button>
+      </div>
+
+    </el-dialog>
   </div>
 </template>
 
@@ -279,12 +325,67 @@ export default {
       deviceObj: {},
       deviceList: [],
       faultBillList: [],
-      panelRangeDailyData: {}
+      panelRangeDailyData: {},
+      datePickerObj: {
+        panelRangeDailyData: {
+          startDate: '',
+          endDate: ''
+        }
+      },
+      moreObj: {
+        isOpen: false,
+        title: '',
+        key: ''
+      }
     };
   },
   methods: {
+    getDateStrByDate (date) {
+      console.log('----->', date)
+      date = new Date(date);
+      const year = date.getFullYear();
+      // getMonth() 返回 0-11，所以需要 +1
+      const month = date.getMonth() + 1;
+      const day = date.getDate();
+
+      // 使用 String.padStart(2, '0') 确保月份和日期都是两位数
+      // 例如：9 -> '09'，12 -> '12'
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    },
+    initDatePickerObj () {
+      var now = (new Date()).getTime()
+
+      var startDate = this.getDateStrByDate(now - 7 * 24 * 60 * 60 * 1000)
+      var endDate = this.getDateStrByDate(now)
+      this.datePickerObj['panelRangeDailyData'].startDate = startDate
+      this.datePickerObj['panelRangeDailyData'].endDate = endDate
+
+      console.log(this.datePickerObj)
+    },
+    setMore (key) {
+      this.moreObj.isOpen = true
+      this.moreObj.key = key
+      if (key === 'panelRangeDailyData') {
+        this.moreObj.title = '总气量/末端压力/压力露点时间设置'
+      }
+      console.log(key)
+    },
+    confirmMoreData () {
+      if (this.moreObj.key === 'panelRangeDailyData') {
+        if (typeof this.datePickerObj['panelRangeDailyData'].startDate === 'object') {
+          this.datePickerObj['panelRangeDailyData'].startDate = this.getDateStrByDate(this.datePickerObj['panelRangeDailyData'].startDate.getTime())
+        }
+        if (typeof this.datePickerObj['panelRangeDailyData'].endDate === 'object') {
+          this.datePickerObj['panelRangeDailyData'].endDate = this.getDateStrByDate(this.datePickerObj['panelRangeDailyData'].endDate.getTime())
+        }
+        this.panelRangeDaily()
+      }
+      this.moreObj.isOpen = false
+    },
     panelRangeDaily () {
-      panelRangeDaily({ startDate: '2025-11-14', endDate: '2025-11-20' }).then(res => {
+      console.log('date', { startDate: this.datePickerObj['panelRangeDailyData'].startDate, endDate: this.datePickerObj['panelRangeDailyData'].endDate })
+
+      panelRangeDaily({ startDate: this.datePickerObj['panelRangeDailyData'].startDate, endDate: this.datePickerObj['panelRangeDailyData'].endDate }).then(res => {
         if (res.code === 200) {
           // this.totalData = res.data[0]
           var xAxis = []
@@ -504,7 +605,7 @@ export default {
               },
               detail: {
                 valueAnimation: true,
-                fontSize: 34,
+                fontSize: 26,
                 formatter: '{value}',
                 lineStyle: {
                   color: '#fff',
@@ -559,7 +660,7 @@ export default {
               },
               detail: {
                 valueAnimation: true,
-                fontSize: 34,
+                fontSize: 26,
                 formatter: '{value}',
                 lineStyle: {
                   color: '#fff',
@@ -614,7 +715,7 @@ export default {
               },
               detail: {
                 valueAnimation: true,
-                fontSize: 34,
+                fontSize: 26,
                 formatter: '{value}',
                 lineStyle: {
                   color: '#fff',
@@ -1053,6 +1154,7 @@ export default {
     },
   },
   created() {
+    this.initDatePickerObj()
     this.listCustomer_info_config();
     this.panelRangeDaily()
     this.panelTodayAvg()
