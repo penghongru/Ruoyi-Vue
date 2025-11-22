@@ -148,6 +148,14 @@ public interface BsDeviceMapper {
                                      @Param("updateTime") java.util.Date updateTime);
 
     /**
+     * 根据网关编码查询设备列表
+     *
+     * @param gatewayCode 网关编码
+     * @return 设备列表
+     */
+    List<DeviceMonitor> selectDeviceListByGatewayCode(@Param("gatewayCode") String gatewayCode);
+
+    /**
      * 根据部门ID查询用户列表（无数据权限过滤）
      *
      * @param deptId 部门ID

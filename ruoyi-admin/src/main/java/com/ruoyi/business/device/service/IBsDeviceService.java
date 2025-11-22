@@ -179,4 +179,12 @@ public interface IBsDeviceService {
      * @return 产品信息(包含产品属性、型号、配件、告警等完整信息)
      */
     ProductWrapper getProductByDeviceId(Long deviceId);
+
+    /**
+     * 根据网关编码查询设备列表
+     *
+     * @param gatewayCode 网关编码
+     * @return 设备列表
+     */
+    List<DeviceMonitor> selectDeviceListByGatewayCode(String gatewayCode);
 }

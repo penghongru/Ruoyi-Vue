@@ -284,6 +284,7 @@
 <script>
 import { getCustomer_configuration, updateCustomer_configuration } from "@/api/project/customer_configuration";
 import { listMonitorDevice } from '@/api/business/device'
+import { getGatewayDevices } from '@/api/business/gateway'
 import { listMaterial, addMaterial } from "@/api/business/material";
 import Preview from './components/preview.vue'
 import Setting from './components/setting.vue'
@@ -436,6 +437,7 @@ export default {
         name: ''
       },
       deviceCustomerId: null,
+      gatewayCode: null,
       deviceLoading: false,
       deviceList: [],
       monitorLoading: false,
@@ -505,17 +507,43 @@ export default {
     },
     getDeviceList () {
       this.active = null;
-      var queryParams = {}
-      queryParams.pageNum = 1;
-      queryParams.pageSize = 500;
-      queryParams.delFlag = 0;
-      queryParams.name = this.queryParams.name
-      queryParams.customerId = this.deviceCustomerId
-      this.deviceLoading = true;
-      listMonitorDevice(queryParams).then(response => {
-        this.deviceList = response.rows;
-        this.deviceLoading = false;
-      })
+
+      // 如果是安卓大屏(type='3')且有网关编码,则根据网关获取设备列表
+      if (this.type === '3' && this.gatewayCode) {
+        this.deviceLoading = true;
+        getGatewayDevices(this.gatewayCode).then(response => {
+          if (response.rows && response.rows.length > 0) {
+            this.deviceList = response.rows;
+          } else {
+            // 网关下没有设备
+            this.$message.warning('网关下无设备,请前往网关管理关联设备');
+            this.deviceList = [];
+          }
+          this.deviceLoading = false;
+        }).catch(error => {
+          // 网关不存在或查询失败
+          this.$message.error('网关不存在,请检查网关编码');
+          this.deviceList = [];
+          this.deviceLoading = false;
+        });
+      } else if (this.type === '3' && !this.gatewayCode) {
+        // 安卓大屏但没有网关编码
+        this.$message.warning('请先绑定网关');
+        this.deviceList = [];
+      } else {
+        // 其他类型,按原来的逻辑获取设备列表
+        var queryParams = {}
+        queryParams.pageNum = 1;
+        queryParams.pageSize = 500;
+        queryParams.delFlag = 0;
+        queryParams.name = this.queryParams.name
+        queryParams.customerId = this.deviceCustomerId
+        this.deviceLoading = true;
+        listMonitorDevice(queryParams).then(response => {
+          this.deviceList = response.rows;
+          this.deviceLoading = false;
+        })
+      }
     },
     getMaterialList() {
       this.monitorLoading = true;
@@ -686,6 +714,7 @@ export default {
           }
           this.type = response.data.type
           this.deviceCustomerId = response.data.deviceCustomerId
+          this.gatewayCode = response.data.gatewayCode
           this.getDeviceList()
         } catch (error) {
           this.metadata = {

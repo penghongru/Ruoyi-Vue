@@ -60,3 +60,11 @@ export function delGateway(id) {
     method: 'delete'
   })
 }
+
+// 根据网关编码获取设备列表
+export function getGatewayDevices(gatewayCode) {
+  return request({
+    url: '/business/gateway/devices/code/' + gatewayCode,
+    method: 'get'
+  })
+}
