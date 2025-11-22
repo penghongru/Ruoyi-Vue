@@ -402,7 +402,7 @@ export default {
           this.panelRangeDailyData = {
               tooltip: { trigger: 'axis' },
               legend: {
-                  data: ['总气量', '末端压力', '压力露点'],
+                  data: ['总气量\n（1=1000m³）', '末端压力\n（1=0.1mpa）', '压力露点\n（1=1℃）'],
                   textStyle: { color: '#b8d9ff' }
               },
               grid: { left: 40, right: 30, top: 35, bottom: 30 },
@@ -418,9 +418,9 @@ export default {
                   axisLabel: { color: '#b8d9ff' }
               },
               series: [
-                  { name: '总气量', type: 'line', data: totalGas, barWidth: 12, itemStyle: { color: '#87B2D8' } },
-                  { name: '末端压力', type: 'line', data: terminalPressure, barWidth: 12, itemStyle: { color: '#4678B4' } },
-                  { name: '压力露点', type: 'line', data: dewPoint, barWidth: 12, itemStyle: { color: '#1E3C78' } },
+                  { name: '总气量\n（1=1000m³）', type: 'line', data: totalGas, barWidth: 12, itemStyle: { color: '#c2fefe' } },
+                  { name: '末端压力\n（1=0.1mpa）', type: 'line', data: terminalPressure, barWidth: 12, itemStyle: { color: '#f78dc6' } },
+                  { name: '压力露点\n（1=1℃）', type: 'line', data: dewPoint, barWidth: 12, itemStyle: { color: '#18e989' } },
               ]
           }
           
@@ -768,7 +768,7 @@ export default {
         this.energyMaterialCostAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['总用能/产值', '材料损耗率', '良品率', '压力露点'],
+                data: ['总用能/产值', '材料损耗率（1=1‰）', '不良率（1=1‰）', '压力露点（1=1℃）'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 50, right: 20, top: 40, bottom: 30 },
@@ -785,9 +785,9 @@ export default {
             },
             series: [
                 // { name: '总用能/产值', type: 'line', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
-                { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#11e58b' } },
-                { name: '良品率', type: 'line', data: res.data.fqcRates, barWidth: 14, itemStyle: { color: '#fff04c' } },
-                { name: '材料损耗率', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#c54ae1' }, itemStyle: { color: '#fff' } },
+                { name: '压力露点（1=1℃）', type: 'line', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#11e58b' } },
+                { name: '不良率（1=1‰）', type: 'line', data: res.data.fqcRates, barWidth: 14, itemStyle: { color: '#fff04c' } },
+                { name: '材料损耗率（1=1‰）', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#c54ae1' }, itemStyle: { color: '#fff' } },
 
                 {
                   name: '能源利用率标准',
@@ -827,7 +827,7 @@ export default {
         this.energyUseRateAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['用水', '用电', '用气', '能源利用率', '单位生产能耗', '压力露点'],
+                data: ['用水', '用电', '用气', '能源利用率', '单位生产能耗（万元）', '产值（万元）', '压力露点（1=1℃）'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 50, right: 20, top: 80, bottom: 30 },
@@ -846,10 +846,9 @@ export default {
                 // { name: '用水', type: 'line', data: res.data.waters, barWidth: 12, itemStyle: { color: '#C0D0E0' } },
                 // { name: '用电', type: 'line', data: res.data.electricitys, barWidth: 12, itemStyle: { color: '#87B2D8' } },
                 // { name: '用气', type: 'line', data: res.data.gasses, barWidth: 12, itemStyle: { color: '#4678B4' } },
-                { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 12, itemStyle: { color: '#1E3C78' } },
                 // { name: '能源利用率', type: 'line', data: res.data.lossRates, barWidth: 12, itemStyle: { color: '#0F203E' } },
                 {
-                    name: '单位生产能耗', type: 'line', data: res.data.productions, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#eb4c56' }, itemStyle: { color: '#fff' },
+                    name: '单位生产能耗（万元）', type: 'line', data: res.data.productions, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fd4c49' }, itemStyle: { color: '#fff' },
                     markPoint: {
                         data: [
                             { type: 'max', name: '最高值', label: { color: '#fff', fontSize: 12 }, itemStyle: { color: '#1E3C78' } },
@@ -862,6 +861,8 @@ export default {
                     //     label: { show: true, position: 'end', formatter: '同行标准', color: '#E0F3FF' }
                     // }
                 },
+                { name: '产值（万元）', type: 'line', data: res.data.dewPoints, barWidth: 12, itemStyle: { color: '#fe8c47' } },
+                { name: '压力露点（1=1℃）', type: 'line', data: res.data.dewPoints, barWidth: 12, itemStyle: { color: '#11e5a2' } },
 
                 {
                   name: '材料损耗率标准',
@@ -916,7 +917,7 @@ export default {
                 }
             },
             legend: {
-                data: ['故障停机时间', '压力露点', '产值'],
+                data: ['故障停机时间（1-1分钟）', '压力露点（1=1℃）', '产值'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 50, right: 20, top: 40, bottom: 30 },
@@ -934,14 +935,14 @@ export default {
             series: [
                 // { name: '产值', type: 'line', data: res.data.productions, barWidth: 14, itemStyle: { color: '#66A3FF' } },
                 {
-                    name: '故障停机时间', type: 'line', data: res.data.deviceRunRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#7b7cfd' }, itemStyle: { color: '#fff' },
+                    name: '故障停机时间（1-1分钟）', type: 'line', data: res.data.deviceRunRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#7b7cfd' }, itemStyle: { color: '#fff' },
                     // markLine: {
                     //     data: [{ yAxis: 120, name: '同行标准' }],
                     //     lineStyle: { color: '#FF6666', type: 'dashed' },
                     //     label: { show: true, position: 'end', formatter: '同行标准', color: '#A8D0F5' }
                     // }
                 },
-                { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#11e793' } },
+                { name: '压力露点（1=1℃）', type: 'line', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#11e793' } },
 
                 {
                   name: '设备利用率标准',
