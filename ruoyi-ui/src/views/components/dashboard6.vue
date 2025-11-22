@@ -9,13 +9,13 @@
     <div class="dashboard-main p-l-lg p-r-lg">
       <el-row :gutter="10">
         <el-col :span="6">
-          <div class="dashboard-div dashboard-div2" style="height: 130px;">
+          <div class="dashboard-div dashboard-div2" style="height: 460px;">
             <div class="dashboard-div-title2">
               <div class="df-sb">
                 <div>总能耗费用</div>
               </div>
             </div>
-            <div class="p-10 df-c m-t-lg">
+            <div class="p-10 df-c m-t">
               <div class="f30 df-c">
                 <div v-for="(item, idx) in energyConsumptionData.productionCost.today" :key="'i-' + idx" style="border-radius: 4px; border: 1px solid #3f88f0; margin: 0 2px; width: 28px; text-align: center;">
                   {{ item }}
@@ -24,8 +24,6 @@
               </div>
               <div class="f14 m-l-xs p-t-lg">元</div>
             </div>
-          </div>
-          <div class="dashboard-div dashboard-div2" style="height: 300px;">
             <div class="m-t-lg w100 df-c pos-r">
               <Meter :chart-data="energyConsumptionMeterData.electricity" v-if="energyConsumptionMeterData.electricity.series" />
               <div class="pos-a f12" style="top: 55px;">实时用电</div>
