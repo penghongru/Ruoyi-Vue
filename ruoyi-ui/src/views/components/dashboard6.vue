@@ -477,24 +477,84 @@ export default {
             dewPoint.push(res.data[idx].dewPoint)
           }
 
+          var min = null
+          var max = null
+          for (var dewPointsIdx in totalGas) {
+            if (min > totalGas[dewPointsIdx]) {
+              min = totalGas[dewPointsIdx]
+            }
+            if (max < totalGas[dewPointsIdx]) {
+              max = totalGas[dewPointsIdx]
+            }
+          }
+          for (var materialLossRatesIdx in terminalPressure) {
+            if (min > terminalPressure[materialLossRatesIdx]) {
+              min = terminalPressure[materialLossRatesIdx]
+            }
+            if (max < terminalPressure[materialLossRatesIdx]) {
+              max = terminalPressure[materialLossRatesIdx]
+            }
+          }
+          var productionsWanMin = null
+          var productionsWanMax = null
+          for (var productionsWanIdx in res.data.dewPoints) {
+            if (productionsWanMin > res.data.dewPoints[productionsWanIdx]) {
+              productionsWanMin = res.data.dewPoints[productionsWanIdx]
+            }
+            if (productionsWanMax < res.data.dewPoints[productionsWanIdx]) {
+              productionsWanMax = res.data.dewPoints[productionsWanIdx]
+            }
+          }
+
+          if (min === max) {
+            min = min - 10
+            max = max + 10
+          }
+
+          if (productionsWanMin === productionsWanMax) {
+            productionsWanMin = productionsWanMin - 10
+            productionsWanMax = max + 10
+          }
+
           this.panelRangeDailyData = {
               tooltip: { trigger: 'axis' },
               legend: {
                   data: ['总气量\n（1=1000m³）', '末端压力\n（1=0.1mpa）', '压力露点\n（1=1℃）'],
                   textStyle: { color: '#b8d9ff' }
               },
-              grid: { left: 40, right: 30, top: 35, bottom: 30 },
+              grid: { left: 50, right: 50, top: 35, bottom: 30 },
               xAxis: {
                   type: 'category',
                   data: xAxis,
                   axisLine: { lineStyle: { color: '#1ed6ff' } },
                   axisLabel: { color: '#b8d9ff' }
               },
-              yAxis: {
+              yAxis: [
+                {
                   type: 'value',
-                  axisLine: { lineStyle: { color: '#1ed6ff' } },
-                  axisLabel: { color: '#b8d9ff' }
-              },
+                  min: min,
+                  max: max,
+                  interval: parseInt((max - min) / 5),
+                  axisLabel: {
+                    formatter: '{value}'
+                  },
+                  splitLine: {
+                    show: false
+                  }
+                },
+                {
+                  type: 'value',
+                  min: productionsWanMin,
+                  max: productionsWanMax,
+                  interval: parseInt((productionsWanMax - productionsWanMin) / 5),
+                  axisLabel: {
+                    formatter: '{value}'
+                  },
+                  splitLine: {
+                    show: false
+                  }
+                }
+              ],
               series: [
                   { name: '总气量\n（1=1000m³）', type: 'line', data: totalGas, barWidth: 12, itemStyle: { color: '#c2fefe' } },
                   { name: '末端压力\n（1=0.1mpa）', type: 'line', data: terminalPressure, barWidth: 12, itemStyle: { color: '#f78dc6' } },
@@ -856,28 +916,71 @@ export default {
         }
         var energyUseStand = [this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand]
 
+        var min = null
+        var max = null
+        for (var dewPointsIdx in res.data.dewPoints) {
+          if (min > res.data.dewPoints[dewPointsIdx]) {
+            min = res.data.dewPoints[dewPointsIdx]
+          }
+          if (max < res.data.dewPoints[dewPointsIdx]) {
+            max = res.data.dewPoints[dewPointsIdx]
+          }
+        }
+        for (var materialLossRatesIdx in res.data.materialLossRates) {
+          if (min > res.data.materialLossRates[materialLossRatesIdx]) {
+            min = res.data.materialLossRates[materialLossRatesIdx]
+          }
+          if (max < res.data.materialLossRates[materialLossRatesIdx]) {
+            max = res.data.materialLossRates[materialLossRatesIdx]
+          }
+        }
+
+        if (min === max) {
+          min = min - 10
+          max = max + 10
+        }
+
         this.energyMaterialCostAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['总用能/产值', '材料损耗率', '不良率(‰)', '压力露点'],
-                textStyle: { color: '#b8d9ff' }
+              data: ['总用能/产值', '材料损耗率', '不良率(‰)', '压力露点'],
+              textStyle: { color: '#b8d9ff' }
             },
-            grid: { left: 50, right: 20, top: 40, bottom: 30 },
+            grid: { left: 60, right: 60, top: 40, bottom: 30 },
             xAxis: {
-                type: 'category',
-                data: res.data.xAxis,
-                axisLine: { lineStyle: { color: '#1ed6ff' } },
-                axisLabel: { color: '#b8d9ff' }
+              type: 'category',
+              data: res.data.xAxis
             },
-            yAxis: {
+            yAxis: [
+              {
                 type: 'value',
-                axisLine: { lineStyle: { color: '#1ed6ff' } },
-                axisLabel: { color: '#b8d9ff' }
-            },
+                min: min,
+                max: max,
+                interval: parseInt((max - min) / 5),
+                axisLabel: {
+                  formatter: '{value}'
+                },
+                splitLine: {
+                  show: false
+                }
+              },
+              {
+                type: 'value',
+                min: 0,
+                max: 100,
+                interval: 20,
+                axisLabel: {
+                  formatter: '{value} %'
+                },
+                splitLine: {
+                  show: false
+                }
+              }
+            ],
             series: [
                 // { name: '总用能/产值', type: 'line', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
                 { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#11e58b' } },
-                { name: '不良率(‰)', type: 'line', data: res.data.defectRates, barWidth: 14, itemStyle: { color: '#fff04c' } },
+                { name: '不良率(‰)', type: 'line', data: res.data.defectRates, barWidth: 14, yAxisIndex: 1, itemStyle: { color: '#fff04c' } },
                 { name: '材料损耗率', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#c54ae1' }, itemStyle: { color: '#fff' } },
 
                 {
@@ -924,24 +1027,85 @@ export default {
       energyUseRateAnalysisV2(params).then(res => {
         this.energyUseRateAnalysisObj.todayProduction = res.data.todayProduction;
         this.energyUseRateAnalysisObj.m2mProduction = res.data.m2mProduction;
+
+        var min = null
+        var max = null
+        for (var dewPointsIdx in res.data.dewPoints) {
+          if (min > res.data.dewPoints[dewPointsIdx]) {
+            min = res.data.dewPoints[dewPointsIdx]
+          }
+          if (max < res.data.dewPoints[dewPointsIdx]) {
+            max = res.data.dewPoints[dewPointsIdx]
+          }
+        }
+        for (var productionsIdx in res.data.productions) {
+          if (min > res.data.productions[productionsIdx]) {
+            min = res.data.productions[productionsIdx]
+          }
+          if (max < res.data.productions[productionsIdx]) {
+            max = res.data.productions[productionsIdx]
+          }
+        }
+        var productionsWanMin = null
+        var productionsWanMax = null
+        for (var productionsWanIdx in res.data.productionsWan) {
+          if (productionsWanMin > res.data.productionsWan[productionsWanIdx]) {
+            productionsWanMin = res.data.productionsWan[productionsWanIdx]
+          }
+          if (productionsWanMax < res.data.productionsWan[productionsWanIdx]) {
+            productionsWanMax = res.data.productionsWan[productionsWanIdx]
+          }
+        }
+
+        if (min === max) {
+          min = min - 10
+          max = max + 10
+        }
+
+        if (productionsWanMin === productionsWanMax) {
+          productionsWanMin = productionsWanMin - 10
+          productionsWanMax = max + 10
+        }
+        
         this.energyUseRateAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
                 data: ['用水', '用电', '用气', '能源利用率', '单位生产能耗', '产值(万元)', '压力露点'],
                 textStyle: { color: '#b8d9ff' }
             },
-            grid: { left: 50, right: 20, top: 80, bottom: 30 },
+            grid: { left: 60, right: 60, top: 80, bottom: 30 },
             xAxis: {
                 type: 'category',
                 data: res.data.xAxis,
                 axisLine: { lineStyle: { color: '#1ed6ff' } },
                 axisLabel: { color: '#b8d9ff' }
             },
-            yAxis: {
+            yAxis: [
+              {
                 type: 'value',
-                axisLine: { lineStyle: { color: '#1ed6ff' } },
-                axisLabel: { color: '#b8d9ff' }
-            },
+                min: min,
+                max: max,
+                interval: parseInt((max - min) / 5),
+                axisLabel: {
+                  formatter: '{value}'
+                },
+                splitLine: {
+                  show: false
+                }
+              },
+              {
+                type: 'value',
+                min: productionsWanMin,
+                max: productionsWanMax,
+                interval: parseInt((productionsWanMax - productionsWanMin) / 5),
+                axisLabel: {
+                  formatter: '{value}'
+                },
+                splitLine: {
+                  show: false
+                }
+              }
+            ],
             series: [
                 // { name: '用水', type: 'line', data: res.data.waters, barWidth: 12, itemStyle: { color: '#C0D0E0' } },
                 // { name: '用电', type: 'line', data: res.data.electricitys, barWidth: 12, itemStyle: { color: '#87B2D8' } },
@@ -962,31 +1126,31 @@ export default {
                     //     lineStyle: { color: '#3fd67f', type: 'dashed' },
                     //     label: { show: true, position: 'end', formatter: '同行标准', color: '#E0F3FF' }
                     // }
-                },
-
-                {
-                  name: '材料损耗率标准',
-                  type: 'line',
-                  data: metrialCostStand,
-                  // 标准线配置
-                  markLine: {
-                    symbol: 'none', // 去除线两端的箭头
-                    data: [
-                      {
-                        name: '材料损耗率标准',
-                        yAxis: 100, // 基于 y 轴的固定值
-                        lineStyle: {
-                          color: '#0ce6a2', // 线颜色
-                          type: 'dashed' // 线样式：虚线
-                        },
-                        label: {
-                          show: true, // 显示标签
-                          formatter: '标准值: 100' // 标签文本
-                        }
-                      },
-                    ]
-                  }
                 }
+
+                // {
+                //   name: '材料损耗率标准',
+                //   type: 'line',
+                //   data: metrialCostStand,
+                //   // 标准线配置
+                //   markLine: {
+                //     symbol: 'none', // 去除线两端的箭头
+                //     data: [
+                //       {
+                //         name: '材料损耗率标准',
+                //         yAxis: 100, // 基于 y 轴的固定值
+                //         lineStyle: {
+                //           color: '#0ce6a2', // 线颜色
+                //           type: 'dashed' // 线样式：虚线
+                //         },
+                //         label: {
+                //           show: true, // 显示标签
+                //           formatter: '标准值: 100' // 标签文本
+                //         }
+                //       },
+                //     ]
+                //   }
+                // }
             ]
         }
       })
@@ -1009,6 +1173,38 @@ export default {
         console.log(res.data);
         this.deviceRunningAnalysisObj.todayDeviceRunRate = res.data.todayDeviceRunRate;
         this.deviceRunningAnalysisObj.m2mDeviceRunRate = res.data.m2mDeviceRunRate;
+
+        var min = null
+        var max = null
+        for (var dewPointsIdx in res.data.deviceRunRates) {
+          if (min > res.data.deviceRunRates[dewPointsIdx]) {
+            min = res.data.deviceRunRates[dewPointsIdx]
+          }
+          if (max < res.data.deviceRunRates[dewPointsIdx]) {
+            max = res.data.deviceRunRates[dewPointsIdx]
+          }
+        }
+        var productionsWanMin = null
+        var productionsWanMax = null
+        for (var productionsWanIdx in res.data.dewPoints) {
+          if (productionsWanMin > res.data.dewPoints[productionsWanIdx]) {
+            productionsWanMin = res.data.dewPoints[productionsWanIdx]
+          }
+          if (productionsWanMax < res.data.dewPoints[productionsWanIdx]) {
+            productionsWanMax = res.data.dewPoints[productionsWanIdx]
+          }
+        }
+
+        if (min === max) {
+          min = min - 10
+          max = max + 10
+        }
+
+        if (productionsWanMin === productionsWanMax) {
+          productionsWanMin = productionsWanMin - 10
+          productionsWanMax = max + 10
+        }
+
         this.deviceRunningAnalysisData = {
             tooltip: {
                 trigger: 'axis',
@@ -1029,18 +1225,39 @@ export default {
                 data: ['故障停机时间', '压力露点', '产值'],
                 textStyle: { color: '#b8d9ff' }
             },
-            grid: { left: 50, right: 20, top: 40, bottom: 30 },
+            grid: { left: 60, right: 60, top: 40, bottom: 30 },
             xAxis: {
                 type: 'category',
                 data: res.data.xAxis,
                 axisLine: { lineStyle: { color: '#1ed6ff' } },
                 axisLabel: { color: '#b8d9ff' }
             },
-            yAxis: {
+            yAxis: [
+              {
                 type: 'value',
-                axisLine: { lineStyle: { color: '#1ed6ff' } },
-                axisLabel: { color: '#b8d9ff' }
-            },
+                min: min,
+                max: max,
+                interval: parseInt((max - min) / 5),
+                axisLabel: {
+                  formatter: '{value}'
+                },
+                splitLine: {
+                  show: false
+                }
+              },
+              {
+                type: 'value',
+                min: productionsWanMin,
+                max: productionsWanMax,
+                interval: parseInt((productionsWanMax - productionsWanMin) / 5),
+                axisLabel: {
+                  formatter: '{value}'
+                },
+                splitLine: {
+                  show: false
+                }
+              }
+            ],
             series: [
                 // { name: '产值', type: 'line', data: res.data.productions, barWidth: 14, itemStyle: { color: '#66A3FF' } },
                 {
@@ -1053,29 +1270,29 @@ export default {
                 },
                 { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#11e793' } },
 
-                {
-                  name: '设备利用率标准',
-                  type: 'line',
-                  data: equipmentUtilizationStand,
-                  // 标准线配置
-                  markLine: {
-                    symbol: 'none', // 去除线两端的箭头
-                    data: [
-                      {
-                        name: '设备利用率标准',
-                        yAxis: 100, // 基于 y 轴的固定值
-                        lineStyle: {
-                          color: '#3fd67f', // 线颜色
-                          type: 'dashed' // 线样式：虚线
-                        },
-                        label: {
-                          show: true, // 显示标签
-                          formatter: '标准值: 100' // 标签文本
-                        }
-                      },
-                    ]
-                  }
-                }
+                // {
+                //   name: '设备利用率标准',
+                //   type: 'line',
+                //   data: equipmentUtilizationStand,
+                //   // 标准线配置
+                //   markLine: {
+                //     symbol: 'none', // 去除线两端的箭头
+                //     data: [
+                //       {
+                //         name: '设备利用率标准',
+                //         yAxis: 100, // 基于 y 轴的固定值
+                //         lineStyle: {
+                //           color: '#3fd67f', // 线颜色
+                //           type: 'dashed' // 线样式：虚线
+                //         },
+                //         label: {
+                //           show: true, // 显示标签
+                //           formatter: '标准值: 100' // 标签文本
+                //         }
+                //       },
+                //     ]
+                //   }
+                // }
             ]
         };
       })
