@@ -326,21 +326,20 @@ export default {
       deviceList: [],
       faultBillList: [],
       panelRangeDailyData: {},
-      // 时间范围参数
-      materialCostTimeRange: {
-        startDate: '',
-        endDate: ''
-      },
-      energyUseRateTimeRange: {
-        startDate: '',
-        endDate: ''
-      },
-      deviceRunningTimeRange: {
-        startDate: '',
-        endDate: ''
-      },
       datePickerObj: {
         panelRangeDailyData: {
+          startDate: '',
+          endDate: ''
+        },
+        energyMaterialCostAnalysisData: {
+          startDate: '',
+          endDate: ''
+        },
+        energyUseRateAnalysisData: {
+          startDate: '',
+          endDate: ''
+        },
+        deviceRunningAnalysisData: {
           startDate: '',
           endDate: ''
         }
@@ -398,18 +397,50 @@ export default {
       this.moreObj.key = key
       if (key === 'panelRangeDailyData') {
         this.moreObj.title = '总气量/末端压力/压力露点时间设置'
+      } else if (key === 'energyMaterialCostAnalysisData') {
+        this.moreObj.title = '材料损耗率/不良率/压力露点时间设置'
+      } else if (key === 'energyUseRateAnalysisData') {
+        this.moreObj.title = '单位生产能耗/产值/压力露点时间设置'
+      } else if (key === 'deviceRunningAnalysisData') {
+        this.moreObj.title = '故障停机时间/压力露点时间设置'
       }
       console.log(key)
     },
     confirmMoreData () {
-      if (this.moreObj.key === 'panelRangeDailyData') {
-        if (typeof this.datePickerObj['panelRangeDailyData'].startDate === 'object') {
-          this.datePickerObj['panelRangeDailyData'].startDate = this.getDateStrByDate(this.datePickerObj['panelRangeDailyData'].startDate.getTime())
+      const key = this.moreObj.key;
+
+      if (key === 'panelRangeDailyData') {
+        if (typeof this.datePickerObj[key].startDate === 'object') {
+          this.datePickerObj[key].startDate = this.getDateStrByDate(this.datePickerObj[key].startDate.getTime())
         }
-        if (typeof this.datePickerObj['panelRangeDailyData'].endDate === 'object') {
-          this.datePickerObj['panelRangeDailyData'].endDate = this.getDateStrByDate(this.datePickerObj['panelRangeDailyData'].endDate.getTime())
+        if (typeof this.datePickerObj[key].endDate === 'object') {
+          this.datePickerObj[key].endDate = this.getDateStrByDate(this.datePickerObj[key].endDate.getTime())
         }
         this.panelRangeDaily()
+      } else if (key === 'energyMaterialCostAnalysisData') {
+        if (typeof this.datePickerObj[key].startDate === 'object') {
+          this.datePickerObj[key].startDate = this.getDateStrByDate(this.datePickerObj[key].startDate.getTime())
+        }
+        if (typeof this.datePickerObj[key].endDate === 'object') {
+          this.datePickerObj[key].endDate = this.getDateStrByDate(this.datePickerObj[key].endDate.getTime())
+        }
+        this.loadMaterialCostAnalysis()
+      } else if (key === 'energyUseRateAnalysisData') {
+        if (typeof this.datePickerObj[key].startDate === 'object') {
+          this.datePickerObj[key].startDate = this.getDateStrByDate(this.datePickerObj[key].startDate.getTime())
+        }
+        if (typeof this.datePickerObj[key].endDate === 'object') {
+          this.datePickerObj[key].endDate = this.getDateStrByDate(this.datePickerObj[key].endDate.getTime())
+        }
+        this.loadEnergyUseRateAnalysis()
+      } else if (key === 'deviceRunningAnalysisData') {
+        if (typeof this.datePickerObj[key].startDate === 'object') {
+          this.datePickerObj[key].startDate = this.getDateStrByDate(this.datePickerObj[key].startDate.getTime())
+        }
+        if (typeof this.datePickerObj[key].endDate === 'object') {
+          this.datePickerObj[key].endDate = this.getDateStrByDate(this.datePickerObj[key].endDate.getTime())
+        }
+        this.loadDeviceRunningAnalysis()
       }
       this.moreObj.isOpen = false
     },
@@ -786,13 +817,20 @@ export default {
       })
     },
     energyCostTrend () {
-      // 设置默认时间范围为最近7天
-      if (!this.materialCostTimeRange.startDate) {
-        this.materialCostTimeRange.startDate = this.getDateBefore(6);
-        this.materialCostTimeRange.endDate = this.getToday();
-      }
+      // 调用三个独立的图表加载方法
+      this.loadMaterialCostAnalysis();
+      this.loadEnergyUseRateAnalysis();
+      this.loadDeviceRunningAnalysis();
+    },
+    // 加载材料损耗率/不良率/压力露点图表
+    loadMaterialCostAnalysis() {
+      // 获取时间范围参数：如果用户设置了就使用用户设置的，否则使用默认的最近7天
+      const params = {
+        startDate: this.datePickerObj.energyMaterialCostAnalysisData.startDate || this.getDateBefore(6),
+        endDate: this.datePickerObj.energyMaterialCostAnalysisData.endDate || this.getToday()
+      };
 
-      energyMaterialCostAnalysisV2(this.materialCostTimeRange).then(res => {
+      energyMaterialCostAnalysisV2(params).then(res => {
         this.energyMaterialCostAnalysisObj.todayMaterialLossRate = res.data.todayMaterialLossRate;
         this.energyMaterialCostAnalysisObj.materialLossRate = res.data.MaterialLossRate;
 
@@ -852,18 +890,21 @@ export default {
         };
       })
 
+    },
+    // 加载单位生产能耗/产值/压力露点图表
+    loadEnergyUseRateAnalysis() {
       if (!this.customerInfo.metrialCostStand) {
         this.customerInfo.metrialCostStand = 0
       }
       var metrialCostStand = [this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand]
 
-      // 设置默认时间范围为最近7天
-      if (!this.energyUseRateTimeRange.startDate) {
-        this.energyUseRateTimeRange.startDate = this.getDateBefore(6);
-        this.energyUseRateTimeRange.endDate = this.getToday();
-      }
+      // 获取时间范围参数：如果用户设置了就使用用户设置的，否则使用默认的最近7天
+      const params = {
+        startDate: this.datePickerObj.energyUseRateAnalysisData.startDate || this.getDateBefore(6),
+        endDate: this.datePickerObj.energyUseRateAnalysisData.endDate || this.getToday()
+      };
 
-      energyUseRateAnalysisV2(this.energyUseRateTimeRange).then(res => {
+      energyUseRateAnalysisV2(params).then(res => {
         this.energyUseRateAnalysisObj.todayProduction = res.data.todayProduction;
         this.energyUseRateAnalysisObj.m2mProduction = res.data.m2mProduction;
         this.energyUseRateAnalysisData = {
@@ -933,18 +974,21 @@ export default {
         }
       })
 
+    },
+    // 加载故障停机时间/压力露点图表
+    loadDeviceRunningAnalysis() {
       if (!this.customerInfo.equipmentUtilizationStand) {
         this.customerInfo.equipmentUtilizationStand = 0
       }
       var equipmentUtilizationStand = [this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand]
 
-      // 设置默认时间范围为最近7天
-      if (!this.deviceRunningTimeRange.startDate) {
-        this.deviceRunningTimeRange.startDate = this.getDateBefore(6);
-        this.deviceRunningTimeRange.endDate = this.getToday();
-      }
+      // 获取时间范围参数：如果用户设置了就使用用户设置的，否则使用默认的最近7天
+      const params = {
+        startDate: this.datePickerObj.deviceRunningAnalysisData.startDate || this.getDateBefore(6),
+        endDate: this.datePickerObj.deviceRunningAnalysisData.endDate || this.getToday()
+      };
 
-      deviceRunningAnalysisV2(this.deviceRunningTimeRange).then(res => {
+      deviceRunningAnalysisV2(params).then(res => {
         console.log(res.data);
         this.deviceRunningAnalysisObj.todayDeviceRunRate = res.data.todayDeviceRunRate;
         this.deviceRunningAnalysisObj.m2mDeviceRunRate = res.data.m2mDeviceRunRate;
