@@ -184,7 +184,7 @@
         <el-col :span="10">
           <div class="dashboard-div dashboard-div2 pos-r" :style="{ height: bottomHeight + 'px' }">
             <div class="dashboard-div-title2 pos-r">
-              单位生产能耗/压力露点
+              单位生产能耗/产值/压力露点
               <div @click="setMore('energyUseRateAnalysisData')" class="home-more m-t-lg">查看更多></div>
             </div>
             <!-- <div class="pos-a f14" style="top: 30px; right: 10px;">
