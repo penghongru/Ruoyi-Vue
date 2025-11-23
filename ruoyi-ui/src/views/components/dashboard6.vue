@@ -71,25 +71,25 @@
                       </div>
                     </div>
                     <div class="w100 t-c">
-                      <div class="df-c" style="height: 33px;">瞬时流量（Nm³/h）</div>
+                      <div class="df-c" style="height: 33px;">瞬时流量<br/>（Nm³/h）</div>
                       <div class="m-t f30">
                         {{ totalData.instantFlow }}
                       </div>
                     </div>
                     <div class="w100 t-c">
-                      <div class="df-c" style="height: 33px;">排气温度（℃）</div>
+                      <div class="df-c" style="height: 33px;">排气温度<br/>（℃）</div>
                       <div class="m-t f30">
                         {{ totalData.exhaustTemperature }}
                       </div>
                     </div>
                     <div class="w100 t-c">
-                      <div class="df-c" style="height: 33px;">排气压力（Mpa）</div>
+                      <div class="df-c" style="height: 33px;">排气压力<br/>（Mpa）</div>
                       <div class="m-t f30">
                         {{ totalData.exhaustPressure }}
                       </div>
                     </div>
                     <div class="w100 t-c">
-                      <div class="df-c" style="height: 33px;">末端压力（Mpa）</div>
+                      <div class="df-c" style="height: 33px;">末端压力<br/>（Mpa）</div>
                       <div class="m-t f30">
                         {{ totalData.terminalPressure }}
                       </div>
@@ -389,6 +389,17 @@ export default {
       var endDate = this.getDateStrByDate(now)
       this.datePickerObj['panelRangeDailyData'].startDate = startDate
       this.datePickerObj['panelRangeDailyData'].endDate = endDate
+      
+      this.datePickerObj['energyMaterialCostAnalysisData'].startDate = startDate
+      this.datePickerObj['energyMaterialCostAnalysisData'].endDate = endDate
+
+      this.datePickerObj['energyUseRateAnalysisData'].startDate = startDate
+      this.datePickerObj['energyUseRateAnalysisData'].endDate = endDate
+
+      this.datePickerObj['deviceRunningAnalysisData'].startDate = startDate
+      this.datePickerObj['deviceRunningAnalysisData'].endDate = endDate
+
+      
 
       console.log(this.datePickerObj)
     },
@@ -445,9 +456,14 @@ export default {
       this.moreObj.isOpen = false
     },
     panelRangeDaily () {
-      console.log('date', { startDate: this.datePickerObj['panelRangeDailyData'].startDate, endDate: this.datePickerObj['panelRangeDailyData'].endDate })
+      // console.log('date', { startDate: this.datePickerObj['panelRangeDailyData'].startDate, endDate: this.datePickerObj['panelRangeDailyData'].endDate })
 
-      panelRangeDaily({ startDate: this.datePickerObj['panelRangeDailyData'].startDate, endDate: this.datePickerObj['panelRangeDailyData'].endDate }).then(res => {
+      const params = {
+        startDate: this.datePickerObj.panelRangeDailyData.startDate || this.getDateBefore(6),
+        endDate: this.datePickerObj.panelRangeDailyData.endDate || this.getToday()
+      };
+
+      panelRangeDaily(params).then(res => {
         if (res.code === 200) {
           // this.totalData = res.data[0]
           var xAxis = []
@@ -818,6 +834,7 @@ export default {
     },
     energyCostTrend () {
       // 调用三个独立的图表加载方法
+      this.panelRangeDaily();
       this.loadMaterialCostAnalysis();
       this.loadEnergyUseRateAnalysis();
       this.loadDeviceRunningAnalysis();
@@ -1248,7 +1265,7 @@ export default {
   },
   created() {
     this.listCustomer_info_config();
-    this.panelRangeDaily()
+    // this.panelRangeDaily()
     this.panelTodayAvg()
     this.listFault_bill()
   }
