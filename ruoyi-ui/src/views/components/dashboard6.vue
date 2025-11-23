@@ -9,13 +9,13 @@
     <div class="dashboard-main p-l-lg p-r-lg">
       <el-row :gutter="10">
         <el-col :span="6">
-          <div class="dashboard-div dashboard-div2" style="height: 130px;">
+          <div class="dashboard-div dashboard-div2" style="height: 460px;">
             <div class="dashboard-div-title2">
               <div class="df-sb">
                 <div>总能耗费用</div>
               </div>
             </div>
-            <div class="p-10 df-c m-t-lg">
+            <div class="p-10 df-c m-t">
               <div class="f30 df-c">
                 <div v-for="(item, idx) in energyConsumptionData.productionCost.today" :key="'i-' + idx" style="border-radius: 4px; border: 1px solid #3f88f0; margin: 0 2px; width: 28px; text-align: center;">
                   {{ item }}
@@ -24,22 +24,29 @@
               </div>
               <div class="f14 m-l-xs p-t-lg">元</div>
             </div>
-          </div>
-          <div class="dashboard-div dashboard-div2" style="height: 300px;">
             <div class="m-t-lg w100 df-c pos-r">
               <Meter :chart-data="energyConsumptionMeterData.electricity" v-if="energyConsumptionMeterData.electricity.series" />
               <div class="pos-a f12" style="top: 55px;">实时用电</div>
+              <div class="pos-a f12" style="top: 120px;">
+                昨日：{{ formatValue(energyConsumptionData.electricity.yesterday) }} KWH
+              </div>
             </div>
 
-            <div class="df-c">
+            <div class="df-c m-ts">
               <div class="w100 df-c pos-r">
                 <Meter :chart-data="energyConsumptionMeterData.water" v-if="energyConsumptionMeterData.water.series" />
                 <div class="pos-a f12" style="top: 55px;">实时用水</div>
+                <div class="pos-a f12" style="top: 120px;">
+                  昨日：{{ formatValue(energyConsumptionData.water.yesterday) }} 吨
+                </div>
               </div>
 
               <div class="w100 df-c pos-r">
                 <Meter :chart-data="energyConsumptionMeterData.carbon" v-if="energyConsumptionMeterData.carbon.series" />
                 <div class="pos-a f12" style="top: 55px;">实时碳排放</div>
+                <div class="pos-a f12" style="top: 120px;">
+                  昨日：{{ formatValue(energyConsumptionData.carbon.yesterday) }} kgCO₂
+                </div>
               </div>
             </div>
 
@@ -148,8 +155,9 @@
             </div>
           </div>
           <div class="dashboard-div dashboard-div2" style="height: 250px;">
-            <div class="dashboard-div-title2">
+            <div class="dashboard-div-title2 pos-r" style="font-size: 14px;">
               总气量/末端压力/压力露点
+              <div @click="setMore('panelRangeDailyData')" class="home-more m-t-xs">查看更多></div>
             </div>
             <div>
               <LineChart :chart-data="panelRangeDailyData" height="200px" />
@@ -160,13 +168,14 @@
       <el-row :gutter="10">
         <el-col :span="7">
           <div class="dashboard-div dashboard-div2 pos-r" :style="{ height: bottomHeight + 'px' }">
-            <div class="dashboard-div-title2">
+            <div class="dashboard-div-title2 pos-r">
               材料损耗率/良品率/压力露点
+              <div @click="setMore('energyMaterialCostAnalysisData')" class="home-more m-t-lg">查看更多></div>
             </div>
-            <div class="pos-a f14" style="top: 30px; right: 10px;">
+            <!-- <div class="pos-a f14" style="top: 30px; right: 10px;">
               {{ energyMaterialCostAnalysisObj.todayMaterialLossRate }}%
               <span style="background-color: #259e53; padding: 1px 3px; color: #fff;">{{ energyMaterialCostAnalysisObj.materialLossRate }}%</span>
-            </div>
+            </div> -->
             <div class="p-10 m-t-lg">
               <LineChart :chart-data="energyMaterialCostAnalysisData" :height="(bottomHeight - 80) + 'px'" />
             </div>
@@ -174,13 +183,14 @@
         </el-col>
         <el-col :span="10">
           <div class="dashboard-div dashboard-div2 pos-r" :style="{ height: bottomHeight + 'px' }">
-            <div class="dashboard-div-title2">
-              单位生产能耗/压力露点
+            <div class="dashboard-div-title2 pos-r">
+              单位生产能耗/产值/压力露点
+              <div @click="setMore('energyUseRateAnalysisData')" class="home-more m-t-lg">查看更多></div>
             </div>
-            <div class="pos-a f14" style="top: 30px; right: 10px;">
+            <!-- <div class="pos-a f14" style="top: 30px; right: 10px;">
               {{ energyUseRateAnalysisObj.todayProduction }}%
               <span style="background-color: #fa5151; padding: 1px 3px; color: #fff;">{{ energyUseRateAnalysisObj.m2mProduction }}%</span>
-            </div>
+            </div> -->
             <div class="p-10 m-t-lg">
               <LineChart :chart-data="energyUseRateAnalysisData" :height="(bottomHeight - 80) + 'px'" />
             </div>
@@ -188,13 +198,14 @@
         </el-col>
         <el-col :span="7">
           <div class="dashboard-div dashboard-div2 pos-r" :style="{ height: bottomHeight + 'px' }">
-            <div class="dashboard-div-title2">
+            <div class="dashboard-div-title2 pos-r">
               故障停机时间/压力露点
+              <div @click="setMore('deviceRunningAnalysisData')" class="home-more m-t-lg">查看更多></div>
             </div>
-            <div class="pos-a f14" style="top: 30px; right: 10px;">
+            <!-- <div class="pos-a f14" style="top: 30px; right: 10px;">
               {{ deviceRunningAnalysisObj.todayDeviceRunRate }}分钟
               <span style="background-color: #fa5151; padding: 1px 3px; color: #fff;">{{ deviceRunningAnalysisObj.m2mDeviceRunRate }}%</span>
-            </div>
+            </div> -->
             <div class="p-10 m-t-lg">
               <LineChart :chart-data="deviceRunningAnalysisData" :height="(bottomHeight - 80) + 'px'" />
             </div>
@@ -202,6 +213,39 @@
         </el-col>
       </el-row>
     </div>
+
+    <el-dialog :title="moreObj.title" :visible.sync="moreObj.isOpen" width="520px" append-to-body>
+
+      <div v-if="datePickerObj[moreObj.key]" class="m-t-lg df-l">
+        <div style="width: 100px;">开始时间</div>
+
+        <div>
+          <el-date-picker
+            v-model="datePickerObj[moreObj.key].startDate"
+            type="date"
+            style="width: 320px;">
+          </el-date-picker>
+        </div>
+      </div>
+      <div v-if="datePickerObj[moreObj.key]" class="m-t-lg df-l">
+        <div style="width: 100px;">结束时间</div>
+
+        <div>
+          <el-date-picker
+            v-model="datePickerObj[moreObj.key].endDate"
+            type="date"
+            style="width: 320px;">
+          </el-date-picker>
+        </div>
+      </div>
+
+      <div class="m-t-lg" style="margin-left: 100px;">
+        <el-button @click="confirmMoreData">
+          确认
+        </el-button>
+      </div>
+
+    </el-dialog>
   </div>
 </template>
 
@@ -295,6 +339,18 @@ export default {
         startDate: '',
         endDate: ''
       }
+      panelRangeDailyData: {},
+      datePickerObj: {
+        panelRangeDailyData: {
+          startDate: '',
+          endDate: ''
+        }
+      },
+      moreObj: {
+        isOpen: false,
+        title: '',
+        key: ''
+      }
     };
   },
   methods: {
@@ -316,8 +372,52 @@ export default {
       const day = String(date.getDate()).padStart(2, '0');
       return `${year}-${month}-${day}`;
     },
+    getDateStrByDate (date) {
+      console.log('----->', date)
+      date = new Date(date);
+      const year = date.getFullYear();
+      // getMonth() 返回 0-11，所以需要 +1
+      const month = date.getMonth() + 1;
+      const day = date.getDate();
+
+      // 使用 String.padStart(2, '0') 确保月份和日期都是两位数
+      // 例如：9 -> '09'，12 -> '12'
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    },
+    initDatePickerObj () {
+      var now = (new Date()).getTime()
+
+      var startDate = this.getDateStrByDate(now - 7 * 24 * 60 * 60 * 1000)
+      var endDate = this.getDateStrByDate(now)
+      this.datePickerObj['panelRangeDailyData'].startDate = startDate
+      this.datePickerObj['panelRangeDailyData'].endDate = endDate
+
+      console.log(this.datePickerObj)
+    },
+    setMore (key) {
+      this.moreObj.isOpen = true
+      this.moreObj.key = key
+      if (key === 'panelRangeDailyData') {
+        this.moreObj.title = '总气量/末端压力/压力露点时间设置'
+      }
+      console.log(key)
+    },
+    confirmMoreData () {
+      if (this.moreObj.key === 'panelRangeDailyData') {
+        if (typeof this.datePickerObj['panelRangeDailyData'].startDate === 'object') {
+          this.datePickerObj['panelRangeDailyData'].startDate = this.getDateStrByDate(this.datePickerObj['panelRangeDailyData'].startDate.getTime())
+        }
+        if (typeof this.datePickerObj['panelRangeDailyData'].endDate === 'object') {
+          this.datePickerObj['panelRangeDailyData'].endDate = this.getDateStrByDate(this.datePickerObj['panelRangeDailyData'].endDate.getTime())
+        }
+        this.panelRangeDaily()
+      }
+      this.moreObj.isOpen = false
+    },
     panelRangeDaily () {
-      panelRangeDaily({ startDate: '2025-11-14', endDate: '2025-11-20' }).then(res => {
+      console.log('date', { startDate: this.datePickerObj['panelRangeDailyData'].startDate, endDate: this.datePickerObj['panelRangeDailyData'].endDate })
+
+      panelRangeDaily({ startDate: this.datePickerObj['panelRangeDailyData'].startDate, endDate: this.datePickerObj['panelRangeDailyData'].endDate }).then(res => {
         if (res.code === 200) {
           // this.totalData = res.data[0]
           var xAxis = []
@@ -334,7 +434,7 @@ export default {
           this.panelRangeDailyData = {
               tooltip: { trigger: 'axis' },
               legend: {
-                  data: ['总气量', '末端压力', '压力露点'],
+                  data: ['总气量\n（1=1000m³）', '末端压力\n（1=0.1mpa）', '压力露点\n（1=1℃）'],
                   textStyle: { color: '#b8d9ff' }
               },
               grid: { left: 40, right: 30, top: 35, bottom: 30 },
@@ -350,9 +450,9 @@ export default {
                   axisLabel: { color: '#b8d9ff' }
               },
               series: [
-                  { name: '总气量', type: 'line', data: totalGas, barWidth: 12, itemStyle: { color: '#87B2D8' } },
-                  { name: '末端压力', type: 'line', data: terminalPressure, barWidth: 12, itemStyle: { color: '#4678B4' } },
-                  { name: '压力露点', type: 'line', data: dewPoint, barWidth: 12, itemStyle: { color: '#1E3C78' } },
+                  { name: '总气量\n（1=1000m³）', type: 'line', data: totalGas, barWidth: 12, itemStyle: { color: '#c2fefe' } },
+                  { name: '末端压力\n（1=0.1mpa）', type: 'line', data: terminalPressure, barWidth: 12, itemStyle: { color: '#f78dc6' } },
+                  { name: '压力露点\n（1=1℃）', type: 'line', data: dewPoint, barWidth: 12, itemStyle: { color: '#18e989' } },
               ]
           }
 
@@ -687,13 +787,8 @@ export default {
       })
     },
     energyCostTrend () {
-      // 设置默认时间范围为最近7天
-      if (!this.materialCostTimeRange.startDate) {
-        this.materialCostTimeRange.startDate = this.getDateBefore(6);
-        this.materialCostTimeRange.endDate = this.getToday();
-      }
 
-      energyMaterialCostAnalysisV2(this.materialCostTimeRange).then(res => {
+      energyMaterialCostAnalysisV2().then(res => {
         this.energyMaterialCostAnalysisObj.todayMaterialLossRate = res.data.todayMaterialLossRate;
         this.energyMaterialCostAnalysisObj.materialLossRate = res.data.MaterialLossRate;
 
@@ -705,7 +800,7 @@ export default {
         this.energyMaterialCostAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['总用能/产值', '材料损耗率', '不良率(‰)', '压力露点'],
+                data: ['总用能/产值', '材料损耗率', '良品率', '压力露点'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 50, right: 20, top: 40, bottom: 30 },
@@ -723,7 +818,7 @@ export default {
             series: [
                 // { name: '总用能/产值', type: 'line', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
                 { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#11e58b' } },
-                { name: '不良率(‰)', type: 'line', data: res.data.defectRates, barWidth: 14, itemStyle: { color: '#fff04c' } },
+                { name: '良品率', type: 'line', data: res.data.fqcRates, barWidth: 14, itemStyle: { color: '#fff04c' } },
                 { name: '材料损耗率', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#c54ae1' }, itemStyle: { color: '#fff' } },
 
                 {
@@ -758,19 +853,13 @@ export default {
       }
       var metrialCostStand = [this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand]
 
-      // 设置默认时间范围为最近7天
-      if (!this.energyUseRateTimeRange.startDate) {
-        this.energyUseRateTimeRange.startDate = this.getDateBefore(6);
-        this.energyUseRateTimeRange.endDate = this.getToday();
-      }
-
-      energyUseRateAnalysisV2(this.energyUseRateTimeRange).then(res => {
+      energyUseRateAnalysisV2().then(res => {
         this.energyUseRateAnalysisObj.todayProduction = res.data.todayProduction;
         this.energyUseRateAnalysisObj.m2mProduction = res.data.m2mProduction;
         this.energyUseRateAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['用水', '用电', '用气', '能源利用率', '单位生产能耗', '产值(万元)', '压力露点'],
+                data: ['用水', '用电', '用气', '能源利用率', '单位生产能耗', '压力露点'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 50, right: 20, top: 80, bottom: 30 },
@@ -790,7 +879,6 @@ export default {
                 // { name: '用电', type: 'line', data: res.data.electricitys, barWidth: 12, itemStyle: { color: '#87B2D8' } },
                 // { name: '用气', type: 'line', data: res.data.gasses, barWidth: 12, itemStyle: { color: '#4678B4' } },
                 { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 12, itemStyle: { color: '#1E3C78' } },
-                { name: '产值(万元)', type: 'line', data: res.data.productionsWan, barWidth: 12, itemStyle: { color: '#ffa500' } },
                 // { name: '能源利用率', type: 'line', data: res.data.lossRates, barWidth: 12, itemStyle: { color: '#0F203E' } },
                 {
                     name: '单位生产能耗', type: 'line', data: res.data.productions, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#eb4c56' }, itemStyle: { color: '#fff' },
@@ -839,13 +927,7 @@ export default {
       }
       var equipmentUtilizationStand = [this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand]
 
-      // 设置默认时间范围为最近7天
-      if (!this.deviceRunningTimeRange.startDate) {
-        this.deviceRunningTimeRange.startDate = this.getDateBefore(6);
-        this.deviceRunningTimeRange.endDate = this.getToday();
-      }
-
-      deviceRunningAnalysisV2(this.deviceRunningTimeRange).then(res => {
+      deviceRunningAnalysisV2().then(res => {
         console.log(res.data);
         this.deviceRunningAnalysisObj.todayDeviceRunRate = res.data.todayDeviceRunRate;
         this.deviceRunningAnalysisObj.m2mDeviceRunRate = res.data.m2mDeviceRunRate;

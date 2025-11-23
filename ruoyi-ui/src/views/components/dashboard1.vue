@@ -85,11 +85,11 @@
                       碳排放
                     </div>
                     <div class="f14 m-t-xs">
-                      {{ formatValue(energyConsumptionData.carbon.today) }} KGCO₂
+                      {{ formatValue(energyConsumptionData.carbon.today) }} kgCO₂
                     </div>
                   </div>
                   <div class="f12 m-t-xs">
-                    昨日：{{ formatValue(energyConsumptionData.carbon.yesterday) }} KGCO₂
+                    昨日：{{ formatValue(energyConsumptionData.carbon.yesterday) }} kgCO₂
                   </div>
                   <div class="f12">
                     比昨日：{{ energyConsumptionData.carbon.diff }} ({{ energyConsumptionData.carbon.percent }})
