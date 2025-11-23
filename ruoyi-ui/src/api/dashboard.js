@@ -22,24 +22,27 @@ export const energyElectricityCostCategoryV2 = () => {
   })
 }
 
-export const energyMaterialCostAnalysisV2 = () => {
+export const energyMaterialCostAnalysisV2 = (params) => {
   return request({
     url: '/index/v2/material/cost/analysis',
-    method: 'get'
+    method: 'get',
+    params
   })
 }
 
-export const energyUseRateAnalysisV2 = () => {
+export const energyUseRateAnalysisV2 = (params) => {
   return request({
     url: '/index/v2/energy/use/rate/analysis',
-    method: 'get'
+    method: 'get',
+    params
   })
 }
 
-export const deviceRunningAnalysisV2 = () => {
+export const deviceRunningAnalysisV2 = (params) => {
   return request({
     url: '/index/v2/device/running/analysis',
-    method: 'get'
+    method: 'get',
+    params
   })
 }
 

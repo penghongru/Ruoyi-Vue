@@ -141,6 +141,21 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
+    /**
+     * 获取当天排气温度平均值
+     *
+     * @param deviceIds 设备ID列表
+     * @return 排气温度平均值
+     */
+    public double getExhaustTemperatureTodayByDeviceIds(List<Long> deviceIds) {
+        String day = DateUtils.getDate();
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("排气温度", deviceIds, start, end))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
     public void clearFqcDayCache(String day) {
         String cacheKey = String.format("index_cache:%s:%s:fqc", getDeptId(), day);
         redisCache.deleteObject(cacheKey);
@@ -507,6 +522,44 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
+    /**
+     * 清除指定日期的排气温度缓存
+     *
+     * @param day 日期 (yyyy-MM-dd)
+     */
+    public void clearExhaustTemperatureDayCache(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:exhaustTemperature", getDeptId(), day);
+        redisCache.deleteObject(cacheKey);
+    }
+
+    /**
+     * 获取指定日期的排气温度平均值（带缓存）
+     *
+     * @param day 日期 (yyyy-MM-dd)
+     * @return 排气温度平均值
+     */
+    public Double getExhaustTemperatureByDay(String day) {
+        String cacheKey = String.format("index_cache:%s:%s:exhaustTemperature", getDeptId(), day);
+        return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumExhaustTemperatureByDay))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    /**
+     * 计算指定日期的排气温度平均值（实际计算逻辑）
+     *
+     * @param day 日期 (yyyy-MM-dd)
+     * @return 排气温度平均值
+     */
+    private Double sumExhaustTemperatureByDay(String day) {
+        String start = day + " 00:00:00";
+        String end = day + " 23:59:59";
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("排气温度", deviceIds, start, end))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
     public Double getDewPointByHour(String hour) {
         String cacheKey = String.format("index_cache:%s:%s:dewPoint", getDeptId(), hour);
         return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumDewPointByHour))
@@ -530,6 +583,64 @@ public class IndexBasicService {
         List<Long> deviceIds = getDeviceIds();
         return Optional.ofNullable(deviceDataService.getPropertyAvg("压力露点", deviceIds, start, end))
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    /**
+     * 获取指定小时的排气温度平均值（带缓存）
+     *
+     * @param hour 小时 (yyyy-MM-dd HH)
+     * @return 排气温度平均值
+     */
+    public Double getExhaustTemperatureByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:exhaustTemperature", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumExhaustTemperatureByHour))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    /**
+     * 计算指定小时的排气温度平均值（实际计算逻辑）
+     *
+     * @param hour 小时 (yyyy-MM-dd HH)
+     * @return 排气温度平均值
+     */
+    private Double sumExhaustTemperatureByHour(String hour) {
+        String start = hour + ":00:00";
+        String end = hour + ":59:59";
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("排气温度", deviceIds, start, end))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    /**
+     * 获取指定月份的排气温度平均值（带缓存）
+     *
+     * @param month 月份 (yyyy-MM)
+     * @return 排气温度平均值
+     */
+    public Double getExhaustTemperatureByMonth(String month) {
+        String cacheKey = String.format("index_cache:%s:%s:exhaustTemperature", getDeptId(), month);
+        return Optional.ofNullable(handleCacheMonth(month, cacheKey, this::sumExhaustTemperatureByMonth))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    /**
+     * 计算指定月份的排气温度平均值（实际计算逻辑 - 并行计算）
+     *
+     * @param month 月份 (yyyy-MM)
+     * @return 排气温度平均值
+     */
+    private Double sumExhaustTemperatureByMonth(String month) {
+        List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
+        // 获取安全上下文用于并行流
+        Authentication authentication = SecurityUtils.getAuthentication();
+        return daysOfMonth.parallelStream()
+                .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                .mapToDouble(this::getExhaustTemperatureByDay)
+                .average()
                 .orElse(0.0);
     }
 

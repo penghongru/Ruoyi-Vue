@@ -112,20 +112,26 @@ public class IndexV2Controller {
 
     @ApiOperation("非计划停机时间分析")
     @GetMapping("/device/running/analysis")
-    public AjaxResult deviceRunningAnalysis() {
-        return AjaxResult.success(indexService.deviceRunningAnalysis());
+    public AjaxResult deviceRunningAnalysis(
+            @ApiParam(name = "开始日期", example = "2025-11-14") @RequestParam(required = false) String startDate,
+            @ApiParam(name = "结束日期", example = "2025-11-20") @RequestParam(required = false) String endDate) {
+        return AjaxResult.success(indexService.deviceRunningAnalysis(startDate, endDate));
     }
 
     @ApiOperation("材料损耗率分析")
     @GetMapping("/material/cost/analysis")
-    public AjaxResult materialCostAnalysis() {
-        return AjaxResult.success(indexService.materialCostAnalysis());
+    public AjaxResult materialCostAnalysis(
+            @ApiParam(name = "开始日期", example = "2025-11-14") @RequestParam(required = false) String startDate,
+            @ApiParam(name = "结束日期", example = "2025-11-20") @RequestParam(required = false) String endDate) {
+        return AjaxResult.success(indexService.materialCostAnalysis(startDate, endDate));
     }
 
     @ApiOperation("获取能源利用率分析")
     @GetMapping("/energy/use/rate/analysis")
-    public AjaxResult energyUseRateAnalysis() {
-        return AjaxResult.success(indexService.energyUseRateAnalysis());
+    public AjaxResult energyUseRateAnalysis(
+            @ApiParam(name = "开始日期", example = "2025-11-14") @RequestParam(required = false) String startDate,
+            @ApiParam(name = "结束日期", example = "2025-11-20") @RequestParam(required = false) String endDate) {
+        return AjaxResult.success(indexService.energyUseRateAnalysis(startDate, endDate));
     }
 
     @ApiOperation("获取综合用电分析")
@@ -170,6 +176,8 @@ public class IndexV2Controller {
             data.put("voltage", indexService.getVoltageTodayByDeviceIds(deviceIds));
             data.put("instantFlow", indexService.getRealtimeFlowTodayByDeviceIds(deviceIds));
             data.put("terminalPressure", indexService.getTerminalPressureTodayByDeviceIds(deviceIds));
+            data.put("exhaustPressure", indexService.getOutAirCompressTodayByDeviceIds(deviceIds));
+            data.put("exhaustTemperature", indexService.getExhaustTemperatureTodayByDeviceIds(deviceIds));
             return data;
         });
         return AjaxResult.success(result);

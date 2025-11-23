@@ -70,15 +70,15 @@
                       </div>
                     </div>
                     <div class="w100 t-c">
-                      <div class="df-c" style="height: 33px;">排气温度</div>
+                      <div class="df-c" style="height: 33px;">排气温度（℃）</div>
                       <div class="m-t f30">
-                        {{ totalData.instantFlow }}
+                        {{ totalData.exhaustTemperature }}
                       </div>
                     </div>
                     <div class="w100 t-c">
-                      <div class="df-c" style="height: 33px;">排气压力</div>
+                      <div class="df-c" style="height: 33px;">排气压力（Mpa）</div>
                       <div class="m-t f30">
-                        {{ totalData.instantFlow }}
+                        {{ totalData.exhaustPressure }}
                       </div>
                     </div>
                     <div class="w100 t-c">
@@ -281,10 +281,41 @@ export default {
       deviceObj: {},
       deviceList: [],
       faultBillList: [],
-      panelRangeDailyData: {}
+      panelRangeDailyData: {},
+      // 时间范围参数
+      materialCostTimeRange: {
+        startDate: '',
+        endDate: ''
+      },
+      energyUseRateTimeRange: {
+        startDate: '',
+        endDate: ''
+      },
+      deviceRunningTimeRange: {
+        startDate: '',
+        endDate: ''
+      }
     };
   },
   methods: {
+    // 获取今天的日期
+    getToday() {
+      const date = new Date();
+      return this.formatDate(date);
+    },
+    // 获取N天前的日期
+    getDateBefore(days) {
+      const date = new Date();
+      date.setDate(date.getDate() - days);
+      return this.formatDate(date);
+    },
+    // 格式化日期为 yyyy-MM-dd
+    formatDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    },
     panelRangeDaily () {
       panelRangeDaily({ startDate: '2025-11-14', endDate: '2025-11-20' }).then(res => {
         if (res.code === 200) {
@@ -299,7 +330,7 @@ export default {
             terminalPressure.push(res.data[idx].terminalPressure)
             dewPoint.push(res.data[idx].dewPoint)
           }
-          
+
           this.panelRangeDailyData = {
               tooltip: { trigger: 'axis' },
               legend: {
@@ -324,7 +355,7 @@ export default {
                   { name: '压力露点', type: 'line', data: dewPoint, barWidth: 12, itemStyle: { color: '#1E3C78' } },
               ]
           }
-          
+
         }
       })
     },
@@ -656,8 +687,13 @@ export default {
       })
     },
     energyCostTrend () {
+      // 设置默认时间范围为最近7天
+      if (!this.materialCostTimeRange.startDate) {
+        this.materialCostTimeRange.startDate = this.getDateBefore(6);
+        this.materialCostTimeRange.endDate = this.getToday();
+      }
 
-      energyMaterialCostAnalysisV2().then(res => {
+      energyMaterialCostAnalysisV2(this.materialCostTimeRange).then(res => {
         this.energyMaterialCostAnalysisObj.todayMaterialLossRate = res.data.todayMaterialLossRate;
         this.energyMaterialCostAnalysisObj.materialLossRate = res.data.MaterialLossRate;
 
@@ -669,7 +705,7 @@ export default {
         this.energyMaterialCostAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['总用能/产值', '材料损耗率', '良品率', '压力露点'],
+                data: ['总用能/产值', '材料损耗率', '不良率(‰)', '压力露点'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 50, right: 20, top: 40, bottom: 30 },
@@ -687,7 +723,7 @@ export default {
             series: [
                 // { name: '总用能/产值', type: 'line', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
                 { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#11e58b' } },
-                { name: '良品率', type: 'line', data: res.data.fqcRates, barWidth: 14, itemStyle: { color: '#fff04c' } },
+                { name: '不良率(‰)', type: 'line', data: res.data.defectRates, barWidth: 14, itemStyle: { color: '#fff04c' } },
                 { name: '材料损耗率', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#c54ae1' }, itemStyle: { color: '#fff' } },
 
                 {
@@ -721,14 +757,20 @@ export default {
         this.customerInfo.metrialCostStand = 0
       }
       var metrialCostStand = [this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand]
-      
-      energyUseRateAnalysisV2().then(res => {
+
+      // 设置默认时间范围为最近7天
+      if (!this.energyUseRateTimeRange.startDate) {
+        this.energyUseRateTimeRange.startDate = this.getDateBefore(6);
+        this.energyUseRateTimeRange.endDate = this.getToday();
+      }
+
+      energyUseRateAnalysisV2(this.energyUseRateTimeRange).then(res => {
         this.energyUseRateAnalysisObj.todayProduction = res.data.todayProduction;
         this.energyUseRateAnalysisObj.m2mProduction = res.data.m2mProduction;
         this.energyUseRateAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['用水', '用电', '用气', '能源利用率', '单位生产能耗', '压力露点'],
+                data: ['用水', '用电', '用气', '能源利用率', '单位生产能耗', '产值(万元)', '压力露点'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 50, right: 20, top: 80, bottom: 30 },
@@ -748,6 +790,7 @@ export default {
                 // { name: '用电', type: 'line', data: res.data.electricitys, barWidth: 12, itemStyle: { color: '#87B2D8' } },
                 // { name: '用气', type: 'line', data: res.data.gasses, barWidth: 12, itemStyle: { color: '#4678B4' } },
                 { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 12, itemStyle: { color: '#1E3C78' } },
+                { name: '产值(万元)', type: 'line', data: res.data.productionsWan, barWidth: 12, itemStyle: { color: '#ffa500' } },
                 // { name: '能源利用率', type: 'line', data: res.data.lossRates, barWidth: 12, itemStyle: { color: '#0F203E' } },
                 {
                     name: '单位生产能耗', type: 'line', data: res.data.productions, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#eb4c56' }, itemStyle: { color: '#fff' },
@@ -795,8 +838,14 @@ export default {
         this.customerInfo.equipmentUtilizationStand = 0
       }
       var equipmentUtilizationStand = [this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand]
-      
-      deviceRunningAnalysisV2().then(res => {
+
+      // 设置默认时间范围为最近7天
+      if (!this.deviceRunningTimeRange.startDate) {
+        this.deviceRunningTimeRange.startDate = this.getDateBefore(6);
+        this.deviceRunningTimeRange.endDate = this.getToday();
+      }
+
+      deviceRunningAnalysisV2(this.deviceRunningTimeRange).then(res => {
         console.log(res.data);
         this.deviceRunningAnalysisObj.todayDeviceRunRate = res.data.todayDeviceRunRate;
         this.deviceRunningAnalysisObj.m2mDeviceRunRate = res.data.m2mDeviceRunRate;

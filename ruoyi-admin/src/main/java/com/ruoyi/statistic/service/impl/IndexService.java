@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -546,9 +547,23 @@ public class IndexService extends IndexBasicService {
     }
 
 
-    public Map<String, Object> deviceRunningAnalysis() {
-        // 获取时间序列
-        List<String> days = getLast7Days();
+    public Map<String, Object> deviceRunningAnalysis(String startDate, String endDate) {
+        // 获取时间序列 - 如果未传入参数,默认使用最近7天
+        List<String> days;
+        if (StringUtils.isEmpty(startDate) || StringUtils.isEmpty(endDate)) {
+            days = getLast7Days();
+        } else {
+            try {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                Date start = sdf.parse(startDate);
+                Date end = sdf.parse(endDate);
+                days = parseTimeRange2DaySerial(start, end);
+            } catch (Exception e) {
+                LOGGER.error("日期解析失败: startDate={}, endDate={}", startDate, endDate, e);
+                days = getLast7Days();
+            }
+        }
+
         // 获取产值序列
         List<Double> productions = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
@@ -601,9 +616,23 @@ public class IndexService extends IndexBasicService {
                 .build();
     }
 
-    public Map<String, Object> materialCostAnalysis() {
-        // 获取时间序列
-        List<String> days = getLast7Days();
+    public Map<String, Object> materialCostAnalysis(String startDate, String endDate) {
+        // 获取时间序列 - 如果未传入参数,默认使用最近7天
+        List<String> days;
+        if (StringUtils.isEmpty(startDate) || StringUtils.isEmpty(endDate)) {
+            days = getLast7Days();
+        } else {
+            try {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                Date start = sdf.parse(startDate);
+                Date end = sdf.parse(endDate);
+                days = parseTimeRange2DaySerial(start, end);
+            } catch (Exception e) {
+                LOGGER.error("日期解析失败: startDate={}, endDate={}", startDate, endDate, e);
+                days = getLast7Days();
+            }
+        }
+
         // 获取产值序列
         List<Double> productions = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
@@ -636,14 +665,15 @@ public class IndexService extends IndexBasicService {
                 materialLossRates.add(0.0);
             }
         }
-        // 获取fqc不良率
-        List<Double> fqcRates = new ArrayList<>();
+        // 获取fqc不良率(‰) - 将百分比转换为千分比
+        List<Double> defectRates = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
-                fqcRates.add(getFqcByDay(day));
+                Double defectRatePercent = getFqcByDay(day); // 获取的是百分比
+                defectRates.add(roundDouble(defectRatePercent / 10.0, DECIMAL_PLACES)); // 转换为千分比
             } else {
-                fqcRates.add(0.0);
+                defectRates.add(0.0);
             }
         }
         // 获取环比数据
@@ -663,17 +693,31 @@ public class IndexService extends IndexBasicService {
                 .put("productions", productions)
                 .put("dewPoints", dewPoints)
                 .put("materialLossRates", materialLossRates)
-                .put("fqcRates", fqcRates)
+                .put("defectRates", defectRates) // 改为defectRates(不良率‰)
                 .build();
     }
 
-    public Map<String, Object> energyUseRateAnalysis() {
+    public Map<String, Object> energyUseRateAnalysis(String startDate, String endDate) {
         // 获取水价格信息
         Double waterFee = Optional.ofNullable(
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
-        // 获取时间序列
-        List<String> days = getLast7Days();
+        // 获取时间序列 - 如果未传入参数,默认使用最近7天
+        List<String> days;
+        if (StringUtils.isEmpty(startDate) || StringUtils.isEmpty(endDate)) {
+            days = getLast7Days();
+        } else {
+            try {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                Date start = sdf.parse(startDate);
+                Date end = sdf.parse(endDate);
+                days = parseTimeRange2DaySerial(start, end);
+            } catch (Exception e) {
+                LOGGER.error("日期解析失败: startDate={}, endDate={}", startDate, endDate, e);
+                days = getLast7Days();
+            }
+        }
+
         // 获取产值序列
         List<Double> productions = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
@@ -683,6 +727,12 @@ public class IndexService extends IndexBasicService {
             } else {
                 productions.add(0.0);
             }
+        }
+
+        // 获取产值(万元)序列
+        List<Double> productionsWan = new ArrayList<>();
+        for (Double production : productions) {
+            productionsWan.add(roundDouble(production / 10000.0, DECIMAL_PLACES));
         }
         // 获取压力露点序列
         List<Double> dewPoints = new ArrayList<>();
@@ -757,6 +807,7 @@ public class IndexService extends IndexBasicService {
                 .put("energyUseStand", Optional.ofNullable(customerInfoConfig).map(BsCustomerInfoConfig::getEnergyUseStand).orElse(BigDecimal.ZERO))
                 .put("xAxis", days.stream().map(day -> day.substring(5)).collect(Collectors.toList()))
                 .put("productions", productions)
+                .put("productionsWan", productionsWan) // 产值(万元)
                 .put("dewPoints", dewPoints)
                 .put("waters", waters)
                 .put("electricitys", electricitys)
