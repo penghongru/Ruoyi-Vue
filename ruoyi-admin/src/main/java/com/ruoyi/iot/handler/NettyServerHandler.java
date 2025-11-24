@@ -12,6 +12,8 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.handler.timeout.IdleState;
+import io.netty.handler.timeout.IdleStateEvent;
 import io.netty.util.Attribute;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -452,13 +454,28 @@ public class NettyServerHandler extends BaseHandler<Object> {
     public static String sendCommandAndWait(BsGateway gateway, String command) {
         Long gatewayId = Long.parseLong(gateway.getId());
         Channel channel = gatewayChannelMap.get(gatewayId);
+
+        // 第一层检查:Channel是否存在、网关是否离线、Channel是否活跃
         if (channel == null || GatewayStatus.OFFLINE.equals(gateway.getGatewayStatus()) || !channel.isActive()) {
-            LOGGER.info("网关信道:{} 无法连接", gateway.getCode());
-//            if (!GatewayStatus.OFFLINE.equals(gateway.getGatewayStatus())) {
-//                gateway.setGatewayStatus(GatewayStatus.OFFLINE);
-//                SpringUtils.getBean(IBsGatewayService.class).updateBsGatewayOrigin(gateway);
-//            }
+            LOGGER.info("网关信道:{} 无法连接 (channel={}, status={}, isActive={})",
+                gateway.getCode(),
+                channel != null ? "存在" : "null",
+                gateway.getGatewayStatus(),
+                channel != null && channel.isActive());
+
+            // 如果Channel存在但不活跃,从Map中移除
+            if (channel != null && !channel.isActive()) {
+                LOGGER.warn("网关[{}]的Channel不活跃,从gatewayChannelMap中移除", gateway.getCode());
+                gatewayChannelMap.remove(gatewayId);
+            }
+
             return "";
+        }
+
+        // 第二层检查:验证Channel是否真正可写
+        if (!channel.isWritable()) {
+            LOGGER.warn("网关[{}]的Channel不可写,可能存在网络问题", gateway.getCode());
+            // 不立即返回,尝试发送命令,让底层网络栈检测连接状态
         }
 
         // 获取该信道的互斥锁
@@ -664,5 +681,31 @@ public class NettyServerHandler extends BaseHandler<Object> {
 
         // 调用父类方法
         super.channelInactive(ctx);
+    }
+
+    /**
+     * 处理空闲事件
+     * 当连接长时间空闲时,主动关闭连接以避免半开连接问题
+     */
+    @Override
+    public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
+        if (evt instanceof IdleStateEvent) {
+            IdleStateEvent event = (IdleStateEvent) evt;
+            String gatewayCode = getGatewayCode(ctx.channel());
+
+            if (event.state() == IdleState.READER_IDLE) {
+                // 读空闲:60秒内没有收到数据
+                LOGGER.warn("[连接空闲检测] 网关[{}]读空闲超时(60秒),主动关闭连接以避免半开连接", gatewayCode);
+
+                // 关闭连接,会触发channelInactive进行资源清理
+                ctx.close();
+            } else if (event.state() == IdleState.WRITER_IDLE) {
+                // 写空闲:30秒内没有发送数据
+                LOGGER.debug("[连接空闲检测] 网关[{}]写空闲(30秒)", gatewayCode);
+                // 写空闲不做处理,因为可能设备确实没有数据需要采集
+            }
+        } else {
+            super.userEventTriggered(ctx, evt);
+        }
     }
 }

@@ -191,6 +191,16 @@ spring:
         minIdle: 120
         # 最大连接池数量
         maxActive: 900
+        # 连接回收时间(1分钟检查一次)
+        timeBetweenEvictionRunsMillis: 60000
+        # 连接在池中最小生存时间(5分钟)
+        minEvictableIdleTimeMillis: 300000
+        # 连接在池中最大生存时间(10分钟) - 避免长时间空闲导致连接失效
+        maxEvictableIdleTimeMillis: 600000
+        # 连接泄漏检测
+        removeAbandoned: true
+        removeAbandonedTimeout: 300
+        logAbandoned: false
         # 禁用所有过滤器
         filter:
           stat:
@@ -225,12 +235,16 @@ spring:
         connectTimeout: 5000
         # 网络超时时间
         socketTimeout: 10000
-        # 连接回收时间
+        # 连接回收时间(1分钟检查一次)
         timeBetweenEvictionRunsMillis: 60000
-        # 连接在池中最小生存时间
+        # 连接在池中最小生存时间(5分钟)
         minEvictableIdleTimeMillis: 300000
-        # 连接在池中最大生存时间
+        # 连接在池中最大生存时间(10分钟) - 避免长时间空闲导致连接失效
         maxEvictableIdleTimeMillis: 600000
+        # 连接泄漏检测(写入场景更容易出现连接泄漏)
+        removeAbandoned: true
+        removeAbandonedTimeout: 300
+        logAbandoned: false
         # 禁用过滤器以提升写入性能
         filter:
           stat:
@@ -265,12 +279,16 @@ spring:
         connectTimeout: 10000
         # 网络超时时间（查询可能需要更长时间）
         socketTimeout: 60000
-        # 连接回收时间
+        # 连接回收时间(1分钟检查一次)
         timeBetweenEvictionRunsMillis: 60000
-        # 连接在池中最小生存时间
+        # 连接在池中最小生存时间(5分钟)
         minEvictableIdleTimeMillis: 300000
-        # 连接在池中最大生存时间
+        # 连接在池中最大生存时间(15分钟) - 查询连接可以保持更长时间
         maxEvictableIdleTimeMillis: 900000
+        # 连接泄漏检测
+        removeAbandoned: true
+        removeAbandonedTimeout: 1800
+        logAbandoned: true
         # 启用统计监控
         filter:
           stat:
