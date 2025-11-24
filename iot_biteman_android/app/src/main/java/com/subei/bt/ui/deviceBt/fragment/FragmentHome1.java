@@ -24,7 +24,7 @@ import com.subei.bt.utils.TokenManager;
 public class FragmentHome1 extends BaseFragment {
     
     private static final String TAG = "FragmentHome1";
-    private static final String BASE_URL = "http://47.107.230.14"; // PC端地址
+    private static final String BASE_URL = "https://bt.ktxc.net"; // PC端地址
 //    private static final String BASE_URL = "http://192.168.101.64"; // PC端地址
 
     private WebView webView;
