@@ -99,6 +99,8 @@ public class IndexController {
     private DataDrillCacheManager dataDrillCacheManager;
     @Resource
     private IBsHardwareService hardwareService;
+    @Resource
+    private IBsFqcRecordService fqcRecordService;
 
     private final Set<String> groupOptionSet = ImmutableSet.of("hour", "day", "month");
 
@@ -410,23 +412,29 @@ public class IndexController {
         Map<String, Object> flagResult = new HashMap<>();
 
         switch (dataFlag) {
-            case "用水量":
+            case "总水量":
                 List<Map<String, Object>> waterUseData = dataDrillCacheManager.getTimeRangeData(
                     deptId, dataFlag, startDate, endDate, groupOption,
                     () -> getWaterUseData(deviceIds, startDate, endDate, groupOption));
                 flagResult.put("waterUse", waterUseData);
                 break;
-            case "用电量":
+            case "总电量":
                 List<Map<String, Object>> electricityUseData = dataDrillCacheManager.getTimeRangeData(
                     deptId, dataFlag, startDate, endDate, groupOption,
                     () -> getElectricityUseData(deviceIds, startDate, endDate, groupOption));
                 flagResult.put("electricityUse", electricityUseData);
                 break;
-            case "用气量":
+            case "总气量":
                 List<Map<String, Object>> gasUseData = dataDrillCacheManager.getTimeRangeData(
                     deptId, dataFlag, startDate, endDate, groupOption,
                     () -> getGasUseData(deviceIds, startDate, endDate, groupOption));
                 flagResult.put("gasUse", gasUseData);
+                break;
+            case "碳排放":
+                List<Map<String, Object>> carbonEmissionData = dataDrillCacheManager.getTimeRangeData(
+                    deptId, dataFlag, startDate, endDate, groupOption,
+                    () -> convertToObjectList(getCarbonEmissionData(deviceIds, startDate, endDate, groupOption, customerId, agentId, timeStart, timeEnd)));
+                flagResult.put("carbonEmission", carbonEmissionData);
                 break;
             case "压力露点":
                 List<Map<String, Object>> airPressData = dataDrillCacheManager.getTimeRangeData(
@@ -434,9 +442,28 @@ public class IndexController {
                     () -> getAirPressData(deviceIds, startDate, endDate, groupOption));
                 flagResult.put("airPress", airPressData);
                 break;
-            case "供气压力":
-                Map<String, Object> airPressureData = getAirPressureDataWithCache(deptId, deviceIds, startDate, endDate, groupOption);
-                flagResult.putAll(airPressureData);
+            case "排气温度":
+                List<Map<String, Object>> exhaustTemperatureData = dataDrillCacheManager.getTimeRangeData(
+                    deptId, dataFlag, startDate, endDate, groupOption,
+                    () -> getExhaustTemperatureData(deviceIds, startDate, endDate, groupOption));
+                flagResult.put("exhaustTemperature", exhaustTemperatureData);
+                break;
+            case "排气压力":
+                List<Map<String, Object>> airSupplierData = dataDrillCacheManager.getTimeRangeData(
+                    deptId, "供气压力", startDate, endDate, groupOption,
+                    () -> {
+                        List<Map<String, Object>> data = Optional.ofNullable(
+                                deviceDataService.getPropertyAvg("供气压力", deviceIds, startDate, endDate, groupOption))
+                            .orElse(Collections.emptyList());
+                        return TimeSeriesUtils.fillMissingTimePoints(data, startDate, endDate, groupOption);
+                    });
+                flagResult.put("airSupplier", airSupplierData);
+                break;
+            case "末端压力":
+                List<Map<String, Object>> terminalPressureData = dataDrillCacheManager.getTimeRangeData(
+                    deptId, dataFlag, startDate, endDate, groupOption,
+                    () -> getTerminalPressureData(deviceIds, startDate, endDate, groupOption));
+                flagResult.put("terminalPressure", terminalPressureData);
                 break;
             case "产值":
                 List<Map<String, Object>> productionData = dataDrillCacheManager.getTimeRangeData(
@@ -444,17 +471,29 @@ public class IndexController {
                     () -> getProductionData(customerId, agentId, timeStart, timeEnd, startDate, endDate, groupOption));
                 flagResult.put("production", productionData);
                 break;
-            case "总用水量":
-                List<Map<String, Object>> totalWaterUseData = dataDrillCacheManager.getTimeRangeData(
+            case "材料损耗率":
+                List<Map<String, Object>> materialLossRateData = dataDrillCacheManager.getTimeRangeData(
                     deptId, dataFlag, startDate, endDate, groupOption,
-                    () -> getTotalWaterUseData(deviceIds, startDate, endDate, groupOption, customerId, agentId, timeStart, timeEnd));
-                flagResult.put("totalWaterUse", totalWaterUseData);
+                    () -> convertToObjectList(getMaterialLossRateData(customerId, agentId, timeStart, timeEnd, startDate, endDate, groupOption)));
+                flagResult.put("materialLossRate", materialLossRateData);
                 break;
-            case "总用电量":
-                List<Map<String, Object>> totalElectricityUseData = dataDrillCacheManager.getTimeRangeData(
+            case "不良率":
+                List<Map<String, Object>> defectRateData = dataDrillCacheManager.getTimeRangeData(
                     deptId, dataFlag, startDate, endDate, groupOption,
-                    () -> getTotalElectricityUseData(deviceIds, startDate, endDate, groupOption, customerId, agentId, timeStart, timeEnd));
-                flagResult.put("totalElectricityUse", totalElectricityUseData);
+                    () -> convertToObjectList(getDefectRateData(customerId, agentId, timeStart, timeEnd, startDate, endDate, groupOption)));
+                flagResult.put("defectRate", defectRateData);
+                break;
+            case "单位生产能耗":
+                List<Map<String, Object>> unitEnergyCostData = dataDrillCacheManager.getTimeRangeData(
+                    deptId, dataFlag, startDate, endDate, groupOption,
+                    () -> convertToObjectList(getUnitEnergyCostData(deviceIds, startDate, endDate, groupOption, customerId, agentId, timeStart, timeEnd)));
+                flagResult.put("unitEnergyCost", unitEnergyCostData);
+                break;
+            case "故障停机时间":
+                List<Map<String, Object>> deviceStopTimeData = dataDrillCacheManager.getTimeRangeData(
+                    deptId, dataFlag, startDate, endDate, groupOption,
+                    () -> getDeviceStopTimeData(deviceIds, timeStart, timeEnd, startDate, endDate, groupOption));
+                flagResult.put("deviceStopTime", deviceStopTimeData);
                 break;
             case "水费":
                 List<Map<String, Object>> waterFeeData = dataDrillCacheManager.getTimeRangeData(
@@ -473,42 +512,6 @@ public class IndexController {
                     deptId, dataFlag, startDate, endDate, groupOption,
                     () -> convertToObjectList(getEnergyCostData(deviceIds, startDate, endDate, groupOption, customerId, agentId, timeStart, timeEnd)));
                 flagResult.put("energyCost", energyCostData);
-                break;
-            case "碳排放量":
-                List<Map<String, Object>> carbonEmissionData = dataDrillCacheManager.getTimeRangeData(
-                    deptId, dataFlag, startDate, endDate, groupOption,
-                    () -> convertToObjectList(getCarbonEmissionData(deviceIds, startDate, endDate, groupOption, customerId, agentId, timeStart, timeEnd)));
-                flagResult.put("carbonEmission", carbonEmissionData);
-                break;
-            case "单位产值能耗":
-                List<Map<String, Object>> unitEnergyCostData = dataDrillCacheManager.getTimeRangeData(
-                    deptId, dataFlag, startDate, endDate, groupOption,
-                    () -> convertToObjectList(getUnitEnergyCostData(deviceIds, startDate, endDate, groupOption, customerId, agentId, timeStart, timeEnd)));
-                flagResult.put("unitEnergyCost", unitEnergyCostData);
-                break;
-            case "材料损耗率":
-                List<Map<String, Object>> materialLossRateData = dataDrillCacheManager.getTimeRangeData(
-                    deptId, dataFlag, startDate, endDate, groupOption,
-                    () -> convertToObjectList(getMaterialLossRateData(customerId, agentId, timeStart, timeEnd, startDate, endDate, groupOption)));
-                flagResult.put("materialLossRate", materialLossRateData);
-                break;
-            case "损耗分析":
-                List<Map<String, Object>> materialLossAnalysisData = dataDrillCacheManager.getTimeRangeData(
-                    deptId, dataFlag, startDate, endDate, groupOption,
-                    () -> getMaterialLossAnalysisData(customerId, agentId, timeStart, timeEnd));
-                flagResult.put("materialLossAnalysis", materialLossAnalysisData);
-                break;
-            case "非计划停机时间":
-                List<Map<String, Object>> deviceStopTimeData = dataDrillCacheManager.getTimeRangeData(
-                    deptId, dataFlag, startDate, endDate, groupOption,
-                    () -> getDeviceStopTimeData(deviceIds, timeStart, timeEnd, startDate, endDate, groupOption));
-                flagResult.put("deviceStopTime", deviceStopTimeData);
-                break;
-            case "报警数据":
-                List<Map<String, Object>> alarmTrendData = dataDrillCacheManager.getTimeRangeData(
-                    deptId, dataFlag, startDate, endDate, groupOption,
-                    () -> getAlarmTrendData(deviceIds, timeStart, timeEnd, startDate, endDate, groupOption));
-                flagResult.put("alarmTrend", alarmTrendData);
                 break;
             default:
                 log.warn("未知的数据标识: {}", dataFlag);
@@ -606,6 +609,42 @@ public class IndexController {
                 .orElse(Collections.emptyList());
         // 补全缺失的时间点
         return TimeSeriesUtils.fillMissingTimePoints(airPressData, startDate, endDate, groupOption);
+    }
+
+    /**
+     * 获取排气温度数据（独立实现）
+     */
+    private List<Map<String, Object>> getExhaustTemperatureData(List<Long> deviceIds, Date startDate, Date endDate, String groupOption) {
+        List<Map<String, Object>> exhaustTemperatureData = Optional.ofNullable(
+                        deviceDataService.getPropertyAvg("排气温度", deviceIds, startDate, endDate, groupOption))
+                .orElse(Collections.emptyList());
+        // 补全缺失的时间点
+        return TimeSeriesUtils.fillMissingTimePoints(exhaustTemperatureData, startDate, endDate, groupOption);
+    }
+
+    /**
+     * 获取末端压力数据（独立实现）
+     * 过滤出开启了"是否末端压力"开关的设备
+     */
+    private List<Map<String, Object>> getTerminalPressureData(List<Long> deviceIds, Date startDate, Date endDate, String groupOption) {
+        // 过滤出开启了"是否末端压力"开关的设备
+        List<Long> terminalPressureDeviceIds = Optional.ofNullable(deviceService.selectBsDeviceByIds(deviceIds))
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> "1".equals(device.getIsTerminalPressure()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+
+        // 如果没有符合条件的设备，返回空时间序列
+        if (terminalPressureDeviceIds.isEmpty()) {
+            return TimeSeriesUtils.fillMissingTimePoints(Collections.emptyList(), startDate, endDate, groupOption);
+        }
+
+        List<Map<String, Object>> terminalPressureData = Optional.ofNullable(
+                        deviceDataService.getPropertyAvg("工作压力", terminalPressureDeviceIds, startDate, endDate, groupOption))
+                .orElse(Collections.emptyList());
+        // 补全缺失的时间点
+        return TimeSeriesUtils.fillMissingTimePoints(terminalPressureData, startDate, endDate, groupOption);
     }
 
     /**
@@ -781,13 +820,18 @@ public class IndexController {
     }
 
     /**
-     * 获取单位产值能耗数据（独立实现）
+     * 获取单位生产能耗数据（独立实现）
+     * 计算逻辑：总电量（kW·h）÷ 产值（万元）
+     * 产值为零时，计算值为零
      */
     private List<Map<String, String>> getUnitEnergyCostData(List<Long> deviceIds, Date startDate, Date endDate, String groupOption,
                                                             Long customerId, Long agentId, String timeStart, String timeEnd) {
+        // 获取产值数据
         List<Map<String, Object>> production = getProductionData(customerId, agentId, timeStart, timeEnd, startDate, endDate, groupOption);
-        List<Map<String, String>> energyCost = getEnergyCostData(deviceIds, startDate, endDate, groupOption, customerId, agentId, timeStart, timeEnd);
+        // 获取总电量数据（而不是总能耗费用）
+        List<Map<String, Object>> electricityUse = getElectricityUseData(deviceIds, startDate, endDate, groupOption);
 
+        // 构建产值映射表
         Map<String, Double> productionMap = new HashMap<>();
         for (Map<String, Object> productionItem : production) {
             String day = safeGetTimeString(productionItem);
@@ -797,25 +841,29 @@ public class IndexController {
             productionMap.put(day, productionValue);
         }
 
-        Map<String, Double> energyCostMap = new HashMap<>();
-        for (Map<String, String> data : energyCost) {
-            String time = data.get("time");
+        // 构建总电量映射表
+        Map<String, Double> electricityUseMap = new HashMap<>();
+        for (Map<String, Object> data : electricityUse) {
+            String time = safeGetTimeString(data);
             Double value = Optional.ofNullable(data.get("value"))
-                    .map(Double::parseDouble)
+                    .map(val -> Double.parseDouble(String.valueOf(val)))
                     .orElse(0.0);
-            energyCostMap.put(time, value);
+            electricityUseMap.put(time, value);
         }
 
+        // 计算单位生产能耗：总电量 ÷ 产值
         List<Map<String, String>> unitEnergyCost = new ArrayList<>();
         for (Map.Entry<String, Double> entry : productionMap.entrySet()) {
             Map<String, String> data = new HashMap<>();
             data.put("time", entry.getKey());
-            Double cost = energyCostMap.get(entry.getKey());
+            Double electricityValue = electricityUseMap.get(entry.getKey());
             Double productionValue = entry.getValue();
+
+            // 产值为零时，计算值为零
             if (productionValue == null || productionValue == 0) {
                 data.put("value", "0");
             } else {
-                Double unitCost = Optional.ofNullable(cost).orElse(0.0) / productionValue;
+                Double unitCost = Optional.ofNullable(electricityValue).orElse(0.0) / productionValue;
                 data.put("value", String.valueOf(unitCost));
             }
             unitEnergyCost.add(data);
@@ -851,6 +899,51 @@ public class IndexController {
             materialLossResult.add(data);
         }
         return materialLossResult;
+    }
+
+    /**
+     * 获取不良率数据（独立实现）
+     * 调用FQC不良记录服务计算不良率
+     */
+    private List<Map<String, String>> getDefectRateData(Long customerId, Long agentId, String timeStart, String timeEnd,
+                                                        Date startDate, Date endDate, String groupOption) {
+        // 先创建一个空的数据列表，然后使用 fillMissingTimePoints 生成完整的时间序列
+        List<Map<String, Object>> tempData = new ArrayList<>();
+
+        // 使用 fillMissingTimePoints 生成完整的时间点列表
+        List<Map<String, Object>> filledData = TimeSeriesUtils.fillMissingTimePoints(tempData, startDate, endDate, groupOption);
+
+        List<Map<String, String>> defectRateResult = new ArrayList<>();
+        for (Map<String, Object> item : filledData) {
+            String timePoint = (String) item.get("time");
+
+            // 根据聚合粒度计算时间范围
+            String start, end;
+            if ("day".equals(groupOption)) {
+                start = timePoint + " 00:00:00";
+                end = timePoint + " 23:59:59";
+            } else if ("month".equals(groupOption)) {
+                start = timePoint + "-01 00:00:00";
+                // 获取当月最后一天
+                Calendar cal = Calendar.getInstance();
+                cal.setTime(DateUtils.parseDate(timePoint + "-01"));
+                cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+                end = DateUtils.parseDateToStr("yyyy-MM-dd", cal.getTime()) + " 23:59:59";
+            } else {
+                // 默认按天处理
+                start = timePoint + " 00:00:00";
+                end = timePoint + " 23:59:59";
+            }
+
+            // 调用FQC服务计算不良率
+            Double defectRate = fqcRecordService.calculateDefectRate(customerId, agentId, start, end);
+
+            Map<String, String> data = new HashMap<>();
+            data.put("time", timePoint);
+            data.put("value", String.valueOf(defectRate != null ? defectRate : 0.0));
+            defectRateResult.add(data);
+        }
+        return defectRateResult;
     }
 
     /**

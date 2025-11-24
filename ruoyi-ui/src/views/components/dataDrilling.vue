@@ -6,7 +6,7 @@
           报警提醒
         </el-badge>
       </div>
-      
+
       <div @click="open = true" v-hasPermi="['home:data:drilling']" class="m-l-lg">数据钻取</div>
     </div>
 
@@ -78,23 +78,23 @@ import { listFault_bill } from "@/api/business/fault_bill";
 import { indexDataAnalysis, energyConsumption, energyAnalysisSeason, energyCostTrend } from '@/api/dashboard'
 import LineChart from '../dashboard/LineChart.vue'
 
-// 用水量 -> waterUse
-// 用电量 -> electricityUse
-// 用气量 -> gasUse
+// 数据项映射关系（按新顺序）
+// 总水量 -> waterUse
+// 总电量 -> electricityUse
+// 总气量 -> gasUse
+// 碳排放 -> carbonEmission
 // 压力露点 -> airPress
-// 供气压力 -> airWork,airSupplier
+// 排气温度 -> exhaustTemperature
+// 排气压力 -> airSupplier
+// 末端压力 -> terminalPressure
 // 产值 -> production
-// 总用水量 -> totalWaterUse
-// 总用电量 -> totalElectricityUse
-// 总能耗费用 -> energyCost
-// 碳排放量 -> carbonEmission
-// 单位产值能耗 -> unitEnergyCost
-// 材料损耗率-> materialLossRate
-// 损耗分析 -> materialLossAnalysis
-// 报警数据 -> alarmTrend
+// 材料损耗率 -> materialLossRate
+// 不良率 -> defectRate
+// 单位生产能耗 -> unitEnergyCost
+// 故障停机时间 -> deviceStopTime
 // 水费 -> waterFee
 // 电费 -> electricityFee
-// 非计划停机时间 -> deviceStopTime
+// 总能耗费用 -> energyCost
 
 export default {
   name: 'DataDrilling',
@@ -113,112 +113,116 @@ export default {
       isManualDateChange: false, // 标识是否为手动修改时间范围
       loading: false, // 加载状态
       list: [
+        // 1. 总水量（吨）
         {
           is_show: false,
-          name: '用水量',
+          name: '总水量（吨）',
           key: 'waterUse',
           show_type: '线',
         },
+        // 2. 总电量（kW·h）
         {
           is_show: false,
-          name: '用电量',
+          name: '总电量（kW·h）',
           key: 'electricityUse',
           show_type: '线',
         },
+        // 3. 总气量（m³）
         {
           is_show: false,
-          name: '用气量',
+          name: '总气量（m³）',
           key: 'gasUse',
           show_type: '线',
         },
+        // 4. 碳排放（kgCO2e）
         {
           is_show: false,
-          name: '压力露点',
-          key: 'airPress',
-          show_type: '线',
-        },
-        // {
-        //   is_show: false,
-        //   name: '供气压力',
-        //   key: 'airWork',
-        //   show_type: '线',
-        // },
-        {
-          is_show: false,
-          name: '供气压力',
-          key: 'airSupplier',
-          show_type: '线',
-        },
-        {
-          is_show: false,
-          name: '产值',
-          key: 'production',
-          show_type: '线',
-        },
-        {
-          is_show: false,
-          name: '总用水量',
-          key: 'totalWaterUse',
-          show_type: '线',
-        },
-        {
-          is_show: false,
-          name: '总用电量',
-          key: 'totalElectricityUse',
-          show_type: '线',
-        },
-        {
-          is_show: false,
-          name: '总能耗费用',
-          key: 'energyCost',
-          show_type: '线',
-        },
-        {
-          is_show: false,
-          name: '碳排放量',
+          name: '碳排放（kgCO2e）',
           key: 'carbonEmission',
           show_type: '线',
         },
+        // 5. 压力露点（℃）
         {
           is_show: false,
-          name: '单位产值能耗',
-          key: 'unitEnergyCost',
+          name: '压力露点（℃）',
+          key: 'airPress',
           show_type: '线',
         },
+        // 6. 排气温度（℃）
         {
           is_show: false,
-          name: '材料损耗率',
+          name: '排气温度（℃）',
+          key: 'exhaustTemperature',
+          show_type: '线',
+        },
+        // 7. 排气压力（MPa）
+        {
+          is_show: false,
+          name: '排气压力（MPa）',
+          key: 'airSupplier',
+          show_type: '线',
+        },
+        // 8. 末端压力（MPa）
+        {
+          is_show: false,
+          name: '末端压力（MPa）',
+          key: 'terminalPressure',
+          show_type: '线',
+        },
+        // 9. 产值（万元）
+        {
+          is_show: false,
+          name: '产值（万元）',
+          key: 'production',
+          show_type: '线',
+        },
+        // 10. 材料损耗率（‰）
+        {
+          is_show: false,
+          name: '材料损耗率（‰）',
           key: 'materialLossRate',
           show_type: '线',
         },
+        // 11. 不良率（‰）
         {
           is_show: false,
-          name: '损耗分析',
-          key:'materialLossAnalysis',
+          name: '不良率（‰）',
+          key: 'defectRate',
           show_type: '线',
         },
+        // 12. 单位生产能耗（kW·h/万元）
         {
           is_show: false,
-          name: '报警数据',
-          key:'alarmTrend',
+          name: '单位生产能耗（kW·h/万元）',
+          key: 'unitEnergyCost',
           show_type: '线',
         },
+        // 13. 故障停机时间（分钟）
         {
           is_show: false,
-          name: '水费',
-          key:'waterFee',
+          name: '故障停机时间（分钟）',
+          key: 'deviceStopTime',
           show_type: '线',
         },
+        // 14. 水费（元）
         {
           is_show: false,
-          name: '电费',
-          key:'electricityFee',
+          name: '水费（元）',
+          key: 'waterFee',
           show_type: '线',
         },
+        // 15. 电费（元）
         {
           is_show: false,
-          name: '非计划停机时间',
-          key:'deviceStopTime',
+          name: '电费（元）',
+          key: 'electricityFee',
+          show_type: '线',
+        },
+        // 16. 总能耗费用（元）
+        {
+          is_show: false,
+          name: '总能耗费用（元）',
+          key: 'energyCost',
           show_type: '线',
         }
       ],
@@ -391,11 +395,11 @@ export default {
       });
 
       // 重置时间范围为默认值(最近7天)
-      this.dayType = '最近7天';
+      this.dayType = '过去七天';
       this.refDayType();
 
       // 重置分组选项为默认值
-      this.groupOption = '天';
+      this.groupOption = 'day';
 
       // 清空选中的数据标签
       this.lables = [];
