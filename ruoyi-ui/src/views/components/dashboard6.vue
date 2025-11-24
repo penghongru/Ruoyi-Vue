@@ -26,8 +26,8 @@
             </div>
             <div class="m-t-lg w100 df-c pos-r">
               <Meter :chart-data="energyConsumptionMeterData.electricity" v-if="energyConsumptionMeterData.electricity.series" />
-              <div class="pos-a f12" style="top: 55px;">实时用电</div>
-              <div class="pos-a f12" style="top: 120px;">
+              <div class="pos-a f11" style="top: 108px;">实时用电</div>
+              <div class="pos-a f11" style="top: 120px;">
                 昨日：{{ formatValue(energyConsumptionData.electricity.yesterday) }} KWH
               </div>
             </div>
@@ -100,7 +100,7 @@
               <el-col :span="10">
                 <div class="pos-r m-t-lg p-r-lg m-l">
                   <img src="@/assets/dashboard/dash-bg.png" class="w100" style="height: 120px;" />
-                  <div class="df-c f12 pos-a" style="top: 0px; left: 10px; width: 90%; color: rgb(231 53 53); height: 120px; line-height: 25px; overflow: hidden; font-weight: 500;">
+                  <div class="df-c f12 pos-a" style="top: 0px; left: 10px; width: 90%; height: 120px; line-height: 25px; overflow: hidden; font-weight: 500;">
                     <div class="w100 t-c">
                       <div class="df-c" style="height: 33px; line-height: 16px;">总电耗（kW·h）</div>
                       <div class="m-t f30">
@@ -215,7 +215,8 @@
     </div>
 
     <el-dialog :title="moreObj.title" :visible.sync="moreObj.isOpen" width="520px" append-to-body>
-
+      <!-- {{ datePickerObj }}
+      {{ moreObj.key }} -->
       <div v-if="datePickerObj[moreObj.key]" class="m-t-lg df-l">
         <div style="width: 100px;">开始时间</div>
 
@@ -259,6 +260,7 @@ import DeviceItem from './deviceItem.vue'
 import Monitor from './monitor.vue'
 import LineChart from '../dashboard/LineChart.vue'
 import Meter from '../dashboard/Meter.vue'
+import { color } from "echarts";
 
 export default {
   name: "Index",
@@ -705,45 +707,55 @@ export default {
           this.energyConsumptionData.productionCost.today = '0.0'
         }
 
+        this.energyConsumptionData.electricity.today = 120
+
         this.energyConsumptionMeterData.electricity = {
           series: [
             {
               type: 'gauge',
+              startAngle: 200,
+              endAngle: -20,
+              min: 0,
+              max: this.energyConsumptionData.electricity.today < 100 ? 100 : parseInt(this.energyConsumptionData.electricity.today + this.energyConsumptionData.electricity.today / 10),
               axisLine: {
                 lineStyle: {
-                  width: 15,
+                  width: 6,
                   color: [
-                    [1, '#ffd137']
+                    [0.3, '#67e0e3'],
+                    [0.7, '#37a2da'],
+                    [1, '#fd666d']
                   ]
                 }
               },
               pointer: {
-                show: false
+                itemStyle: {
+                  color: 'auto'
+                }
               },
               axisTick: {
-                distance: -30,
-                length: 8,
+                distance: -20,
+                length: 3,
                 lineStyle: {
                   color: '#fff',
-                  width: 1
+                  width: 2
                 }
               },
               splitLine: {
-                distance: -30,
-                length: 30,
+                distance: -15,
+                length: 15,
                 lineStyle: {
                   color: '#fff',
-                  width: 4
+                  width: 2
                 }
               },
               axisLabel: {
                 color: 'inherit',
-                distance: 10,
+                distance: 5,
                 fontSize: 0
               },
               detail: {
                 valueAnimation: true,
-                fontSize: 34,
+                fontSize: 30,
                 formatter: '{value}',
                 lineStyle: {
                   color: '#fff',
@@ -766,34 +778,38 @@ export default {
               type: 'gauge',
               axisLine: {
                 lineStyle: {
-                  width: 15,
+                  width: 6,
                   color: [
-                    [1, '#3f88f0']
+                    [0.3, '#67e0e3'],
+                    [0.7, '#37a2da'],
+                    [1, '#fd666d']
                   ]
                 }
               },
               pointer: {
-                show: false
+                itemStyle: {
+                  color: 'auto'
+                }
               },
               axisTick: {
-                distance: -30,
-                length: 8,
+                distance: -20,
+                length: 5,
                 lineStyle: {
                   color: '#fff',
-                  width: 1
+                  width: 2
                 }
               },
               splitLine: {
-                distance: -30,
-                length: 30,
+                distance: -20,
+                length: 20,
                 lineStyle: {
                   color: '#fff',
-                  width: 4
+                  width: 2
                 }
               },
               axisLabel: {
                 color: 'inherit',
-                distance: 10,
+                distance: 5,
                 fontSize: 0
               },
               detail: {
@@ -821,34 +837,38 @@ export default {
               type: 'gauge',
               axisLine: {
                 lineStyle: {
-                  width: 15,
+                  width: 6,
                   color: [
-                    [1, '#3f88f0']
+                    [0.3, '#67e0e3'],
+                    [0.7, '#37a2da'],
+                    [1, '#fd666d']
                   ]
                 }
               },
               pointer: {
-                show: false
+                itemStyle: {
+                  color: 'auto'
+                }
               },
               axisTick: {
-                distance: -30,
-                length: 8,
+                distance: -20,
+                length: 5,
                 lineStyle: {
                   color: '#fff',
-                  width: 1
+                  width: 2
                 }
               },
               splitLine: {
-                distance: -30,
-                length: 30,
+                distance: -20,
+                length: 20,
                 lineStyle: {
                   color: '#fff',
-                  width: 4
+                  width: 2
                 }
               },
               axisLabel: {
                 color: 'inherit',
-                distance: 10,
+                distance: 5,
                 fontSize: 0
               },
               detail: {
@@ -916,34 +936,53 @@ export default {
         }
         var energyUseStand = [this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand]
 
-        var min = null
+        // res.data.materialLossRates[0] = 1203
+        res.data.materialLossRates[1] = 0.0003
+        res.data.materialLossRates[2] = 0.005
+        res.data.materialLossRates[3] = 0.0099
+
         var max = null
-        for (var dewPointsIdx in res.data.dewPoints) {
-          if (min > res.data.dewPoints[dewPointsIdx]) {
-            min = res.data.dewPoints[dewPointsIdx]
-          }
-          if (max < res.data.dewPoints[dewPointsIdx]) {
-            max = res.data.dewPoints[dewPointsIdx]
-          }
-        }
-        for (var materialLossRatesIdx in res.data.materialLossRates) {
-          if (min > res.data.materialLossRates[materialLossRatesIdx]) {
-            min = res.data.materialLossRates[materialLossRatesIdx]
-          }
-          if (max < res.data.materialLossRates[materialLossRatesIdx]) {
-            max = res.data.materialLossRates[materialLossRatesIdx]
+        for (var dewPointsIdx in res.data.materialLossRates) {
+          if (max < res.data.materialLossRates[dewPointsIdx]) {
+            max = res.data.materialLossRates[dewPointsIdx]
           }
         }
 
-        if (min === max) {
-          min = min - 10
-          max = max + 10
+        var sf1 = ''
+        if (max < 100) {
+          if (max < 1) {
+            if (max >= 0.1) {
+              max = 10
+              var sf = max / 100
+              sf1 = `(1=${sf}‰)`
+            } else if (max >= 0.01) {
+              max = 1
+              var sf = max / 100
+              sf1 = `(1=${sf}‰)`
+            } else {
+              max = 0.1
+              var sf = max / 100
+              sf1 = `(1=${sf}‰)`
+            }
+          } else {
+            max = 100
+            sf1 = `(1=${parseInt(max / 100)}‰)`
+          }
+        } else if (max > 100) {
+          var sf = parseInt(max / 100) + (max % 100 > 0 ? 1 : 0)
+          max = 100 * sf
+          sf1 = `(1=${sf}‰)`
+        } else {
+          max = 100
+          sf1 = `(1=1‰)`
         }
+
+        console.log(' =====> sf1', sf1)
 
         this.energyMaterialCostAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
-              data: ['总用能/产值', '材料损耗率', '不良率(‰)', '压力露点'],
+              data: ['总用能/产值', '材料损耗率' + sf1, '不良率(‰)', '压力露点'],
               textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 60, right: 60, top: 40, bottom: 30 },
@@ -954,10 +993,24 @@ export default {
             yAxis: [
               {
                 type: 'value',
-                min: min,
+                min: 0,
                 max: max,
-                interval: parseInt((max - min) / 5),
+                interval: parseInt(max / 5),
                 axisLabel: {
+                  color: '#11e58b00',
+                  formatter: '{value}'
+                },
+                splitLine: {
+                  show: false
+                }
+              },
+              {
+                type: 'value',
+                min: -80,
+                max: 20,
+                interval: 20,
+                axisLabel: {
+                  color: '#11e58b',
                   formatter: '{value}'
                 },
                 splitLine: {
@@ -969,8 +1022,9 @@ export default {
                 min: 0,
                 max: 100,
                 interval: 20,
+                position: 'left',
                 axisLabel: {
-                  formatter: '{value} %'
+                  formatter: '{value}'
                 },
                 splitLine: {
                   show: false
@@ -979,33 +1033,33 @@ export default {
             ],
             series: [
                 // { name: '总用能/产值', type: 'line', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
-                { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#11e58b' } },
-                { name: '不良率(‰)', type: 'line', data: res.data.defectRates, barWidth: 14, yAxisIndex: 1, itemStyle: { color: '#fff04c' } },
-                { name: '材料损耗率', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#c54ae1' }, itemStyle: { color: '#fff' } },
+                { name: '材料损耗率' + sf1, type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#c54ae1' }, itemStyle: { color: '#fff' } },
+                { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 14, yAxisIndex: 1, itemStyle: { color: '#11e58b' } },
+                { name: '不良率(‰)', type: 'line', data: res.data.defectRates, barWidth: 14, itemStyle: { color: '#fff04c' } },
 
-                {
-                  name: '能源利用率标准',
-                  type: 'line',
-                  data: energyUseStand,
-                  // 标准线配置
-                  markLine: {
-                    symbol: 'none', // 去除线两端的箭头
-                    data: [
-                      {
-                        name: '能源利用率标准',
-                        yAxis: 100, // 基于 y 轴的固定值
-                        lineStyle: {
-                          color: '#3fd67f', // 线颜色
-                          type: 'dashed' // 线样式：虚线
-                        },
-                        label: {
-                          show: true, // 显示标签
-                          formatter: '标准值: 100' // 标签文本
-                        }
-                      },
-                    ]
-                  }
-                }
+                // {
+                //   name: '能源利用率标准',
+                //   type: 'line',
+                //   data: energyUseStand,
+                //   // 标准线配置
+                //   markLine: {
+                //     symbol: 'none', // 去除线两端的箭头
+                //     data: [
+                //       {
+                //         name: '能源利用率标准',
+                //         yAxis: 100, // 基于 y 轴的固定值
+                //         lineStyle: {
+                //           color: '#3fd67f', // 线颜色
+                //           type: 'dashed' // 线样式：虚线
+                //         },
+                //         label: {
+                //           show: true, // 显示标签
+                //           formatter: '标准值: 100' // 标签文本
+                //         }
+                //       },
+                //     ]
+                //   }
+                // }
             ]
         };
       })
@@ -1073,7 +1127,7 @@ export default {
                 data: ['用水', '用电', '用气', '能源利用率', '单位生产能耗', '产值(万元)', '压力露点'],
                 textStyle: { color: '#b8d9ff' }
             },
-            grid: { left: 60, right: 60, top: 80, bottom: 30 },
+            grid: { left: 60, right: 60, top: 40, bottom: 30 },
             xAxis: {
                 type: 'category',
                 data: res.data.xAxis,
@@ -1095,10 +1149,11 @@ export default {
               },
               {
                 type: 'value',
-                min: productionsWanMin,
-                max: productionsWanMax,
-                interval: parseInt((productionsWanMax - productionsWanMin) / 5),
+                min: -80,
+                max: 20,
+                interval: 20,
                 axisLabel: {
+                  color: '#11e58b',
                   formatter: '{value}'
                 },
                 splitLine: {
@@ -1110,7 +1165,7 @@ export default {
                 // { name: '用水', type: 'line', data: res.data.waters, barWidth: 12, itemStyle: { color: '#C0D0E0' } },
                 // { name: '用电', type: 'line', data: res.data.electricitys, barWidth: 12, itemStyle: { color: '#87B2D8' } },
                 // { name: '用气', type: 'line', data: res.data.gasses, barWidth: 12, itemStyle: { color: '#4678B4' } },
-                { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 12, itemStyle: { color: '#1E3C78' } },
+                { name: '压力露点', type: 'line', data: res.data.dewPoints, barWidth: 12, yAxisIndex: 1, itemStyle: { color: '#11e58b' } },
                 { name: '产值(万元)', type: 'line', data: res.data.productionsWan, barWidth: 12, itemStyle: { color: '#ffa500' } },
                 // { name: '能源利用率', type: 'line', data: res.data.lossRates, barWidth: 12, itemStyle: { color: '#0F203E' } },
                 {
@@ -1481,6 +1536,7 @@ export default {
     },
   },
   created() {
+    this.initDatePickerObj()
     this.listCustomer_info_config();
     // this.panelRangeDaily()
     this.panelTodayAvg()
