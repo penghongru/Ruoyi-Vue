@@ -6,8 +6,8 @@ export const pcModel = () => {
       name: '18.5英寸'
     },
     {
-      width: 1174,
-      height: 660,
+      width: 1280,
+      height: 700,
       name: '安卓大屏'
     },
     {
