@@ -150,12 +150,25 @@ public class BsDeviceController extends BaseController {
     @GetMapping("/485/status/{deviceId}")
     public AjaxResult read485Status(@PathVariable("deviceId") Long deviceId) {
         String result = bsDeviceService.sendDeviceCommand(deviceId, CommandConstant.READ_485_STATUS);
-        if ("00".equals(result.substring(6, 8))) {
+
+        // 检查返回结果是否有效
+        if (result == null || result.isEmpty()) {
+            return AjaxResult.error("设备通信失败,无法读取485状态");
+        }
+
+        // 检查返回结果长度是否足够
+        if (result.length() < 8) {
+            return AjaxResult.error("设备返回数据格式错误,长度不足");
+        }
+
+        // 解析485状态
+        String statusCode = result.substring(6, 8);
+        if ("00".equals(statusCode)) {
             return AjaxResult.success("关闭");
-        } else if ("01".equals(result.substring(6, 8))) {
+        } else if ("01".equals(statusCode)) {
             return AjaxResult.success("打开");
         } else {
-            return AjaxResult.error("读取失败");
+            return AjaxResult.error("读取失败,未知状态码: " + statusCode);
         }
     }
 
@@ -193,12 +206,25 @@ public class BsDeviceController extends BaseController {
     @GetMapping("/run/status/{deviceId}")
     public AjaxResult readRunStatus(@PathVariable("deviceId") Long deviceId) {
         String result = bsDeviceService.sendDeviceCommand(deviceId, CommandConstant.READ_DEVICE_RUN_STATUS);
-        if ("00".equals(result.substring(6, 8))) {
+
+        // 检查返回结果是否有效
+        if (result == null || result.isEmpty()) {
+            return AjaxResult.error("设备通信失败,无法读取状态");
+        }
+
+        // 检查返回结果长度是否足够
+        if (result.length() < 8) {
+            return AjaxResult.error("设备返回数据格式错误,长度不足");
+        }
+
+        // 解析设备状态
+        String statusCode = result.substring(6, 8);
+        if ("00".equals(statusCode)) {
             return AjaxResult.success("停止");
-        } else if ("FF".equals(result.substring(6, 8))) {
+        } else if ("FF".equals(statusCode)) {
             return AjaxResult.success("运行");
         } else {
-            return AjaxResult.error("读取失败");
+            return AjaxResult.error("读取失败,未知状态码: " + statusCode);
         }
     }
 
