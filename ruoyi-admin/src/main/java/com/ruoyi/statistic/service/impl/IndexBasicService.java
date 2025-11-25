@@ -76,13 +76,13 @@ public class IndexBasicService {
                 .stream().filter(device -> "1".equals(device.getIsExhaustPressure()))
                 .map(BsDevice::getId)
                 .collect(Collectors.toList());
-        return Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+        return (Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
                 .map(v -> v / 10.0)
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
                 .map(v -> v / 10.0)
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
-                .orElse(0.0);
+                .orElse(0.0)) / 2.0;
     }
 
     public double getRealtimeFlowTodayByDeviceIds(List<Long> deviceIds) {
@@ -140,13 +140,13 @@ public class IndexBasicService {
                 .filter(device -> "1".equals(device.getIsTerminalPressure()))
                 .map(BsDevice::getId)
                 .collect(Collectors.toList());
-        return Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+        return (Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
                 .map(v -> v / 10.0)
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
                 .map(v -> v / 10.0)
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
-                .orElse(0.0);
+                .orElse(0.0)) / 2.0;
     }
 
     /**
@@ -326,7 +326,7 @@ public class IndexBasicService {
                         -
                         Optional.ofNullable(record.getStartTime()).map(Date::getTime).orElse(0L)) * (1 + Optional.ofNullable(record.getLinkCount()).orElse(0L)))
                 .sum();
-        return roundDouble(totalStopTime / 60 / 1000 , DECIMAL_PLACES);
+        return roundDouble(totalStopTime / 60 / 1000, DECIMAL_PLACES);
     }
 
     private Double sumDeviceStopByHour(String hour) {
@@ -338,7 +338,7 @@ public class IndexBasicService {
                         -
                         Optional.ofNullable(record.getStartTime()).map(Date::getTime).orElse(0L)) * (1 + Optional.ofNullable(record.getLinkCount()).orElse(0L)))
                 .sum();
-        return roundDouble(totalStopTime , DECIMAL_PLACES);
+        return roundDouble(totalStopTime, DECIMAL_PLACES);
     }
 
     public void clearMaterialCostDayCache(String day) {
@@ -526,11 +526,11 @@ public class IndexBasicService {
             deviceIds.add(-1L);
         }
 
-        return Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end) )
+        return (Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
-                .orElse(0.0);
+                .orElse(0.0)) / 2.0;
     }
 
     /**
@@ -728,7 +728,7 @@ public class IndexBasicService {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
-        return Optional.ofNullable(deviceDataService.getPropertyAvg("再生气耗", deviceIds, start, end,10000000, 0))
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("再生气耗", deviceIds, start, end, 10000000, 0))
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
     }
@@ -737,7 +737,7 @@ public class IndexBasicService {
         String start = hour + ":00:00";
         String end = hour + ":59:59";
         List<Long> deviceIds = getDeviceIds();
-        return Optional.ofNullable(deviceDataService.getPropertyAvg("再生气耗", deviceIds, start, end,10000000, 0))
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("再生气耗", deviceIds, start, end, 10000000, 0))
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
     }
@@ -760,13 +760,14 @@ public class IndexBasicService {
 
     /**
      * 获取指定日期的电费
+     *
      * @param day
      * @return
      */
     public Double getElectricityBillByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:electricityBill", getDeptId(), day);
         return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumElectricityBillByDay))
-                .map(v-> roundDouble(v, DECIMAL_PLACES))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
     }
 
@@ -781,8 +782,8 @@ public class IndexBasicService {
         double totalCost = 0.0;
         for (Object item : tieredArray) {
             JSONObject tiered = JSONObject.from(item);
-            String start = day + " " +tiered.getString("startTime") + ":00";
-            String end = day + " " +tiered.getString("endTime") + ":00";
+            String start = day + " " + tiered.getString("startTime") + ":00";
+            String end = day + " " + tiered.getString("endTime") + ":00";
             double price = tiered.getDouble("price");
             BsDevice query = new BsDevice();
             query.setIsTotalPowerCost("1");
@@ -802,7 +803,7 @@ public class IndexBasicService {
     public Double getElectricityBillByHour(String hour) {
         String cacheKey = String.format("index_cache:%s:%s:electricityBill", getDeptId(), hour);
         return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumElectricityBillByHour))
-                .map(v-> roundDouble(v, DECIMAL_PLACES))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
     }
 
@@ -878,10 +879,11 @@ public class IndexBasicService {
 
     /**
      * 计算两个时间范围的交集
+     *
      * @param hourStart 小时开始时间，格式 "HH:mm"，例如 "08:00"
-     * @param hourEnd 小时结束时间，格式 "HH:mm"，例如 "08:59"
+     * @param hourEnd   小时结束时间，格式 "HH:mm"，例如 "08:59"
      * @param zoneStart 时区开始时间，格式 "HH:mm"，例如 "06:00"
-     * @param zoneEnd 时区结束时间，格式 "HH:mm"，例如 "21:00" 或 "24:00"
+     * @param zoneEnd   时区结束时间，格式 "HH:mm"，例如 "21:00" 或 "24:00"
      * @return 交集时间范围，如果没有交集返回 null
      */
     private TimeRange calculateTimeIntersection(String hourStart, String hourEnd, String zoneStart, String zoneEnd) {
@@ -915,6 +917,7 @@ public class IndexBasicService {
 
     /**
      * 将 HH:mm 格式的时间转换为分钟数
+     *
      * @param time 时间字符串，格式 "HH:mm"
      * @return 从 00:00 开始的分钟数
      */
@@ -927,6 +930,7 @@ public class IndexBasicService {
 
     /**
      * 将分钟数转换为 HH:mm 格式的时间
+     *
      * @param minutes 从 00:00 开始的分钟数
      * @return 时间字符串，格式 "HH:mm"
      */
@@ -967,7 +971,7 @@ public class IndexBasicService {
     public Double getElectricityCostByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:electricityCost", getDeptId(), day);
         return Optional.ofNullable(handleCacheDay(day, cacheKey, this::sumElectricityCostByDay))
-                .map(v-> roundDouble(v, DECIMAL_PLACES))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
     }
 
