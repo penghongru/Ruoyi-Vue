@@ -104,19 +104,19 @@
                     <div class="w100 t-c">
                       <div class="df-c" style="height: 33px; line-height: 16px;">总电耗（kW·h）</div>
                       <div class="m-t f30">
-                        0
+                        {{ formatValue(totalData.totalElectricity) }}
                       </div>
                     </div>
                     <div class="w100 t-c">
                       <div class="df-c" style="height: 33px; line-height: 16px;">总气量（m³）</div>
                       <div class="m-t f30">
-                        0
+                        {{ formatValue(totalData.totalGas) }}
                       </div>
                     </div>
                     <div class="w100 t-c">
-                      <div class="df-c" style="height: 33px; line-height: 16px;">气电比（wk·h/m³）</div>
+                      <div class="df-c" style="height: 33px; line-height: 16px;">气电比（kW·h/m³）</div>
                       <div class="m-t f30">
-                        0
+                        {{ formatValue(totalData.gasElectricRatio) }}
                       </div>
                     </div>
                   </div>
@@ -391,7 +391,7 @@ export default {
       var endDate = this.getDateStrByDate(now)
       this.datePickerObj['panelRangeDailyData'].startDate = startDate
       this.datePickerObj['panelRangeDailyData'].endDate = endDate
-      
+
       this.datePickerObj['energyMaterialCostAnalysisData'].startDate = startDate
       this.datePickerObj['energyMaterialCostAnalysisData'].endDate = endDate
 
@@ -401,7 +401,7 @@ export default {
       this.datePickerObj['deviceRunningAnalysisData'].startDate = startDate
       this.datePickerObj['deviceRunningAnalysisData'].endDate = endDate
 
-      
+
 
       console.log(this.datePickerObj)
     },
@@ -1099,7 +1099,7 @@ export default {
 
         var sfObj1 = this.getSfObj(res.data.productions, 'kw:h/万元')
         var sfObj2 = this.getSfObj(res.data.productionsWan, '万元')
-        
+
         this.energyUseRateAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {

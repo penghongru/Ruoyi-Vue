@@ -35,7 +35,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 public class IndexBasicService {
-    protected static final Integer DECIMAL_PLACES = 2;
+    public static final Integer DECIMAL_PLACES = 2;
 
     @Resource
     protected RedisCache redisCache;

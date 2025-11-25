@@ -172,12 +172,28 @@ public class IndexV2Controller {
         Long deptId = SecurityUtils.getDeptId();
         Map<String, Double> result = deptCacheUtils.getOrSet(deptId, "getPanelTodayAvg", () -> {
             List<Long> deviceIds = indexService.getDeviceIds();
+            String today = com.ruoyi.common.utils.DateUtils.getDate(); // 获取当天日期 yyyy-MM-dd
+
             Map<String, Double> data = new HashMap<>();
             data.put("voltage", indexService.getVoltageTodayByDeviceIds(deviceIds));
             data.put("instantFlow", indexService.getRealtimeFlowTodayByDeviceIds(deviceIds));
             data.put("terminalPressure", indexService.getTerminalPressureTodayByDeviceIds(deviceIds));
             data.put("exhaustPressure", indexService.getOutAirCompressTodayByDeviceIds(deviceIds));
             data.put("exhaustTemperature", indexService.getExhaustTemperatureTodayByDeviceIds(deviceIds));
+
+            // 新增: 总电耗
+            Double totalElectricity = indexService.getElectricityCostByDay(today);
+            data.put("totalElectricity", totalElectricity);
+
+            // 新增: 总气量
+            Double totalGas = indexService.getGasCostByDay(today);
+            data.put("totalGas", totalGas);
+
+            // 新增: 气电比 = 总电耗 / 总气量
+            Double gasElectricRatio = (totalGas == null || totalGas == 0.0) ? 0.0 :
+                indexService.roundDouble(totalElectricity / totalGas, indexService.DECIMAL_PLACES);
+            data.put("gasElectricRatio", gasElectricRatio);
+
             return data;
         });
         return AjaxResult.success(result);
