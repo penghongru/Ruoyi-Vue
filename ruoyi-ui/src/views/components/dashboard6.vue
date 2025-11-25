@@ -538,9 +538,9 @@ export default {
                 },
                 {
                   type: 'value',
-                  min: -100,
-                  max: 100,
-                  interval: 50,
+                  min: -80,
+                  max: 20,
+                  interval: 20,
                   axisLabel: {
                     color: '#11e58b',
                     formatter: '{value}'
@@ -1033,9 +1033,9 @@ export default {
               },
               {
                 type: 'value',
-                min: -100,
-                max: 100,
-                interval: 50,
+                min: -80,
+                max: 20,
+                interval: 20,
                 axisLabel: {
                   color: '#11e58b',
                   formatter: '{value}'
@@ -1155,9 +1155,9 @@ export default {
               },
               {
                 type: 'value',
-                min: -100,
-                max: 100,
-                interval: 50,
+                min: -80,
+                max: 20,
+                interval: 20,
                 axisLabel: {
                   color: '#11e58b',
                   formatter: '{value}'
@@ -1235,8 +1235,8 @@ export default {
         this.deviceRunningAnalysisObj.todayDeviceRunRate = res.data.todayDeviceRunRate;
         this.deviceRunningAnalysisObj.m2mDeviceRunRate = res.data.m2mDeviceRunRate;
 
-        // 故障停机时间单位固定为 (1=4094min)
-        var sfObj1 = { sf: '(1=4094min)', max: 100 }
+        // 故障停机时间单位固定为 (1=60min)
+        var sfObj1 = { sf: '(1=60min)', max: 100 }
         var sfObj2 = this.getSfObj(res.data.productions, '万元')
 
         this.deviceRunningAnalysisData = {
@@ -1308,9 +1308,9 @@ export default {
               },
               {
                 type: 'value',
-                min: -100,
-                max: 100,
-                interval: 50,
+                min: -80,
+                max: 20,
+                interval: 20,
                 axisLabel: {
                   color: '#11e58b',
                   formatter: '{value}'

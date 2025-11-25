@@ -585,13 +585,13 @@ public class IndexService extends IndexBasicService {
                 dewPoints.add(0.0);
             }
         }
-        // 获取设备利用率 - 故障停机时间缩放: 1=4094min
+        // 获取设备利用率 - 故障停机时间缩放: 1=60min
         List<Double> deviceStop = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
                 Double stopTime = getDeviceStopByDay(day);
-                deviceStop.add(roundDouble(stopTime / 4094.0, DECIMAL_PLACES)); // 缩放: 1=4094min
+                deviceStop.add(roundDouble(stopTime / 60.0, DECIMAL_PLACES)); // 缩放: 1=60min
             } else {
                 deviceStop.add(0.0);
             }
@@ -733,7 +733,6 @@ public class IndexService extends IndexBasicService {
         }
 
         // 获取单位生产能耗序列 - 注意: 前端将此字段作为"单位生产能耗"显示
-        // 单位生产能耗 = (电费 + 水费) / 产值, 然后缩放: 1=4094kW·h/万元
         List<Double> productions = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
@@ -743,7 +742,6 @@ public class IndexService extends IndexBasicService {
                 Double waterCost = getWaterCostByDay(day);
                 // 计算单位生产能耗: (电费 + 水费) / 产值
                 Double unitCost = production == 0.0 ? 0.0 : (electricityBill) / production;
-                // 缩放: 1=4094kW·h/万元
                 productions.add(roundDouble(unitCost, DECIMAL_PLACES));
             } else {
                 productions.add(0.0);
