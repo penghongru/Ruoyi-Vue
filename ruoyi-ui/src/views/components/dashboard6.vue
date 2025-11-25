@@ -538,9 +538,9 @@ export default {
                 },
                 {
                   type: 'value',
-                  min: -80,
-                  max: 20,
-                  interval: 20,
+                  min: -100,
+                  max: 100,
+                  interval: 50,
                   axisLabel: {
                     color: '#11e58b',
                     formatter: '{value}'
@@ -553,7 +553,7 @@ export default {
               series: [
                   { name: '总气量\n' + sfObj1.sf, type: 'line', data: totalGas, yAxisIndex: 1, barWidth: 12, itemStyle: { color: '#c2fefe' } },
                   { name: '末端压力\n' + sfObj2.sf, type: 'line', data: terminalPressure, yAxisIndex: 2, barWidth: 12, itemStyle: { color: '#f78dc6' } },
-                  { name: '压力露点\n（1=1℃）', type: 'line', data: dewPoint, barWidth: 12, itemStyle: { color: '#18e989' } },
+                  { name: '压力露点\n（1=1℃）', type: 'line', data: dewPoint, yAxisIndex: 3, barWidth: 12, itemStyle: { color: '#18e989' } },
               ]
           }
 
@@ -1033,9 +1033,9 @@ export default {
               },
               {
                 type: 'value',
-                min: -80,
-                max: 20,
-                interval: 20,
+                min: -100,
+                max: 100,
+                interval: 50,
                 axisLabel: {
                   color: '#11e58b',
                   formatter: '{value}'
@@ -1049,7 +1049,7 @@ export default {
                 // { name: '总用能/产值', type: 'line', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
                 { name: '材料损耗率' + sfObj1.sf, type: 'line', data: res.data.materialLossRates, yAxisIndex: 1, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#c54ae1' }, itemStyle: { color: '#fff' } },
                 { name: '不良率' + sfObj2.sf, type: 'line', data: res.data.defectRates, yAxisIndex: 2, barWidth: 14, itemStyle: { color: '#fff04c' } },
-                { name: '压力露点（1=1℃）', type: 'line', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#11e58b' } },
+                { name: '压力露点（1=1℃）', type: 'line', data: res.data.dewPoints, yAxisIndex: 3, barWidth: 14, itemStyle: { color: '#11e58b' } },
 
                 // {
                 //   name: '能源利用率标准',
@@ -1155,9 +1155,9 @@ export default {
               },
               {
                 type: 'value',
-                min: -80,
-                max: 20,
-                interval: 20,
+                min: -100,
+                max: 100,
+                interval: 50,
                 axisLabel: {
                   color: '#11e58b',
                   formatter: '{value}'
@@ -1171,7 +1171,7 @@ export default {
                 // { name: '用水', type: 'line', data: res.data.waters, barWidth: 12, itemStyle: { color: '#C0D0E0' } },
                 // { name: '用电', type: 'line', data: res.data.electricitys, barWidth: 12, itemStyle: { color: '#87B2D8' } },
                 // { name: '用气', type: 'line', data: res.data.gasses, barWidth: 12, itemStyle: { color: '#4678B4' } },
-                { name: '压力露点（1=1℃）', type: 'line', data: res.data.dewPoints, barWidth: 12, itemStyle: { color: '#11e58b' } },
+                { name: '压力露点（1=1℃）', type: 'line', data: res.data.dewPoints, yAxisIndex: 3, barWidth: 12, itemStyle: { color: '#11e58b' } },
                 { name: '产值' + sfObj2.sf, type: 'line', data: res.data.productionsWan, barWidth: 12, yAxisIndex: 2, itemStyle: { color: '#ffa500' } },
                 // { name: '能源利用率', type: 'line', data: res.data.lossRates, barWidth: 12, itemStyle: { color: '#0F203E' } },
                 {
@@ -1308,9 +1308,9 @@ export default {
               },
               {
                 type: 'value',
-                min: -80,
-                max: 20,
-                interval: 20,
+                min: -100,
+                max: 100,
+                interval: 50,
                 axisLabel: {
                   color: '#11e58b',
                   formatter: '{value}'
@@ -1330,7 +1330,7 @@ export default {
                     //     label: { show: true, position: 'end', formatter: '同行标准', color: '#A8D0F5' }
                     // }
                 },
-                { name: '压力露点（1=1℃）', type: 'line', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#11e793' } },
+                { name: '压力露点（1=1℃）', type: 'line', data: res.data.dewPoints, yAxisIndex: 3, barWidth: 14, itemStyle: { color: '#11e793' } },
             ]
         };
       })
