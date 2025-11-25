@@ -77,8 +77,10 @@ public class IndexBasicService {
                 .map(BsDevice::getId)
                 .collect(Collectors.toList());
         return Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+                .map(v -> v / 10.0)
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
+                .map(v -> v / 10.0)
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
     }
@@ -139,8 +141,10 @@ public class IndexBasicService {
                 .map(BsDevice::getId)
                 .collect(Collectors.toList());
         return Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+                .map(v -> v / 10.0)
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
+                .map(v -> v / 10.0)
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
     }
