@@ -564,12 +564,13 @@ public class IndexService extends IndexBasicService {
             }
         }
 
-        // 获取产值序列
+        // 获取产值序列 - 产值缩放: 1=1万元
         List<Double> productions = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
-                productions.add(getProductionValueByDay(day));
+                Double production = getProductionValueByDay(day);
+                productions.add(roundDouble(production / 10000.0, DECIMAL_PLACES)); // 缩放: 1=1万元
             } else {
                 productions.add(0.0);
             }
@@ -584,12 +585,13 @@ public class IndexService extends IndexBasicService {
                 dewPoints.add(0.0);
             }
         }
-        // 获取设备利用率
+        // 获取设备利用率 - 故障停机时间缩放: 1=4094min
         List<Double> deviceStop = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
-                deviceStop.add(getDeviceStopByDay(day));
+                Double stopTime = getDeviceStopByDay(day);
+                deviceStop.add(roundDouble(stopTime / 4094.0, DECIMAL_PLACES)); // 缩放: 1=4094min
             } else {
                 deviceStop.add(0.0);
             }
@@ -665,13 +667,13 @@ public class IndexService extends IndexBasicService {
                 materialLossRates.add(0.0);
             }
         }
-        // 获取fqc不良率(‰) - 将百分比转换为千分比
+        // 获取fqc不良率(‰) - 数据缩放: 1=0.1‰
         List<Double> defectRates = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
                 Double defectRatePercent = getFqcByDay(day); // 获取的是百分比
-                defectRates.add(roundDouble(defectRatePercent / 10.0, DECIMAL_PLACES)); // 转换为千分比
+                defectRates.add(roundDouble(defectRatePercent * 10, DECIMAL_PLACES)); // 缩放: 1=0.1‰
             } else {
                 defectRates.add(0.0);
             }
@@ -718,21 +720,34 @@ public class IndexService extends IndexBasicService {
             }
         }
 
-        // 获取产值序列
-        List<Double> productions = new ArrayList<>();
+        // 获取产值(万元)序列
+        List<Double> productionsWan = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
-                productions.add(getProductionValueByDay(day));
+                Double production = getProductionValueByDay(day);
+                productionsWan.add(roundDouble(production / 10000.0, DECIMAL_PLACES));
             } else {
-                productions.add(0.0);
+                productionsWan.add(0.0);
             }
         }
 
-        // 获取产值(万元)序列
-        List<Double> productionsWan = new ArrayList<>();
-        for (Double production : productions) {
-            productionsWan.add(roundDouble(production / 10000.0, DECIMAL_PLACES));
+        // 获取单位生产能耗序列 - 注意: 前端将此字段作为"单位生产能耗"显示
+        // 单位生产能耗 = (电费 + 水费) / 产值, 然后缩放: 1=4094kW·h/万元
+        List<Double> productions = new ArrayList<>();
+        for (int i = 0; i < days.size(); i++) {
+            String day = days.get(i);
+            Double production = productionsWan.get(i);
+            if (!isAfterToday(day)) {
+                Double electricityBill = getElectricityBillByDay(day);
+                Double waterCost = getWaterCostByDay(day);
+                // 计算单位生产能耗: (电费 + 水费) / 产值
+                Double unitCost = production == 0.0 ? 0.0 : (electricityBill) / production;
+                // 缩放: 1=4094kW·h/万元
+                productions.add(roundDouble(unitCost, DECIMAL_PLACES));
+            } else {
+                productions.add(0.0);
+            }
         }
         // 获取压力露点序列
         List<Double> dewPoints = new ArrayList<>();
@@ -789,8 +804,8 @@ public class IndexService extends IndexBasicService {
             String day = days.get(i);
             if (!isAfterToday(day)) {
                 Double energyCost = electricityBills.get(i) + waters.get(i) * waterFee;
-                Double production = productions.get(i);
-                lossRates.add(roundDouble(energyCost == 0.0 ? 0.0 : production / energyCost, DECIMAL_PLACES));
+                Double productionOriginal = getProductionValueByDay(day); // 使用原始产值计算
+                lossRates.add(roundDouble(energyCost == 0.0 ? 0.0 : productionOriginal / energyCost, DECIMAL_PLACES));
             } else {
                 lossRates.add(0.0);
             }

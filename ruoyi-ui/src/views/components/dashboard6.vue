@@ -1235,8 +1235,9 @@ export default {
         this.deviceRunningAnalysisObj.todayDeviceRunRate = res.data.todayDeviceRunRate;
         this.deviceRunningAnalysisObj.m2mDeviceRunRate = res.data.m2mDeviceRunRate;
 
-        var sfObj1 = this.getSfObj(res.data.productions, 'min')
-        var sfObj2 = this.getSfObj(res.data.productionsWan, '万元')
+        // 故障停机时间单位固定为 (1=4094min)
+        var sfObj1 = { sf: '(1=4094min)', max: 100 }
+        var sfObj2 = this.getSfObj(res.data.productions, '万元')
 
         this.deviceRunningAnalysisData = {
             tooltip: {

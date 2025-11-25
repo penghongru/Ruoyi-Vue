@@ -228,7 +228,9 @@ public class IndexV2Controller {
                     .map(day -> {
                         Map<String, Object> dayData = new HashMap<>();
                         dayData.put("date", day);
-                        dayData.put("totalGas", indexService.getGasCostByDay(day));
+                        // 总气量缩放: 1=32m³
+                        Double totalGas = indexService.getGasCostByDay(day);
+                        dayData.put("totalGas", indexService.roundDouble(totalGas / 32.0, indexService.DECIMAL_PLACES));
                         dayData.put("terminalPressure", indexService.getTerminalPressureByDay(day));
                         dayData.put("dewPoint", indexService.getDewPointByDay(day));
                         return dayData;
