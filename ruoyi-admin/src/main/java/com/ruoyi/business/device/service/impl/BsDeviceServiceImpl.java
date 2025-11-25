@@ -220,7 +220,7 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         fillProductIdFromHardware(bsDevice);
         // 同步终端客户和代理商名称
         syncCustomerAndAgentNames(bsDevice);
-        // 校验排气压力和末端压力开关的租户唯一性
+        // 校验末端压力开关的租户唯一性
         validatePressureSwitchUniqueness(bsDevice, null);
         // 自动设置设备关联状态
         setDeviceRelatedStatus(bsDevice);
@@ -260,7 +260,7 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         fillProductIdFromHardware(bsDevice);
         // 同步终端客户和代理商名称
         syncCustomerAndAgentNames(bsDevice);
-        // 校验排气压力和末端压力开关的租户唯一性（编辑时排除自己）
+        // 校验末端压力开关的租户唯一性（编辑时排除自己）
         validatePressureSwitchUniqueness(bsDevice, bsDevice.getId());
         // 自动设置设备关联状态
         setDeviceRelatedStatus(bsDevice);
@@ -910,7 +910,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     }
 
     /**
-     * 校验排气压力和末端压力开关的租户唯一性
+     * 校验末端压力开关的租户唯一性
+     * 注意: 排气压力开关已取消唯一性限制,允许同一租户下多个设备开启
      *
      * @param bsDevice 设备对象
      * @param excludeDeviceId 排除的设备ID（编辑时排除自己，新增时传null）
@@ -921,17 +922,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
             return;
         }
 
-        // 校验排气压力开关
-        if ("1".equals(bsDevice.getIsExhaustPressure())) {
-            List<BsDevice> existingDevices = bsDeviceMapper.selectExhaustPressureDevices(
-                    bsDevice.getCustomerId(), excludeDeviceId);
-            if (!existingDevices.isEmpty()) {
-                BsDevice existingDevice = existingDevices.get(0);
-                throw new ServiceException(String.format(
-                        "该租户下已有设备【%s】开启了排气压力开关，一个租户只能有一个设备开启排气压力",
-                        existingDevice.getName()));
-            }
-        }
+        // 排气压力开关已取消唯一性限制,允许同一租户下多个设备开启
+        // 不再校验排气压力开关
 
         // 校验末端压力开关
         if ("1".equals(bsDevice.getIsTerminalPressure())) {
