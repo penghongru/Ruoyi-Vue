@@ -151,7 +151,7 @@ public class IndexBasicService {
         String day = DateUtils.getDate();
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
-        return Optional.ofNullable(deviceDataService.getPropertyAvg("排气温度", deviceIds, start, end))
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("进气温度", deviceIds, start, end))
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
     }
@@ -523,7 +523,7 @@ public class IndexBasicService {
     }
 
     /**
-     * 清除指定日期的排气温度缓存
+     * 清除指定日期的进气温度缓存
      *
      * @param day 日期 (yyyy-MM-dd)
      */
@@ -533,10 +533,10 @@ public class IndexBasicService {
     }
 
     /**
-     * 获取指定日期的排气温度平均值（带缓存）
+     * 获取指定日期的进气温度平均值（带缓存）
      *
      * @param day 日期 (yyyy-MM-dd)
-     * @return 排气温度平均值
+     * @return 进气温度平均值
      */
     public Double getExhaustTemperatureByDay(String day) {
         String cacheKey = String.format("index_cache:%s:%s:exhaustTemperature", getDeptId(), day);
@@ -546,16 +546,16 @@ public class IndexBasicService {
     }
 
     /**
-     * 计算指定日期的排气温度平均值（实际计算逻辑）
+     * 计算指定日期的进气温度平均值（实际计算逻辑）
      *
      * @param day 日期 (yyyy-MM-dd)
-     * @return 排气温度平均值
+     * @return 进气温度平均值
      */
     private Double sumExhaustTemperatureByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
-        return Optional.ofNullable(deviceDataService.getPropertyAvg("排气温度", deviceIds, start, end))
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("进气温度", deviceIds, start, end))
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
     }
@@ -587,10 +587,10 @@ public class IndexBasicService {
     }
 
     /**
-     * 获取指定小时的排气温度平均值（带缓存）
+     * 获取指定小时的进气温度平均值（带缓存）
      *
      * @param hour 小时 (yyyy-MM-dd HH)
-     * @return 排气温度平均值
+     * @return 进气温度平均值
      */
     public Double getExhaustTemperatureByHour(String hour) {
         String cacheKey = String.format("index_cache:%s:%s:exhaustTemperature", getDeptId(), hour);
@@ -600,25 +600,25 @@ public class IndexBasicService {
     }
 
     /**
-     * 计算指定小时的排气温度平均值（实际计算逻辑）
+     * 计算指定小时的进气温度平均值（实际计算逻辑）
      *
      * @param hour 小时 (yyyy-MM-dd HH)
-     * @return 排气温度平均值
+     * @return 进气温度平均值
      */
     private Double sumExhaustTemperatureByHour(String hour) {
         String start = hour + ":00:00";
         String end = hour + ":59:59";
         List<Long> deviceIds = getDeviceIds();
-        return Optional.ofNullable(deviceDataService.getPropertyAvg("排气温度", deviceIds, start, end))
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("进气温度", deviceIds, start, end))
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
     }
 
     /**
-     * 获取指定月份的排气温度平均值（带缓存）
+     * 获取指定月份的进气温度平均值（带缓存）
      *
      * @param month 月份 (yyyy-MM)
-     * @return 排气温度平均值
+     * @return 进气温度平均值
      */
     public Double getExhaustTemperatureByMonth(String month) {
         String cacheKey = String.format("index_cache:%s:%s:exhaustTemperature", getDeptId(), month);
@@ -628,10 +628,10 @@ public class IndexBasicService {
     }
 
     /**
-     * 计算指定月份的排气温度平均值（实际计算逻辑 - 并行计算）
+     * 计算指定月份的进气温度平均值（实际计算逻辑 - 并行计算）
      *
      * @param month 月份 (yyyy-MM)
-     * @return 排气温度平均值
+     * @return 进气温度平均值
      */
     private Double sumExhaustTemperatureByMonth(String month) {
         List<String> daysOfMonth = getDaysOfMonthUntilCurrent(month);
