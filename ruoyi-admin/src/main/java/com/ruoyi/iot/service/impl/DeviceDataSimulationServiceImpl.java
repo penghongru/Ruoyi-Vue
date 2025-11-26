@@ -17,6 +17,9 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,6 +33,14 @@ import java.util.List;
 public class DeviceDataSimulationServiceImpl implements DeviceDataSimulationService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DeviceDataSimulationServiceImpl.class);
+
+    /**
+     * UTC时区的日期格式化器
+     * 重要：TDengine REST API (TAOS-RS) 将时间字符串解释为UTC时间，
+     * 因此必须使用UTC时区格式化时间，否则会出现时区偏移问题。
+     */
+    private static final DateTimeFormatter UTC_DATE_FORMATTER =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS").withZone(ZoneOffset.UTC);
 
     @Resource
     private IBsDeviceService deviceService;
@@ -222,7 +233,8 @@ public class DeviceDataSimulationServiceImpl implements DeviceDataSimulationServ
         deviceData.setLoadDate(DateUtils.getNowDate());
 
         // 修复：设置formattedDate，避免TDengine插入时出现'null'错误
-        deviceData.setFormattedDate(DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss.SSS", DateUtils.getNowDate()));
+        // 重要：使用UTC时区格式化，因为TDengine REST API将时间字符串解释为UTC时间
+        deviceData.setFormattedDate(UTC_DATE_FORMATTER.format(Instant.now()));
 
         // 修复：设置网关信息（包括gatewayCode，避免表名中出现unknown）
         if (device.getGatewayId() != null) {

@@ -40,6 +40,9 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.concurrent.TimeoutException;
 import javax.servlet.http.HttpServletResponse;
 import java.util.*;
@@ -60,6 +63,14 @@ import java.util.concurrent.TimeUnit;
 public class BsDeviceDataController extends BaseController {
     private static final Logger log = LoggerFactory.getLogger(BsDeviceDataController.class);
     private static final Map<String, CompletableFuture<?>> computationCache = new ConcurrentHashMap<>();
+
+    /**
+     * UTC时区的日期格式化器
+     * 重要：TDengine REST API (TAOS-RS) 将时间字符串解释为UTC时间，
+     * 因此必须使用UTC时区格式化时间，否则会出现时区偏移问题。
+     */
+    private static final DateTimeFormatter UTC_DATE_FORMATTER =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS").withZone(ZoneOffset.UTC);
 
     @Resource(name = "bsDeviceDataServiceImpl")
     private IBsDeviceDataService bsDeviceDataService;
@@ -100,7 +111,8 @@ public class BsDeviceDataController extends BaseController {
         data.setOriginValue("手动录入");
 
         // 修复：设置formattedDate，避免TDengine插入时出现'null'错误
-        data.setFormattedDate(DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss.SSS", now));
+        // 重要：使用UTC时区格式化，因为TDengine REST API将时间字符串解释为UTC时间
+        data.setFormattedDate(UTC_DATE_FORMATTER.format(Instant.now()));
 
         BsDevice device = deviceService.selectBsDeviceById(deviceId);
         if (device == null) {

@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.constants.CommandConstant;
 import com.ruoyi.iot.collector.DeviceDataCollector;
-import com.ruoyi.iot.handler.NettyServerHandler;
+import com.ruoyi.iot.service.GatewayCommandService;
 import com.ruoyi.iot.util.GatewayStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -91,6 +91,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     private RealTimeDataCacheService realTimeDataCacheService;
     @Resource
     private AsyncRefreshRealTimeDataService asyncRefreshRealTimeDataService;
+    @Resource
+    private GatewayCommandService gatewayCommandService;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -360,13 +362,14 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         BsDevice device = selectBsDeviceById(deviceId);
         BsGateway gateway = gatewayService.selectBsGatewayByDeviceId(deviceId);
 
+        if (gateway == null || !GatewayStatus.RUNNING.equals(gateway.getGatewayStatus())) {
+            throw new ServiceException("当前网关不在线或不存在");
+        }
+
         // 如果是BT网关,添加子网关编码前缀
         String finalCommand = formatCommandForBtGateway(device, gateway, command);
 
-        return Optional.ofNullable(gateway)
-                .filter(g -> GatewayStatus.RUNNING.equals(g.getGatewayStatus()))
-                .map(g -> NettyServerHandler.sendCommandAndWait(g, finalCommand))
-                .orElseThrow(() -> new ServiceException("当前网关不在线或不存在"));
+        return gatewayCommandService.sendCommand(gateway, finalCommand);
     }
 
     @Override
@@ -446,16 +449,15 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         BsDevice device = Optional.ofNullable(selectBsDeviceById(deviceId))
                 .orElseThrow(() -> new ServiceException("设备不存在"));
 
-        String formatCommand = deviceDataCollector.formatCmdCode(device, command);
-
-        return Optional.ofNullable(device.getGatewayId())
+        BsGateway gateway = Optional.ofNullable(device.getGatewayId())
                 .map(gatewayService::selectBsGatewayById)
-                .map(gateway -> {
-                    // 如果是BT网关,添加子网关编码前缀
-                    String finalCommand = formatCommandForBtGateway(device, gateway, formatCommand);
-                    return NettyServerHandler.sendCommandAndWait(gateway, finalCommand);
-                })
                 .orElseThrow(() -> new ServiceException("网关不存在或离线"));
+
+        String formatCommand = deviceDataCollector.formatCmdCode(device, command);
+        // 如果是BT网关,添加子网关编码前缀
+        String finalCommand = formatCommandForBtGateway(device, gateway, formatCommand);
+
+        return gatewayCommandService.sendCommand(gateway, finalCommand);
     }
 
     @Override
@@ -519,7 +521,7 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
             throw new ServiceException("网关离线，无法发送命令");
         }
 
-        return NettyServerHandler.sendCommandAndWait(gateway, setCommand);
+        return gatewayCommandService.sendCommand(gateway, setCommand);
     }
 
     @Override

@@ -76,13 +76,11 @@ public class IndexBasicService {
                 .stream().filter(device -> "1".equals(device.getIsExhaustPressure()))
                 .map(BsDevice::getId)
                 .collect(Collectors.toList());
-        return (Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+        return roundDouble((Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
                 .map(v -> v / 10.0)
-                .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
                 .map(v -> v / 10.0)
-                .map(v -> roundDouble(v, DECIMAL_PLACES))
-                .orElse(0.0)) / 2.0;
+                .orElse(0.0)) / 2.0,DECIMAL_PLACES);
     }
 
     public double getRealtimeFlowTodayByDeviceIds(List<Long> deviceIds) {
@@ -103,6 +101,17 @@ public class IndexBasicService {
         String day = DateUtils.getDate();
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
+        // 过滤出开启了"是否压力露点统计"开关的设备
+        deviceIds = Optional.ofNullable(deviceService.selectBsDeviceByIds(deviceIds))
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> "1".equals(device.getIsDewPointStat()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        // 如果没有符合条件的设备，添加-1避免SQL错误
+        if (deviceIds.isEmpty()) {
+            deviceIds.add(-1L);
+        }
         return Optional.ofNullable(deviceDataService.getPropertyAvg("压力露点", deviceIds, start, end))
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
@@ -140,13 +149,11 @@ public class IndexBasicService {
                 .filter(device -> "1".equals(device.getIsTerminalPressure()))
                 .map(BsDevice::getId)
                 .collect(Collectors.toList());
-        return (Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+        return roundDouble((Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
                 .map(v -> v / 10.0)
-                .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
                 .map(v -> v / 10.0)
-                .map(v -> roundDouble(v, DECIMAL_PLACES))
-                .orElse(0.0)) / 2.0;
+                .orElse(0.0)) / 2.0,DECIMAL_PLACES);
     }
 
     /**
@@ -476,6 +483,17 @@ public class IndexBasicService {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
+        // 过滤出开启了"是否压力露点统计"开关的设备
+        deviceIds = Optional.ofNullable(deviceService.selectBsDeviceByIds(deviceIds))
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> "1".equals(device.getIsDewPointStat()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        // 如果没有符合条件的设备，添加-1避免SQL错误
+        if (deviceIds.isEmpty()) {
+            deviceIds.add(-1L);
+        }
         return Optional.ofNullable(deviceDataService.getPropertyAvg("压力露点", deviceIds, start, end))
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
@@ -526,11 +544,9 @@ public class IndexBasicService {
             deviceIds.add(-1L);
         }
 
-        return (Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
-                .map(v -> roundDouble(v, DECIMAL_PLACES))
+        return roundDouble((Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
                 .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
-                .map(v -> roundDouble(v, DECIMAL_PLACES))
-                .orElse(0.0)) / 2.0;
+                .orElse(0.0)) / 2.0,DECIMAL_PLACES);
     }
 
     /**
@@ -592,6 +608,17 @@ public class IndexBasicService {
         String start = hour + ":00:00";
         String end = hour + ":59:59";
         List<Long> deviceIds = getDeviceIds();
+        // 过滤出开启了"是否压力露点统计"开关的设备
+        deviceIds = Optional.ofNullable(deviceService.selectBsDeviceByIds(deviceIds))
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> "1".equals(device.getIsDewPointStat()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        // 如果没有符合条件的设备，添加-1避免SQL错误
+        if (deviceIds.isEmpty()) {
+            deviceIds.add(-1L);
+        }
         return Optional.ofNullable(deviceDataService.getPropertyAvg("压力露点", deviceIds, start, end))
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);

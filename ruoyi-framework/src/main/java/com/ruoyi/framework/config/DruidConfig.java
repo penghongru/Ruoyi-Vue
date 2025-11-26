@@ -66,10 +66,10 @@ public class DruidConfig
         
         // 明确设置TDengine的验证查询，避免使用默认的 SELECT 1 FROM DUAL
         dataSource.setValidationQuery("SELECT 1");
-        dataSource.setTestOnBorrow(false);  // 禁用获取连接时的验证，避免TDengine语法不兼容
+        dataSource.setTestOnBorrow(true);   // 启用获取连接时的验证，避免使用已关闭的连接
         dataSource.setTestOnReturn(false);  // 禁用归还连接时的验证
-        dataSource.setTestWhileIdle(true);  // 仅在空闲时验证
-        
+        dataSource.setTestWhileIdle(true);  // 空闲时也验证
+
         // 连接池配置
         dataSource.setInitialSize(30);
         dataSource.setMinIdle(120);
@@ -110,10 +110,10 @@ public class DruidConfig
         
         // 明确设置TDengine的验证查询，避免使用默认的 SELECT 1 FROM DUAL
         dataSource.setValidationQuery("SELECT 1");
-        dataSource.setTestOnBorrow(false);      // 禁用获取连接时的验证，提升写入性能
+        dataSource.setTestOnBorrow(true);       // 启用获取连接时的验证，避免使用已关闭的连接
         dataSource.setTestOnReturn(false);      // 禁用归还连接时的验证
-        dataSource.setTestWhileIdle(true);      // 仅在空闲时验证
-        
+        dataSource.setTestWhileIdle(true);      // 空闲时也验证
+
         // 采集数据源配置优化（优化写入性能）
         dataSource.setInitialSize(20);           // 初始连接数
         dataSource.setMinIdle(30);              // 最小空闲连接数
@@ -151,10 +151,10 @@ public class DruidConfig
         
         // 明确设置TDengine的验证查询，避免使用默认的 SELECT 1 FROM DUAL
         dataSource.setValidationQuery("SELECT 1");
-        dataSource.setTestOnBorrow(false);      // 禁用获取连接时的验证
+        dataSource.setTestOnBorrow(true);       // 启用获取连接时的验证，避免使用已关闭的连接
         dataSource.setTestOnReturn(false);      // 禁用归还连接时的验证
-        dataSource.setTestWhileIdle(true);      // 仅在空闲时验证
-        
+        dataSource.setTestWhileIdle(true);      // 空闲时也验证
+
         // 业务数据源配置优化（优化查询性能）
         dataSource.setInitialSize(10);           // 初始连接数
         dataSource.setMinIdle(15);              // 最小空闲连接数

@@ -253,6 +253,10 @@ public class BsDevice extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "是否干燥机电耗统计")
     private String isDryerFlow;
 
+    @Excel(name = "是否压力露点统计")
+    @ApiModelProperty(value = "是否压力露点统计")
+    private String isDewPointStat;
+
     @Excel(name = "关联电表id")
     @ApiModelProperty(value = "关联电表id")
     private Long relatedMeterId;
@@ -703,6 +707,14 @@ public class BsDevice extends BaseEntity implements IDataBelong {
         return isDryerFlow;
     }
 
+    public void setIsDewPointStat(String isDewPointStat) {
+        this.isDewPointStat = isDewPointStat;
+    }
+
+    public String getIsDewPointStat() {
+        return isDewPointStat;
+    }
+
     public void setRelatedMeterId(Long relatedMeterId) {
         this.relatedMeterId = relatedMeterId;
     }
@@ -867,6 +879,7 @@ public class BsDevice extends BaseEntity implements IDataBelong {
             .append("isTotalFlow", getIsTotalFlow())
             .append("isAirPowerCost", getIsAirPowerCost())
             .append("isDryerFlow", getIsDryerFlow())
+            .append("isDewPointStat", getIsDewPointStat())
             .append("isDeviceRelated", getIsDeviceRelated())
             .append("isExhaustPressure", getIsExhaustPressure())
             .append("isTerminalPressure", getIsTerminalPressure())

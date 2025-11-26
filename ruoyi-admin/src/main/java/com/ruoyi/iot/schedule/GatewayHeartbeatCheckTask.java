@@ -155,8 +155,6 @@ public class GatewayHeartbeatCheckTask {
 
             // 如果也没有注册时间，认为超时
             if (signDate == null) {
-                LOGGER.warn("[网关心跳检测] 网关[{}]没有心跳时间、读取时间和注册时间记录，判定为超时",
-                    gateway.getCode());
                 return true;
             }
 
@@ -192,7 +190,6 @@ public class GatewayHeartbeatCheckTask {
 
         // 4. 如果心跳时间差超过阈值，认为超时
         if (heartbeatTimeDiff >= HEARTBEAT_TIMEOUT_MILLIS) {
-            LOGGER.warn("[网关心跳检测] 网关[{}]读取时间和心跳时间都超时，判定为离线", gateway.getCode());
             return true;
         }
 

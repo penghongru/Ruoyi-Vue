@@ -30,6 +30,14 @@ import java.util.List;
 public class TDengineJdbcUtil {
     private static final Logger log = LoggerFactory.getLogger(TDengineJdbcUtil.class);
 
+    /**
+     * UTC时区的日期格式化器
+     * 重要：TDengine REST API (TAOS-RS) 将时间字符串解释为UTC时间，
+     * 因此必须使用UTC时区格式化时间，否则会出现时区偏移问题。
+     */
+    private static final DateTimeFormatter UTC_DATE_FORMATTER =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS").withZone(ZoneOffset.UTC);
+
     @Resource(name = "tdengineBusinessDataSource")
     private DataSource tdengineDataSource;
 
@@ -124,7 +132,8 @@ public class TDengineJdbcUtil {
     public boolean insertDeviceData(String deviceCode, String dataValue,
                                     String originValue, String batchNo) {
         // 格式化日期为TDengine支持的格式：'2023-04-04 12:00:00.000'
-        String formattedDate = DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss.SSS",DateUtils.getNowDate());
+        // 重要：使用UTC时区格式化，因为TDengine REST API将时间字符串解释为UTC时间
+        String formattedDate = UTC_DATE_FORMATTER.format(Instant.now());
 
         // 构建SQL语句
         String sql = String.format(
