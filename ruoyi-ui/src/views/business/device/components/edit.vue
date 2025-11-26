@@ -370,6 +370,20 @@
               </el-col>
               <el-col :span="8">
                 <div class="m-t el-input el-input-group el-input-group--prepend">
+                  <div class="el-input-group__prepend">是否压力露点统计</div>
+                  <div class="el-input__inner">
+                    <el-radio-group v-model="form.isDewPointStat">
+                      <el-radio
+                        v-for="dict in dict.type.sys_int_yes_no"
+                        :key="dict.value"
+                        :label="dict.value"
+                      >{{ dict.label }} </el-radio>
+                    </el-radio-group>
+                  </div>
+                </div>
+              </el-col>
+              <el-col :span="8">
+                <div class="m-t el-input el-input-group el-input-group--prepend">
                   <div class="el-input-group__prepend">是否排气压力</div>
                   <div class="el-input__inner">
                     <el-radio-group v-model="form.isExhaustPressure">
@@ -847,6 +861,7 @@ export default {
         isTotalFlow: null,
         isAirPowerCost: null,
         isDryerFlow: null,
+        isDewPointStat: null,
         isExhaustPressure: null,
         isTerminalPressure: null,
         delFlag: null,
