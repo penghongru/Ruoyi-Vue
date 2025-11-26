@@ -26,26 +26,26 @@
             </div>
             <div class="m-t-lg w100 df-c pos-r">
               <Meter :chart-data="energyConsumptionMeterData.electricity" v-if="energyConsumptionMeterData.electricity.series" />
-              <div class="pos-a f11" style="top: 108px;">实时用电</div>
-              <div class="pos-a f11" style="top: 120px;">
-                昨日：{{ formatValue(energyConsumptionData.electricity.yesterday) }} KWH
+              <div class="pos-a f11 t-c" style="top: 110px; line-height: 16px;">
+                <div>实时用电</div>
+                <div>昨日：{{ formatValue(energyConsumptionData.electricity.yesterday) }} KWH</div>
               </div>
             </div>
 
             <div class="df-c m-ts">
               <div class="w100 df-c pos-r">
                 <Meter :chart-data="energyConsumptionMeterData.water" v-if="energyConsumptionMeterData.water.series" />
-                <div class="pos-a f12" style="top: 55px;">实时用水</div>
-                <div class="pos-a f12" style="top: 120px;">
-                  昨日：{{ formatValue(energyConsumptionData.water.yesterday) }} 吨
+                <div class="pos-a f11 t-c" style="top: 110px; line-height: 16px;">
+                  <div>实时用水</div>
+                  <div>昨日：{{ formatValue(energyConsumptionData.water.yesterday) }} 吨</div>
                 </div>
               </div>
 
               <div class="w100 df-c pos-r">
                 <Meter :chart-data="energyConsumptionMeterData.carbon" v-if="energyConsumptionMeterData.carbon.series" />
-                <div class="pos-a f12" style="top: 55px;">实时碳排放</div>
-                <div class="pos-a f12" style="top: 120px;">
-                  昨日：{{ formatValue(energyConsumptionData.carbon.yesterday) }} kgCO₂
+                <div class="pos-a f11 t-c" style="top: 110px; line-height: 16px;">
+                  <div>实时碳排放</div>
+                  <div>昨日：{{ formatValue(energyConsumptionData.carbon.yesterday) }} kgCO₂</div>
                 </div>
               </div>
             </div>
@@ -475,18 +475,18 @@ export default {
           for (var idx in res.data) {
             xAxis.push(res.data[idx].date)
             totalGas.push(res.data[idx].totalGas)
-            terminalPressure.push(res.data[idx].terminalPressure)
+            terminalPressure.push(res.data[idx].terminalPressure / 10)
             dewPoint.push(res.data[idx].dewPoint)
           }
 
           var sfObj1 = this.getSfObj(totalGas, 'm³')
-          var sfObj2 = this.getSfObj(terminalPressure, 'mpa', '0.1')
+          // var sfObj2 = this.getSfObj(terminalPressure, 'mpa', '0.1')
 
 
           this.panelRangeDailyData = {
               tooltip: { trigger: 'axis' },
               legend: {
-                  data: ['总气量\n' + sfObj1.sf, '末端压力\n' + sfObj2.sf, '压力露点\n（1=1℃）'],
+                  data: ['总气量\n' + sfObj1.sf, '末端压力\n1=0.1MPa', '压力露点\n（1=1℃）'],
                   textStyle: { color: '#b8d9ff' }
               },
               grid: { left: 50, right: 50, top: 35, bottom: 30 },
@@ -526,8 +526,8 @@ export default {
                 {
                   type: 'value',
                   min: 0,
-                  max: sfObj2.max,
-                  interval: parseInt(sfObj2.max / 5),
+                  max: 10,
+                  interval: 2,
                   axisLabel: {
                     color: '#11e58b00',
                     formatter: '{value}'
@@ -552,7 +552,7 @@ export default {
               ],
               series: [
                   { name: '总气量\n' + sfObj1.sf, type: 'line', data: totalGas, yAxisIndex: 1, barWidth: 12, itemStyle: { color: '#c2fefe' } },
-                  { name: '末端压力\n' + sfObj2.sf, type: 'line', data: terminalPressure, yAxisIndex: 2, barWidth: 12, itemStyle: { color: '#f78dc6' } },
+                  { name: '末端压力\n1=0.1MPa', type: 'line', data: terminalPressure, yAxisIndex: 2, barWidth: 12, itemStyle: { color: '#f78dc6' } },
                   { name: '压力露点\n（1=1℃）', type: 'line', data: dewPoint, yAxisIndex: 3, barWidth: 12, itemStyle: { color: '#18e989' } },
               ]
           }
@@ -699,8 +699,6 @@ export default {
         } else {
           this.energyConsumptionData.productionCost.today = '0.0'
         }
-
-        this.energyConsumptionData.electricity.today = 120
 
         this.energyConsumptionMeterData.electricity = {
           series: [
