@@ -18,15 +18,27 @@ import java.util.stream.Collectors;
 /**
  * 网关采集任务合并类
  * 将同一网关下的多个设备采集请求合并为一次批量采集
- * 
+ *
+ * <p>锁机制说明：</p>
+ * <ul>
+ *   <li>taskLock 是任务内部的状态保护锁，用于保护 deviceRequests 的并发访问</li>
+ *   <li>网关级别的通信锁由 {@link com.ruoyi.iot.lock.GatewayLockManager} 统一管理</li>
+ *   <li>实际的设备采集通过 DeviceDataCollector 执行，会自动获取网关锁</li>
+ * </ul>
+ *
  * @author system
  * @date 2025-01-18
  */
 public class GatewayCollectionTask {
     private static final Logger log = LoggerFactory.getLogger(GatewayCollectionTask.class);
-    
+
     private final BsGateway gateway;
     private final Map<Long, DeviceCollectionRequest> deviceRequests = new ConcurrentHashMap<>();
+
+    /**
+     * 任务内部状态保护锁
+     * 注意：这不是网关通信锁，只用于保护任务状态的并发访问
+     */
     private final ReentrantLock taskLock = new ReentrantLock();
     private final AtomicBoolean isExecuting = new AtomicBoolean(false);
     private final AtomicBoolean isCompleted = new AtomicBoolean(false);

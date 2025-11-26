@@ -19,7 +19,7 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.constants.BelongType;
 import com.ruoyi.iot.gateway.GatewayCacheManager;
 import com.ruoyi.iot.handler.BaseHandler;
-import com.ruoyi.iot.handler.NettyServerHandler;
+import com.ruoyi.iot.service.GatewayCommandService;
 import com.ruoyi.iot.util.GatewayStatus;
 import com.ruoyi.utils.Belong;
 import com.ruoyi.utils.BelongUtil;
@@ -58,6 +58,8 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     private IBsEndCustomerService endCustomerService;
     @Resource
     private RealTimeDataCacheService realTimeDataCacheService;
+    @Resource
+    private GatewayCommandService gatewayCommandService;
 
     @Override
     public boolean checkCodeExist(String code) {
@@ -291,9 +293,11 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     @Override
     public String sendCommand(String id, String command) {
         long gatewayId = Long.parseLong(id);
-        return Optional.ofNullable(selectBsGatewayById(gatewayId))
-                .map(gateway -> NettyServerHandler.sendCommandAndWait(gateway, command))
-                .orElse("");
+        BsGateway gateway = selectBsGatewayById(gatewayId);
+        if (gateway == null) {
+            return "";
+        }
+        return gatewayCommandService.sendCommand(gateway, command);
     }
 
     @Override

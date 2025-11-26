@@ -26,15 +26,19 @@ import java.util.stream.Collectors;
  * 实时数据采集服务
  * 专门用于实时数据查询接口，不存储数据到TDengine
  *
+ * <p>锁机制说明：</p>
+ * <ul>
+ *   <li>网关级别的锁由 {@link com.ruoyi.iot.lock.GatewayLockManager} 统一管理</li>
+ *   <li>所有采集入口（定时任务、实时数据刷新等）都通过 DeviceDataCollector 间接使用同一个锁</li>
+ *   <li>同一网关下的设备采集会自动串行执行，不同网关可以并行</li>
+ * </ul>
+ *
  * @author system
  * @date 2025-01-18
  */
 @Service
 public class RealTimeDataCollectionService {
     private static final Logger log = LoggerFactory.getLogger(RealTimeDataCollectionService.class);
-
-    // 注意：网关级别的锁已移至 DeviceDataCollector 中统一管理
-    // 这样可以确保所有采集入口（定时任务、实时数据刷新等）都使用同一个锁
 
     @Resource
     private RealTimeDataCacheService cacheService;
@@ -55,7 +59,6 @@ public class RealTimeDataCollectionService {
 
     /**
      * 实时采集设备数据并返回格式化结果
-     * 注意：网关级别的锁已移至 DeviceDataCollector 中统一管理
      *
      * @param deviceId 设备ID
      * @return 格式化的属性历史数据列表
@@ -78,6 +81,12 @@ public class RealTimeDataCollectionService {
         if (gateway == null) {
             log.warn("设备关联的网关不存在: deviceId={}, gatewayId={}", deviceId, device.getGatewayId());
             return Collections.emptyList();
+        }
+
+        // 2.1 检查网关是否在线
+        if (GatewayStatus.OFFLINE.equals(gateway.getGatewayStatus())) {
+            log.warn("网关离线，无法采集设备数据: deviceId={}, gatewayCode={}", deviceId, gateway.getCode());
+            throw new ServiceException("网关离线，无法连接设备");
         }
 
         // 3. 获取硬件信息（带缓存）

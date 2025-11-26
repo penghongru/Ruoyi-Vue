@@ -19,8 +19,18 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 
 /**
- * Concurrent Real-time Data Collection Service
- * Solve device data collection problems in high concurrency scenarios
+ * 高并发实时数据采集服务
+ * 解决高并发场景下的设备数据采集问题
+ *
+ * <p>锁机制说明：</p>
+ * <ul>
+ *   <li>网关级别的锁由 {@link com.ruoyi.iot.lock.GatewayLockManager} 统一管理</li>
+ *   <li>设备级别的锁（deviceLocks）用于防止同一设备的并发采集请求</li>
+ *   <li>网关任务合并（gatewayTasks）用于将同一网关下的多个设备请求合并</li>
+ * </ul>
+ *
+ * <p>注意：此服务中的设备锁是应用层面的防重复请求机制，
+ * 与 GatewayLockManager 中的网关锁是不同层次的锁。</p>
  *
  * @author system
  * @date 2025-01-18
@@ -28,20 +38,25 @@ import java.util.stream.Collectors;
 @Service
 public class ConcurrentRealTimeDataService {
     private static final Logger log = LoggerFactory.getLogger(ConcurrentRealTimeDataService.class);
-    
+
     @Resource
     private RealTimeDataCacheService cacheService;
-    
+
     @Resource
     private DeviceDataCollector deviceDataCollector;
-    
+
     @Resource
     private RealTimeDataCollectionService realTimeDataCollectionService;
-    
-    // Device-level collection locks - prevent concurrent collection of the same device
+
+    /**
+     * 设备级别的采集锁 - 防止同一设备的并发采集请求
+     * 注意：这是应用层面的防重复请求机制，与网关锁是不同层次
+     */
     private final ConcurrentMap<Long, ReentrantLock> deviceLocks = new ConcurrentHashMap<>();
 
-    // Gateway-level collection task merging - merge device collection requests under the same gateway
+    /**
+     * 网关级别的采集任务合并 - 将同一网关下的多个设备请求合并为一次批量采集
+     */
     private final ConcurrentMap<String, GatewayCollectionTask> gatewayTasks = new ConcurrentHashMap<>();
 
     // Device collection result cache - return cached results directly for requests of the same device in a short time
