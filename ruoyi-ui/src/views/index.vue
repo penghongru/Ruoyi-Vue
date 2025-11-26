@@ -83,8 +83,8 @@ export default {
       if (!this.isAdmin) {
         this.rolesKey = 't' + this.$store.state.user.dashboardFlag
       }
-      this.isAdmin = false
-      this.rolesKey = 't6'
+      // this.isAdmin = false
+      // this.rolesKey = 't6'
     },
     goTarget(href) {
       window.open(href, "_blank");

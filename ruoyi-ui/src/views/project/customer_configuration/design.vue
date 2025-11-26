@@ -668,12 +668,12 @@ export default {
         item.productId = material.productId
         item.img = this.getDeviceImg(material)
       } else {
-        if (material.img) {
-          item.img = this.baseUrl + material.img
-        } else {
-          item.productId = material.productId
-          item.img = this.getDeviceImg(material)
-        }
+        // if (material.img) {
+        //   item.img = this.baseUrl + material.img
+        // } else {
+        // }
+        item.productId = material.productId
+        item.img = this.getDeviceImg(material)
       }
       if (material.url) {
         item.img = material.url
