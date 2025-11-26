@@ -114,7 +114,8 @@ public class RealTimeDataCollectionService {
                 freshData = deviceDataCollector.collectDataFromDevice(gateway, device);
             } catch (Exception e) {
                 // 捕获采集过程中的异常（包括超时异常）
-                log.error("采集设备数据异常: deviceId={}, deviceName={}, error={}",
+                // 设备超时是预期行为，使用 WARN 级别，不打印堆栈
+                log.warn("采集设备数据异常: deviceId={}, deviceName={}, error={}",
                     deviceId, device.getName(), e.getMessage());
 
                 // 检查是否是超时异常
@@ -165,11 +166,12 @@ public class RealTimeDataCollectionService {
 
         } catch (ServiceException e) {
             // ServiceException 直接抛出，让上层处理
-            log.error("实时采集设备数据失败: deviceId={}", deviceId, e);
+            // 设备超时是预期行为，使用 WARN 级别，不打印堆栈
+            log.warn("实时采集设备数据失败: deviceId={}, error={}", deviceId, e.getMessage());
             throw e;
         } catch (Exception e) {
             // 其他异常记录日志并返回空集合
-            log.error("实时采集设备数据失败: deviceId={}", deviceId, e);
+            log.error("实时采集设备数据失败: deviceId={}, error={}", deviceId, e.getMessage(), e);
             return Collections.emptyList();
         }
     }

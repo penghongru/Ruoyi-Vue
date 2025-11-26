@@ -123,8 +123,8 @@ public class AlertService {
                 try {
                     // 从故障单中提取设备ID和属性ID
                     if (faultBill.getDeviceId() == null || faultBill.getPropertyId() == null) {
-                        LOGGER.warn("故障单[{}]缺少设备ID或属性ID，无法恢复缓存 (deviceId={}, propertyId={})",
-                            faultBill.getId(), faultBill.getDeviceId(), faultBill.getPropertyId());
+                        // 历史数据可能不完整，使用 DEBUG 级别静默处理
+                        LOGGER.debug("故障单[{}]缺少设备ID或属性ID，跳过缓存恢复", faultBill.getId());
                         continue;
                     }
 

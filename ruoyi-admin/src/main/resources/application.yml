@@ -182,7 +182,7 @@ spring:
         testOnBorrow: true   # 启用获取连接时的验证，避免使用已关闭的连接
         testOnReturn: false  # 禁用归还连接时的验证
         # 禁用所有过滤器
-        filters: none
+        filters: ""
         # 禁用连接池初始验证 - 避免验证查询问题
         initConnectionSqls: SELECT 1
         # 初始化最小连接
@@ -222,7 +222,7 @@ spring:
         testOnBorrow: true   # 启用获取连接时的验证，避免使用已关闭的连接
         testOnReturn: false  # 禁用归还连接时的验证
         # 禁用所有过滤器
-        filters: none
+        filters: ""
         # 采集数据源连接池配置（优化写入性能）
         initialSize: 50
         # 最小连接池数量
@@ -266,7 +266,7 @@ spring:
         testOnBorrow: true   # 启用获取连接时的验证，避免使用已关闭的连接
         testOnReturn: false  # 禁用归还连接时的验证
         # 禁用所有过滤器
-        filters: none
+        filters: ""
         # 业务数据源连接池配置（优化查询性能）
         initialSize: 10
         # 最小连接池数量

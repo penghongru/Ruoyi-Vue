@@ -97,14 +97,18 @@ public class HeartbeatHandler extends BaseHandler<Object> {
                     case 2:
                         try {
                             int signStrength = Integer.parseInt(hexToDecimal(stringToHexFast(item)));
-                            LOGGER.info("[网关心跳] 解析到信号强度: {}", signStrength);
+                            LOGGER.debug("[网关心跳] 解析到信号强度: {}", signStrength);
                             if (signStrength >= 0 && signStrength <= 32) {
                                 heartBeatMap.put("信号强度", signStrength);
                             } else {
-                                LOGGER.warn("[网关心跳] 网关[{}]信号强度超出范围: {}", gatewayCode, signStrength);
+                                // 信号强度超出范围，使用默认值0，改为 DEBUG 级别
+                                LOGGER.debug("[网关心跳] 网关[{}]信号强度超出范围: {}，使用默认值0", gatewayCode, signStrength);
+                                heartBeatMap.put("信号强度", 0);
                             }
                         } catch (Exception e) {
-                            LOGGER.error("[网关心跳] 网关[{}]解析信号强度失败: {}", gatewayCode, e.getMessage());
+                            // 解析失败，使用默认值0，改为 DEBUG 级别
+                            LOGGER.debug("[网关心跳] 网关[{}]解析信号强度失败: {}，使用默认值0", gatewayCode, e.getMessage());
+                            heartBeatMap.put("信号强度", 0);
                         }
                         break;
                     case 0:
@@ -115,28 +119,28 @@ public class HeartbeatHandler extends BaseHandler<Object> {
 
             LOGGER.info("[网关心跳] 心跳包解析结果: {}", JSONObject.toJSONString(heartBeatMap));
 
-            if (heartBeatMap.containsKey("信号强度")) {
-                BsGateway gateway = gatewayService.selectBsGatewayByCode(gatewayCode);
+            // 无论是否包含信号强度，都应该更新心跳时间
+            BsGateway gateway = gatewayService.selectBsGatewayByCode(gatewayCode);
 
-                if (gateway != null) {
-                    LOGGER.info("[网关心跳] 网关[{}]更新前状态: {}", gatewayCode, gateway.getGatewayStatus());
+            if (gateway != null) {
+                LOGGER.debug("[网关心跳] 网关[{}]更新前状态: {}", gatewayCode, gateway.getGatewayStatus());
 
-                    // 更新心跳包特有的信息
+                // 更新心跳包特有的信息
+                if (heartBeatMap.containsKey("信号强度")) {
                     gateway.setSignStrength(heartBeatMap.get("信号强度").toString());
-                    gateway.setCoordinate(heartBeatMap.get("坐标").toString());
-                    gateway.setGatewayStatus(GatewayStatus.RUNNING);
-
-                    // 使用统一的心跳服务更新心跳时间
-                    gatewayHeartbeatService.updateHeartbeat(gateway, "heartbeat");
-
-                    LOGGER.info("[网关心跳] 网关[{}]心跳包处理成功，状态已更新为运行，信号强度: {}",
-                        gatewayCode, heartBeatMap.get("信号强度"));
-                } else {
-                    LOGGER.warn("[网关心跳] 网关[{}]不存在，无法更新心跳数据", gatewayCode);
                 }
+                if (heartBeatMap.containsKey("坐标")) {
+                    gateway.setCoordinate(heartBeatMap.get("坐标").toString());
+                }
+                gateway.setGatewayStatus(GatewayStatus.RUNNING);
+
+                // 使用统一的心跳服务更新心跳时间
+                gatewayHeartbeatService.updateHeartbeat(gateway, "heartbeat");
+
+                LOGGER.debug("[网关心跳] 网关[{}]心跳包处理成功，状态已更新为运行，信号强度: {}",
+                    gatewayCode, heartBeatMap.getOrDefault("信号强度", "未知"));
             } else {
-                LOGGER.warn("[网关心跳] 网关[{}]心跳包不包含信号强度，数据: {}",
-                    gatewayCode, JSONObject.toJSONString(heartBeatMap));
+                LOGGER.warn("[网关心跳] 网关[{}]不存在，无法更新心跳数据", gatewayCode);
             }
 
         } catch (Exception e) {

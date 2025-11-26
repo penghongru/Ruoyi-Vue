@@ -153,6 +153,17 @@ public class NettyServerHandler extends BaseHandler<Object> {
                 LOGGER.debug("响应数据校验通过: 网关={}", gatewayCode);
                 validationPassed = true;
             } else {
+                // 检查是否是站号不匹配（可能是其他设备的响应）
+                String failReason = validationResult.getMessage();
+                if (failReason != null && failReason.contains("站号不匹配")) {
+                    // 站号不匹配，说明这是其他设备的响应，忽略它，继续等待正确的响应
+                    LOGGER.warn("【响应忽略】网关: {}, 收到其他设备的响应，继续等待。原因: {}, 响应数据: {}",
+                        gatewayCode, failReason, hexData);
+                    // 不消费future，不清理Channel，让它继续等待正确的响应
+                    return;
+                }
+
+                // 其他校验失败（如CRC错误、数据长度错误等），返回空并清理
                 LOGGER.error("【校验失败】网关: {}, 原因: {}, 发送指令: {}, 响应数据: {}",
                     gatewayCode, validationResult.getMessage(), sentCommand, hexData);
                 future.complete("");

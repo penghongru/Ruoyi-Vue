@@ -286,7 +286,8 @@ public class AsyncRefreshRealTimeDataService {
                     }
 
                 } catch (Exception e) {
-                    log.error("设备[{}({})]实时数据采集异常", code, id, e);
+                    // 设备超时是预期行为，使用 WARN 级别，不打印堆栈
+                    log.warn("设备[{}({})]实时数据采集异常: {}", code, id, e.getMessage());
 
                     // 采集异常时，尝试返回旧缓存
                     DeviceRealtimeCache oldCache = getCacheFromRedis(id);

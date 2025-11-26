@@ -173,27 +173,54 @@ public class HardwareCollectionLogger {
 
     /**
      * 记录异常日志
+     * 对于预期的超时异常使用 WARN 级别，不打印堆栈
+     * 对于其他异常使用 ERROR 级别，打印完整堆栈
      */
     public void logException(String stage, String errorMessage, Throwable throwable) {
         CollectionContext context = getCurrentContext();
+
+        // 判断是否为预期的超时异常（无响应、超时等）
+        boolean isExpectedTimeout = errorMessage != null &&
+                (errorMessage.contains("无响应") ||
+                 errorMessage.contains("响应为空") ||
+                 errorMessage.contains("超时") ||
+                 errorMessage.contains("timeout"));
+
         if (context == null) {
             // 如果没有上下文，直接记录异常
-            LOGGER.error("{} [UNKNOWN] [{}] 硬件数据采集异常: {}", LOG_PREFIX, stage, errorMessage, throwable);
+            if (isExpectedTimeout) {
+                LOGGER.warn("{} [UNKNOWN] [{}] 硬件数据采集异常: {}", LOG_PREFIX, stage, errorMessage);
+            } else {
+                LOGGER.error("{} [UNKNOWN] [{}] 硬件数据采集异常: {}", LOG_PREFIX, stage, errorMessage, throwable);
+            }
             return;
         }
 
         context.setCurrentStage(CollectionStage.ERROR);
         context.addException(errorMessage);
 
-        LOGGER.error("{} [{}] [{}] [网关:{}] [设备:{}] {} 异常: {}",
-                LOG_PREFIX,
-                context.getRequestId(),
-                CollectionStage.ERROR.getDescription(),
-                context.getGatewayCode(),
-                context.getDeviceCode(),
-                stage,
-                errorMessage,
-                throwable);
+        if (isExpectedTimeout) {
+            // 预期的超时异常，使用 WARN 级别，不打印堆栈
+            LOGGER.warn("{} [{}] [{}] [网关:{}] [设备:{}] {} 异常: {}",
+                    LOG_PREFIX,
+                    context.getRequestId(),
+                    CollectionStage.ERROR.getDescription(),
+                    context.getGatewayCode(),
+                    context.getDeviceCode(),
+                    stage,
+                    errorMessage);
+        } else {
+            // 其他异常，使用 ERROR 级别，打印完整堆栈
+            LOGGER.error("{} [{}] [{}] [网关:{}] [设备:{}] {} 异常: {}",
+                    LOG_PREFIX,
+                    context.getRequestId(),
+                    CollectionStage.ERROR.getDescription(),
+                    context.getGatewayCode(),
+                    context.getDeviceCode(),
+                    stage,
+                    errorMessage,
+                    throwable);
+        }
     }
 
     /**
