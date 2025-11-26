@@ -357,6 +357,20 @@ public class DeviceDataCollector {
             return Collections.emptyList();
         }
 
+        // 采集成功后更新网关心跳时间和读取时间
+        if (result != null && !result.isEmpty()) {
+            try {
+                Date now = new Date();
+                gatewayHeartbeatService.updateHeartbeatOnly(gateway, "device_collection");
+                gatewayService.updateGatewayReadDateOnly(gateway.getCode(), now);
+                LOGGER.debug(">>> 设备[{}]采集完成，网关[{}]心跳时间和读取时间已更新",
+                    device.getName(), gateway.getCode());
+            } catch (Exception e) {
+                LOGGER.warn(">>> 更新网关[{}]心跳时间和读取时间失败: {}",
+                    gateway.getCode(), e.getMessage());
+            }
+        }
+
         return result;
     }
 
