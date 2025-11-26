@@ -44,7 +44,8 @@ public class NettyServerHandler extends BaseHandler<Object> {
     // 单个指令响应超时时间（毫秒）
     // 这是指令实际发送后，等待设备响应的超时时间
     // 不包含排队等待时间（排队等待由批量采集超时兜底）
-    private static final long COMMAND_RESPONSE_TIMEOUT = 3000;
+    // 注：从3000ms调整为5000ms，因为某些Modbus设备响应时间较长，3秒偏短
+    private static final long COMMAND_RESPONSE_TIMEOUT = 5000;
 
     // 指令等待超时时间（毫秒）
     // 这是 future.get() 的兜底超时时间，防止设备完全不响应导致线程永远等待
