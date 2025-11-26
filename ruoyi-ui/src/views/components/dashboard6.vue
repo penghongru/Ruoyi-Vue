@@ -480,7 +480,7 @@ export default {
           }
 
           var sfObj1 = this.getSfObj(totalGas, 'm³')
-          var sfObj2 = this.getSfObj(res.data.productionsWan, 'mpa')
+          var sfObj2 = this.getSfObj(terminalPressure, 'mpa', '0.1')
 
 
           this.panelRangeDailyData = {
@@ -748,7 +748,7 @@ export default {
               },
               detail: {
                 valueAnimation: true,
-                fontSize: 30,
+                fontSize: 28,
                 formatter: '{value}',
                 lineStyle: {
                   color: '#fff',
@@ -769,6 +769,10 @@ export default {
           series: [
             {
               type: 'gauge',
+              startAngle: 200,
+              endAngle: -20,
+              min: 0,
+              max: this.energyConsumptionData.water.today < 100 ? 100 : parseInt(this.energyConsumptionData.water.today + this.energyConsumptionData.water.today / 10),
               axisLine: {
                 lineStyle: {
                   width: 6,
@@ -786,15 +790,15 @@ export default {
               },
               axisTick: {
                 distance: -20,
-                length: 5,
+                length: 3,
                 lineStyle: {
                   color: '#fff',
                   width: 2
                 }
               },
               splitLine: {
-                distance: -20,
-                length: 20,
+                distance: -15,
+                length: 15,
                 lineStyle: {
                   color: '#fff',
                   width: 2
@@ -807,7 +811,7 @@ export default {
               },
               detail: {
                 valueAnimation: true,
-                fontSize: 34,
+                fontSize: 28,
                 formatter: '{value}',
                 lineStyle: {
                   color: '#fff',
@@ -828,6 +832,10 @@ export default {
           series: [
             {
               type: 'gauge',
+              startAngle: 200,
+              endAngle: -20,
+              min: 0,
+              max: this.energyConsumptionData.carbon.today < 100 ? 100 : parseInt(this.energyConsumptionData.carbon.today + this.energyConsumptionData.carbon.today / 10),
               axisLine: {
                 lineStyle: {
                   width: 6,
@@ -845,15 +853,15 @@ export default {
               },
               axisTick: {
                 distance: -20,
-                length: 5,
+                length: 3,
                 lineStyle: {
                   color: '#fff',
                   width: 2
                 }
               },
               splitLine: {
-                distance: -20,
-                length: 20,
+                distance: -15,
+                length: 15,
                 lineStyle: {
                   color: '#fff',
                   width: 2
@@ -866,7 +874,7 @@ export default {
               },
               detail: {
                 valueAnimation: true,
-                fontSize: 34,
+                fontSize: 28,
                 formatter: '{value}',
                 lineStyle: {
                   color: '#fff',
@@ -912,7 +920,7 @@ export default {
       this.loadEnergyUseRateAnalysis();
       this.loadDeviceRunningAnalysis();
     },
-    getSfObj (list, unit = '‰') {
+    getSfObj (list, unit = '‰', def = '1') {
       var ret = {
         max: 0,
         sf: ''
@@ -926,7 +934,7 @@ export default {
 
       if (ret.max == 0) {
         ret.max = 100
-        ret.sf = `(1=1${unit})`
+        ret.sf = `(1=${def}${unit})`
       } else if (ret.max < 100) {
         if (ret.max < 1) {
           if (ret.max >= 0.1) {

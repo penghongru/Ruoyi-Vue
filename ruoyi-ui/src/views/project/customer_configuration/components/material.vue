@@ -105,11 +105,11 @@ export default {
       style.width = '100%'
       style.height = '100%'
       if (this.obj.color === 'red') {
-        style.background = '#ab737c'
+        style.background = '#9b8387'
       } else if (this.obj.color === 'green') {
-        style.background = '#b5edd5'
+        style.background = '#89c8ad'
       } else if (this.obj.color === 'blue') {
-        style.background = '#bbdef7'
+        style.background = '#97b7ce'
       }
       
       var width = this.obj.width
@@ -146,7 +146,7 @@ export default {
           style.height = height + 'px'
           break
       }
-      style.borderRadius = '5px'
+      // style.borderRadius = '5px'
       return style
     },
     getPageInLineStyleByKey (key) {
@@ -218,11 +218,11 @@ export default {
       style.width = '100%'
       style.height = '100%'
       if (this.obj.color === 'red') {
-        style.background = '#ab737c'
+        style.background = '#9b8387'
       } else if (this.obj.color === 'green') {
-        style.background = '#b5edd5'
+        style.background = '#89c8ad'
       } else if (this.obj.color === 'blue') {
-        style.background = '#bbdef7'
+        style.background = '#97b7ce'
       }
       if (this.obj.line === 'dot') {
         style.backgroundSize = '100% 100%'
@@ -237,14 +237,14 @@ export default {
           style.borderColor = 'rgb(115 154 183)'
         }
       } else if (this.obj.line === 'horizontal' || this.obj.line === 'vertical'){
-        style.borderRadius = '5px'
+        // style.borderRadius = '5px'
         if (this.obj.size === 'thick') {
           style.padding = '3px 0'
         } else {
           style.padding = '0'
         }
       } else {
-        style.borderRadius = '5px'
+        // style.borderRadius = '5px'
       }
       return style
     },
