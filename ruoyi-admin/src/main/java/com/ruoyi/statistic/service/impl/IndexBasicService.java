@@ -76,13 +76,11 @@ public class IndexBasicService {
                 .stream().filter(device -> "1".equals(device.getIsExhaustPressure()))
                 .map(BsDevice::getId)
                 .collect(Collectors.toList());
-        return (Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+        return roundDouble((Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
                 .map(v -> v / 10.0)
-                .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
                 .map(v -> v / 10.0)
-                .map(v -> roundDouble(v, DECIMAL_PLACES))
-                .orElse(0.0)) / 2.0;
+                .orElse(0.0)) / 2.0,DECIMAL_PLACES);
     }
 
     public double getRealtimeFlowTodayByDeviceIds(List<Long> deviceIds) {
@@ -151,13 +149,11 @@ public class IndexBasicService {
                 .filter(device -> "1".equals(device.getIsTerminalPressure()))
                 .map(BsDevice::getId)
                 .collect(Collectors.toList());
-        return (Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+        return roundDouble((Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
                 .map(v -> v / 10.0)
-                .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
                 .map(v -> v / 10.0)
-                .map(v -> roundDouble(v, DECIMAL_PLACES))
-                .orElse(0.0)) / 2.0;
+                .orElse(0.0)) / 2.0,DECIMAL_PLACES);
     }
 
     /**
@@ -548,11 +544,9 @@ public class IndexBasicService {
             deviceIds.add(-1L);
         }
 
-        return (Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
-                .map(v -> roundDouble(v, DECIMAL_PLACES))
+        return roundDouble((Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
                 .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
-                .map(v -> roundDouble(v, DECIMAL_PLACES))
-                .orElse(0.0)) / 2.0;
+                .orElse(0.0)) / 2.0,DECIMAL_PLACES);
     }
 
     /**
