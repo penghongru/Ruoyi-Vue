@@ -131,9 +131,9 @@ public class DeviceDataCacheManager {
 
     /**
      * 获取设备实时数据（主接口）
-     * - 缓存存在：直接返回（定时采集会定期更新缓存）
-     * - 缓存不存在且有进行中任务：等待复用
-     * - 缓存不存在且无任务：创建新采集任务
+     * - 缓存存在且足够新：直接返回
+     * - 缓存存在但不够新：先返回缓存，同时异步刷新
+     * - 缓存不存在：同步等待采集完成
      *
      * @param deviceId 设备ID
      * @return 设备实时数据
@@ -145,19 +145,63 @@ public class DeviceDataCacheManager {
 
         String deviceCode = getDeviceCode(deviceId);
 
-        // 1. 检查缓存是否存在（只要存在就直接返回，定时采集会定期更新）
+        // 1. 检查缓存
         DeviceDataCache cache = getCacheFromRedis(deviceId);
+
         if (cache != null && cache.getData() != null && !cache.getData().isEmpty()) {
             long ageSeconds = cache.getAgeInSeconds();
-            log.debug("设备[{}({})]缓存命中，缓存年龄: {}秒，直接返回", deviceCode, deviceId, ageSeconds);
+
+            // 1.1 缓存足够新，直接返回
+            if (cache.isFresh(CACHE_FRESH_THRESHOLD_SECONDS)) {
+                log.debug("设备[{}({})]缓存足够新({}秒)，直接返回", deviceCode, deviceId, ageSeconds);
+                return cache.getData();
+            }
+
+            // 1.2 缓存存在但不够新，先返回缓存，同时异步刷新
+            log.debug("设备[{}({})]缓存已过期({}秒)，返回缓存并异步刷新", deviceCode, deviceId, ageSeconds);
+            triggerAsyncRefresh(deviceId, deviceCode);
             return cache.getData();
         }
 
-        // 2. 缓存不存在，获取或创建采集任务
-        log.info("设备[{}({})]缓存不存在，触发采集任务", deviceCode, deviceId);
+        // 2. 缓存不存在，同步等待采集完成
+        log.info("设备[{}({})]缓存不存在，同步等待采集", deviceCode, deviceId);
+        return waitForCollection(deviceId, deviceCode);
+    }
+
+    /**
+     * 触发异步刷新（不阻塞当前请求）
+     */
+    private void triggerAsyncRefresh(Long deviceId, String deviceCode) {
+        // 检查是否已有进行中的任务
+        CollectionTaskWrapper existing = runningTasks.get(deviceId);
+        if (existing != null && existing.isUsable()) {
+            log.debug("设备[{}({})]已有采集任务进行中，跳过异步刷新", deviceCode, deviceId);
+            return;
+        }
+
+        // 异步触发采集（不等待结果）
+        executorService.submit(() -> {
+            try {
+                log.debug("设备[{}({})]开始异步刷新", deviceCode, deviceId);
+                List<PropertyHistory> data = collectionService.collectRealTimeData(deviceId);
+
+                if (data != null && !data.isEmpty()) {
+                    DeviceDataCache newCache = new DeviceDataCache(deviceId, data);
+                    saveCacheToRedis(newCache);
+                    log.debug("设备[{}({})]异步刷新成功，数据条数: {}", deviceCode, deviceId, data.size());
+                }
+            } catch (Exception e) {
+                log.warn("设备[{}({})]异步刷新失败: {}", deviceCode, deviceId, e.getMessage());
+            }
+        });
+    }
+
+    /**
+     * 同步等待采集完成
+     */
+    private List<PropertyHistory> waitForCollection(Long deviceId, String deviceCode) {
         CompletableFuture<List<PropertyHistory>> future = getOrCreateCollectionTask(deviceId);
 
-        // 3. 等待任务完成
         try {
             List<PropertyHistory> result = future.get(COLLECTION_TIMEOUT_SECONDS, TimeUnit.SECONDS);
             if (result != null && !result.isEmpty()) {
