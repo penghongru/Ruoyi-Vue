@@ -131,9 +131,9 @@ public class DeviceDataCacheManager {
 
     /**
      * 获取设备实时数据（主接口）
-     * - 缓存足够新(5秒内)：直接返回
-     * - 有进行中任务：等待复用
-     * - 否则：创建新采集任务
+     * - 缓存存在：直接返回（定时采集会定期更新缓存）
+     * - 缓存不存在且有进行中任务：等待复用
+     * - 缓存不存在且无任务：创建新采集任务
      *
      * @param deviceId 设备ID
      * @return 设备实时数据
@@ -145,14 +145,16 @@ public class DeviceDataCacheManager {
 
         String deviceCode = getDeviceCode(deviceId);
 
-        // 1. 检查缓存是否足够新
+        // 1. 检查缓存是否存在（只要存在就直接返回，定时采集会定期更新）
         DeviceDataCache cache = getCacheFromRedis(deviceId);
-        if (cache != null && cache.isFresh(CACHE_FRESH_THRESHOLD_SECONDS)) {
-            log.debug("设备[{}({})]缓存足够新({}秒内)，直接返回", deviceCode, deviceId, CACHE_FRESH_THRESHOLD_SECONDS);
+        if (cache != null && cache.getData() != null && !cache.getData().isEmpty()) {
+            long ageSeconds = cache.getAgeInSeconds();
+            log.debug("设备[{}({})]缓存命中，缓存年龄: {}秒，直接返回", deviceCode, deviceId, ageSeconds);
             return cache.getData();
         }
 
-        // 2. 获取或创建采集任务
+        // 2. 缓存不存在，获取或创建采集任务
+        log.info("设备[{}({})]缓存不存在，触发采集任务", deviceCode, deviceId);
         CompletableFuture<List<PropertyHistory>> future = getOrCreateCollectionTask(deviceId);
 
         // 3. 等待任务完成
