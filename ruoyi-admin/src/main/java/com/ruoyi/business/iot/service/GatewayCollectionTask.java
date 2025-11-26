@@ -31,11 +31,9 @@ public class GatewayCollectionTask {
     private final AtomicBoolean isExecuting = new AtomicBoolean(false);
     private final AtomicBoolean isCompleted = new AtomicBoolean(false);
     
-    // 任务合并等待时间
+    // 任务合并等待时间（毫秒）
+    // 等待一小段时间，让同一网关下的多个设备请求合并到一起
     private static final long MERGE_DELAY_MS = 100;
-    
-    // 任务超时时间
-    private static final long TASK_TIMEOUT_MS = 5000;
     
     private volatile long lastRequestTime = System.currentTimeMillis();
     private ScheduledFuture<?> executionTask;
@@ -141,76 +139,48 @@ public class GatewayCollectionTask {
     
     /**
      * 执行批量采集逻辑
+     * 重要：同一网关下的设备必须串行采集，因为共用同一个信道
      */
     private void executeBatchCollection(Map<Long, DeviceCollectionRequest> requests) {
         DeviceDataCollector collector = SpringUtils.getBean(DeviceDataCollector.class);
         RealTimeDataCollectionService realTimeService = SpringUtils.getBean(RealTimeDataCollectionService.class);
-        
-        // 并行采集所有设备
-        List<CompletableFuture<Void>> collectionFutures = requests.values().stream()
-            .map(request -> CompletableFuture.runAsync(() -> {
-                try {
-                    BsDevice device = request.getDevice();
-                    log.debug("开始采集设备: {}", device.getName());
-                    
-                    // 采集单个设备数据
-                    List<BsDeviceData> rawData = collector.collectDataFromDevice(gateway, device);
-                    
-                    // 转换为PropertyHistory格式
-                    List<PropertyHistory> propertyHistories;
-                    if (rawData != null && !rawData.isEmpty()) {
-                        // 使用现有的转换逻辑
-                        propertyHistories = realTimeService.buildPropertyHistoryFromRawData(device, rawData);
-                    } else {
-                        // 没有数据时返回空结构
-                        propertyHistories = realTimeService.buildEmptyPropertyHistory(device);
-                    }
-                    
-                    // 完成请求
-                    request.getFuture().complete(propertyHistories);
-                    log.debug("设备{}采集完成，数据条数: {}", device.getName(), propertyHistories.size());
-                    
-                } catch (Exception e) {
-                    log.error("设备{}采集失败", request.getDevice().getName(), e);
-                    request.getFuture().complete(Collections.emptyList());
+
+        // 串行采集所有设备（同一网关共用信道，必须串行）
+        int successCount = 0;
+        int failCount = 0;
+
+        for (DeviceCollectionRequest request : requests.values()) {
+            try {
+                BsDevice device = request.getDevice();
+                log.debug("开始采集设备: {}", device.getName());
+
+                // 采集单个设备数据
+                List<BsDeviceData> rawData = collector.collectDataFromDevice(gateway, device);
+
+                // 转换为PropertyHistory格式
+                List<PropertyHistory> propertyHistories;
+                if (rawData != null && !rawData.isEmpty()) {
+                    // 使用现有的转换逻辑
+                    propertyHistories = realTimeService.buildPropertyHistoryFromRawData(device, rawData);
+                    successCount++;
+                } else {
+                    // 没有数据时返回空结构
+                    propertyHistories = realTimeService.buildEmptyPropertyHistory(device);
+                    failCount++;
                 }
-            }, getExecutor()))
-            .collect(Collectors.toList());
-        
-        // 等待所有采集完成
-        try {
-            CompletableFuture.allOf(collectionFutures.toArray(new CompletableFuture[0]))
-                .get(TASK_TIMEOUT_MS, TimeUnit.MILLISECONDS);
-            
-            log.info("网关{}批量采集全部完成", gateway.getName());
-            
-        } catch (TimeoutException e) {
-            log.warn("网关{}批量采集超时", gateway.getName());
-            
-            // 取消未完成的任务
-            for (CompletableFuture<Void> future : collectionFutures) {
-                if (!future.isDone()) {
-                    future.cancel(true);
-                }
-            }
-            
-            // 完成所有未完成的请求
-            for (DeviceCollectionRequest request : requests.values()) {
-                if (!request.getFuture().isDone()) {
-                    request.getFuture().complete(Collections.emptyList());
-                }
-            }
-            
-        } catch (Exception e) {
-            log.error("网关{}批量采集等待异常", gateway.getName(), e);
-            
-            // 完成所有未完成的请求
-            for (DeviceCollectionRequest request : requests.values()) {
-                if (!request.getFuture().isDone()) {
-                    request.getFuture().complete(Collections.emptyList());
-                }
+
+                // 完成请求
+                request.getFuture().complete(propertyHistories);
+                log.debug("设备{}采集完成，数据条数: {}", device.getName(), propertyHistories.size());
+
+            } catch (Exception e) {
+                log.error("设备{}采集失败: {}", request.getDevice().getName(), e.getMessage());
+                request.getFuture().complete(Collections.emptyList());
+                failCount++;
             }
         }
+
+        log.info("网关{}批量采集完成，成功: {}，失败: {}", gateway.getName(), successCount, failCount);
     }
     
     /**

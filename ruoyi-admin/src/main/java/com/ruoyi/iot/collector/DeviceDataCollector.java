@@ -31,8 +31,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 
 /**
@@ -42,6 +44,20 @@ import java.util.stream.Collectors;
 @Component
 public class DeviceDataCollector {
     private static final Logger LOGGER = LoggerFactory.getLogger("iot-collector");
+
+    /**
+     * 网关级别的锁，确保同一网关下的设备串行采集
+     * Key: 网关ID, Value: 该网关的锁
+     *
+     * 重要：这个锁用于协调多个采集入口（定时任务、实时数据刷新等）对同一网关的访问
+     */
+    private static final ConcurrentHashMap<String, ReentrantLock> GATEWAY_LOCKS = new ConcurrentHashMap<>();
+
+    /**
+     * 获取网关锁的超时时间（秒）
+     * 考虑到网关下可能有多个设备需要采集，设置为60秒
+     */
+    private static final int GATEWAY_LOCK_TIMEOUT_SECONDS = 60;
 
     // 硬件信息缓存
     private LoadingCache<Long, BsHardware> hardwareCache;
@@ -125,19 +141,55 @@ public class DeviceDataCollector {
     
     /**
      * 采集网关下所有设备的数据
+     * 使用网关级别的锁，确保同一网关在同一时间只有一个采集任务在执行
      *
      * @param gateway 网关
      * @return 采集到的设备数据列表
      */
     public List<BsDeviceData> collectDataFromGateway(BsGateway gateway) {
+        // ✅ 跳过BT开头的大网关（Android App会自动采集并上报子网关数据）
+        if (gateway.getCode() != null && gateway.getCode().startsWith("BT")) {
+            LOGGER.info(">>> 跳过BT大网关[{} ({})]的数据采集，该网关由Android App自动采集上报",
+                    gateway.getName(), gateway.getCode());
+            return Collections.emptyList();
+        }
+
+        // 获取网关锁
+        String gatewayId = gateway.getId();
+        ReentrantLock gatewayLock = GATEWAY_LOCKS.computeIfAbsent(gatewayId, k -> new ReentrantLock(true));
+
+        boolean lockAcquired = false;
         try {
-            // ✅ 跳过BT开头的大网关（Android App会自动采集并上报子网关数据）
-            if (gateway.getCode() != null && gateway.getCode().startsWith("BT")) {
-                LOGGER.info(">>> 跳过BT大网关[{} ({})]的数据采集，该网关由Android App自动采集上报",
-                        gateway.getName(), gateway.getCode());
+            // 尝试获取网关锁
+            lockAcquired = gatewayLock.tryLock(GATEWAY_LOCK_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            if (!lockAcquired) {
+                LOGGER.warn(">>> 获取网关[{} ({})]锁超时，跳过本次采集（可能有其他采集任务正在执行）",
+                    gateway.getName(), gateway.getCode());
                 return Collections.emptyList();
             }
 
+            LOGGER.debug(">>> 获取网关[{} ({})]锁成功", gateway.getName(), gateway.getCode());
+
+            // 执行实际的采集逻辑
+            return doCollectDataFromGateway(gateway);
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            LOGGER.error(">>> 获取网关[{} ({})]锁被中断", gateway.getName(), gateway.getCode());
+            return Collections.emptyList();
+        } finally {
+            if (lockAcquired) {
+                gatewayLock.unlock();
+                LOGGER.debug(">>> 释放网关[{} ({})]锁", gateway.getName(), gateway.getCode());
+            }
+        }
+    }
+
+    /**
+     * 执行实际的网关数据采集逻辑（已持有网关锁）
+     */
+    private List<BsDeviceData> doCollectDataFromGateway(BsGateway gateway) {
+        try {
             // 查询网关下的所有设备
             BsDevice query = new BsDevice();
             query.setGatewayId(gateway.getId());
@@ -149,9 +201,6 @@ public class DeviceDataCollector {
             }
 
             // 串行采集设备数据
-            // 说明：同一网关下的设备采集本来就是串行的（受信道锁限制），
-            // 使用线程池并发提交只会增加复杂度和顺序不确定性，没有性能提升。
-            // 因此改为直接串行调用，保证设备按顺序采集，日志清晰，易于排查问题。
             List<BsDeviceData> result = new ArrayList<>();
             int successCount = 0;
             int failCount = 0;
@@ -167,8 +216,8 @@ public class DeviceDataCollector {
                             i + 1, deviceList.size(), device.getName(),
                             device.getCode(), device.getCmdCode());
 
-                    // 优化：直接使用已查询的设备对象，避免重复查询数据库
-                    List<BsDeviceData> data = collectDataFromDevice(gateway, device);
+                    // 直接调用内部方法，不需要再获取锁
+                    List<BsDeviceData> data = doCollectDataFromDevice(gateway, device);
 
                     if (data != null && !data.isEmpty()) {
                         result.addAll(data);
@@ -185,7 +234,6 @@ public class DeviceDataCollector {
                     failCount++;
                     LOGGER.error(">>> 采集设备[{} ({})]数据异常: {}",
                             device.getName(), device.getCode(), e.getMessage(), e);
-                    // 继续采集下一个设备，不中断整个流程
                 }
             }
 
@@ -198,14 +246,11 @@ public class DeviceDataCollector {
                     gateway.getName(), gateway.getCode(), deviceList.size(),
                     successCount, failCount, result.size(), totalTime);
 
-            // 性能优化：采集完成后统一更新心跳时间和读取时间（只有成功采集到数据时才更新）
-            // 避免每条指令都更新数据库，减少数据库压力
+            // 性能优化：采集完成后统一更新心跳时间和读取时间
             if (successCount > 0) {
                 try {
                     Date now = new Date();
-                    // 更新心跳时间
                     gatewayHeartbeatService.updateHeartbeatOnly(gateway, "data_collection");
-                    // 更新读取时间
                     gatewayService.updateGatewayReadDateOnly(gateway.getCode(), now);
                     LOGGER.debug(">>> 网关[{}]心跳时间和读取时间已更新", gateway.getCode());
                 } catch (Exception e) {
@@ -320,13 +365,51 @@ public class DeviceDataCollector {
     }
     
     /**
-     * 采集单个设备的数据
+     * 采集单个设备的数据（外部调用入口）
+     * 使用网关级别的锁，确保同一网关在同一时间只有一个采集任务在执行
      *
      * @param gateway 网关
      * @param device 设备
      * @return 采集到的设备数据列表
      */
     public List<BsDeviceData> collectDataFromDevice(BsGateway gateway, BsDevice device) {
+        // 获取网关锁
+        String gatewayId = gateway.getId();
+        ReentrantLock gatewayLock = GATEWAY_LOCKS.computeIfAbsent(gatewayId, k -> new ReentrantLock(true));
+
+        boolean lockAcquired = false;
+        try {
+            // 尝试获取网关锁
+            lockAcquired = gatewayLock.tryLock(GATEWAY_LOCK_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            if (!lockAcquired) {
+                LOGGER.warn(">>> 获取网关[{} ({})]锁超时，跳过设备[{}]采集",
+                    gateway.getName(), gateway.getCode(), device.getName());
+                return Collections.emptyList();
+            }
+
+            LOGGER.debug(">>> 获取网关[{} ({})]锁成功，开始采集设备[{}]",
+                gateway.getName(), gateway.getCode(), device.getName());
+
+            // 执行实际的采集逻辑
+            return doCollectDataFromDevice(gateway, device);
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            LOGGER.error(">>> 获取网关[{} ({})]锁被中断", gateway.getName(), gateway.getCode());
+            return Collections.emptyList();
+        } finally {
+            if (lockAcquired) {
+                gatewayLock.unlock();
+                LOGGER.debug(">>> 释放网关[{} ({})]锁", gateway.getName(), gateway.getCode());
+            }
+        }
+    }
+
+    /**
+     * 执行实际的设备数据采集逻辑（已持有网关锁）
+     * 内部方法，由 collectDataFromDevice 和 doCollectDataFromGateway 调用
+     */
+    private List<BsDeviceData> doCollectDataFromDevice(BsGateway gateway, BsDevice device) {
         // 开始硬件数据采集流程
         CollectionContext context = hardwareCollectionLogger.startCollection();
 
@@ -361,7 +444,7 @@ public class DeviceDataCollector {
                 hardwareCollectionLogger.logException("命令解析", "设备没有配置数据读取指令", null);
                 return Collections.emptyList();
             }
-            
+
             // 执行命令并解析响应
             List<BsDeviceData> deviceData = new ArrayList<>();
             boolean hasRealData = false;
