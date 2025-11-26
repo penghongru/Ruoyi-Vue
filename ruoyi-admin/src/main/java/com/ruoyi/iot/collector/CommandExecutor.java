@@ -48,14 +48,11 @@ public class CommandExecutor {
     public String sendCommandWithRetry(BsGateway gateway, String command) {
         String cacheKey = gateway.getCode() + "_" + command;
 
-        // 性能优化：只更新read_date字段，避免全表更新和不必要的业务逻辑（如归属同步检查）
-        gatewayService.updateGatewayReadDateOnly(gateway.getCode(), new Date());
-
         // 先查缓存
         String cachedResponse = commandResultCache.getIfPresent(cacheKey);
         if (cachedResponse != null) {
             LOGGER.debug("命令缓存命中: {}", cacheKey);
-            // 缓存命中时没有实际与网关通信,不更新心跳时间
+            // 缓存命中时没有实际与网关通信,不更新心跳时间和读取时间
             return cachedResponse;
         }
 
@@ -73,6 +70,10 @@ public class CommandExecutor {
                 // 说明: 网关在心跳包间隔周期内如果向服务器返回了数据,就不会发送心跳包
                 // 因此需要将数据返回也视为"心跳",更新网关的心跳时间
                 gatewayHeartbeatService.updateHeartbeatOnly(gateway, "data_collection");
+
+                // 修复: 只有在成功收到网关响应后才更新读取时间
+                // 之前的逻辑是在发送命令前就更新读取时间，导致即使网关无响应，读取时间也会被更新
+                gatewayService.updateGatewayReadDateOnly(gateway.getCode(), new Date());
 
                 return response;
             } else {
