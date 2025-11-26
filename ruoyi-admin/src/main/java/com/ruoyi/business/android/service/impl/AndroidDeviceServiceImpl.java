@@ -12,6 +12,7 @@ import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.business.device.mapper.BsGatewayMapper;
 import com.ruoyi.business.device.mapper.BsHardwareMapper;
+import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductPropertyService;
 import com.ruoyi.business.iot.util.TDengineCollectorJdbcUtil;
@@ -67,6 +68,9 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
 
     @Resource
     private GatewayHeartbeatService gatewayHeartbeatService;
+
+    @Resource
+    private IBsGatewayService gatewayService;
 
     @Autowired
     private ServerConfig serverConfig;
@@ -415,17 +419,12 @@ public class AndroidDeviceServiceImpl implements IAndroidDeviceService {
             }
             log.info("查询到网关: ID={}, Name={}", gateway.getId(), gateway.getName());
 
-            // 3. 更新网关读取时间
+            // 3. 更新网关读取时间和状态（统一使用Service方法，确保缓存同步）
             Date now = new Date();
-            gatewayMapper.updateGatewayReadDate(imei, now);
+            gatewayService.updateGatewayReadDateAndStatusOnly(imei, now, GatewayStatus.RUNNING);
+            log.debug("Android设备[{}]上传数据，读取时间和状态已更新", imei);
 
-            // 4. 如果网关是离线状态，恢复为运行状态
-            if (GatewayStatus.OFFLINE.equals(gateway.getGatewayStatus())) {
-                gatewayMapper.updateGatewayStatus(imei, GatewayStatus.RUNNING);
-                log.info("Android设备[{}]上传数据，网关从离线恢复为运行状态", imei);
-            }
-
-            // 5. 生成批次号
+            // 4. 生成批次号
             String batchNo = DateUtils.parseDateToStr("yyyyMMddHHmmss", DateUtils.getNowDate());
 
             // 6. 遍历每个设备的hex数据

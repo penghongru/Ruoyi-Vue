@@ -15,7 +15,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.lock.GatewayLockManager;
 import com.ruoyi.iot.parser.ResponseParser;
 import com.ruoyi.iot.service.DeviceDataSimulationService;
-import com.ruoyi.iot.service.GatewayHeartbeatService;
+import com.ruoyi.iot.util.GatewayStatus;
 import com.ruoyi.iot.util.HardwareCollectionLogger;
 import com.ruoyi.iot.util.CollectionContext;
 import org.slf4j.Logger;
@@ -61,9 +61,6 @@ public class DeviceDataCollector {
 
     @Resource
     private IBsGatewayService gatewayService;
-
-    @Resource
-    private GatewayHeartbeatService gatewayHeartbeatService;
 
     @Resource
     private CommandExecutor commandExecutor;
@@ -218,15 +215,15 @@ public class DeviceDataCollector {
                     gateway.getName(), gateway.getCode(), deviceList.size(),
                     successCount, failCount, result.size(), totalTime);
 
-            // 性能优化：采集完成后统一更新心跳时间和读取时间
+            // 采集成功后更新读取时间和状态（不更新心跳时间）
+            // 心跳时间只由心跳包更新，读取时间由数据采集/实时读取/App上报更新
             if (successCount > 0) {
                 try {
                     Date now = new Date();
-                    gatewayHeartbeatService.updateHeartbeatOnly(gateway, "data_collection");
-                    gatewayService.updateGatewayReadDateOnly(gateway.getCode(), now);
-                    LOGGER.debug(">>> 网关[{}]心跳时间和读取时间已更新", gateway.getCode());
+                    gatewayService.updateGatewayReadDateAndStatusOnly(gateway.getCode(), now, GatewayStatus.RUNNING);
+                    LOGGER.debug(">>> 网关[{}]读取时间和状态已更新", gateway.getCode());
                 } catch (Exception e) {
-                    LOGGER.warn(">>> 更新网关[{}]心跳时间和读取时间失败: {}", gateway.getCode(), e.getMessage());
+                    LOGGER.warn(">>> 更新网关[{}]读取时间和状态失败: {}", gateway.getCode(), e.getMessage());
                 }
             }
 
@@ -357,16 +354,15 @@ public class DeviceDataCollector {
             return Collections.emptyList();
         }
 
-        // 采集成功后更新网关心跳时间和读取时间
+        // 采集成功后更新网关读取时间和状态（不更新心跳时间）
         if (result != null && !result.isEmpty()) {
             try {
                 Date now = new Date();
-                gatewayHeartbeatService.updateHeartbeatOnly(gateway, "device_collection");
-                gatewayService.updateGatewayReadDateOnly(gateway.getCode(), now);
-                LOGGER.debug(">>> 设备[{}]采集完成，网关[{}]心跳时间和读取时间已更新",
+                gatewayService.updateGatewayReadDateAndStatusOnly(gateway.getCode(), now, GatewayStatus.RUNNING);
+                LOGGER.debug(">>> 设备[{}]采集完成，网关[{}]读取时间和状态已更新",
                     device.getName(), gateway.getCode());
             } catch (Exception e) {
-                LOGGER.warn(">>> 更新网关[{}]心跳时间和读取时间失败: {}",
+                LOGGER.warn(">>> 更新网关[{}]读取时间和状态失败: {}",
                     gateway.getCode(), e.getMessage());
             }
         }

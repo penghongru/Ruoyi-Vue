@@ -137,4 +137,16 @@ public interface IBsGatewayService {
      * @return 结果
      */
     int updateGatewayHeartbeatAndStatusOnly(String gatewayCode, java.util.Date heartbeatDate, String status);
+
+    /**
+     * 更新网关读取时间和状态（性能优化方法）
+     * 适用场景：数据采集成功、实时数据获取成功、App上报数据时更新
+     * 优势：只更新read_date和gateway_status字段，避免全表更新和不必要的业务逻辑
+     *
+     * @param gatewayCode 网关编码
+     * @param readDate 读取时间
+     * @param status 网关状态
+     * @return 结果
+     */
+    int updateGatewayReadDateAndStatusOnly(String gatewayCode, java.util.Date readDate, String status);
 }

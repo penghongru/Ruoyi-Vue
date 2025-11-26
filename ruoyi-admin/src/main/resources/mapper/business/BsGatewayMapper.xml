@@ -332,4 +332,13 @@
             update_time = now()
         where code = #{code}
     </update>
+
+    <!-- 更新网关读取时间和状态（数据采集成功、实时数据获取成功、App上报数据时使用） -->
+    <update id="updateGatewayReadDateAndStatus">
+        update bs_gateway
+        set read_date = #{readDate},
+            gateway_status = #{status},
+            update_time = now()
+        where code = #{code}
+    </update>
 </mapper>

@@ -583,6 +583,31 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     }
 
     /**
+     * 更新网关读取时间和状态（性能优化方法）
+     * 只更新read_date和gateway_status字段，避免全表更新和不必要的业务逻辑
+     * 适用场景：数据采集成功、实时数据获取成功、App上报数据时更新
+     *
+     * @param gatewayCode 网关编码
+     * @param readDate 读取时间
+     * @param status 网关状态
+     * @return 结果
+     */
+    @Override
+    public int updateGatewayReadDateAndStatusOnly(String gatewayCode, Date readDate, String status) {
+        int result = bsGatewayMapper.updateGatewayReadDateAndStatus(gatewayCode, readDate, status);
+
+        if (result > 0) {
+            // 更新缓存中的读取时间和状态
+            updateGatewayCacheField(gatewayCode, gateway -> {
+                gateway.setReadDate(readDate);
+                gateway.setGatewayStatus(status);
+            });
+        }
+
+        return result;
+    }
+
+    /**
      * 统一的缓存字段更新方法（避免代码重复）
      *
      * @param gatewayCode 网关编码

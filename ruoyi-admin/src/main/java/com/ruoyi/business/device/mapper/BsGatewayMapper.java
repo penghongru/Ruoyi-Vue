@@ -159,4 +159,17 @@ public interface BsGatewayMapper {
     int updateGatewayHeartbeatAndStatus(@Param("code") String code,
                                         @Param("heartbeatDate") java.util.Date heartbeatDate,
                                         @Param("status") String status);
+
+    /**
+     * 更新网关读取时间和状态（性能优化：只更新read_date和gateway_status字段）
+     * 适用场景：数据采集成功、实时数据获取成功、App上报数据时更新
+     *
+     * @param code 网关编码
+     * @param readDate 读取时间
+     * @param status 网关状态
+     * @return 结果
+     */
+    int updateGatewayReadDateAndStatus(@Param("code") String code,
+                                       @Param("readDate") java.util.Date readDate,
+                                       @Param("status") String status);
 }
