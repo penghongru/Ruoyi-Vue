@@ -132,12 +132,14 @@ public class HeartbeatHandler extends BaseHandler<Object> {
                 if (heartBeatMap.containsKey("坐标")) {
                     gateway.setCoordinate(heartBeatMap.get("坐标").toString());
                 }
-                gateway.setGatewayStatus(GatewayStatus.RUNNING);
+                // 注意：不要在这里设置 gateway.setGatewayStatus(GatewayStatus.RUNNING)
+                // 状态更新由 GatewayHeartbeatService.updateHeartbeat() 根据数据库中的实际状态来决定
+                // 否则会导致离线状态的网关无法正确恢复为运行状态
 
-                // 使用统一的心跳服务更新心跳时间
+                // 使用统一的心跳服务更新心跳时间和状态
                 gatewayHeartbeatService.updateHeartbeat(gateway, "heartbeat");
 
-                LOGGER.debug("[网关心跳] 网关[{}]心跳包处理成功，状态已更新为运行，信号强度: {}",
+                LOGGER.debug("[网关心跳] 网关[{}]心跳包处理成功，信号强度: {}",
                     gatewayCode, heartBeatMap.getOrDefault("信号强度", "未知"));
             } else {
                 LOGGER.warn("[网关心跳] 网关[{}]不存在，无法更新心跳数据", gatewayCode);
