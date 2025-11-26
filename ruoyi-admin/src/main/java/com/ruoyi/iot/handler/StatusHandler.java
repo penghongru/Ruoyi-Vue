@@ -1,6 +1,5 @@
 package com.ruoyi.iot.handler;
 
-import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.iot.util.GatewayStatus;
 import io.netty.buffer.ByteBuf;
@@ -11,7 +10,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.Optional;
 
 /**
  * 状态监听器
@@ -65,12 +63,15 @@ public class StatusHandler extends BaseHandler<Object> {
         Long gatewayId = gatewayChannelMap.inverse().remove(ctx.channel());
         gatewayChannelMap.remove(gatewayId);
         String gatewayCode = getGatewayCode(ctx.channel());
-        Optional.ofNullable(gatewayCode)
-                .map(gatewayService::selectBsGatewayByCode)
-                .map(gateway -> {
-                    gateway.setGatewayStatus(GatewayStatus.OFFLINE);
-                    return gateway;
-                })
-                .ifPresent(gatewayService::updateBsGatewayOrigin);
+
+        if (gatewayCode != null && !gatewayCode.isEmpty()) {
+            // 性能优化：只更新gateway_status字段，避免全表更新和不必要的业务逻辑
+            int updateResult = gatewayService.updateGatewayStatusOnly(gatewayCode, GatewayStatus.OFFLINE);
+            if (updateResult > 0) {
+                LOGGER.info("网关[{}]连接断开，状态已更新为离线", gatewayCode);
+            } else {
+                LOGGER.warn("网关[{}]连接断开，状态更新失败", gatewayCode);
+            }
+        }
     }
 }
