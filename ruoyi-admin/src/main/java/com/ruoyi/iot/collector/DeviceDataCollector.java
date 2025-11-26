@@ -7,12 +7,14 @@ import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.domain.BsHardware;
 import com.ruoyi.business.device.service.IBsDeviceService;
+import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.parser.ResponseParser;
 import com.ruoyi.iot.service.DeviceDataSimulationService;
+import com.ruoyi.iot.service.GatewayHeartbeatService;
 import com.ruoyi.iot.util.HardwareCollectionLogger;
 import com.ruoyi.iot.util.CollectionContext;
 import org.slf4j.Logger;
@@ -25,6 +27,7 @@ import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -54,6 +57,12 @@ public class DeviceDataCollector {
 
     @Resource
     private IBsHardwareService hardwareService;
+
+    @Resource
+    private IBsGatewayService gatewayService;
+
+    @Resource
+    private GatewayHeartbeatService gatewayHeartbeatService;
 
     @Resource
     private CommandExecutor commandExecutor;
@@ -188,6 +197,21 @@ public class DeviceDataCollector {
             LOGGER.info(">>> 网关[{} ({})]采集完成: 总设备数={}, 成功={}, 失败={}, 总数据量={}, 耗时={}ms",
                     gateway.getName(), gateway.getCode(), deviceList.size(),
                     successCount, failCount, result.size(), totalTime);
+
+            // 性能优化：采集完成后统一更新心跳时间和读取时间（只有成功采集到数据时才更新）
+            // 避免每条指令都更新数据库，减少数据库压力
+            if (successCount > 0) {
+                try {
+                    Date now = new Date();
+                    // 更新心跳时间
+                    gatewayHeartbeatService.updateHeartbeatOnly(gateway, "data_collection");
+                    // 更新读取时间
+                    gatewayService.updateGatewayReadDateOnly(gateway.getCode(), now);
+                    LOGGER.debug(">>> 网关[{}]心跳时间和读取时间已更新", gateway.getCode());
+                } catch (Exception e) {
+                    LOGGER.warn(">>> 更新网关[{}]心跳时间和读取时间失败: {}", gateway.getCode(), e.getMessage());
+                }
+            }
 
             return result;
         } catch (Exception e) {

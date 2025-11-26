@@ -3,16 +3,13 @@ package com.ruoyi.iot.collector;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.ruoyi.business.device.domain.BsGateway;
-import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.iot.handler.NettyServerHandler;
-import com.ruoyi.iot.service.GatewayHeartbeatService;
 import com.ruoyi.iot.util.HardwareCollectionLogger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -24,22 +21,19 @@ public class CommandExecutor {
     private static final Logger LOGGER = LoggerFactory.getLogger("iot-collector");
 
     @Resource
-    private IBsGatewayService gatewayService;
-
-    @Resource
     private HardwareCollectionLogger hardwareCollectionLogger;
-
-    @Resource
-    private GatewayHeartbeatService gatewayHeartbeatService;
 
     // 命令结果缓存，避免短时间内重复发送相同命令
     private final Cache<String, String> commandResultCache = CacheBuilder.newBuilder()
-            .expireAfterWrite(3, TimeUnit.SECONDS)  // 10秒过期
+            .expireAfterWrite(3, TimeUnit.SECONDS)  // 3秒过期
             .maximumSize(1000)
             .build();
 
     /**
      * 发送命令并等待响应（已移除重试机制）
+     *
+     * 注意：心跳时间和读取时间的更新已移至 DeviceDataCollector.collectDataFromGateway 方法中，
+     * 在整个网关采集完成后统一更新一次，避免每条指令都更新数据库造成的性能开销。
      *
      * @param gateway 网关
      * @param command 命令
@@ -66,14 +60,8 @@ public class CommandExecutor {
                 // 缓存结果
                 commandResultCache.put(cacheKey, response);
 
-                // 收到网关数据响应,更新心跳时间
-                // 说明: 网关在心跳包间隔周期内如果向服务器返回了数据,就不会发送心跳包
-                // 因此需要将数据返回也视为"心跳",更新网关的心跳时间
-                gatewayHeartbeatService.updateHeartbeatOnly(gateway, "data_collection");
-
-                // 修复: 只有在成功收到网关响应后才更新读取时间
-                // 之前的逻辑是在发送命令前就更新读取时间，导致即使网关无响应，读取时间也会被更新
-                gatewayService.updateGatewayReadDateOnly(gateway.getCode(), new Date());
+                // 性能优化：心跳时间和读取时间的更新已移至网关采集完成后统一处理
+                // 避免每条指令都更新数据库，减少数据库压力
 
                 return response;
             } else {

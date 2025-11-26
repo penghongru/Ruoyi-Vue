@@ -32,6 +32,15 @@ import com.ruoyi.iot.cache.SubTableCacheManager;
 public class TDengineCollectorJdbcUtil {
     private static final Logger log = LoggerFactory.getLogger("iot-collector");
 
+    /**
+     * UTC时区的日期格式化器
+     * 重要：TDengine REST API (TAOS-RS) 将时间字符串解释为UTC时间，
+     * 因此必须使用UTC时区格式化时间，否则会出现时区偏移问题。
+     * 与 ResponseParser 中的格式化器保持一致。
+     */
+    private static final DateTimeFormatter UTC_DATE_FORMATTER =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS").withZone(ZoneOffset.UTC);
+
     @Resource(name = "tdengineCollectorDataSource")
     private DataSource tdengineDataSource;
 
@@ -248,11 +257,12 @@ public class TDengineCollectorJdbcUtil {
 
         List<String> valuesList = new ArrayList<>(batch.size());
         for (BsDeviceData data : batch) {
-            // 防御性编程：如果formattedDate为null，使用当前时间
+            // 防御性编程：如果formattedDate为null，使用当前时间（UTC时区）
             String formattedDate = data.getFormattedDate();
             if (formattedDate == null) {
-                formattedDate = DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss.SSS", DateUtils.getNowDate());
-                log.warn("设备数据的formattedDate为null，使用当前时间: deviceCode={}, propertyCode={}",
+                // 重要：使用UTC时区格式化，因为TDengine REST API将时间字符串解释为UTC时间
+                formattedDate = UTC_DATE_FORMATTER.format(Instant.now());
+                log.warn("设备数据的formattedDate为null，使用当前时间(UTC): deviceCode={}, propertyCode={}",
                     data.getDeviceCode(), data.getPropertyCode());
             }
 
@@ -329,7 +339,8 @@ public class TDengineCollectorJdbcUtil {
         }
 
         // 格式化日期为TDengine支持的格式：'2023-04-04 12:00:00.000'
-        String formattedDate = DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss.SSS", DateUtils.getNowDate());
+        // 重要：使用UTC时区格式化，因为TDengine REST API将时间字符串解释为UTC时间
+        String formattedDate = UTC_DATE_FORMATTER.format(Instant.now());
 
         // 构建INSERT SQL语句
         String sql = String.format(

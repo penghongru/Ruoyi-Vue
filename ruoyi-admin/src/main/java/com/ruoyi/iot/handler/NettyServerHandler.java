@@ -343,9 +343,36 @@ public class NettyServerHandler extends BaseHandler<Object> {
                         // 设置新的Future
                         channel.attr(RESPONSE_FUTURE).set(nextTask.getFuture());
 
-                        // 转换命令并添加CRC校验
-                        String sendCommand = ModbusRtuUtils.transform(nextTask.getCommand().replaceAll(" ",""));
-                        LOGGER.info("从队列处理下一条指令，向网关发送指令:{}", sendCommand);
+                        // 转换命令并添加CRC校验（需要区分BT网关和普通网关）
+                        String originalCommand = nextTask.getCommand().replaceAll(" ","");
+                        String sendCommand;
+                        boolean isBtGateway = false;
+
+                        // 检查是否包含子网关编码前缀 (格式: {子网关编码}|{指令})
+                        if (originalCommand.contains("|")) {
+                            String[] parts = originalCommand.split("\\|", 2);
+                            if (parts.length == 2) {
+                                isBtGateway = true;
+                                String subGatewayCode = parts[0];
+                                String modbusCommand = parts[1];
+
+                                // 只对Modbus指令部分添加CRC
+                                String modbusWithCrc = ModbusRtuUtils.transform(modbusCommand);
+
+                                // 重新组合: {子网关编码}|{带CRC的Modbus指令}
+                                sendCommand = subGatewayCode + "|" + modbusWithCrc;
+
+                                LOGGER.debug("从队列处理下一条指令(BT网关)，子网关: {}, 指令: {}", subGatewayCode, modbusWithCrc);
+                            } else {
+                                // 分割失败,按普通指令处理
+                                sendCommand = ModbusRtuUtils.transform(originalCommand);
+                            }
+                        } else {
+                            // 普通指令,直接添加CRC
+                            sendCommand = ModbusRtuUtils.transform(originalCommand);
+                        }
+
+                        LOGGER.debug("从队列处理下一条指令，向网关发送指令: {}", sendCommand);
 
                         // 保存发送的指令,用于后续响应校验
                         channel.attr(SENT_COMMAND).set(sendCommand);
@@ -356,9 +383,16 @@ public class NettyServerHandler extends BaseHandler<Object> {
                         // 保存当前任务
                         CURRENT_TASKS.put(channel, nextTask);
 
-                        // 转换为字节数组并发送
-                        byte[] commandBytes = hexStringToByteArray(sendCommand);
-                        channel.writeAndFlush(Unpooled.wrappedBuffer(commandBytes));
+                        // 根据网关类型选择发送方式
+                        if (isBtGateway) {
+                            // BT大网关: 发送字符串格式(包含子网关编码和分隔符)
+                            byte[] commandBytes = sendCommand.getBytes();
+                            channel.writeAndFlush(Unpooled.wrappedBuffer(commandBytes));
+                        } else {
+                            // 普通网关: 发送十六进制字节数组
+                            byte[] commandBytes = hexStringToByteArray(sendCommand);
+                            channel.writeAndFlush(Unpooled.wrappedBuffer(commandBytes));
+                        }
                     }
                 } catch (Exception e) {
                     LOGGER.error("处理队列中的下一条指令失败", e);
@@ -584,8 +618,8 @@ public class NettyServerHandler extends BaseHandler<Object> {
 
             // 等待响应，设置兜底超时（10秒）
             // 说明：
-            // 1. 如果设备在3秒内响应，channelRead0 会检查响应时间，正常返回
-            // 2. 如果设备在3-10秒内响应，channelRead0 会抛出"响应超时"异常
+            // 1. 如果设备在5秒内响应，channelRead0 会检查响应时间，正常返回
+            // 2. 如果设备在5-10秒内响应，channelRead0 会抛出"响应超时"异常
             // 3. 如果设备在10秒内完全不响应，future.get() 会抛出 TimeoutException
             // 4. 整体超时由批量采集超时兜底
             try {
