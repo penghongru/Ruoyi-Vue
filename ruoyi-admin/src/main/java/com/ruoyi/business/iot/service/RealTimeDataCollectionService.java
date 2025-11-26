@@ -85,8 +85,10 @@ public class RealTimeDataCollectionService {
 
         // 2.1 检查网关是否在线
         if (GatewayStatus.OFFLINE.equals(gateway.getGatewayStatus())) {
-            log.warn("网关离线，无法采集设备数据: deviceId={}, gatewayCode={}", deviceId, gateway.getCode());
-            throw new ServiceException("网关离线，无法连接设备");
+            log.warn("网关离线，无法采集设备数据: 设备[{}({})] 网关[{}({})]",
+                device.getCode(), deviceId, gateway.getCode(), gateway.getId());
+            throw new ServiceException(String.format("网关[%s]离线，无法连接设备[%s]",
+                gateway.getCode(), device.getCode()));
         }
 
         // 3. 获取硬件信息（带缓存）

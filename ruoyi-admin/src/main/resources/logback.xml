@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-    <!-- 日志存放路径 -->
+    <!-- 日志存放路径（服务器环境） -->
 	<property name="log.path" value="/www/wwwroot/workspace/service/logs" />
+	<!-- 本地开发日志存放路径（项目根目录下的logs文件夹） -->
+	<property name="local.log.path" value="./logs" />
     <!-- 日志输出格式 -->
 	<property name="log.pattern" value="%d{HH:mm:ss.SSS} [%thread] %-5level %logger{20} - [%method,%line] - %msg%n" />
+	<!-- 本地开发日志格式（包含完整时间） -->
+	<property name="local.log.pattern" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - [%method,%line] - %msg%n" />
 
 	<!-- 控制台输出 -->
 	<appender name="console" class="ch.qos.logback.core.ConsoleAppender">
@@ -11,6 +15,60 @@
 			<pattern>${log.pattern}</pattern>
 		</encoder>
 	</appender>
+
+	<!-- ==================== 本地开发环境日志配置 ==================== -->
+
+	<!-- 本地开发 - ERROR级别日志输出 -->
+	<appender name="local_error" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${local.log.path}/error.log</file>
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>${local.log.path}/error.%d{yyyy-MM-dd}.log</fileNamePattern>
+			<maxHistory>7</maxHistory>
+		</rollingPolicy>
+		<encoder>
+			<pattern>${local.log.pattern}</pattern>
+		</encoder>
+		<filter class="ch.qos.logback.classic.filter.LevelFilter">
+			<level>ERROR</level>
+			<onMatch>ACCEPT</onMatch>
+			<onMismatch>DENY</onMismatch>
+		</filter>
+	</appender>
+
+	<!-- 本地开发 - WARN级别日志输出 -->
+	<appender name="local_warn" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${local.log.path}/warn.log</file>
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>${local.log.path}/warn.%d{yyyy-MM-dd}.log</fileNamePattern>
+			<maxHistory>7</maxHistory>
+		</rollingPolicy>
+		<encoder>
+			<pattern>${local.log.pattern}</pattern>
+		</encoder>
+		<filter class="ch.qos.logback.classic.filter.LevelFilter">
+			<level>WARN</level>
+			<onMatch>ACCEPT</onMatch>
+			<onMismatch>DENY</onMismatch>
+		</filter>
+	</appender>
+
+	<!-- 本地开发 - ERROR和WARN级别合并日志输出（方便一起查看） -->
+	<appender name="local_error_warn" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${local.log.path}/error-warn.log</file>
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>${local.log.path}/error-warn.%d{yyyy-MM-dd}.log</fileNamePattern>
+			<maxHistory>7</maxHistory>
+		</rollingPolicy>
+		<encoder>
+			<pattern>${local.log.pattern}</pattern>
+		</encoder>
+		<filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+			<!-- 只记录WARN及以上级别（WARN、ERROR） -->
+			<level>WARN</level>
+		</filter>
+	</appender>
+
+	<!-- ==================== 服务器环境日志配置 ==================== -->
 
 	<!-- 系统日志输出 -->
 	<appender name="file_info" class="ch.qos.logback.core.rolling.RollingFileAppender">
@@ -132,15 +190,19 @@
 	<logger name="org.mybatis" level="warn" />
 	<logger name="com.alibaba.druid" level="warn" />
 
-	<root level="info">
-		<appender-ref ref="console" />
-	</root>
+	<!-- ==================== 日志输出配置 ==================== -->
 
-	<!--系统操作日志-->
-    <root level="info">
+	<root level="info">
+		<!-- 控制台输出 -->
+		<appender-ref ref="console" />
+		<!-- 本地开发环境：ERROR和WARN日志输出到项目目录/logs/ -->
+		<appender-ref ref="local_error" />
+		<appender-ref ref="local_warn" />
+		<appender-ref ref="local_error_warn" />
+		<!-- 服务器环境：INFO和ERROR日志输出 -->
         <appender-ref ref="file_info" />
         <appender-ref ref="file_error" />
-    </root>
+	</root>
 
 	<!--系统用户操作日志-->
     <logger name="sys-user" level="info">

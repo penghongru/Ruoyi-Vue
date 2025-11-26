@@ -60,6 +60,9 @@ public class AsyncRefreshRealTimeDataService {
 
     @Autowired
     private RedisCache redisCache;
+
+    @Autowired
+    private RealTimeDataCacheService cacheService;
     
     /**
      * 初始化线程池
@@ -169,12 +172,15 @@ public class AsyncRefreshRealTimeDataService {
             throw new ServiceException("设备ID不能为空");
         }
 
+        // 获取设备编号用于日志输出
+        String deviceCode = getDeviceCode(deviceId);
+
         // 1. 检查Redis缓存
         DeviceRealtimeCache cache = getCacheFromRedis(deviceId);
 
         if (cache != null) {
             // 有缓存：立即返回缓存数据
-            log.debug("设备{}实时数据Redis缓存命中，年龄：{}秒", deviceId, cache.getAgeInSeconds());
+            log.debug("设备[{}({})]实时数据Redis缓存命中，年龄：{}秒", deviceCode, deviceId, cache.getAgeInSeconds());
 
             // 异步刷新缓存（不等待）
             triggerAsyncRefreshIfNeeded(deviceId);
@@ -182,7 +188,7 @@ public class AsyncRefreshRealTimeDataService {
             return cache.getData();
         } else {
             // 无缓存：启动异步刷新任务并等待结果
-            log.info("设备{}实时数据Redis缓存未命中，启动异步刷新任务", deviceId);
+            log.info("设备[{}({})]实时数据Redis缓存未命中，启动异步刷新任务", deviceCode, deviceId);
 
             CompletableFuture<DeviceRealtimeCache> future = getOrCreateRefreshTask(deviceId);
 
@@ -191,23 +197,23 @@ public class AsyncRefreshRealTimeDataService {
                 DeviceRealtimeCache result = future.get(8, TimeUnit.SECONDS);
 
                 if (result != null && result.getData() != null) {
-                    log.info("设备{}实时数据刷新成功", deviceId);
+                    log.info("设备[{}({})]实时数据刷新成功", deviceCode, deviceId);
                     return result.getData();
                 } else {
-                    log.warn("设备{}实时数据刷新失败，返回空数据", deviceId);
+                    log.warn("设备[{}({})]实时数据刷新失败，返回空数据", deviceCode, deviceId);
                     throw new ServiceException("设备数据采集失败");
                 }
 
             } catch (TimeoutException e) {
-                log.error("设备{}实时数据刷新超时", deviceId);
+                log.error("设备[{}({})]实时数据刷新超时", deviceCode, deviceId);
                 throw new ServiceException("获取设备数据超时，请稍后重试");
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                log.error("设备{}实时数据刷新被中断", deviceId);
+                log.error("设备[{}({})]实时数据刷新被中断", deviceCode, deviceId);
                 throw new ServiceException("获取设备数据被中断");
             } catch (ExecutionException e) {
                 Throwable cause = e.getCause();
-                log.error("设备{}实时数据刷新异常", deviceId, cause);
+                log.error("设备[{}({})]实时数据刷新异常", deviceCode, deviceId, cause);
 
                 if (cause instanceof ServiceException) {
                     throw (ServiceException) cause;
@@ -244,12 +250,16 @@ public class AsyncRefreshRealTimeDataService {
     private CompletableFuture<DeviceRealtimeCache> getOrCreateRefreshTask(Long deviceId) {
         // 使用 computeIfAbsent 保证原子性
         return runningTasks.computeIfAbsent(deviceId, id -> {
-            log.info("设备{}创建新的刷新任务", id);
+            // 获取设备编号用于日志输出
+            String deviceCode = getDeviceCode(id);
+            log.info("设备[{}({})]创建新的刷新任务", deviceCode, id);
 
             return CompletableFuture.supplyAsync(() -> {
+                // 在异步线程中重新获取设备编号
+                String code = getDeviceCode(id);
                 try {
                     // 执行设备数据采集
-                    log.info("设备{}开始采集实时数据", id);
+                    log.info("设备[{}({})]开始采集实时数据", code, id);
                     List<PropertyHistory> data = collectionService.collectRealTimeData(id);
 
                     if (data != null && !data.isEmpty()) {
@@ -257,31 +267,31 @@ public class AsyncRefreshRealTimeDataService {
                         DeviceRealtimeCache newCache = new DeviceRealtimeCache(id, data);
                         saveCacheToRedis(newCache);
 
-                        log.info("设备{}实时数据采集成功，已更新Redis缓存，数据条数：{}，过期时间：{}天",
-                            id, data.size(), CACHE_EXPIRE_SECONDS / 86400);
+                        log.info("设备[{}({})]实时数据采集成功，已更新Redis缓存，数据条数：{}，过期时间：{}天",
+                            code, id, data.size(), CACHE_EXPIRE_SECONDS / 86400);
                         return newCache;
                     } else {
                         // 采集失败或数据为空，不刷新缓存，避免污染现有缓存
-                        log.warn("设备{}实时数据采集失败或数据为空，保留原有缓存不更新", id);
+                        log.warn("设备[{}({})]实时数据采集失败或数据为空，保留原有缓存不更新", code, id);
 
                         // 检查是否有旧缓存
                         DeviceRealtimeCache oldCache = getCacheFromRedis(id);
                         if (oldCache != null) {
-                            log.info("设备{}返回Redis旧缓存数据，年龄：{}秒", id, oldCache.getAgeInSeconds());
+                            log.info("设备[{}({})]返回Redis旧缓存数据，年龄：{}秒", code, id, oldCache.getAgeInSeconds());
                             return oldCache;
                         } else {
-                            log.warn("设备{}无旧缓存可用，返回null", id);
+                            log.warn("设备[{}({})]无旧缓存可用，返回null", code, id);
                             return null;
                         }
                     }
 
                 } catch (Exception e) {
-                    log.error("设备{}实时数据采集异常", id, e);
+                    log.error("设备[{}({})]实时数据采集异常", code, id, e);
 
                     // 采集异常时，尝试返回旧缓存
                     DeviceRealtimeCache oldCache = getCacheFromRedis(id);
                     if (oldCache != null) {
-                        log.info("设备{}采集异常，返回Redis旧缓存数据，年龄：{}秒", id, oldCache.getAgeInSeconds());
+                        log.info("设备[{}({})]采集异常，返回Redis旧缓存数据，年龄：{}秒", code, id, oldCache.getAgeInSeconds());
                         return oldCache;
                     } else {
                         // 无旧缓存时，抛出异常
@@ -290,12 +300,33 @@ public class AsyncRefreshRealTimeDataService {
                 } finally {
                     // 任务完成后，从运行任务列表中移除
                     runningTasks.remove(id);
-                    log.debug("设备{}刷新任务已完成，从任务列表移除", id);
+                    log.debug("设备[{}({})]刷新任务已完成，从任务列表移除", code, id);
                 }
             }, executorService);
         });
     }
-    
+
+    /**
+     * 获取设备编号（用于日志输出）
+     *
+     * @param deviceId 设备ID
+     * @return 设备编号，如果获取失败返回"未知"
+     */
+    private String getDeviceCode(Long deviceId) {
+        try {
+            if (deviceId == null) {
+                return "未知";
+            }
+            var device = cacheService.getDevice(deviceId);
+            if (device != null && device.getCode() != null) {
+                return device.getCode();
+            }
+        } catch (Exception e) {
+            log.debug("获取设备编号失败: deviceId={}", deviceId);
+        }
+        return "未知";
+    }
+
     /**
      * 手动清除设备缓存
      *
