@@ -9,6 +9,7 @@ import com.ruoyi.business.device.domain.BsHardware;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
+import com.ruoyi.business.iot.cache.DeviceDataCacheManager;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
@@ -76,6 +77,9 @@ public class DeviceDataCollector {
 
     @Resource
     private GatewayLockManager gatewayLockManager;
+
+    @Resource
+    private DeviceDataCacheManager deviceDataCacheManager;
 
     /**
      * 初始化硬件信息缓存
@@ -455,6 +459,16 @@ public class DeviceDataCollector {
 
             // 记录采集完成
             hardwareCollectionLogger.logCollectionCompleted();
+
+            // 采集成功后刷新设备数据缓存
+            if (!deviceData.isEmpty()) {
+                try {
+                    deviceDataCacheManager.refreshCache(device.getId(), deviceData);
+                    LOGGER.debug("设备[{}]数据缓存已刷新，数据条数: {}", device.getName(), deviceData.size());
+                } catch (Exception e) {
+                    LOGGER.warn("刷新设备[{}]数据缓存失败: {}", device.getName(), e.getMessage());
+                }
+            }
 
             return deviceData;
         } catch (Exception e) {

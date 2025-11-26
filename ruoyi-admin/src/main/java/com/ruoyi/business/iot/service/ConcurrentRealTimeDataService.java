@@ -34,7 +34,11 @@ import java.util.stream.Collectors;
  *
  * @author system
  * @date 2025-01-18
+ * @deprecated 此类已废弃，请使用 {@link com.ruoyi.business.iot.cache.DeviceDataCacheManager} 替代。
+ *             新的缓存管理器提供了统一的缓存管理，支持定时采集和实时接口共用缓存，
+ *             并解决了任务共享的竞争条件问题。
  */
+@Deprecated
 @Service
 public class ConcurrentRealTimeDataService {
     private static final Logger log = LoggerFactory.getLogger(ConcurrentRealTimeDataService.class);

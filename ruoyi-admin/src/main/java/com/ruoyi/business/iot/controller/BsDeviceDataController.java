@@ -7,6 +7,8 @@ import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
 import com.ruoyi.business.device.service.IBsProductService;
+import com.ruoyi.business.iot.cache.DeviceDataCache;
+import com.ruoyi.business.iot.cache.DeviceDataCacheManager;
 import com.ruoyi.business.iot.domain.BsDeviceData;
 import com.ruoyi.business.iot.domain.DeviceRealtimeCache;
 import com.ruoyi.business.iot.domain.PropertyHistoryResponse;
@@ -99,6 +101,8 @@ public class BsDeviceDataController extends BaseController {
     private RedisDistributedLock distributedLock;
     @Resource
     private AsyncRefreshRealTimeDataService asyncRefreshRealTimeDataService;
+    @Resource
+    private DeviceDataCacheManager deviceDataCacheManager;
 
 
     @ApiOperation("手动录入设备数据")
@@ -148,12 +152,12 @@ public class BsDeviceDataController extends BaseController {
 
     @ApiOperation("获取参数的聚合历史数据，支持指定聚合粒度")
     @ApiImplicitParams({
-            @ApiImplicitParam(name = "deviceId", value = "设备ID", required = true, dataType = "Long", paramType = "path"),
-            @ApiImplicitParam(name = "propertyId", value = "属性ID", required = true, dataType = "Long", paramType = "path"),
-            @ApiImplicitParam(name = "startTime", value = "开始时间(yyyy-MM-dd HH:mm:ss)", required = false, dataType = "String", paramType = "query"),
-            @ApiImplicitParam(name = "endTime", value = "结束时间(yyyy-MM-dd HH:mm:ss)", required = false, dataType = "String", paramType = "query"),
-            @ApiImplicitParam(name = "interval", value = "聚合间隔(hourly, daily, monthly, custom)", required = false, dataType = "String", paramType = "query", defaultValue = "auto"),
-            @ApiImplicitParam(name = "customInterval", value = "自定义间隔，例如'1h'(小时),'15m'(分钟),'1d'(天),'1n'(月)", required = false, dataType = "String", paramType = "query")
+            @ApiImplicitParam(name = "deviceId", value = "设备ID", required = true, dataType = "Long", dataTypeClass = Long.class, paramType = "path"),
+            @ApiImplicitParam(name = "propertyId", value = "属性ID", required = true, dataType = "Long", dataTypeClass = Long.class, paramType = "path"),
+            @ApiImplicitParam(name = "startTime", value = "开始时间(yyyy-MM-dd HH:mm:ss)", required = false, dataType = "String", dataTypeClass = String.class, paramType = "query"),
+            @ApiImplicitParam(name = "endTime", value = "结束时间(yyyy-MM-dd HH:mm:ss)", required = false, dataType = "String", dataTypeClass = String.class, paramType = "query"),
+            @ApiImplicitParam(name = "interval", value = "聚合间隔(hourly, daily, monthly, custom)", required = false, dataType = "String", dataTypeClass = String.class, paramType = "query", defaultValue = "auto"),
+            @ApiImplicitParam(name = "customInterval", value = "自定义间隔，例如'1h'(小时),'15m'(分钟),'1d'(天),'1n'(月)", required = false, dataType = "String", dataTypeClass = String.class, paramType = "query")
     })
     @GetMapping("/history/{deviceId}/{propertyId}/aggregated")
     public AjaxResult getAggregatedPropertyHistory(
@@ -359,13 +363,14 @@ public class BsDeviceDataController extends BaseController {
         return AjaxResult.success(propertyHistories);
     }
 
-    @ApiOperation("查询设备实时数据（异步刷新策略）")
+    @ApiOperation("查询设备实时数据（统一缓存管理）")
     @GetMapping("/realtime/{deviceId}")
     public AjaxResult getRealTimeData(@PathVariable("deviceId") Long deviceId) {
-        List<PropertyHistory> data = asyncRefreshRealTimeDataService.getRealTimeData(deviceId);
+        // 使用统一的缓存管理器获取设备数据
+        List<PropertyHistory> data = deviceDataCacheManager.getDeviceData(deviceId);
 
         // 获取缓存信息，附加到返回结果中
-        DeviceRealtimeCache cacheInfo = asyncRefreshRealTimeDataService.getCacheInfo(deviceId);
+        DeviceDataCache cacheInfo = deviceDataCacheManager.getCacheInfo(deviceId);
 
         // 获取设备当前状态
         String deviceStatus = deviceService.getDeviceCurrentStatus(deviceId);
@@ -384,24 +389,15 @@ public class BsDeviceDataController extends BaseController {
     @DeleteMapping("/cache/{deviceId}")
     @PreAuthorize("@ss.hasPermi('business:device:cache:clear')")
     public AjaxResult clearCache(@PathVariable("deviceId") Long deviceId) {
-        asyncRefreshRealTimeDataService.evictCache(deviceId);
+        deviceDataCacheManager.invalidateCache(deviceId);
         return AjaxResult.success("缓存已清除");
-    }
-
-    @ApiOperation("清除所有设备缓存")
-    @DeleteMapping("/cache/all")
-    @PreAuthorize("@ss.hasPermi('business:device:cache:clear')")
-    public AjaxResult clearAllCache() {
-        asyncRefreshRealTimeDataService.evictAllCache();
-        return AjaxResult.success("所有缓存已清除");
     }
 
     @ApiOperation("获取缓存统计信息")
     @GetMapping("/cache/stats")
     @PreAuthorize("@ss.hasPermi('business:device:cache:stats')")
     public AjaxResult getCacheStats() {
-        AsyncRefreshRealTimeDataService.CacheStatistics stats =
-            asyncRefreshRealTimeDataService.getCacheStatistics();
+        DeviceDataCacheManager.CacheStatistics stats = deviceDataCacheManager.getStatistics();
         return AjaxResult.success(stats);
     }
 
@@ -409,7 +405,7 @@ public class BsDeviceDataController extends BaseController {
     @GetMapping("/cache/info/{deviceId}")
     @PreAuthorize("@ss.hasPermi('business:device:cache:query')")
     public AjaxResult getCacheInfo(@PathVariable("deviceId") Long deviceId) {
-        DeviceRealtimeCache cacheInfo = asyncRefreshRealTimeDataService.getCacheInfo(deviceId);
+        DeviceDataCache cacheInfo = deviceDataCacheManager.getCacheInfo(deviceId);
 
         if (cacheInfo == null) {
             return AjaxResult.error("该设备无缓存数据");
