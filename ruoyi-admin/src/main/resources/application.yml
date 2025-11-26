@@ -179,7 +179,7 @@ spring:
         # TDengine特有的验证查询
         validationQuery: SELECT 1
         testWhileIdle: true
-        testOnBorrow: false  # 禁用获取连接时的验证，避免TDengine语法不兼容
+        testOnBorrow: true   # 启用获取连接时的验证，避免使用已关闭的连接
         testOnReturn: false  # 禁用归还连接时的验证
         # 禁用所有过滤器
         filters: none
@@ -219,7 +219,7 @@ spring:
         # TDengine特有的验证查询
         validationQuery: SELECT 1
         testWhileIdle: true
-        testOnBorrow: false  # 禁用获取连接时的验证，提升写入性能
+        testOnBorrow: true   # 启用获取连接时的验证，避免使用已关闭的连接
         testOnReturn: false  # 禁用归还连接时的验证
         # 禁用所有过滤器
         filters: none
@@ -263,7 +263,7 @@ spring:
         # TDengine特有的验证查询
         validationQuery: SELECT 1
         testWhileIdle: true
-        testOnBorrow: false  # 禁用获取连接时的验证
+        testOnBorrow: true   # 启用获取连接时的验证，避免使用已关闭的连接
         testOnReturn: false  # 禁用归还连接时的验证
         # 禁用所有过滤器
         filters: none

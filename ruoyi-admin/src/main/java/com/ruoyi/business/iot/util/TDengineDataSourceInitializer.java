@@ -70,17 +70,18 @@ public class TDengineDataSourceInitializer implements CommandLineRunner {
                     druidDataSource.setValidationQuery("SELECT 1");
                 }
                 
-                // 确保testOnBorrow和testOnReturn为false
-                if (druidDataSource.isTestOnBorrow()) {
-                    log.warn("{}的testOnBorrow为true，正在修正...", name);
-                    druidDataSource.setTestOnBorrow(false);
+                // 确保testOnBorrow为true（避免使用已关闭的连接）
+                if (!druidDataSource.isTestOnBorrow()) {
+                    log.warn("{}的testOnBorrow为false，正在修正...", name);
+                    druidDataSource.setTestOnBorrow(true);
                 }
-                
+
+                // 确保testOnReturn为false（归还时不需要验证）
                 if (druidDataSource.isTestOnReturn()) {
                     log.warn("{}的testOnReturn为true，正在修正...", name);
                     druidDataSource.setTestOnReturn(false);
                 }
-                
+
                 // 确保testWhileIdle为true
                 if (!druidDataSource.isTestWhileIdle()) {
                     log.warn("{}的testWhileIdle为false，正在修正...", name);
