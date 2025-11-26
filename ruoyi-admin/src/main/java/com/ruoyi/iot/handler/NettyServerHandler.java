@@ -87,8 +87,9 @@ public class NettyServerHandler extends BaseHandler<Object> {
                                 future.complete(strMsg);
                                 ctx.channel().attr(RESPONSE_FUTURE).set(null);
 
-                                // 信道完成了一个响应，检查是否有下一个待处理的指令
-                                processNextCommandInQueue(ctx.channel());
+                                // 信道完成了一个响应，异步检查是否有下一个待处理的指令
+                                // 使用异步方式避免与 sendCommandAndWait 的锁竞争
+                                processNextCommandInQueueAsync(ctx.channel());
                                 return;
                             }
 
@@ -136,8 +137,8 @@ public class NettyServerHandler extends BaseHandler<Object> {
                                         ctx.channel().attr(RESPONSE_FUTURE).set(null);
                                         ctx.channel().attr(SENT_COMMAND).set(null);
 
-                                        // 处理下一个命令
-                                        processNextCommandInQueue(ctx.channel());
+                                        // 异步处理下一个命令
+                                        processNextCommandInQueueAsync(ctx.channel());
                                         return;
                                     }
                                 } else {
@@ -153,8 +154,8 @@ public class NettyServerHandler extends BaseHandler<Object> {
                                         ctx.channel().attr(RESPONSE_FUTURE).set(null);
                                         ctx.channel().attr(SENT_COMMAND).set(null);
 
-                                        // 处理下一个命令
-                                        processNextCommandInQueue(ctx.channel());
+                                        // 异步处理下一个命令
+                                        processNextCommandInQueueAsync(ctx.channel());
                                         return;
                                     }
                                     validationPassed = true;
@@ -188,8 +189,8 @@ public class NettyServerHandler extends BaseHandler<Object> {
                                     ctx.channel().attr(RESPONSE_FUTURE).set(null);
                                     ctx.channel().attr(SENT_COMMAND).set(null);
 
-                                    // 信道完成了一个响应，检查是否有下一个待处理的指令
-                                    processNextCommandInQueue(ctx.channel());
+                                    // 信道完成了一个响应，异步检查是否有下一个待处理的指令
+                                    processNextCommandInQueueAsync(ctx.channel());
                                 }
                                 return;
                             }
@@ -249,8 +250,8 @@ public class NettyServerHandler extends BaseHandler<Object> {
                                 ctx.channel().attr(RESPONSE_FUTURE).set(null);
                                 ctx.channel().attr(SENT_COMMAND).set(null);
 
-                                // 处理下一个命令
-                                processNextCommandInQueue(ctx.channel());
+                                // 异步处理下一个命令
+                                processNextCommandInQueueAsync(ctx.channel());
                                 return;
                             }
                         } else {
@@ -264,8 +265,8 @@ public class NettyServerHandler extends BaseHandler<Object> {
                                 ctx.channel().attr(RESPONSE_FUTURE).set(null);
                                 ctx.channel().attr(SENT_COMMAND).set(null);
 
-                                // 处理下一个命令
-                                processNextCommandInQueue(ctx.channel());
+                                // 异步处理下一个命令
+                                processNextCommandInQueueAsync(ctx.channel());
                                 return;
                             }
                             validationPassed = true;
@@ -299,8 +300,8 @@ public class NettyServerHandler extends BaseHandler<Object> {
                             ctx.channel().attr(RESPONSE_FUTURE).set(null);
                             ctx.channel().attr(SENT_COMMAND).set(null);
 
-                            // 信道完成了一个响应，检查是否有下一个待处理的指令
-                            processNextCommandInQueue(ctx.channel());
+                            // 信道完成了一个响应，异步检查是否有下一个待处理的指令
+                            processNextCommandInQueueAsync(ctx.channel());
                         }
                     } catch (Exception e) {
                         LOGGER.error("处理消息时发生错误", e);
@@ -308,6 +309,18 @@ public class NettyServerHandler extends BaseHandler<Object> {
                 });
     }
     
+    /**
+     * 异步处理信道队列中的下一个命令
+     * 使用 channel.eventLoop().execute() 延迟执行，避免与 sendCommandAndWait 的锁竞争
+     * @param channel 信道
+     */
+    private static void processNextCommandInQueueAsync(Channel channel) {
+        if (channel != null && channel.isActive()) {
+            // 使用 eventLoop 异步执行，给 sendCommandAndWait 时间释放锁
+            channel.eventLoop().execute(() -> processNextCommandInQueue(channel));
+        }
+    }
+
     /**
      * 处理信道队列中的下一个命令
      * @param channel 信道
