@@ -253,7 +253,7 @@
 <script>
 import { listCustomer_info_config } from "@/api/basic/customer_info_config";
 import { listFault_bill } from "@/api/business/fault_bill";
-import { energyConsumptionV2, energyAnalysisSeasonV2, energyElectricityCostCategoryV2, energyMaterialCostAnalysisV2, energyUseRateAnalysisV2, deviceRunningAnalysisV2, panelRangeDaily, panelTodayAvg, realtimeStatistics } from '@/api/dashboard'
+import { energyConsumptionV2, energyAnalysisSeasonV2, energyElectricityCostCategoryV2, energyMaterialCostAnalysisV2, energyUseRateAnalysisV2, deviceRunningAnalysisV2, panelRangeDaily, panelTodayAvg, realtimeStatistics, getScaleConfig } from '@/api/dashboard'
 import { listMonitorDevice } from '@/api/business/device'
 import DataDrilling from './dataDrilling.vue'
 import DeviceItem from './deviceItem.vue'
@@ -350,10 +350,36 @@ export default {
         isOpen: false,
         title: '',
         key: ''
+      },
+      // 缩放配置
+      scaleConfig: {
+        materialLossRateScale: 1,
+        defectRateScale: 10,
+        unitEnergyCostScale: 1,
+        productionValueScale: 1,
+        totalGasScale: 1,
+        deviceStopTimeScale: 60
       }
     };
   },
   methods: {
+    // 加载缩放配置
+    loadScaleConfig() {
+      getScaleConfig().then(res => {
+        if (res.code === 200 && res.data) {
+          this.scaleConfig = {
+            materialLossRateScale: res.data.materialLossRateScale || 1,
+            defectRateScale: res.data.defectRateScale || 10,
+            unitEnergyCostScale: res.data.unitEnergyCostScale || 1,
+            productionValueScale: res.data.productionValueScale || 1,
+            totalGasScale: res.data.totalGasScale || 1,
+            deviceStopTimeScale: res.data.deviceStopTimeScale || 60
+          }
+        }
+      }).catch(err => {
+        console.error('获取缩放配置失败', err)
+      })
+    },
     // 获取今天的日期
     getToday() {
       const date = new Date();
@@ -1529,6 +1555,7 @@ export default {
     },
   },
   created() {
+    this.loadScaleConfig()
     this.initDatePickerObj()
     this.listCustomer_info_config();
     // this.panelRangeDaily()
