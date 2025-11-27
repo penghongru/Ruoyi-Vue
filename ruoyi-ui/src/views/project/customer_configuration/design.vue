@@ -225,11 +225,10 @@
           组态
         </label>
       </div>
-
       <div class="title" v-if="metadata.list">
         <Setting v-if="metadata.list[active]" :obj="metadata.list[active]" :idx="active" @copy="copyMaterial" @remove="removeMaterial" />
         <div class="l-h-22 f12" v-else>
-          <div v-if="type === '1'">
+          <div v-if="type === '1' || type === '3'">
             <div>
               <label>
                 标题
@@ -303,7 +302,7 @@ export default {
         list: [
           {
             url: require('@/assets/dashboard/device/流量计.png'),
-            name: '露点仪'
+            name: '温湿度传感器'
           },
           {
             url: require('@/assets/dashboard/device/智能电表.png'),
