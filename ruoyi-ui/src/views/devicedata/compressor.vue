@@ -28,28 +28,22 @@
         </div>
         <el-row :gutter="10" class="device-monitor-list">
           <el-col :span="12" v-for="(device, idx) in deviceList" :key="'device-' + idx">
-            <div @click="active = idx" class="box-card-xs m-t f12 pointer" :style="active === idx ? 'border: 2px solid #0086e1;' : 'border: 2px solid #0086e100;'">
+            <div @click="active = idx" class="box-card-xs m-t f12 pointer device-card" :style="active === idx ? 'border: 2px solid #0086e1;' : 'border: 2px solid #0086e100;'">
               <el-row :gutter="5">
-                <el-col :span="8" style="height: 70px; position: relative;">
-                  <img src="@/assets/images/compressor.png" style="width: 90%;" />
-                  <div class="status-tags">
-                    <el-tag size="mini" :type="gatewayStatusArr[device.gatewayStatus]" effect="plain" title="网关状态">
-                      网关:{{ device.gatewayStatus }}
-                    </el-tag>
-                    <el-tag size="mini" :type="deviceStatusArr[device.deviceStatus]" effect="plain" title="设备状态">
-                      设备:{{ device.deviceStatus || '离线' }}
-                    </el-tag>
+                <el-col :span="8">
+                  <div class="device-icon">
+                    <img src="@/assets/images/compressor.png" />
                   </div>
                 </el-col>
                 <el-col :span="16">
-                  <div class="f10">
-                    {{ device.code}}
-                  </div>
-                  <div class="m-t-xxs ws-n">
-                    {{ device.name}}
-                  </div>
+                  <div class="f10">{{ device.code}}</div>
+                  <div class="m-t-xxs ws-n">{{ device.name}}</div>
                 </el-col>
               </el-row>
+              <div class="status-tags">
+                <el-tag size="mini" :type="gatewayStatusArr[device.gatewayStatus]" effect="plain">网关:{{ device.gatewayStatus }}</el-tag>
+                <el-tag size="mini" :type="deviceStatusArr[device.deviceStatus]" effect="plain">设备:{{ device.deviceStatus || '离线' }}</el-tag>
+              </div>
             </div>
           </el-col>
         </el-row>
@@ -412,19 +406,39 @@ export default {
   margin-right: 8px;
   min-width: 35px;
 }
-.status-tags {
-  position: absolute;
-  bottom: 2px;
-  left: 2px;
+.device-card {
+  height: 90px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+}
+.device-card > .el-row {
+  flex: 1;
+}
+.device-icon {
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.device-icon img {
+  max-height: 40px;
+  max-width: 90%;
+  object-fit: contain;
+}
+.status-tags {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 5px;
+  border-top: 1px solid #ebeef5;
+  margin-top: auto;
 }
 .status-tags .el-tag {
-  padding: 0 4px;
+  padding: 0 6px;
   font-size: 10px;
-  line-height: 16px;
-  height: 16px;
+  line-height: 18px;
+  height: 18px;
 }
 .dual-status-display .status-box {
   padding: 8px 5px;
