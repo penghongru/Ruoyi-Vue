@@ -26,26 +26,26 @@
             </div>
             <div class="m-t-lg w100 df-c pos-r">
               <Meter :chart-data="energyConsumptionMeterData.electricity" v-if="energyConsumptionMeterData.electricity.series" />
-              <div class="pos-a f11" style="top: 108px;">实时用电</div>
-              <div class="pos-a f11" style="top: 120px;">
-                昨日：{{ formatValue(energyConsumptionData.electricity.yesterday) }} KWH
+              <div class="pos-a f11 t-c" style="top: 110px; line-height: 16px;">
+                <div>实时用电</div>
+                <div>昨日：{{ formatValue(energyConsumptionData.electricity.yesterday) }} KWH</div>
               </div>
             </div>
 
             <div class="df-c m-ts">
               <div class="w100 df-c pos-r">
                 <Meter :chart-data="energyConsumptionMeterData.water" v-if="energyConsumptionMeterData.water.series" />
-                <div class="pos-a f12" style="top: 55px;">实时用水</div>
-                <div class="pos-a f12" style="top: 120px;">
-                  昨日：{{ formatValue(energyConsumptionData.water.yesterday) }} 吨
+                <div class="pos-a f11 t-c" style="top: 110px; line-height: 16px;">
+                  <div>实时用水</div>
+                  <div>昨日：{{ formatValue(energyConsumptionData.water.yesterday) }} 吨</div>
                 </div>
               </div>
 
               <div class="w100 df-c pos-r">
                 <Meter :chart-data="energyConsumptionMeterData.carbon" v-if="energyConsumptionMeterData.carbon.series" />
-                <div class="pos-a f12" style="top: 55px;">实时碳排放</div>
-                <div class="pos-a f12" style="top: 120px;">
-                  昨日：{{ formatValue(energyConsumptionData.carbon.yesterday) }} kgCO₂
+                <div class="pos-a f11 t-c" style="top: 110px; line-height: 16px;">
+                  <div>实时碳排放</div>
+                  <div>昨日：{{ formatValue(energyConsumptionData.carbon.yesterday) }} kgCO₂</div>
                 </div>
               </div>
             </div>
@@ -253,7 +253,7 @@
 <script>
 import { listCustomer_info_config } from "@/api/basic/customer_info_config";
 import { listFault_bill } from "@/api/business/fault_bill";
-import { energyConsumptionV2, energyAnalysisSeasonV2, energyElectricityCostCategoryV2, energyMaterialCostAnalysisV2, energyUseRateAnalysisV2, deviceRunningAnalysisV2, panelRangeDaily, panelTodayAvg, realtimeStatistics, getScaleConfig } from '@/api/dashboard'
+import { energyConsumptionV2, energyAnalysisSeasonV2, energyElectricityCostCategoryV2, energyMaterialCostAnalysisV2, energyUseRateAnalysisV2, deviceRunningAnalysisV2, panelRangeDaily, panelTodayAvg, realtimeStatistics } from '@/api/dashboard'
 import { listMonitorDevice } from '@/api/business/device'
 import DataDrilling from './dataDrilling.vue'
 import DeviceItem from './deviceItem.vue'
@@ -350,15 +350,6 @@ export default {
         isOpen: false,
         title: '',
         key: ''
-      },
-      // 缩放配置
-      scaleConfig: {
-        materialLossRateScale: 1,
-        defectRateScale: 10,
-        unitEnergyCostScale: 1,
-        productionValueScale: 1,
-        totalGasScale: 1,
-        deviceStopTimeScale: 60
       }
     };
   },
@@ -999,14 +990,10 @@ export default {
         var sfObj1 = this.getSfObj(res.data.materialLossRates)
         var sfObj2 = this.getSfObj(res.data.defectRates)
 
-        // 使用配置的缩放比例显示单位
-        var materialLossRateScaleLabel = `(1=${this.scaleConfig.materialLossRateScale}‰)`
-        var defectRateScaleLabel = `(1=${this.scaleConfig.defectRateScale}‰)`
-
         this.energyMaterialCostAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
-              data: ['材料损耗率' + materialLossRateScaleLabel, '不良率' + defectRateScaleLabel, '压力露点（1=1℃）'],
+              data: ['材料损耗率' + sfObj1.sf, '不良率' + sfObj2.sf, '压力露点（1=1℃）'],
               textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 60, right: 60, top: 40, bottom: 30 },
@@ -1070,8 +1057,8 @@ export default {
             ],
             series: [
                 // { name: '总用能/产值', type: 'line', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
-                { name: '材料损耗率' + materialLossRateScaleLabel, type: 'line', data: res.data.materialLossRates, yAxisIndex: 1, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#c54ae1' }, itemStyle: { color: '#fff' } },
-                { name: '不良率' + defectRateScaleLabel, type: 'line', data: res.data.defectRates, yAxisIndex: 2, barWidth: 14, itemStyle: { color: '#fff04c' } },
+                { name: '材料损耗率' + sfObj1.sf, type: 'line', data: res.data.materialLossRates, yAxisIndex: 1, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#c54ae1' }, itemStyle: { color: '#fff' } },
+                { name: '不良率' + sfObj2.sf, type: 'line', data: res.data.defectRates, yAxisIndex: 2, barWidth: 14, itemStyle: { color: '#fff04c' } },
                 { name: '压力露点（1=1℃）', type: 'line', data: res.data.dewPoints, yAxisIndex: 3, barWidth: 14, itemStyle: { color: '#11e58b' } },
 
                 // {
@@ -1123,14 +1110,10 @@ export default {
         var sfObj1 = this.getSfObj(res.data.productions, 'kw:h/万元')
         var sfObj2 = this.getSfObj(res.data.productionsWan, '万元')
 
-        // 使用配置的缩放比例显示单位
-        var unitEnergyCostScaleLabel = `(1=${this.scaleConfig.unitEnergyCostScale}kW·h/万元)`
-        var productionValueScaleLabel = `(1=${this.scaleConfig.productionValueScale}万元)`
-
         this.energyUseRateAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['单位生产能耗' + unitEnergyCostScaleLabel, '产值' + productionValueScaleLabel, '压力露点（1=1℃）'],
+                data: ['单位生产能耗' + sfObj1.sf, '产值' + sfObj2.sf, '压力露点（1=1℃）'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 60, right: 60, top: 40, bottom: 30 },
@@ -1199,10 +1182,10 @@ export default {
                 // { name: '用电', type: 'line', data: res.data.electricitys, barWidth: 12, itemStyle: { color: '#87B2D8' } },
                 // { name: '用气', type: 'line', data: res.data.gasses, barWidth: 12, itemStyle: { color: '#4678B4' } },
                 { name: '压力露点（1=1℃）', type: 'line', data: res.data.dewPoints, yAxisIndex: 3, barWidth: 12, itemStyle: { color: '#11e58b' } },
-                { name: '产值' + productionValueScaleLabel, type: 'line', data: res.data.productionsWan, barWidth: 12, yAxisIndex: 2, itemStyle: { color: '#ffa500' } },
+                { name: '产值' + sfObj2.sf, type: 'line', data: res.data.productionsWan, barWidth: 12, yAxisIndex: 2, itemStyle: { color: '#ffa500' } },
                 // { name: '能源利用率', type: 'line', data: res.data.lossRates, barWidth: 12, itemStyle: { color: '#0F203E' } },
                 {
-                    name: '单位生产能耗' + unitEnergyCostScaleLabel, type: 'line', data: res.data.productions, yAxisIndex: 1, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#eb4c56' }, itemStyle: { color: '#fff' },
+                    name: '单位生产能耗' + sfObj1.sf, type: 'line', data: res.data.productions, yAxisIndex: 1, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#eb4c56' }, itemStyle: { color: '#fff' },
                     markPoint: {
                         data: [
                             { type: 'max', name: '最高值', label: { color: '#fff', fontSize: 12 }, itemStyle: { color: '#1E3C78' } },
@@ -1262,10 +1245,8 @@ export default {
         this.deviceRunningAnalysisObj.todayDeviceRunRate = res.data.todayDeviceRunRate;
         this.deviceRunningAnalysisObj.m2mDeviceRunRate = res.data.m2mDeviceRunRate;
 
-        // 使用配置的缩放比例显示单位
-        var deviceStopTimeScaleLabel = `(1=${this.scaleConfig.deviceStopTimeScale}min)`
-        var productionValueScaleLabel2 = `(1=${this.scaleConfig.productionValueScale}万元)`
-        var sfObj1 = { sf: deviceStopTimeScaleLabel, max: 100 }
+        // 故障停机时间单位固定为 (1=60min)
+        var sfObj1 = { sf: '(1=60min)', max: 100 }
         var sfObj2 = this.getSfObj(res.data.productions, '万元')
 
         this.deviceRunningAnalysisData = {
@@ -1285,7 +1266,7 @@ export default {
                 }
             },
             legend: {
-                data: ['故障停机时间' + deviceStopTimeScaleLabel, '产值' + productionValueScaleLabel2, '压力露点（1=1℃）'],
+                data: ['故障停机时间' + sfObj1.sf, '产值' + sfObj2.sf, '压力露点（1=1℃）'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 60, right: 60, top: 40, bottom: 30 },
@@ -1350,9 +1331,9 @@ export default {
               }
             ],
             series: [
-                { name: '产值' + productionValueScaleLabel2, type: 'line', data: res.data.productions, barWidth: 14, yAxisIndex: 2, itemStyle: { color: '#66A3FF' } },
+                { name: '产值' + sfObj2.sf, type: 'line', data: res.data.productions, barWidth: 14, yAxisIndex: 2, itemStyle: { color: '#66A3FF' } },
                 {
-                    name: '故障停机时间' + deviceStopTimeScaleLabel, type: 'line', data: res.data.deviceRunRates, yAxisIndex: 1, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#7b7cfd' }, itemStyle: { color: '#fff' },
+                    name: '故障停机时间' + sfObj1.sf, type: 'line', data: res.data.deviceRunRates, yAxisIndex: 1, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#7b7cfd' }, itemStyle: { color: '#fff' },
                     // markLine: {
                     //     data: [{ yAxis: 120, name: '同行标准' }],
                     //     lineStyle: { color: '#FF6666', type: 'dashed' },
@@ -1546,27 +1527,9 @@ export default {
 
       })
     },
-    // 加载缩放配置
-    loadScaleConfig() {
-      getScaleConfig().then(res => {
-        if (res.code === 200 && res.data) {
-          this.scaleConfig = {
-            materialLossRateScale: res.data.materialLossRateScale || 1,
-            defectRateScale: res.data.defectRateScale || 10,
-            unitEnergyCostScale: res.data.unitEnergyCostScale || 1,
-            productionValueScale: res.data.productionValueScale || 1,
-            totalGasScale: res.data.totalGasScale || 1,
-            deviceStopTimeScale: res.data.deviceStopTimeScale || 60
-          }
-        }
-      }).catch(err => {
-        console.error('获取缩放配置失败', err)
-      })
-    },
   },
   created() {
     this.initDatePickerObj()
-    this.loadScaleConfig()
     this.listCustomer_info_config();
     // this.panelRangeDaily()
     this.panelTodayAvg()

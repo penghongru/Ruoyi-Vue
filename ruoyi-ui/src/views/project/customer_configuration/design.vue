@@ -11,7 +11,7 @@
         </el-input>
       </div>
 
-      <div class="project-monitor-box b-t m-t p-10">
+      <div class="project-monitor-box b-t m-t p-10" style="height: calc((100vh - 105px) / 2 - 115px) !important;">
         <div v-if="deviceLoading" style="height: 100%;" class="df-c">
           <i class="el-icon-loading" size="60"></i>
         </div>
@@ -51,15 +51,17 @@
         </el-input>
       </div> -->
 
-      <div class="project-monitor-box b-t p-10" style="height: 130px !important;">
+      <div class="project-monitor-box b-t p-10" style="height: 330px !important;">
         <el-row>
-          <el-col :span="8" v-for="(device, idx) in homeMetadata.list" :key="'device-' + idx">
+          <el-col :span="6" v-for="(device, idx) in homeMetadata.list" :key="'device-' + idx">
             <div class="t-c p-5" @click="addMaterial('home-device', device)">
-              <div class="b-all p-10 def-br pointer">
-                <div :style="'width: 100%; height: 60px; background-image: url(' + device.url + '); background-size: contain; background-position: center; background-repeat: no-repeat;'">
+              <div class="b-all def-br">
+                <div class="pointer p-t p-l p-r">
+                  <div :style="'width: 100%; height: 40px; background-image: url(' + device.url + '); background-size: contain; background-position: center; background-repeat: no-repeat;'">
+                  </div>
                 </div>
                 <el-tooltip effect="dark" :content="device.name" placement="top">
-                  <div class="f11 ws-n t-c" style="overflow: hidden; margin-top: 3px;">
+                  <div class="f10 ws-n t-c m-b m-t-xs" style="overflow: hidden; margin-top: 3px;">
                     {{ device.name }}
                   </div>
                 </el-tooltip>
@@ -68,20 +70,16 @@
           </el-col>
         </el-row>
       </div>
-
-      <div class="title p-10 b-b b-t l-h-32">
-        线条
-      </div>
-      <div class="project-monitor-box">
+      <div class="project-monitor-box b-t">
         <el-row class="p-10">
-          <el-col :span="8" v-for="(line, idx) in lineList" :key="'monitor-' + idx">
+          <el-col :span="6" v-for="(line, idx) in lineList" :key="'monitor-' + idx">
             <div class="t-c p-5" @click="addMaterial('line', line)">
               <div class="b-all p-10 def-br pointer">
                 <div class="w100 df-c">
-                  <div :style="'width: 50px; height: 50px; background-image: url(' + line.url + '); background-size: auto; background-position: center; background-repeat: no-repeat; '">
+                  <div :style="'width: 30px; height: 25px; background-image: url(' + line.url + '); background-size: contain; background-position: center; background-repeat: no-repeat; '">
                   </div>
                 </div>
-                <div class="f11 ws-n">
+                <div class="f11 ws-n m-t-xs">
                   {{ line.name }}
                 </div>
               </div>
@@ -119,7 +117,7 @@
         </el-input>
       </div>
 
-      <div class="project-monitor-box b-t m-t p-10">
+      <div class="project-monitor-box b-t m-t p-10" style="height: calc((100vh - 105px) / 2 - 115px) !important;">
         <div v-if="deviceLoading" style="height: 100%;" class="df-c">
           <i class="el-icon-loading" size="60"></i>
         </div>
@@ -153,15 +151,17 @@
         </div>
       </div>
 
-      <div class="project-monitor-box b-t p-10" style="height: 130px !important;">
+      <div class="project-monitor-box b-t p-10" style="height: 330px !important;">
         <el-row>
-          <el-col :span="8" v-for="(device, idx) in homeMetadata.list" :key="'device-' + idx">
+          <el-col :span="6" v-for="(device, idx) in homeMetadata.list" :key="'device-' + idx">
             <div class="t-c p-5" @click="addMaterial('home-device', device)">
-              <div class="b-all p-10 def-br pointer">
-                <div :style="'width: 100%; height: 60px; background-image: url(' + device.url + '); background-size: contain; background-position: center; background-repeat: no-repeat;'">
+              <div class="b-all def-br">
+                <div class="pointer p-t p-l p-r">
+                  <div :style="'width: 100%; height: 40px; background-image: url(' + device.url + '); background-size: contain; background-position: center; background-repeat: no-repeat;'">
+                  </div>
                 </div>
                 <el-tooltip effect="dark" :content="device.name" placement="top">
-                  <div class="f11 ws-n t-c" style="overflow: hidden; margin-top: 3px;">
+                  <div class="f10 ws-n t-c m-b m-t-xs" style="overflow: hidden; margin-top: 3px;">
                     {{ device.name }}
                   </div>
                 </el-tooltip>
@@ -171,19 +171,16 @@
         </el-row>
       </div>
 
-      <div class="title p-10 b-b b-t l-h-32">
-        线条
-      </div>
-      <div class="project-monitor-box">
+      <div class="project-monitor-box b-t">
         <el-row class="p-10">
-          <el-col :span="8" v-for="(line, idx) in lineList" :key="'monitor-' + idx">
+          <el-col :span="6" v-for="(line, idx) in lineList" :key="'monitor-' + idx">
             <div class="t-c p-5" @click="addMaterial('line', line)">
               <div class="b-all p-10 def-br pointer">
                 <div class="w100 df-c">
-                  <div :style="'width: 50px; height: 50px; background-image: url(' + line.url + '); background-size: auto; background-position: center; background-repeat: no-repeat; '">
+                  <div :style="'width: 30px; height: 25px; background-image: url(' + line.url + '); background-size: contain; background-position: center; background-repeat: no-repeat; '">
                   </div>
                 </div>
-                <div class="f11 ws-n">
+                <div class="f11 ws-n m-t-xs">
                   {{ line.name }}
                 </div>
               </div>
@@ -304,30 +301,30 @@ export default {
       backgroundImg: '',
       homeMetadata: {
         list: [
-          // {
-          //   url: require('@/assets/dashboard/device/流量计.png'),
-          //   name: '露点仪'
-          // },
-          // {
-          //   url: require('@/assets/dashboard/device/智能电表.png'),
-          //   name: '智能电表'
-          // },
-          // {
-          //   url: require('@/assets/dashboard/device/空压机.png'),
-          //   name: '空压机'
-          // },
-          // {
-          //   url: require('@/assets/dashboard/device/干燥机.png'),
-          //   name: '干燥机'
-          // },
-          // {
-          //   url: require('@/assets/dashboard/device/传感器1.png'),
-          //   name: '水表'
-          // },
-          // {
-          //   url: require('@/assets/dashboard/device/fm.png'),
-          //   name: '流里计'
-          // },
+          {
+            url: require('@/assets/dashboard/device/流量计.png'),
+            name: '露点仪'
+          },
+          {
+            url: require('@/assets/dashboard/device/智能电表.png'),
+            name: '智能电表'
+          },
+          {
+            url: require('@/assets/dashboard/device/空压机.png'),
+            name: '空压机'
+          },
+          {
+            url: require('@/assets/dashboard/device/干燥机.png'),
+            name: '干燥机'
+          },
+          {
+            url: require('@/assets/dashboard/device/传感器1.png'),
+            name: '水表'
+          },
+          {
+            url: require('@/assets/dashboard/device/fm.png'),
+            name: '流里计'
+          },
           {
             url: require('@/assets/dashboard/device/储气罐.png'),
             name: '储气罐'
@@ -335,6 +332,34 @@ export default {
           {
             url: require('@/assets/dashboard/device/厂房.png'),
             name: '厂房'
+          },
+          {
+            url: require('@/assets/dashboard/device/微粒检测仪.png'),
+            name: '微粒检测仪'
+          },
+          {
+            url: require('@/assets/dashboard/device/生产车间.png'),
+            name: '生产车间'
+          },
+          {
+            url: require('@/assets/dashboard/device/洁净车间.png'),
+            name: '洁净车间'
+          },
+          {
+            url: require('@/assets/dashboard/device/办公区.png'),
+            name: '办公区'
+          },
+          {
+            url: require('@/assets/dashboard/device/生活区.png'),
+            name: '生活区'
+          },
+          {
+            url: require('@/assets/dashboard/device/外部供电.png'),
+            name: '外部供电'
+          },
+          {
+            url: require('@/assets/dashboard/device/外部供水.png'),
+            name: '外部供水'
           }
         ]
       },
@@ -409,7 +434,7 @@ export default {
         },
         {
           url: require('@/assets/line/dot.png'),
-          name: '自定义标注',
+          name: '自定义',
           color: 'red',
           line: 'dot',
           borderStyle: 'dashed',
