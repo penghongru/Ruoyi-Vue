@@ -165,21 +165,42 @@ public class IndexV2Controller {
 
     /**
      * 获取当天平均值数据
+     * 变更说明：电压、瞬时流量、排气温度、排气压力、末端压力改为获取设备最新数据的平均值
+     * - 电压：获取isAirPowerCost='1'设备的最新数据平均值
+     * - 瞬时流量：获取isTotalFlow='1'设备的最新数据平均值
+     * - 排气温度：获取干燥机设备的最新数据平均值
+     * - 排气压力：获取isExhaustPressure='1'设备的最新数据平均值
+     * - 末端压力：获取isTerminalPressure='1'设备的最新数据平均值
+     * - 无数据时返回null，前端显示'--'
      */
     @ApiOperation("获取当天平均值数据")
     @GetMapping("/panel/today/avg")
     public AjaxResult getPanelTodayAvg() {
         Long deptId = SecurityUtils.getDeptId();
-        Map<String, Double> result = deptCacheUtils.getOrSet(deptId, "getPanelTodayAvg", () -> {
-            List<Long> deviceIds = indexService.getDeviceIds();
+        // 先清除旧缓存，确保使用新逻辑（临时方案，后续可移除）
+        deptCacheUtils.evict(deptId, "getPanelTodayAvg", "");
+
+        Map<String, Object> result = deptCacheUtils.getOrSet(deptId, "getPanelTodayAvg", () -> {
             String today = com.ruoyi.common.utils.DateUtils.getDate(); // 获取当天日期 yyyy-MM-dd
 
-            Map<String, Double> data = new HashMap<>();
-            data.put("voltage", indexService.getVoltageTodayByDeviceIds(deviceIds));
-            data.put("instantFlow", indexService.getRealtimeFlowTodayByDeviceIds(deviceIds));
-            data.put("terminalPressure", indexService.getTerminalPressureTodayByDeviceIds(deviceIds));
-            data.put("exhaustPressure", indexService.getOutAirCompressTodayByDeviceIds(deviceIds));
-            data.put("exhaustTemperature", indexService.getExhaustTemperatureTodayByDeviceIds(deviceIds));
+            Map<String, Object> data = new HashMap<>();
+
+            try {
+                // 使用新的获取最新数据平均值的方法
+                data.put("voltage", indexService.getVoltageLatestAvg());
+                data.put("instantFlow", indexService.getInstantFlowLatestAvg());
+                data.put("terminalPressure", indexService.getTerminalPressureLatestAvg());
+                data.put("exhaustPressure", indexService.getExhaustPressureLatestAvg());
+                data.put("exhaustTemperature", indexService.getExhaustTemperatureLatestAvg());
+            } catch (Exception e) {
+                log.error("获取空压系统最新数据失败: {}", e.getMessage(), e);
+                // 出错时设置为null，前端显示'--'
+                data.put("voltage", null);
+                data.put("instantFlow", null);
+                data.put("terminalPressure", null);
+                data.put("exhaustPressure", null);
+                data.put("exhaustTemperature", null);
+            }
 
             // 新增: 总电耗
             Double totalElectricity = indexService.getElectricityCostByDay(today);

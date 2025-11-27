@@ -10,6 +10,7 @@ import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.service.IBsDeviceAlertService;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
+import com.ruoyi.business.iot.util.TDengineBizJdbcUtil;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
@@ -65,6 +66,8 @@ public class IndexBasicService {
     private IBsFqcRecordService fqcRecordService;
     @Resource
     private IBsElectricityTariffService electricityTariffService;
+    @Resource
+    protected TDengineBizJdbcUtil tdengineJdbcUtil;
 
 
     public double getOutAirCompressTodayByDeviceIds(List<Long> deviceIds) {
@@ -169,6 +172,159 @@ public class IndexBasicService {
         return Optional.ofNullable(deviceDataService.getPropertyAvg("进气温度", deviceIds, start, end))
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
+    }
+
+    // ==================== 获取设备最新数据平均值的方法（用于空压系统数据展示） ====================
+
+    /**
+     * 获取电压最新数据平均值
+     * 筛选条件：isAirPowerCost='1'（是否空压电耗统计）
+     *
+     * @return 电压平均值，无数据时返回null
+     */
+    public Double getVoltageLatestAvg() {
+        // 获取开启了"是否空压电耗统计"开关的设备
+        BsDevice deviceQuery = new BsDevice();
+        deviceQuery.setCustomerId(getCustomerId());
+        deviceQuery.setAgentId(getAgentId());
+        deviceQuery.setIsAirPowerCost("1");
+        List<Long> deviceIds = Optional.ofNullable(deviceService.getBelongDeviceIds(deviceQuery))
+                .orElse(Collections.emptyList());
+
+        if (deviceIds.isEmpty()) {
+            return null;
+        }
+
+        Double avgValue = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "电压");
+        return avgValue != null ? roundDouble(avgValue, DECIMAL_PLACES) : null;
+    }
+
+    /**
+     * 获取瞬时流量最新数据平均值
+     * 筛选条件：isTotalFlow='1'（是否总流量统计）
+     *
+     * @return 瞬时流量平均值，无数据时返回null
+     */
+    public Double getInstantFlowLatestAvg() {
+        // 获取开启了"是否总流量统计"开关的设备
+        BsDevice deviceQuery = new BsDevice();
+        deviceQuery.setCustomerId(getCustomerId());
+        deviceQuery.setAgentId(getAgentId());
+        deviceQuery.setIsTotalFlow("1");
+        List<Long> deviceIds = Optional.ofNullable(deviceService.getBelongDeviceIds(deviceQuery))
+                .orElse(Collections.emptyList());
+
+        if (deviceIds.isEmpty()) {
+            return null;
+        }
+
+        Double avgValue = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "瞬时流量");
+        return avgValue != null ? roundDouble(avgValue, DECIMAL_PLACES) : null;
+    }
+
+    /**
+     * 获取排气温度最新数据平均值
+     * 筛选条件：产品类型为"干燥机"
+     *
+     * @return 排气温度平均值，无数据时返回null
+     */
+    public Double getExhaustTemperatureLatestAvg() {
+        // 获取所有干燥机设备
+        List<Long> deviceIds = deviceService.selectDeviceIdsByProductFlag("干燥机", getCustomerId(), getAgentId());
+
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            return null;
+        }
+
+        Double avgValue = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "进气温度");
+        return avgValue != null ? roundDouble(avgValue, DECIMAL_PLACES) : null;
+    }
+
+    /**
+     * 获取排气压力最新数据平均值
+     * 筛选条件：isExhaustPressure='1'（是否排气压力）
+     *
+     * @return 排气压力平均值，无数据时返回null
+     */
+    public Double getExhaustPressureLatestAvg() {
+        // 获取开启了"是否排气压力"开关的设备
+        BsDevice deviceQuery = new BsDevice();
+        deviceQuery.setCustomerId(getCustomerId());
+        deviceQuery.setAgentId(getAgentId());
+        deviceQuery.setIsExhaustPressure("1");
+        List<Long> deviceIds = Optional.ofNullable(deviceService.getBelongDeviceIds(deviceQuery))
+                .orElse(Collections.emptyList());
+
+        if (deviceIds.isEmpty()) {
+            return null;
+        }
+
+        // 获取工作压力和压力的最新数据平均值
+        Double workPressureAvg = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "工作压力");
+        Double pressureAvg = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "压力");
+
+        return calculatePressureAvg(workPressureAvg, pressureAvg);
+    }
+
+    /**
+     * 获取末端压力最新数据平均值
+     * 筛选条件：isTerminalPressure='1'（是否末端压力）
+     *
+     * @return 末端压力平均值，无数据时返回null
+     */
+    public Double getTerminalPressureLatestAvg() {
+        // 获取开启了"是否末端压力"开关的设备
+        BsDevice deviceQuery = new BsDevice();
+        deviceQuery.setCustomerId(getCustomerId());
+        deviceQuery.setAgentId(getAgentId());
+        deviceQuery.setIsTerminalPressure("1");
+        List<Long> deviceIds = Optional.ofNullable(deviceService.getBelongDeviceIds(deviceQuery))
+                .orElse(Collections.emptyList());
+
+        if (deviceIds.isEmpty()) {
+            return null;
+        }
+
+        // 获取工作压力和压力的最新数据平均值
+        Double workPressureAvg = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "工作压力");
+        Double pressureAvg = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "压力");
+
+        return calculatePressureAvg(workPressureAvg, pressureAvg);
+    }
+
+    /**
+     * 计算压力平均值
+     * - 两个属性都有数据：取平均值
+     * - 只有一个属性有数据：使用该属性的值
+     * - 都没有数据：返回null
+     *
+     * @param workPressureAvg 工作压力平均值（原始值，需要除以10）
+     * @param pressureAvg 压力平均值（原始值，需要除以10）
+     * @return 压力平均值，无数据时返回null
+     */
+    private Double calculatePressureAvg(Double workPressureAvg, Double pressureAvg) {
+        boolean hasWorkPressure = workPressureAvg != null;
+        boolean hasPressure = pressureAvg != null;
+
+        // 都没有数据，返回null
+        if (!hasWorkPressure && !hasPressure) {
+            return null;
+        }
+
+        // 只有工作压力有数据
+        if (hasWorkPressure && !hasPressure) {
+            return roundDouble(workPressureAvg / 10.0, DECIMAL_PLACES);
+        }
+
+        // 只有压力有数据
+        if (!hasWorkPressure && hasPressure) {
+            return roundDouble(pressureAvg / 10.0, DECIMAL_PLACES);
+        }
+
+        // 两个都有数据，取平均值
+        double workPressure = workPressureAvg / 10.0;
+        double pressure = pressureAvg / 10.0;
+        return roundDouble((workPressure + pressure) / 2.0, DECIMAL_PLACES);
     }
 
     public void clearFqcDayCache(String day) {

@@ -245,5 +245,17 @@ public interface BsDeviceMapper {
      * @return 设备监控列表
      */
     List<DeviceMonitor> selectMonitorDeviceListWithAuth(@Param("deviceMonitor") DeviceMonitor deviceMonitor);
+
+    /**
+     * 根据产品标识和归属条件查询设备ID列表
+     *
+     * @param productFlag 产品标识（如：干燥机、空压机）
+     * @param customerId 客户ID（可选）
+     * @param agentId 渠道伙伴ID（可选）
+     * @return 设备ID列表
+     */
+    List<Long> selectDeviceIdsByProductFlag(@Param("productFlag") String productFlag,
+                                            @Param("customerId") Long customerId,
+                                            @Param("agentId") Long agentId);
 }
 

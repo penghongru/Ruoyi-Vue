@@ -67,31 +67,31 @@
                     <div class="w100 t-c">
                       <div class="df-c" style="height: 33px;">电压（v）</div>
                       <div class="m-t f30">
-                        {{ totalData.voltage }}
+                        {{ totalData.voltage !== null && totalData.voltage !== undefined ? totalData.voltage : '--' }}
                       </div>
                     </div>
                     <div class="w100 t-c">
                       <div class="df-c" style="height: 33px;">瞬时流量<br/>（Nm³/h）</div>
                       <div class="m-t f30">
-                        {{ totalData.instantFlow }}
+                        {{ totalData.instantFlow !== null && totalData.instantFlow !== undefined ? totalData.instantFlow : '--' }}
                       </div>
                     </div>
                     <div class="w100 t-c">
                       <div class="df-c" style="height: 33px;">排气温度<br/>（℃）</div>
                       <div class="m-t f30">
-                        {{ totalData.exhaustTemperature }}
+                        {{ totalData.exhaustTemperature !== null && totalData.exhaustTemperature !== undefined ? totalData.exhaustTemperature : '--' }}
                       </div>
                     </div>
                     <div class="w100 t-c">
                       <div class="df-c" style="height: 33px;">排气压力<br/>（Mpa）</div>
                       <div class="m-t f30">
-                        {{ totalData.exhaustPressure }}
+                        {{ totalData.exhaustPressure !== null && totalData.exhaustPressure !== undefined ? totalData.exhaustPressure : '--' }}
                       </div>
                     </div>
                     <div class="w100 t-c">
                       <div class="df-c" style="height: 33px;">末端压力<br/>（Mpa）</div>
                       <div class="m-t f30">
-                        {{ totalData.terminalPressure }}
+                        {{ totalData.terminalPressure !== null && totalData.terminalPressure !== undefined ? totalData.terminalPressure : '--' }}
                       </div>
                     </div>
                   </div>
