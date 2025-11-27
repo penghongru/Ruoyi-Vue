@@ -10,6 +10,7 @@ import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.service.IBsDeviceAlertService;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.iot.service.impl.TDEngineDeviceDataServiceImpl;
+import com.ruoyi.business.iot.util.TDengineBizJdbcUtil;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
@@ -65,6 +66,8 @@ public class IndexBasicService {
     private IBsFqcRecordService fqcRecordService;
     @Resource
     private IBsElectricityTariffService electricityTariffService;
+    @Resource
+    protected TDengineBizJdbcUtil tdengineJdbcUtil;
 
 
     public double getOutAirCompressTodayByDeviceIds(List<Long> deviceIds) {
@@ -171,6 +174,196 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
+    // ==================== 获取设备最新数据平均值的方法（用于空压系统数据展示） ====================
+
+    /**
+     * 获取电压最新数据平均值
+     * 筛选条件：isAirPowerCost='1'（是否空压电耗统计）
+     * 同时查询"电压"和"A相电压"两个属性
+     *
+     * @return 电压平均值，无数据时返回null
+     */
+    public Double getVoltageLatestAvg() {
+        // 获取开启了"是否空压电耗统计"开关的设备
+        BsDevice deviceQuery = new BsDevice();
+        deviceQuery.setCustomerId(getCustomerId());
+        deviceQuery.setAgentId(getAgentId());
+        deviceQuery.setIsAirPowerCost("1");
+        List<Long> deviceIds = Optional.ofNullable(deviceService.getBelongDeviceIds(deviceQuery))
+                .orElse(Collections.emptyList());
+
+        if (deviceIds.isEmpty()) {
+            return null;
+        }
+
+        // 获取"电压"和"A相电压"的最新数据平均值
+        Double voltageAvg = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "电压");
+        Double phaseAVoltageAvg = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "A相电压");
+
+        return calculateVoltageAvg(voltageAvg, phaseAVoltageAvg);
+    }
+
+    /**
+     * 获取瞬时流量最新数据平均值
+     * 筛选条件：isTotalFlow='1'（是否总流量统计）
+     *
+     * @return 瞬时流量平均值，无数据时返回null
+     */
+    public Double getInstantFlowLatestAvg() {
+        // 获取开启了"是否总流量统计"开关的设备
+        BsDevice deviceQuery = new BsDevice();
+        deviceQuery.setCustomerId(getCustomerId());
+        deviceQuery.setAgentId(getAgentId());
+        deviceQuery.setIsTotalFlow("1");
+        List<Long> deviceIds = Optional.ofNullable(deviceService.getBelongDeviceIds(deviceQuery))
+                .orElse(Collections.emptyList());
+
+        if (deviceIds.isEmpty()) {
+            return null;
+        }
+
+        Double avgValue = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "瞬时流量");
+        return avgValue != null ? roundDouble(avgValue, DECIMAL_PLACES) : null;
+    }
+
+    /**
+     * 获取排气温度最新数据平均值
+     * 筛选条件：产品类型为"干燥机"
+     *
+     * @return 排气温度平均值，无数据时返回null
+     */
+    public Double getExhaustTemperatureLatestAvg() {
+        // 获取所有干燥机设备
+        List<Long> deviceIds = deviceService.selectDeviceIdsByProductFlag("干燥机", getCustomerId(), getAgentId());
+
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            return null;
+        }
+
+        Double avgValue = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "进气温度");
+        return avgValue != null ? roundDouble(avgValue, DECIMAL_PLACES) : null;
+    }
+
+    /**
+     * 获取排气压力最新数据平均值
+     * 筛选条件：isExhaustPressure='1'（是否排气压力）
+     *
+     * @return 排气压力平均值，无数据时返回null
+     */
+    public Double getExhaustPressureLatestAvg() {
+        // 获取开启了"是否排气压力"开关的设备
+        BsDevice deviceQuery = new BsDevice();
+        deviceQuery.setCustomerId(getCustomerId());
+        deviceQuery.setAgentId(getAgentId());
+        deviceQuery.setIsExhaustPressure("1");
+        List<Long> deviceIds = Optional.ofNullable(deviceService.getBelongDeviceIds(deviceQuery))
+                .orElse(Collections.emptyList());
+
+        if (deviceIds.isEmpty()) {
+            return null;
+        }
+
+        // 获取工作压力和压力的最新数据平均值
+        Double workPressureAvg = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "工作压力");
+        Double pressureAvg = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "压力");
+
+        return calculatePressureAvg(workPressureAvg, pressureAvg);
+    }
+
+    /**
+     * 获取末端压力最新数据平均值
+     * 筛选条件：isTerminalPressure='1'（是否末端压力）
+     *
+     * @return 末端压力平均值，无数据时返回null
+     */
+    public Double getTerminalPressureLatestAvg() {
+        // 获取开启了"是否末端压力"开关的设备
+        BsDevice deviceQuery = new BsDevice();
+        deviceQuery.setCustomerId(getCustomerId());
+        deviceQuery.setAgentId(getAgentId());
+        deviceQuery.setIsTerminalPressure("1");
+        List<Long> deviceIds = Optional.ofNullable(deviceService.getBelongDeviceIds(deviceQuery))
+                .orElse(Collections.emptyList());
+
+        if (deviceIds.isEmpty()) {
+            return null;
+        }
+
+        // 获取工作压力和压力的最新数据平均值
+        Double workPressureAvg = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "工作压力");
+        Double pressureAvg = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "压力");
+
+        return calculatePressureAvg(workPressureAvg, pressureAvg);
+    }
+
+    /**
+     * 计算压力平均值
+     * - 两个属性都有数据：取平均值
+     * - 只有一个属性有数据：使用该属性的值
+     * - 都没有数据：返回null
+     *
+     * @param workPressureAvg 工作压力平均值（原始值，需要除以10）
+     * @param pressureAvg 压力平均值（原始值，需要除以10）
+     * @return 压力平均值，无数据时返回null
+     */
+    private Double calculatePressureAvg(Double workPressureAvg, Double pressureAvg) {
+        boolean hasWorkPressure = workPressureAvg != null;
+        boolean hasPressure = pressureAvg != null;
+
+        // 都没有数据，返回null
+        if (!hasWorkPressure && !hasPressure) {
+            return null;
+        }
+
+        // 只有工作压力有数据
+        if (hasWorkPressure && !hasPressure) {
+            return roundDouble(workPressureAvg / 10.0, DECIMAL_PLACES);
+        }
+
+        // 只有压力有数据
+        if (!hasWorkPressure && hasPressure) {
+            return roundDouble(pressureAvg / 10.0, DECIMAL_PLACES);
+        }
+
+        // 两个都有数据，取平均值
+        double workPressure = workPressureAvg / 10.0;
+        double pressure = pressureAvg / 10.0;
+        return roundDouble((workPressure + pressure) / 2.0, DECIMAL_PLACES);
+    }
+
+    /**
+     * 计算电压平均值
+     * - 两个属性都有数据：取平均值
+     * - 只有一个属性有数据：使用该属性的值
+     * - 都没有数据：返回null
+     *
+     * @param voltageAvg 电压平均值
+     * @param phaseAVoltageAvg A相电压平均值
+     * @return 电压平均值，无数据时返回null
+     */
+    private Double calculateVoltageAvg(Double voltageAvg, Double phaseAVoltageAvg) {
+        boolean hasVoltage = voltageAvg != null;
+        boolean hasPhaseAVoltage = phaseAVoltageAvg != null;
+
+        // 都没有数据，返回null
+        if (!hasVoltage && !hasPhaseAVoltage) {
+            return null;
+        }
+
+        // 只有电压有数据
+        if (hasVoltage && !hasPhaseAVoltage) {
+            return roundDouble(voltageAvg, DECIMAL_PLACES);
+        }
+
+        // 只有A相电压有数据
+        if (!hasVoltage && hasPhaseAVoltage) {
+            return roundDouble(phaseAVoltageAvg, DECIMAL_PLACES);
+        }
+
+        // 两个都有数据，取平均值
+        return roundDouble((voltageAvg + phaseAVoltageAvg) / 2.0, DECIMAL_PLACES);
+    }
+
     public void clearFqcDayCache(String day) {
         String cacheKey = String.format("index_cache:%s:%s:fqc", getDeptId(), day);
         redisCache.deleteObject(cacheKey);
@@ -186,6 +379,33 @@ public class IndexBasicService {
     private Double sumFqcByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
+        return Optional.of(fqcRecordService.calculateDefectRate(getCustomerId(), getAgentId(), start, end))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    /**
+     * 获取指定小时的不良率（带缓存）
+     *
+     * @param hour 小时 (yyyy-MM-dd HH)
+     * @return 不良率
+     */
+    public Double getFqcByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:fqc", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumFqcByHour))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    /**
+     * 计算指定小时的不良率（实际计算逻辑）
+     *
+     * @param hour 小时 (yyyy-MM-dd HH)
+     * @return 不良率
+     */
+    private Double sumFqcByHour(String hour) {
+        String start = hour + ":00:00";
+        String end = hour + ":59:59";
         return Optional.of(fqcRecordService.calculateDefectRate(getCustomerId(), getAgentId(), start, end))
                 .map(v -> roundDouble(v, DECIMAL_PLACES))
                 .orElse(0.0);
@@ -230,13 +450,31 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
+    /**
+     * 计算指定日期的排气压力平均值
+     * 计算逻辑与首页看板保持一致：(工作压力/10 + 压力/10) / 2
+     * 过滤条件：isExhaustPressure = '1'
+     */
     private Double sumAirSupplierByDay(String day) {
         String start = day + " 00:00:00";
         String end = day + " 23:59:59";
         List<Long> deviceIds = getDeviceIds();
-        return Optional.ofNullable(deviceDataService.getPropertyAvg("供气压力", deviceIds, start, end))
-                .map(v -> roundDouble(v, DECIMAL_PLACES))
-                .orElse(0.0);
+        // 过滤出开启了"是否排气压力"开关的设备
+        deviceIds = Optional.ofNullable(deviceService.selectBsDeviceByIds(deviceIds))
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> "1".equals(device.getIsExhaustPressure()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        // 如果没有符合条件的设备，添加-1避免SQL错误
+        if (deviceIds.isEmpty()) {
+            deviceIds.add(-1L);
+        }
+        return roundDouble((Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+                .map(v -> v / 10.0)
+                .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
+                .map(v -> v / 10.0)
+                .orElse(0.0)) / 2.0, DECIMAL_PLACES);
     }
 
     public Double getAirSupplierByHour(String hour) {
@@ -246,13 +484,31 @@ public class IndexBasicService {
                 .orElse(0.0);
     }
 
+    /**
+     * 计算指定小时的排气压力平均值
+     * 计算逻辑与首页看板保持一致：(工作压力/10 + 压力/10) / 2
+     * 过滤条件：isExhaustPressure = '1'
+     */
     private Double sumAirSupplierByHour(String hour) {
         String start = hour + ":00:00";
         String end = hour + ":59:59";
         List<Long> deviceIds = getDeviceIds();
-        return Optional.ofNullable(deviceDataService.getPropertyAvg("供气压力", deviceIds, start, end))
-                .map(v -> roundDouble(v, DECIMAL_PLACES))
-                .orElse(0.0);
+        // 过滤出开启了"是否排气压力"开关的设备
+        deviceIds = Optional.ofNullable(deviceService.selectBsDeviceByIds(deviceIds))
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> "1".equals(device.getIsExhaustPressure()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        // 如果没有符合条件的设备，添加-1避免SQL错误
+        if (deviceIds.isEmpty()) {
+            deviceIds.add(-1L);
+        }
+        return roundDouble((Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+                .map(v -> v / 10.0)
+                .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
+                .map(v -> v / 10.0)
+                .orElse(0.0)) / 2.0, DECIMAL_PLACES);
     }
 
     public Double getAirWorkByDay(String day) {
@@ -524,6 +780,8 @@ public class IndexBasicService {
 
     /**
      * 计算指定日期的末端压力平均值（实际计算逻辑）
+     * 计算逻辑与首页看板保持一致：(工作压力/10 + 压力/10) / 2
+     * 过滤条件：isTerminalPressure = '1'
      *
      * @param day 日期 (yyyy-MM-dd)
      * @return 末端压力平均值
@@ -545,8 +803,54 @@ public class IndexBasicService {
         }
 
         return roundDouble((Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+                .map(v -> v / 10.0)
                 .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
-                .orElse(0.0)) / 2.0,DECIMAL_PLACES);
+                .map(v -> v / 10.0)
+                .orElse(0.0)) / 2.0, DECIMAL_PLACES);
+    }
+
+    /**
+     * 获取指定小时的末端压力平均值（带缓存）
+     *
+     * @param hour 小时 (yyyy-MM-dd HH)
+     * @return 末端压力平均值
+     */
+    public Double getTerminalPressureByHour(String hour) {
+        String cacheKey = String.format("index_cache:%s:%s:terminalPressure", getDeptId(), hour);
+        return Optional.ofNullable(handleCacheHour(hour, cacheKey, this::sumTerminalPressureByHour))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    /**
+     * 计算指定小时的末端压力平均值（实际计算逻辑）
+     * 计算逻辑与首页看板保持一致：(工作压力/10 + 压力/10) / 2
+     * 过滤条件：isTerminalPressure = '1'
+     *
+     * @param hour 小时 (yyyy-MM-dd HH)
+     * @return 末端压力平均值
+     */
+    private Double sumTerminalPressureByHour(String hour) {
+        String start = hour + ":00:00";
+        String end = hour + ":59:59";
+        List<Long> deviceIds = getDeviceIds();
+        // 过滤出开启了"是否末端压力"开关的设备
+        deviceIds = Optional.ofNullable(deviceService.selectBsDeviceByIds(deviceIds))
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> "1".equals(device.getIsTerminalPressure()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        // 如果没有符合条件的设备，添加-1避免SQL错误
+        if (deviceIds.isEmpty()) {
+            deviceIds.add(-1L);
+        }
+
+        return roundDouble((Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+                .map(v -> v / 10.0)
+                .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
+                .map(v -> v / 10.0)
+                .orElse(0.0)) / 2.0, DECIMAL_PLACES);
     }
 
     /**
@@ -1757,6 +2061,73 @@ public class IndexBasicService {
 
     public BsCustomerInfoConfig getCustomerInfoConfig() {
         return customerInfoConfigService.selectBsCustomerInfoConfigByAuthorized(getAgentId(), getCustomerId());
+    }
+
+    /**
+     * 获取缩放比例值，如果为空或小于等于0则返回默认值
+     * @param scale 缩放比例
+     * @param defaultValue 默认值
+     * @return 有效的缩放比例
+     */
+    protected double getScaleOrDefault(java.math.BigDecimal scale, double defaultValue) {
+        return java.util.Optional.ofNullable(scale)
+                .map(java.math.BigDecimal::doubleValue)
+                .filter(v -> v > 0)
+                .orElse(defaultValue);
+    }
+
+    /**
+     * 获取材料损耗率缩放比例（默认1）
+     */
+    public double getMaterialLossRateScale() {
+        return getScaleOrDefault(
+                java.util.Optional.ofNullable(getCustomerInfoConfig())
+                        .map(BsCustomerInfoConfig::getMaterialLossRateScale).orElse(null), 1.0);
+    }
+
+    /**
+     * 获取不良率缩放比例（默认10）
+     */
+    public double getDefectRateScale() {
+        return getScaleOrDefault(
+                java.util.Optional.ofNullable(getCustomerInfoConfig())
+                        .map(BsCustomerInfoConfig::getDefectRateScale).orElse(null), 10.0);
+    }
+
+    /**
+     * 获取单位生产能耗缩放比例（默认1）
+     */
+    public double getUnitEnergyCostScale() {
+        return getScaleOrDefault(
+                java.util.Optional.ofNullable(getCustomerInfoConfig())
+                        .map(BsCustomerInfoConfig::getUnitEnergyCostScale).orElse(null), 1.0);
+    }
+
+    /**
+     * 获取产值缩放比例（默认1）
+     */
+    public double getProductionValueScale() {
+        return getScaleOrDefault(
+                java.util.Optional.ofNullable(getCustomerInfoConfig())
+                        .map(BsCustomerInfoConfig::getProductionValueScale).orElse(null), 1.0);
+    }
+
+    /**
+     * 获取总气量缩放比例（默认1）
+     */
+    public double getTotalGasScale() {
+        return getScaleOrDefault(
+                java.util.Optional.ofNullable(getCustomerInfoConfig())
+                        .map(BsCustomerInfoConfig::getTotalGasScale).orElse(null), 1.0);
+    }
+
+    /**
+     * 获取故障停机时间缩放比例（默认60）
+     */
+    public double getDeviceStopTimeScale() {
+        return getScaleOrDefault(
+                java.util.Optional.ofNullable(getCustomerInfoConfig())
+                        .map(BsCustomerInfoConfig::getDeviceStopTimeScale).orElse(null), 60.0);
     }
 
     public List<String> getLast30Days() {

@@ -7,12 +7,17 @@
           刷新
         </el-link>
 
-        <el-checkbox-group v-model="queryParams.gatewayStatus" size="mini">
-          <el-checkbox label="离线"></el-checkbox>
-          <el-checkbox label="运行"></el-checkbox>
-          <el-checkbox label="空闲"></el-checkbox>
-          <el-checkbox label="故障"></el-checkbox>
-        </el-checkbox-group>
+        <div class="status-filter">
+          <div class="filter-group">
+            <span class="filter-label">网关:</span>
+            <el-checkbox-group v-model="queryParams.gatewayStatus" size="mini">
+              <el-checkbox label="离线"></el-checkbox>
+              <el-checkbox label="运行"></el-checkbox>
+              <el-checkbox label="空闲"></el-checkbox>
+              <el-checkbox label="故障"></el-checkbox>
+            </el-checkbox-group>
+          </div>
+        </div>
 
         <el-input placeholder="按编号客户名称进行搜索" v-model="queryParams.name" class="m-t" size="mini">
           <el-button @click="getMonitorDeviceList" slot="append" icon="el-icon-search"></el-button>
@@ -23,23 +28,22 @@
         </div>
         <el-row :gutter="10" class="device-monitor-list">
           <el-col :span="12" v-for="(device, idx) in deviceList" :key="'device-' + idx">
-            <div @click="active = idx" class="box-card-xs m-t f12 pointer" :style="active === idx ? 'border: 2px solid #0086e1;' : 'border: 2px solid #0086e100;'">
+            <div @click="active = idx" class="box-card-xs m-t f12 pointer device-card" :style="active === idx ? 'border: 2px solid #0086e1;' : 'border: 2px solid #0086e100;'">
               <el-row :gutter="5">
                 <el-col :span="8">
-                  <img src="@/assets/images/compressor.png" class="w100" />
-                  <el-tag size="mini" :type="gatewayStatusArr[device.gatewayStatus]" effect="plain">
-                    {{ device.gatewayStatus }}
-                  </el-tag>
+                  <div class="device-icon">
+                    <img src="@/assets/images/compressor.png" />
+                  </div>
                 </el-col>
                 <el-col :span="16">
-                  <div class="f10">
-                    {{ device.code}}
-                  </div>
-                  <div class="m-t-xxs ws-n">
-                    {{ device.name}}
-                  </div>
+                  <div class="f10">{{ device.code}}</div>
+                  <div class="m-t-xxs ws-n">{{ device.name}}</div>
                 </el-col>
               </el-row>
+              <div class="status-tags">
+                <el-tag size="mini" :type="gatewayStatusArr[device.gatewayStatus]" effect="plain">网关:{{ device.gatewayStatus }}</el-tag>
+                <el-tag size="mini" :type="deviceStatusArr[device.deviceStatus]" effect="plain">设备:{{ device.deviceStatus || '离线' }}</el-tag>
+              </div>
             </div>
           </el-col>
         </el-row>
@@ -82,16 +86,30 @@
             </div>
           </el-col>
           <el-col :span="6">
-            <div class="m-t t-c">
-              <div>
-                设备当前状态
-              </div>
-              <div class="p-20">
-                <el-tag :type="gatewayStatusArr[deviceList[active].gatewayStatus]" effect="plain" style="border: 0; font-size: 38px;">
-                  {{ deviceList[active].gatewayStatus }}
-                </el-tag>
-              </div>
-              <div v-if="lastUpdateTime">
+            <div class="m-t t-c dual-status-display">
+              <el-row :gutter="10">
+                <el-col :span="12">
+                  <div class="status-box">
+                    <div class="status-label">网关状态</div>
+                    <div class="status-value">
+                      <el-tag :type="gatewayStatusArr[deviceList[active].gatewayStatus]" effect="plain" style="border: 0; font-size: 24px;">
+                        {{ deviceList[active].gatewayStatus }}
+                      </el-tag>
+                    </div>
+                  </div>
+                </el-col>
+                <el-col :span="12">
+                  <div class="status-box">
+                    <div class="status-label">设备状态</div>
+                    <div class="status-value">
+                      <el-tag :type="deviceStatusArr[deviceList[active].deviceStatus]" effect="plain" style="border: 0; font-size: 24px;">
+                        {{ deviceList[active].deviceStatus || '离线' }}
+                      </el-tag>
+                    </div>
+                  </div>
+                </el-col>
+              </el-row>
+              <div v-if="lastUpdateTime" class="m-t">
                 {{ formatDate(lastUpdateTime) }}
               </div>
             </div>
@@ -140,6 +158,10 @@ export default {
         '运行': 'success',
         '空闲': 'warning',
         '故障': 'danger',
+      },
+      deviceStatusArr: {
+        '离线': 'info',
+        '运行': 'success',
       },
       queryParams: {
         flag: "空压机",
@@ -368,3 +390,72 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.status-filter {
+  margin-bottom: 5px;
+}
+.status-filter .filter-group {
+  display: flex;
+  align-items: center;
+  margin-bottom: 5px;
+}
+.status-filter .filter-label {
+  font-size: 12px;
+  color: #606266;
+  margin-right: 8px;
+  min-width: 35px;
+}
+.device-card {
+  height: 90px;
+  display: flex;
+  flex-direction: column;
+}
+.device-card > .el-row {
+  flex: 1;
+}
+.device-icon {
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.device-icon img {
+  max-height: 40px;
+  max-width: 90%;
+  object-fit: contain;
+}
+.status-tags {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 5px;
+  border-top: 1px solid #ebeef5;
+  margin-top: auto;
+}
+.status-tags .el-tag {
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 18px;
+  height: 18px;
+}
+.dual-status-display .status-box {
+  padding: 8px 5px;
+  background: #f5f7fa;
+  border-radius: 4px;
+  margin-bottom: 5px;
+}
+.dual-status-display .status-label {
+  font-size: 12px;
+  color: #909399;
+  margin-bottom: 5px;
+}
+.dual-status-display .status-value {
+  min-height: 28px;
+}
+.dual-status-display .status-value .el-tag {
+  background: transparent !important;
+  border: none !important;
+}
+</style>

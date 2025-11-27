@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { Notification, MessageBox, Message, Loading } from 'element-ui'
 import store from '@/store'
+import router from '@/router'
 import { getToken } from '@/utils/auth'
 import errorCode from '@/utils/errorCode'
 import { tansParams, blobValidate } from "@/utils/ruoyi";
@@ -87,7 +88,16 @@ service.interceptors.response.use(res => {
         MessageBox.confirm('登录状态已过期，您可以继续留在该页面，或者重新登录', '系统提示', { confirmButtonText: '重新登录', cancelButtonText: '取消', type: 'warning' }).then(() => {
           isRelogin.show = false;
           store.dispatch('LogOut').then(() => {
-            location.href = '/index';
+            // 判断当前是否在APP路由下，决定跳转目标
+            const currentPath = router.currentRoute.path;
+            if (currentPath.startsWith('/app/')) {
+              // APP端跳转到APP登录页，保留网关编码参数
+              const gatewayCode = router.currentRoute.query.gatewayCode;
+              location.href = '/app/login' + (gatewayCode ? '?gatewayCode=' + gatewayCode : '');
+            } else {
+              // PC端跳转到首页
+              location.href = '/index';
+            }
           })
       }).catch(() => {
         isRelogin.show = false;

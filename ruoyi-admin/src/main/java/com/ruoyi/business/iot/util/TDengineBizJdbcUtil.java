@@ -332,6 +332,79 @@ public class TDengineBizJdbcUtil {
     }
 
     /**
+     * 批量查询多个设备指定属性的最新数据平均值
+     * 使用TDengine的LAST()函数获取每个设备的最新数据，然后计算平均值
+     *
+     * @param deviceIds 设备ID列表
+     * @param propertyName 属性名称
+     * @return 平均值，如果没有数据返回null
+     */
+    public Double queryLatestPropertyAvgByDeviceIds(List<Long> deviceIds, String propertyName) {
+        if (deviceIds == null || deviceIds.isEmpty() || propertyName == null || propertyName.isEmpty()) {
+            log.warn("设备ID列表或属性名称为空，无法查询最新数据平均值");
+            return null;
+        }
+
+        // 使用PARTITION BY和LAST()函数获取每个设备的最新数据，然后计算平均值
+        // 注意：data_value是字符串类型，需要使用CAST转换为DOUBLE才能使用AVG函数
+        String deviceIdStr = deviceIds.stream().map(String::valueOf).collect(Collectors.joining(","));
+        String sql = String.format(
+            "SELECT AVG(latest_value) AS avg_value FROM (" +
+            "  SELECT device_id, CAST(LAST(data_value) AS DOUBLE) AS latest_value " +
+            "  FROM device_data " +
+            "  WHERE device_id IN (%s) AND property_name = '%s' " +
+            "  PARTITION BY device_id" +
+            ")",
+            deviceIdStr, escapeString(propertyName)
+        );
+
+        Connection conn = null;
+        Statement stmt = null;
+        ResultSet rs = null;
+
+        try {
+            conn = tdengineDataSource.getConnection();
+            stmt = conn.createStatement();
+            rs = stmt.executeQuery(sql);
+
+            if (rs.next()) {
+                double avgValue = rs.getDouble("avg_value");
+                if (rs.wasNull()) {
+                    return null;
+                }
+                return avgValue;
+            }
+            return null;
+        } catch (SQLException e) {
+            log.error("批量查询设备最新数据平均值失败: {}, 错误: {}", sql, e.getMessage(), e);
+            return null;
+        } finally {
+            closeResources(rs, stmt, conn);
+        }
+    }
+
+    /**
+     * 批量查询多个设备多个属性的最新数据平均值
+     * 用于排气压力、末端压力等需要多个属性计算的场景
+     *
+     * @param deviceIds 设备ID列表
+     * @param propertyNames 属性名称列表
+     * @return 属性名称 -> 平均值的映射，如果没有数据返回空Map
+     */
+    public Map<String, Double> queryLatestPropertiesAvgByDeviceIds(List<Long> deviceIds, List<String> propertyNames) {
+        Map<String, Double> result = new HashMap<>();
+        if (deviceIds == null || deviceIds.isEmpty() || propertyNames == null || propertyNames.isEmpty()) {
+            return result;
+        }
+
+        for (String propertyName : propertyNames) {
+            Double avgValue = queryLatestPropertyAvgByDeviceIds(deviceIds, propertyName);
+            result.put(propertyName, avgValue);
+        }
+        return result;
+    }
+
+    /**
      * 查询设备数据列表
      *
      * @param deviceId   设备ID，可为null

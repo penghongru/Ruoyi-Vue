@@ -63,6 +63,30 @@ public class BsCustomerInfoConfig extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "设备利用率标准")
     private BigDecimal equipmentUtilizationStand;
 
+    @Excel(name = "材料损耗率缩放比例")
+    @ApiModelProperty(value = "材料损耗率缩放比例(显示值=原始值/比例，默认1=1‰)")
+    private BigDecimal materialLossRateScale;
+
+    @Excel(name = "不良率缩放比例")
+    @ApiModelProperty(value = "不良率缩放比例(显示值=原始值/比例，默认1=10‰)")
+    private BigDecimal defectRateScale;
+
+    @Excel(name = "单位生产能耗缩放比例")
+    @ApiModelProperty(value = "单位生产能耗缩放比例(显示值=原始值/比例，默认1=1kW·h/万元)")
+    private BigDecimal unitEnergyCostScale;
+
+    @Excel(name = "产值缩放比例")
+    @ApiModelProperty(value = "产值缩放比例(显示值=原始值/10000/比例，默认1=1万元)")
+    private BigDecimal productionValueScale;
+
+    @Excel(name = "总气量缩放比例")
+    @ApiModelProperty(value = "总气量缩放比例(显示值=原始值/比例，默认1=1m³)")
+    private BigDecimal totalGasScale;
+
+    @Excel(name = "故障停机时间缩放比例")
+    @ApiModelProperty(value = "故障停机时间缩放比例(显示值=原始值/比例，默认1=60min)")
+    private BigDecimal deviceStopTimeScale;
+
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
@@ -143,6 +167,55 @@ public class BsCustomerInfoConfig extends BaseEntity implements IDataBelong {
     public BigDecimal getEquipmentUtilizationStand() {
         return equipmentUtilizationStand;
     }
+
+    public BigDecimal getMaterialLossRateScale() {
+        return materialLossRateScale;
+    }
+
+    public void setMaterialLossRateScale(BigDecimal materialLossRateScale) {
+        this.materialLossRateScale = materialLossRateScale;
+    }
+
+    public BigDecimal getDefectRateScale() {
+        return defectRateScale;
+    }
+
+    public void setDefectRateScale(BigDecimal defectRateScale) {
+        this.defectRateScale = defectRateScale;
+    }
+
+    public BigDecimal getUnitEnergyCostScale() {
+        return unitEnergyCostScale;
+    }
+
+    public void setUnitEnergyCostScale(BigDecimal unitEnergyCostScale) {
+        this.unitEnergyCostScale = unitEnergyCostScale;
+    }
+
+    public BigDecimal getProductionValueScale() {
+        return productionValueScale;
+    }
+
+    public void setProductionValueScale(BigDecimal productionValueScale) {
+        this.productionValueScale = productionValueScale;
+    }
+
+    public BigDecimal getTotalGasScale() {
+        return totalGasScale;
+    }
+
+    public void setTotalGasScale(BigDecimal totalGasScale) {
+        this.totalGasScale = totalGasScale;
+    }
+
+    public BigDecimal getDeviceStopTimeScale() {
+        return deviceStopTimeScale;
+    }
+
+    public void setDeviceStopTimeScale(BigDecimal deviceStopTimeScale) {
+        this.deviceStopTimeScale = deviceStopTimeScale;
+    }
+
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -165,6 +238,12 @@ public class BsCustomerInfoConfig extends BaseEntity implements IDataBelong {
             .append("energyUseStand", getEnergyUseStand())
             .append("metrialCostStand", getMetrialCostStand())
             .append("equipmentUtilizationStand", getEquipmentUtilizationStand())
+            .append("materialLossRateScale", getMaterialLossRateScale())
+            .append("defectRateScale", getDefectRateScale())
+            .append("unitEnergyCostScale", getUnitEnergyCostScale())
+            .append("productionValueScale", getProductionValueScale())
+            .append("totalGasScale", getTotalGasScale())
+            .append("deviceStopTimeScale", getDeviceStopTimeScale())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())

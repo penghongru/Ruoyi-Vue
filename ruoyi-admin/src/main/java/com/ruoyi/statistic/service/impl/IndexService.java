@@ -116,8 +116,16 @@ public class IndexService extends IndexBasicService {
         Double waterFee = Optional.ofNullable(
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
+        // 获取缩放配置
+        double totalGasScale = getTotalGasScale();
+        double productionValueScale = getProductionValueScale();
+        double unitEnergyCostScale = getUnitEnergyCostScale();
+        double materialLossRateScale = getMaterialLossRateScale();
+        double defectRateScale = getDefectRateScale();
+        double deviceStopTimeScale = getDeviceStopTimeScale();
+
         switch (dataFlag) {
-            case "用水量":
+            case "总水量（吨）":
                 List<Map<String, Object>> waterUse = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -137,7 +145,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("waterUse", waterUse);
                 break;
-            case "用电量":
+            case "总电量（kW·h）":
                 List<Map<String, Object>> electricityUseData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -157,17 +165,17 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("electricityUse", electricityUseData);
                 break;
-            case "用气量":
+            case "总气量（m³）":
                 List<Map<String, Object>> gasUseData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
                             if ("hour".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getGasCostByHour(time));
+                                dataMap.put("value", roundDouble(getGasCostByHour(time) / totalGasScale, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getGasCostByDay(time));
+                                dataMap.put("value", roundDouble(getGasCostByDay(time) / totalGasScale, DECIMAL_PLACES));
                             } else {
                                 dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
@@ -177,7 +185,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("gasUse", gasUseData);
                 break;
-            case "压力露点":
+            case "压力露点（℃）":
                 List<Map<String, Object>> airPressData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -197,24 +205,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("airPress", airPressData);
                 break;
-            case "供气压力":
-                List<Map<String, Object>> airWorkData = timeSerial.parallelStream()
-                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
-                        .map(time -> {
-                            Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
-                                dataMap.put("value", getAirWorkByHour(time));
-                            } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
-                                dataMap.put("value", getAirWorkByDay(time));
-                            } else {
-                                dataMap.put("time", time);
-                                dataMap.put("value", 0.0);
-                            }
-                            return dataMap;
-                        })
-                        .toList();
+            case "排气压力（MPa）":
                 List<Map<String, Object>> airSupplierData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -232,20 +223,60 @@ public class IndexService extends IndexBasicService {
                             return dataMap;
                         })
                         .toList();
-                result.put("airWork", airWorkData);
                 result.put("airSupplier", airSupplierData);
                 break;
-            case "产值":
+            case "排气温度（℃）":
+                List<Map<String, Object>> exhaustTemperatureData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getExhaustTemperatureByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getExhaustTemperatureByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("exhaustTemperature", exhaustTemperatureData);
+                break;
+            case "末端压力（MPa）":
+                List<Map<String, Object>> terminalPressureData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getTerminalPressureByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getTerminalPressureByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("terminalPressure", terminalPressureData);
+                break;
+            case "产值（万元）":
                 List<Map<String, Object>> productionData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
                             if ("hour".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getProductionValueByHour(time));
+                                // 产值缩放: 显示值 = 原始值 / 10000 / 比例
+                                dataMap.put("value", roundDouble(getProductionValueByHour(time) / 10000.0 / productionValueScale, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getProductionValueByDay(time));
+                                dataMap.put("value", roundDouble(getProductionValueByDay(time) / 10000.0 / productionValueScale, DECIMAL_PLACES));
                             } else {
                                 dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
@@ -255,47 +286,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("production", productionData);
                 break;
-            case "总用水量":
-                List<Map<String, Object>> totalWaterUseData = timeSerial.parallelStream()
-                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
-                        .map(time -> {
-                            Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
-                                dataMap.put("value", getWaterCostByHour(time));
-                            } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
-                                dataMap.put("value", getWaterCostByDay(time));
-                            } else {
-                                dataMap.put("time", time);
-                                dataMap.put("value", 0.0);
-                            }
-                            return dataMap;
-                        })
-                        .toList();
-                result.put("totalWaterUse", totalWaterUseData);
-                break;
-            case "总用电量":
-                List<Map<String, Object>> totalElectricityUseData = timeSerial.parallelStream()
-                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
-                        .map(time -> {
-                            Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
-                                dataMap.put("value", getElectricityCostByHour(time));
-                            } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
-                                dataMap.put("value", getElectricityCostByDay(time));
-                            } else {
-                                dataMap.put("time", time);
-                                dataMap.put("value", 0.0);
-                            }
-                            return dataMap;
-                        })
-                        .toList();
-                result.put("totalElectricityUse", totalElectricityUseData);
-                break;
-            case "水费":
+            case "水费（元）":
                 List<Map<String, Object>> waterFeeData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -315,7 +306,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("waterFee", waterFeeData);
                 break;
-            case "电费":
+            case "电费（元）":
                 List<Map<String, Object>> electricityFeeData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -335,7 +326,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("electricityFee", electricityFeeData);
                 break;
-            case "总能耗费用":
+            case "总能耗费用（元）":
                 List<Map<String, Object>> energyCostData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -355,7 +346,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("energyCost", energyCostData);
                 break;
-            case "碳排放量":
+            case "碳排放（kgCO2e）":
                 List<Map<String, Object>> carbonEmissionData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -375,7 +366,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("carbonEmission", carbonEmissionData);
                 break;
-            case "单位产值能耗":
+            case "单位生产能耗（kW·h/万元）":
                 List<Map<String, Object>> unitEnergyCostData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -387,7 +378,8 @@ public class IndexService extends IndexBasicService {
                                 if (production == 0.0) {
                                     value = 0.0;
                                 } else {
-                                    value = roundDouble((getWaterCostByHour(time) * waterFee + getElectricityBillByHour(time)) / production, DECIMAL_PLACES);
+                                    // 单位生产能耗缩放: 显示值 = 原始值 / 比例
+                                    value = roundDouble((getWaterCostByHour(time) * waterFee + getElectricityBillByHour(time)) / production / unitEnergyCostScale, DECIMAL_PLACES);
                                 }
                                 dataMap.put("value", value);
                             } else if ("day".equals(group)) {
@@ -397,7 +389,7 @@ public class IndexService extends IndexBasicService {
                                 if (production == 0.0) {
                                     value = 0.0;
                                 } else {
-                                    value = roundDouble((getWaterCostByDay(time) * waterFee + getElectricityBillByDay(time)) / production, DECIMAL_PLACES);
+                                    value = roundDouble((getWaterCostByDay(time) * waterFee + getElectricityBillByDay(time)) / production / unitEnergyCostScale, DECIMAL_PLACES);
                                 }
                                 dataMap.put("value", value);
                             } else {
@@ -409,7 +401,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("unitEnergyCost", unitEnergyCostData);
                 break;
-            case "材料损耗率":
+            case "材料损耗率（‰）":
                 List<Map<String, Object>> materialLossRateData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -421,7 +413,8 @@ public class IndexService extends IndexBasicService {
                                 if (production == 0.0) {
                                     value = 0.0;
                                 } else {
-                                    value = roundDouble(getMaterialCostByHour(time) / production, DECIMAL_PLACES);
+                                    // 材料损耗率缩放: 显示值 = 原始值 / 比例
+                                    value = roundDouble(getMaterialCostByHour(time) / production / materialLossRateScale, DECIMAL_PLACES);
                                 }
                                 dataMap.put("value", value);
                             } else if ("day".equals(group)) {
@@ -431,7 +424,7 @@ public class IndexService extends IndexBasicService {
                                 if (production == 0.0) {
                                     value = 0.0;
                                 } else {
-                                    value = roundDouble(getMaterialCostByDay(time) / production, DECIMAL_PLACES);
+                                    value = roundDouble(getMaterialCostByDay(time) / production / materialLossRateScale, DECIMAL_PLACES);
                                 }
                                 dataMap.put("value", value);
                             } else {
@@ -443,17 +436,18 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("materialLossRate", materialLossRateData);
                 break;
-            case "损耗分析":
-                List<Map<String, Object>> materialLossAnalysisData = timeSerial.parallelStream()
+            case "不良率（‰）":
+                List<Map<String, Object>> defectRateData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
                             if ("hour".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getMaterialCostByHour(time));
+                                // 不良率缩放: 显示值 = 原始值 / 比例
+                                dataMap.put("value", roundDouble(getFqcByHour(time) / defectRateScale, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getMaterialCostByDay(time));
+                                dataMap.put("value", roundDouble(getFqcByDay(time) / defectRateScale, DECIMAL_PLACES));
                             } else {
                                 dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
@@ -461,19 +455,20 @@ public class IndexService extends IndexBasicService {
                             return dataMap;
                         })
                         .toList();
-                result.put("materialLossAnalysis", materialLossAnalysisData);
+                result.put("defectRate", defectRateData);
                 break;
-            case "非计划停机时间":
+            case "故障停机时间（分钟）":
                 List<Map<String, Object>> deviceStopTimeData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
                             if ("hour".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getDeviceStopByHour(time));
+                                // 故障停机时间缩放: 显示值 = 原始值 / 比例
+                                dataMap.put("value", roundDouble(getDeviceStopByHour(time) / deviceStopTimeScale, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getDeviceStopByDay(time));
+                                dataMap.put("value", roundDouble(getDeviceStopByDay(time) / deviceStopTimeScale, DECIMAL_PLACES));
                             } else {
                                 dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
@@ -564,13 +559,17 @@ public class IndexService extends IndexBasicService {
             }
         }
 
-        // 获取产值序列 - 产值缩放: 1=1万元
+        // 获取缩放配置
+        double productionValueScale = getProductionValueScale();
+        double deviceStopTimeScale = getDeviceStopTimeScale();
+
+        // 获取产值序列 - 产值缩放: 显示值 = 原始值 / 10000 / 比例
         List<Double> productions = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
                 Double production = getProductionValueByDay(day);
-                productions.add(roundDouble(production / 10000.0, DECIMAL_PLACES)); // 缩放: 1=1万元
+                productions.add(roundDouble(production / 10000.0 / productionValueScale, DECIMAL_PLACES));
             } else {
                 productions.add(0.0);
             }
@@ -585,13 +584,13 @@ public class IndexService extends IndexBasicService {
                 dewPoints.add(0.0);
             }
         }
-        // 获取设备利用率 - 故障停机时间缩放: 1=60min
+        // 获取设备利用率 - 故障停机时间缩放: 显示值 = 原始值 / 比例
         List<Double> deviceStop = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
                 Double stopTime = getDeviceStopByDay(day);
-                deviceStop.add(roundDouble(stopTime / 60.0, DECIMAL_PLACES)); // 缩放: 1=60min
+                deviceStop.add(roundDouble(stopTime / deviceStopTimeScale, DECIMAL_PLACES));
             } else {
                 deviceStop.add(0.0);
             }
@@ -619,6 +618,10 @@ public class IndexService extends IndexBasicService {
     }
 
     public Map<String, Object> materialCostAnalysis(String startDate, String endDate) {
+        // 获取缩放配置
+        double materialLossRateScale = getMaterialLossRateScale();
+        double defectRateScale = getDefectRateScale();
+
         // 获取时间序列 - 如果未传入参数,默认使用最近7天
         List<String> days;
         if (StringUtils.isEmpty(startDate) || StringUtils.isEmpty(endDate)) {
@@ -655,25 +658,26 @@ public class IndexService extends IndexBasicService {
                 dewPoints.add(0.0);
             }
         }
-        // 获取材料损耗率
+        // 获取材料损耗率 - 缩放: 显示值 = 原始值 / 比例
         List<Double> materialLossRates = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
                 Double materialCost = getMaterialCostByDay(day);
                 Double production = productions.get(i);
-                materialLossRates.add(roundDouble(production == 0.0 ? 0.0 : materialCost / production, DECIMAL_PLACES));
+                double rawRate = production == 0.0 ? 0.0 : materialCost / production;
+                materialLossRates.add(roundDouble(rawRate / materialLossRateScale, DECIMAL_PLACES));
             } else {
                 materialLossRates.add(0.0);
             }
         }
-        // 获取fqc不良率(‰) - 数据缩放: 1=0.1‰
+        // 获取fqc不良率(‰) - 缩放: 显示值 = 原始值 / 比例
         List<Double> defectRates = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
                 Double defectRatePercent = getFqcByDay(day); // 获取的是百分比
-                defectRates.add(roundDouble(defectRatePercent * 10, DECIMAL_PLACES)); // 缩放: 1=0.1‰
+                defectRates.add(roundDouble(defectRatePercent / defectRateScale, DECIMAL_PLACES));
             } else {
                 defectRates.add(0.0);
             }
@@ -695,11 +699,15 @@ public class IndexService extends IndexBasicService {
                 .put("productions", productions)
                 .put("dewPoints", dewPoints)
                 .put("materialLossRates", materialLossRates)
-                .put("defectRates", defectRates) // 改为defectRates(不良率‰)
+                .put("defectRates", defectRates)
                 .build();
     }
 
     public Map<String, Object> energyUseRateAnalysis(String startDate, String endDate) {
+        // 获取缩放配置
+        double unitEnergyCostScale = getUnitEnergyCostScale();
+        double productionValueScale = getProductionValueScale();
+
         // 获取水价格信息
         Double waterFee = Optional.ofNullable(
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
@@ -720,19 +728,19 @@ public class IndexService extends IndexBasicService {
             }
         }
 
-        // 获取产值(万元)序列
+        // 获取产值(万元)序列 - 缩放: 显示值 = 原始值 / 10000 / 比例
         List<Double> productionsWan = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
                 Double production = getProductionValueByDay(day);
-                productionsWan.add(roundDouble(production / 10000.0, DECIMAL_PLACES));
+                productionsWan.add(roundDouble(production / 10000.0 / productionValueScale, DECIMAL_PLACES));
             } else {
                 productionsWan.add(0.0);
             }
         }
 
-        // 获取单位生产能耗序列 - 注意: 前端将此字段作为"单位生产能耗"显示
+        // 获取单位生产能耗序列 - 缩放: 显示值 = 原始值 / 比例
         List<Double> productions = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
@@ -742,7 +750,7 @@ public class IndexService extends IndexBasicService {
                 Double waterCost = getWaterCostByDay(day);
                 // 计算单位生产能耗: (电费 + 水费) / 产值
                 Double unitCost = production == 0.0 ? 0.0 : (electricityBill) / production;
-                productions.add(roundDouble(unitCost, DECIMAL_PLACES));
+                productions.add(roundDouble(unitCost / unitEnergyCostScale, DECIMAL_PLACES));
             } else {
                 productions.add(0.0);
             }

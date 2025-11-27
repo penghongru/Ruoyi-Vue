@@ -190,3 +190,11 @@ export const panelTodayAvg = () => {
     method: 'GET'
   })
 }
+
+// 获取看板数据缩放配置
+export const getScaleConfig = () => {
+  return request({
+    url: '/index/v2/scale/config',
+    method: 'GET'
+  })
+}

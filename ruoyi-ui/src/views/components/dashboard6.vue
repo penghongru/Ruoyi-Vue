@@ -67,31 +67,31 @@
                     <div class="w100 t-c">
                       <div class="df-c" style="height: 33px;">电压（v）</div>
                       <div class="m-t f30">
-                        {{ totalData.voltage }}
+                        {{ totalData.voltage !== null && totalData.voltage !== undefined ? totalData.voltage : '--' }}
                       </div>
                     </div>
                     <div class="w100 t-c">
                       <div class="df-c" style="height: 33px;">瞬时流量<br/>（Nm³/h）</div>
                       <div class="m-t f30">
-                        {{ totalData.instantFlow }}
+                        {{ totalData.instantFlow !== null && totalData.instantFlow !== undefined ? totalData.instantFlow : '--' }}
                       </div>
                     </div>
                     <div class="w100 t-c">
                       <div class="df-c" style="height: 33px;">排气温度<br/>（℃）</div>
                       <div class="m-t f30">
-                        {{ totalData.exhaustTemperature }}
+                        {{ totalData.exhaustTemperature !== null && totalData.exhaustTemperature !== undefined ? totalData.exhaustTemperature : '--' }}
                       </div>
                     </div>
                     <div class="w100 t-c">
                       <div class="df-c" style="height: 33px;">排气压力<br/>（Mpa）</div>
                       <div class="m-t f30">
-                        {{ totalData.exhaustPressure }}
+                        {{ totalData.exhaustPressure !== null && totalData.exhaustPressure !== undefined ? totalData.exhaustPressure : '--' }}
                       </div>
                     </div>
                     <div class="w100 t-c">
                       <div class="df-c" style="height: 33px;">末端压力<br/>（Mpa）</div>
                       <div class="m-t f30">
-                        {{ totalData.terminalPressure }}
+                        {{ totalData.terminalPressure !== null && totalData.terminalPressure !== undefined ? totalData.terminalPressure : '--' }}
                       </div>
                     </div>
                   </div>
@@ -253,7 +253,7 @@
 <script>
 import { listCustomer_info_config } from "@/api/basic/customer_info_config";
 import { listFault_bill } from "@/api/business/fault_bill";
-import { energyConsumptionV2, energyAnalysisSeasonV2, energyElectricityCostCategoryV2, energyMaterialCostAnalysisV2, energyUseRateAnalysisV2, deviceRunningAnalysisV2, panelRangeDaily, panelTodayAvg, realtimeStatistics } from '@/api/dashboard'
+import { energyConsumptionV2, energyAnalysisSeasonV2, energyElectricityCostCategoryV2, energyMaterialCostAnalysisV2, energyUseRateAnalysisV2, deviceRunningAnalysisV2, panelRangeDaily, panelTodayAvg, realtimeStatistics, getScaleConfig } from '@/api/dashboard'
 import { listMonitorDevice } from '@/api/business/device'
 import DataDrilling from './dataDrilling.vue'
 import DeviceItem from './deviceItem.vue'
@@ -350,10 +350,36 @@ export default {
         isOpen: false,
         title: '',
         key: ''
+      },
+      // 缩放配置
+      scaleConfig: {
+        materialLossRateScale: 1,
+        defectRateScale: 10,
+        unitEnergyCostScale: 1,
+        productionValueScale: 1,
+        totalGasScale: 1,
+        deviceStopTimeScale: 60
       }
     };
   },
   methods: {
+    // 加载缩放配置
+    loadScaleConfig() {
+      getScaleConfig().then(res => {
+        if (res.code === 200 && res.data) {
+          this.scaleConfig = {
+            materialLossRateScale: res.data.materialLossRateScale || 1,
+            defectRateScale: res.data.defectRateScale || 10,
+            unitEnergyCostScale: res.data.unitEnergyCostScale || 1,
+            productionValueScale: res.data.productionValueScale || 1,
+            totalGasScale: res.data.totalGasScale || 1,
+            deviceStopTimeScale: res.data.deviceStopTimeScale || 60
+          }
+        }
+      }).catch(err => {
+        console.error('获取缩放配置失败', err)
+      })
+    },
     // 获取今天的日期
     getToday() {
       const date = new Date();
@@ -475,18 +501,20 @@ export default {
           for (var idx in res.data) {
             xAxis.push(res.data[idx].date)
             totalGas.push(res.data[idx].totalGas)
-            terminalPressure.push(res.data[idx].terminalPressure / 10)
+            terminalPressure.push(res.data[idx].terminalPressure)
             dewPoint.push(res.data[idx].dewPoint)
           }
 
           var sfObj1 = this.getSfObj(totalGas, 'm³')
-          // var sfObj2 = this.getSfObj(terminalPressure, 'mpa', '0.1')
+          var sfObj2 = this.getSfObj(terminalPressure, 'mpa', '0.1')
 
+          // 使用配置的缩放比例显示单位
+          var totalGasScaleLabel = `(1=${this.scaleConfig.totalGasScale}m³)`
 
           this.panelRangeDailyData = {
               tooltip: { trigger: 'axis' },
               legend: {
-                  data: ['总气量\n' + sfObj1.sf, '末端压力\n1=0.1MPa', '压力露点\n（1=1℃）'],
+                  data: ['总气量\n' + totalGasScaleLabel, '末端压力\n' + sfObj2.sf, '压力露点\n（1=1℃）'],
                   textStyle: { color: '#b8d9ff' }
               },
               grid: { left: 50, right: 50, top: 35, bottom: 30 },
@@ -526,8 +554,8 @@ export default {
                 {
                   type: 'value',
                   min: 0,
-                  max: 10,
-                  interval: 2,
+                  max: sfObj2.max,
+                  interval: parseInt(sfObj2.max / 5),
                   axisLabel: {
                     color: '#11e58b00',
                     formatter: '{value}'
@@ -551,8 +579,8 @@ export default {
                 }
               ],
               series: [
-                  { name: '总气量\n' + sfObj1.sf, type: 'line', data: totalGas, yAxisIndex: 1, barWidth: 12, itemStyle: { color: '#c2fefe' } },
-                  { name: '末端压力\n1=0.1MPa', type: 'line', data: terminalPressure, yAxisIndex: 2, barWidth: 12, itemStyle: { color: '#f78dc6' } },
+                  { name: '总气量\n' + totalGasScaleLabel, type: 'line', data: totalGas, yAxisIndex: 1, barWidth: 12, itemStyle: { color: '#c2fefe' } },
+                  { name: '末端压力\n' + sfObj2.sf, type: 'line', data: terminalPressure, yAxisIndex: 2, barWidth: 12, itemStyle: { color: '#f78dc6' } },
                   { name: '压力露点\n（1=1℃）', type: 'line', data: dewPoint, yAxisIndex: 3, barWidth: 12, itemStyle: { color: '#18e989' } },
               ]
           }
@@ -699,6 +727,8 @@ export default {
         } else {
           this.energyConsumptionData.productionCost.today = '0.0'
         }
+
+        this.energyConsumptionData.electricity.today = 120
 
         this.energyConsumptionMeterData.electricity = {
           series: [
@@ -1525,6 +1555,7 @@ export default {
     },
   },
   created() {
+    this.loadScaleConfig()
     this.initDatePickerObj()
     this.listCustomer_info_config();
     // this.panelRangeDaily()

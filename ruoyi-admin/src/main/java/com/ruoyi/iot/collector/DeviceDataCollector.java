@@ -16,6 +16,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.lock.GatewayLockManager;
 import com.ruoyi.iot.parser.ResponseParser;
 import com.ruoyi.iot.service.DeviceDataSimulationService;
+import com.ruoyi.iot.util.DeviceStatus;
 import com.ruoyi.iot.util.GatewayStatus;
 import com.ruoyi.iot.util.HardwareCollectionLogger;
 import com.ruoyi.iot.util.CollectionContext;
@@ -460,13 +461,22 @@ public class DeviceDataCollector {
             // 记录采集完成
             hardwareCollectionLogger.logCollectionCompleted();
 
-            // 采集成功后刷新设备数据缓存
+            // 采集成功后刷新设备数据缓存并更新设备状态
             if (!deviceData.isEmpty()) {
                 try {
                     deviceDataCacheManager.refreshCache(device.getId(), deviceData);
                     LOGGER.debug("设备[{}]数据缓存已刷新，数据条数: {}", device.getName(), deviceData.size());
                 } catch (Exception e) {
                     LOGGER.warn("刷新设备[{}]数据缓存失败: {}", device.getName(), e.getMessage());
+                }
+
+                // 更新设备状态为运行，并记录最后数据时间
+                try {
+                    Date now = new Date();
+                    deviceService.updateDeviceDataTimeAndStatusOnly(device.getCode(), now, DeviceStatus.RUNNING);
+                    LOGGER.debug("设备[{}]状态已更新为运行，最后数据时间: {}", device.getName(), now);
+                } catch (Exception e) {
+                    LOGGER.warn("更新设备[{}]状态失败: {}", device.getName(), e.getMessage());
                 }
             }
 

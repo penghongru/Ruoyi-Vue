@@ -75,7 +75,7 @@
 
 <script>
 import { listFault_bill } from "@/api/business/fault_bill";
-import { indexDataAnalysis, energyConsumption, energyAnalysisSeason, energyCostTrend } from '@/api/dashboard'
+import { indexDataAnalysis, energyConsumption, energyAnalysisSeason, energyCostTrend, getScaleConfig } from '@/api/dashboard'
 import LineChart from '../dashboard/LineChart.vue'
 
 // 数据项映射关系（按新顺序）
@@ -230,10 +230,67 @@ export default {
       energyCostTrendData: {},
       energyConsumptionData: {},
       energyAnalysisSeasonData: {},
-      chartData: {}
+      chartData: {},
+      // 缩放配置
+      scaleConfig: {
+        materialLossRateScale: 1,
+        defectRateScale: 10,
+        unitEnergyCostScale: 1,
+        productionValueScale: 1,
+        totalGasScale: 1,
+        deviceStopTimeScale: 60
+      }
     };
   },
+  created() {
+    this.loadScaleConfig()
+    this.listFault_bill()
+  },
   methods: {
+    // 加载缩放配置
+    loadScaleConfig() {
+      getScaleConfig().then(res => {
+        if (res.code === 200 && res.data) {
+          this.scaleConfig = {
+            materialLossRateScale: res.data.materialLossRateScale || 1,
+            defectRateScale: res.data.defectRateScale || 10,
+            unitEnergyCostScale: res.data.unitEnergyCostScale || 1,
+            productionValueScale: res.data.productionValueScale || 1,
+            totalGasScale: res.data.totalGasScale || 1,
+            deviceStopTimeScale: res.data.deviceStopTimeScale || 60
+          }
+          // 更新list中的动态单位标签
+          this.updateListLabels()
+        }
+      }).catch(err => {
+        console.error('获取缩放配置失败', err)
+      })
+    },
+    // 更新list中的动态单位标签
+    updateListLabels() {
+      this.list.forEach(item => {
+        switch(item.key) {
+          case 'gasUse':
+            item.name = `总气量（1=${this.scaleConfig.totalGasScale}m³）`
+            break
+          case 'production':
+            item.name = `产值（1=${this.scaleConfig.productionValueScale}万元）`
+            break
+          case 'materialLossRate':
+            item.name = `材料损耗率（1=${this.scaleConfig.materialLossRateScale}‰）`
+            break
+          case 'defectRate':
+            item.name = `不良率（1=${this.scaleConfig.defectRateScale}‰）`
+            break
+          case 'unitEnergyCost':
+            item.name = `单位生产能耗（1=${this.scaleConfig.unitEnergyCostScale}kW·h/万元）`
+            break
+          case 'deviceStopTime':
+            item.name = `故障停机时间（1=${this.scaleConfig.deviceStopTimeScale}min）`
+            break
+        }
+      })
+    },
     listFault_bill () {
       listFault_bill({ status: '进行中' }).then(res => {
         if (res.code === 200) {
