@@ -420,7 +420,7 @@
 
 <script>
 import { listCustomer_info_config } from "@/api/basic/customer_info_config";
-import { energyConsumptionV2, energyAnalysisSeasonV2, energyElectricityCostCategoryV2, energyMaterialCostAnalysisV2, energyUseRateAnalysisV2, deviceRunningAnalysisV2, energyCostTrend, realtimeStatistics } from '@/api/dashboard'
+import { energyConsumptionV2, energyAnalysisSeasonV2, energyElectricityCostCategoryV2, energyMaterialCostAnalysisV2, energyUseRateAnalysisV2, deviceRunningAnalysisV2, energyCostTrend, realtimeStatistics, getScaleConfig } from '@/api/dashboard'
 import { listMonitorDevice } from '@/api/business/device'
 import DataDrilling from './dataDrilling.vue'
 import DeviceItem from './deviceItem.vue'
@@ -483,10 +483,36 @@ export default {
       },
       customerInfo: {},
       deviceObj: {},
-      deviceList: []
+      deviceList: [],
+      // 缩放配置
+      scaleConfig: {
+        materialLossRateScale: 1,
+        defectRateScale: 10,
+        unitEnergyCostScale: 1,
+        productionValueScale: 1,
+        totalGasScale: 1,
+        deviceStopTimeScale: 60
+      }
     };
   },
   methods: {
+    // 加载缩放配置
+    loadScaleConfig() {
+      getScaleConfig().then(res => {
+        if (res.code === 200 && res.data) {
+          this.scaleConfig = {
+            materialLossRateScale: res.data.materialLossRateScale || 1,
+            defectRateScale: res.data.defectRateScale || 10,
+            unitEnergyCostScale: res.data.unitEnergyCostScale || 1,
+            productionValueScale: res.data.productionValueScale || 1,
+            totalGasScale: res.data.totalGasScale || 1,
+            deviceStopTimeScale: res.data.deviceStopTimeScale || 60
+          }
+        }
+      }).catch(err => {
+        console.error('获取缩放配置失败', err)
+      })
+    },
     listCustomer_info_config () {
       listCustomer_info_config().then(res => {
         if (res.code === 200) {
@@ -631,10 +657,13 @@ export default {
         }
         var energyUseStand = [this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand, this.customerInfo.energyUseStand]
 
+        // 使用配置的缩放比例显示单位
+        var materialLossRateLabel = `材料损耗率(1=${this.scaleConfig.materialLossRateScale}‰)`
+
         this.energyMaterialCostAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['总用能/产值', '材料损耗率', '良品率', '压力露点'],
+                data: ['总用能/产值', materialLossRateLabel, '良品率', '压力露点'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 60, right: 20, top: 40, bottom: 30 },
@@ -653,7 +682,7 @@ export default {
                 // { name: '总用能/产值', type: 'bar', data: res.data.productions, barWidth: 14, itemStyle: { color: '#A8D0F5' } },
                 { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#66A3FF' } },
                 { name: '良品率', type: 'bar', data: res.data.fqcRates, barWidth: 14, itemStyle: { color: '#66A3FF' } },
-                { name: '材料损耗率', type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' } },
+                { name: materialLossRateLabel, type: 'line', data: res.data.materialLossRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' } },
 
                 {
                   name: '能源利用率标准',
@@ -686,14 +715,18 @@ export default {
         this.customerInfo.metrialCostStand = 0
       }
       var metrialCostStand = [this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand, this.customerInfo.metrialCostStand]
-      
+
       energyUseRateAnalysisV2().then(res => {
         this.energyUseRateAnalysisObj.todayProduction = res.data.todayProduction;
         this.energyUseRateAnalysisObj.m2mProduction = res.data.m2mProduction;
+
+        // 使用配置的缩放比例显示单位
+        var unitEnergyCostLabel = `单位生产能耗(1=${this.scaleConfig.unitEnergyCostScale}kW·h/万元)`
+
         this.energyUseRateAnalysisData = {
             tooltip: { trigger: 'axis' },
             legend: {
-                data: ['用水', '用电', '用气', '能源利用率', '单位生产能耗', '压力露点'],
+                data: ['用水', '用电', '用气', '能源利用率', unitEnergyCostLabel, '压力露点'],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 60, right: 20, top: 80, bottom: 30 },
@@ -715,7 +748,7 @@ export default {
                 { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 12, itemStyle: { color: '#1E3C78' } },
                 // { name: '能源利用率', type: 'bar', data: res.data.lossRates, barWidth: 12, itemStyle: { color: '#0F203E' } },
                 {
-                    name: '单位生产能耗', type: 'line', data: res.data.productions, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
+                    name: unitEnergyCostLabel, type: 'line', data: res.data.productions, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
                     markPoint: {
                         data: [
                             { type: 'max', name: '最高值', label: { color: '#fff', fontSize: 12 }, itemStyle: { color: '#1E3C78' } },
@@ -760,11 +793,15 @@ export default {
         this.customerInfo.equipmentUtilizationStand = 0
       }
       var equipmentUtilizationStand = [this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand, this.customerInfo.equipmentUtilizationStand]
-      
+
       deviceRunningAnalysisV2().then(res => {
         console.log(res.data);
         this.deviceRunningAnalysisObj.todayDeviceRunRate = res.data.todayDeviceRunRate;
         this.deviceRunningAnalysisObj.m2mDeviceRunRate = res.data.m2mDeviceRunRate;
+
+        // 使用配置的缩放比例显示单位
+        var deviceStopTimeLabel = `故障停机时间(1=${this.scaleConfig.deviceStopTimeScale}min)`
+
         this.deviceRunningAnalysisData = {
             tooltip: {
                 trigger: 'axis',
@@ -773,7 +810,7 @@ export default {
                     params.forEach(function(item) {
                         var value = item.value;
                         // 为非计划停机率添加%单位
-                        if (item.seriesName === '故障停机时间') {
+                        if (item.seriesName.indexOf('故障停机时间') !== -1) {
                             value = (value === null || value === undefined || isNaN(value)) ? '0.0' : value.toFixed(1) + '';
                         }
                         result += item.marker + ' ' + item.seriesName + ': ' + value + '<br/>';
@@ -782,7 +819,7 @@ export default {
                 }
             },
             legend: {
-                data: ['压力露点', '产值', '故障停机时间'],
+                data: ['压力露点', '产值', deviceStopTimeLabel],
                 textStyle: { color: '#b8d9ff' }
             },
             grid: { left: 60, right: 20, top: 40, bottom: 30 },
@@ -801,7 +838,7 @@ export default {
                 { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 14, itemStyle: { color: '#3366CC' } },
                 // { name: '产值', type: 'bar', data: res.data.productions, barWidth: 14, itemStyle: { color: '#66A3FF' } },
                 {
-                    name: '故障停机时间', type: 'line', data: res.data.deviceRunRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
+                    name: deviceStopTimeLabel, type: 'line', data: res.data.deviceRunRates, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
                     // markLine: {
                     //     data: [{ yAxis: 120, name: '同行标准' }],
                     //     lineStyle: { color: '#FF6666', type: 'dashed' },
@@ -1020,6 +1057,7 @@ export default {
     },
   },
   created() {
+    this.loadScaleConfig()
     this.listCustomer_info_config();
   }
 };

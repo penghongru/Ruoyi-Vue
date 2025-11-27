@@ -222,15 +222,18 @@ public class IndexV2Controller {
             // 获取安全上下文（用于并行流）
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
+            // 获取总气量缩放配置
+            double totalGasScale = indexService.getTotalGasScale();
+
             // 并行统计每天的数据
             List<Map<String, Object>> result = dateList.parallelStream()
                     .peek(day -> SecurityContextHolder.getContext().setAuthentication(authentication))
                     .map(day -> {
                         Map<String, Object> dayData = new HashMap<>();
                         dayData.put("date", day);
-                        // 总气量缩放: 1=32m³
+                        // 总气量缩放: 显示值 = 原始值 / 比例
                         Double totalGas = indexService.getGasCostByDay(day);
-                        dayData.put("totalGas", indexService.roundDouble(totalGas / 32.0, indexService.DECIMAL_PLACES));
+                        dayData.put("totalGas", indexService.roundDouble(totalGas / totalGasScale, indexService.DECIMAL_PLACES));
                         dayData.put("terminalPressure", indexService.getTerminalPressureByDay(day));
                         dayData.put("dewPoint", indexService.getDewPointByDay(day));
                         return dayData;
@@ -242,6 +245,27 @@ public class IndexV2Controller {
         } catch (Exception e) {
             log.error("按天统计时间范围数据失败", e);
             return AjaxResult.error("查询失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取看板数据缩放配置
+     */
+    @ApiOperation("获取看板数据缩放配置")
+    @GetMapping("/scale/config")
+    public AjaxResult getScaleConfig() {
+        try {
+            Map<String, Double> scaleConfig = new HashMap<>();
+            scaleConfig.put("materialLossRateScale", indexService.getMaterialLossRateScale());
+            scaleConfig.put("defectRateScale", indexService.getDefectRateScale());
+            scaleConfig.put("unitEnergyCostScale", indexService.getUnitEnergyCostScale());
+            scaleConfig.put("productionValueScale", indexService.getProductionValueScale());
+            scaleConfig.put("totalGasScale", indexService.getTotalGasScale());
+            scaleConfig.put("deviceStopTimeScale", indexService.getDeviceStopTimeScale());
+            return AjaxResult.success(scaleConfig);
+        } catch (Exception e) {
+            log.error("获取缩放配置失败", e);
+            return AjaxResult.error("获取缩放配置失败：" + e.getMessage());
         }
     }
 }

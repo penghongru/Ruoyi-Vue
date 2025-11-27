@@ -116,6 +116,14 @@ public class IndexService extends IndexBasicService {
         Double waterFee = Optional.ofNullable(
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
+        // 获取缩放配置
+        double totalGasScale = getTotalGasScale();
+        double productionValueScale = getProductionValueScale();
+        double unitEnergyCostScale = getUnitEnergyCostScale();
+        double materialLossRateScale = getMaterialLossRateScale();
+        double defectRateScale = getDefectRateScale();
+        double deviceStopTimeScale = getDeviceStopTimeScale();
+
         switch (dataFlag) {
             case "总水量（吨）":
                 List<Map<String, Object>> waterUse = timeSerial.parallelStream()
@@ -164,10 +172,10 @@ public class IndexService extends IndexBasicService {
                             Map<String, Object> dataMap = new HashMap<>();
                             if ("hour".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getGasCostByHour(time));
+                                dataMap.put("value", roundDouble(getGasCostByHour(time) / totalGasScale, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getGasCostByDay(time));
+                                dataMap.put("value", roundDouble(getGasCostByDay(time) / totalGasScale, DECIMAL_PLACES));
                             } else {
                                 dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
@@ -264,10 +272,11 @@ public class IndexService extends IndexBasicService {
                             Map<String, Object> dataMap = new HashMap<>();
                             if ("hour".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getProductionValueByHour(time));
+                                // 产值缩放: 显示值 = 原始值 / 10000 / 比例
+                                dataMap.put("value", roundDouble(getProductionValueByHour(time) / 10000.0 / productionValueScale, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getProductionValueByDay(time));
+                                dataMap.put("value", roundDouble(getProductionValueByDay(time) / 10000.0 / productionValueScale, DECIMAL_PLACES));
                             } else {
                                 dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
@@ -369,7 +378,8 @@ public class IndexService extends IndexBasicService {
                                 if (production == 0.0) {
                                     value = 0.0;
                                 } else {
-                                    value = roundDouble((getWaterCostByHour(time) * waterFee + getElectricityBillByHour(time)) / production, DECIMAL_PLACES);
+                                    // 单位生产能耗缩放: 显示值 = 原始值 / 比例
+                                    value = roundDouble((getWaterCostByHour(time) * waterFee + getElectricityBillByHour(time)) / production / unitEnergyCostScale, DECIMAL_PLACES);
                                 }
                                 dataMap.put("value", value);
                             } else if ("day".equals(group)) {
@@ -379,7 +389,7 @@ public class IndexService extends IndexBasicService {
                                 if (production == 0.0) {
                                     value = 0.0;
                                 } else {
-                                    value = roundDouble((getWaterCostByDay(time) * waterFee + getElectricityBillByDay(time)) / production, DECIMAL_PLACES);
+                                    value = roundDouble((getWaterCostByDay(time) * waterFee + getElectricityBillByDay(time)) / production / unitEnergyCostScale, DECIMAL_PLACES);
                                 }
                                 dataMap.put("value", value);
                             } else {
@@ -403,7 +413,8 @@ public class IndexService extends IndexBasicService {
                                 if (production == 0.0) {
                                     value = 0.0;
                                 } else {
-                                    value = roundDouble(getMaterialCostByHour(time) / production, DECIMAL_PLACES);
+                                    // 材料损耗率缩放: 显示值 = 原始值 / 比例
+                                    value = roundDouble(getMaterialCostByHour(time) / production / materialLossRateScale, DECIMAL_PLACES);
                                 }
                                 dataMap.put("value", value);
                             } else if ("day".equals(group)) {
@@ -413,7 +424,7 @@ public class IndexService extends IndexBasicService {
                                 if (production == 0.0) {
                                     value = 0.0;
                                 } else {
-                                    value = roundDouble(getMaterialCostByDay(time) / production, DECIMAL_PLACES);
+                                    value = roundDouble(getMaterialCostByDay(time) / production / materialLossRateScale, DECIMAL_PLACES);
                                 }
                                 dataMap.put("value", value);
                             } else {
@@ -432,10 +443,11 @@ public class IndexService extends IndexBasicService {
                             Map<String, Object> dataMap = new HashMap<>();
                             if ("hour".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getFqcByHour(time));
+                                // 不良率缩放: 显示值 = 原始值 / 比例
+                                dataMap.put("value", roundDouble(getFqcByHour(time) / defectRateScale, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getFqcByDay(time));
+                                dataMap.put("value", roundDouble(getFqcByDay(time) / defectRateScale, DECIMAL_PLACES));
                             } else {
                                 dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
@@ -452,10 +464,11 @@ public class IndexService extends IndexBasicService {
                             Map<String, Object> dataMap = new HashMap<>();
                             if ("hour".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getDeviceStopByHour(time));
+                                // 故障停机时间缩放: 显示值 = 原始值 / 比例
+                                dataMap.put("value", roundDouble(getDeviceStopByHour(time) / deviceStopTimeScale, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getDeviceStopByDay(time));
+                                dataMap.put("value", roundDouble(getDeviceStopByDay(time) / deviceStopTimeScale, DECIMAL_PLACES));
                             } else {
                                 dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
@@ -546,13 +559,17 @@ public class IndexService extends IndexBasicService {
             }
         }
 
-        // 获取产值序列 - 产值缩放: 1=1万元
+        // 获取缩放配置
+        double productionValueScale = getProductionValueScale();
+        double deviceStopTimeScale = getDeviceStopTimeScale();
+
+        // 获取产值序列 - 产值缩放: 显示值 = 原始值 / 10000 / 比例
         List<Double> productions = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
                 Double production = getProductionValueByDay(day);
-                productions.add(roundDouble(production / 10000.0, DECIMAL_PLACES)); // 缩放: 1=1万元
+                productions.add(roundDouble(production / 10000.0 / productionValueScale, DECIMAL_PLACES));
             } else {
                 productions.add(0.0);
             }
@@ -567,13 +584,13 @@ public class IndexService extends IndexBasicService {
                 dewPoints.add(0.0);
             }
         }
-        // 获取设备利用率 - 故障停机时间缩放: 1=60min
+        // 获取设备利用率 - 故障停机时间缩放: 显示值 = 原始值 / 比例
         List<Double> deviceStop = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
                 Double stopTime = getDeviceStopByDay(day);
-                deviceStop.add(roundDouble(stopTime / 60.0, DECIMAL_PLACES)); // 缩放: 1=60min
+                deviceStop.add(roundDouble(stopTime / deviceStopTimeScale, DECIMAL_PLACES));
             } else {
                 deviceStop.add(0.0);
             }
@@ -601,6 +618,10 @@ public class IndexService extends IndexBasicService {
     }
 
     public Map<String, Object> materialCostAnalysis(String startDate, String endDate) {
+        // 获取缩放配置
+        double materialLossRateScale = getMaterialLossRateScale();
+        double defectRateScale = getDefectRateScale();
+
         // 获取时间序列 - 如果未传入参数,默认使用最近7天
         List<String> days;
         if (StringUtils.isEmpty(startDate) || StringUtils.isEmpty(endDate)) {
@@ -637,25 +658,26 @@ public class IndexService extends IndexBasicService {
                 dewPoints.add(0.0);
             }
         }
-        // 获取材料损耗率
+        // 获取材料损耗率 - 缩放: 显示值 = 原始值 / 比例
         List<Double> materialLossRates = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
                 Double materialCost = getMaterialCostByDay(day);
                 Double production = productions.get(i);
-                materialLossRates.add(roundDouble(production == 0.0 ? 0.0 : materialCost / production, DECIMAL_PLACES));
+                double rawRate = production == 0.0 ? 0.0 : materialCost / production;
+                materialLossRates.add(roundDouble(rawRate / materialLossRateScale, DECIMAL_PLACES));
             } else {
                 materialLossRates.add(0.0);
             }
         }
-        // 获取fqc不良率(‰) - 数据缩放: 1=0.1‰
+        // 获取fqc不良率(‰) - 缩放: 显示值 = 原始值 / 比例
         List<Double> defectRates = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
                 Double defectRatePercent = getFqcByDay(day); // 获取的是百分比
-                defectRates.add(roundDouble(defectRatePercent * 10, DECIMAL_PLACES)); // 缩放: 1=0.1‰
+                defectRates.add(roundDouble(defectRatePercent / defectRateScale, DECIMAL_PLACES));
             } else {
                 defectRates.add(0.0);
             }
@@ -677,11 +699,15 @@ public class IndexService extends IndexBasicService {
                 .put("productions", productions)
                 .put("dewPoints", dewPoints)
                 .put("materialLossRates", materialLossRates)
-                .put("defectRates", defectRates) // 改为defectRates(不良率‰)
+                .put("defectRates", defectRates)
                 .build();
     }
 
     public Map<String, Object> energyUseRateAnalysis(String startDate, String endDate) {
+        // 获取缩放配置
+        double unitEnergyCostScale = getUnitEnergyCostScale();
+        double productionValueScale = getProductionValueScale();
+
         // 获取水价格信息
         Double waterFee = Optional.ofNullable(
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
@@ -702,19 +728,19 @@ public class IndexService extends IndexBasicService {
             }
         }
 
-        // 获取产值(万元)序列
+        // 获取产值(万元)序列 - 缩放: 显示值 = 原始值 / 10000 / 比例
         List<Double> productionsWan = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
             if (!isAfterToday(day)) {
                 Double production = getProductionValueByDay(day);
-                productionsWan.add(roundDouble(production / 10000.0, DECIMAL_PLACES));
+                productionsWan.add(roundDouble(production / 10000.0 / productionValueScale, DECIMAL_PLACES));
             } else {
                 productionsWan.add(0.0);
             }
         }
 
-        // 获取单位生产能耗序列 - 注意: 前端将此字段作为"单位生产能耗"显示
+        // 获取单位生产能耗序列 - 缩放: 显示值 = 原始值 / 比例
         List<Double> productions = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             String day = days.get(i);
@@ -724,7 +750,7 @@ public class IndexService extends IndexBasicService {
                 Double waterCost = getWaterCostByDay(day);
                 // 计算单位生产能耗: (电费 + 水费) / 产值
                 Double unitCost = production == 0.0 ? 0.0 : (electricityBill) / production;
-                productions.add(roundDouble(unitCost, DECIMAL_PLACES));
+                productions.add(roundDouble(unitCost / unitEnergyCostScale, DECIMAL_PLACES));
             } else {
                 productions.add(0.0);
             }

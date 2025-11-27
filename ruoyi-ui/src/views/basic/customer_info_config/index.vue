@@ -175,11 +175,53 @@
               <el-input v-model="form.equipmentUtilizationStand" placeholder="请输入设备利用率标准"/>
             </el-form-item>
           </el-col>
-<!--          <el-col :span="6">-->
-<!--            <el-form-item label="删除标志" prop="delFlag">-->
-<!--              <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
+        </el-row>
+
+        <!-- 看板数据缩放比例配置 -->
+        <el-divider content-position="left">看板数据缩放比例配置</el-divider>
+        <el-alert
+          title="缩放公式说明：显示值 = 原始值 ÷ 缩放比例（产值特殊：显示值 = 原始值 ÷ 10000 ÷ 缩放比例）"
+          type="info"
+          :closable="false"
+          style="margin-bottom: 20px">
+        </el-alert>
+        <el-row :gutter="20">
+          <el-col :span="8">
+            <el-form-item label="材料损耗率比例" prop="materialLossRateScale">
+              <el-input-number v-model="form.materialLossRateScale" :min="0.0001" :precision="4" :step="1" placeholder="默认1"/>
+              <div class="scale-tip">默认1，示例：比例=1时，1=1‰</div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="不良率比例" prop="defectRateScale">
+              <el-input-number v-model="form.defectRateScale" :min="0.0001" :precision="4" :step="1" placeholder="默认10"/>
+              <div class="scale-tip">默认10，示例：比例=10时，1=10‰</div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="单位能耗比例" prop="unitEnergyCostScale">
+              <el-input-number v-model="form.unitEnergyCostScale" :min="0.0001" :precision="4" :step="1" placeholder="默认1"/>
+              <div class="scale-tip">默认1，示例：比例=1时，1=1kW·h/万元</div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="产值比例" prop="productionValueScale">
+              <el-input-number v-model="form.productionValueScale" :min="0.0001" :precision="4" :step="1" placeholder="默认1"/>
+              <div class="scale-tip">默认1，先÷10000再÷比例，比例=1时，1=1万元</div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="总气量比例" prop="totalGasScale">
+              <el-input-number v-model="form.totalGasScale" :min="0.0001" :precision="4" :step="1" placeholder="默认1"/>
+              <div class="scale-tip">默认1，示例：比例=1时，1=1m³</div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="停机时间比例" prop="deviceStopTimeScale">
+              <el-input-number v-model="form.deviceStopTimeScale" :min="0.0001" :precision="4" :step="60" placeholder="默认60"/>
+              <div class="scale-tip">默认60，示例：比例=60时，1=60min</div>
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -291,7 +333,14 @@ export default {
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
+        // 缩放比例配置默认值
+        materialLossRateScale: 1,
+        defectRateScale: 10,
+        unitEnergyCostScale: 1,
+        productionValueScale: 1,
+        totalGasScale: 1,
+        deviceStopTimeScale: 60
       };
       this.resetForm("form");
     },
@@ -380,3 +429,12 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+.scale-tip {
+  font-size: 12px;
+  color: #909399;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+</style>

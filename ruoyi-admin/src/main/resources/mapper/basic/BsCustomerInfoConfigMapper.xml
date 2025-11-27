@@ -16,6 +16,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="energyUseStand"    column="energy_use_stand"    />
         <result property="metrialCostStand"    column="metrial_cost_stand"    />
         <result property="equipmentUtilizationStand"    column="equipment_utilization_stand"    />
+        <result property="materialLossRateScale"    column="material_loss_rate_scale"    />
+        <result property="defectRateScale"    column="defect_rate_scale"    />
+        <result property="unitEnergyCostScale"    column="unit_energy_cost_scale"    />
+        <result property="productionValueScale"    column="production_value_scale"    />
+        <result property="totalGasScale"    column="total_gas_scale"    />
+        <result property="deviceStopTimeScale"    column="device_stop_time_scale"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -24,7 +30,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsCustomerInfoConfigVo">
-        select id, code, customer_id, customer_name, agent_id, agent_name, system_name, logo, energy_use_stand, metrial_cost_stand, equipment_utilization_stand, del_flag, create_by, create_time, update_by, update_time from bs_customer_info_config
+        select id, code, customer_id, customer_name, agent_id, agent_name, system_name, logo,
+               energy_use_stand, metrial_cost_stand, equipment_utilization_stand,
+               material_loss_rate_scale, defect_rate_scale, unit_energy_cost_scale,
+               production_value_scale, total_gas_scale, device_stop_time_scale,
+               del_flag, create_by, create_time, update_by, update_time
+        from bs_customer_info_config
     </sql>
 
     <select id="selectBsCustomerInfoConfigList" parameterType="BsCustomerInfoConfig" resultMap="BsCustomerInfoConfigResult">
@@ -71,6 +82,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="energyUseStand != null">energy_use_stand,</if>
             <if test="metrialCostStand != null">metrial_cost_stand,</if>
             <if test="equipmentUtilizationStand != null">equipment_utilization_stand,</if>
+            <if test="materialLossRateScale != null">material_loss_rate_scale,</if>
+            <if test="defectRateScale != null">defect_rate_scale,</if>
+            <if test="unitEnergyCostScale != null">unit_energy_cost_scale,</if>
+            <if test="productionValueScale != null">production_value_scale,</if>
+            <if test="totalGasScale != null">total_gas_scale,</if>
+            <if test="deviceStopTimeScale != null">device_stop_time_scale,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -88,6 +105,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="energyUseStand != null">#{energyUseStand},</if>
             <if test="metrialCostStand != null">#{metrialCostStand},</if>
             <if test="equipmentUtilizationStand != null">#{equipmentUtilizationStand},</if>
+            <if test="materialLossRateScale != null">#{materialLossRateScale},</if>
+            <if test="defectRateScale != null">#{defectRateScale},</if>
+            <if test="unitEnergyCostScale != null">#{unitEnergyCostScale},</if>
+            <if test="productionValueScale != null">#{productionValueScale},</if>
+            <if test="totalGasScale != null">#{totalGasScale},</if>
+            <if test="deviceStopTimeScale != null">#{deviceStopTimeScale},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -109,6 +132,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="energyUseStand != null">energy_use_stand = #{energyUseStand},</if>
             <if test="metrialCostStand != null">metrial_cost_stand = #{metrialCostStand},</if>
             <if test="equipmentUtilizationStand != null">equipment_utilization_stand = #{equipmentUtilizationStand},</if>
+            <if test="materialLossRateScale != null">material_loss_rate_scale = #{materialLossRateScale},</if>
+            <if test="defectRateScale != null">defect_rate_scale = #{defectRateScale},</if>
+            <if test="unitEnergyCostScale != null">unit_energy_cost_scale = #{unitEnergyCostScale},</if>
+            <if test="productionValueScale != null">production_value_scale = #{productionValueScale},</if>
+            <if test="totalGasScale != null">total_gas_scale = #{totalGasScale},</if>
+            <if test="deviceStopTimeScale != null">device_stop_time_scale = #{deviceStopTimeScale},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>

@@ -1870,6 +1870,73 @@ public class IndexBasicService {
         return customerInfoConfigService.selectBsCustomerInfoConfigByAuthorized(getAgentId(), getCustomerId());
     }
 
+    /**
+     * 获取缩放比例值，如果为空或小于等于0则返回默认值
+     * @param scale 缩放比例
+     * @param defaultValue 默认值
+     * @return 有效的缩放比例
+     */
+    protected double getScaleOrDefault(java.math.BigDecimal scale, double defaultValue) {
+        return java.util.Optional.ofNullable(scale)
+                .map(java.math.BigDecimal::doubleValue)
+                .filter(v -> v > 0)
+                .orElse(defaultValue);
+    }
+
+    /**
+     * 获取材料损耗率缩放比例（默认1）
+     */
+    public double getMaterialLossRateScale() {
+        return getScaleOrDefault(
+                java.util.Optional.ofNullable(getCustomerInfoConfig())
+                        .map(BsCustomerInfoConfig::getMaterialLossRateScale).orElse(null), 1.0);
+    }
+
+    /**
+     * 获取不良率缩放比例（默认10）
+     */
+    public double getDefectRateScale() {
+        return getScaleOrDefault(
+                java.util.Optional.ofNullable(getCustomerInfoConfig())
+                        .map(BsCustomerInfoConfig::getDefectRateScale).orElse(null), 10.0);
+    }
+
+    /**
+     * 获取单位生产能耗缩放比例（默认1）
+     */
+    public double getUnitEnergyCostScale() {
+        return getScaleOrDefault(
+                java.util.Optional.ofNullable(getCustomerInfoConfig())
+                        .map(BsCustomerInfoConfig::getUnitEnergyCostScale).orElse(null), 1.0);
+    }
+
+    /**
+     * 获取产值缩放比例（默认1）
+     */
+    public double getProductionValueScale() {
+        return getScaleOrDefault(
+                java.util.Optional.ofNullable(getCustomerInfoConfig())
+                        .map(BsCustomerInfoConfig::getProductionValueScale).orElse(null), 1.0);
+    }
+
+    /**
+     * 获取总气量缩放比例（默认1）
+     */
+    public double getTotalGasScale() {
+        return getScaleOrDefault(
+                java.util.Optional.ofNullable(getCustomerInfoConfig())
+                        .map(BsCustomerInfoConfig::getTotalGasScale).orElse(null), 1.0);
+    }
+
+    /**
+     * 获取故障停机时间缩放比例（默认60）
+     */
+    public double getDeviceStopTimeScale() {
+        return getScaleOrDefault(
+                java.util.Optional.ofNullable(getCustomerInfoConfig())
+                        .map(BsCustomerInfoConfig::getDeviceStopTimeScale).orElse(null), 60.0);
+    }
+
     public List<String> getLast30Days() {
         List<String> last30Days = new ArrayList<>();
         // 解析当前日期
