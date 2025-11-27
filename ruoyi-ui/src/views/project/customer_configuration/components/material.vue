@@ -105,11 +105,11 @@ export default {
       style.width = '100%'
       style.height = '100%'
       if (this.obj.color === 'red') {
-        style.background = '#9b8387'
+        style.background = '#9b838780'
       } else if (this.obj.color === 'green') {
-        style.background = '#89c8ad'
+        style.background = '#89c8ad80'
       } else if (this.obj.color === 'blue') {
-        style.background = '#97b7ce'
+        style.background = '#97b7ce80'
       }
       
       var width = this.obj.width
@@ -204,11 +204,11 @@ export default {
         style.borderStyle = 'dashed'
       }
       if (this.obj.color === 'red') {
-        style.borderColor = 'rgb(255 65 65)'
+        style.borderColor = 'rgb(255 65 65 / 50%)'
       } else if (this.obj.color === 'green') {
-        style.borderColor = 'rgb(115 183 154)'
+        style.borderColor = 'rgb(115 183 154 / 50%)'
       } else if (this.obj.color === 'blue') {
-        style.borderColor = 'rgb(115 154 183)'
+        style.borderColor = 'rgb(115 154 183 / 50%)'
       }
       return style
     },
@@ -218,11 +218,11 @@ export default {
       style.width = '100%'
       style.height = '100%'
       if (this.obj.color === 'red') {
-        style.background = '#9b8387'
+        style.background = '#9b838780'
       } else if (this.obj.color === 'green') {
-        style.background = '#89c8ad'
+        style.background = '#89c8ad80'
       } else if (this.obj.color === 'blue') {
-        style.background = '#97b7ce'
+        style.background = '#97b7ce80'
       }
       if (this.obj.line === 'dot') {
         style.backgroundSize = '100% 100%'
@@ -230,11 +230,11 @@ export default {
         style.border = '3px dashed '
 
         if (this.obj.color === 'red') {
-          style.borderColor = 'rgb(255 65 65)'
+          style.borderColor = 'rgb(255 65 65 / 50%)'
         } else if (this.obj.color === 'green') {
-          style.borderColor = 'rgb(115 183 154)'
+          style.borderColor = 'rgb(115 183 154 / 50%)'
         } else if (this.obj.color === 'blue') {
-          style.borderColor = 'rgb(115 154 183)'
+          style.borderColor = 'rgb(115 154 183 / 50%)'
         }
       } else if (this.obj.line === 'horizontal' || this.obj.line === 'vertical'){
         // style.borderRadius = '5px'

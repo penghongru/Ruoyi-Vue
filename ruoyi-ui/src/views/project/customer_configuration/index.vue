@@ -100,7 +100,7 @@
       <el-table-column label="网关编码" align="center" prop="gatewayCode" min-width="150" />
       <el-table-column label="设备客户名称" align="center" prop="deviceCustomerName" min-width="120">
         <template slot-scope="scope">
-          <CustomerInfo :customer-id="scope.row.deviceCustomerId" />
+          <CustomerInfo :customer-id="scope.row.customerId" />
         </template>
       </el-table-column>
       <el-table-column label="代理商名称" align="center" prop="agentName" min-width="120" />
@@ -185,8 +185,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="isAdmin">
-            <el-form-item label="终端客户" prop="deviceCustomerId">
-              <ChoiceCustomer v-model="form.deviceCustomerId" placeholder="请选择终端客户" />
+            <el-form-item label="终端客户" prop="customerId">
+              <ChoiceCustomer v-model="form.customerId" placeholder="请选择终端客户" />
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="isAdmin">
