@@ -179,6 +179,7 @@ public class IndexBasicService {
     /**
      * 获取电压最新数据平均值
      * 筛选条件：isAirPowerCost='1'（是否空压电耗统计）
+     * 同时查询"电压"和"A相电压"两个属性
      *
      * @return 电压平均值，无数据时返回null
      */
@@ -195,8 +196,11 @@ public class IndexBasicService {
             return null;
         }
 
-        Double avgValue = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "电压");
-        return avgValue != null ? roundDouble(avgValue, DECIMAL_PLACES) : null;
+        // 获取"电压"和"A相电压"的最新数据平均值
+        Double voltageAvg = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "电压");
+        Double phaseAVoltageAvg = tdengineJdbcUtil.queryLatestPropertyAvgByDeviceIds(deviceIds, "A相电压");
+
+        return calculateVoltageAvg(voltageAvg, phaseAVoltageAvg);
     }
 
     /**
@@ -325,6 +329,39 @@ public class IndexBasicService {
         double workPressure = workPressureAvg / 10.0;
         double pressure = pressureAvg / 10.0;
         return roundDouble((workPressure + pressure) / 2.0, DECIMAL_PLACES);
+    }
+
+    /**
+     * 计算电压平均值
+     * - 两个属性都有数据：取平均值
+     * - 只有一个属性有数据：使用该属性的值
+     * - 都没有数据：返回null
+     *
+     * @param voltageAvg 电压平均值
+     * @param phaseAVoltageAvg A相电压平均值
+     * @return 电压平均值，无数据时返回null
+     */
+    private Double calculateVoltageAvg(Double voltageAvg, Double phaseAVoltageAvg) {
+        boolean hasVoltage = voltageAvg != null;
+        boolean hasPhaseAVoltage = phaseAVoltageAvg != null;
+
+        // 都没有数据，返回null
+        if (!hasVoltage && !hasPhaseAVoltage) {
+            return null;
+        }
+
+        // 只有电压有数据
+        if (hasVoltage && !hasPhaseAVoltage) {
+            return roundDouble(voltageAvg, DECIMAL_PLACES);
+        }
+
+        // 只有A相电压有数据
+        if (!hasVoltage && hasPhaseAVoltage) {
+            return roundDouble(phaseAVoltageAvg, DECIMAL_PLACES);
+        }
+
+        // 两个都有数据，取平均值
+        return roundDouble((voltageAvg + phaseAVoltageAvg) / 2.0, DECIMAL_PLACES);
     }
 
     public void clearFqcDayCache(String day) {
