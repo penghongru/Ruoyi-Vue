@@ -75,7 +75,6 @@ const user = {
           commit('SET_DASHBOARD_FLAG', user.dashboardFlag)
           commit('SET_AVATAR', avatar)
           commit('SET_USER_TYPE', res.userType || 'admin')
-          console.log(user)
           resolve(res)
         }).catch(error => {
           reject(error)
