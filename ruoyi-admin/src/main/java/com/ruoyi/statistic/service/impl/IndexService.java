@@ -117,7 +117,7 @@ public class IndexService extends IndexBasicService {
                         waterFeeService.getWaterFee(getAgentId(), getCustomerId()))
                 .orElse(0.0);
         switch (dataFlag) {
-            case "用水量":
+            case "总水量（吨）":
                 List<Map<String, Object>> waterUse = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -137,7 +137,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("waterUse", waterUse);
                 break;
-            case "用电量":
+            case "总电量（kW·h）":
                 List<Map<String, Object>> electricityUseData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -157,7 +157,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("electricityUse", electricityUseData);
                 break;
-            case "用气量":
+            case "总气量（m³）":
                 List<Map<String, Object>> gasUseData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -177,7 +177,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("gasUse", gasUseData);
                 break;
-            case "压力露点":
+            case "压力露点（℃）":
                 List<Map<String, Object>> airPressData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -197,24 +197,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("airPress", airPressData);
                 break;
-            case "供气压力":
-                List<Map<String, Object>> airWorkData = timeSerial.parallelStream()
-                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
-                        .map(time -> {
-                            Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
-                                dataMap.put("value", getAirWorkByHour(time));
-                            } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
-                                dataMap.put("value", getAirWorkByDay(time));
-                            } else {
-                                dataMap.put("time", time);
-                                dataMap.put("value", 0.0);
-                            }
-                            return dataMap;
-                        })
-                        .toList();
+            case "排气压力（MPa）":
                 List<Map<String, Object>> airSupplierData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -232,10 +215,49 @@ public class IndexService extends IndexBasicService {
                             return dataMap;
                         })
                         .toList();
-                result.put("airWork", airWorkData);
                 result.put("airSupplier", airSupplierData);
                 break;
-            case "产值":
+            case "排气温度（℃）":
+                List<Map<String, Object>> exhaustTemperatureData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getExhaustTemperatureByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getExhaustTemperatureByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("exhaustTemperature", exhaustTemperatureData);
+                break;
+            case "末端压力（MPa）":
+                List<Map<String, Object>> terminalPressureData = timeSerial.parallelStream()
+                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
+                        .map(time -> {
+                            Map<String, Object> dataMap = new HashMap<>();
+                            if ("hour".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getTerminalPressureByHour(time));
+                            } else if ("day".equals(group)) {
+                                dataMap.put("time", time);
+                                dataMap.put("value", getTerminalPressureByDay(time));
+                            } else {
+                                dataMap.put("time", time);
+                                dataMap.put("value", 0.0);
+                            }
+                            return dataMap;
+                        })
+                        .toList();
+                result.put("terminalPressure", terminalPressureData);
+                break;
+            case "产值（万元）":
                 List<Map<String, Object>> productionData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -255,47 +277,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("production", productionData);
                 break;
-            case "总用水量":
-                List<Map<String, Object>> totalWaterUseData = timeSerial.parallelStream()
-                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
-                        .map(time -> {
-                            Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
-                                dataMap.put("value", getWaterCostByHour(time));
-                            } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
-                                dataMap.put("value", getWaterCostByDay(time));
-                            } else {
-                                dataMap.put("time", time);
-                                dataMap.put("value", 0.0);
-                            }
-                            return dataMap;
-                        })
-                        .toList();
-                result.put("totalWaterUse", totalWaterUseData);
-                break;
-            case "总用电量":
-                List<Map<String, Object>> totalElectricityUseData = timeSerial.parallelStream()
-                        .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
-                        .map(time -> {
-                            Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
-                                dataMap.put("value", getElectricityCostByHour(time));
-                            } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
-                                dataMap.put("value", getElectricityCostByDay(time));
-                            } else {
-                                dataMap.put("time", time);
-                                dataMap.put("value", 0.0);
-                            }
-                            return dataMap;
-                        })
-                        .toList();
-                result.put("totalElectricityUse", totalElectricityUseData);
-                break;
-            case "水费":
+            case "水费（元）":
                 List<Map<String, Object>> waterFeeData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -315,7 +297,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("waterFee", waterFeeData);
                 break;
-            case "电费":
+            case "电费（元）":
                 List<Map<String, Object>> electricityFeeData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -335,7 +317,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("electricityFee", electricityFeeData);
                 break;
-            case "总能耗费用":
+            case "总能耗费用（元）":
                 List<Map<String, Object>> energyCostData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -355,7 +337,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("energyCost", energyCostData);
                 break;
-            case "碳排放量":
+            case "碳排放（kgCO2e）":
                 List<Map<String, Object>> carbonEmissionData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -375,7 +357,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("carbonEmission", carbonEmissionData);
                 break;
-            case "单位产值能耗":
+            case "单位生产能耗（kW·h/万元）":
                 List<Map<String, Object>> unitEnergyCostData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -409,7 +391,7 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("unitEnergyCost", unitEnergyCostData);
                 break;
-            case "材料损耗率":
+            case "材料损耗率（‰）":
                 List<Map<String, Object>> materialLossRateData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
@@ -443,17 +425,17 @@ public class IndexService extends IndexBasicService {
                         .toList();
                 result.put("materialLossRate", materialLossRateData);
                 break;
-            case "损耗分析":
-                List<Map<String, Object>> materialLossAnalysisData = timeSerial.parallelStream()
+            case "不良率（‰）":
+                List<Map<String, Object>> defectRateData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
                             if ("hour".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getMaterialCostByHour(time));
+                                dataMap.put("value", getFqcByHour(time));
                             } else if ("day".equals(group)) {
                                 dataMap.put("time", time);
-                                dataMap.put("value", getMaterialCostByDay(time));
+                                dataMap.put("value", getFqcByDay(time));
                             } else {
                                 dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
@@ -461,9 +443,9 @@ public class IndexService extends IndexBasicService {
                             return dataMap;
                         })
                         .toList();
-                result.put("materialLossAnalysis", materialLossAnalysisData);
+                result.put("defectRate", defectRateData);
                 break;
-            case "非计划停机时间":
+            case "故障停机时间（分钟）":
                 List<Map<String, Object>> deviceStopTimeData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
