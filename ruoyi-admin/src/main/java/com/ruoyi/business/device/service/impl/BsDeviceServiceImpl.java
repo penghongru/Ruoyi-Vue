@@ -1110,4 +1110,39 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
         return bsDeviceMapper.selectDeviceIdsByProductFlag(productFlag, customerId, agentId);
     }
 
+    /**
+     * 更新设备数据时间和状态（采集成功时调用）
+     *
+     * @param deviceCode 设备编码
+     * @param lastDataTime 最后数据时间
+     * @param deviceStatus 设备状态
+     * @return 更新结果
+     */
+    @Override
+    public int updateDeviceDataTimeAndStatusOnly(String deviceCode, Date lastDataTime, String deviceStatus) {
+        return bsDeviceMapper.updateDeviceDataTimeAndStatusOnly(deviceCode, lastDataTime, deviceStatus);
+    }
+
+    /**
+     * 批量更新超时设备为离线状态
+     *
+     * @param timeoutSeconds 超时秒数
+     * @return 更新的记录数
+     */
+    @Override
+    public int updateOfflineDevicesByTimeout(int timeoutSeconds) {
+        return bsDeviceMapper.updateOfflineDevicesByTimeout(timeoutSeconds);
+    }
+
+    /**
+     * 查询超时设备数量
+     *
+     * @param timeoutSeconds 超时秒数
+     * @return 超时设备数量
+     */
+    @Override
+    public int countTimeoutDevices(int timeoutSeconds) {
+        return bsDeviceMapper.countTimeoutDevices(timeoutSeconds);
+    }
+
 }

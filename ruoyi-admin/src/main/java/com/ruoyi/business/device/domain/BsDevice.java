@@ -297,6 +297,15 @@ public class BsDevice extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "是否末端压力(0否 1是)")
     private String isTerminalPressure;
 
+    @Excel(name = "设备状态")
+    @ApiModelProperty(value = "设备状态(运行/离线)")
+    private String deviceStatus;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "最后数据时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "最后数据接收时间")
+    private Date lastDataTime;
+
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
@@ -795,6 +804,22 @@ public class BsDevice extends BaseEntity implements IDataBelong {
         return isTerminalPressure;
     }
 
+    public void setDeviceStatus(String deviceStatus) {
+        this.deviceStatus = deviceStatus;
+    }
+
+    public String getDeviceStatus() {
+        return deviceStatus;
+    }
+
+    public void setLastDataTime(Date lastDataTime) {
+        this.lastDataTime = lastDataTime;
+    }
+
+    public Date getLastDataTime() {
+        return lastDataTime;
+    }
+
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -883,6 +908,8 @@ public class BsDevice extends BaseEntity implements IDataBelong {
             .append("isDeviceRelated", getIsDeviceRelated())
             .append("isExhaustPressure", getIsExhaustPressure())
             .append("isTerminalPressure", getIsTerminalPressure())
+            .append("deviceStatus", getDeviceStatus())
+            .append("lastDataTime", getLastDataTime())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())

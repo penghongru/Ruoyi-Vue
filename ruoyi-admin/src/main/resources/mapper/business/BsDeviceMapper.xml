@@ -73,6 +73,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="isDeviceRelated"    column="is_device_related"    />
         <result property="isExhaustPressure"    column="is_exhaust_pressure"    />
         <result property="isTerminalPressure"    column="is_terminal_pressure"    />
+        <result property="deviceStatus"    column="device_status"    />
+        <result property="lastDataTime"    column="last_data_time"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -206,6 +208,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="isDeviceRelated"    column="is_device_related"    />
         <result property="isExhaustPressure"    column="is_exhaust_pressure"    />
         <result property="isTerminalPressure"    column="is_terminal_pressure"    />
+        <result property="deviceStatus"    column="device_status"    />
+        <result property="lastDataTime"    column="last_data_time"    />
         <result property="delFlag"    column="del_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -214,7 +218,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsDeviceVo">
-        select id, code, name, display_name, nameplate, root_company_name, model, hardware_id, hardware_name, gateway_id, gateway_name, product_id, product_name, sub_gateway_code, customer_id, customer_name, industry, agent_id, agent_name, project_id, project_name, charger_name, charger_phone, description, cmd_code, replace_date, replace_company, replacer_name, replacer_phone, device_img, rate_flow, area_data, coordinate, detail_address, sales_id, sales_name, sales_phone, sales_order_code, sales_type, read_date, active_date, sales_date, authorize_user, electricity_type, direct_relate_count, status, is_test, is_alarm, is_maintain, is_fix, is_pressure_point, is_pressure_diff, is_gas_regenerate, is_total_power_cost, is_total_flow, is_air_power_cost, is_dryer_flow, is_dew_point_stat, related_meter_id, related_meter_code, related_dryer_id, related_dryer_code, work_pressure_coefficient, inlet_temp_coefficient, oil_temp_coefficient, is_device_related, is_exhaust_pressure, is_terminal_pressure, del_flag, create_by, create_time, update_by, update_time from bs_device
+        select id, code, name, display_name, nameplate, root_company_name, model, hardware_id, hardware_name, gateway_id, gateway_name, product_id, product_name, sub_gateway_code, customer_id, customer_name, industry, agent_id, agent_name, project_id, project_name, charger_name, charger_phone, description, cmd_code, replace_date, replace_company, replacer_name, replacer_phone, device_img, rate_flow, area_data, coordinate, detail_address, sales_id, sales_name, sales_phone, sales_order_code, sales_type, read_date, active_date, sales_date, authorize_user, electricity_type, direct_relate_count, status, is_test, is_alarm, is_maintain, is_fix, is_pressure_point, is_pressure_diff, is_gas_regenerate, is_total_power_cost, is_total_flow, is_air_power_cost, is_dryer_flow, is_dew_point_stat, related_meter_id, related_meter_code, related_dryer_id, related_dryer_code, work_pressure_coefficient, inlet_temp_coefficient, oil_temp_coefficient, is_device_related, is_exhaust_pressure, is_terminal_pressure, device_status, last_data_time, del_flag, create_by, create_time, update_by, update_time from bs_device
     </sql>
 
     <select id="selectBsDeviceList" parameterType="BsDevice" resultMap="BsDeviceResult">
@@ -640,6 +644,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             bs_device.is_device_related as is_device_related,
             bs_device.is_exhaust_pressure as is_exhaust_pressure,
             bs_device.is_terminal_pressure as is_terminal_pressure,
+            bs_device.device_status as device_status,
+            bs_device.last_data_time as last_data_time,
             bs_device.del_flag as del_flag,
             bs_device.create_by as create_by,
             bs_device.create_time as create_time,
@@ -729,6 +735,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         bs_device.is_device_related as is_device_related,
         bs_device.is_exhaust_pressure as is_exhaust_pressure,
         bs_device.is_terminal_pressure as is_terminal_pressure,
+        bs_device.device_status as device_status,
+        bs_device.last_data_time as last_data_time,
         bs_device.del_flag as del_flag,
         bs_device.create_by as create_by,
         bs_device.create_time as create_time,
@@ -1181,6 +1189,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             bs_device.is_device_related,
             bs_device.is_exhaust_pressure,
             bs_device.is_terminal_pressure,
+            bs_device.device_status,
+            bs_device.last_data_time,
             bs_device.del_flag,
             bs_device.create_by,
             bs_device.create_time,
@@ -1275,6 +1285,47 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
           <if test="agentId != null">
               AND d.agent_id = #{agentId}
           </if>
+    </select>
+
+    <!-- 仅更新设备状态 -->
+    <update id="updateDeviceStatusOnly">
+        UPDATE bs_device
+        SET device_status = #{deviceStatus}
+        WHERE code = #{deviceCode}
+          AND del_flag = '0'
+    </update>
+
+    <!-- 更新设备数据时间和状态 -->
+    <update id="updateDeviceDataTimeAndStatusOnly">
+        UPDATE bs_device
+        SET device_status = #{deviceStatus},
+            last_data_time = #{lastDataTime}
+        WHERE code = #{deviceCode}
+          AND del_flag = '0'
+    </update>
+
+    <!-- 批量更新超时设备为离线状态 -->
+    <update id="updateOfflineDevicesByTimeout">
+        UPDATE bs_device
+        SET device_status = '离线'
+        WHERE del_flag = '0'
+          AND device_status = '运行'
+          AND (
+              last_data_time IS NULL
+              OR last_data_time &lt; DATE_SUB(NOW(), INTERVAL #{timeoutSeconds} SECOND)
+          )
+    </update>
+
+    <!-- 查询超时设备数量（用于日志记录） -->
+    <select id="countTimeoutDevices" resultType="int">
+        SELECT COUNT(*)
+        FROM bs_device
+        WHERE del_flag = '0'
+          AND device_status = '运行'
+          AND (
+              last_data_time IS NULL
+              OR last_data_time &lt; DATE_SUB(NOW(), INTERVAL #{timeoutSeconds} SECOND)
+          )
     </select>
 
 </mapper>

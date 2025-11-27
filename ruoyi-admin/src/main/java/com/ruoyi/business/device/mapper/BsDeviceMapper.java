@@ -257,5 +257,43 @@ public interface BsDeviceMapper {
     List<Long> selectDeviceIdsByProductFlag(@Param("productFlag") String productFlag,
                                             @Param("customerId") Long customerId,
                                             @Param("agentId") Long agentId);
+
+    /**
+     * 仅更新设备状态
+     *
+     * @param deviceCode 设备编码
+     * @param deviceStatus 设备状态
+     * @return 更新结果
+     */
+    int updateDeviceStatusOnly(@Param("deviceCode") String deviceCode,
+                               @Param("deviceStatus") String deviceStatus);
+
+    /**
+     * 更新设备数据时间和状态
+     *
+     * @param deviceCode 设备编码
+     * @param lastDataTime 最后数据时间
+     * @param deviceStatus 设备状态
+     * @return 更新结果
+     */
+    int updateDeviceDataTimeAndStatusOnly(@Param("deviceCode") String deviceCode,
+                                          @Param("lastDataTime") java.util.Date lastDataTime,
+                                          @Param("deviceStatus") String deviceStatus);
+
+    /**
+     * 批量更新超时设备为离线状态
+     *
+     * @param timeoutSeconds 超时秒数
+     * @return 更新的记录数
+     */
+    int updateOfflineDevicesByTimeout(@Param("timeoutSeconds") int timeoutSeconds);
+
+    /**
+     * 查询超时设备数量
+     *
+     * @param timeoutSeconds 超时秒数
+     * @return 超时设备数量
+     */
+    int countTimeoutDevices(@Param("timeoutSeconds") int timeoutSeconds);
 }
 
