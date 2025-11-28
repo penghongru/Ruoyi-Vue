@@ -1,13 +1,225 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FF0000">
+    android:background="@color/white"
+    android:orientation="vertical">
 
+    <!-- 顶部统计区域 - 白色背景 -->
+    <LinearLayout
+        android:id="@+id/ll_top_stats"
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginLeft="10dp"
+        android:layout_marginRight="10dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <!-- 空压机运行状态卡片 -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginRight="8dp"
+            android:background="@drawable/shape_card_orange"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="空压机运行状态"
+                android:textColor="@color/white"
+                android:textSize="@dimen/font_medium" />
+
+            <TextView
+                android:id="@+id/txt_Device1Status1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:gravity="center"
+                android:text="运行"
+                android:textColor="@color/white"
+                android:textSize="@dimen/font_medium_s"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- 干燥机运行状态卡片 -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginRight="8dp"
+            android:background="@drawable/shape_card_orange"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="干燥机运行状态"
+                android:textColor="@color/white"
+                android:textSize="@dimen/font_medium" />
+
+            <TextView
+                android:id="@+id/txt_Device1Status2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:gravity="center"
+                android:text="运行"
+                android:textColor="@color/white"
+                android:textSize="@dimen/font_medium_s"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- 干燥机平均工作压力卡片 -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginRight="8dp"
+            android:background="@drawable/shape_card_blue"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="干燥机平均工作压力"
+                android:textColor="@color/white"
+                android:textSize="@dimen/font_medium" />
+
+            <TextView
+                android:id="@+id/txt_Device1Pressure"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:gravity="center"
+                android:text="0.00 bar"
+                android:textColor="@color/white"
+                android:textSize="@dimen/font_medium_s"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- 干燥机平均压力露点卡片 -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginRight="8dp"
+            android:background="@drawable/shape_card_blue"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="干燥机平均压力露点"
+                android:textColor="@color/white"
+                android:textSize="@dimen/font_medium" />
+
+            <TextView
+                android:id="@+id/txt_Device1DewPoint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:gravity="center"
+                android:text="0.00 ℃"
+                android:textColor="@color/white"
+                android:textSize="@dimen/font_medium_s"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- 空压机总电耗卡片 -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginRight="8dp"
+            android:background="@drawable/shape_card_blue"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="空压机总电耗"
+                android:textColor="@color/white"
+                android:textSize="@dimen/font_medium" />
+
+            <TextView
+                android:id="@+id/txt_Device1TotalElec"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:gravity="center"
+                android:text="0.00 Kw.h"
+                android:textColor="@color/white"
+                android:textSize="@dimen/font_medium_s"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- 总流量卡片 -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/shape_card_blue"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="总流量"
+                android:textColor="@color/white"
+                android:textSize="@dimen/font_medium" />
+
+            <TextView
+                android:id="@+id/txt_Device1TotalFlow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:gravity="center"
+                android:text="0.00 m³"
+                android:textColor="@color/white"
+                android:textSize="@dimen/font_medium_s"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- 中间WebView区域(替代原来的设备属性GridView) -->
     <WebView
         android:id="@+id/webview_overview"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_below="@id/ll_top_stats"
+        android:layout_marginLeft="10dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginRight="10dp"
+        android:layout_marginBottom="10dp"
         android:visibility="visible" />
 
-</FrameLayout>
+</RelativeLayout>

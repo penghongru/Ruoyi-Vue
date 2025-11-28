@@ -316,7 +316,8 @@ export default {
 
         if (response.code === 200 && response.data) {
           this.configData = response.data
-          this.backgroundImg = process.env.VUE_APP_BASE_API + response.data.backgroundImg
+          // 不再加载背景图，使用透明背景让Android的蓝色背景透出来
+          this.backgroundImg = ''
 
           // 解析metadata
           if (response.data.metadata) {
@@ -422,18 +423,18 @@ export default {
 .app-overview {
   width: 100%;
   min-height: 100vh;
-  background: transparent;
+  background: transparent !important;
   overflow: hidden;
   position: relative;
 }
 
-// 组态容器
+// 组态容器 - 透明背景让Android的蓝色背景透出来
 .preview-container {
   width: 100%;
   height: 100vh;
   overflow: hidden;
   position: relative;
-  background: transparent;
+  background: transparent !important;
 }
 
 // 刷新时间显示

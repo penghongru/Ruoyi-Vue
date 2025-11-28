@@ -1,6 +1,7 @@
 package com.subei.bt.ui.deviceBt.fragment;
 
 import android.os.Build;
+import android.os.Handler;
 import android.util.Log;
 import android.view.View;
 import android.webkit.CookieManager;
@@ -12,29 +13,50 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.TextView;
 
 import com.subei.bt.R;
 import com.subei.bt.base.BaseFragment;
+import com.subei.bt.data.Enum.EnumDeviceStatus;
 import com.subei.bt.data.SubeiDeviceInfo;
 import com.subei.bt.utils.TokenManager;
+import com.subei.tools.common.SubeiConvert;
 
 /**
- * 总览Fragment - 使用WebView加载PC端页面
+ * 总览Fragment - 顶部统计数据 + WebView加载PC端组态页面
  */
 public class FragmentHome1 extends BaseFragment {
-    
+
     private static final String TAG = "FragmentHome1";
     private static final String BASE_URL = "https://bt.ktxc.net"; // PC端地址
 //    private static final String BASE_URL = "http://192.168.101.64"; // PC端地址
 
     private WebView webView;
     private TokenManager tokenManager;
-    
+
+    // 顶部统计数据控件
+    private TextView txt_Device1Status1, txt_Device1Status2;
+    private TextView txt_Device1Pressure, txt_Device1DewPoint;
+    private TextView txt_Device1TotalElec, txt_Device1TotalFlow;
+
+    // 定时刷新Handler
+    private Handler mMainHandler = new Handler();
+
+    // 定时刷新任务 - 每秒更新顶部统计数据
+    private Runnable refreshRunnable = new Runnable() {
+        @Override
+        public void run() {
+            updateTopStats();
+            // 每隔1秒循环执行
+            mMainHandler.postDelayed(this, 1000);
+        }
+    };
+
     @Override
     protected int getRootViewResId() {
         return R.layout.device_room01_fragment_home1;
     }
-    
+
     @Override
     public void initView(View view) {
         Log.d(TAG, "========================================");
@@ -44,6 +66,9 @@ public class FragmentHome1 extends BaseFragment {
         // ⭐⭐⭐ 关键: 设置Fragment状态为SUCCESS,显示内容视图
         setUpState(State.SUCCESS);
         Log.d(TAG, "✅ Fragment状态已设置为SUCCESS");
+
+        // 初始化顶部统计数据控件
+        initTopStatsViews(view);
 
         tokenManager = TokenManager.getInstance(getContext());
         webView = view.findViewById(R.id.webview_overview);
@@ -74,9 +99,58 @@ public class FragmentHome1 extends BaseFragment {
         setupWebView();
         loadPage();
 
+        // 启动顶部统计数据定时刷新
+        mMainHandler.postDelayed(refreshRunnable, 100);
+
         Log.d(TAG, "========================================");
         Log.d(TAG, "🚀 FragmentHome1 初始化完成");
         Log.d(TAG, "========================================");
+    }
+
+    /**
+     * 初始化顶部统计数据控件
+     */
+    private void initTopStatsViews(View view) {
+        txt_Device1Status1 = view.findViewById(R.id.txt_Device1Status1);
+        txt_Device1Status2 = view.findViewById(R.id.txt_Device1Status2);
+        txt_Device1Pressure = view.findViewById(R.id.txt_Device1Pressure);
+        txt_Device1DewPoint = view.findViewById(R.id.txt_Device1DewPoint);
+        txt_Device1TotalElec = view.findViewById(R.id.txt_Device1TotalElec);
+        txt_Device1TotalFlow = view.findViewById(R.id.txt_Device1TotalFlow);
+    }
+
+    /**
+     * 更新顶部统计数据
+     */
+    private void updateTopStats() {
+        try {
+            // 更新空压机状态(只更新文本，卡片背景固定为橙色)
+            String status1 = SubeiDeviceInfo.getInstance().deviceTaps.GetLayoutDevice1Status();
+            txt_Device1Status1.setText(status1);
+
+            // 更新干燥机状态(只更新文本，卡片背景固定为橙色)
+            String status2 = SubeiDeviceInfo.getInstance().deviceTaps.GetLayoutDevice2Status();
+            txt_Device1Status2.setText(status2);
+
+            // 更新干燥机平均工作压力
+            txt_Device1Pressure.setText(SubeiConvert.toQty(
+                SubeiDeviceInfo.getInstance().deviceTaps.GetDevice2Pressure(), 2) + " bar");
+
+            // 更新干燥机平均压力露点
+            txt_Device1DewPoint.setText(SubeiConvert.toQty(
+                SubeiDeviceInfo.getInstance().deviceTaps.GetDevice2DewPoint(), 2) + " ℃");
+
+            // 更新空压机总电耗
+            txt_Device1TotalElec.setText(SubeiConvert.toQty(
+                SubeiDeviceInfo.getInstance().deviceTaps.GetDeviceTotalElec(), 2) + " Kw.h");
+
+            // 更新总流量
+            txt_Device1TotalFlow.setText(SubeiConvert.toQty(
+                SubeiDeviceInfo.getInstance().deviceTaps.GetDeviceTotalFlow(), 2) + " m³");
+
+        } catch (Exception ex) {
+            Log.e(TAG, "更新顶部统计数据失败: " + ex.getMessage());
+        }
     }
     
     /**
@@ -404,6 +478,11 @@ public class FragmentHome1 extends BaseFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+
+        // 停止定时刷新任务
+        if (mMainHandler != null) {
+            mMainHandler.removeCallbacks(refreshRunnable);
+        }
 
         // 清理WebView
         if (webView != null) {
