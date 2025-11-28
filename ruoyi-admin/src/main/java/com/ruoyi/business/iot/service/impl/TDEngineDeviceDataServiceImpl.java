@@ -1176,32 +1176,17 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
      * 按时间窗口分组数据点
      *
      * @param dataPoints 数据点列表
-     * @param groupOption 分组选项（hour/day/month）
+     * @param groupOption 分组选项（minute15/hour/day/month）
      * @return 按时间窗口分组的数据点
      */
     private Map<String, List<DataPoint>> groupByTimeWindow(List<DataPoint> dataPoints, String groupOption) {
         Map<String, List<DataPoint>> groups = new LinkedHashMap<>();
         SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        SimpleDateFormat outputFormat;
-
-        switch (groupOption.toLowerCase()) {
-            case "hour":
-                outputFormat = new SimpleDateFormat("yyyy-MM-dd HH:00");
-                break;
-            case "day":
-                outputFormat = new SimpleDateFormat("yyyy-MM-dd");
-                break;
-            case "month":
-                outputFormat = new SimpleDateFormat("yyyy-MM-dd");
-                break;
-            default:
-                outputFormat = new SimpleDateFormat("yyyy-MM-dd");
-        }
 
         for (DataPoint dp : dataPoints) {
             try {
                 Date date = inputFormat.parse(dp.time);
-                String timeWindow = outputFormat.format(date);
+                String timeWindow = formatTimeWindow(date, groupOption);
                 groups.computeIfAbsent(timeWindow, k -> new ArrayList<>()).add(dp);
             } catch (Exception e) {
                 log.warn("解析时间失败: {}", dp.time, e);
@@ -1209,6 +1194,59 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         }
 
         return groups;
+    }
+
+    /**
+     * 根据分组选项格式化时间窗口
+     * 对于15分钟分组，将分钟对齐到0、15、30、45
+     *
+     * @param date 日期
+     * @param groupOption 分组选项
+     * @return 格式化后的时间窗口字符串
+     */
+    private String formatTimeWindow(Date date, String groupOption) {
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(date);
+
+        switch (groupOption.toLowerCase()) {
+            case "minute15":
+                // 将分钟对齐到15分钟边界（0、15、30、45）
+                int minute = cal.get(Calendar.MINUTE);
+                int alignedMinute = (minute / 15) * 15;
+                cal.set(Calendar.MINUTE, alignedMinute);
+                cal.set(Calendar.SECOND, 0);
+                cal.set(Calendar.MILLISECOND, 0);
+                return new SimpleDateFormat("yyyy-MM-dd HH:mm").format(cal.getTime());
+            case "hour":
+                return new SimpleDateFormat("yyyy-MM-dd HH:00").format(date);
+            case "day":
+                return new SimpleDateFormat("yyyy-MM-dd").format(date);
+            case "month":
+                return new SimpleDateFormat("yyyy-MM-dd").format(date);
+            default:
+                return new SimpleDateFormat("yyyy-MM-dd").format(date);
+        }
+    }
+
+    /**
+     * 根据分组选项获取TDEngine的INTERVAL参数
+     *
+     * @param groupOption 分组选项（minute15/hour/day/month）
+     * @return TDEngine INTERVAL参数字符串
+     */
+    private String getIntervalByGroupOption(String groupOption) {
+        switch (groupOption.toLowerCase()) {
+            case "minute15":
+                return "15m";
+            case "hour":
+                return "1h";
+            case "day":
+                return "1d";
+            case "month":
+                return "1n";
+            default:
+                return "1d";
+        }
     }
 
     public Double getPropertyAvg(String propertyName, List<Long> deviceIds, String timeStart, String timeEnd, double top, double bottom) {
@@ -1402,7 +1440,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
      * 根据groupOption格式化时间
      *
      * @param timeWindow  时间窗口字符串
-     * @param groupOption 分组选项
+     * @param groupOption 分组选项（minute15/hour/day/month）
      * @return 格式化后的时间字符串
      */
     private String formatTimeByOption(String timeWindow, String groupOption) {
@@ -1413,6 +1451,9 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
 
             SimpleDateFormat outputFormat;
             switch (groupOption.toLowerCase()) {
+                case "minute15":
+                    outputFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+                    break;
                 case "hour":
                     outputFormat = new SimpleDateFormat("MM-dd-HH");
                     break;
@@ -1440,7 +1481,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
      * @param deviceIds    设备ID列表
      * @param startDate    开始时间
      * @param endDate      结束时间
-     * @param groupOption  时间分组选项：hour、day、month
+     * @param groupOption  时间分组选项：minute15、hour、day、month
      * @return 按时间和设备分组的数据列表
      */
     public List<Map<String, Object>> getPropertyAvgByDevice(String propertyName, List<Long> deviceIds, Date startDate, Date endDate, String groupOption) {
@@ -1453,21 +1494,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         String endTimeStr = sdf.format(endDate);
 
         // 根据groupOption确定TDEngine的INTERVAL参数
-        String intervalStr;
-        switch (groupOption.toLowerCase()) {
-            case "hour":
-                intervalStr = "1h";
-                break;
-            case "day":
-                intervalStr = "1d";
-                break;
-            case "month":
-                intervalStr = "1n";
-                break;
-            default:
-                intervalStr = "1d";
-                break;
-        }
+        String intervalStr = getIntervalByGroupOption(groupOption);
 
         // 构建SQL查询，使用TDengine 3.0语法
         String sql = String.format(
@@ -1544,7 +1571,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
      * @param deviceIds    设备ID列表
      * @param startDate    开始时间
      * @param endDate      结束时间
-     * @param groupOption  时间分组选项：hour、day、month
+     * @param groupOption  时间分组选项：minute15、hour、day、month
      * @return 按时间分组的属性平均值数据列表
      */
     public List<Map<String, Object>> getPropertyAvg(String propertyName, List<Long> deviceIds, Date startDate, Date endDate, String groupOption) {
@@ -1557,21 +1584,7 @@ public class TDEngineDeviceDataServiceImpl implements IBsDeviceDataService {
         String endTimeStr = sdf.format(endDate);
 
         // 根据groupOption确定TDEngine的INTERVAL参数
-        String intervalStr;
-        switch (groupOption.toLowerCase()) {
-            case "hour":
-                intervalStr = "1h";
-                break;
-            case "day":
-                intervalStr = "1d";
-                break;
-            case "month":
-                intervalStr = "1n";
-                break;
-            default:
-                intervalStr = "1d";
-                break;
-        }
+        String intervalStr = getIntervalByGroupOption(groupOption);
 
         // 构建SQL查询，使用TDengine 3.0语法
         String sql = String.format(

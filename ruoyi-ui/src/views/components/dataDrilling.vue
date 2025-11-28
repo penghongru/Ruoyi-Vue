@@ -50,8 +50,7 @@
               <el-radio-button label="过去30天"></el-radio-button>
             </el-radio-group>
             <el-select v-model="groupOption" size="mini" class="pull-right m-r" style="width: 100px;">
-              <el-option value="day" label="天">天</el-option>
-              <el-option value="hour" label="小时">小时</el-option>
+              <el-option v-for="item in groupOptions" :key="item.value" :value="item.value" :label="item.label">{{ item.label }}</el-option>
             </el-select>
           </div>
 
@@ -242,6 +241,34 @@ export default {
       }
     };
   },
+  computed: {
+    /**
+     * 根据时间范围类型动态计算可选的聚合单位
+     * - 今天/昨天：可选 15分钟、小时
+     * - 过去7天/过去30天：只能选 天
+     * - 手动选择时间范围：可选 天、小时
+     */
+    groupOptions() {
+      if (this.dayType === '今天' || this.dayType === '昨天') {
+        // 今天/昨天：可选 15分钟、小时
+        return [
+          { value: 'minute15', label: '15分钟' },
+          { value: 'hour', label: '小时' }
+        ];
+      } else if (this.dayType === '过去七天' || this.dayType === '过去30天') {
+        // 过去7天/过去30天：只能选 天
+        return [
+          { value: 'day', label: '天' }
+        ];
+      } else {
+        // 手动选择时间范围：可选 天、小时
+        return [
+          { value: 'day', label: '天' },
+          { value: 'hour', label: '小时' }
+        ];
+      }
+    }
+  },
   created() {
     this.loadScaleConfig()
     this.listFault_bill()
@@ -310,10 +337,33 @@ export default {
     /**
      * 快捷时间选项变化处理
      * 当用户点击快捷时间选项时，自动计算对应的时间范围并更新时间选择器
+     * 同时根据时间范围自动调整聚合单位
      */
     onQuickTimeChange(value) {
       this.isManualDateChange = false; // 标记为非手动修改
       this.refDayType(); // 根据快捷选项计算时间范围
+      this.adjustGroupOption(); // 自动调整聚合单位
+    },
+    /**
+     * 根据时间范围自动调整聚合单位
+     * - 今天/昨天：默认设置为 小时
+     * - 过去7天/过去30天：强制设置为 天
+     */
+    adjustGroupOption() {
+      if (this.dayType === '今天' || this.dayType === '昨天') {
+        // 今天/昨天：如果当前选项不在可选范围内，默认设置为小时
+        if (this.groupOption !== 'minute15' && this.groupOption !== 'hour') {
+          this.groupOption = 'hour';
+        }
+      } else if (this.dayType === '过去七天' || this.dayType === '过去30天') {
+        // 过去7天/过去30天：强制设置为天
+        this.groupOption = 'day';
+      } else {
+        // 手动选择时间范围：如果当前选项不在可选范围内，默认设置为天
+        if (this.groupOption !== 'day' && this.groupOption !== 'hour') {
+          this.groupOption = 'day';
+        }
+      }
     },
     /**
      * 时间范围选择器变化处理
@@ -328,6 +378,8 @@ export default {
           this.getDayStr(value[0]),
           this.getDayStr(value[1])
         ];
+        // 手动选择时间范围时，调整聚合单位（如果当前选项不可用）
+        this.adjustGroupOption();
       }
     },
     getDayStr (date) {

@@ -102,7 +102,7 @@ public class IndexController {
     @Resource
     private IBsFqcRecordService fqcRecordService;
 
-    private final Set<String> groupOptionSet = ImmutableSet.of("hour", "day", "month");
+    private final Set<String> groupOptionSet = ImmutableSet.of("minute15", "hour", "day", "month");
 
     private Double getWaterCost(List<Long> deviceIds, String timeStart, String timeEnd) {
         Double waterCost = Optional.ofNullable(deviceDataService.getPropertyDiff("总用水量", deviceIds, timeStart, timeStart))
@@ -266,6 +266,10 @@ public class IndexController {
             cal.setTime(bucketStartDate);
 
             switch (groupOption) {
+                case "minute15":
+                    cal.add(Calendar.MINUTE, 15);
+                    bucketEndDate = cal.getTime();
+                    break;
                 case "hour":
                     cal.add(Calendar.HOUR_OF_DAY, 1);
                     bucketEndDate = cal.getTime();
@@ -327,7 +331,7 @@ public class IndexController {
             return AjaxResult.error("聚合选项 groupOption 不能为空");
         }
         if (!groupOptionSet.contains(groupOption)) {
-            return AjaxResult.error("聚合选项 groupOption 必须为 hour、day 或 month");
+            return AjaxResult.error("聚合选项 groupOption 必须为 minute15、hour、day 或 month");
         }
 
         String dataFlags = params.get("dataFlags");

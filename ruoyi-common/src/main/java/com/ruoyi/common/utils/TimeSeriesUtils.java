@@ -293,25 +293,28 @@ public class TimeSeriesUtils {
 
     /**
      * 生成完整的时间点列表
-     * 
+     *
      * @param startDate 开始日期
      * @param endDate 结束日期
-     * @param groupOption 时间分组选项：hour、day、month
+     * @param groupOption 时间分组选项：minute15、hour、day、month
      * @return 时间点列表
      */
     private static List<String> generateTimePoints(Date startDate, Date endDate, String groupOption) {
         List<String> timePoints = new ArrayList<>();
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(startDate);
-        
+
         SimpleDateFormat formatter = getDateFormatter(groupOption);
-        
+
         while (!calendar.getTime().after(endDate)) {
             String timePoint = formatter.format(calendar.getTime());
             timePoints.add(timePoint);
-            
+
             // 根据分组选项增加时间
             switch (groupOption.toLowerCase()) {
+                case "minute15":
+                    calendar.add(Calendar.MINUTE, 15);
+                    break;
                 case "hour":
                     calendar.add(Calendar.HOUR_OF_DAY, 1);
                     break;
@@ -327,18 +330,20 @@ public class TimeSeriesUtils {
                     break;
             }
         }
-        
+
         return timePoints;
     }
     
     /**
      * 根据分组选项获取日期格式化器
-     * 
+     *
      * @param groupOption 时间分组选项
      * @return 日期格式化器
      */
     private static SimpleDateFormat getDateFormatter(String groupOption) {
         switch (groupOption.toLowerCase()) {
+            case "minute15":
+                return new SimpleDateFormat("yyyy-MM-dd HH:mm");
             case "hour":
                 return new SimpleDateFormat("yyyy-MM-dd HH:00");
             case "day":

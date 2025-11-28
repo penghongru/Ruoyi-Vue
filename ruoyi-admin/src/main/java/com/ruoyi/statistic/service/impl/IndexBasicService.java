@@ -26,6 +26,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.SimpleDateFormat;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -1344,6 +1345,361 @@ public class IndexBasicService {
         return roundDouble(handleCost + purchaseCost, DECIMAL_PLACES);
     }
 
+    /**
+     * 获取指定15分钟时间段的电耗
+     *
+     * @param minute15 格式为 "yyyy-MM-dd HH:mm"，分钟部分为 00、15、30、45
+     * @return 电耗值
+     */
+    public Double getElectricityCostByMinute15(String minute15) {
+        String cacheKey = String.format("index_cache:%s:%s:electricityCost", getDeptId(), minute15);
+        return Optional.ofNullable(handleCacheMinute15(minute15, cacheKey, this::sumElectricityCostByMinute15)).orElse(0.0);
+    }
+
+    private Double sumElectricityCostByMinute15(String minute15) {
+        // minute15 格式为 "yyyy-MM-dd HH:mm"，例如 "2025-11-28 00:00"
+        String start = minute15 + ":00";
+        // 计算结束时间：加14分59秒
+        String end = calculateMinute15End(minute15);
+        BsDevice query = new BsDevice();
+        query.setIsTotalPowerCost("1");
+        List<Long> deviceIds = getDeviceIds(query);
+        Long customerId = getCustomerId();
+        Long agentId = getAgentId();
+        Double handleCost = Optional.ofNullable(electricityCostService.sumElectricityCost(agentId, customerId, start, end))
+                .orElse(0.0);
+        Double purchaseCost = Optional.ofNullable(
+                        deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, start, end))
+                .orElse(0.0);
+        return roundDouble(handleCost + purchaseCost, DECIMAL_PLACES);
+    }
+
+    /**
+     * 计算15分钟时间段的结束时间
+     * 例如：输入 "2025-11-28 00:00" 返回 "2025-11-28 00:14:59"
+     */
+    private String calculateMinute15End(String minute15) {
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+            Date startDate = sdf.parse(minute15);
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(startDate);
+            cal.add(Calendar.MINUTE, 14);
+            cal.add(Calendar.SECOND, 59);
+            return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(cal.getTime());
+        } catch (Exception e) {
+            // 解析失败时返回默认值
+            return minute15 + ":59";
+        }
+    }
+
+    /**
+     * 处理15分钟级别的缓存
+     */
+    private Double handleCacheMinute15(String minute15, String cacheKey, java.util.function.Function<String, Double> calculator) {
+        // 检查是否是当前15分钟时间段
+        String currentMinute15 = getCurrentMinute15();
+        if (minute15.equals(currentMinute15)) {
+            // 当前时间段不缓存，直接计算
+            return calculator.apply(minute15);
+        }
+        // 历史时间段使用缓存
+        Double cachedValue = redisCache.getCacheObject(cacheKey);
+        if (cachedValue != null) {
+            return cachedValue;
+        }
+        Double value = calculator.apply(minute15);
+        if (value != null) {
+            // 缓存1小时
+            redisCache.setCacheObject(cacheKey, value, 1, TimeUnit.HOURS);
+        }
+        return value;
+    }
+
+    /**
+     * 获取当前15分钟时间段的字符串表示
+     */
+    private String getCurrentMinute15() {
+        Calendar cal = Calendar.getInstance();
+        int minute = cal.get(Calendar.MINUTE);
+        int alignedMinute = (minute / 15) * 15;
+        cal.set(Calendar.MINUTE, alignedMinute);
+        return new SimpleDateFormat("yyyy-MM-dd HH:mm").format(cal.getTime());
+    }
+
+    /**
+     * 获取指定15分钟时间段的水耗
+     *
+     * @param minute15 格式为 "yyyy-MM-dd HH:mm"，分钟部分为 00、15、30、45
+     * @return 水耗值
+     */
+    public Double getWaterCostByMinute15(String minute15) {
+        String cacheKey = String.format("index_cache:%s:%s:waterCost", getDeptId(), minute15);
+        return Optional.ofNullable(handleCacheMinute15(minute15, cacheKey, this::sumWaterCostByMinute15))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    private Double sumWaterCostByMinute15(String minute15) {
+        String start = minute15 + ":00";
+        String end = calculateMinute15End(minute15);
+        List<Long> deviceIds = getDeviceIds();
+        Long customerId = getCustomerId();
+        Long agentId = getAgentId();
+        Double handleCost = Optional.ofNullable(waterCostService.sumWaterCost(agentId, customerId, start, end))
+                .orElse(0.0);
+        Double purchaseCost = Optional.ofNullable(deviceDataService.getPropertyDiff("总用水量", deviceIds, start, end))
+                .orElse(0.0);
+        return roundDouble(handleCost + purchaseCost, DECIMAL_PLACES);
+    }
+
+    /**
+     * 获取指定15分钟时间段的气耗
+     *
+     * @param minute15 格式为 "yyyy-MM-dd HH:mm"，分钟部分为 00、15、30、45
+     * @return 气耗值
+     */
+    public Double getGasCostByMinute15(String minute15) {
+        String cacheKey = String.format("index_cache:%s:%s:gasCost", getDeptId(), minute15);
+        return Optional.ofNullable(handleCacheMinute15(minute15, cacheKey, this::sumGasCostByMinute15))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    private Double sumGasCostByMinute15(String minute15) {
+        String start = minute15 + ":00";
+        String end = calculateMinute15End(minute15);
+        BsDevice query = new BsDevice();
+        query.setIsTotalFlow("1");
+        List<Long> deviceIds = getDeviceIds(query);
+        return Optional.ofNullable(deviceDataService.getPropertyDiff("累积流量", deviceIds, start, end))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    /**
+     * 获取指定15分钟时间段的压力露点
+     *
+     * @param minute15 格式为 "yyyy-MM-dd HH:mm"，分钟部分为 00、15、30、45
+     * @return 压力露点值
+     */
+    public Double getDewPointByMinute15(String minute15) {
+        String cacheKey = String.format("index_cache:%s:%s:dewPoint", getDeptId(), minute15);
+        return Optional.ofNullable(handleCacheMinute15(minute15, cacheKey, this::sumDewPointByMinute15))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    private Double sumDewPointByMinute15(String minute15) {
+        String start = minute15 + ":00";
+        String end = calculateMinute15End(minute15);
+        List<Long> deviceIds = getDeviceIds();
+        // 过滤出开启了"是否压力露点统计"开关的设备
+        deviceIds = Optional.ofNullable(deviceService.selectBsDeviceByIds(deviceIds))
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> "1".equals(device.getIsDewPointStat()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        // 如果没有符合条件的设备，添加-1避免SQL错误
+        if (deviceIds.isEmpty()) {
+            deviceIds.add(-1L);
+        }
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("压力露点", deviceIds, start, end))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    /**
+     * 获取指定15分钟时间段的排气压力
+     *
+     * @param minute15 格式为 "yyyy-MM-dd HH:mm"，分钟部分为 00、15、30、45
+     * @return 排气压力值
+     */
+    public Double getAirSupplierByMinute15(String minute15) {
+        String cacheKey = String.format("index_cache:%s:%s:airSupplier", getDeptId(), minute15);
+        return Optional.ofNullable(handleCacheMinute15(minute15, cacheKey, this::sumAirSupplierByMinute15))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    private Double sumAirSupplierByMinute15(String minute15) {
+        String start = minute15 + ":00";
+        String end = calculateMinute15End(minute15);
+        List<Long> deviceIds = getDeviceIds();
+        // 过滤出开启了"是否排气压力"开关的设备
+        deviceIds = Optional.ofNullable(deviceService.selectBsDeviceByIds(deviceIds))
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> "1".equals(device.getIsExhaustPressure()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        // 如果没有符合条件的设备，添加-1避免SQL错误
+        if (deviceIds.isEmpty()) {
+            deviceIds.add(-1L);
+        }
+        return roundDouble((Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+                .orElse(0.0) / 10 + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
+                .orElse(0.0) / 10) / 2, DECIMAL_PLACES);
+    }
+
+    /**
+     * 获取指定15分钟时间段的排气温度
+     *
+     * @param minute15 格式为 "yyyy-MM-dd HH:mm"，分钟部分为 00、15、30、45
+     * @return 排气温度值
+     */
+    public Double getExhaustTemperatureByMinute15(String minute15) {
+        String cacheKey = String.format("index_cache:%s:%s:exhaustTemperature", getDeptId(), minute15);
+        return Optional.ofNullable(handleCacheMinute15(minute15, cacheKey, this::sumExhaustTemperatureByMinute15))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    private Double sumExhaustTemperatureByMinute15(String minute15) {
+        String start = minute15 + ":00";
+        String end = calculateMinute15End(minute15);
+        List<Long> deviceIds = getDeviceIds();
+        return Optional.ofNullable(deviceDataService.getPropertyAvg("进气温度", deviceIds, start, end))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    /**
+     * 获取指定15分钟时间段的末端压力
+     *
+     * @param minute15 格式为 "yyyy-MM-dd HH:mm"，分钟部分为 00、15、30、45
+     * @return 末端压力值
+     */
+    public Double getTerminalPressureByMinute15(String minute15) {
+        String cacheKey = String.format("index_cache:%s:%s:terminalPressure", getDeptId(), minute15);
+        return Optional.ofNullable(handleCacheMinute15(minute15, cacheKey, this::sumTerminalPressureByMinute15))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    private Double sumTerminalPressureByMinute15(String minute15) {
+        String start = minute15 + ":00";
+        String end = calculateMinute15End(minute15);
+        List<Long> deviceIds = getDeviceIds();
+        // 过滤出开启了"是否末端压力"开关的设备
+        deviceIds = Optional.ofNullable(deviceService.selectBsDeviceByIds(deviceIds))
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(device -> "1".equals(device.getIsTerminalPressure()))
+                .map(BsDevice::getId)
+                .collect(Collectors.toList());
+        // 如果没有符合条件的设备，添加-1避免SQL错误
+        if (deviceIds.isEmpty()) {
+            deviceIds.add(-1L);
+        }
+        return roundDouble((Optional.ofNullable(deviceDataService.getPropertyAvg("工作压力", deviceIds, start, end))
+                .map(v -> v / 10.0)
+                .orElse(0.0) + Optional.ofNullable(deviceDataService.getPropertyAvg("压力", deviceIds, start, end))
+                .map(v -> v / 10.0)
+                .orElse(0.0)) / 2.0, DECIMAL_PLACES);
+    }
+
+    /**
+     * 获取指定15分钟时间段的电费
+     *
+     * @param minute15 格式为 "yyyy-MM-dd HH:mm"，分钟部分为 00、15、30、45
+     * @return 电费值
+     */
+    public Double getElectricityBillByMinute15(String minute15) {
+        String cacheKey = String.format("index_cache:%s:%s:electricityBill", getDeptId(), minute15);
+        return Optional.ofNullable(handleCacheMinute15(minute15, cacheKey, this::sumElectricityBillByMinute15))
+                .map(v -> roundDouble(v, DECIMAL_PLACES))
+                .orElse(0.0);
+    }
+
+    private Double sumElectricityBillByMinute15(String minute15) {
+        String start = minute15 + ":00";
+        String end = calculateMinute15End(minute15);
+        BsDevice query = new BsDevice();
+        query.setIsTotalPowerCost("1");
+        List<Long> deviceIds = getDeviceIds(query);
+        Long customerId = getCustomerId();
+        Long agentId = getAgentId();
+        // 获取手动录入的电费
+        Double handleCost = Optional.ofNullable(electricityCostService.sumElectricityCost(agentId, customerId, start, end))
+                .orElse(0.0);
+        // 获取设备采集的电量
+        Double purchaseCost = Optional.ofNullable(
+                        deviceDataService.getPropertyDiff("当前总有功电能", deviceIds, start, end))
+                .orElse(0.0);
+        // 获取电价
+        Double electricityPrice = getElectricityPriceByMinute15(minute15);
+        return roundDouble(handleCost + purchaseCost * electricityPrice, DECIMAL_PLACES);
+    }
+
+    /**
+     * 根据时间获取电价（基于分时电价配置）
+     * @param minute15 格式为 "yyyy-MM-dd HH:mm"
+     * @return 电价
+     */
+    private Double getElectricityPriceByMinute15(String minute15) {
+        try {
+            BsElectricityTariff electricityTariffBelong = electricityTariffService.getElectricityTariffBelong(getAgentId(), getCustomerId());
+            if (electricityTariffBelong == null) {
+                return 0.0;
+            }
+            String tieredConfig = electricityTariffBelong.getTieredConfig();
+            if (StringUtils.isEmpty(tieredConfig)) {
+                return 0.0;
+            }
+
+            JSONArray tieredArray = JSONArray.parseArray(tieredConfig);
+            // minute15 格式: "yyyy-MM-dd HH:mm", 例如 "2025-11-04 08:15"
+            // 提取时间部分
+            String timePart = minute15.substring(11); // "08:15"
+
+            for (Object item : tieredArray) {
+                JSONObject tiered = JSONObject.from(item);
+                String zoneStartTime = tiered.getString("startTime"); // 例如 "06:00"
+                String zoneEndTime = tiered.getString("endTime");     // 例如 "21:00"
+                double price = tiered.getDouble("price");
+
+                // 检查当前时间是否在该时区内
+                if (isTimeInRange(timePart, zoneStartTime, zoneEndTime)) {
+                    return price;
+                }
+            }
+            return 0.0;
+        } catch (Exception e) {
+            // 解析失败时返回默认电价0
+            return 0.0;
+        }
+    }
+
+    /**
+     * 判断时间是否在指定范围内
+     */
+    private boolean isTimeInRange(String time, String startTime, String endTime) {
+        // 将时间转换为分钟数进行比较
+        int timeMinutes = parseTimeToMinutes(time);
+        int startMinutes = parseTimeToMinutes(startTime);
+        int endMinutes = parseTimeToMinutes(endTime);
+
+        if (startMinutes <= endMinutes) {
+            // 正常时间范围，如 06:00 - 21:00
+            return timeMinutes >= startMinutes && timeMinutes <= endMinutes;
+        } else {
+            // 跨午夜时间范围，如 21:00 - 06:00
+            return timeMinutes >= startMinutes || timeMinutes <= endMinutes;
+        }
+    }
+
+    /**
+     * 将时间字符串转换为分钟数
+     */
+    private int parseTimeToMinutes(String time) {
+        String[] parts = time.split(":");
+        int hours = Integer.parseInt(parts[0]);
+        int minutes = Integer.parseInt(parts[1]);
+        return hours * 60 + minutes;
+    }
+
     public void clearWaterCostDayCache(String day) {
         String cacheKey = String.format("index_cache:%s:%s:waterCost", getDeptId(), day);
         redisCache.deleteObject(cacheKey);
@@ -1796,6 +2152,51 @@ public class IndexBasicService {
         }
 
         return dateSequence;
+    }
+
+    /**
+     * 生成两个日期之间的15分钟时间序列
+     *
+     * @param start 开始时间
+     * @param end   结束时间
+     * @return 15分钟时间序列的字符串列表，格式为 "yyyy-MM-dd HH:mm"
+     */
+    public static List<String> parseTimeRange2Minute15Serial(Date start, Date end) {
+        List<String> timeSeries = new ArrayList<>();
+
+        // 验证输入参数
+        if (start == null || end == null) {
+            throw new IllegalArgumentException("开始时间和结束时间不能为null");
+        }
+
+        if (start.after(end)) {
+            throw new IllegalArgumentException("开始时间不能晚于结束时间");
+        }
+
+        // 设置日期时间格式化器
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+        // 将Date转换为LocalDateTime
+        LocalDateTime startDateTime = start.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+        LocalDateTime endDateTime = end.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+
+        // 将开始时间对齐到15分钟边界（0、15、30、45）
+        int minute = startDateTime.getMinute();
+        int alignedMinute = (minute / 15) * 15;
+        LocalDateTime currentTime = startDateTime.withMinute(alignedMinute).withSecond(0).withNano(0);
+
+        // 如果对齐后的时间早于开始时间，则移动到下一个15分钟边界
+        if (currentTime.isBefore(startDateTime)) {
+            currentTime = currentTime.plusMinutes(15);
+        }
+
+        // 生成时间序列
+        while (!currentTime.isAfter(endDateTime)) {
+            timeSeries.add(currentTime.format(formatter));
+            currentTime = currentTime.plusMinutes(15);
+        }
+
+        return timeSeries;
     }
 
     /**

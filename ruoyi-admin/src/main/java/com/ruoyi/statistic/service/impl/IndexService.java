@@ -37,7 +37,7 @@ public class IndexService extends IndexBasicService {
     private IBsWaterFeeService waterFeeService;
 
 
-    private final Set<String> groupOptionSet = ImmutableSet.of("hour", "day");
+    private final Set<String> groupOptionSet = ImmutableSet.of("minute15", "hour", "day", "month");
 
     public Object getDataAnalysis(Map<String, String> params) {
         long startTime = System.currentTimeMillis();
@@ -62,7 +62,7 @@ public class IndexService extends IndexBasicService {
             return AjaxResult.error("聚合选项 groupOption 不能为空");
         }
         if (!groupOptionSet.contains(groupOption)) {
-            return AjaxResult.error("聚合选项 groupOption 必须为 hour、day 或 month");
+            return AjaxResult.error("聚合选项 groupOption 必须为 minute15、hour、day 或 month");
         }
 
         String dataFlags = params.get("dataFlags");
@@ -86,7 +86,9 @@ public class IndexService extends IndexBasicService {
         ConcurrentHashMap<String, Object> result = new ConcurrentHashMap<>();
         // 获取时间序列
         final List<String> timeSerial = new ArrayList<>();
-        if ("hour".equals(groupOption)) {
+        if ("minute15".equals(groupOption)) {
+            timeSerial.addAll(parseTimeRange2Minute15Serial(startDate, endDate));
+        } else if ("hour".equals(groupOption)) {
             timeSerial.addAll(parseTimeRange2HourSerial(startDate, endDate, "yyyy-MM-dd HH"));
         } else if ("day".equals(groupOption)) {
             timeSerial.addAll(parseTimeRange2DaySerial(startDate, endDate));
@@ -130,14 +132,14 @@ public class IndexService extends IndexBasicService {
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
+                            dataMap.put("time", time);
+                            if ("minute15".equals(group)) {
+                                dataMap.put("value", getWaterCostByMinute15(time));
+                            } else if ("hour".equals(group)) {
                                 dataMap.put("value", getWaterCostByHour(time));
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", getWaterCostByDay(time));
                             } else {
-                                dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -150,14 +152,14 @@ public class IndexService extends IndexBasicService {
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
+                            dataMap.put("time", time);
+                            if ("minute15".equals(group)) {
+                                dataMap.put("value", getElectricityCostByMinute15(time));
+                            } else if ("hour".equals(group)) {
                                 dataMap.put("value", getElectricityCostByHour(time));
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", getElectricityCostByDay(time));
                             } else {
-                                dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -170,14 +172,14 @@ public class IndexService extends IndexBasicService {
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
+                            dataMap.put("time", time);
+                            if ("minute15".equals(group)) {
+                                dataMap.put("value", roundDouble(getGasCostByMinute15(time) / totalGasScale, DECIMAL_PLACES));
+                            } else if ("hour".equals(group)) {
                                 dataMap.put("value", roundDouble(getGasCostByHour(time) / totalGasScale, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", roundDouble(getGasCostByDay(time) / totalGasScale, DECIMAL_PLACES));
                             } else {
-                                dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -190,14 +192,14 @@ public class IndexService extends IndexBasicService {
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
+                            dataMap.put("time", time);
+                            if ("minute15".equals(group)) {
+                                dataMap.put("value", getDewPointByMinute15(time));
+                            } else if ("hour".equals(group)) {
                                 dataMap.put("value", getDewPointByHour(time));
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", getDewPointByDay(time));
                             } else {
-                                dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -210,14 +212,14 @@ public class IndexService extends IndexBasicService {
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
+                            dataMap.put("time", time);
+                            if ("minute15".equals(group)) {
+                                dataMap.put("value", getAirSupplierByMinute15(time));
+                            } else if ("hour".equals(group)) {
                                 dataMap.put("value", getAirSupplierByHour(time));
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", getAirSupplierByDay(time));
                             } else {
-                                dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -230,14 +232,14 @@ public class IndexService extends IndexBasicService {
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
+                            dataMap.put("time", time);
+                            if ("minute15".equals(group)) {
+                                dataMap.put("value", getExhaustTemperatureByMinute15(time));
+                            } else if ("hour".equals(group)) {
                                 dataMap.put("value", getExhaustTemperatureByHour(time));
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", getExhaustTemperatureByDay(time));
                             } else {
-                                dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -250,14 +252,14 @@ public class IndexService extends IndexBasicService {
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
+                            dataMap.put("time", time);
+                            if ("minute15".equals(group)) {
+                                dataMap.put("value", getTerminalPressureByMinute15(time));
+                            } else if ("hour".equals(group)) {
                                 dataMap.put("value", getTerminalPressureByHour(time));
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", getTerminalPressureByDay(time));
                             } else {
-                                dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -266,19 +268,19 @@ public class IndexService extends IndexBasicService {
                 result.put("terminalPressure", terminalPressureData);
                 break;
             case "产值（万元）":
+                // 产值目前不支持15分钟聚合，因为产值是按天录入的
                 List<Map<String, Object>> productionData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
+                            dataMap.put("time", time);
                             if ("hour".equals(group)) {
-                                dataMap.put("time", time);
                                 // 产值缩放: 显示值 = 原始值 / 10000 / 比例
                                 dataMap.put("value", roundDouble(getProductionValueByHour(time) / 10000.0 / productionValueScale, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", roundDouble(getProductionValueByDay(time) / 10000.0 / productionValueScale, DECIMAL_PLACES));
                             } else {
-                                dataMap.put("time", time);
+                                // minute15 和其他情况返回0，因为产值是按天录入的
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -291,14 +293,14 @@ public class IndexService extends IndexBasicService {
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
+                            dataMap.put("time", time);
+                            if ("minute15".equals(group)) {
+                                dataMap.put("value", roundDouble(getWaterCostByMinute15(time) * waterFee, DECIMAL_PLACES));
+                            } else if ("hour".equals(group)) {
                                 dataMap.put("value", roundDouble(getWaterCostByHour(time) * waterFee, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", roundDouble(getWaterCostByDay(time) * waterFee, DECIMAL_PLACES));
                             } else {
-                                dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -311,14 +313,14 @@ public class IndexService extends IndexBasicService {
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
+                            dataMap.put("time", time);
+                            if ("minute15".equals(group)) {
+                                dataMap.put("value", roundDouble(getElectricityBillByMinute15(time), DECIMAL_PLACES));
+                            } else if ("hour".equals(group)) {
                                 dataMap.put("value", roundDouble(getElectricityBillByHour(time), DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", roundDouble(getElectricityBillByDay(time), DECIMAL_PLACES));
                             } else {
-                                dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -331,14 +333,14 @@ public class IndexService extends IndexBasicService {
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
+                            dataMap.put("time", time);
+                            if ("minute15".equals(group)) {
+                                dataMap.put("value", roundDouble(getWaterCostByMinute15(time) * waterFee + getElectricityBillByMinute15(time), DECIMAL_PLACES));
+                            } else if ("hour".equals(group)) {
                                 dataMap.put("value", roundDouble(getWaterCostByHour(time) * waterFee + getElectricityBillByHour(time), DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", roundDouble(getWaterCostByDay(time) * waterFee + getElectricityBillByDay(time), DECIMAL_PLACES));
                             } else {
-                                dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -351,14 +353,14 @@ public class IndexService extends IndexBasicService {
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
-                            if ("hour".equals(group)) {
-                                dataMap.put("time", time);
+                            dataMap.put("time", time);
+                            if ("minute15".equals(group)) {
+                                dataMap.put("value", roundDouble(getWaterCostByMinute15(time) * waterFee * waterCoe + getElectricityBillByMinute15(time) * electricityCoe, DECIMAL_PLACES));
+                            } else if ("hour".equals(group)) {
                                 dataMap.put("value", roundDouble(getWaterCostByHour(time) * waterFee * waterCoe + getElectricityBillByHour(time) * electricityCoe, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", roundDouble(getWaterCostByDay(time) * waterFee * waterCoe + getElectricityBillByDay(time) * electricityCoe, DECIMAL_PLACES));
                             } else {
-                                dataMap.put("time", time);
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -367,12 +369,13 @@ public class IndexService extends IndexBasicService {
                 result.put("carbonEmission", carbonEmissionData);
                 break;
             case "单位生产能耗（kW·h/万元）":
+                // 单位生产能耗不支持15分钟聚合，因为产值是按天录入的
                 List<Map<String, Object>> unitEnergyCostData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
+                            dataMap.put("time", time);
                             if ("hour".equals(group)) {
-                                dataMap.put("time", time);
                                 Double production = getProductionValueByHour(time);
                                 double value;
                                 if (production == 0.0) {
@@ -383,7 +386,6 @@ public class IndexService extends IndexBasicService {
                                 }
                                 dataMap.put("value", value);
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 Double production = getProductionValueByDay(time);
                                 double value;
                                 if (production == 0.0) {
@@ -393,7 +395,7 @@ public class IndexService extends IndexBasicService {
                                 }
                                 dataMap.put("value", value);
                             } else {
-                                dataMap.put("time", time);
+                                // minute15 和其他情况返回0，因为产值是按天录入的
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -402,12 +404,13 @@ public class IndexService extends IndexBasicService {
                 result.put("unitEnergyCost", unitEnergyCostData);
                 break;
             case "材料损耗率（‰）":
+                // 材料损耗率不支持15分钟聚合，因为产值是按天录入的
                 List<Map<String, Object>> materialLossRateData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
+                            dataMap.put("time", time);
                             if ("hour".equals(group)) {
-                                dataMap.put("time", time);
                                 Double production = getProductionValueByHour(time);
                                 double value;
                                 if (production == 0.0) {
@@ -418,7 +421,6 @@ public class IndexService extends IndexBasicService {
                                 }
                                 dataMap.put("value", value);
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 Double production = getProductionValueByDay(time);
                                 double value;
                                 if (production == 0.0) {
@@ -428,7 +430,7 @@ public class IndexService extends IndexBasicService {
                                 }
                                 dataMap.put("value", value);
                             } else {
-                                dataMap.put("time", time);
+                                // minute15 和其他情况返回0，因为产值是按天录入的
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -437,19 +439,19 @@ public class IndexService extends IndexBasicService {
                 result.put("materialLossRate", materialLossRateData);
                 break;
             case "不良率（‰）":
+                // 不良率不支持15分钟聚合，因为FQC数据是按天录入的
                 List<Map<String, Object>> defectRateData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
+                            dataMap.put("time", time);
                             if ("hour".equals(group)) {
-                                dataMap.put("time", time);
                                 // 不良率缩放: 显示值 = 原始值 / 比例
                                 dataMap.put("value", roundDouble(getFqcByHour(time) / defectRateScale, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", roundDouble(getFqcByDay(time) / defectRateScale, DECIMAL_PLACES));
                             } else {
-                                dataMap.put("time", time);
+                                // minute15 和其他情况返回0，因为FQC数据是按天录入的
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -458,19 +460,19 @@ public class IndexService extends IndexBasicService {
                 result.put("defectRate", defectRateData);
                 break;
             case "故障停机时间（分钟）":
+                // 故障停机时间不支持15分钟聚合，因为故障数据是按天统计的
                 List<Map<String, Object>> deviceStopTimeData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
+                            dataMap.put("time", time);
                             if ("hour".equals(group)) {
-                                dataMap.put("time", time);
                                 // 故障停机时间缩放: 显示值 = 原始值 / 比例
                                 dataMap.put("value", roundDouble(getDeviceStopByHour(time) / deviceStopTimeScale, DECIMAL_PLACES));
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", roundDouble(getDeviceStopByDay(time) / deviceStopTimeScale, DECIMAL_PLACES));
                             } else {
-                                dataMap.put("time", time);
+                                // minute15 和其他情况返回0，因为故障数据是按天统计的
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
@@ -479,18 +481,18 @@ public class IndexService extends IndexBasicService {
                 result.put("deviceStopTime", deviceStopTimeData);
                 break;
             case "报警数据":
+                // 报警数据不支持15分钟聚合
                 List<Map<String, Object>> alarmTrendData = timeSerial.parallelStream()
                         .peek(flag -> SecurityContextHolder.getContext().setAuthentication(authentication))
                         .map(time -> {
                             Map<String, Object> dataMap = new HashMap<>();
+                            dataMap.put("time", time);
                             if ("hour".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", getAlarmTrendByHour(time));
                             } else if ("day".equals(group)) {
-                                dataMap.put("time", time);
                                 dataMap.put("value", getAlarmTrendByDay(time));
                             } else {
-                                dataMap.put("time", time);
+                                // minute15 和其他情况返回0
                                 dataMap.put("value", 0.0);
                             }
                             return dataMap;
