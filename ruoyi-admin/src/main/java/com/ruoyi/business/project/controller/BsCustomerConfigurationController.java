@@ -31,6 +31,7 @@ import com.ruoyi.business.basic.service.IBsEndCustomerService;
 import com.ruoyi.business.project.domain.BsCustomerConfiguration;
 import com.ruoyi.business.project.service.IBsCustomerConfigurationService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
@@ -235,11 +236,26 @@ public class BsCustomerConfigurationController extends BaseController {
     /**
      * 判断当前用户是否为销售相关角色
      * 包括：销售人员、渠道技术支持
+     * 注意：超级管理员不受销售人员过滤限制
      *
      * @return true-是销售相关角色，需要按销售人员过滤数据
      */
     private boolean isSalesRole() {
-        return SecurityUtils.hasRole(ROLE_SALES_PERSONNEL)
-            || SecurityUtils.hasRole(ROLE_CHANNEL_TECHNICAL_SUPPORT);
+        // 超级管理员不受销售人员过滤限制
+        if (SecurityUtils.isAdmin(SecurityUtils.getUserId())) {
+            return false;
+        }
+        // 系统管理员（dept_id = ADMIN_ID）不受销售人员过滤限制
+        if (SecurityUtils.getDeptId() != null && SecurityUtils.getDeptId().equals(SpecialUser.ADMIN_ID)) {
+            return false;
+        }
+        // 检查用户角色列表中是否包含销售相关角色
+        List<SysRole> roleList = SecurityUtils.getLoginUser().getUser().getRoles();
+        if (roleList == null || roleList.isEmpty()) {
+            return false;
+        }
+        return roleList.stream()
+            .map(SysRole::getRoleKey)
+            .anyMatch(roleKey -> ROLE_SALES_PERSONNEL.equals(roleKey) || ROLE_CHANNEL_TECHNICAL_SUPPORT.equals(roleKey));
     }
 }

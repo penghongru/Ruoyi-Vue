@@ -39,6 +39,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             LEFT JOIN bs_agent a ON cc.agent_id = a.id AND a.del_flag = '0'
         </if>
         <where>
+            cc.del_flag = '0'
             <if test="deviceCustomerId != null"> and cc.device_customer_id = #{deviceCustomerId}</if>
             <if test="agentId != null"> and cc.agent_id = #{agentId}</if>
             <if test="code != null  and code != ''"> and cc.code like concat('%', #{code}, '%')</if>
