@@ -69,6 +69,21 @@ public class BsCustomerConfiguration extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
+    /**
+     * 销售人员用户ID（查询条件，非数据库字段）
+     * 用于销售人员角色过滤：只查询该销售人员负责的终端客户/渠道伙伴的组态数据
+     */
+    @ApiModelProperty(value = "销售人员用户ID（查询条件）", hidden = true)
+    private Long salesUserId;
+
+    public Long getSalesUserId() {
+        return salesUserId;
+    }
+
+    public void setSalesUserId(Long salesUserId) {
+        this.salesUserId = salesUserId;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }

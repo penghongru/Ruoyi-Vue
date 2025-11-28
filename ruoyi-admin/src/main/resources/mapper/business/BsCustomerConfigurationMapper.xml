@@ -30,21 +30,32 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </sql>
 
     <select id="selectBsCustomerConfigurationList" parameterType="BsCustomerConfiguration" resultMap="BsCustomerConfigurationResult">
-        <include refid="selectBsCustomerConfigurationVo"/>
+        SELECT cc.id, cc.code, cc.name, cc.device_customer_id, cc.device_customer_name, cc.agent_id, cc.agent_name,
+               cc.background_img, cc.metadata, cc.status, cc.type, cc.gateway_code, cc.jump_configuration_id,
+               cc.del_flag, cc.create_by, cc.create_time, cc.update_by, cc.update_time
+        FROM bs_customer_configuration cc
+        <if test="salesUserId != null">
+            LEFT JOIN bs_end_customer ec ON cc.device_customer_id = ec.id AND ec.del_flag = '0'
+            LEFT JOIN bs_agent a ON cc.agent_id = a.id AND a.del_flag = '0'
+        </if>
         <where>
-            <if test="deviceCustomerId != null"> and device_customer_id = #{deviceCustomerId}</if>
-            <if test="agentId != null"> and agent_id = #{agentId}</if>
-            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
-            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
-            <if test="deviceCustomerName != null  and deviceCustomerName != ''"> and device_customer_name like concat('%', #{deviceCustomerName}, '%')</if>
-            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
-            <if test="backgroundImg != null  and backgroundImg != ''"> and background_img = #{backgroundImg}</if>
-            <if test="metadata != null  and metadata != ''"> and metadata = #{metadata}</if>
-            <if test="status != null  and status != ''"> and status = #{status}</if>
-            <if test="type != null  and type != ''"> and type = #{type}</if>
-            <if test="gatewayCode != null  and gatewayCode != ''"> and gateway_code like concat('%', #{gatewayCode}, '%')</if>
+            <if test="deviceCustomerId != null"> and cc.device_customer_id = #{deviceCustomerId}</if>
+            <if test="agentId != null"> and cc.agent_id = #{agentId}</if>
+            <if test="code != null  and code != ''"> and cc.code like concat('%', #{code}, '%')</if>
+            <if test="name != null  and name != ''"> and cc.name like concat('%', #{name}, '%')</if>
+            <if test="deviceCustomerName != null  and deviceCustomerName != ''"> and cc.device_customer_name like concat('%', #{deviceCustomerName}, '%')</if>
+            <if test="agentName != null  and agentName != ''"> and cc.agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="backgroundImg != null  and backgroundImg != ''"> and cc.background_img = #{backgroundImg}</if>
+            <if test="metadata != null  and metadata != ''"> and cc.metadata = #{metadata}</if>
+            <if test="status != null  and status != ''"> and cc.status = #{status}</if>
+            <if test="type != null  and type != ''"> and cc.type = #{type}</if>
+            <if test="gatewayCode != null  and gatewayCode != ''"> and cc.gateway_code like concat('%', #{gatewayCode}, '%')</if>
+            <!-- 销售人员过滤：只查询该销售人员负责的终端客户或渠道伙伴的组态数据 -->
+            <if test="salesUserId != null">
+                and (ec.sales_id = #{salesUserId} OR a.sales_id = #{salesUserId})
+            </if>
         </where>
-        order by create_time desc, id
+        order by cc.create_time desc, cc.id
     </select>
 
     <select id="selectBsCustomerConfigurationById" parameterType="Long" resultMap="BsCustomerConfigurationResult">

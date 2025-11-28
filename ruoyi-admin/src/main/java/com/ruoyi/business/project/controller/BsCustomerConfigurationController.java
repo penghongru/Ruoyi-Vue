@@ -55,6 +55,11 @@ public class BsCustomerConfigurationController extends BaseController {
     @Resource
     private IBsAgentService agentService;
 
+    /** 销售人员角色权限字符 */
+    private static final String ROLE_SALES_PERSONNEL = "beiteng_sales_personnel";
+    /** 渠道技术支持角色权限字符（同样视为销售人员） */
+    private static final String ROLE_CHANNEL_TECHNICAL_SUPPORT = "beiteng_channel_technical_support";
+
     @ApiOperation("查询组态管理列表")
     @PreAuthorize("@ss.hasPermi('project:customer_configuration:list')")
     @GetMapping("/list")
@@ -62,6 +67,10 @@ public class BsCustomerConfigurationController extends BaseController {
         // 非管理员用户只能查看归属当前租户的组态配置
         if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
             BelongUtil.belongSet(bsCustomerConfiguration, belongUtil.getBelong());
+        }
+        // 销售人员/渠道技术支持角色：只能查看自己负责的终端客户/渠道伙伴的组态数据
+        if (isSalesRole()) {
+            bsCustomerConfiguration.setSalesUserId(SecurityUtils.getUserId());
         }
         startPage();
         List<BsCustomerConfiguration> list = bsCustomerConfigurationService.selectBsCustomerConfigurationList(bsCustomerConfiguration);
@@ -76,6 +85,10 @@ public class BsCustomerConfigurationController extends BaseController {
         // 非管理员用户只能导出归属当前租户的组态配置
         if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
             BelongUtil.belongSet(bsCustomerConfiguration, belongUtil.getBelong());
+        }
+        // 销售人员/渠道技术支持角色：只能导出自己负责的终端客户/渠道伙伴的组态数据
+        if (isSalesRole()) {
+            bsCustomerConfiguration.setSalesUserId(SecurityUtils.getUserId());
         }
         List<BsCustomerConfiguration> list = bsCustomerConfigurationService.selectBsCustomerConfigurationList(bsCustomerConfiguration);
         ExcelUtil<BsCustomerConfiguration> util = new ExcelUtil<BsCustomerConfiguration>(BsCustomerConfiguration.class);
@@ -217,5 +230,16 @@ public class BsCustomerConfigurationController extends BaseController {
     public AjaxResult getByGatewayCode(String gatewayCode) {
         BsCustomerConfiguration config = bsCustomerConfigurationService.getByGatewayCode(gatewayCode);
         return AjaxResult.success(config);
+    }
+
+    /**
+     * 判断当前用户是否为销售相关角色
+     * 包括：销售人员、渠道技术支持
+     *
+     * @return true-是销售相关角色，需要按销售人员过滤数据
+     */
+    private boolean isSalesRole() {
+        return SecurityUtils.hasRole(ROLE_SALES_PERSONNEL)
+            || SecurityUtils.hasRole(ROLE_CHANNEL_TECHNICAL_SUPPORT);
     }
 }
