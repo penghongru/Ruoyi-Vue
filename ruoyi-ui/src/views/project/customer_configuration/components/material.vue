@@ -204,11 +204,11 @@ export default {
         style.borderStyle = 'dashed'
       }
       if (this.obj.color === 'red') {
-        style.borderColor = 'rgb(255 65 65 / 50%)'
+        style.borderColor = 'rgb(255 65 65)'
       } else if (this.obj.color === 'green') {
-        style.borderColor = 'rgb(115 183 154 / 50%)'
+        style.borderColor = 'rgb(145 233 196)'
       } else if (this.obj.color === 'blue') {
-        style.borderColor = 'rgb(115 154 183 / 50%)'
+        style.borderColor = 'rgb(189 219 240)'
       }
       return style
     },
@@ -230,11 +230,11 @@ export default {
         style.border = '3px dashed '
 
         if (this.obj.color === 'red') {
-          style.borderColor = 'rgb(255 65 65 / 50%)'
+          style.borderColor = 'rgb(255 65 65)'
         } else if (this.obj.color === 'green') {
-          style.borderColor = 'rgb(115 183 154 / 50%)'
+          style.borderColor = 'rgb(115 183 154)'
         } else if (this.obj.color === 'blue') {
-          style.borderColor = 'rgb(115 154 183 / 50%)'
+          style.borderColor = 'rgb(115 154 183)'
         }
       } else if (this.obj.line === 'horizontal' || this.obj.line === 'vertical'){
         // style.borderRadius = '5px'
@@ -353,9 +353,9 @@ export default {
       if (this.obj.color === 'red') {
         style.borderColor = 'rgb(255 65 65)'
       } else if (this.obj.color === 'green') {
-        style.borderColor = 'rgb(115 183 154)'
+        style.borderColor = 'rgb(145 233 196)'
       } else if (this.obj.color === 'blue') {
-        style.borderColor = 'rgb(115 154 183)'
+        style.borderColor = 'rgb(189 219 240)'
       }
       return style
     },
