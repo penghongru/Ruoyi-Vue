@@ -1365,18 +1365,24 @@ public class IndexService extends IndexBasicService {
         Double gasPercent = yesterdayGasCost == 0.0 ? 100 : roundDouble((gasDiff / yesterdayGasCost) * 100, DECIMAL_PLACES);
         Double carbonPercent = yesterdayCarbon == 0.0 ? 100 : roundDouble((carbonDiff / yesterdayCarbon) * 100, DECIMAL_PLACES);
         Double productionCostPercent = yesterdayProductionCost == 0.0 ? 100 : roundDouble((productionCostDiff / yesterdayProductionCost) * 100, DECIMAL_PLACES);
+        // 获取参考值（过去30天工作日截尾平均）
+        Double electricityReference = getElectricityReference();
+        Double waterReference = getWaterReference();
+        Double carbonReference = getCarbonReference(electricityCoe, waterCoe);
         return ImmutableMap.<String, Object>builder()
                 .put("electricity", ImmutableMap.of(
                         "today", todayElectricityCost,
                         "yesterday", yesterdayElectricityCost,
                         "diff", electricityDiff,
-                        "percent", electricityPercent
+                        "percent", electricityPercent,
+                        "reference", electricityReference
                 ))
                 .put("water", ImmutableMap.of(
                         "today", todayWaterCost,
                         "yesterday", yesterdayWaterCost,
                         "diff", waterDiff,
-                        "percent", waterPercent
+                        "percent", waterPercent,
+                        "reference", waterReference
                 ))
                 .put("gas", ImmutableMap.of(
                         "today", todayGasCost,
@@ -1388,7 +1394,8 @@ public class IndexService extends IndexBasicService {
                         "today", todyCarbon,
                         "yesterday", yesterdayCarbon,
                         "diff", carbonDiff,
-                        "percent", carbonPercent
+                        "percent", carbonPercent,
+                        "reference", carbonReference
                 ))
                 .put("productionCost", ImmutableMap.of(
                         "today", todayProductionCost,

@@ -2559,5 +2559,40 @@ public class IndexBasicService {
         return last7Days;
     }
 
+    // ==================== 参考值读取方法（只读缓存，由定时任务计算） ====================
+
+    @Resource
+    private EnergyReferenceCalculator referenceCalculator;
+
+    /**
+     * 获取用电参考值（只读缓存）
+     * 参考值由定时任务每天凌晨计算，此方法只读取缓存
+     *
+     * @return 用电参考值
+     */
+    public Double getElectricityReference() {
+        return referenceCalculator.getElectricityReference(getCustomerId(), getAgentId());
+    }
+
+    /**
+     * 获取用水参考值（只读缓存）
+     * 参考值由定时任务每天凌晨计算，此方法只读取缓存
+     *
+     * @return 用水参考值
+     */
+    public Double getWaterReference() {
+        return referenceCalculator.getWaterReference(getCustomerId(), getAgentId());
+    }
+
+    /**
+     * 获取碳排放参考值（优先读缓存，无缓存则实时计算）
+     *
+     * @param electricityCoe 电力碳排放系数（用于实时计算）
+     * @param waterCoe       用水碳排放系数（用于实时计算）
+     * @return 碳排放参考值
+     */
+    public Double getCarbonReference(Double electricityCoe, Double waterCoe) {
+        return referenceCalculator.getCarbonReference(getCustomerId(), getAgentId(), electricityCoe, waterCoe);
+    }
 
 }
