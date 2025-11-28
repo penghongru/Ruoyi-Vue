@@ -12,6 +12,11 @@
       <p class="empty-title">未找到对应的组态配置</p>
       <p class="empty-tip">网关编码: {{ gatewayCode }}</p>
       <p class="empty-hint">请在PC端"项目监控-组态管理"中为该网关配置安卓大屏组态</p>
+      <!-- 刷新按钮 -->
+      <div class="empty-refresh-button" @click="handleEmptyRefresh">
+        <i :class="refreshing ? 'el-icon-loading' : 'el-icon-refresh'"></i>
+        <span>{{ refreshing ? '刷新中...' : '重新加载' }}</span>
+      </div>
     </div>
 
     <!-- 组态详情 -->
@@ -414,6 +419,30 @@ export default {
       } finally {
         this.refreshing = false
       }
+    },
+
+    // 空状态页面的刷新按钮
+    async handleEmptyRefresh() {
+      if (this.refreshing) {
+        return
+      }
+
+      this.refreshing = true
+      this.loading = true
+      console.log('🔄 重新加载组态页面...')
+
+      try {
+        await this.loadConfiguration()
+        if (this.configData) {
+          this.$message.success('加载成功')
+        }
+      } catch (error) {
+        console.error('❌ 加载失败:', error)
+        this.$message.error('加载失败: ' + error.message)
+      } finally {
+        this.refreshing = false
+        // loading 状态在 loadConfiguration 的 finally 中已处理
+      }
     }
   }
 }
@@ -633,6 +662,42 @@ export default {
     max-width: 400px;
     text-align: center;
     line-height: 1.6;
+  }
+
+  // 空状态页面的刷新按钮
+  .empty-refresh-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 30px;
+    padding: 14px 32px;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+
+    i {
+      font-size: 18px;
+      margin-bottom: 0;
+      opacity: 1;
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.6);
+      transform: translateY(-2px);
+    }
+
+    &:active {
+      transform: translateY(0);
+      background: rgba(255, 255, 255, 0.25);
+    }
   }
 }
 </style>
