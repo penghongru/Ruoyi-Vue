@@ -79,13 +79,13 @@ public class BsFaultBill extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "故障状态")
     private String status;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "故障开始时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "故障开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "故障开始时间")
     private Date startTime;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "故障结束时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "故障结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "故障结束时间")
     private Date endTime;
 
