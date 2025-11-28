@@ -3,7 +3,7 @@
     <div class="f16">
       设备状态
     </div>
-    
+
     <div class="df-c w100 m-t">
       <div class="f14 w100">干燥机</div>
       <div class="m-l w100 t-c p-10 br-5" style="background-color: rgb(100 220 19);">
@@ -90,10 +90,10 @@
     </div>
 
     <div class="f16 m-t-lg">
-      单位能耗
+      气电比(kw.h/m³)
     </div>
     <div class="m-t">
-      <LineChart :chart-data="energyUseRateAnalysisData" :height="(bottomHeight - 120) + 'px'" />
+      <LineChart :chart-data="energyUnitCostTrendData" :height="(bottomHeight - 120) + 'px'" />
     </div>
 
     <div class="f16 m-t-lg">
@@ -152,7 +152,7 @@
   </div>
 </template>
 <script>
-import { energyUseRateAnalysisV2, materialDeviceStatus } from '@/api/dashboard'
+import { energyUnitCostTrendV2, materialDeviceStatus } from '@/api/dashboard'
 import LineChart from '../../../dashboard/LineChart.vue'
 export default {
   components: {
@@ -166,7 +166,7 @@ export default {
   },
   data () {
     return {
-      energyUseRateAnalysisData: {},
+      energyUnitCostTrendData: {},
       materialDeviceStatusData: {},
       bottomHeight: 300
     }
@@ -185,16 +185,18 @@ export default {
         this.$emit('upRefTime')
       })
     },
-    getEnergyUseRateAnalysisData () {
-      energyUseRateAnalysisV2().then(res => {
+    getEnergyUnitCostTrend () {
+      energyUnitCostTrendV2().then(res => {
         this.$emit('upRefTime')
-        this.energyUseRateAnalysisData = {
-            tooltip: { trigger: 'axis' },
-            legend: {
-                data: ['用水', '用电', '用气', '压力露点', '能源利用率', '单位生产能耗'],
-                textStyle: { color: '#b8d9ff' }
+        // 目标值与首页保持一致，硬编码为0.85
+        const targetValue = 0.85
+        const targetData = res.data.xAxis.map(() => targetValue)
+        this.energyUnitCostTrendData = {
+            grid: { left: 40, right: 20, top: 30, bottom: 30 },
+            tooltip: {
+                trigger: 'axis',
+                formatter: '{b}: {c} kw.h/m³'
             },
-            grid: { left: 60, right: 20, top: 80, bottom: 30 },
             xAxis: {
                 type: 'category',
                 data: res.data.xAxis,
@@ -203,27 +205,32 @@ export default {
             },
             yAxis: {
                 type: 'value',
+                name: 'kw.h/m³',
+                nameTextStyle: { color: '#b8d9ff' },
                 axisLine: { lineStyle: { color: '#1ed6ff' } },
-                axisLabel: { color: '#b8d9ff' }
+                axisLabel: { color: '#b8d9ff' },
+                splitLine: { lineStyle: { color: '#1ed6ff22' } }
             },
             series: [
-                { name: '用水', type: 'bar', data: res.data.waters, barWidth: 12, itemStyle: { color: '#C0D0E0' } },
-                { name: '用电', type: 'bar', data: res.data.electricitys, barWidth: 12, itemStyle: { color: '#87B2D8' } },
-                { name: '用气', type: 'bar', data: res.data.gasses, barWidth: 12, itemStyle: { color: '#4678B4' } },
-                { name: '压力露点', type: 'bar', data: res.data.dewPoints, barWidth: 12, itemStyle: { color: '#1E3C78' } },
-                { name: '能源利用率', type: 'bar', data: res.data.lossRates, barWidth: 12, itemStyle: { color: '#0F203E' } },
                 {
-                    name: '单位生产能耗', type: 'line', data: res.data.productions, symbol: 'circle', symbolSize: 8, lineStyle: { color: '#fff' }, itemStyle: { color: '#fff' },
-                    markPoint: {
-                        data: [
-                            { type: 'max', name: '最高值', label: { color: '#fff', fontSize: 12 }, itemStyle: { color: '#1E3C78' } },
-                            { type: 'min', name: '最低值', label: { color: '#fff', fontSize: 12 }, itemStyle: { color: '#0F203E' } }
-                        ]
-                    },
+                    name: '气电比',
+                    type: 'bar',
+                    data: res.data.unitCost,
+                    barWidth: 14,
+                    itemStyle: { color: '#6ec6ff' }
+                },
+                {
+                    name: '目标值',
+                    type: 'line',
+                    data: targetData,
+                    symbol: 'circle',
+                    symbolSize: 8,
+                    lineStyle: { color: '#fff' },
+                    itemStyle: { color: '#fff' },
                     markLine: {
-                        data: [{ yAxis: 60, name: '同行标准' }],
+                        data: [{ yAxis: targetValue, name: '目标值' }],
                         lineStyle: { color: '#3fd67f', type: 'dashed' },
-                        label: { show: true, position: 'end', formatter: '同行标准', color: '#E0F3FF' }
+                        label: { show: true, position: 'end', formatter: '目标值', color: '#3fd67f' }
                     }
                 }
             ]
@@ -233,7 +240,7 @@ export default {
   },
   mounted () {
     this.materialDeviceStatus()
-    this.getEnergyUseRateAnalysisData()
+    this.getEnergyUnitCostTrend()
   }
 }
 </script>
