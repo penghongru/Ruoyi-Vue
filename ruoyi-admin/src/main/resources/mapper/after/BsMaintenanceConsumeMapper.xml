@@ -13,6 +13,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="projectId"    column="project_id"    />
         <result property="projectName"    column="project_name"    />
         <result property="deviceId"    column="device_id"    />
+        <result property="deviceCode"    column="device_code"    />
         <result property="deviceName"    column="device_name"    />
         <result property="agentId"    column="agent_id"    />
         <result property="agentName"    column="agent_name"    />
@@ -29,30 +30,37 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectBsMaintenanceConsumeVo">
-        select id, fault_bill_id, fault_bill_code, repair_bill_id, repair_bill_code, project_id, project_name, device_id, device_name, agent_id, agent_name, customer_id, customer_name, customer_contract, customer_phone, repair_date, del_flag, create_by, create_time, update_by, update_time from bs_maintenance_consume
+        select mc.id, mc.fault_bill_id, mc.fault_bill_code, mc.repair_bill_id, mc.repair_bill_code,
+               mc.project_id, mc.project_name, mc.device_id, d.code as device_code, mc.device_name,
+               mc.agent_id, mc.agent_name, mc.customer_id, mc.customer_name, mc.customer_contract,
+               mc.customer_phone, mc.repair_date, mc.del_flag, mc.create_by, mc.create_time,
+               mc.update_by, mc.update_time
+        from bs_maintenance_consume mc
+        left join bs_device d on mc.device_id = d.id
     </sql>
 
     <select id="selectBsMaintenanceConsumeList" parameterType="BsMaintenanceConsume" resultMap="BsMaintenanceConsumeResult">
         <include refid="selectBsMaintenanceConsumeVo"/>
         <where>
-            <if test="faultBillId != null "> and fault_bill_id = #{faultBillId}</if>
-            <if test="faultBillCode != null  and faultBillCode != ''"> and fault_bill_code = #{faultBillCode}</if>
-            <if test="repairBillId != null "> and repair_bill_id = #{repairBillId}</if>
-            <if test="repairBillCode != null  and repairBillCode != ''"> and repair_bill_code = #{repairBillCode}</if>
-            <if test="projectId != null "> and project_id = #{projectId}</if>
-            <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
-            <if test="deviceId != null "> and device_id = #{deviceId}</if>
-            <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
-            <if test="agentId != null "> and agent_id = #{agentId}</if>
-            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
-            <if test="customerId != null "> and customer_id = #{customerId}</if>
-            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
-            <if test="customerContract != null  and customerContract != ''"> and customer_contract = #{customerContract}</if>
-            <if test="customerPhone != null  and customerPhone != ''"> and customer_phone = #{customerPhone}</if>
-            <if test="params.beginRepairDate != null"> and repair_date &gt; #{params.beginRepairDate}</if>
-            <if test="params.endRepairDate != null"> and repair_date &lt; #{params.endRepairDate}</if>
+            <if test="faultBillId != null "> and mc.fault_bill_id = #{faultBillId}</if>
+            <if test="faultBillCode != null  and faultBillCode != ''"> and mc.fault_bill_code = #{faultBillCode}</if>
+            <if test="repairBillId != null "> and mc.repair_bill_id = #{repairBillId}</if>
+            <if test="repairBillCode != null  and repairBillCode != ''"> and mc.repair_bill_code = #{repairBillCode}</if>
+            <if test="projectId != null "> and mc.project_id = #{projectId}</if>
+            <if test="projectName != null  and projectName != ''"> and mc.project_name like concat('%', #{projectName}, '%')</if>
+            <if test="deviceId != null "> and mc.device_id = #{deviceId}</if>
+            <if test="deviceCode != null  and deviceCode != ''"> and d.code like concat('%', #{deviceCode}, '%')</if>
+            <if test="deviceName != null  and deviceName != ''"> and mc.device_name like concat('%', #{deviceName}, '%')</if>
+            <if test="agentId != null "> and mc.agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and mc.agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="customerId != null "> and mc.customer_id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and mc.customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="customerContract != null  and customerContract != ''"> and mc.customer_contract = #{customerContract}</if>
+            <if test="customerPhone != null  and customerPhone != ''"> and mc.customer_phone = #{customerPhone}</if>
+            <if test="params.beginRepairDate != null"> and mc.repair_date &gt; #{params.beginRepairDate}</if>
+            <if test="params.endRepairDate != null"> and mc.repair_date &lt; #{params.endRepairDate}</if>
         </where>
-        order by create_time desc, id
+        order by mc.create_time desc, mc.id
     </select>
 
     <select id="selectBsMaintenanceConsumeById" parameterType="Long" resultMap="BsMaintenanceConsumeResult">

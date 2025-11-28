@@ -51,7 +51,13 @@ public class BsMaintenanceConsumeServiceImpl implements IBsMaintenanceConsumeSer
      */
     @Override
     public List<BsMaintenanceConsume> selectBsMaintenanceConsumeList(BsMaintenanceConsume bsMaintenanceConsume) {
-        return bsMaintenanceConsumeMapper.selectBsMaintenanceConsumeList(bsMaintenanceConsume);
+        List<BsMaintenanceConsume> list = bsMaintenanceConsumeMapper.selectBsMaintenanceConsumeList(bsMaintenanceConsume);
+        // 加载每条记录的配件明细列表
+        for (BsMaintenanceConsume item : list) {
+            List<BsMaintenanceConsumePart> partList = bsMaintenanceConsumePartService.selectByMaintenanceConsumeId(item.getId());
+            item.setPartList(partList);
+        }
+        return list;
     }
 
     /**

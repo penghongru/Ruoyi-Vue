@@ -49,9 +49,13 @@ public class BsMaintenanceConsume extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "项目名称")
     private String projectName;
 
+    @Excel(name = "设备ID")
+    @ApiModelProperty(value = "设备ID")
+    private Long deviceId;
+
     @Excel(name = "设备编号")
     @ApiModelProperty(value = "设备编号")
-    private Long deviceId;
+    private String deviceCode;
 
     @Excel(name = "设备名称")
     @ApiModelProperty(value = "设备名称")
@@ -147,6 +151,13 @@ public class BsMaintenanceConsume extends BaseEntity implements IDataBelong {
 
     public Long getDeviceId() {
         return deviceId;
+    }
+    public void setDeviceCode(String deviceCode) {
+        this.deviceCode = deviceCode;
+    }
+
+    public String getDeviceCode() {
+        return deviceCode;
     }
     public void setDeviceName(String deviceName) {
         this.deviceName = deviceName;

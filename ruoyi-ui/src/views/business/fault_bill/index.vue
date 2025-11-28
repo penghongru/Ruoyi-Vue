@@ -93,6 +93,7 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="设备编号" prop="deviceCode" width="120" show-overflow-tooltip/>
+      <el-table-column align="center" label="设备名称" prop="deviceName" min-width="120" show-overflow-tooltip/>
       <el-table-column align="center" label="代理商" prop="agentName" min-width="120" show-overflow-tooltip/>
       <el-table-column align="center" label="客户" prop="customerName" min-width="120" show-overflow-tooltip/>
       <el-table-column align="center" label="项目名称" prop="projectName" min-width="150" show-overflow-tooltip/>

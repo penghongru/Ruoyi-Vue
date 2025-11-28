@@ -179,29 +179,28 @@
 
     <el-table v-loading="loading" :data="maintenance_consumeList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="故障单编号" align="center" prop="faultBillId" />
-      <!-- <el-table-column label="故障单号" align="center" prop="faultBillCode" />
-      <el-table-column label="维修单编号" align="center" prop="repairBillId" />
-      <el-table-column label="维修单号" align="center" prop="repairBillCode" />
-      <el-table-column label="项目编号" align="center" prop="projectId" /> -->
-      <el-table-column label="项目名称" align="center" prop="projectName" />
-      <!-- <el-table-column label="设备编号" align="center" prop="deviceId" /> -->
-      <el-table-column label="设备名称" align="center" prop="deviceName" />
-      <!-- <el-table-column label="代理商编号" align="center" prop="agentId" /> -->
-      <el-table-column label="代理商名称" align="center" prop="agentName" />
-      <!-- <el-table-column label="客户编号" align="center" prop="customerId" /> -->
-      <!-- <el-table-column label="客户名称" align="center" prop="customerName" /> -->
-      <!-- <el-table-column label="客户联系人" align="center" prop="customerContract" /> -->
-      <!-- <el-table-column label="客户联系电话" align="center" prop="customerPhone" /> -->
-      <el-table-column label="报修时间" align="center" prop="repairDate" width="180">
+      <el-table-column label="序号" align="center" type="index" width="60">
+        <template slot-scope="scope">
+          <span>{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="维修单号" align="center" prop="repairBillCode" min-width="120" show-overflow-tooltip />
+      <el-table-column label="设备编号" align="center" prop="deviceCode" min-width="120" show-overflow-tooltip />
+      <el-table-column label="设备名称" align="center" prop="deviceName" min-width="120" show-overflow-tooltip />
+      <el-table-column label="代理商" align="center" prop="agentName" min-width="120" show-overflow-tooltip />
+      <el-table-column label="报修日期" align="center" prop="repairDate" width="120">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.repairDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="配件种类" align="center" prop="partCount" width="100">
+      <el-table-column label="更换数量" align="center" prop="totalPartNum" width="100">
         <template slot-scope="scope">
-          <el-tag type="info" size="small">{{ scope.row.partList ? scope.row.partList.length : 0 }} 种</el-tag>
+          <span>{{ calculateTotalPartNum(scope.row.partList) }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="更换金额" align="center" prop="totalPartAmount" width="120">
+        <template slot-scope="scope">
+          <span>{{ calculateTotalPartAmount(scope.row.partList) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -575,6 +574,21 @@
       this.getList();
     },
     methods: {
+      /** 计算配件总数量 */
+      calculateTotalPartNum(partList) {
+        if (!partList || partList.length === 0) {
+          return 0;
+        }
+        return partList.reduce((sum, part) => sum + (part.partNum || 0), 0);
+      },
+      /** 计算配件总金额 */
+      calculateTotalPartAmount(partList) {
+        if (!partList || partList.length === 0) {
+          return '0.00';
+        }
+        const total = partList.reduce((sum, part) => sum + (parseFloat(part.totalPrice) || 0), 0);
+        return total.toFixed(2);
+      },
       /** 查询维保耗材列表 */
       getList() {
         this.loading = true;
