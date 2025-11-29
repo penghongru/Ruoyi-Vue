@@ -497,4 +497,14 @@ public class BsGateway extends BaseEntity implements IDataBelong {
     public void setOnlineGatewayIds(List<Long> onlineGatewayIds) {
         this.onlineGatewayIds = onlineGatewayIds;
     }
+
+    @Override
+    public void setSalesUserId(Long salesUserId) {
+        // 网关不需要销售人员过滤，空实现
+    }
+
+    @Override
+    public Long getSalesUserId() {
+        return null;
+    }
 }

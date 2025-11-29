@@ -16,4 +16,14 @@ public interface IDataBelong {
     void setAgentName(String agentName);
 
     String getAgentName();
+
+    /**
+     * 设置销售人员用户ID（用于数据权限过滤）
+     */
+    void setSalesUserId(Long salesUserId);
+
+    /**
+     * 获取销售人员用户ID（用于数据权限过滤）
+     */
+    Long getSalesUserId();
 }

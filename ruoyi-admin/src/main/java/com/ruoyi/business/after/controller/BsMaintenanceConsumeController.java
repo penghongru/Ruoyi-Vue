@@ -64,10 +64,8 @@ public class BsMaintenanceConsumeController extends BaseController {
     @PreAuthorize("@ss.hasPermi('after:maintenance_consume:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsMaintenanceConsume bsMaintenanceConsume) {
-        // 非管理员用户只能查看归属当前用户的设备的维保耗材
-        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
-            BelongUtil.belongSet(bsMaintenanceConsume, belongUtil.getBelong());
-        }
+        // 应用数据权限过滤
+        belongUtil.applyDataPermission(bsMaintenanceConsume);
         startPage();
         List<BsMaintenanceConsume> list = bsMaintenanceConsumeService.selectBsMaintenanceConsumeList(bsMaintenanceConsume);
         return getDataTable(list);
@@ -78,10 +76,8 @@ public class BsMaintenanceConsumeController extends BaseController {
     @Log(title = "维保耗材", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsMaintenanceConsume bsMaintenanceConsume) {
-        // 非管理员用户只能导出归属当前用户的设备的维保耗材
-        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
-            BelongUtil.belongSet(bsMaintenanceConsume, belongUtil.getBelong());
-        }
+        // 应用数据权限过滤
+        belongUtil.applyDataPermission(bsMaintenanceConsume);
         List<BsMaintenanceConsume> list = bsMaintenanceConsumeService.selectBsMaintenanceConsumeList(bsMaintenanceConsume);
         ExcelUtil<BsMaintenanceConsume> util = new ExcelUtil<BsMaintenanceConsume>(BsMaintenanceConsume.class);
         util.exportExcel(response, list, "维保耗材数据");

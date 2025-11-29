@@ -58,36 +58,59 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </sql>
 
     <select id="selectBsPartRequestBillList" parameterType="BsPartRequestBill" resultMap="BsPartRequestBillResult">
-        <include refid="selectBsPartRequestBillVo"/>
+        SELECT t.id, t.code, t.fault_bill_id, t.fault_bill_code, t.repair_bill_id, t.repair_bill_code,
+               t.project_id, t.project_name, t.device_id, t.device_name, t.agent_id, t.agent_name,
+               t.customer_id, t.customer_name, t.customer_contract, t.customer_phone, t.part_status,
+               t.approval_stage, t.approval_status, t.total_amount, t.sales_reviewer_id, t.sales_reviewer_name,
+               t.sales_review_time, t.sales_review_opinion, t.service_reviewer_id, t.service_reviewer_name,
+               t.service_review_time, t.service_review_opinion, t.finance_reviewer_id, t.finance_reviewer_name,
+               t.finance_review_time, t.finance_review_opinion, t.warehouse_operator_id, t.warehouse_operator_name,
+               t.warehouse_out_time, t.warehouse_out_opinion, t.fault_description, t.fault_images,
+               t.request_date, t.dispatch_date, t.arrive_date, t.del_flag, t.create_by, t.create_time,
+               t.update_by, t.update_time
+        FROM bs_part_request_bill t
+        <if test="salesUserId != null">
+            LEFT JOIN bs_end_customer ec ON t.customer_id = ec.id AND ec.del_flag = '0'
+            LEFT JOIN bs_agent a ON t.agent_id = a.id AND a.del_flag = '0'
+        </if>
         <where>
-            <if test="code != null  and code != ''"> and code = #{code}</if>
-            <if test="faultBillId != null "> and fault_bill_id = #{faultBillId}</if>
-            <if test="faultBillCode != null  and faultBillCode != ''"> and fault_bill_code = #{faultBillCode}</if>
-            <if test="repairBillId != null "> and repair_bill_id = #{repairBillId}</if>
-            <if test="repairBillCode != null  and repairBillCode != ''"> and repair_bill_code = #{repairBillCode}</if>
-            <if test="projectId != null "> and project_id = #{projectId}</if>
-            <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
-            <if test="deviceId != null "> and device_id = #{deviceId}</if>
-            <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
-            <if test="agentId != null "> and agent_id = #{agentId}</if>
-            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
-            <if test="customerId != null "> and customer_id = #{customerId}</if>
-            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
-            <if test="customerContract != null  and customerContract != ''"> and customer_contract = #{customerContract}</if>
-            <if test="customerPhone != null  and customerPhone != ''"> and customer_phone = #{customerPhone}</if>
-            <if test="partStatus != null  and partStatus != ''"> and part_status = #{partStatus}</if>
-            <if test="approvalStage != null  and approvalStage != ''"> and approval_stage = #{approvalStage}</if>
-            <if test="approvalStatus != null  and approvalStatus != ''"> and approval_status = #{approvalStatus}</if>
-            <if test="totalAmount != null "> and total_amount = #{totalAmount}</if>
-            <if test="salesReviewerName != null  and salesReviewerName != ''"> and sales_reviewer_name like concat('%', #{salesReviewerName}, '%')</if>
-            <if test="serviceReviewerName != null  and serviceReviewerName != ''"> and service_reviewer_name like concat('%', #{serviceReviewerName}, '%')</if>
-            <if test="financeReviewerName != null  and financeReviewerName != ''"> and finance_reviewer_name like concat('%', #{financeReviewerName}, '%')</if>
-            <if test="warehouseOperatorName != null  and warehouseOperatorName != ''"> and warehouse_operator_name like concat('%', #{warehouseOperatorName}, '%')</if>
-            <if test="requestDate != null "> and request_date = #{requestDate}</if>
-            <if test="dispatchDate != null "> and dispatch_date = #{dispatchDate}</if>
-            <if test="arriveDate != null "> and arrive_date = #{arriveDate}</if>
+            <if test="code != null  and code != ''"> and t.code = #{code}</if>
+            <if test="faultBillId != null "> and t.fault_bill_id = #{faultBillId}</if>
+            <if test="faultBillCode != null  and faultBillCode != ''"> and t.fault_bill_code = #{faultBillCode}</if>
+            <if test="repairBillId != null "> and t.repair_bill_id = #{repairBillId}</if>
+            <if test="repairBillCode != null  and repairBillCode != ''"> and t.repair_bill_code = #{repairBillCode}</if>
+            <if test="projectId != null "> and t.project_id = #{projectId}</if>
+            <if test="projectName != null  and projectName != ''"> and t.project_name like concat('%', #{projectName}, '%')</if>
+            <if test="deviceId != null "> and t.device_id = #{deviceId}</if>
+            <if test="deviceName != null  and deviceName != ''"> and t.device_name like concat('%', #{deviceName}, '%')</if>
+            <if test="agentId != null "> and t.agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and t.agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="customerId != null "> and t.customer_id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and t.customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="customerContract != null  and customerContract != ''"> and t.customer_contract = #{customerContract}</if>
+            <if test="customerPhone != null  and customerPhone != ''"> and t.customer_phone = #{customerPhone}</if>
+            <if test="partStatus != null  and partStatus != ''"> and t.part_status = #{partStatus}</if>
+            <if test="approvalStage != null  and approvalStage != ''"> and t.approval_stage = #{approvalStage}</if>
+            <if test="approvalStatus != null  and approvalStatus != ''"> and t.approval_status = #{approvalStatus}</if>
+            <if test="totalAmount != null "> and t.total_amount = #{totalAmount}</if>
+            <if test="salesReviewerName != null  and salesReviewerName != ''"> and t.sales_reviewer_name like concat('%', #{salesReviewerName}, '%')</if>
+            <if test="serviceReviewerName != null  and serviceReviewerName != ''"> and t.service_reviewer_name like concat('%', #{serviceReviewerName}, '%')</if>
+            <if test="financeReviewerName != null  and financeReviewerName != ''"> and t.finance_reviewer_name like concat('%', #{financeReviewerName}, '%')</if>
+            <if test="warehouseOperatorName != null  and warehouseOperatorName != ''"> and t.warehouse_operator_name like concat('%', #{warehouseOperatorName}, '%')</if>
+            <if test="requestDate != null "> and t.request_date = #{requestDate}</if>
+            <if test="dispatchDate != null "> and t.dispatch_date = #{dispatchDate}</if>
+            <if test="arriveDate != null "> and t.arrive_date = #{arriveDate}</if>
+            <!-- 销售人员过滤：只查询该销售人员负责的终端客户或渠道伙伴的数据 -->
+            <!-- 优先级：终端客户的销售人员 > 渠道伙伴的销售人员 -->
+            <if test="salesUserId != null">
+                and (
+                    (t.customer_id IS NOT NULL AND ec.sales_id = #{salesUserId})
+                    OR
+                    ((t.customer_id IS NULL OR ec.sales_id IS NULL) AND a.sales_id = #{salesUserId})
+                )
+            </if>
         </where>
-        order by create_time desc, id
+        order by t.create_time desc, t.id
     </select>
 
     <select id="selectBsPartRequestBillById" parameterType="Long" resultMap="BsPartRequestBillResult">

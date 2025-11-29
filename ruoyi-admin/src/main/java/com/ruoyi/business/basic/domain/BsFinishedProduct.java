@@ -154,4 +154,14 @@ public class BsFinishedProduct extends BaseEntity implements IDataBelong {
             .append("remark", getRemark())
             .toString();
     }
+
+    @Override
+    public void setSalesUserId(Long salesUserId) {
+        // 产成品库不需要销售人员过滤，空实现
+    }
+
+    @Override
+    public Long getSalesUserId() {
+        return null;
+    }
 }

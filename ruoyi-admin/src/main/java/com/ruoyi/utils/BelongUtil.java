@@ -158,6 +158,32 @@ public class BelongUtil {
         // 系统用户（BelongType.SYSTEM）：不设置任何租户信息
     }
 
+    /**
+     * 应用数据权限过滤
+     * - 管理员：不做任何过滤，可查看所有数据
+     * - 终端客户/渠道伙伴用户：按租户过滤，只能查看自己公司/渠道的数据
+     * - 系统用户（内部员工）：按销售人员过滤，只能查看自己负责的终端客户/渠道伙伴的数据
+     *
+     * @param data 需要设置权限过滤的数据对象
+     */
+    public void applyDataPermission(IDataBelong data) {
+        // 管理员不做任何过滤
+        if (SecurityUtils.getDeptId() != null && SecurityUtils.getDeptId().equals(SpecialUser.ADMIN_ID)) {
+            return;
+        }
+
+        // 获取用户归属信息
+        Belong belong = getBelong();
+
+        if (BelongType.SYSTEM.equals(belong.getBelongType())) {
+            // 系统用户（内部员工）：按销售人员过滤
+            data.setSalesUserId(SecurityUtils.getUserId());
+        } else {
+            // 终端客户/渠道伙伴用户：按租户过滤
+            belongSet(data, belong);
+        }
+    }
+
     public List<Long> getBelongBIDeviceIds() {
         String dashboardFlag = getUserDashboardFlag();
         List<Long> deviceIds = new ArrayList<>();

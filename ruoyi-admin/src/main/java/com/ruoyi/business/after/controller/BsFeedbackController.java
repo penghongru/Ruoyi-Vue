@@ -49,10 +49,8 @@ public class BsFeedbackController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:feedback:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsFeedback bsFeedback) {
-        // 非管理员用户只能查看归属当前用户的反馈评价
-        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
-            BelongUtil.belongSet(bsFeedback, belongUtil.getBelong());
-        }
+        // 应用数据权限过滤
+        belongUtil.applyDataPermission(bsFeedback);
         startPage();
         List<BsFeedback> list = bsFeedbackService.selectBsFeedbackList(bsFeedback);
         return getDataTable(list);
@@ -63,10 +61,8 @@ public class BsFeedbackController extends BaseController {
     @Log(title = "反馈评价管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsFeedback bsFeedback) {
-        // 非管理员用户只能导出归属当前用户的反馈评价
-        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
-            BelongUtil.belongSet(bsFeedback, belongUtil.getBelong());
-        }
+        // 应用数据权限过滤
+        belongUtil.applyDataPermission(bsFeedback);
         List<BsFeedback> list = bsFeedbackService.selectBsFeedbackList(bsFeedback);
         ExcelUtil<BsFeedback> util = new ExcelUtil<BsFeedback>(BsFeedback.class);
         util.exportExcel(response, list, "反馈评价管理数据");

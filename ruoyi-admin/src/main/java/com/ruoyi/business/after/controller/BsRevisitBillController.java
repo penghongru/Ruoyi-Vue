@@ -49,10 +49,8 @@ public class BsRevisitBillController extends BaseController {
     @PreAuthorize("@ss.hasPermi('after:revisit:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsRevisitBill bsRevisitBill) {
-        // 非管理员用户只能查看归属当前用户的回访巡检保养
-        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
-            BelongUtil.belongSet(bsRevisitBill, belongUtil.getBelong());
-        }
+        // 应用数据权限过滤
+        belongUtil.applyDataPermission(bsRevisitBill);
         startPage();
         List<BsRevisitBill> list = bsRevisitBillService.selectBsRevisitBillList(bsRevisitBill);
         return getDataTable(list);
@@ -63,10 +61,8 @@ public class BsRevisitBillController extends BaseController {
     @Log(title = "回访巡检保养", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsRevisitBill bsRevisitBill) {
-        // 非管理员用户只能导出归属当前用户的回访巡检保养
-        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
-            BelongUtil.belongSet(bsRevisitBill, belongUtil.getBelong());
-        }
+        // 应用数据权限过滤
+        belongUtil.applyDataPermission(bsRevisitBill);
         List<BsRevisitBill> list = bsRevisitBillService.selectBsRevisitBillList(bsRevisitBill);
         ExcelUtil<BsRevisitBill> util = new ExcelUtil<BsRevisitBill>(BsRevisitBill.class);
         util.exportExcel(response, list, "回访巡检保养数据");

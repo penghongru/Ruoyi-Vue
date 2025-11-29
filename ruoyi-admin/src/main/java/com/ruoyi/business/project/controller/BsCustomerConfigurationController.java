@@ -4,6 +4,9 @@ import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.constants.SpecialUser;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,9 +21,7 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.constants.SpecialUser;
 import com.ruoyi.utils.BelongUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -32,8 +33,6 @@ import com.ruoyi.business.project.domain.BsCustomerConfiguration;
 import com.ruoyi.business.project.service.IBsCustomerConfigurationService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.constants.BelongType;
-import com.ruoyi.utils.Belong;
 
 /**
  * 组态管理Controller
@@ -62,7 +61,7 @@ public class BsCustomerConfigurationController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(BsCustomerConfiguration bsCustomerConfiguration) {
         // 应用数据权限过滤
-        applyDataPermission(bsCustomerConfiguration);
+        belongUtil.applyDataPermission(bsCustomerConfiguration);
         startPage();
         List<BsCustomerConfiguration> list = bsCustomerConfigurationService.selectBsCustomerConfigurationList(bsCustomerConfiguration);
         return getDataTable(list);
@@ -74,7 +73,7 @@ public class BsCustomerConfigurationController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsCustomerConfiguration bsCustomerConfiguration) {
         // 应用数据权限过滤
-        applyDataPermission(bsCustomerConfiguration);
+        belongUtil.applyDataPermission(bsCustomerConfiguration);
         List<BsCustomerConfiguration> list = bsCustomerConfigurationService.selectBsCustomerConfigurationList(bsCustomerConfiguration);
         ExcelUtil<BsCustomerConfiguration> util = new ExcelUtil<BsCustomerConfiguration>(BsCustomerConfiguration.class);
         util.exportExcel(response, list, "组态管理数据");
@@ -215,29 +214,5 @@ public class BsCustomerConfigurationController extends BaseController {
     public AjaxResult getByGatewayCode(String gatewayCode) {
         BsCustomerConfiguration config = bsCustomerConfigurationService.getByGatewayCode(gatewayCode);
         return AjaxResult.success(config);
-    }
-
-    /**
-     * 应用数据权限过滤
-     * - 管理员：不做任何过滤，可查看所有数据
-     * - 终端客户/渠道伙伴用户：按租户过滤，只能查看自己公司/渠道的组态
-     * - 系统用户（内部员工）：按销售人员过滤，只能查看自己负责的终端客户/渠道伙伴的组态数据
-     */
-    private void applyDataPermission(BsCustomerConfiguration bsCustomerConfiguration) {
-        // 管理员不做任何过滤
-        if (SecurityUtils.getDeptId() != null && SecurityUtils.getDeptId().equals(SpecialUser.ADMIN_ID)) {
-            return;
-        }
-
-        // 获取用户归属信息
-        Belong belong = belongUtil.getBelong();
-
-        if (BelongType.SYSTEM.equals(belong.getBelongType())) {
-            // 系统用户（内部员工）：按销售人员过滤
-            bsCustomerConfiguration.setSalesUserId(SecurityUtils.getUserId());
-        } else {
-            // 终端客户/渠道伙伴用户：按租户过滤
-            BelongUtil.belongSet(bsCustomerConfiguration, belong);
-        }
     }
 }

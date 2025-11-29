@@ -24,15 +24,30 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </sql>
 
     <select id="selectBsFeedbackList" parameterType="BsFeedback" resultMap="BsFeedbackResult">
-        <include refid="selectBsFeedbackVo"/>
+        SELECT t.id, t.customer_id, t.customer_name, t.agent_id, t.agent_name, t.type, t.content,
+               t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time
+        FROM bs_feedback t
+        <if test="salesUserId != null">
+            LEFT JOIN bs_end_customer ec ON t.customer_id = ec.id AND ec.del_flag = '0'
+            LEFT JOIN bs_agent a ON t.agent_id = a.id AND a.del_flag = '0'
+        </if>
         <where>
-            <if test="customerId != null"> and customer_id = #{customerId}</if>
-            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
-            <if test="agentId != null"> and agent_id = #{agentId}</if>
-            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
-            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="customerId != null"> and t.customer_id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and t.customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="agentId != null"> and t.agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and t.agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="type != null  and type != ''"> and t.type = #{type}</if>
+            <!-- 销售人员过滤：只查询该销售人员负责的终端客户或渠道伙伴的数据 -->
+            <!-- 优先级：终端客户的销售人员 > 渠道伙伴的销售人员 -->
+            <if test="salesUserId != null">
+                and (
+                    (t.customer_id IS NOT NULL AND ec.sales_id = #{salesUserId})
+                    OR
+                    ((t.customer_id IS NULL OR ec.sales_id IS NULL) AND a.sales_id = #{salesUserId})
+                )
+            </if>
         </where>
-        order by create_time desc, id
+        order by t.create_time desc, t.id
     </select>
 
     <select id="selectBsFeedbackById" parameterType="Long" resultMap="BsFeedbackResult">

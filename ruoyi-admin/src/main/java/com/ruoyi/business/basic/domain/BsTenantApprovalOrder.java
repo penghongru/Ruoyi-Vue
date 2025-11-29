@@ -322,4 +322,14 @@ public class BsTenantApprovalOrder extends BaseEntity implements IDataBelong {
             .append("bsTenantApprovalOrderProcessList", getBsTenantApprovalOrderProcessList())
             .toString();
     }
+
+    @Override
+    public void setSalesUserId(Long salesUserId) {
+        // 租户审批单不需要销售人员过滤，空实现
+    }
+
+    @Override
+    public Long getSalesUserId() {
+        return null;
+    }
 }

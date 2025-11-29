@@ -55,10 +55,8 @@ public class BsSequenceApplyController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:sequence_apply:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsSequenceApply bsSequenceApply) {
-        // 非管理员用户只能查看归属当前用户的设备的序列号申请
-        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
-            BelongUtil.belongSet(bsSequenceApply, belongUtil.getBelong());
-        }
+        // 应用数据权限过滤
+        belongUtil.applyDataPermission(bsSequenceApply);
         startPage();
         List<BsSequenceApply> list = bsSequenceApplyService.selectBsSequenceApplyList(bsSequenceApply);
         return getDataTable(list);
@@ -69,10 +67,8 @@ public class BsSequenceApplyController extends BaseController {
     @Log(title = "序列号申请", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsSequenceApply bsSequenceApply) {
-        // 非管理员用户只能导出归属当前用户的设备的序列号申请
-        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
-            BelongUtil.belongSet(bsSequenceApply, belongUtil.getBelong());
-        }
+        // 应用数据权限过滤
+        belongUtil.applyDataPermission(bsSequenceApply);
         List<BsSequenceApply> list = bsSequenceApplyService.selectBsSequenceApplyList(bsSequenceApply);
         ExcelUtil<BsSequenceApply> util = new ExcelUtil<BsSequenceApply>(BsSequenceApply.class);
         util.exportExcel(response, list, "序列号申请数据");

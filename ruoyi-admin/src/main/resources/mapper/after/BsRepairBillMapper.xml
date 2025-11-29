@@ -67,66 +67,89 @@
     </sql>
 
     <select id="selectBsRepairBillList" parameterType="BsRepairBill" resultMap="BsRepairBillResult">
-        <include refid="selectBsRepairBillVo"/>
+        SELECT t.id, t.fault_bill_id, t.fault_bill_code, t.code, t.bill_type, t.repair_type, t.device_id, t.device_name,
+               t.agent_id, t.agent_name, t.customer_id, t.customer_name, t.customer_contract, t.customer_contract_phone,
+               t.project_id, t.project_name, t.dispatch_approval_status, t.part_approval_status, t.repair_status,
+               t.repair_amount, t.repair_engineer_id, t.repair_engineer_name, t.repair_engineer_contract,
+               t.is_shelf_life, t.is_charge, t.is_postpone_payment, t.is_change_part, t.fault_type, t.fault_description,
+               t.fault_img, t.solve_method, t.solve_img, t.report_time, t.repair_time, t.require_arrive_time,
+               t.dispatch_time, t.receive_time, t.finish_time, t.check_time, t.check_rate, t.check_description,
+               t.check_img, t.check_sign_img, t.payment_log, t.operation_log, t.approval_id, t.approval_type,
+               t.audit_stage, t.source_repair_id, t.rejection_reason, t.del_flag, t.create_by, t.create_time,
+               t.update_by, t.update_time
+        FROM bs_repair_bill t
+        <if test="salesUserId != null">
+            LEFT JOIN bs_end_customer ec ON t.customer_id = ec.id AND ec.del_flag = '0'
+            LEFT JOIN bs_agent a ON t.agent_id = a.id AND a.del_flag = '0'
+        </if>
         <where>
-            <if test="faultBillId != null "> and fault_bill_id = #{faultBillId}</if>
-            <if test="faultBillCode != null  and faultBillCode != ''"> and fault_bill_code like concat('%', #{faultBillCode}, '%')</if>
-            <if test="code != null  and code != ''"> and code = #{code}</if>
-            <if test="billType != null  and billType != ''"> and bill_type = #{billType}</if>
-            <if test="repairType != null  and repairType != ''"> and repair_type = #{repairType}</if>
-            <if test="deviceId != null "> and device_id like concat('%', #{deviceId}, '%')</if>
-            <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
-            <if test="agentId != null "> and agent_id = #{agentId}</if>
-            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
-            <if test="customerId != null "> and customer_id = #{customerId}</if>
-            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
-            <if test="customerContract != null  and customerContract != ''"> and customer_contract like concat('%', #{customerContract}, '%')</if>
-            <if test="customerContractPhone != null  and customerContractPhone != ''"> and customer_contract_phone = #{customerContractPhone}</if>
-            <if test="projectId != null "> and project_id = #{projectId}</if>
-            <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
-            <if test="dispatchApprovalStatus != null  and dispatchApprovalStatus != ''"> and dispatch_approval_status = #{dispatchApprovalStatus}</if>
-            <if test="partApprovalStatus != null  and partApprovalStatus != ''"> and part_approval_status = #{partApprovalStatus}</if>
-            <if test="repairStatus != null  and repairStatus != ''"> and repair_status = #{repairStatus}</if>
-            <if test="repairAmount != null "> and repair_amount = #{repairAmount}</if>
-            <if test="repairEngineerId != null "> and repair_engineer_id = #{repairEngineerId}</if>
-            <if test="repairEngineerName != null  and repairEngineerName != ''"> and repair_engineer_name like concat('%', #{repairEngineerName}, '%')</if>
-            <if test="repairEngineerContract != null  and repairEngineerContract != ''"> and repair_engineer_contract = #{repairEngineerContract}</if>
-            <if test="isShelfLife != null  and isShelfLife != ''"> and is_shelf_life = #{isShelfLife}</if>
-            <if test="isCharge != null  and isCharge != ''"> and is_charge = #{isCharge}</if>
-            <if test="isPostponePayment != null  and isPostponePayment != ''"> and is_postpone_payment = #{isPostponePayment}</if>
-            <if test="isChangePart != null  and isChangePart != ''"> and is_change_part = #{isChangePart}</if>
-            <if test="faultType != null  and faultType != ''"> and fault_type = #{faultType}</if>
-            <if test="faultDescription != null  and faultDescription != ''"> and fault_description = #{faultDescription}</if>
-            <if test="faultImg != null  and faultImg != ''"> and fault_img = #{faultImg}</if>
-            <if test="solveMethod != null  and solveMethod != ''"> and solve_method = #{solveMethod}</if>
-            <if test="solveImg != null  and solveImg != ''"> and solve_img = #{solveImg}</if>
-            <if test="params.beginReportTime != null"> and report_time &gt; #{params.beginReportTime}</if>
-            <if test="params.endReportTime != null"> and report_time &lt; #{params.endReportTime}</if>
-            <if test="params.beginRepairTime != null"> and repair_time &gt; #{params.beginRepairTime}</if>
-            <if test="params.endRepairTime != null"> and repair_time &lt; #{params.endRepairTime}</if>
-            <if test="params.beginRequireArriveTime != null"> and require_arrive_time &gt; #{params.beginRequireArriveTime}</if>
-            <if test="params.endRequireArriveTime != null"> and require_arrive_time &lt; #{params.endRequireArriveTime}</if>
-            <if test="params.beginDispatchTime != null"> and dispatch_time &gt; #{params.beginDispatchTime}</if>
-            <if test="params.endDispatchTime != null"> and dispatch_time &lt; #{params.endDispatchTime}</if>
-            <if test="params.beginReceiveTime != null"> and receive_time &gt; #{params.beginReceiveTime}</if>
-            <if test="params.endReceiveTime != null"> and receive_time &lt; #{params.endReceiveTime}</if>
-            <if test="params.beginFinishTime != null"> and finish_time &gt; #{params.beginFinishTime}</if>
-            <if test="params.endFinishTime != null"> and finish_time &lt; #{params.endFinishTime}</if>
-            <if test="params.beginCheckTime != null"> and check_time &gt; #{params.beginCheckTime}</if>
-            <if test="params.endCheckTime != null"> and check_time &lt; #{params.endCheckTime}</if>
-            <if test="checkRate != null "> and check_rate = #{checkRate}</if>
-            <if test="checkDescription != null  and checkDescription != ''"> and check_description = #{checkDescription}</if>
-            <if test="checkImg != null  and checkImg != ''"> and check_img = #{checkImg}</if>
-            <if test="checkSignImg != null  and checkSignImg != ''"> and check_sign_img = #{checkSignImg}</if>
-            <if test="paymentLog != null  and paymentLog != ''"> and payment_log = #{paymentLog}</if>
-            <if test="operationLog != null  and operationLog != ''"> and operation_log = #{operationLog}</if>
-            <if test="approvalId != null"> and approval_id = #{approvalId}</if>
-            <if test="approvalType != null  and approvalType != ''"> and approval_type = #{approvalType}</if>
-            <if test="auditStage != null  and auditStage != ''"> and audit_stage = #{auditStage}</if>
-            <if test="sourceRepairId != null"> and source_repair_id = #{sourceRepairId}</if>
-            <if test="rejectionReason != null  and rejectionReason != ''"> and rejection_reason like concat('%', #{rejectionReason}, '%')</if>
+            <if test="faultBillId != null "> and t.fault_bill_id = #{faultBillId}</if>
+            <if test="faultBillCode != null  and faultBillCode != ''"> and t.fault_bill_code like concat('%', #{faultBillCode}, '%')</if>
+            <if test="code != null  and code != ''"> and t.code = #{code}</if>
+            <if test="billType != null  and billType != ''"> and t.bill_type = #{billType}</if>
+            <if test="repairType != null  and repairType != ''"> and t.repair_type = #{repairType}</if>
+            <if test="deviceId != null "> and t.device_id like concat('%', #{deviceId}, '%')</if>
+            <if test="deviceName != null  and deviceName != ''"> and t.device_name like concat('%', #{deviceName}, '%')</if>
+            <if test="agentId != null "> and t.agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and t.agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="customerId != null "> and t.customer_id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and t.customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="customerContract != null  and customerContract != ''"> and t.customer_contract like concat('%', #{customerContract}, '%')</if>
+            <if test="customerContractPhone != null  and customerContractPhone != ''"> and t.customer_contract_phone = #{customerContractPhone}</if>
+            <if test="projectId != null "> and t.project_id = #{projectId}</if>
+            <if test="projectName != null  and projectName != ''"> and t.project_name like concat('%', #{projectName}, '%')</if>
+            <if test="dispatchApprovalStatus != null  and dispatchApprovalStatus != ''"> and t.dispatch_approval_status = #{dispatchApprovalStatus}</if>
+            <if test="partApprovalStatus != null  and partApprovalStatus != ''"> and t.part_approval_status = #{partApprovalStatus}</if>
+            <if test="repairStatus != null  and repairStatus != ''"> and t.repair_status = #{repairStatus}</if>
+            <if test="repairAmount != null "> and t.repair_amount = #{repairAmount}</if>
+            <if test="repairEngineerId != null "> and t.repair_engineer_id = #{repairEngineerId}</if>
+            <if test="repairEngineerName != null  and repairEngineerName != ''"> and t.repair_engineer_name like concat('%', #{repairEngineerName}, '%')</if>
+            <if test="repairEngineerContract != null  and repairEngineerContract != ''"> and t.repair_engineer_contract = #{repairEngineerContract}</if>
+            <if test="isShelfLife != null  and isShelfLife != ''"> and t.is_shelf_life = #{isShelfLife}</if>
+            <if test="isCharge != null  and isCharge != ''"> and t.is_charge = #{isCharge}</if>
+            <if test="isPostponePayment != null  and isPostponePayment != ''"> and t.is_postpone_payment = #{isPostponePayment}</if>
+            <if test="isChangePart != null  and isChangePart != ''"> and t.is_change_part = #{isChangePart}</if>
+            <if test="faultType != null  and faultType != ''"> and t.fault_type = #{faultType}</if>
+            <if test="faultDescription != null  and faultDescription != ''"> and t.fault_description = #{faultDescription}</if>
+            <if test="faultImg != null  and faultImg != ''"> and t.fault_img = #{faultImg}</if>
+            <if test="solveMethod != null  and solveMethod != ''"> and t.solve_method = #{solveMethod}</if>
+            <if test="solveImg != null  and solveImg != ''"> and t.solve_img = #{solveImg}</if>
+            <if test="params.beginReportTime != null"> and t.report_time &gt; #{params.beginReportTime}</if>
+            <if test="params.endReportTime != null"> and t.report_time &lt; #{params.endReportTime}</if>
+            <if test="params.beginRepairTime != null"> and t.repair_time &gt; #{params.beginRepairTime}</if>
+            <if test="params.endRepairTime != null"> and t.repair_time &lt; #{params.endRepairTime}</if>
+            <if test="params.beginRequireArriveTime != null"> and t.require_arrive_time &gt; #{params.beginRequireArriveTime}</if>
+            <if test="params.endRequireArriveTime != null"> and t.require_arrive_time &lt; #{params.endRequireArriveTime}</if>
+            <if test="params.beginDispatchTime != null"> and t.dispatch_time &gt; #{params.beginDispatchTime}</if>
+            <if test="params.endDispatchTime != null"> and t.dispatch_time &lt; #{params.endDispatchTime}</if>
+            <if test="params.beginReceiveTime != null"> and t.receive_time &gt; #{params.beginReceiveTime}</if>
+            <if test="params.endReceiveTime != null"> and t.receive_time &lt; #{params.endReceiveTime}</if>
+            <if test="params.beginFinishTime != null"> and t.finish_time &gt; #{params.beginFinishTime}</if>
+            <if test="params.endFinishTime != null"> and t.finish_time &lt; #{params.endFinishTime}</if>
+            <if test="params.beginCheckTime != null"> and t.check_time &gt; #{params.beginCheckTime}</if>
+            <if test="params.endCheckTime != null"> and t.check_time &lt; #{params.endCheckTime}</if>
+            <if test="checkRate != null "> and t.check_rate = #{checkRate}</if>
+            <if test="checkDescription != null  and checkDescription != ''"> and t.check_description = #{checkDescription}</if>
+            <if test="checkImg != null  and checkImg != ''"> and t.check_img = #{checkImg}</if>
+            <if test="checkSignImg != null  and checkSignImg != ''"> and t.check_sign_img = #{checkSignImg}</if>
+            <if test="paymentLog != null  and paymentLog != ''"> and t.payment_log = #{paymentLog}</if>
+            <if test="operationLog != null  and operationLog != ''"> and t.operation_log = #{operationLog}</if>
+            <if test="approvalId != null"> and t.approval_id = #{approvalId}</if>
+            <if test="approvalType != null  and approvalType != ''"> and t.approval_type = #{approvalType}</if>
+            <if test="auditStage != null  and auditStage != ''"> and t.audit_stage = #{auditStage}</if>
+            <if test="sourceRepairId != null"> and t.source_repair_id = #{sourceRepairId}</if>
+            <if test="rejectionReason != null  and rejectionReason != ''"> and t.rejection_reason like concat('%', #{rejectionReason}, '%')</if>
+            <!-- 销售人员过滤：只查询该销售人员负责的终端客户或渠道伙伴的数据 -->
+            <!-- 优先级：终端客户的销售人员 > 渠道伙伴的销售人员 -->
+            <if test="salesUserId != null">
+                and (
+                    (t.customer_id IS NOT NULL AND ec.sales_id = #{salesUserId})
+                    OR
+                    ((t.customer_id IS NULL OR ec.sales_id IS NULL) AND a.sales_id = #{salesUserId})
+                )
+            </if>
         </where>
-        order by create_time desc, id
+        order by t.create_time desc, t.id
     </select>
 
     <select id="selectBsRepairBillById" parameterType="Long" resultMap="BsRepairBillResult">

@@ -169,4 +169,14 @@ public class BsProductionDevice extends BaseEntity implements IDataBelong {
                 .append("updateTime", getUpdateTime())
                 .toString();
     }
+
+    @Override
+    public void setSalesUserId(Long salesUserId) {
+        // 生产设备不需要销售人员过滤，空实现
+    }
+
+    @Override
+    public Long getSalesUserId() {
+        return null;
+    }
 }

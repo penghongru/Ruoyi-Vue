@@ -211,6 +211,19 @@ public class BsDeviceOperationLog extends BaseEntity implements IDataBelong {
         return delFlag;
     }
 
+    /** 销售人员用户ID（查询参数，不持久化到数据库） */
+    private Long salesUserId;
+
+    @Override
+    public void setSalesUserId(Long salesUserId) {
+        this.salesUserId = salesUserId;
+    }
+
+    @Override
+    public Long getSalesUserId() {
+        return salesUserId;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)

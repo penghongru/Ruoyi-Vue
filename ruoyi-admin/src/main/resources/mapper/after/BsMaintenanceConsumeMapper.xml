@@ -40,7 +40,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </sql>
 
     <select id="selectBsMaintenanceConsumeList" parameterType="BsMaintenanceConsume" resultMap="BsMaintenanceConsumeResult">
-        <include refid="selectBsMaintenanceConsumeVo"/>
+        SELECT mc.id, mc.fault_bill_id, mc.fault_bill_code, mc.repair_bill_id, mc.repair_bill_code,
+               mc.project_id, mc.project_name, mc.device_id, d.code as device_code, mc.device_name,
+               mc.agent_id, mc.agent_name, mc.customer_id, mc.customer_name, mc.customer_contract,
+               mc.customer_phone, mc.repair_date, mc.del_flag, mc.create_by, mc.create_time,
+               mc.update_by, mc.update_time
+        FROM bs_maintenance_consume mc
+        LEFT JOIN bs_device d ON mc.device_id = d.id
+        <if test="salesUserId != null">
+            LEFT JOIN bs_end_customer ec ON mc.customer_id = ec.id AND ec.del_flag = '0'
+            LEFT JOIN bs_agent a ON mc.agent_id = a.id AND a.del_flag = '0'
+        </if>
         <where>
             <if test="faultBillId != null "> and mc.fault_bill_id = #{faultBillId}</if>
             <if test="faultBillCode != null  and faultBillCode != ''"> and mc.fault_bill_code = #{faultBillCode}</if>
@@ -59,6 +69,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="customerPhone != null  and customerPhone != ''"> and mc.customer_phone = #{customerPhone}</if>
             <if test="params.beginRepairDate != null"> and mc.repair_date &gt; #{params.beginRepairDate}</if>
             <if test="params.endRepairDate != null"> and mc.repair_date &lt; #{params.endRepairDate}</if>
+            <!-- 销售人员过滤：只查询该销售人员负责的终端客户或渠道伙伴的数据 -->
+            <!-- 优先级：终端客户的销售人员 > 渠道伙伴的销售人员 -->
+            <if test="salesUserId != null">
+                and (
+                    (mc.customer_id IS NOT NULL AND ec.sales_id = #{salesUserId})
+                    OR
+                    ((mc.customer_id IS NULL OR ec.sales_id IS NULL) AND a.sales_id = #{salesUserId})
+                )
+            </if>
         </where>
         order by mc.create_time desc, mc.id
     </select>

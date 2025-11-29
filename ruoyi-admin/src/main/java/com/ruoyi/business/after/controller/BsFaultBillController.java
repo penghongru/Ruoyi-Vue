@@ -53,10 +53,8 @@ public class BsFaultBillController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:fault_bill:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsFaultBill bsFaultBill) {
-        // 非管理员用户只能查看归属当前用户的设备的故障
-        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
-            BelongUtil.belongSet(bsFaultBill, belongUtil.getBelong());
-        }
+        // 应用数据权限过滤
+        belongUtil.applyDataPermission(bsFaultBill);
         startPage();
         List<BsFaultBill> list = bsFaultBillService.selectBsFaultBillList(bsFaultBill);
         return getDataTable(list);
@@ -67,10 +65,8 @@ public class BsFaultBillController extends BaseController {
     @Log(title = "故障管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsFaultBill bsFaultBill) {
-        // 非管理员用户只能导出归属当前用户的设备的故障
-        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
-            BelongUtil.belongSet(bsFaultBill, belongUtil.getBelong());
-        }
+        // 应用数据权限过滤
+        belongUtil.applyDataPermission(bsFaultBill);
         List<BsFaultBill> list = bsFaultBillService.selectBsFaultBillList(bsFaultBill);
         ExcelUtil<BsFaultBill> util = new ExcelUtil<BsFaultBill>(BsFaultBill.class);
         util.exportExcel(response, list, "故障管理数据");

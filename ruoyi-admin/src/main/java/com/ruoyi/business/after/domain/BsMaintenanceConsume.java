@@ -96,6 +96,19 @@ public class BsMaintenanceConsume extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "配件明细列表（不持久化到数据库）")
     private List<BsMaintenanceConsumePart> partList;
 
+    /** 销售人员用户ID（查询参数，不持久化到数据库） */
+    private Long salesUserId;
+
+    @Override
+    public void setSalesUserId(Long salesUserId) {
+        this.salesUserId = salesUserId;
+    }
+
+    @Override
+    public Long getSalesUserId() {
+        return salesUserId;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }

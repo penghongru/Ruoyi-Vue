@@ -246,4 +246,14 @@ public class BsMaterialCostRecord extends BaseEntity implements IDataBelong {
                 .append("updateTime", getUpdateTime())
                 .toString();
     }
+
+    @Override
+    public void setSalesUserId(Long salesUserId) {
+        // 物料损耗不需要销售人员过滤，空实现
+    }
+
+    @Override
+    public Long getSalesUserId() {
+        return null;
+    }
 }

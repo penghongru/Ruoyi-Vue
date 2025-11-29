@@ -192,4 +192,14 @@ public class BsProductionRecord extends BaseEntity implements IDataBelong {
                 .append("updateTime", getUpdateTime())
                 .toString();
     }
+
+    @Override
+    public void setSalesUserId(Long salesUserId) {
+        // 产值记录不需要销售人员过滤，空实现
+    }
+
+    @Override
+    public Long getSalesUserId() {
+        return null;
+    }
 }

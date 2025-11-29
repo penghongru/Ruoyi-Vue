@@ -76,10 +76,12 @@ public class BsCustomerConfiguration extends BaseEntity implements IDataBelong {
     @ApiModelProperty(value = "销售人员用户ID（查询条件）", hidden = true)
     private Long salesUserId;
 
+    @Override
     public Long getSalesUserId() {
         return salesUserId;
     }
 
+    @Override
     public void setSalesUserId(Long salesUserId) {
         this.salesUserId = salesUserId;
     }

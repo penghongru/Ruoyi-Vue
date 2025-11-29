@@ -74,10 +74,8 @@ public class BsPartRequestBillController extends BaseController {
     @PreAuthorize("@ss.hasPermi('after:part_request_bill:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsPartRequestBill bsPartRequestBill) {
-        // 非管理员用户只能查看归属当前用户的设备的配件申请
-        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
-            BelongUtil.belongSet(bsPartRequestBill, belongUtil.getBelong());
-        }
+        // 应用数据权限过滤
+        belongUtil.applyDataPermission(bsPartRequestBill);
         startPage();
         List<BsPartRequestBill> list = bsPartRequestBillService.selectBsPartRequestBillList(bsPartRequestBill);
         return getDataTable(list);
@@ -88,10 +86,8 @@ public class BsPartRequestBillController extends BaseController {
     @Log(title = "配件申请", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsPartRequestBill bsPartRequestBill) {
-        // 非管理员用户只能导出归属当前用户的设备的配件申请
-        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
-            BelongUtil.belongSet(bsPartRequestBill, belongUtil.getBelong());
-        }
+        // 应用数据权限过滤
+        belongUtil.applyDataPermission(bsPartRequestBill);
         List<BsPartRequestBill> list = bsPartRequestBillService.selectBsPartRequestBillList(bsPartRequestBill);
         ExcelUtil<BsPartRequestBill> util = new ExcelUtil<BsPartRequestBill>(BsPartRequestBill.class);
         util.exportExcel(response, list, "配件申请数据");
