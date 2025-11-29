@@ -111,7 +111,7 @@ export default {
       } else if (this.obj.color === 'blue') {
         style.background = '#97b7ce80'
       }
-      
+
       var width = this.obj.width
       var height = this.obj.height
       var borderWidth = 3
@@ -154,7 +154,7 @@ export default {
       style.position = 'absolute'
       style.width = '100%'
       style.height = '100%'
-      
+
       var width = this.obj.width
       var height = this.obj.height
       var borderWidth = 3
@@ -398,49 +398,95 @@ export default {
       }
     },
 
-    // 获取实时数据，每3秒执行一次
+    // 检测是否在Android WebView环境中（安卓大屏场景）
+    isAndroidWebView() {
+      return window.AppBridge && typeof window.AppBridge.getDeviceData === 'function'
+    },
+
+    // 获取实时数据，每10秒执行一次
     getDeviceRealtime (id) {
       // 确保清除之前的定时器，防止重复请求
       this.clearTimers()
       this.isRun = true;
-      getDeviceRealtime(id).then(response => {
-        try {
-          let newData = response.data || [];
 
-          // 智能合并数据，空值属性不刷新
-          if (Array.isArray(newData)) {
-            const mergedData = this.mergeDeviceData(this.deviceObj, newData);
-            // 清空原数组并重新赋值，确保Vue检测到变化
-            this.deviceObj.splice(0, this.deviceObj.length, ...mergedData)
-          } else {
-            this.deviceObj = newData
-          }
+      // 判断数据来源：安卓大屏使用JSBridge，其他环境使用后端API
+      if (this.isAndroidWebView()) {
+        this.getDeviceRealtimeFromApp(id)
+      } else {
+        this.getDeviceRealtimeFromApi(id)
+      }
+    },
 
-          // 更新最后更新时间 - 使用接口返回的 collectTime
-          if (response.collectTime) {
-            this.lastUpdateTime = response.collectTime
-          } else {
-            this.lastUpdateTime = new Date().toISOString()
-          }
+    // 通过JSBridge从Android App获取设备数据（安卓大屏场景）
+    getDeviceRealtimeFromApp(id) {
+      console.log('[JSBridge] 开始从App获取设备数据, deviceId:', id)
+      try {
+        const jsonStr = window.AppBridge.getDeviceData(String(id))
+        console.log('[JSBridge] 收到App返回数据, 长度:', jsonStr ? jsonStr.length : 0)
 
-          // 强制更新组件以确保UI刷新
-          this.$forceUpdate()
-        } catch (error) {
-          console.error('Error processing device realtime data:', error);
-          this.deviceObj = [];
+        const response = JSON.parse(jsonStr)
+        console.log('[JSBridge] 解析后的数据:', response)
+
+        if (response.code === 200) {
+          this.processDeviceData(response)
+        } else {
+          console.error('[JSBridge] App返回错误:', response.msg)
         }
+      } catch (error) {
+        console.error('[JSBridge] 获取设备数据失败:', error)
+      }
 
-        // 每5秒执行一次，但需要检查设备状态
+      // 继续定时获取数据
+      this.realtimeTimer = setTimeout(() => {
+        this.getDeviceRealtimeFromApp(id)
+      }, 10 * 1000)
+    },
+
+    // 通过后端API获取设备数据（非安卓大屏场景）
+    getDeviceRealtimeFromApi(id) {
+      getDeviceRealtime(id).then(response => {
+        this.processDeviceData(response)
+
+        // 每10秒执行一次
         this.realtimeTimer = setTimeout(() => {
-          this.getDeviceRealtime(id)
+          this.getDeviceRealtimeFromApi(id)
         }, 10 * 1000)
       }).catch((error) => {
         console.error('Error fetching device realtime data:', error);
-        // 出错时也要继续定时任务，但需要检查设备状态
+        // 出错时也要继续定时任务
         this.realtimeTimer = setTimeout(() => {
-          this.getDeviceRealtime(id)
+          this.getDeviceRealtimeFromApi(id)
         }, 10 * 1000)
       })
+    },
+
+    // 处理设备数据（统一处理逻辑）
+    processDeviceData(response) {
+      try {
+        let newData = response.data || [];
+
+        // 智能合并数据，空值属性不刷新
+        if (Array.isArray(newData)) {
+          const mergedData = this.mergeDeviceData(this.deviceObj, newData);
+          // 清空原数组并重新赋值，确保Vue检测到变化
+          this.deviceObj.splice(0, this.deviceObj.length, ...mergedData)
+        } else {
+          this.deviceObj = newData
+        }
+
+        // 更新最后更新时间 - 使用接口返回的 collectTime
+        if (response.collectTime) {
+          this.lastUpdateTime = response.collectTime
+        } else {
+          this.lastUpdateTime = new Date().toISOString()
+        }
+
+        // 强制更新组件以确保UI刷新
+        this.$forceUpdate()
+      } catch (error) {
+        console.error('Error processing device realtime data:', error);
+        this.deviceObj = [];
+      }
     },
     // 清除定时器
     clearTimers() {
