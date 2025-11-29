@@ -31,8 +31,9 @@ import com.ruoyi.business.basic.service.IBsEndCustomerService;
 import com.ruoyi.business.project.domain.BsCustomerConfiguration;
 import com.ruoyi.business.project.service.IBsCustomerConfigurationService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.constants.BelongType;
+import com.ruoyi.utils.Belong;
 
 /**
  * 组态管理Controller
@@ -56,23 +57,12 @@ public class BsCustomerConfigurationController extends BaseController {
     @Resource
     private IBsAgentService agentService;
 
-    /** 销售人员角色权限字符 */
-    private static final String ROLE_SALES_PERSONNEL = "beiteng_sales_personnel";
-    /** 渠道技术支持角色权限字符（同样视为销售人员） */
-    private static final String ROLE_CHANNEL_TECHNICAL_SUPPORT = "beiteng_channel_technical_support";
-
     @ApiOperation("查询组态管理列表")
     @PreAuthorize("@ss.hasPermi('project:customer_configuration:list')")
     @GetMapping("/list")
     public TableDataInfo list(BsCustomerConfiguration bsCustomerConfiguration) {
-        // 非管理员用户只能查看归属当前租户的组态配置
-        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
-            BelongUtil.belongSet(bsCustomerConfiguration, belongUtil.getBelong());
-        }
-        // 销售人员/渠道技术支持角色：只能查看自己负责的终端客户/渠道伙伴的组态数据
-        if (isSalesRole()) {
-            bsCustomerConfiguration.setSalesUserId(SecurityUtils.getUserId());
-        }
+        // 应用数据权限过滤
+        applyDataPermission(bsCustomerConfiguration);
         startPage();
         List<BsCustomerConfiguration> list = bsCustomerConfigurationService.selectBsCustomerConfigurationList(bsCustomerConfiguration);
         return getDataTable(list);
@@ -83,14 +73,8 @@ public class BsCustomerConfigurationController extends BaseController {
     @Log(title = "组态管理", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, BsCustomerConfiguration bsCustomerConfiguration) {
-        // 非管理员用户只能导出归属当前租户的组态配置
-        if (SecurityUtils.getDeptId() != SpecialUser.ADMIN_ID) {
-            BelongUtil.belongSet(bsCustomerConfiguration, belongUtil.getBelong());
-        }
-        // 销售人员/渠道技术支持角色：只能导出自己负责的终端客户/渠道伙伴的组态数据
-        if (isSalesRole()) {
-            bsCustomerConfiguration.setSalesUserId(SecurityUtils.getUserId());
-        }
+        // 应用数据权限过滤
+        applyDataPermission(bsCustomerConfiguration);
         List<BsCustomerConfiguration> list = bsCustomerConfigurationService.selectBsCustomerConfigurationList(bsCustomerConfiguration);
         ExcelUtil<BsCustomerConfiguration> util = new ExcelUtil<BsCustomerConfiguration>(BsCustomerConfiguration.class);
         util.exportExcel(response, list, "组态管理数据");
@@ -234,28 +218,26 @@ public class BsCustomerConfigurationController extends BaseController {
     }
 
     /**
-     * 判断当前用户是否为销售相关角色
-     * 包括：销售人员、渠道技术支持
-     * 注意：超级管理员不受销售人员过滤限制
-     *
-     * @return true-是销售相关角色，需要按销售人员过滤数据
+     * 应用数据权限过滤
+     * - 管理员：不做任何过滤，可查看所有数据
+     * - 终端客户/渠道伙伴用户：按租户过滤，只能查看自己公司/渠道的组态
+     * - 系统用户（内部员工）：按销售人员过滤，只能查看自己负责的终端客户/渠道伙伴的组态数据
      */
-    private boolean isSalesRole() {
-        // 超级管理员不受销售人员过滤限制
-        if (SecurityUtils.isAdmin(SecurityUtils.getUserId())) {
-            return false;
-        }
-        // 系统管理员（dept_id = ADMIN_ID）不受销售人员过滤限制
+    private void applyDataPermission(BsCustomerConfiguration bsCustomerConfiguration) {
+        // 管理员不做任何过滤
         if (SecurityUtils.getDeptId() != null && SecurityUtils.getDeptId().equals(SpecialUser.ADMIN_ID)) {
-            return false;
+            return;
         }
-        // 检查用户角色列表中是否包含销售相关角色
-        List<SysRole> roleList = SecurityUtils.getLoginUser().getUser().getRoles();
-        if (roleList == null || roleList.isEmpty()) {
-            return false;
+
+        // 获取用户归属信息
+        Belong belong = belongUtil.getBelong();
+
+        if (BelongType.SYSTEM.equals(belong.getBelongType())) {
+            // 系统用户（内部员工）：按销售人员过滤
+            bsCustomerConfiguration.setSalesUserId(SecurityUtils.getUserId());
+        } else {
+            // 终端客户/渠道伙伴用户：按租户过滤
+            BelongUtil.belongSet(bsCustomerConfiguration, belong);
         }
-        return roleList.stream()
-            .map(SysRole::getRoleKey)
-            .anyMatch(roleKey -> ROLE_SALES_PERSONNEL.equals(roleKey) || ROLE_CHANNEL_TECHNICAL_SUPPORT.equals(roleKey));
     }
 }

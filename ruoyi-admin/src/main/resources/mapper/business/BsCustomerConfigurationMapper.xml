@@ -52,8 +52,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="type != null  and type != ''"> and cc.type = #{type}</if>
             <if test="gatewayCode != null  and gatewayCode != ''"> and cc.gateway_code like concat('%', #{gatewayCode}, '%')</if>
             <!-- 销售人员过滤：只查询该销售人员负责的终端客户或渠道伙伴的组态数据 -->
+            <!-- 优先级：终端客户的销售人员 > 渠道伙伴的销售人员 -->
             <if test="salesUserId != null">
-                and (ec.sales_id = #{salesUserId} OR a.sales_id = #{salesUserId})
+                and (
+                    -- 情况1：组态关联了终端客户且终端客户有销售人员，以终端客户的销售人员为准
+                    (cc.device_customer_id IS NOT NULL AND ec.sales_id = #{salesUserId})
+                    OR
+                    -- 情况2：组态没有关联终端客户，或者终端客户没有销售人员，以渠道伙伴的销售人员为准
+                    ((cc.device_customer_id IS NULL OR ec.sales_id IS NULL) AND a.sales_id = #{salesUserId})
+                )
             </if>
         </where>
         order by cc.create_time desc, cc.id
