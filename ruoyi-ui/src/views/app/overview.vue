@@ -144,8 +144,8 @@ export default {
       },
       previewStyle: '',
       refTime: '', // 刷新时间
-      canvasWidth: 1174, // 画布宽度，默认为安卓大屏尺寸
-      canvasHeight: 660,  // 画布高度，默认为安卓大屏尺寸
+      canvasWidth: 1260, // 画布宽度，默认为安卓大屏尺寸（1260 = 屏幕宽度1280 - 左右margin各10dp）
+      canvasHeight: 590,  // 画布高度，默认为安卓大屏尺寸（690 = 屏幕高度800 - 顶部统计区88dp - 上下margin各10dp - 微调2dp）
       canvasScale: 1, // 画布缩放比例
       manualScale: 0.5, // 手动调整的缩放比例（默认0.5）
       useManualScale: false, // 是否使用手动缩放
@@ -336,10 +336,10 @@ export default {
                 console.log('📐 组态配置的画布尺寸:', configWidth, 'x', configHeight)
 
                 // 检查是否为安卓大屏尺寸
-                if (configWidth === 1174 && configHeight === 660) {
+                if (configWidth === 1260 && configHeight === 690) {
                   console.log('✅ 组态使用安卓大屏尺寸，完美匹配')
                 } else {
-                  console.warn('⚠️ 组态使用其他尺寸，建议使用安卓大屏(1174x660)以获得最佳显示效果')
+                  console.warn('⚠️ 组态使用其他尺寸，建议使用安卓大屏(1260x690)以获得最佳显示效果')
                 }
               }
             } catch (error) {

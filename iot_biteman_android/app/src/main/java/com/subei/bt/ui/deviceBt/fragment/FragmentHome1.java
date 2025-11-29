@@ -1,9 +1,14 @@
 package com.subei.bt.ui.deviceBt.fragment;
 
+import android.content.Context;
+import android.graphics.Point;
 import android.os.Build;
 import android.os.Handler;
+import android.util.DisplayMetrics;
 import android.util.Log;
+import android.view.Display;
 import android.view.View;
+import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -68,6 +73,9 @@ public class FragmentHome1 extends BaseFragment {
         Log.d(TAG, "========================================");
         Log.d(TAG, "🚀 FragmentHome1 初始化开始");
         Log.d(TAG, "========================================");
+
+        // ========== 输出详细的屏幕信息 ==========
+        logScreenInfo();
 
         // ⭐⭐⭐ 关键: 设置Fragment状态为SUCCESS,显示内容视图
         setUpState(State.SUCCESS);
@@ -698,5 +706,141 @@ public class FragmentHome1 extends BaseFragment {
             webView.destroy();
             webView = null;
         }
+    }
+
+    /**
+     * 输出详细的屏幕信息到Logcat
+     * 包括：屏幕分辨率、DPR、密度、尺寸等
+     */
+    private void logScreenInfo() {
+        Log.w(TAG, "╔══════════════════════════════════════════════════════════════════╗");
+        Log.w(TAG, "║                    【设备屏幕信息详情】                           ║");
+        Log.w(TAG, "╚══════════════════════════════════════════════════════════════════╝");
+
+        try {
+            // 获取WindowManager和Display
+            WindowManager windowManager = (WindowManager) getActivity().getSystemService(Context.WINDOW_SERVICE);
+            Display display = windowManager.getDefaultDisplay();
+
+            // 获取DisplayMetrics
+            DisplayMetrics displayMetrics = new DisplayMetrics();
+            display.getMetrics(displayMetrics);
+
+            // 获取真实分辨率（包括系统栏）
+            DisplayMetrics realMetrics = new DisplayMetrics();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+                display.getRealMetrics(realMetrics);
+            } else {
+                display.getMetrics(realMetrics);
+            }
+
+            // 获取屏幕尺寸（Point方式）
+            Point size = new Point();
+            Point realSize = new Point();
+            display.getSize(size);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+                display.getRealSize(realSize);
+            } else {
+                realSize = size;
+            }
+
+            Log.w(TAG, "┌──────────────────────────────────────────────────────────────────┐");
+            Log.w(TAG, "│ 1. 基本屏幕信息                                                  │");
+            Log.w(TAG, "└──────────────────────────────────────────────────────────────────┘");
+            Log.w(TAG, "  ├─ 屏幕宽度(可用): " + displayMetrics.widthPixels + " px");
+            Log.w(TAG, "  ├─ 屏幕高度(可用): " + displayMetrics.heightPixels + " px");
+            Log.w(TAG, "  ├─ 屏幕宽度(真实): " + realMetrics.widthPixels + " px");
+            Log.w(TAG, "  ├─ 屏幕高度(真实): " + realMetrics.heightPixels + " px");
+            Log.w(TAG, "  ├─ Point尺寸(可用): " + size.x + " x " + size.y + " px");
+            Log.w(TAG, "  └─ Point尺寸(真实): " + realSize.x + " x " + realSize.y + " px");
+
+            Log.w(TAG, "┌──────────────────────────────────────────────────────────────────┐");
+            Log.w(TAG, "│ 2. 屏幕密度信息                                                  │");
+            Log.w(TAG, "└──────────────────────────────────────────────────────────────────┘");
+            Log.w(TAG, "  ├─ 密度(density): " + displayMetrics.density);
+            Log.w(TAG, "  ├─ 密度DPI(densityDpi): " + displayMetrics.densityDpi);
+            Log.w(TAG, "  ├─ 缩放密度(scaledDensity): " + displayMetrics.scaledDensity);
+            Log.w(TAG, "  ├─ X方向DPI(xdpi): " + displayMetrics.xdpi);
+            Log.w(TAG, "  └─ Y方向DPI(ydpi): " + displayMetrics.ydpi);
+
+            Log.w(TAG, "┌──────────────────────────────────────────────────────────────────┐");
+            Log.w(TAG, "│ 3. DPR(设备像素比)计算                                           │");
+            Log.w(TAG, "└──────────────────────────────────────────────────────────────────┘");
+            float dpr = displayMetrics.density;
+            Log.w(TAG, "  ├─ DPR(Device Pixel Ratio): " + dpr);
+            Log.w(TAG, "  ├─ 说明: DPR=" + dpr + " 表示1个CSS像素=" + dpr + "个物理像素");
+            Log.w(TAG, "  ├─ CSS像素宽度: " + (displayMetrics.widthPixels / dpr) + " px");
+            Log.w(TAG, "  └─ CSS像素高度: " + (displayMetrics.heightPixels / dpr) + " px");
+
+            Log.w(TAG, "┌──────────────────────────────────────────────────────────────────┐");
+            Log.w(TAG, "│ 4. DP尺寸计算                                                    │");
+            Log.w(TAG, "└──────────────────────────────────────────────────────────────────┘");
+            float widthDp = displayMetrics.widthPixels / displayMetrics.density;
+            float heightDp = displayMetrics.heightPixels / displayMetrics.density;
+            float realWidthDp = realMetrics.widthPixels / displayMetrics.density;
+            float realHeightDp = realMetrics.heightPixels / displayMetrics.density;
+            Log.w(TAG, "  ├─ 屏幕宽度(可用): " + widthDp + " dp");
+            Log.w(TAG, "  ├─ 屏幕高度(可用): " + heightDp + " dp");
+            Log.w(TAG, "  ├─ 屏幕宽度(真实): " + realWidthDp + " dp");
+            Log.w(TAG, "  └─ 屏幕高度(真实): " + realHeightDp + " dp");
+
+            Log.w(TAG, "┌──────────────────────────────────────────────────────────────────┐");
+            Log.w(TAG, "│ 5. WebView可用空间计算（基于当前布局）                           │");
+            Log.w(TAG, "└──────────────────────────────────────────────────────────────────┘");
+            // 根据布局文件计算WebView可用空间
+            // 顶部统计区域: 80dp + 8dp(marginTop) = 88dp
+            // WebView margin: 上下左右各10dp
+            float topStatsHeight = 88; // dp
+            float webViewMargin = 10; // dp
+            float webViewWidthDp = widthDp - (webViewMargin * 2);
+            float webViewHeightDp = heightDp - topStatsHeight - (webViewMargin * 2);
+            float webViewWidthPx = webViewWidthDp * displayMetrics.density;
+            float webViewHeightPx = webViewHeightDp * displayMetrics.density;
+            Log.w(TAG, "  ├─ 顶部统计区域高度: " + topStatsHeight + " dp");
+            Log.w(TAG, "  ├─ WebView边距: " + webViewMargin + " dp (上下左右)");
+            Log.w(TAG, "  ├─ WebView可用宽度: " + webViewWidthDp + " dp = " + webViewWidthPx + " px");
+            Log.w(TAG, "  ├─ WebView可用高度: " + webViewHeightDp + " dp = " + webViewHeightPx + " px");
+            Log.w(TAG, "  ├─ WebView CSS像素宽度: " + (webViewWidthPx / dpr) + " px");
+            Log.w(TAG, "  └─ WebView CSS像素高度: " + (webViewHeightPx / dpr) + " px");
+
+            Log.w(TAG, "┌──────────────────────────────────────────────────────────────────┐");
+            Log.w(TAG, "│ 6. 组态设计尺寸建议（scale=0.5）                                 │");
+            Log.w(TAG, "└──────────────────────────────────────────────────────────────────┘");
+            // 前端使用scale=0.5，所以设计尺寸 = CSS像素 * 2
+            float designWidth = (webViewWidthPx / dpr) * 2;
+            float designHeight = (webViewHeightPx / dpr) * 2;
+            Log.w(TAG, "  ├─ 推荐设计宽度: " + designWidth + " px");
+            Log.w(TAG, "  ├─ 推荐设计高度: " + designHeight + " px");
+            Log.w(TAG, "  ├─ 当前配置尺寸: 1260 x 690 px");
+            Log.w(TAG, "  └─ 差异: 宽度差=" + (designWidth - 1260) + "px, 高度差=" + (designHeight - 690) + "px");
+
+            Log.w(TAG, "┌──────────────────────────────────────────────────────────────────┐");
+            Log.w(TAG, "│ 7. 设备信息                                                      │");
+            Log.w(TAG, "└──────────────────────────────────────────────────────────────────┘");
+            Log.w(TAG, "  ├─ 设备型号: " + Build.MODEL);
+            Log.w(TAG, "  ├─ 设备品牌: " + Build.BRAND);
+            Log.w(TAG, "  ├─ 设备制造商: " + Build.MANUFACTURER);
+            Log.w(TAG, "  ├─ Android版本: " + Build.VERSION.RELEASE);
+            Log.w(TAG, "  └─ SDK版本: " + Build.VERSION.SDK_INT);
+
+            // 计算屏幕物理尺寸（英寸）
+            double widthInches = displayMetrics.widthPixels / displayMetrics.xdpi;
+            double heightInches = displayMetrics.heightPixels / displayMetrics.ydpi;
+            double diagonalInches = Math.sqrt(widthInches * widthInches + heightInches * heightInches);
+
+            Log.w(TAG, "┌──────────────────────────────────────────────────────────────────┐");
+            Log.w(TAG, "│ 8. 屏幕物理尺寸                                                  │");
+            Log.w(TAG, "└──────────────────────────────────────────────────────────────────┘");
+            Log.w(TAG, "  ├─ 屏幕宽度: " + String.format("%.2f", widthInches) + " 英寸");
+            Log.w(TAG, "  ├─ 屏幕高度: " + String.format("%.2f", heightInches) + " 英寸");
+            Log.w(TAG, "  └─ 屏幕对角线: " + String.format("%.2f", diagonalInches) + " 英寸");
+
+        } catch (Exception e) {
+            Log.e(TAG, "获取屏幕信息失败: " + e.getMessage(), e);
+        }
+
+        Log.w(TAG, "╔══════════════════════════════════════════════════════════════════╗");
+        Log.w(TAG, "║                    【屏幕信息输出完成】                           ║");
+        Log.w(TAG, "╚══════════════════════════════════════════════════════════════════╝");
     }
 }

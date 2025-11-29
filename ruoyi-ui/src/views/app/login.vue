@@ -145,13 +145,17 @@ export default {
 <style scoped lang="scss">
 .app-login {
   position: relative;
-  min-height: 100vh;
+  // 使用固定高度适配安卓大屏WebView（692dp可用高度，scale=0.5后为346px CSS像素）
+  // 但为了兼容不同设备，使用100%填满容器
+  min-height: 100%;
+  height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 10px;
   background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 // 背景动画
@@ -203,11 +207,11 @@ export default {
 .login-box {
   position: relative;
   width: 100%;
-  max-width: 400px;
+  max-width: 320px;
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
-  border-radius: 20px;
-  padding: 40px 30px;
+  border-radius: 16px;
+  padding: 20px 24px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   animation: slideUp 0.5s ease-out;
   z-index: 10;
@@ -227,19 +231,19 @@ export default {
 // Logo区域
 .logo-section {
   text-align: center;
-  margin-bottom: 35px;
+  margin-bottom: 16px;
 
   .logo-img {
-    width: 70px;
-    height: 70px;
-    margin-bottom: 15px;
-    border-radius: 15px;
+    width: 50px;
+    height: 50px;
+    margin-bottom: 8px;
+    border-radius: 12px;
     box-shadow: 0 5px 15px rgba(255, 140, 0, 0.3);
   }
 
   .title {
-    margin: 0 0 8px 0;
-    font-size: 24px;
+    margin: 0 0 4px 0;
+    font-size: 18px;
     font-weight: 700;
     color: #1a1a1a;
     background: linear-gradient(135deg, #ff8c00 0%, #ff6b00 100%);
@@ -249,7 +253,7 @@ export default {
 
   .subtitle {
     margin: 0;
-    font-size: 12px;
+    font-size: 10px;
     color: #999;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -259,20 +263,20 @@ export default {
 // 表单
 .login-form {
   ::v-deep .el-form-item {
-    margin-bottom: 20px;
+    margin-bottom: 12px;
   }
 
   ::v-deep .el-form-item__error {
-    font-size: 12px;
+    font-size: 10px;
   }
 
   .login-input {
     ::v-deep .el-input__inner {
-      height: 48px;
-      line-height: 48px;
-      border-radius: 10px;
+      height: 36px;
+      line-height: 36px;
+      border-radius: 8px;
       border: 2px solid #e4e7ed;
-      font-size: 15px;
+      font-size: 13px;
       transition: all 0.3s;
 
       &:focus {
@@ -282,28 +286,28 @@ export default {
     }
 
     ::v-deep .el-input__prefix {
-      left: 15px;
-      font-size: 16px;
+      left: 10px;
+      font-size: 14px;
       color: #909399;
     }
 
     ::v-deep .el-input__inner {
-      padding-left: 45px;
+      padding-left: 35px;
     }
   }
 
   .code-row {
     display: flex;
-    gap: 10px;
+    gap: 8px;
 
     .code-input {
       flex: 1;
     }
 
     .code-box {
-      width: 110px;
-      height: 48px;
-      border-radius: 10px;
+      width: 90px;
+      height: 36px;
+      border-radius: 8px;
       overflow: hidden;
       cursor: pointer;
       transition: all 0.3s;
@@ -324,10 +328,10 @@ export default {
 
   .login-button {
     width: 100%;
-    height: 50px;
-    font-size: 16px;
+    height: 38px;
+    font-size: 14px;
     font-weight: 600;
-    border-radius: 10px;
+    border-radius: 8px;
     background: linear-gradient(135deg, #ff8c00 0%, #ff6b00 100%);
     border: none;
     box-shadow: 0 6px 20px rgba(255, 140, 0, 0.3);
@@ -347,9 +351,9 @@ export default {
 
 // 底部信息
 .footer-info {
-  margin-top: 25px;
+  margin-top: 12px;
   text-align: center;
-  font-size: 13px;
+  font-size: 11px;
   color: #999;
   letter-spacing: 1px;
 }
