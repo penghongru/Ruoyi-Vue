@@ -218,37 +218,18 @@ public class AlertService {
             TRACE_PREFIX, traceId, property.getIsAlarm(), property.getAllowCustomerAlarm(),
             property.getAlarm1(), property.getAlarm2(), property.getAlarm3());
 
-        // 优先检查设备告警配置的is_alarm字段（优先级高于产品属性的isAlarm）
-        if ("1".equals(property.getAllowCustomerAlarm()) && device.getBsDeviceAlarmList() != null) {
-            LOGGER.info("{} [{}] 允许客户自定义告警, 设备告警配置数量=[{}]",
-                TRACE_PREFIX, traceId, device.getBsDeviceAlarmList().size());
+        // 步骤1: 先检查产品属性的"是否报警"开关
+        if (!"1".equals(property.getIsAlarm())) {
+            LOGGER.info("{} [{}] 告警检查结束: 产品属性告警已关闭(isAlarm!=1), 跳过告警", TRACE_PREFIX, traceId);
+            return;
+        }
 
-            Optional<BsDeviceAlarm> deviceAlarm = StreamUtil.of(device.getBsDeviceAlarmList())
-                    .filter(alarm -> alarm.getProductPropertyId().equals(property.getId()))
-                    .findFirst();
-            if (deviceAlarm.isPresent()) {
-                BsDeviceAlarm alarm = deviceAlarm.get();
-                LOGGER.info("{} [{}] 找到设备级告警配置: isAlarm=[{}], alarm1=[{}], alarm2=[{}], alarm3=[{}]",
-                    TRACE_PREFIX, traceId, alarm.getIsAlarm(), alarm.getAlarm1(), alarm.getAlarm2(), alarm.getAlarm3());
-
-                if ("0".equals(alarm.getIsAlarm())) {
-                    LOGGER.info("{} [{}] 告警检查结束: 设备级告警配置已关闭(isAlarm=0), 跳过告警", TRACE_PREFIX, traceId);
-                    return;
-                }
-                LOGGER.info("{} [{}] 设备级告警配置已开启, 继续处理", TRACE_PREFIX, traceId);
-            } else {
-                LOGGER.info("{} [{}] 未找到设备级告警配置, 使用产品级配置", TRACE_PREFIX, traceId);
-                if ("0".equals(property.getIsAlarm())) {
-                    LOGGER.info("{} [{}] 告警检查结束: 产品级告警已关闭(isAlarm=0), 跳过告警", TRACE_PREFIX, traceId);
-                    return;
-                }
-            }
+        // 步骤2: 产品告警已开启，加入队列由processAlert处理后续逻辑
+        // 如果允许客户自定义告警，需要在processAlert中从数据库获取最新的设备告警配置
+        if ("1".equals(property.getAllowCustomerAlarm())) {
+            LOGGER.info("{} [{}] 允许客户自定义告警, 将在处理时从数据库获取最新设备告警配置", TRACE_PREFIX, traceId);
         } else {
-            LOGGER.info("{} [{}] 不允许客户自定义告警或设备告警列表为空, 使用产品级配置", TRACE_PREFIX, traceId);
-            if ("0".equals(property.getIsAlarm())) {
-                LOGGER.info("{} [{}] 告警检查结束: 产品级告警已关闭(isAlarm=0), 跳过告警", TRACE_PREFIX, traceId);
-                return;
-            }
+            LOGGER.info("{} [{}] 不允许客户自定义告警, 将使用产品级报警规则", TRACE_PREFIX, traceId);
         }
 
         AlertTask task = new AlertTask();
@@ -347,44 +328,60 @@ public class AlertService {
             LOGGER.info("{} [{}] 已获取最新配置: 产品属性isAlarm=[{}], allowCustomerAlarm=[{}]",
                 TRACE_PREFIX, traceId, property.getIsAlarm(), property.getAllowCustomerAlarm());
 
-            // 获取告警配置（使用最新的产品属性）
+            // ========== 步骤1: 检查产品属性的"是否报警"开关 ==========
+            if (!"1".equals(property.getIsAlarm())) {
+                LOGGER.info("{} [{}] 产品属性告警已关闭(isAlarm!=1), 跳过告警检查", TRACE_PREFIX, traceId);
+                return;
+            }
+            LOGGER.info("{} [{}] 产品属性告警已开启, 继续检查...", TRACE_PREFIX, traceId);
+
+            // 获取产品级告警规则（作为默认值）
             String alarm1 = property.getAlarm1();
             String alarm2 = property.getAlarm2();
             String alarm3 = property.getAlarm3();
 
-            LOGGER.info("{} [{}] 产品级告警规则(最新): alarm1=[{}], alarm2=[{}], alarm3=[{}]",
+            LOGGER.info("{} [{}] 产品级告警规则: alarm1=[{}], alarm2=[{}], alarm3=[{}]",
                 TRACE_PREFIX, traceId, alarm1, alarm2, alarm3);
 
-            // 如果允许客户自定义告警，则尝试使用设备级配置（使用最新的设备信息）
+            // ========== 步骤2: 检查是否允许客户自定义告警 ==========
             if ("1".equals(property.getAllowCustomerAlarm())) {
                 LOGGER.info("{} [{}] 允许客户自定义告警, 查找设备级配置...", TRACE_PREFIX, traceId);
+                LOGGER.info("{} [{}] 设备告警配置列表: size=[{}], 匹配条件: 属性code=[{}]", TRACE_PREFIX, traceId,
+                    device.getBsDeviceAlarmList() != null ? device.getBsDeviceAlarmList().size() : 0,
+                    property.getCode());
 
-                Optional<BsDeviceAlarm> deviceAlarm = StreamUtil.of(device.getBsDeviceAlarmList())
-                        .filter(alarm -> alarm.getProductPropertyId().equals(propertyId))
-                        .filter(alarm -> "1".equals(alarm.getIsAlarm()))  // 只使用启用的设备告警配置
+                // 查找该属性的设备告警配置（通过属性code匹配）
+                Optional<BsDeviceAlarm> deviceAlarmConfig = StreamUtil.of(device.getBsDeviceAlarmList())
+                        .filter(alarm -> property.getCode() != null && property.getCode().equals(alarm.getCode()))
                         .findFirst();
 
-                if (deviceAlarm.isPresent()) {
-                    BsDeviceAlarm alarm = deviceAlarm.get();
-                    LOGGER.info("{} [{}] 找到已启用的设备级告警配置(最新): alarm1=[{}], alarm2=[{}], alarm3=[{}]",
-                        TRACE_PREFIX, traceId, alarm.getAlarm1(), alarm.getAlarm2(), alarm.getAlarm3());
+                if (deviceAlarmConfig.isPresent()) {
+                    BsDeviceAlarm alarm = deviceAlarmConfig.get();
+                    LOGGER.info("{} [{}] 找到设备级告警配置: isAlarm=[{}], alarm1=[{}], alarm2=[{}], alarm3=[{}]",
+                        TRACE_PREFIX, traceId, alarm.getIsAlarm(), alarm.getAlarm1(), alarm.getAlarm2(), alarm.getAlarm3());
 
-                    // 只有当设备告警规则不为空时才覆盖产品级配置
+                    // 检查设备级告警开关
+                    if ("0".equals(alarm.getIsAlarm())) {
+                        LOGGER.info("{} [{}] 设备级告警已关闭(isAlarm=0), 用户明确关闭了该属性告警, 跳过", TRACE_PREFIX, traceId);
+                        return;
+                    }
+
+                    // 设备级告警已启用，使用设备级配置
                     if (StringUtils.isNotEmpty(alarm.getAlarm1()) ||
                         StringUtils.isNotEmpty(alarm.getAlarm2()) ||
                         StringUtils.isNotEmpty(alarm.getAlarm3())) {
                         alarm1 = alarm.getAlarm1();
                         alarm2 = alarm.getAlarm2();
                         alarm3 = alarm.getAlarm3();
-                        LOGGER.info("{} [{}] 使用设备级告警配置覆盖产品级配置", TRACE_PREFIX, traceId);
+                        LOGGER.info("{} [{}] 使用设备级告警规则", TRACE_PREFIX, traceId);
                     } else {
-                        LOGGER.info("{} [{}] 设备级告警规则全部为空, 继续使用产品级配置", TRACE_PREFIX, traceId);
+                        LOGGER.info("{} [{}] 设备级告警规则为空, 使用产品级告警规则", TRACE_PREFIX, traceId);
                     }
                 } else {
-                    LOGGER.info("{} [{}] 未找到已启用的设备级告警配置, 使用产品级配置", TRACE_PREFIX, traceId);
+                    LOGGER.info("{} [{}] 未找到设备级告警配置, 使用产品级告警规则", TRACE_PREFIX, traceId);
                 }
             } else {
-                LOGGER.info("{} [{}] 不允许客户自定义告警(allowCustomerAlarm!=1), 使用产品级配置", TRACE_PREFIX, traceId);
+                LOGGER.info("{} [{}] 不允许客户自定义告警, 使用产品级告警规则", TRACE_PREFIX, traceId);
             }
 
             LOGGER.info("{} [{}] 最终使用的告警规则: alarm1=[{}], alarm2=[{}], alarm3=[{}]",
